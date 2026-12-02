@@ -1,4 +1,4 @@
-# Datum Stranding
+# DS: Twilight of Surveying
 
 A modern, third-person survival surveying game set in a dark post-apocalyptic world. Carry a GNSS base and rover through hostile terrain, bring a reference mark back online, then leave the light to survey five points. The job ends when you bring the observations home. Choose how dangerous the valley is, from a creature-free teaching run to Survival, where clever creatures set traps.
 
@@ -20,3 +20,9 @@ A modern, third-person survival surveying game set in a dark post-apocalyptic wo
 | [Glossary](specs/glossary.md) | Use one term for each concept. |
 
 The target is one complete, original mission. OpenMW is the preferred engine. Its production adoption depends on the runtime checks in the feasibility document. Values marked *(provisional)* are working defaults to be confirmed by the milestone that first exercises them.
+
+## License
+
+- Source code and machine-read data (Lua, JSON fixtures, `.omwscripts`, tools, tests and configuration): [MIT](LICENSE).
+- Documentation and original media (these specs, art, audio, models and in-game text): [CC BY 4.0](LICENSES/CC-BY-4.0.txt).
+- Third-party assets keep their own licenses, recorded per file in the asset ledger described in [engineering](specs/engineering.md#licensing).

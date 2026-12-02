@@ -27,7 +27,7 @@ The player changes level from the pause menu or settings at any time before the 
 
 Difficulty is a setting, not checkpoint state. A checkpoint restore keeps the current level and spawns the population for that level at its canonical patrol start. The save stores the current level, its timeline and the armed trap IDs.
 
-The report shows active seconds at each level and the lowest level used. The territory unlock is granted at every level *(provisional, see [open questions](open-questions.md))*.
+The report shows active seconds at each level and the lowest level used. The territory unlock is granted at every level. This is an educational game, so learning on Easy is a complete result.
 
 ## Traps (Survival only)
 

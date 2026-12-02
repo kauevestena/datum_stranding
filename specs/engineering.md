@@ -47,6 +47,14 @@ OpenMW `onSave` returns a plain Lua table with `saveVersion = 1` and the fields 
 
 The AI columns are empty for non-AI assets. `tools/check_assets.lua` fails if a packaged file has no row, a row has no file, or a hash differs. Engine resources and notices are audited separately (see [OpenMW feasibility](openmw.md)).
 
+## Licensing
+
+Code and machine-read data are MIT ([LICENSE](../LICENSE)). Documentation and original media are CC BY 4.0 ([LICENSES/CC-BY-4.0.txt](../LICENSES/CC-BY-4.0.txt)). MIT is GPL-compatible, so scripts can run on the GPLv3 OpenMW engine without conflict.
+
+- Every third-party asset needs a ledger row whose license permits redistribution in the package. Prefer CC0, CC BY or MIT. Reject non-commercial and no-derivatives licenses.
+- Anything derived from the Example Suite template keeps that tree's LICENSE and AUTHORS (see [OpenMW feasibility](openmw.md)).
+- Credits list every CC BY attribution the ledger requires.
+
 ## PR conventions
 
 Each PR names the milestone and feature IDs it exercises, attaches the evidence listed in the [roadmap](roadmap.md), and updates the spec and fixture in the same PR when an experiment changes a rule.
