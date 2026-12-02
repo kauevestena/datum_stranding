@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "missionId": "relay-01",
+  "frameId": "relay-valley-enu",
+  "spawnM": [-90, -40, 3],
+  "clearing": {"centerM": [0, 0, 0], "radiusM": 18},
+  "base": {
+    "id": "B01", "markM": [0, 0, 0], "registeredM": [1000, 2000, 100],
+    "permanent": false, "installRadiusM": 1, "setupRadiusM": 3, "setupSeconds": 30,
+    "rangeM": 250
+  },
+  "rover": {"occupyRadiusM": 0.75, "dwellSeconds": 2, "antennaHeightM": 1.8},
+  "quality": {
+    "horizontalMm": {"intercept": 10, "perMetre": 0.06, "perCoverClass": 12},
+    "verticalMm": {"intercept": 18, "perMetre": 0.10, "perCoverClass": 20},
+    "goodMaxMm": [25, 45], "usableMaxMm": [40, 70]
+  },
+  "points": [
+    {"id": "P01", "kind": "control", "markM": [30, 40, 0], "coverClass": 0},
+    {"id": "P02", "kind": "boundary", "markM": [60, 80, 0], "coverClass": 1},
+    {"id": "P03", "kind": "boundary", "markM": [90, 120, 0], "coverClass": 1},
+    {"id": "P04", "kind": "control", "markM": [120, 90, 8], "coverClass": 0},
+    {"id": "P05", "kind": "boundary", "markM": [150, 120, 10], "coverClass": 1}
+  ],
+  "obstructedPatch": {"pointId": "P04", "centerM": [120.5, 90, 8], "radiusM": 0.2, "coverClass": 2},
+  "beyondRangeM": [252, 0, 0],
+  "goldenCases": [
+    {"offsetM": [0, 0, 0], "coverClass": 0, "active": false, "expected": "NO_BASE"},
+    {"offsetM": [30, 40, 0], "coverClass": 0, "active": true, "expected": "GOOD", "expectedMm": [13, 23]},
+    {"offsetM": [60, 80, 0], "coverClass": 1, "active": true, "expected": "USABLE", "expectedMm": [28, 48]},
+    {"offsetM": [90, 120, 0], "coverClass": 2, "active": true, "expected": "LOW_QUALITY", "expectedMm": [43, 73]},
+    {"offsetM": [250, 0, 0], "coverClass": 0, "active": true, "expected": "GOOD", "expectedMm": [25, 43]},
+    {"offsetM": [250.01, 0, 0], "coverClass": 0, "active": true, "expected": "OUT_OF_RANGE"},
+    {"offsetM": [0, 0, 251], "coverClass": 0, "active": true, "expected": "OUT_OF_RANGE"}
+  ]
+}
