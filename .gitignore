@@ -1,0 +1,44 @@
+# Lua, LuaRocks and busted
+lua_modules/
+.luarocks/
+luacov.*.out
+*.rock
+
+# Local OpenMW runs: logs, throwaway profiles and saves
+*.log
+/profile/
+/saves/
+
+# Local engine and Example Suite checkouts (reference them by absolute path)
+/vendor/
+/openmw-*/
+/example-suite/
+
+# Packaging output
+/build/
+/dist/
+/*.tar.gz
+/*.zip
+
+# Blender backups and autosaves
+*.blend1
+*.blend2
+*.blend@
+
+# Python helper caches
+__pycache__/
+*.pyc
+.venv/
+
+# Editors and operating systems
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Secrets and machine-local settings
+.env
+.env.*
+.claude/settings.local.json
