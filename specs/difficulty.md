@@ -4,12 +4,14 @@ The player can change difficulty at any moment. Difficulty changes only the peri
 
 ## Levels
 
+Level names appear in English and pt-BR (see [localization](localization.md)).
+
 | Level | Purpose | Perils |
 | --- | --- | --- |
-| Easy | Teaching. Learn the kit, the refuge and the survey without pressure. | No creatures and no traps. Nothing can damage the player, so incapacitation cannot happen. Extra contextual prompts explain the base at B01, occupation at P01 and the obstruction at the P04 patch. |
-| Medium (default) | The intended first run. | Two creatures (patrols C1 and C2) that are easier to defeat: 2 pistol or 4 facão hits, 25 damage per hit (4 hits incapacitate), 25 m sight, 4.0 m/s pursuit, slower attacks and an 8 s search. |
-| Hard | More tough creatures. | Four creatures (C1–C4): 4 pistol or 8 facão hits, 34 damage per hit (3 hits incapacitate), 35 m sight, 4.5 m/s pursuit and a 12 s search. |
-| Survival | Hard with a new peril. | Everything in Hard, plus four traps set by the creatures and the hunch that warns of them. |
+| Easy · Fácil | Teaching. Learn the kit, the refuge and the survey without pressure. | No creatures and no traps. Nothing can damage the player, so incapacitation cannot happen. Extra contextual prompts explain the base at B01, occupation at P01 and the obstruction at the P04 patch. |
+| Medium · Médio (default) | The intended first run. | Two creatures (patrols C1 and C2) that are easier to defeat: 2 pistol or 4 facão hits, 25 damage per hit (4 hits incapacitate), 25 m sight, 4.0 m/s pursuit, slower attacks and an 8 s search. |
+| Hard · Difícil | More tough creatures. | Four creatures (C1–C4): 4 pistol or 8 facão hits, 34 damage per hit (3 hits incapacitate), 35 m sight, 4.5 m/s pursuit and a 12 s search. |
+| Survival · Sobrevivência | Hard with a new peril. | Everything in Hard, plus four traps set by the creatures and the hunch that warns of them. |
 
 All levels use the same original creature model and animations, so the asset-cost risk in the [roadmap](roadmap.md#prototype-decisions-to-revisit) is unchanged. “Tougher” means stats only. An optional tint may distinguish Hard creatures.
 

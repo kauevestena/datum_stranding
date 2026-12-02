@@ -30,6 +30,17 @@ This page turns the walkthrough in the [field mission](field-mission.md#space-ar
 
 The playable area spans roughly east −120 to 230 and north −60 to 190. Terrain outside it is silhouette only: rocks, fog and abandoned utility works.
 
+## Clues
+
+Four optional clue props (see [world and story](world-and-story.md#relay-valley-story-beats)). Each is at least 4 m from every mark, so it never competes with survey actions:
+
+| ID | Position | Prop | Notes |
+| --- | --- | --- | --- |
+| K01 | [118, 96, 8] | Old crew's field book | Inside the pump-house ruin, reached through its doorway. 6.3 m from P04. |
+| K02 | [204, 164, 12] | Relay logger | At the foot of the broken repeater. |
+| K03 | [22, 14, 1] | Rationing notice | Nailed to the broken mast on the approach. |
+| K04 | [−12, 10, 0] | Surveyors' memorial plate | Inside the refuge, 15.6 m from B01, near its edge. |
+
 ## Cover regions
 
 Cover regions set the class the rover HUD shows away from survey points (horizontal containment, the last listed region wins, untagged is open):
@@ -76,4 +87,4 @@ Fixed late afternoon with no day cycle. Weather varies fog density only. The cle
 
 ## Content checks
 
-Before play, content validation confirms: every point is within range, the repeater is beyond it, the P04 patch lies wholly inside P04's occupation tolerance with a clear stance beside it, both respawns are where this page says, each point's region class matches its own class, every trap site meets the exclusion rules and lies on a path, and every patrol, spawn and retreat node is clear of the refuge. In the greybox, walk a test actor to each mark, through both paths and around each trap site.
+Before play, content validation confirms: every point is within range, the repeater is beyond it, the P04 patch lies wholly inside P04's occupation tolerance with a clear stance beside it, both respawns are where this page says, each point's region class matches its own class, every trap site meets the exclusion rules and lies on a path, every clue is at least 4 m from every mark, and every patrol, spawn and retreat node is clear of the refuge. In the greybox, walk a test actor to each mark, through both paths and around each trap site.

@@ -1,0 +1,89 @@
+# Localization
+
+The game ships in two languages. **English (`en`) is the main, default and source language. Brazilian Portuguese (`pt-BR`) is the second.** Every player-facing string exists in both. Specs and code comments stay in English.
+
+## Rules
+
+| ID | Rule |
+| --- | --- |
+| L01 · Default | A fresh profile starts in English. The language selector in settings lists “English” and “Português (Brasil)”, each written in its own language. |
+| L02 · Switching | The language can be changed in settings at any time. If the engine can reload strings at runtime, the change applies immediately. Otherwise it applies on restart and the menu says so. M0a decides which. |
+| L03 · Keys only | Every player-facing string is looked up by key from a string table. The survey and mission domain never produces text: it returns codes (reason codes, states, IDs, numbers) and the adapters localize them. No player-facing literal may appear in Lua code. |
+| L04 · Language-free data | Saves, the ledger and the frozen report store codes and numbers, never rendered text. A report therefore re-renders in the current language, and a save made in one language loads in the other. |
+| L05 · Identifiers | IDs are never translated: P01–P05, B01, K01–K04, C1–C4, T01–T08 and frame/mission IDs. |
+| L06 · Numbers and units | Metric everywhere. English uses a decimal point (13.5 mm, 110.0 m). pt-BR uses a decimal comma (13,5 mm; 110,0 m). There are no thousands separators in the HUD. Display rounding is the same in both: whole millimetres for H/V, 0.1 m for lengths, whole seconds for timers. |
+| L07 · Protagonist gender | pt-BR strings that refer to the Surveyor choose masculine or feminine forms from the save's protagonist choice. English text has no variants. |
+| L08 · Length budget | HUD message line: at most 48 characters in English and 60 in pt-BR. Other HUD labels: pt-BR may be up to 30 % longer than English. Layout is checked at 1280×720 in both languages (N04, N08). |
+| L09 · Fonts | Every UI font must render the pt-BR characters á à â ã é ê í ó ô õ ú ç and their capitals. The asset audit checks this with a test string. |
+| L10 · Audio | No voice-over in the slice. Sounds carry no words, so audio is shared by both languages. |
+| L11 · Titles | English: **DS: Twilight of Surveying**. pt-BR: **DS: Crepúsculo da Agrimensura** *(proposed, Q13)*. Mission name: “Relay Valley” / “Vale da Repetidora”. |
+
+## String format
+
+Strings use ICU MessageFormat, the format OpenMW's Lua localization documents (verified in M0a, see [OpenMW feasibility](openmw.md)). Gender uses `select` on a `gender` argument whose values are `masc` and `fem`. ICU requires an `other` branch, and here it repeats the masculine form; it is never reached in practice.
+
+```yaml
+# en.yaml
+briefing.greeting: "Surveyor,"
+hud.reason.OUT_OF_RANGE: "Out of range of {base}. Move closer."
+
+# pt_BR.yaml
+briefing.greeting: "{gender, select, masc {Agrimensor,} fem {Agrimensora,} other {Agrimensor,}}"
+hud.reason.OUT_OF_RANGE: "Fora do alcance de {base}. Aproxime-se."
+```
+
+Keys are dotted, lowercase and grouped by area: `hud.*`, `menu.*`, `report.*`, `journal.*`, `story.*`, `difficulty.*`. Reason and state keys embed their code (`hud.reason.LOW_QUALITY`).
+
+## Workflow
+
+1. Write or change the English string first. English is the source of truth.
+2. Add or update the pt-BR string in the same PR. A missing translation fails CI. It never silently falls back to English in a shipping build.
+3. `tools/check_l10n.lua` (see [engineering](engineering.md)) fails on missing or extra keys, placeholders that differ between languages, a pt-BR gender string without both forms, and lines over the length budget.
+4. A native pt-BR speaker (the owner) reviews every player-facing string before M6.
+
+## Terminology
+
+Use the pt-BR term in the [glossary](glossary.md) for every surveying concept. One collision needs care: **checkpoint** must not be translated as “ponto de controle”, which in surveying means *control point*. Use “ponto de retorno” for checkpoints.
+
+Status labels that describe the player avoid gendered adjectives. For example “NO REFÚGIO” and “SEM PROTEÇÃO” replace “protegido/protegida” and “exposto/exposta” (see [controls and HUD](controls-and-hud.md#feedback-states)).
+
+## Draft pt-BR story texts
+
+Translations of the English drafts in [world and story](world-and-story.md#draft-texts-english-source). Forms in `[masc|fem]` become a `select` on the protagonist's gender. *(Provisional, for owner review, Q14.)*
+
+**Briefing.**
+> [Agrimensor|Agrimensora],
+> A Cooperativa Aurora tem arame para uma única cerca no Vale da Repetidora, e nem um metro a mais. O registro da antiga equipe lista cinco marcos lá. Coloque a base de novo em operação no B01, meça os cinco e traga os números para casa. Sem eles, cercamos às cegas, e uma cerca no lugar errado é pior que nenhuma.
+> Os satélites ainda respondem. Ninguém sabe por quanto tempo.
+> — Cooperativa Aurora
+
+**K01 · Caderneta de campo.**
+> Dia 3. Base no B01 de novo. Todos os satélites ainda cantam: sinais limpos, órbitas atualizadas. Foi o chão que ficou em silêncio.
+> Dia 4. Nenhuma resposta da repetidora. P04 registrado. Alguma coisa andou pela crista ontem à noite e não deixou rastros que eu soubesse ler. Vou deixar o registro na clareira. A luz lá ainda resiste.
+
+**K02 · Registrador da repetidora.**
+> REPETIDORA RV-2 · ENLACE DE CORREÇÕES: FORA DO AR
+> ORIGEM: CENTRO DE CONTROLE 7 · MODO: AUTÔNOMO · OPERADORES NO LOCAL: 0
+> ATUALIZAÇÃO DA CONSTELAÇÃO: OK
+> ÚLTIMA SESSÃO DE USUÁRIO LOCAL: --:--:--
+
+**K03 · Aviso de racionamento.**
+> AVISO. O arame está racionado. Nenhum mourão vai para o chão antes que a agrimensura marque a linha. Cada metro economizado é um metro para a próxima família.
+> — Cooperativa Aurora
+
+**K04 · Placa memorial.**
+> Aos agrimensores e às agrimensoras do vale. Mediram para que pudéssemos ficar.
+> R. Okafor · L. Brandão · M. Sato · J. Ferreira
+> *(espaço para mais nomes)*
+
+**Linha de cerca no relatório.**
+> Linha de cerca P02–P03–P05: {length} m · pior precisão horizontal {worstH} mm
+
+**Mensagem final.**
+> [Agrimensor|Agrimensora], os números chegaram. A cooperativa pode encomendar {length} m de arame para a linha do vale, na medida certa. As famílias começam a construir ao amanhecer. Obrigado. Mais uma vez.
+
+## Acceptance
+
+| ID | What the player does or sees | Acceptance check |
+| --- | --- | --- |
+| F16 · Language | The game starts in English. The player can switch to Português (Brasil) in settings and play the whole mission, including the briefing, HUD, messages, journal, clues, map, report and menus, in either language. pt-BR text follows the protagonist choice. | From a fresh profile see English. Switch to pt-BR and complete the mission with no English string visible (IDs excepted). Do it once with each protagonist and confirm the gendered forms. Load a save made in English while in pt-BR and see the report in pt-BR with comma decimals. Check diacritics in every font and that no HUD text overlaps at 1280×720. |

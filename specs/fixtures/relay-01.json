@@ -32,6 +32,13 @@
   ],
   "beyondRangeM": [252, 0, 0],
   "repeaterM": [205, 165, 12],
+  "boundaryLine": {"pointIds": ["P02", "P03", "P05"], "expectedLengthM": 110},
+  "clues": [
+    {"id": "K01", "kind": "mystery", "positionM": [118, 96, 8]},
+    {"id": "K02", "kind": "mystery", "positionM": [204, 164, 12]},
+    {"id": "K03", "kind": "world", "positionM": [22, 14, 1]},
+    {"id": "K04", "kind": "world", "positionM": [-12, 10, 0]}
+  ],
   "layout": {
     "roadM": [[-110, -48, 3], [-90, -40, 3], [-50, -28, 2], [-20, -14, 0], [10, 10, 0], [26, 36, 0], [40, 60, 0], [60, 80, 0]],
     "rockM": {"centerM": [-62, -36, 2], "radiusM": 3},

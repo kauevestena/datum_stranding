@@ -4,7 +4,7 @@ How the code, content and evidence are organised. These conventions are *(provis
 
 ## Language and runtime
 
-The survey and mission rules are pure Lua 5.1, so the same files run inside OpenMW 0.51.0 and headless under LuaJIT 2.1. The rules in [survey model](survey-model.md#implementation-constraints) apply. Engine adapters are thin OpenMW scripts that convert engine data to plain tables, call the rules and apply the results.
+The survey and mission rules are pure Lua 5.1, so the same files run inside OpenMW 0.51.0 and headless under LuaJIT 2.1. The rules in [survey model](survey-model.md#implementation-constraints) apply. Engine adapters are thin OpenMW scripts that convert engine data to plain tables, call the rules and apply the results. The rules return codes and numbers only. The adapters turn them into text through the string tables in [localization](localization.md).
 
 ## Repository layout
 
@@ -19,9 +19,12 @@ content/                OpenMW data directory for the game
   datum.omwgame / .omwaddon
   scripts/datum/        global coordinator, player adapter, creature adapter
   meshes/ textures/ sound/ fonts/
+  l10n/DS/en.yaml       English source strings (locale file naming verified in M0a)
+  l10n/DS/pt_BR.yaml    Brazilian Portuguese strings
 tools/
   gen_fixture.lua       JSON → Lua table
   check_assets.lua      compares the package with the asset ledger
+  check_l10n.lua        key parity, placeholders, gender forms, length budgets
 assets/ledger.csv       provenance for every shipped file
 specs/                  this specification
 ```
@@ -32,7 +35,7 @@ The engine probe in `specs/probe` stays a test-only profile and never ships.
 
 - Run the domain suite with `busted --lua=luajit tests/` from the repository root. It must pass with no window, audio, actor or engine (N05).
 - `tools/gen_fixture.lua` uses the pure-Lua `dkjson` library at build time only. A test loads both the JSON and the generated table and asserts they are deeply equal, so the generated file can't drift.
-- CI (GitHub Actions on Ubuntu) installs LuaJIT, LuaRocks, busted and dkjson, regenerates the fixture, fails if it differs from the committed file, and runs the suite. Engine smoke runs stay manual until a headless OpenMW run is reliable in CI.
+- CI (GitHub Actions on Ubuntu) installs LuaJIT, LuaRocks, busted and dkjson, regenerates the fixture, fails if it differs from the committed file, runs `tools/check_l10n.lua` and runs the suite. Engine smoke runs stay manual until a headless OpenMW run is reliable in CI.
 - Numeric comparisons in tests use 0.001 m and 0.01 mm (N02). Threshold decisions use unrounded values.
 
 ## Saves
