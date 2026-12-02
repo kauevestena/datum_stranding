@@ -1,0 +1,37 @@
+# Implementation order and release gates
+
+The deliverable is a playable job from road entry to delivery of the five observations. Start with M0a. A milestone is one reviewable PR unless the table splits it explicitly. Each PR should name the feature IDs it exercises, add the indicated evidence and revise the specification if the experiment changes a rule.
+
+| Order | Depends on | Deliverable | Evidence required to close |
+| --- | --- | --- | --- |
+| M0a · Original greybox | Reproducible template probe | Pin the toolchain and asset sources. Create one original cell, survey prop, rig, kit and creature placeholder. Calibrate ENU. Demonstrate third-person walking/running, collision, activation and one custom HUD message. | Clean-profile command and config, asset ledger, three-axis calibration results, in-game capture and missing-resource audit. Exercise F01/F11. |
+| M0b · Encounter and persistence spike | M0a | One test scene exercises a native or scripted pistol and facão, creature pursuit, immunity at the clearing edge, interrupted timer and restored save. Use a disposable scene. | Record the result of every experiment in the [feasibility table](openmw.md), evidence for both tools, unresolved defects and an adopt/rework/reconsider decision. Production OpenMW milestones depend on adoption. |
+| M1 · Survey domain | Mission fixture only. May proceed while M0 is open. | Implement pure geometry, base selection, initialization, occupation, classes and coordinate reduction using the fixture as input. | Repeatable headless tests for all [survey contract cases](survey-model.md), invalid content, timestep variation, reference bias, two-base overlap and F12. |
+| M2 · Establish reference | Adoption, M1 | Playable opening approach, inventory, real scale, authored refuge and installable base. Connect HUD, 30 s reset behavior and active-base checkpoint. | F01–F04 setup checks plus one synthetic hostile hit at the boundary. Pause/load at 29 s and step across both circle edges. A second install cannot duplicate a receiver. |
+| M3 · Survey the corridor | M2 | Place the five marks, cover patch and out-of-range landmark. Connect a short occupation, reason messages, map, ledger and a return objective. | F04/F05/F11. Walk both paths, collect the five points in two orders, test cancellation during the dwell, and compare measured results with fixture expectations at mark centers. |
+| M4 · Field survival | M3 | Add patrol, cover, escape, dodge, tagged brush and both field tools. Connect incapacitation to entry/active-base checkpoints. | F02/F06–F08. Record a no-kill completion route, each tool interaction, and a failed excursion with exact state after restore. Repeat a boundary attack after reloading. |
+| M5 · Delivery and debrief | M4 | Guard submission, report precision/time/survival/kit and persist the territory unlock. Add the short fiction/field note and the planning comparison. | F09/F10, duplicate submissions, reload after completion, reference-shift fixture and a recorded start-to-report traversal. |
+| M6 · Distributable slice | M5 | Package one original mission, controls, credits and clean configuration. Measure a complete run on a named desktop. | All F01–F12 checks (F12 domain only), quality gates below, two fresh-profile runs including a retry, and verified asset manifest. Expansion starts after sign-off on this build. |
+
+## Nonfunctional acceptance
+
+| ID | Target and test |
+| --- | --- |
+| N01 · Standalone | Launch unpacked build on a clean target system without installed Morrowind, an existing OpenMW profile, game archives or a network connection. Reach the report and reload. Check actual content list, missing resources, packaged licenses and audio in the shipping build. |
+| N02 · Repeatability | Run the same input trace twice with fixed mission content. Match ledger, quality, progress transitions and report except presentation. Compare continuous numeric values to 0.001 m / 0.01 mm in test output. Use unrounded inputs for threshold decisions. |
+| N03 · Responsiveness | Provisional desktop target: at 1280×720, median at least 30 FPS and 95th-percentile frame time at most 50 ms over one recorded forest traversal after warm-up. Record OS, CPU, GPU, engine/settings, duration and sample count. Measure a second traversal and flag worsening stalls. Declare reference hardware in M0a. The offscreen smoke is ineligible as a performance benchmark. |
+| N04 · Usability | Interact, stow, survey, read the map, defend and submit from third person with keyboard/mouse. Display current bindings. At 1280×720 the reason, timer and pending point IDs remain readable without overlay collisions. Test muted sound and monochrome. |
+| N05 · Scientific separation | Survey-domain tests execute without a window, audio, actor or engine runtime. Changing creature health, fog color or weapon art while replaying identical survey inputs leaves results unchanged. A separate playtest asks the player to identify the base, explain the failed edge reading and name one fictional aid. |
+| N06 · Save integrity | Save/load before and after activation, with a partial ledger, mid-dwell and after delivery. Verify exact recovery policy and no duplicated point, ammunition, kit or report. Reject unknown save versions with a visible reason. |
+| N07 · Content iteration | Change the correction radius and one cover tag in a test definition. Replay the same trace and observe only the predicted coverage/quality changes. A broken point ID or invalid radius must fail content validation before play. |
+
+## Prototype decisions to revisit
+
+| Decision / risk | Working rule | When and how to resolve |
+| --- | --- | --- |
+| Losing initialization may frustrate players | Reset on leaving the 3 m circle. Show the reset immediately. | M2 playtest two deliberate exits. Compare pause/resume only if resets confuse players, then revise the fixture and tests together. |
+| Boundary crossings and pending hits | Physical position inside the marked refuge grants immediate protection, even before the base is online. | M0b tests native attacks around the crossing frame and repeated transitions. A failure blocks adoption until a working guard is demonstrated. |
+| Modern kit with legacy animations | Both the brush-clearing facão and limited-ammo pistol are mandatory. Use placeholder poses for the spike. | M0b verifies each in third person. M4 tunes ammunition, creature reach, sight/search times and dodge recovery against the zero-kill route. |
+| Flat binary signal vs teachable precision | Use a hard correction limit, a graded model within it and a reversible obstruction near P04. | M3 checks whether a player can distinguish “move into coverage” from “change stance.” Tune coefficients with golden cases and keep all five points achievable. |
+| Recovery costs and mission length | Two checkpoints. Incapacitation after activation loses that excursion’s points. Initial playtest target is 8–15 minutes for a first successful run. | M4 logs retries, lost points and travel time. If most playtime is repetition, test a different banking rule and update F08. |
+| Engine/package portability and asset cost | First target is Linux desktop x86-64. Keep an offline clean profile, a small landscape and one creature. | M0a pins an export preset/toolchain and declares hardware. M6 qualifies the package on another clean installation. Additional OS builds and campaign territory are separate decisions. |
