@@ -3,13 +3,15 @@
   "missionId": "relay-01",
   "frameId": "relay-valley-enu",
   "spawnM": [-90, -40, 3],
+  "checkpointSpawnM": [4, -3, 0],
   "clearing": {"centerM": [0, 0, 0], "radiusM": 18},
   "base": {
     "id": "B01", "markM": [0, 0, 0], "registeredM": [1000, 2000, 100],
     "permanent": false, "installRadiusM": 1, "setupRadiusM": 3, "setupSeconds": 30,
-    "rangeM": 250
+    "submitRadiusM": 3, "rangeM": 250
   },
-  "rover": {"occupyRadiusM": 0.75, "dwellSeconds": 2, "antennaHeightM": 1.8},
+  "rover": {"targetRadiusM": 3, "occupyRadiusM": 0.75, "dwellSeconds": 2, "antennaHeightM": 1.8},
+  "timing": {"maxStepSeconds": 0.25, "completionEpsilonSeconds": 1e-9},
   "quality": {
     "horizontalMm": {"intercept": 10, "perMetre": 0.06, "perCoverClass": 12},
     "verticalMm": {"intercept": 18, "perMetre": 0.10, "perCoverClass": 20},
@@ -23,7 +25,65 @@
     {"id": "P05", "kind": "boundary", "markM": [150, 120, 10], "coverClass": 1}
   ],
   "obstructedPatch": {"pointId": "P04", "centerM": [120.5, 90, 8], "radiusM": 0.2, "coverClass": 2},
+  "coverRegions": [
+    {"id": "FOREST", "coverClass": 1, "polygonEN": [[45, 60], [170, 60], [170, 140], [45, 140]]},
+    {"id": "WEED-CUT", "coverClass": 0, "polygonEN": [[66, 78], [112, 92], [112, 100], [66, 86]]},
+    {"id": "PUMP-YARD", "coverClass": 0, "circleEN": {"center": [120, 90], "radiusM": 8}}
+  ],
   "beyondRangeM": [252, 0, 0],
+  "repeaterM": [205, 165, 12],
+  "layout": {
+    "roadM": [[-110, -48, 3], [-90, -40, 3], [-50, -28, 2], [-20, -14, 0], [10, 10, 0], [26, 36, 0], [40, 60, 0], [60, 80, 0]],
+    "rockM": {"centerM": [-62, -36, 2], "radiusM": 3},
+    "brokenMastM": [22, 14, 1],
+    "shelteredPathM": [[60, 80, 0], [68, 104, 1], [90, 120, 0], [108, 112, 5], [114, 98, 7]],
+    "weedCutPathM": [[60, 80, 0], [76, 82, 2], [84, 84, 2], [100, 90, 4], [114, 98, 7]],
+    "rejoinM": [114, 98, 7],
+    "finalLegM": [[114, 98, 7], [135, 110, 9], [150, 120, 10]],
+    "repeaterPathM": [[150, 120, 10], [170, 140, 12], [205, 165, 12]],
+    "pumpHouse": {"centerM": [118, 95, 8], "sizeM": [6, 4, 4]},
+    "ridgeM": [[140, 140, 14], [200, 150, 16]],
+    "brushPatches": [{"id": "BR01", "centerM": [84, 84, 2], "radiusM": 3}],
+    "patrols": [
+      {"id": "C1", "minDifficulty": "medium", "nodesM": [[70, 100, 2], [100, 128, 4], [130, 118, 8], [104, 92, 5]]},
+      {"id": "C2", "minDifficulty": "medium", "nodesM": [[140, 130, 10], [165, 125, 12], [160, 100, 10], [135, 105, 8]]},
+      {"id": "C3", "minDifficulty": "hard", "nodesM": [[45, 55, 0], [60, 95, 1], [40, 110, 1], [30, 75, 0]]},
+      {"id": "C4", "minDifficulty": "hard", "nodesM": [[180, 150, 13], [210, 160, 13], [195, 130, 12]]}
+    ],
+    "spawnNodesM": [[100, 140, 5], [175, 95, 11], [20, 120, 1], [215, 175, 14]],
+    "retreatNodesM": [[42, -38, 1], [-44, 34, 2], [55, 25, 1]],
+    "trapSites": [
+      {"id": "T01", "centerM": [48, 68, 0]},
+      {"id": "T02", "centerM": [73.5, 108, 1]},
+      {"id": "T03", "centerM": [99, 116, 3]},
+      {"id": "T04", "centerM": [76, 82, 2]},
+      {"id": "T05", "centerM": [100, 90, 4]},
+      {"id": "T06", "centerM": [131, 108, 9]},
+      {"id": "T07", "centerM": [170, 140, 12]},
+      {"id": "T08", "centerM": [-40, -22, 1]}
+    ]
+  },
+  "encounter": {
+    "defaultDifficulty": "medium",
+    "player": {"health": 100, "walkMps": 1.6, "runMps": 5.0, "jumpEnabled": false, "refugeRegenPerSecond": 10},
+    "dodge": {"distanceM": 2.5, "durationSeconds": 0.35, "invulnerableSeconds": 0.25, "cooldownSeconds": 1.0},
+    "pistol": {"rounds": 6, "damage": 25},
+    "facao": {"damage": 12.5, "brushCutsToClear": 1},
+    "noiseRadiusM": {"walk": 5, "run": 15, "dodge": 8, "facaoCut": 12, "shot": 60, "trapTrigger": 30},
+    "creatureCommon": {"patrolMps": 2.0, "fieldOfViewDeg": 110, "attackReachM": 2, "retreatMinFromClearingM": 25, "spawnMinDistanceM": 40},
+    "difficulties": {
+      "easy": {"creatures": 0, "traps": 0, "teachingPrompts": true},
+      "medium": {"creatures": 2, "traps": 0, "creatureHealth": 50, "hitDamage": 25, "sightM": 25, "pursueMps": 4.0, "windupSeconds": 0.8, "recoverySeconds": 1.5, "searchSeconds": 8},
+      "hard": {"creatures": 4, "traps": 0, "creatureHealth": 100, "hitDamage": 34, "sightM": 35, "pursueMps": 4.5, "windupSeconds": 0.6, "recoverySeconds": 1.2, "searchSeconds": 12},
+      "survival": {"creatures": 4, "traps": 4, "creatureHealth": 100, "hitDamage": 34, "sightM": 35, "pursueMps": 4.5, "windupSeconds": 0.6, "recoverySeconds": 1.2, "searchSeconds": 12}
+    },
+    "trap": {
+      "triggerRadiusM": 1.0, "damage": 40, "immobiliseSeconds": 2,
+      "seedSalt": 1009, "epochMultiplier": 7919,
+      "exclusion": {"minFromClearingCenterM": 23, "minFromMarkM": 6, "minBetweenTrapsM": 3}
+    },
+    "hunch": {"warnSecondsAhead": 1.0, "minWarnDistanceM": 1.5, "rearmDistanceM": 3.0}
+  },
   "goldenCases": [
     {"offsetM": [0, 0, 0], "coverClass": 0, "active": false, "expected": "NO_BASE"},
     {"offsetM": [30, 40, 0], "coverClass": 0, "active": true, "expected": "GOOD", "expectedMm": [13, 23]},
@@ -31,6 +91,30 @@
     {"offsetM": [90, 120, 0], "coverClass": 2, "active": true, "expected": "LOW_QUALITY", "expectedMm": [43, 73]},
     {"offsetM": [250, 0, 0], "coverClass": 0, "active": true, "expected": "GOOD", "expectedMm": [25, 43]},
     {"offsetM": [250.01, 0, 0], "coverClass": 0, "active": true, "expected": "OUT_OF_RANGE"},
-    {"offsetM": [0, 0, 251], "coverClass": 0, "active": true, "expected": "OUT_OF_RANGE"}
+    {"offsetM": [0, 0, 251], "coverClass": 0, "active": true, "expected": "OUT_OF_RANGE"},
+    {"label": "P03 nominal", "offsetM": [90, 120, 0], "coverClass": 1, "active": true, "expected": "USABLE", "expectedBaselineM": 150, "expectedMm": [31, 53]},
+    {"label": "P04 nominal", "offsetM": [120, 90, 8], "coverClass": 0, "active": true, "expected": "GOOD", "expectedBaselineM": 150.213182, "expectedMm": [19.012791, 33.021318]},
+    {"label": "P04 patch", "offsetM": [120.5, 90, 8], "coverClass": 2, "active": true, "expected": "LOW_QUALITY", "expectedBaselineM": 150.612914, "expectedMm": [43.036775, 73.061291]},
+    {"label": "P05 nominal", "offsetM": [150, 120, 10], "coverClass": 1, "active": true, "expected": "USABLE", "expectedBaselineM": 192.353841, "expectedMm": [33.54123, 57.235384]},
+    {"label": "repeater", "offsetM": [205, 165, 12], "coverClass": 0, "active": true, "expected": "OUT_OF_RANGE", "expectedBaselineM": 263.427409}
+  ],
+  "reductionCases": [
+    {"label": "P01", "markM": [30, 40, 0], "registeredM": [1000, 2000, 100], "antennaHeightM": 1.8, "expectedGroundM": [1030, 2040, 100]},
+    {"label": "P01 reference +2 m east", "markM": [30, 40, 0], "registeredM": [1002, 2000, 100], "antennaHeightM": 1.8, "expectedGroundM": [1032, 2040, 100]},
+    {"label": "P01 antenna 2.1 m", "markM": [30, 40, 0], "registeredM": [1000, 2000, 100], "antennaHeightM": 2.1, "expectedGroundM": [1030, 2040, 100]},
+    {"label": "P05", "markM": [150, 120, 10], "registeredM": [1000, 2000, 100], "antennaHeightM": 1.8, "expectedGroundM": [1150, 2120, 110]}
+  ],
+  "twoBaseCases": {
+    "secondBase": {"id": "B02", "markM": [300, 0, 0], "registeredM": [1300, 2000, 100], "permanent": true, "rangeM": 250},
+    "cases": [
+      {"positionM": [280, 0, 0], "expectedBase": "B02"},
+      {"positionM": [150, 0, 0], "expectedBase": "B01"},
+      {"positionM": [100, 0, 0], "expectedBase": "B01"}
+    ]
+  },
+  "trapSelectionCases": [
+    {"epoch": 0, "expected": ["T07", "T03", "T06", "T08"]},
+    {"epoch": 1, "expected": ["T08", "T04", "T06", "T03"]},
+    {"epoch": 2, "expected": ["T01", "T05", "T02", "T04"]}
   ]
 }

@@ -1,0 +1,79 @@
+# Relay Valley layout
+
+This page turns the walkthrough in the [field mission](field-mission.md#space-art-and-sound) into placeable coordinates. All positions are ENU metres in `relay-valley-enu`, from the fixture's top level and its `layout` block. The greybox (M0a/M3) places these first. Positions are *(provisional)* until the greybox walk confirms reachability and scale. If terrain forces a move, update the fixture and rerun the content checks.
+
+## Landmarks and route
+
+| Element | Position | Purpose |
+| --- | --- | --- |
+| Entry spawn | [-90, -40, 3] | On the exposed service road southwest of the clearing. Entry checkpoint respawn. |
+| Rock | [-62, -36, 2], radius 3 m | Collidable obstacle beside the road for the F01 collision check. |
+| Broken mast | [22, 14, 1] | Just past the clearing as seen from the spawn, so it frames the clearing from the road. |
+| Clearing / refuge | center [0, 0, 0], radius 18 m (horizontal) | Fixed sunlit refuge with stakes at the boundary. |
+| B01 benchmark | [0, 0, 0] | Install, setup and submit site. |
+| Checkpoint spawn | [4, -3, 0] | Active-base checkpoint respawn: inside the refuge, 5 m from B01, outside the setup radius. |
+| Service road | polyline `roadM`, from [-110, -48] through the clearing to P02 | Open (cover 0). P01 sits beside it. |
+| P01 | [30, 40, 0] | Teaches occupation beside the open road. |
+| P02 | [60, 80, 0] | Forest edge. The paths split here. |
+| Sheltered path | `shelteredPathM`: P02 → [68, 104] → P03 → [108, 112] → rejoin | Winding, under canopy (cover 1), longer. |
+| Weed cut | `weedCutPathM`: P02 → brush BR01 → [100, 90] → rejoin | Exposed (cover 0) and quicker. Brush patch BR01 at [84, 84, 2], radius 3 m, blocks it until cut. |
+| P03 | [90, 120, 0] | On the sheltered path. |
+| Rejoin | [114, 98, 7] | Both paths meet beside the pump house, before the last mark. |
+| Pump house | center [118, 95, 8], footprint 6 × 4 m, 4 m tall | Ruin north of P04. Its walls break line of sight for the F07 escape. It stands north of the mark, away from the obstructed patch on the east side. |
+| P04 | [120, 90, 8] | In the open pump-house yard (cover 0). |
+| P04 obstruction | patch center [120.5, 90, 8], radius 0.2 m (cover 2) | A fallen tank or pipe rack overhangs the east side of the mark. Within tolerance, so one step west gives a clear stance over the same monument. |
+| Final leg | `finalLegM`: rejoin → [135, 110] → P05 | Climbs toward the ridge. |
+| P05 | [150, 120, 10] | Closes the boundary near the ridge. |
+| Ridge | [140, 140, 14] → [200, 150, 16] | Skyline that bounds the playable area to the north. |
+| Repeater path | `repeaterPathM`: P05 → [170, 140] → repeater | Optional detour to demonstrate signal loss. |
+| Broken repeater | [205, 165, 12] | 263.4 m from B01, beyond the 250 m range: corrections are lost on the way. The domain-only range case `beyondRangeM` [252, 0, 0] stays in the fixture for tests and is not placed in the world. |
+
+The playable area spans roughly east −120 to 230 and north −60 to 190. Terrain outside it is silhouette only: rocks, fog and abandoned utility works.
+
+## Cover regions
+
+Cover regions set the class the rover HUD shows away from survey points (horizontal containment, the last listed region wins, untagged is open):
+
+| Region | Shape | Class |
+| --- | --- | --- |
+| FOREST | rectangle east 45–170, north 60–140 | 1 |
+| WEED-CUT | quadrilateral along the weed cut | 0 |
+| PUMP-YARD | circle at [120, 90], radius 8 m | 0 |
+
+At each survey point the region class equals the point's own class, so the HUD and the observation agree.
+
+## Creature routes
+
+| Patrol | Levels | Nodes |
+| --- | --- | --- |
+| C1 | Medium and up | [70, 100] → [100, 128] → [130, 118] → [104, 92], loops past the pump house |
+| C2 | Medium and up | [140, 130] → [165, 125] → [160, 100] → [135, 105], around P05 |
+| C3 | Hard and up | [45, 55] → [60, 95] → [40, 110] → [30, 75], forest edge near P01–P02 |
+| C4 | Hard and up | [180, 150] → [210, 160] → [195, 130], toward the repeater |
+
+Every patrol node is at least 25 m from the clearing center. Spawn nodes for creatures added mid-mission: [100, 140], [175, 95], [20, 120], [215, 175]. Retreat nodes outside the refuge: [42, −38], [−44, 34], [55, 25]. Place each retreat node behind a rock or ruin that hides it from the clearing.
+
+## Trap sites (Survival)
+
+Eight candidate sites lie on the authored paths, and four are armed per attempt (see [difficulty](difficulty.md#traps-survival-only)):
+
+| ID | Position | Path |
+| --- | --- | --- |
+| T01 | [48, 68, 0] | Road, between P01 and P02 |
+| T02 | [73.5, 108, 1] | Sheltered path, before P03 |
+| T03 | [99, 116, 3] | Sheltered path, after P03 |
+| T04 | [76, 82, 2] | Weed cut, before the brush |
+| T05 | [100, 90, 4] | Weed cut, after the brush |
+| T06 | [131, 108, 9] | Final leg |
+| T07 | [170, 140, 12] | Repeater path |
+| T08 | [−40, −22, 1] | Service road, approach |
+
+Each path is wide enough at every site to step around the trigger radius.
+
+## Time and weather
+
+Fixed late afternoon with no day cycle. Weather varies fog density only. The clearing stays sunlit in every weather, so light and birdsong always identify the refuge.
+
+## Content checks
+
+Before play, content validation confirms: every point is within range, the repeater is beyond it, the P04 patch lies wholly inside P04's occupation tolerance with a clear stance beside it, both respawns are where this page says, each point's region class matches its own class, every trap site meets the exclusion rules and lies on a path, and every patrol, spawn and retreat node is clear of the refuge. In the greybox, walk a test actor to each mark, through both paths and around each trap site.

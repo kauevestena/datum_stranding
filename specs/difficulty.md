@@ -1,0 +1,75 @@
+# Difficulty, traps and the hunch
+
+The player can change difficulty at any moment. Difficulty changes only the perils: creatures, their toughness and traps. Survey rules, precision, timers and the report's precision values are identical at every level (N05). All values here are *(provisional)* starting points for the M4 playtests and live in the fixture's `encounter` block. See [encounter tuning](encounter-tuning.md) for the full parameter table.
+
+## Levels
+
+| Level | Purpose | Perils |
+| --- | --- | --- |
+| Easy | Teaching. Learn the kit, the refuge and the survey without pressure. | No creatures and no traps. Nothing can damage the player, so incapacitation cannot happen. Extra contextual prompts explain the base at B01, occupation at P01 and the obstruction at the P04 patch. |
+| Medium (default) | The intended first run. | Two creatures (patrols C1 and C2) that are easier to defeat: 2 pistol or 4 facão hits, 25 damage per hit (4 hits incapacitate), 25 m sight, 4.0 m/s pursuit, slower attacks and an 8 s search. |
+| Hard | More tough creatures. | Four creatures (C1–C4): 4 pistol or 8 facão hits, 34 damage per hit (3 hits incapacitate), 35 m sight, 4.5 m/s pursuit and a 12 s search. |
+| Survival | Hard with a new peril. | Everything in Hard, plus four traps set by the creatures and the hunch that warns of them. |
+
+All levels use the same original creature model and animations, so the asset-cost risk in the [roadmap](roadmap.md#prototype-decisions-to-revisit) is unchanged. “Tougher” means stats only. An optional tint may distinguish Hard creatures.
+
+The zero-kill, zero-shot route (F07) must be completable at every level, including Survival. No survey objective or reward depends on the level.
+
+## Changing level during play
+
+The player changes level from the pause menu or settings at any time before the report. The change applies on the next unpaused update, all at once:
+
+- Existing creatures take the new stats immediately. Current health keeps the same fraction of maximum.
+- If the new level has fewer creatures, the surplus ones (highest patrol ID first) become non-hostile at once, walk away, and are removed when out of the player's line of sight. Easy makes every creature non-hostile at once. A non-hostile creature cannot damage the player, so a pending attack is cancelled.
+- If the new level has more creatures, each added creature spawns at the first spawn node that is out of line of sight and at least 40 m from the player, then joins its patrol. If no node qualifies, it waits and retries each second.
+- Leaving Survival disarms every trap at once and hides the hunch. Entering Survival selects traps by the rule below and arms each selected site only while the player cannot see it. A site the player can see is armed as soon as it leaves view.
+- A dwell or setup in progress continues. Only damage or the player's own actions interrupt it, as usual.
+
+Difficulty is a setting, not checkpoint state. A checkpoint restore keeps the current level and spawns the population for that level at its canonical patrol start. The save stores the current level, its timeline and the armed trap IDs.
+
+The report shows active seconds at each level and the lowest level used. The territory unlock is granted at every level *(provisional, see [open questions](open-questions.md))*.
+
+## Traps (Survival only)
+
+**Fiction.** The valley's creatures are clever. They string snares across the paths people use.
+
+**Placement.** The fixture lists authored candidate sites along the paths (`layout.trapSites`). Each site is at least 23 m from the clearing center (outside the refuge plus a margin), at least 6 m from every survey mark and B01, at least 3 m from any other site, clear of brush patches and has room to step around it. Content validation rejects a site that breaks these rules.
+
+**Selection.** Traps are selected when Survival is first entered in an attempt and again on each checkpoint restore. Loading a save restores its armed trap IDs instead. Selection is deterministic so a replay trace (N02) reproduces it:
+
+1. Let `x = ((seedSalt + epoch × epochMultiplier) mod 2147483646) + 1`, using the current attempt epoch.
+2. Copy the candidate IDs in fixture order into `a[1..n]`.
+3. For `i = 1..k` (k = traps for the level): set `x = (x × 16807) mod 2147483647`, `j = i + (x mod (n − i + 1))`, then swap `a[i]` and `a[j]`.
+4. The selected traps are `a[1..k]`.
+
+All intermediate values are below 2⁴⁷, so Lua doubles compute them exactly. `trapSelectionCases` in the fixture give the expected IDs for epochs 0–2.
+
+**Effect.** A trap triggers when the player's horizontal distance to its center is ≤ 1.0 m. It deals 40 damage, immobilises the player for 2 s, makes a 30 m noise that draws creatures, and is then spent until the next selection. Damage interrupts any timed action. A trap never fires while the player is protected (traps are never inside the refuge).
+
+## The hunch
+
+The player has an uncanny sense for snares: the hunch *(working name, original to this game)*. It warns of a trap's direction and proximity just in time to react, never early enough to make traps trivial.
+
+**When it fires.** For each armed trap let s be the horizontal distance from the player to the trigger radius edge (distance to center − 1.0 m), and v the player's horizontal speed toward the trap center (zero or negative when moving away or standing still). The hunch fires for that trap on the first update where s ≤ max(`minWarnDistanceM`, v × `warnSecondsAhead`), that is s ≤ max(1.5 m, v × 1.0 s). That is 1.6 m when walking and 5.0 m when running, leaving 1.0 s at the current speed either way. A slower player is warned at 1.5 m.
+
+**Once per approach.** After firing, that trap's hunch stays lit while s ≤ `rearmDistanceM` (3.0 m) and re-arms only once the player has moved beyond it.
+
+**What it shows.** A segment of a ring around the screen edge points toward the trap relative to the camera. Proximity is shown as 1–3 chevrons (s > 2 m, 1–2 m, < 1 m), not only as brightness, so it reads in monochrome. A short directional audio cue plays when it fires. With sound muted the visual cue alone is sufficient (N04). With several traps the closest one in s is shown. See [controls and HUD](controls-and-hud.md#hud-layout-at-1280720).
+
+**Reaction margin.** Stopping or dodging away within 0.5 s of the warning must avoid the trigger at walk and run speed. At 5.0 m/s a player who reacts after 0.5 s has 2.5 m to spare. At 1.6 m/s they have 0.8 m.
+
+## Acceptance
+
+| ID | What the player does or sees | Acceptance check |
+| --- | --- | --- |
+| F13 · Difficulty | Pick a level at mission start and change it at any time from the pause menu. Easy teaches without danger, Medium is the intended first run, Hard and Survival add more and tougher creatures. | Switch through every level in both directions during a pursuit and during a dwell. Easy removes all damage sources at once. Counts, stats and spawn positions follow the rules above. A checkpoint restore spawns the current level's population. The report's per-level seconds match the timeline. Survey results for an identical trace are identical at every level. |
+| F14 · Traps and hunch | In Survival, snares wait on the paths. The hunch flashes a direction and a chevron count just before the player would step in. Stopping, sidestepping or dodging avoids it. | Walk and run straight at each selected trap. The hunch fires at 1.6 m and 5.0 m from the trigger edge respectively, points the right way and avoids the trigger when the player stops 0.5 s later. Standing still near a trap warns at 1.5 m. Leaving Survival disarms all traps. Selection after a restore matches `trapSelectionCases`. A load restores the saved armed set. Muted and monochrome runs still allow avoidance. |
+
+## Domain tests
+
+These run headless with the survey suite:
+
+- Replay `trapSelectionCases` for epochs 0–2. Each epoch gives its listed set, and repeating an epoch reproduces it exactly.
+- Hunch trigger: approach at 1.6 m/s and 5.0 m/s, at a standstill and moving away. Expect warnings at 1.6 m, 5.0 m, 1.5 m and none. After a warning, retreat beyond 3.0 m and return to get exactly one more.
+- Difficulty timeline: change level at known times under 30 Hz and 120 Hz steps with a pause. Expect identical per-level seconds.
+- Fixture validation rejects a trap site that breaks an exclusion rule, an unknown difficulty name and a patrol count that does not match a level's creature count.

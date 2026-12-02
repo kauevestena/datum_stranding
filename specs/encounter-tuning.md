@@ -1,0 +1,53 @@
+# Encounter tuning
+
+Starting values for the player, field tools and creatures. Every value is *(provisional)*. M4a tunes Medium and M4b tunes Hard and Survival against the zero-kill route, retries and travel time. The fixture's `encounter` block is normative. This page explains the values. Change both together.
+
+## Player and locomotion
+
+| Parameter | Value | Notes |
+| --- | --- | --- |
+| Health | 100 | Shown on the HUD. No regeneration outside the refuge. Inside it, 10 per second up to maximum. A checkpoint restore sets health to maximum. |
+| Walk / run speed | 1.6 / 5.0 m/s | No stamina in the slice. Running aborts a dwell. |
+| Dodge | 2.5 m over 0.35 s | Invulnerable for the first 0.25 s, 1.0 s cooldown, in the movement direction (backward if standing). Counts as a defensive action and aborts a dwell. |
+| Jump | Disabled | Removes an untested way to leave the setup radius and simplifies collision near marks. |
+
+## Field tools
+
+| Tool | Value | Notes |
+| --- | --- | --- |
+| Facão | 12.5 damage per hit | Cuts a tagged brush patch in one hit (`brushCutsToClear` = 1). Emergency melee defense. |
+| Pistol | 6 rounds, 25 damage | No ammunition pickups in the slice. One valid action spends one round. An empty action spends nothing and causes no hit. Rounds are stored in checkpoints. |
+
+## Noise
+
+Creatures investigate noises within these radii (horizontal, metres): walk 5, run 15, dodge 8, facão cut 12, shot 60, trap trigger 30. Noises made inside the refuge are ignored.
+
+## Creatures by level
+
+| Parameter | Easy | Medium | Hard | Survival |
+| --- | --- | --- | --- | --- |
+| Creatures (patrols) | 0 | 2 (C1, C2) | 4 (C1–C4) | 4 (C1–C4) |
+| Health | – | 50 (2 pistol / 4 facão) | 100 (4 pistol / 8 facão) | 100 |
+| Damage per hit | – | 25 (4 hits incapacitate) | 34 (3 hits) | 34 |
+| Sight range | – | 25 m | 35 m | 35 m |
+| Pursue speed | – | 4.0 m/s | 4.5 m/s | 4.5 m/s |
+| Attack windup / recovery | – | 0.8 / 1.5 s | 0.6 / 1.2 s | 0.6 / 1.2 s |
+| Search before patrol | – | 8 s | 12 s | 12 s |
+| Traps | 0 | 0 | 0 | 4 |
+
+Shared by every level: patrol speed 2.0 m/s, field of view 110°, attack reach 2 m, retreat at least 25 m from the clearing center, spawn at least 40 m from the player. Creature pursuit stays below the player's run speed, so running opens distance but does not break sight. Cover breaks sight and dodging avoids a committed attack.
+
+## Creature behavior near the refuge
+
+A creature never damages a protected player. When its target becomes protected it clears attack intent, walks to the nearest retreat node (`layout.retreatNodesM`) that is outside the player's line of sight, waits there for its search time and returns to patrol. The player may still shoot or strike a creature from inside the refuge, but a retreating creature ignores damage and noise from protected players until it reaches its node, so there is nothing to farm. A creature defeated in the field stays down until the next checkpoint restore.
+
+## Traps and the hunch
+
+See [difficulty](difficulty.md#traps-survival-only): 1.0 m trigger radius, 40 damage, 2 s immobilisation, 30 m noise. The hunch warns at max(1.5 m, 1.0 s × approach speed) from the trigger edge and re-arms beyond 3.0 m.
+
+## Tuning checks
+
+- On every level, record a zero-kill, zero-shot route from the clearing through all five points and back.
+- On Medium, a first-time tester should complete the mission in 8–15 minutes (see the roadmap). Log retries, lost points and travel time.
+- On Hard and Survival, record at least one escape using cover, one using a dodge and one trap avoided after the hunch.
+- If a value changes, update the fixture, this table and any affected acceptance row together.
