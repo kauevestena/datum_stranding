@@ -38,4 +38,7 @@ The specs use these terms with one meaning each. Player-facing text may use plai
 | Clue | pista | An optional object that adds a journal entry about the world or the mystery. | |
 | Journal | diário | The pack page that keeps the briefing, clues and field notes. | |
 | The Surveyor | o Agrimensor / a Agrimensora | The unnamed protagonist, one of the last surveyors on Earth. | |
+| The Waking | o Despertar | Survivors' name for the catastrophe, when dead insects rose as mutant creatures. *(provisional)* | |
+| Mutant ant | formiga mutante | The only creature type in Relay Valley: a bipedal, man-sized ant zombie. | “zombie” alone, borrowed franchise names |
+| White Dovers | Pombas Brancas | The community that sent the Surveyor to Relay Valley. | |
 | Simulation update | (internal) | One engine step. Rules sample state once at its end. | “frame” |

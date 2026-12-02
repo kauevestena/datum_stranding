@@ -16,7 +16,7 @@ The game ships in two languages. **English (`en`) is the main, default and sourc
 | L08 · Length budget | HUD message line: at most 48 characters in English and 60 in pt-BR. Other HUD labels: pt-BR may be up to 30 % longer than English. Layout is checked at 1280×720 in both languages (N04, N08). |
 | L09 · Fonts | Every UI font must render the pt-BR characters á à â ã é ê í ó ô õ ú ç and their capitals. The asset audit checks this with a test string. |
 | L10 · Audio | No voice-over in the slice. Sounds carry no words, so audio is shared by both languages. |
-| L11 · Titles | English: **DS: Twilight of Surveying**. pt-BR: **DS: Crepúsculo da Agrimensura** *(proposed, Q13)*. Mission name: “Relay Valley” / “Vale da Repetidora”. |
+| L11 · Titles | English: **DS: Twilight of Surveying**. pt-BR: **DS: Crepúsculo da Agrimensura**. Mission: “Relay Valley” / “Vale da Repetidora”. Community: “the White Dovers” / “as Pombas Brancas”. Event: “the Waking” / “o Despertar” *(provisional)*. |
 
 ## String format
 
@@ -49,17 +49,17 @@ Status labels that describe the player avoid gendered adjectives. For example �
 
 ## Draft pt-BR story texts
 
-Translations of the English drafts in [world and story](world-and-story.md#draft-texts-english-source). Forms in `[masc|fem]` become a `select` on the protagonist's gender. *(Provisional, for owner review, Q14.)*
+Translations of the English drafts in [world and story](world-and-story.md#draft-texts-english-source). Forms in `[masc|fem]` become a `select` on the protagonist's gender. Approved (Q14), with the K01 Day 4 entry later revised to hint at the canon.
 
 **Briefing.**
 > [Agrimensor|Agrimensora],
-> A Cooperativa Aurora tem arame para uma única cerca no Vale da Repetidora, e nem um metro a mais. O registro da antiga equipe lista cinco marcos lá. Coloque a base de novo em operação no B01, meça os cinco e traga os números para casa. Sem eles, cercamos às cegas, e uma cerca no lugar errado é pior que nenhuma.
+> As Pombas Brancas têm arame para uma única cerca no Vale da Repetidora, e nem um metro a mais. O registro da antiga equipe lista cinco marcos lá. Coloque a base de novo em operação no B01, meça os cinco e traga os números para casa. Sem eles, cercamos às cegas, e uma cerca no lugar errado é pior que nenhuma.
 > Os satélites ainda respondem. Ninguém sabe por quanto tempo.
-> — Cooperativa Aurora
+> — Pombas Brancas
 
 **K01 · Caderneta de campo.**
 > Dia 3. Base no B01 de novo. Todos os satélites ainda cantam: sinais limpos, órbitas atualizadas. Foi o chão que ficou em silêncio.
-> Dia 4. Nenhuma resposta da repetidora. P04 registrado. Alguma coisa andou pela crista ontem à noite e não deixou rastros que eu soubesse ler. Vou deixar o registro na clareira. A luz lá ainda resiste.
+> Dia 4. Nenhuma resposta da repetidora. P04 registrado. Alguma coisa andou pela crista ontem à noite. Ao amanhecer encontrei o que ela deixou para trás: a casca de uma formiga mais alta do que eu. O que quer que esteja dentro dessas coisas já estava morto muito antes de começar a andar. Vou deixar o registro na clareira. A luz lá ainda resiste.
 
 **K02 · Registrador da repetidora.**
 > REPETIDORA RV-2 · ENLACE DE CORREÇÕES: FORA DO AR
@@ -69,7 +69,7 @@ Translations of the English drafts in [world and story](world-and-story.md#draft
 
 **K03 · Aviso de racionamento.**
 > AVISO. O arame está racionado. Nenhum mourão vai para o chão antes que a agrimensura marque a linha. Cada metro economizado é um metro para a próxima família.
-> — Cooperativa Aurora
+> — Pombas Brancas
 
 **K04 · Placa memorial.**
 > Aos agrimensores e às agrimensoras do vale. Mediram para que pudéssemos ficar.
@@ -80,7 +80,7 @@ Translations of the English drafts in [world and story](world-and-story.md#draft
 > Linha de cerca P02–P03–P05: {length} m · pior precisão horizontal {worstH} mm
 
 **Mensagem final.**
-> [Agrimensor|Agrimensora], os números chegaram. A cooperativa pode encomendar {length} m de arame para a linha do vale, na medida certa. As famílias começam a construir ao amanhecer. Obrigado. Mais uma vez.
+> [Agrimensor|Agrimensora], os números chegaram. As Pombas Brancas podem encomendar {length} m de arame para a linha do vale, na medida certa. As famílias começam a construir ao amanhecer. Obrigado. Mais uma vez.
 
 ## Acceptance
 

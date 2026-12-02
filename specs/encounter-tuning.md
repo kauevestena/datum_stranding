@@ -24,6 +24,8 @@ Creatures investigate noises within these radii (horizontal, metres): walk 5, ru
 
 ## Creatures by level
 
+Every creature in Relay Valley is a mutant ant (see [world and story](world-and-story.md#creatures)). Flying insects come in later missions.
+
 | Parameter | Easy | Medium | Hard | Survival |
 | --- | --- | --- | --- | --- |
 | Creatures (patrols) | 0 | 2 (C1, C2) | 4 (C1–C4) | 4 (C1–C4) |

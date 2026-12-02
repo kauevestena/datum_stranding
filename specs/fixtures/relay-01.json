@@ -77,7 +77,7 @@
     "pistol": {"rounds": 6, "damage": 25},
     "facao": {"damage": 12.5, "brushCutsToClear": 1},
     "noiseRadiusM": {"walk": 5, "run": 15, "dodge": 8, "facaoCut": 12, "shot": 60, "trapTrigger": 30},
-    "creatureCommon": {"patrolMps": 2.0, "fieldOfViewDeg": 110, "attackReachM": 2, "retreatMinFromClearingM": 25, "spawnMinDistanceM": 40},
+    "creatureCommon": {"species": "mutant-ant", "patrolMps": 2.0, "fieldOfViewDeg": 110, "attackReachM": 2, "retreatMinFromClearingM": 25, "spawnMinDistanceM": 40},
     "difficulties": {
       "easy": {"creatures": 0, "traps": 0, "teachingPrompts": true},
       "medium": {"creatures": 2, "traps": 0, "creatureHealth": 50, "hitDamage": 25, "sightM": 25, "pursueMps": 4.0, "windupSeconds": 0.8, "recoverySeconds": 1.5, "searchSeconds": 8},

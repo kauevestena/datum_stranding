@@ -13,7 +13,7 @@ Level names appear in English and pt-BR (see [localization](localization.md)).
 | Hard · Difícil | More tough creatures. | Four creatures (C1–C4): 4 pistol or 8 facão hits, 34 damage per hit (3 hits incapacitate), 35 m sight, 4.5 m/s pursuit and a 12 s search. |
 | Survival · Sobrevivência | Hard with a new peril. | Everything in Hard, plus four traps set by the creatures and the hunch that warns of them. |
 
-All levels use the same original creature model and animations, so the asset-cost risk in the [roadmap](roadmap.md#prototype-decisions-to-revisit) is unchanged. “Tougher” means stats only. An optional tint may distinguish Hard creatures.
+All levels use the same original mutant-ant model and animations ([creatures](world-and-story.md#creatures)), so the asset-cost risk in the [roadmap](roadmap.md#prototype-decisions-to-revisit) is unchanged. “Tougher” means stats only. An optional tint may distinguish Hard creatures.
 
 The zero-kill, zero-shot route (F07) must be completable at every level, including Survival. No survey objective or reward depends on the level.
 
@@ -33,7 +33,7 @@ The report shows active seconds at each level and the lowest level used. The ter
 
 ## Traps (Survival only)
 
-**Fiction.** The valley's creatures are clever. They string snares across the paths people use.
+**Fiction.** The valley's mutant ants are clever builders. They weave snares across the paths people use.
 
 **Placement.** The fixture lists authored candidate sites along the paths (`layout.trapSites`). Each site is at least 23 m from the clearing center (outside the refuge plus a margin), at least 6 m from every survey mark and B01, at least 3 m from any other site, clear of brush patches and has room to step around it. Content validation rejects a site that breaks these rules.
 

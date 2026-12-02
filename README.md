@@ -2,7 +2,7 @@
 
 A modern, third-person survival surveying game set in a dark post-apocalyptic world. Carry a GNSS base and rover through hostile terrain, bring a reference mark back online, then leave the light to survey five points. The job ends when you bring the observations home. Choose how dangerous the valley is, from a creature-free teaching run to Survival, where clever creatures set traps.
 
-Civilisation ended in catastrophes nobody can explain. The satellites and their unmanned control centres still work, for now. Fence material is so scarce that every community boundary must be surveyed and optimised, so surveyors are the heroes humanity depends on, and you are one of the last. Along the way you learn real GNSS surveying and find clues about what happened. The game is bilingual: English (default) and Brazilian Portuguese.
+Civilisation ended the day dead insects rose as mutant, man-sized creatures, and nobody knows why. The Earth gives less since then. The satellites and their unmanned control centres still work, for now. Fence material is so scarce that every community boundary must be surveyed and optimised, so surveyors are the heroes humanity depends on, and you are one of the last. Along the way you learn real GNSS surveying and find clues about what happened. The game is bilingual, English (default) and Brazilian Portuguese, and is aimed at players aged 16 and over.
 
 ## Development specification
 
