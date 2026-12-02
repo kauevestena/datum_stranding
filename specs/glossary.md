@@ -40,5 +40,8 @@ The specs use these terms with one meaning each. Player-facing text may use plai
 | The Surveyor | o Agrimensor / a Agrimensora | The unnamed protagonist, one of the last surveyors on Earth. | |
 | The Waking | o Despertar | Survivors' name for the catastrophe, when dead insects rose as mutant creatures. *(provisional)* | |
 | Mutant ant | formiga mutante | The only creature type in Relay Valley: a bipedal, man-sized ant zombie. | “zombie” alone, borrowed franchise names |
+| Sunlight level | nível de luz solar | Design scale 0–5, 6, 6K, 7 for light intensity. Creatures never enter ground brighter than their tolerance. | |
+| Bright ring | anel de luz | Level-6 ground from 18 to 22 m around a refuge. | |
+| Planning comparison | comparação de planejamento | Debrief panel showing the run's points as measured from the lost mark A01. | |
 | White Dovers | Pombas Brancas | The community that sent the Surveyor to Relay Valley. | |
 | Simulation update | (internal) | One engine step. Rules sample state once at its end. | “frame” |

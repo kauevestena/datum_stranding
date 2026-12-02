@@ -32,7 +32,9 @@ Only a surveyor can put a line on the ground that everyone accepts. Surveyors ar
 | Boundary and control points | Boundary points (P02, P03, P05) define the valley's fence line. Control points (P01, P04) tie the survey to the reference. The debrief turns the boundary into a fence length. |
 | Precision matters | Every millimetre of doubt along a boundary is wire a community must buy or a dispute it must settle. The debrief states the fence length the community can now order. |
 | The old crew's register | The previous survey crew left the registered coordinates of B01 and the five marks before they disappeared. |
-| The refuge, the creatures and the hunch | Unexplained. They belong to the mystery. |
+| The refuge | The mutants cannot stand plentiful direct sunlight. A clearing in full sun keeps them out, and they avoid even the bright ring around it unless they are strong. Survivors know the effect but not the cause. |
+| The hunch | An expert tracker's instinct, earned by a lifetime of reading land, and, survivors say, the Earth speaking a little to those who read it carefully. |
+| The creatures | Dead insects risen in the Waking. Why is the mystery. |
 
 ## Real versus fictional
 
@@ -52,7 +54,7 @@ Educational panel text must cite its sources when written (M5). The existing fie
 
 ## The mystery
 
-Survivors know what happened but not why. The player uncovers the reason clue by clue, mission by mission. Also unknown to them: why sunlit clearings protect people, what the hunch is (Q16), and what happened to the people who ran the control centres.
+Survivors know what happened but not why. The player uncovers the reason clue by clue, mission by mission. They know that plentiful sunlight keeps the creatures away, but not why, since the living insects never feared the sun. They also do not know what happened to the people who ran the control centres.
 
 **Clue-writing rule.** Every clue must be consistent with the [canon](#canon-writers-only) and reveal it gradually. In Relay Valley clues only hint that the creatures were dead insects before they walked and that the land was poisoned. No clue in the slice states the whole cause. No clue may contradict real GNSS science.
 
@@ -66,13 +68,17 @@ For decades mankind abused the Earth. Nature grew tired of so much harm, and the
 
 **Theme.** Most people are innocent, but mankind as a whole is the true villain. The people the Surveyor protects, and the community named after the dove of peace, are survivors of a species that wounded its own world. Writing should let this irony show without lecturing.
 
-**Not yet canon (Q16).** Why sunlit clearings protect people and what the hunch is.
+**Sunlight.** The risen creatures cannot stand plentiful direct sunlight, although the insects they once were lived happily in it. Weak creatures endure only filtered or hazy light. The strongest endure strong sun, but nothing endures the full, plentiful sunlight of a refuge clearing. Neither survivors nor this canon explain why. It is a fact of the new world, and writers must not resolve it.
+
+**The hunch.** Surveyors spend their lives reading land carefully: disturbed soil, a path that has been walked too often, a line pulled too tight. The best of them become expert trackers, and the Surveyor is one of the best. Survivors also say the Earth “talks” a little to people who read it so closely, and that this is part of why surveyors are valued. Whether that is true stays ambiguous.
 
 ## Creatures
 
 Mutant insect zombies: dead insects grown to human size, walking upright, driven to attack people. Relay Valley has **ants only**.
 
-- **Mutant ant** (every level that has creatures). Bipedal, about 2 m tall, with a cracked exoskeleton and extra limbs. Workers patrol, hunt by sight and sound, and in Survival they build the snares (traps). Stats per level are in [encounter tuning](encounter-tuning.md). One model and animation set serve every level. Its upright posture suits a humanoid skeleton, with the extra limbs as secondary bones, to keep asset cost low.
+**Sunlight tolerance.** Each creature tier endures light up to a certain level of the [sunlight scale](encounter-tuning.md#sunlight-scale) and never enters brighter ground. Weak creatures (tolerance 5) keep to haze, fog and shade. Strong creatures (tolerance 6) also cross strong sun. Elite creatures in later missions (6K) endure very strong sun. No creature enters a refuge (level 7).
+
+- **Mutant ant** (every level that has creatures). Bipedal, about 2 m tall, with a cracked exoskeleton and extra limbs. Medium has weak workers (tolerance 5) and Hard and Survival have strong ones (tolerance 6), using the same model. Workers patrol, hunt by sight and sound, and in Survival they build the snares (traps). Stats per level are in [encounter tuning](encounter-tuning.md). One model and animation set serve every level. Its upright posture suits a humanoid skeleton, with the extra limbs as secondary bones, to keep asset cost low.
 - **Later missions.** Flying insects and mutant ladybugs, once a symbol of something cute, become a terrifying airborne threat. They need flying AI, which is not yet tested in OpenMW.
 
 **Originality.** The creatures, their look, how they behave and how the outbreak spread must be designed for this game. Do not reuse names, characters, creature designs, infection imagery or other iconography from existing zombie games, series or films, including works that inspired the tone.
@@ -94,6 +100,7 @@ Mutant insect zombies: dead insects grown to human size, walking upright, driven
 | Spawn | The briefing appears on the pack. It can be reopened from the journal. |
 | Approach | K03, the rationing notice at the broken mast, shows why wire matters. |
 | Refuge | K04, the memorial plate at the refuge edge, shows what surveyors mean to people. |
+| Forest | The broken A01 monument, which appears again in the debrief's planning comparison. |
 | Pump house | K01, the old crew's field book, gives the first mystery clue. |
 | Repeater | K02, the relay logger, shows the networks are dead while the control centres run on alone. |
 | Report | The fence line, clues found and the White Dovers' closing message. |
@@ -132,12 +139,16 @@ The names are invented and must not refer to real people.
 **Debrief fence line.**
 > Fence line P02–P03–P05: {length} m · worst horizontal precision {worstH} mm
 
+**Debrief planning comparison.**
+> Planning: from the lost mark {alt}, all {altGood} points would have been GOOD and your longest baseline {altLongest} m instead of {longest} m. But {alt}'s monument is gone, and its setup would have been in the open forest, outside the refuge. Choosing a base trades precision against safety.
+
 **Closing message.**
 > Surveyor, the numbers are in. The White Dovers can order {length} m of wire for the valley line, cut to the mark. The families start building at first light. Thank you. Again.
 
 ## Later ideas (not in the slice)
 
 - **Flying insects and ladybugs.** New creature types, with flying AI, from the second mission on.
+- **Choosing the base.** From the second mission, the register offers two or three candidate base marks. The player compares their coverage on the map before setting out, trading precision against a safe setup. The Relay Valley [planning comparison](field-mission.md#walkthrough-and-feature-acceptance) prepares this choice.
 - **Constellation decay.** In later missions satellites fall silent one by one, so precision and the dwell get worse over the campaign. Survey while you still can.
 - **Visiting a control centre.** A mission at one of the automated centres, rich in clues.
 - **More communities.** Each with its own boundary needs, choices about where to install bases, and disputes that only a survey can settle.

@@ -9,8 +9,8 @@ Level names appear in English and pt-BR (see [localization](localization.md)).
 | Level | Purpose | Perils |
 | --- | --- | --- |
 | Easy · Fácil | Teaching. Learn the kit, the refuge and the survey without pressure. | No creatures and no traps. Nothing can damage the player, so incapacitation cannot happen. Extra contextual prompts explain the base at B01, occupation at P01 and the obstruction at the P04 patch. |
-| Medium · Médio (default) | The intended first run. | Two creatures (patrols C1 and C2) that are easier to defeat: 2 pistol or 4 facão hits, 25 damage per hit (4 hits incapacitate), 25 m sight, 4.0 m/s pursuit, slower attacks and an 8 s search. |
-| Hard · Difícil | More tough creatures. | Four creatures (C1–C4): 4 pistol or 8 facão hits, 34 damage per hit (3 hits incapacitate), 35 m sight, 4.5 m/s pursuit and a 12 s search. |
+| Medium · Médio (default) | The intended first run. | Two weak ants (patrols C1 and C2, sunlight tolerance 5) that stop at the bright ring and are easier to defeat: 2 pistol or 4 facão hits, 25 damage per hit (4 hits incapacitate), 25 m sight, 4.0 m/s pursuit, slower attacks and an 8 s search. |
+| Hard · Difícil | More tough creatures. | Four strong ants (C1–C4, sunlight tolerance 6) that cross the bright ring up to the refuge edge: 4 pistol or 8 facão hits, 34 damage per hit (3 hits incapacitate), 35 m sight, 4.5 m/s pursuit and a 12 s search. |
 | Survival · Sobrevivência | Hard with a new peril. | Everything in Hard, plus four traps set by the creatures and the hunch that warns of them. |
 
 All levels use the same original mutant-ant model and animations ([creatures](world-and-story.md#creatures)), so the asset-cost risk in the [roadmap](roadmap.md#prototype-decisions-to-revisit) is unchanged. “Tougher” means stats only. An optional tint may distinguish Hard creatures.
@@ -50,7 +50,7 @@ All intermediate values are below 2⁴⁷, so Lua doubles compute them exactly. 
 
 ## The hunch
 
-The player has an uncanny sense for snares: the hunch *(working name, original to this game)*. It warns of a trap's direction and proximity just in time to react, never early enough to make traps trivial.
+The player has an uncanny sense for snares: the hunch *(working name, original to this game)*. In the story it is an expert tracker's instinct, earned by a lifetime of reading land, and perhaps the Earth speaking a little to those who read it carefully (see [world and story](world-and-story.md#canon-writers-only)). It warns of a trap's direction and proximity just in time to react, never early enough to make traps trivial.
 
 **When it fires.** For each armed trap let s be the horizontal distance from the player to the trigger radius edge (distance to center − 1.0 m), and v the player's horizontal speed toward the trap center (zero or negative when moving away or standing still). The hunch fires for that trap on the first update where s ≤ max(`minWarnDistanceM`, v × `warnSecondsAhead`), that is s ≤ max(1.5 m, v × 1.0 s). That is 1.6 m when walking and 5.0 m when running, leaving 1.0 s at the current speed either way. A slower player is warned at 1.5 m.
 

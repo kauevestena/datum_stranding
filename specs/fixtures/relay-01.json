@@ -4,7 +4,9 @@
   "frameId": "relay-valley-enu",
   "spawnM": [-90, -40, 3],
   "checkpointSpawnM": [4, -3, 0],
-  "clearing": {"centerM": [0, 0, 0], "radiusM": 18},
+  "clearing": {"centerM": [0, 0, 0], "radiusM": 18, "sunLevel": "7", "penumbraRadiusM": 22, "penumbraSunLevel": "6"},
+  "sunLevels": ["0", "1", "2", "3", "4", "5", "6", "6K", "7"],
+  "defaultSunLevel": "5",
   "base": {
     "id": "B01", "markM": [0, 0, 0], "registeredM": [1000, 2000, 100],
     "permanent": false, "installRadiusM": 1, "setupRadiusM": 3, "setupSeconds": 30,
@@ -32,6 +34,19 @@
   ],
   "beyondRangeM": [252, 0, 0],
   "repeaterM": [205, 165, 12],
+  "planningAlternative": {"id": "A01", "markM": [105, 100, 5], "status": "lost"},
+  "planningCases": {
+    "baseId": "A01",
+    "points": [
+      {"pointId": "P01", "expectedBaselineM": 96.17692, "expectedMm": [15.770615, 27.617692], "expected": "GOOD"},
+      {"pointId": "P02", "expectedBaselineM": 49.497475, "expectedMm": [24.969848, 42.949747], "expected": "GOOD"},
+      {"pointId": "P03", "expectedBaselineM": 25.495098, "expectedMm": [23.529706, 40.54951], "expected": "GOOD"},
+      {"pointId": "P04", "expectedBaselineM": 18.275667, "expectedMm": [11.09654, 19.827567], "expected": "GOOD"},
+      {"pointId": "P05", "expectedBaselineM": 49.497475, "expectedMm": [24.969848, 42.949747], "expected": "GOOD"}
+    ],
+    "expectedLongestBaselineM": 96.17692, "expectedGoodCount": 5,
+    "fromRealBase": {"baseId": "B01", "expectedLongestBaselineM": 192.353841, "expectedGoodCount": 2}
+  },
   "boundaryLine": {"pointIds": ["P02", "P03", "P05"], "expectedLengthM": 110},
   "clues": [
     {"id": "K01", "kind": "mystery", "positionM": [118, 96, 8]},
@@ -80,9 +95,9 @@
     "creatureCommon": {"species": "mutant-ant", "patrolMps": 2.0, "fieldOfViewDeg": 110, "attackReachM": 2, "retreatMinFromClearingM": 25, "spawnMinDistanceM": 40},
     "difficulties": {
       "easy": {"creatures": 0, "traps": 0, "teachingPrompts": true},
-      "medium": {"creatures": 2, "traps": 0, "creatureHealth": 50, "hitDamage": 25, "sightM": 25, "pursueMps": 4.0, "windupSeconds": 0.8, "recoverySeconds": 1.5, "searchSeconds": 8},
-      "hard": {"creatures": 4, "traps": 0, "creatureHealth": 100, "hitDamage": 34, "sightM": 35, "pursueMps": 4.5, "windupSeconds": 0.6, "recoverySeconds": 1.2, "searchSeconds": 12},
-      "survival": {"creatures": 4, "traps": 4, "creatureHealth": 100, "hitDamage": 34, "sightM": 35, "pursueMps": 4.5, "windupSeconds": 0.6, "recoverySeconds": 1.2, "searchSeconds": 12}
+      "medium": {"creatures": 2, "traps": 0, "sunTolerance": "5", "creatureHealth": 50, "hitDamage": 25, "sightM": 25, "pursueMps": 4.0, "windupSeconds": 0.8, "recoverySeconds": 1.5, "searchSeconds": 8},
+      "hard": {"creatures": 4, "traps": 0, "sunTolerance": "6", "creatureHealth": 100, "hitDamage": 34, "sightM": 35, "pursueMps": 4.5, "windupSeconds": 0.6, "recoverySeconds": 1.2, "searchSeconds": 12},
+      "survival": {"creatures": 4, "traps": 4, "sunTolerance": "6", "creatureHealth": 100, "hitDamage": 34, "sightM": 35, "pursueMps": 4.5, "windupSeconds": 0.6, "recoverySeconds": 1.2, "searchSeconds": 12}
     },
     "trap": {
       "triggerRadiusM": 1.0, "damage": 40, "immobiliseSeconds": 2,

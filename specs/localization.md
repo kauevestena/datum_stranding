@@ -79,6 +79,9 @@ Translations of the English drafts in [world and story](world-and-story.md#draft
 **Linha de cerca no relatório.**
 > Linha de cerca P02–P03–P05: {length} m · pior precisão horizontal {worstH} mm
 
+**Comparação de planejamento.**
+> Planejamento: a partir do marco perdido {alt}, os {altGood} pontos teriam sido BONS e sua maior linha de base seria {altLongest} m em vez de {longest} m. Mas o monumento de {alt} não existe mais, e a inicialização teria sido na floresta aberta, fora do refúgio. Escolher a base é trocar precisão por segurança.
+
 **Mensagem final.**
 > [Agrimensor|Agrimensora], os números chegaram. As Pombas Brancas podem encomendar {length} m de arame para a linha do vale, na medida certa. As famílias começam a construir ao amanhecer. Obrigado. Mais uma vez.
 

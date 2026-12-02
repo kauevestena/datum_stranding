@@ -9,7 +9,8 @@ This page turns the walkthrough in the [field mission](field-mission.md#space-ar
 | Entry spawn | [-90, -40, 3] | On the exposed service road southwest of the clearing. Entry checkpoint respawn. |
 | Rock | [-62, -36, 2], radius 3 m | Collidable obstacle beside the road for the F01 collision check. |
 | Broken mast | [22, 14, 1] | Just past the clearing as seen from the spawn, so it frames the clearing from the road. |
-| Clearing / refuge | center [0, 0, 0], radius 18 m (horizontal) | Fixed sunlit refuge with stakes at the boundary. |
+| Clearing / refuge | center [0, 0, 0], radius 18 m (horizontal) | Fixed sunlit refuge with stakes at the boundary. Sunlight level 7. |
+| Bright ring | 18–22 m from the clearing center | Sunlight level 6. Weak ants (Medium) stop at its outer edge. Strong ants (Hard, Survival) cross it. Light it visibly brighter than the valley. |
 | B01 benchmark | [0, 0, 0] | Install, setup and submit site. |
 | Checkpoint spawn | [4, -3, 0] | Active-base checkpoint respawn: inside the refuge, 5 m from B01, outside the setup radius. |
 | Service road | polyline `roadM`, from [-110, -48] through the clearing to P02 | Open (cover 0). P01 sits beside it. |
@@ -20,6 +21,7 @@ This page turns the walkthrough in the [field mission](field-mission.md#space-ar
 | P03 | [90, 120, 0] | On the sheltered path. |
 | Rejoin | [114, 98, 7] | Both paths meet beside the pump house, before the last mark. |
 | Pump house | center [118, 95, 8], footprint 6 × 4 m, 4 m tall | Ruin north of P04. Its walls break line of sight for the F07 escape. It stands north of the mark, away from the obstructed patch on the east side. |
+| A01 (lost mark) | [105, 100, 5] | Broken, non-interactive monument in the forest. The register lists it, but its monument is destroyed, so no base can be installed there. The debrief's planning comparison uses it. |
 | P04 | [120, 90, 8] | In the open pump-house yard (cover 0). |
 | P04 obstruction | patch center [120.5, 90, 8], radius 0.2 m (cover 2) | A fallen tank or pipe rack overhangs the east side of the mark. Within tolerance, so one step west gives a clear stance over the same monument. |
 | Final leg | `finalLegM`: rejoin → [135, 110] → P05 | Climbs toward the ridge. |
@@ -87,4 +89,4 @@ Fixed late afternoon with no day cycle. Weather varies fog density only. The cle
 
 ## Content checks
 
-Before play, content validation confirms: every point is within range, the repeater is beyond it, the P04 patch lies wholly inside P04's occupation tolerance with a clear stance beside it, both respawns are where this page says, each point's region class matches its own class, every trap site meets the exclusion rules and lies on a path, every clue is at least 4 m from every mark, and every patrol, spawn and retreat node is clear of the refuge. In the greybox, walk a test actor to each mark, through both paths and around each trap site.
+Before play, content validation confirms: every point is within range, the repeater is beyond it, the P04 patch lies wholly inside P04's occupation tolerance with a clear stance beside it, both respawns are where this page says, each point's region class matches its own class, every trap site meets the exclusion rules and lies on a path, every clue is at least 4 m from every mark, and every patrol, spawn, retreat and trap node lies outside the 22 m bright ring. In the greybox, walk a test actor to each mark, through both paths and around each trap site.
