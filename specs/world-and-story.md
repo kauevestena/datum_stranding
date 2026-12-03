@@ -1,0 +1,155 @@
+# World and story
+
+The setting, backstory and mystery of *DS: Twilight of Surveying*, and how they connect to the survey mechanics. Everything here is fiction layered on real GNSS practice. The [real versus fictional](#real-versus-fictional) table keeps the two apart, because the game teaches surveying (N05, N09). The draft texts are approved (Q14). Their Portuguese versions follow [localization](localization.md). The [canon](#canon-writers-only) section is for writers and contains spoilers.
+
+## The world
+
+Most of civilisation ended in a single catastrophe that survivors call **the Waking** / **o Despertar** *(provisional names)*. In one moment, insects that had died across the world rose again as mutant, man-sized, zombie-like creatures and attacked people everywhere. Nobody alive knows why. Cities are empty, networks are dark and the survivors live in small, scattered communities behind fences.
+
+Since the Waking the Earth also gives less. Harvests are thin, mines and factories are silent, and materials that were once cheap are now precious.
+
+Two things kept working:
+
+- **The satellites.** The navigation constellations still circle overhead and broadcast as they always did.
+- **The land control centres.** Automated ground stations still track the satellites and upload fresh orbit and clock data to them. In this world they need no human operators, and none are left.
+
+Neither will last. Real satellites wear out and real ground equipment fails without maintenance. Nobody knows how to launch a replacement or repair a control centre any more. Every season of working signals may be the last, and that is the *twilight* of the title.
+
+What did not survive is everything local: the internet, the correction networks and the relay stations that once carried corrections to receivers in the field. Relay Valley is named after one of those dead relays.
+
+## Why surveying matters
+
+Communities survive behind fences. A fence keeps the creatures out, settles who may farm where, and prevents feuds between neighbours. Since the Waking, fence material is extremely expensive: wire, posts and the work of setting them. Communities cannot afford to guess a line, overlap a neighbour, or build a metre more than needed. Optimising every boundary is non-negotiable.
+
+Only a surveyor can put a line on the ground that everyone accepts. Surveyors are therefore rare, valued and treated as heroes. The protagonist is one of the last surveyors on Earth. Without them, communities would fence blind, waste material they cannot replace, and fight over lines nobody can prove. Humanity would be doomed.
+
+## How the fiction explains the mechanics
+
+| Mechanic | Explanation in the world |
+| --- | --- |
+| Carrying a base receiver | The relay networks are dead, so no corrections arrive from outside. A surveyor must re-occupy an old mark with registered coordinates and run their own reference station. |
+| Satellite-only positioning is not enough | Precise point positioning still works from the satellites alone (the field note's Galileo HAS reference), but it needs time to converge and reaches only decimetre level. A fence line needs centimetres, so a short-baseline local base is required. |
+| Boundary and control points | Boundary points (P02, P03, P05) define the valley's fence line. Control points (P01, P04) tie the survey to the reference. The debrief turns the boundary into a fence length. |
+| Precision matters | Every millimetre of doubt along a boundary is wire a community must buy or a dispute it must settle. The debrief states the fence length the community can now order. |
+| The old crew's register | The previous survey crew left the registered coordinates of B01 and the five marks before they disappeared. |
+| The refuge | The mutants cannot stand plentiful direct sunlight. A clearing in full sun keeps them out, and they avoid even the bright ring around it unless they are strong. Survivors know the effect but not the cause. |
+| The hunch | An expert tracker's instinct, earned by a lifetime of reading land, and, survivors say, the Earth speaking a little to those who read it carefully. |
+| The creatures | Dead insects risen in the Waking. Why is the mystery. |
+
+## Real versus fictional
+
+Educational panels and the field note label each statement as real practice or game fiction.
+
+| Real practice | Game fiction |
+| --- | --- |
+| Satellites broadcast orbit and clock predictions uploaded by a ground control segment. Without fresh uploads those predictions age and positioning gets worse. | The control centres run with no human operators. |
+| Satellites have finite design lives and constellations are maintained by launching replacements. | Nobody can launch or repair anything any more. |
+| A base on a known point sends corrections to a rover (RTK). Accuracy falls as the baseline grows. | The short ranges, precision bands and two-second dwell are authored game rules. |
+| Precise point positioning reaches decimetre level after a convergence period. | The self-levelling pack and its assistance under canopy. |
+| Tree canopy blocks and reflects satellite signals. | The sunlit refuge, the creatures, their traps and the hunch. |
+| Insect populations have declined in many regions, with pollution and pesticides among the reported causes *(needs a citation before shipping, N09)*. | Dead insects rising as mutant creatures, and the Earth withdrawing its abundance. |
+| A reference error shifts every coordinate surveyed from it. | Fence-material scarcity as the reason surveying decides survival. |
+
+Educational panel text must cite its sources when written (M5). The existing field-note references in the [survey model](survey-model.md#what-the-player-learns) are the starting point.
+
+## The mystery
+
+Survivors know what happened but not why. The player uncovers the reason clue by clue, mission by mission. They know that plentiful sunlight keeps the creatures away, but not why, since the living insects never feared the sun. They also do not know what happened to the people who ran the control centres.
+
+**Clue-writing rule.** Every clue must be consistent with the [canon](#canon-writers-only) and reveal it gradually. In Relay Valley clues only hint that the creatures were dead insects before they walked and that the land was poisoned. No clue in the slice states the whole cause. No clue may contradict real GNSS science.
+
+**Clue mechanics.** Clues are optional objects that the player activates. They never block progress or affect survey results. Each found clue is added to the pack's journal. Clues are kept on incapacitation and checkpoint restore, because knowledge is not rolled back, and the save stores their IDs. The report shows clues found out of the total. Clues stay at least 4 m from every mark, so they never compete with survey actions.
+
+## Canon (writers only)
+
+*Spoilers. Never show this section to players directly. It is revealed through clues across the campaign.*
+
+For decades mankind abused the Earth. Nature grew tired of so much harm, and the planet severed the head of the cornucopia: the age of abundance ended. In the same event, insects that pollution had killed rose at once as mutant, anthropomorphic zombie creatures and attacked mankind. Ants, flying insects and even the once-loved ladybugs came back as killers.
+
+**Theme.** Most people are innocent, but mankind as a whole is the true villain. The people the Surveyor protects, and the community named after the dove of peace, are survivors of a species that wounded its own world. Writing should let this irony show without lecturing.
+
+**Sunlight.** The risen creatures cannot stand plentiful direct sunlight, although the insects they once were lived happily in it. Weak creatures endure only filtered or hazy light. The strongest endure strong sun, but nothing endures the full, plentiful sunlight of a refuge clearing. Neither survivors nor this canon explain why. It is a fact of the new world, and writers must not resolve it.
+
+**The hunch.** Surveyors spend their lives reading land carefully: disturbed soil, a path that has been walked too often, a line pulled too tight. The best of them become expert trackers, and the Surveyor is one of the best. Survivors also say the Earth “talks” a little to people who read it so closely, and that this is part of why surveyors are valued. Whether that is true stays ambiguous.
+
+## Creatures
+
+Mutant insect zombies: dead insects grown to human size, walking upright, driven to attack people. Relay Valley has **ants only**.
+
+**Sunlight tolerance.** Each creature tier endures light up to a certain level of the [sunlight scale](encounter-tuning.md#sunlight-scale) and never enters brighter ground. Weak creatures (tolerance 5) keep to haze, fog and shade. Strong creatures (tolerance 6) also cross strong sun. Elite creatures in later missions (6K) endure very strong sun. No creature enters a refuge (level 7).
+
+- **Mutant ant** (every level that has creatures). Bipedal, about 2 m tall, with a cracked exoskeleton and extra limbs. Medium has weak workers (tolerance 5) and Hard and Survival have strong ones (tolerance 6), using the same model. Workers patrol, hunt by sight and sound, and in Survival they build the snares (traps). Stats per level are in [encounter tuning](encounter-tuning.md). One model and animation set serve every level. Its upright posture suits a humanoid skeleton, with the extra limbs as secondary bones, to keep asset cost low.
+- **Later missions.** Flying insects and mutant ladybugs, once a symbol of something cute, become a terrifying airborne threat. They need flying AI, which is not yet tested in OpenMW.
+
+**Originality.** The creatures, their look, how they behave and how the outbreak spread must be designed for this game. Do not reuse names, characters, creature designs, infection imagery or other iconography from existing zombie games, series or films, including works that inspired the tone.
+
+## Characters
+
+**The Surveyor.** The protagonist has no personal name. At a new game the player chooses one of two surveyor models, which share one skeleton and animation set. The choice also sets the grammatical gender of Portuguese text (o Agrimensor / a Agrimensora). It is stored in the save and can be changed only by starting a new game. English text is unaffected because it addresses the player as “you” and “Surveyor”.
+
+**The White Dovers** / **Pombas Brancas**. The small community that sent the Surveyor to Relay Valley. They have wire for one fence and no more. They are only heard through messages in the slice. The name is deliberately ironic: they protect what is left of mankind, and most of them are innocent, yet mankind as a whole caused the catastrophe.
+
+**The old crew.** The survey crew who last worked the valley. They left the register and the field book (K01) and then vanished.
+
+**Tone and rating.** Dark and quiet but hopeful: survival through knowledge and care. The target audience is 16 and over (most players are adult students). The targets are PEGI 16 and ClassInd 16; in the US this would likely be ESRB M. The rating bodies make the final call. Combat violence against creatures and creature gore (ichor, broken exoskeletons, severed limbs) are allowed. There is no sexual content and no violence against non-hostile humans. Combat stays optional (F07).
+
+## Relay Valley story beats
+
+| When | Beat |
+| --- | --- |
+| Spawn | The briefing appears on the pack. It can be reopened from the journal. |
+| Approach | K03, the rationing notice at the broken mast, shows why wire matters. |
+| Refuge | K04, the memorial plate at the refuge edge, shows what surveyors mean to people. |
+| Forest | The broken A01 monument, which appears again in the debrief's planning comparison. |
+| Pump house | K01, the old crew's field book, gives the first mystery clue. |
+| Repeater | K02, the relay logger, shows the networks are dead while the control centres run on alone. |
+| Report | The fence line, clues found and the White Dovers' closing message. |
+
+## Draft texts (English source)
+
+Portuguese drafts are in [localization](localization.md#draft-pt-br-story-texts). Placeholders in braces are filled at runtime.
+
+**Briefing.**
+> Surveyor,
+> The White Dovers have wire for one fence across Relay Valley, and not a metre more. The old crew's register lists five marks there. Bring the base back online on B01, measure all five and bring the numbers home. Without them we fence blind, and a fence in the wrong place is worse than none.
+> The satellites still answer. Nobody knows for how long.
+> — The White Dovers
+
+**K01 · Field book** (pump house).
+> Day 3. Base on B01 again. Every satellite still sings: clean signals, fresh orbits. It's the ground that went quiet.
+> Day 4. No answer on the relay. P04 logged. Something walked the ridge last night. At dawn I found what it had shed: the husk of an ant taller than me. Whatever is inside those things was dead long before it started walking. Leaving the register in the clearing. The light there still holds.
+
+**K02 · Relay logger** (broken repeater).
+> RELAY RV-2 · CORRECTION LINK: DOWN
+> UPSTREAM: CONTROL CENTRE 7 · MODE: AUTONOMOUS · OPERATORS ON SITE: 0
+> CONSTELLATION UPLOAD: OK
+> LAST LOCAL USER SESSION: --:--:--
+
+**K03 · Rationing notice** (broken mast).
+> NOTICE. Wire is rationed. No post goes into the ground until a surveyor has marked the line. Every metre saved is a metre for the next family.
+> — The White Dovers
+
+**K04 · Memorial plate** (refuge edge).
+> To the surveyors of the valley. They measured so that we could stay.
+> R. Okafor · L. Brandão · M. Sato · J. Ferreira
+> *(space left for more names)*
+
+The names are invented and must not refer to real people.
+
+**Debrief fence line.**
+> Fence line P02–P03–P05: {length} m · worst horizontal precision {worstH} mm
+
+**Debrief planning comparison.**
+> Planning: from the lost mark {alt}, all {altGood} points would have been GOOD and your longest baseline {altLongest} m instead of {longest} m. But {alt}'s monument is gone, and its setup would have been in the open forest, outside the refuge. Choosing a base trades precision against safety.
+
+**Closing message.**
+> Surveyor, the numbers are in. The White Dovers can order {length} m of wire for the valley line, cut to the mark. The families start building at first light. Thank you. Again.
+
+## Later ideas (not in the slice)
+
+- **Flying insects and ladybugs.** New creature types, with flying AI, from the second mission on.
+- **Choosing the base.** From the second mission, the register offers two or three candidate base marks. The player compares their coverage on the map before setting out, trading precision against a safe setup. The Relay Valley [planning comparison](field-mission.md#walkthrough-and-feature-acceptance) prepares this choice.
+- **Constellation decay.** In later missions satellites fall silent one by one, so precision and the dwell get worse over the campaign. Survey while you still can.
+- **Visiting a control centre.** A mission at one of the automated centres, rich in clues.
+- **More communities.** Each with its own boundary needs, choices about where to install bases, and disputes that only a survey can settle.
+- **The reference registry.** Marks surveyed in one mission become permanent bases in the next (F12).

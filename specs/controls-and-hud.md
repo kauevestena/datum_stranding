@@ -1,77 +1,84 @@
 # Controls and HUD
 
-Default bindings, input arbitration, the feedback states and message text. Everything here is *(provisional)* until the M2–M4 playtests. Bindings are remappable and the current bindings are always shown in the pause menu (N04).
+Default bindings, input arbitration, the feedback states and message text in both languages. Everything here is *(provisional)* until the M2–M4 playtests. Bindings can be remapped, and the pause menu always shows the current ones (N04). English is the source text. pt-BR follows [localization](localization.md), and `{…}` marks runtime placeholders.
 
 ## Default bindings (keyboard and mouse)
 
-| Action | Key | Notes |
+| Action (en / pt-BR) | Key | Notes |
 | --- | --- | --- |
-| Move | W A S D | Walk by default. |
-| Run | Hold Left Shift | Aborts a dwell. |
-| Dodge | Space | Jump is disabled. Aborts a dwell. |
-| Look / camera | Mouse | Third person only. |
-| Survey action | E | Install, Observe, cancel Observe or Submit, by context (see below). Outside survey context it performs the native activation. |
-| Use weapon | Left mouse | Facão strike or pistol shot when a weapon is drawn. Does nothing when stowed. |
-| Draw facão | 1 | Drawing a weapon aborts a dwell. |
-| Draw pistol | 2 | |
-| Stow | X | Toggles the last weapon. |
-| Pack status | Tab | Accepted points, pending IDs, worst values, active base. Pauses. |
-| Map | M | Pauses. |
-| Pause / settings | Esc | Pauses. Includes difficulty, bindings and save. |
-| Quick save | F5 | Accepted only while protected. |
+| Move / Mover | W A S D | Walk by default. |
+| Run / Correr | Hold Left Shift | Aborts a dwell. |
+| Dodge / Esquivar | Space | Jump is disabled. Aborts a dwell. |
+| Look / Olhar | Mouse | Third person only. |
+| Survey action / Ação de levantamento | E | Install, Observe, cancel Observe or Submit, depending on context (see below). Outside survey context it performs the native activation, including reading a clue. |
+| Use weapon / Usar arma | Left mouse | Facão strike or pistol shot when a weapon is drawn. Does nothing when stowed. |
+| Draw facão / Sacar facão | 1 | Drawing a weapon aborts a dwell. |
+| Draw pistol / Sacar pistola | 2 | |
+| Stow / Guardar | X | Toggles the last weapon. |
+| Pack status / Painel da mochila | Tab | Accepted points, pending IDs, worst values, active base. Pauses. |
+| Journal / Diário | J | Briefing, clues found and field notes. Pauses. |
+| Map / Mapa | M | Pauses. |
+| Pause, settings / Pausa, configurações | Esc | Pauses. Includes language, difficulty, bindings and save. |
+| Quick save / Salvamento rápido | F5 | Accepted only while protected. |
 
 ## Input arbitration
 
-**Survey context.** The player is in survey context when within the target radius (3 m) of B01 or of a required point. In survey context E always means the survey action for that site and never a native activation or weapon action. The action is Install (carrying the base, at B01, Approach phase), Observe or cancel (at a point) or Submit (at B01 in Survey or Return). An invalid action shows its reason instead of doing something else.
+**Survey context.** The player is in survey context when within the target radius (3 m) of B01 or of a required point. In survey context, E always means the survey action for that site and never a native activation or weapon action:
+- **Install:** carrying the base, at B01, in the Approach phase.
+- **Observe or cancel:** at a point.
+- **Submit:** at B01 in Survey or Return.
+
+An invalid action shows its reason instead of doing something else. Clues are always placed outside survey context.
 
 **Weapons.** Left mouse acts only with a weapon drawn, and never in the same update as a survey action. One press produces at most one action. Holding the button or a repeated event does not spend a second round.
 
-**Returning from menus.** Closing the map, pack status or pause menu consumes the closing key press. No survey or weapon action fires from the press that closed it (F11).
+**Returning from menus.** Closing the map, pack status, journal or pause menu consumes the closing key press. No survey or weapon action fires from the press that closed it (F11).
 
 ## Feedback states
 
-Each state has distinct text and a distinct symbol shape, so it reads without color or sound. Sounds and animation are optional reinforcement.
+Each state has distinct text and a distinct symbol shape, so it reads without color or sound. Sounds and animation are optional reinforcement. pt-BR labels avoid gendered adjectives about the player.
 
-| State | Symbol | Text | Optional cue |
-| --- | --- | --- | --- |
-| Protected | Shield outline | PROTECTED | Birdsong swells |
-| Exposed | Broken shield | EXPOSED | Wind rises |
-| Initializing | Hourglass | INITIALIZING 12 / 30 s | Slow tick |
-| No corrections | Hollow circle | NO CORRECTIONS (no base or out of range) | Low tone |
-| Corrected | Filled diamond | FIX · H 13 mm V 23 mm | Soft chime |
-| Marginal | Hollow diamond | USABLE · H 31 mm V 53 mm | Two-note chime |
-| Rejected | Cross | REJECTED · reason | Buzz |
-| Accepted | Check mark | P03 ACCEPTED | Confirm chord |
-| Hunch | Edge arc with 1–3 chevrons | none | Directional hiss |
+| State | Symbol | Text (en) | Text (pt-BR) | Optional cue |
+| --- | --- | --- | --- | --- |
+| Protected | Shield outline | PROTECTED | NO REFÚGIO | Birdsong swells |
+| Exposed | Broken shield | EXPOSED | SEM PROTEÇÃO | Wind rises |
+| Initializing | Hourglass | INITIALIZING {t} / 30 s | INICIALIZANDO {t} / 30 s | Slow tick |
+| No corrections | Hollow circle | NO CORRECTIONS | SEM CORREÇÕES | Low tone |
+| Corrected | Filled diamond | FIX · H {h} mm V {v} mm | FIXA · H {h} mm V {v} mm | Soft chime |
+| Marginal | Hollow diamond | USABLE · H {h} mm V {v} mm | UTILIZÁVEL · H {h} mm V {v} mm | Two-note chime |
+| Rejected | Cross | REJECTED · {reason} | REJEITADA · {reason} | Buzz |
+| Accepted | Check mark | {point} ACCEPTED | {point} ACEITO | Confirm chord |
+| Clue found | Open book | CLUE {id} ADDED TO JOURNAL | PISTA {id} NO DIÁRIO | Page turn |
+| Hunch | Edge arc with 1–3 chevrons | none | none | Directional hiss |
 
 ## Reason messages
 
-One line, at most 48 characters, shown for 3 s or until the next action.
+One line, at most 48 characters in English and 60 in pt-BR, shown for 3 s or until the next action.
 
-| Code | Message |
-| --- | --- |
-| INCAPACITATED | You are down. |
-| WRONG_PHASE | The base is not online yet. |
-| NO_TARGET | No survey mark within reach. |
-| ALREADY_RECORDED | {point} is already recorded. |
-| HANDS_BUSY | Stow your weapon to observe. |
-| RUNNING | Stand still or walk to observe. |
-| OUTSIDE_TOLERANCE | Step onto {point}'s mark. |
-| NO_BASE | No active base. |
-| OUT_OF_RANGE | Out of range of {base}. Move closer. |
-| LOW_QUALITY | Obstructed. Change your stance. |
-| Dwell interrupted | Observation interrupted: {cause}. Retry. |
-| Install, wrong place | Install only at the benchmark. |
-| Setup reset | Left the setup radius. Setup reset. |
-| Submit, missing points | Missing: {ids}. |
-| Submit, wrong place | Submit at the benchmark. |
-| Save refused | You can only save inside the refuge. |
-| Checkpoint restored | Back at {checkpoint}. Lost {n} observations. |
-| Unsupported save | This save is from an unsupported version ({v}). |
+| Code | English | pt-BR |
+| --- | --- | --- |
+| INCAPACITATED | You are down. | Você caiu. |
+| WRONG_PHASE | The base is not online yet. | A base ainda não está em operação. |
+| NO_TARGET | No survey mark within reach. | Nenhum marco ao alcance. |
+| ALREADY_RECORDED | {point} is already recorded. | {point} já foi registrado. |
+| HANDS_BUSY | Stow your weapon to observe. | Guarde a arma para observar. |
+| RUNNING | Stand still or walk to observe. | Pare ou caminhe para observar. |
+| OUTSIDE_TOLERANCE | Step onto {point}'s mark. | Posicione-se sobre o marco {point}. |
+| NO_BASE | No active base. | Nenhuma base ativa. |
+| OUT_OF_RANGE | Out of range of {base}. Move closer. | Fora do alcance de {base}. Aproxime-se. |
+| LOW_QUALITY | Obstructed. Change your stance. | Obstruído. Mude de posição. |
+| Dwell interrupted | Observation interrupted: {cause}. Retry. | Observação interrompida: {cause}. Tente de novo. |
+| Install, wrong place | Install only at the benchmark. | Instale apenas no marco de referência. |
+| Setup reset | Left the setup radius. Setup reset. | Saiu do raio de inicialização. Contagem reiniciada. |
+| Submit, missing points | Missing: {ids}. | Faltam: {ids}. |
+| Submit, wrong place | Submit at the benchmark. | Entregue no marco de referência. |
+| Save refused | You can only save inside the refuge. | Só é possível salvar dentro do refúgio. |
+| Checkpoint restored | Back at {checkpoint}. Observations lost: {n}. | De volta a {checkpoint}. Observações perdidas: {n}. |
+| Unsupported save | This save is from an unsupported version ({v}). | Este jogo salvo é de uma versão não suportada ({v}). |
 
 ## HUD layout at 1280×720
 
-Regions do not overlap. Text is at least 18 px high.
+Regions do not overlap in either language. Text is at least 18 px high.
 
 | Region | Content |
 | --- | --- |
@@ -79,7 +86,7 @@ Regions do not overlap. Text is at least 18 px high.
 | Top center | Reason or event message line. |
 | Top right | Correction state, active base, baseline length and live H/V. Pending point IDs beneath. |
 | Bottom center | Progress bar with seconds, only during setup or a dwell. |
-| Bottom left | Drawn weapon and rounds left, or “stowed”. |
+| Bottom left | Drawn weapon and rounds left, or “stowed” / “guardada”. |
 | Screen edge | The hunch arc. It never covers the other regions. |
 
 ## Accessibility checks
@@ -87,3 +94,4 @@ Regions do not overlap. Text is at least 18 px high.
 - Complete setup and diagnose an out-of-range and an obstructed reading with sound muted and colors removed.
 - In Survival, avoid a trap from the hunch alone with sound muted and in monochrome.
 - Every binding shown in the pause menu matches the active binding after remapping.
+- Repeat the layout check in pt-BR.

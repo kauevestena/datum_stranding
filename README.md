@@ -2,6 +2,8 @@
 
 A modern, third-person survival surveying game set in a dark post-apocalyptic world. Carry a GNSS base and rover through hostile terrain, bring a reference mark back online, then leave the light to survey five points. The job ends when you bring the observations home. Choose how dangerous the valley is, from a creature-free teaching run to Survival, where clever creatures set traps.
 
+Civilisation ended the day dead insects rose as mutant, man-sized creatures, and nobody knows why. The Earth gives less since then. The satellites and their unmanned control centres still work, for now. Fence material is so scarce that every community boundary must be surveyed and optimised, so surveyors are the heroes humanity depends on, and you are one of the last. Along the way you learn real GNSS surveying and find clues about what happened. The game is bilingual, English (default) and Brazilian Portuguese, and is aimed at players aged 16 and over.
+
 ## Development specification
 
 | Read | Use it to |
@@ -12,6 +14,8 @@ A modern, third-person survival surveying game set in a dark post-apocalyptic wo
 | [Encounter tuning](specs/encounter-tuning.md) | Look up player, tool and creature starting values by level. |
 | [World layout](specs/world-layout.md) | Place landmarks, paths, cover regions, patrols and trap sites in the greybox. |
 | [Controls and HUD](specs/controls-and-hud.md) | Bind input, arbitrate survey and weapon actions, and show states and messages. |
+| [World and story](specs/world-and-story.md) | Write the setting, the mystery and its clues, the briefing and the debrief, keeping real practice and fiction apart. |
+| [Localization](specs/localization.md) | Ship every string in English and Brazilian Portuguese, including gendered forms, number formats and fonts. |
 | [First mission fixture](specs/fixtures/relay-01.json) | Load the reference layout and exercise its known survey, trap and reduction cases. |
 | [OpenMW feasibility](specs/openmw.md) | Reproduce the engine probe and decide whether the standalone adapter can support the slice. |
 | [Engineering conventions](specs/engineering.md) | Follow the repository layout, Lua runtime, test, CI, save and asset-ledger rules. |
