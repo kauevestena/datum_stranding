@@ -54,7 +54,7 @@ The player has an uncanny sense for snares: the hunch *(working name, original t
 
 **When it fires.** For each armed trap let s be the horizontal distance from the player to the trigger radius edge (distance to center − 1.0 m), and v the player's horizontal speed toward the trap center (zero or negative when moving away or standing still). The hunch fires for that trap on the first update where s ≤ max(`minWarnDistanceM`, v × `warnSecondsAhead`), that is s ≤ max(1.5 m, v × 1.0 s). That is 1.6 m when walking and 5.0 m when running, leaving 1.0 s at the current speed either way. A slower player is warned at 1.5 m.
 
-**Once per approach.** After firing, that trap's hunch stays lit while s ≤ `rearmDistanceM` (3.0 m) and re-arms only once the player has moved beyond it.
+**Once per approach.** After firing, that trap's hunch stays lit and re-arms only once s exceeds both `rearmDistanceM` (3.0 m) and the current warning distance. At run speed the warning fires at 5 m, already beyond 3.0 m, so a running approach keeps it lit instead of re-arming and firing again on every update. Retreating gives a warning distance of 1.5 m, so moving out past 3.0 m re-arms it.
 
 **What it shows.** A segment of a ring around the screen edge points toward the trap relative to the camera. Proximity is shown as 1–3 chevrons (s > 2 m, 1–2 m, < 1 m), not only as brightness, so it reads in monochrome. A short directional audio cue plays when it fires. With sound muted the visual cue alone is sufficient (N04). With several traps the closest one in s is shown. See [controls and HUD](controls-and-hud.md#hud-layout-at-1280720).
 

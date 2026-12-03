@@ -1,0 +1,141 @@
+-- Difficulty, traps, the hunch and sunlight tolerance (specs/difficulty.md,
+-- specs/encounter-tuning.md). Pure functions over plain data.
+local S = require("domain.survey")
+
+local P = {}
+
+P.LEVELS = { "easy", "medium", "hard", "survival" }
+local LEVEL_RANK = { easy = 1, medium = 2, hard = 3, survival = 4 }
+
+function P.levelRank(level) return LEVEL_RANK[level] end
+
+function P.isLevel(level) return LEVEL_RANK[level] ~= nil end
+
+-- Lowest level by rank among those with positive seconds in a timeline.
+function P.lowestLevel(timeline, current)
+  for _, level in ipairs(P.LEVELS) do
+    if (timeline[level] or 0) > 0 then return level end
+  end
+  return current
+end
+
+-- Patrol IDs active at a level: patrols whose minDifficulty is at or below
+-- the level, in fixture order. Easy has none.
+function P.population(def, level)
+  local ids = {}
+  if def.encounter.difficulties[level].creatures == 0 then return ids end
+  for _, patrol in ipairs(def.layout.patrols) do
+    if LEVEL_RANK[patrol.minDifficulty] <= LEVEL_RANK[level] then ids[#ids + 1] = patrol.id end
+  end
+  return ids
+end
+
+-- Creatures to remove (highest patrol ID first) and add when the level changes.
+function P.populationChange(def, from, to)
+  local before, after = {}, {}
+  for _, id in ipairs(P.population(def, from)) do before[id] = true end
+  for _, id in ipairs(P.population(def, to)) do after[id] = true end
+  local remove, add = {}, {}
+  for _, patrol in ipairs(def.layout.patrols) do
+    if before[patrol.id] and not after[patrol.id] then remove[#remove + 1] = patrol.id end
+    if after[patrol.id] and not before[patrol.id] then add[#add + 1] = patrol.id end
+  end
+  table.sort(remove, function(a, b) return a > b end)
+  return { remove = remove, add = add }
+end
+
+-- Trap selection: Park-Miller generator driving a partial Fisher-Yates
+-- shuffle over the candidate sites in fixture order. Every intermediate value
+-- stays below 2^47, so doubles compute it exactly.
+local MODULUS = 2147483647
+
+function P.selectTraps(def, epoch, k)
+  local trap = def.encounter.trap
+  local x = ((trap.seedSalt + epoch * trap.epochMultiplier) % (MODULUS - 1)) + 1
+  local a = {}
+  for i, site in ipairs(def.layout.trapSites) do a[i] = site.id end
+  local n = #a
+  local selected = {}
+  for i = 1, k do
+    x = (x * 16807) % MODULUS
+    local j = i + (x % (n - i + 1))
+    a[i], a[j] = a[j], a[i]
+    selected[i] = a[i]
+  end
+  return selected
+end
+
+local function trapSite(def, id)
+  for _, site in ipairs(def.layout.trapSites) do
+    if site.id == id then return site end
+  end
+  return nil
+end
+
+-- The trap triggered at X, if any (horizontal distance within the trigger radius).
+function P.trapTriggered(def, X, armedIds)
+  local r = def.encounter.trap.triggerRadiusM
+  for _, id in ipairs(armedIds) do
+    if S.distH(X, trapSite(def, id).centerM) <= r then return id end
+  end
+  return nil
+end
+
+-- Hunch update for one simulation sample. lit: table trapId -> true for traps
+-- whose warning has fired and not re-armed (mutated in place).
+-- velocityEN: horizontal velocity {east, north} in m/s.
+-- Returns the list of traps that fired this update and the trap to display
+-- (closest lit trap by distance to its trigger edge), with its s value.
+function P.hunchUpdate(def, lit, X, velocityEN, armedIds)
+  local cfg = def.encounter.hunch
+  local r = def.encounter.trap.triggerRadiusM
+  local fired, shown, shownS = {}, nil, nil
+  for _, id in ipairs(armedIds) do
+    local c = trapSite(def, id).centerM
+    local dx, dy = c[1] - X[1], c[2] - X[2]
+    local dist = math.sqrt(dx * dx + dy * dy)
+    local s = dist - r
+    local v = 0
+    if dist > 0 then v = (velocityEN[1] * dx + velocityEN[2] * dy) / dist end
+    local threshold = cfg.minWarnDistanceM
+    if v * cfg.warnSecondsAhead > threshold then threshold = v * cfg.warnSecondsAhead end
+    if lit[id] then
+      -- Re-arm only beyond both the re-arm distance and the current warning
+      -- distance, so a running approach (warning at 5 m) stays lit.
+      if s > cfg.rearmDistanceM and s > threshold then lit[id] = nil end
+    elseif s <= threshold then
+      lit[id] = true
+      fired[#fired + 1] = id
+    end
+    if lit[id] and (shownS == nil or s < shownS) then shown, shownS = id, s end
+  end
+  return fired, shown, shownS
+end
+
+-- Sunlight: refuge (horizontal) is the clearing's level, the bright ring
+-- its penumbra level, everything else the valley default.
+local function sunRank(def, level)
+  for i, l in ipairs(def.sunLevels) do
+    if l == level then return i end
+  end
+  error("unknown sun level " .. tostring(level))
+end
+
+function P.sunLevelAt(def, X)
+  local c = def.clearing
+  local d = S.distH(X, c.centerM)
+  if d <= c.radiusM then return c.sunLevel end
+  if d <= c.penumbraRadiusM then return c.penumbraSunLevel end
+  return def.defaultSunLevel
+end
+
+-- Whether a creature of this difficulty level may stand at X.
+function P.creatureMayEnter(def, level, X)
+  local tolerance = def.encounter.difficulties[level].sunTolerance
+  if tolerance == nil then return false end
+  return sunRank(def, P.sunLevelAt(def, X)) <= sunRank(def, tolerance)
+end
+
+function P.sunRank(def, level) return sunRank(def, level) end
+
+return P

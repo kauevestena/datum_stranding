@@ -25,6 +25,16 @@ Civilisation ended the day dead insects rose as mutant, man-sized creatures, and
 
 The target is one complete, original mission. OpenMW is the preferred engine. Its production adoption depends on the runtime checks in the feasibility document. Values marked *(provisional)* are working defaults to be confirmed by the milestone that first exercises them.
 
+## Running the domain tests
+
+The survey, mission and peril rules in `domain/` are pure Lua and run without the engine. On Ubuntu:
+
+```sh
+sudo apt-get install luajit lua-busted lua-dkjson
+busted                          # from the repository root
+luajit tools/gen_fixture.lua    # after editing specs/fixtures/relay-01.json
+```
+
 ## License
 
 - Source code and machine-read data (Lua, JSON fixtures, `.omwscripts`, tools, tests and configuration): [MIT](LICENSE).

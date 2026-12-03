@@ -12,9 +12,13 @@ The survey and mission rules are pure Lua 5.1, so the same files run inside Open
 domain/                 pure rules, no openmw.* requires
   survey.lua            geometry, coverage, quality, reduction
   mission.lua           phases, ledger, checkpoints, commands, report
-  perils.lua            difficulty population, trap selection, hunch trigger
+  perils.lua            difficulty population, trap selection, hunch, sunlight
+  timer.lua             clamped steps and completion epsilon
+  validate.lua          mission content validation (N07)
+  util.lua              deep copy and ordered helpers
   fixtures/relay_01.lua generated from specs/fixtures/relay-01.json
-tests/                  busted specs, headless
+tests/                  busted specs, headless (*_spec.lua)
+.busted                 busted configuration: LuaJIT, tests/ root
 content/                OpenMW data directory for the game
   datum.omwgame / .omwaddon
   scripts/datum/        global coordinator, player adapter, creature adapter
@@ -33,9 +37,11 @@ The engine probe in `specs/probe` stays a test-only profile and never ships.
 
 ## Tests and CI
 
-- Run the domain suite with `busted --lua=luajit tests/` from the repository root. It must pass with no window, audio, actor or engine (N05).
+- Run the domain suite with `busted` from the repository root. `.busted` selects LuaJIT and the `tests/` directory, so it is the same as `busted --lua=luajit tests/`. It must pass with no window, audio, actor or engine (N05).
+- Install the tools from the Ubuntu archive: `sudo apt-get install luajit lua-busted lua-dkjson`. These are the same versions CI uses. LuaRocks also works where it is reachable.
+- After editing the JSON fixture, run `luajit tools/gen_fixture.lua` and commit the regenerated `domain/fixtures/relay_01.lua` with it.
 - `tools/gen_fixture.lua` uses the pure-Lua `dkjson` library at build time only. A test loads both the JSON and the generated table and asserts they are deeply equal, so the generated file can't drift.
-- CI (GitHub Actions on Ubuntu) installs LuaJIT, LuaRocks, busted and dkjson, regenerates the fixture, fails if it differs from the committed file, runs `tools/check_l10n.lua` and runs the suite. Engine smoke runs stay manual until a headless OpenMW run is reliable in CI.
+- CI (`.github/workflows/domain.yml`, GitHub Actions on Ubuntu) installs LuaJIT, busted and dkjson from apt. It regenerates the fixture, fails if it differs from the committed file and runs the suite. `tools/check_l10n.lua` joins CI in M2, when the string tables are created. Engine smoke runs stay manual until a headless OpenMW run is reliable in CI.
 - Numeric comparisons in tests use 0.001 m and 0.01 mm (N02). Threshold decisions use unrounded values.
 
 ## Saves
