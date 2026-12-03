@@ -59,7 +59,7 @@ A creature never damages a protected player. On Medium, ants stop at the 22 m ri
 
 ## Traps and the hunch
 
-See [difficulty](difficulty.md#traps-survival-only): 1.0 m trigger radius, 40 damage, 2 s immobilisation, 30 m noise. The hunch warns at max(1.5 m, 1.0 s × approach speed) from the trigger edge and re-arms beyond 3.0 m.
+See [difficulty](difficulty.md#traps-survival-only): 1.0 m trigger radius, 40 damage, 2 s immobilisation, 30 m noise. The hunch warns at max(1.5 m, 1.0 s × approach speed) from the trigger edge and re-arms once s exceeds both 3.0 m and the current warning distance.
 
 ## Tuning checks
 

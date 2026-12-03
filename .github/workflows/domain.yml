@@ -1,0 +1,23 @@
+name: Domain tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  domain:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LuaJIT, busted and dkjson
+        run: sudo apt-get update && sudo apt-get install -y luajit lua-busted lua-dkjson
+      - name: Regenerate the mission fixture
+        run: luajit tools/gen_fixture.lua
+      - name: Fail if the generated fixture drifted from the JSON
+        run: git diff --exit-code -- domain/fixtures
+      - name: Run the headless domain suite
+        run: busted --output=utfTerminal
+      # tools/check_l10n.lua joins this workflow in M2, when string tables exist.
