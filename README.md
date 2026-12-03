@@ -33,7 +33,10 @@ The survey, mission and peril rules in `domain/` are pure Lua and run without th
 sudo apt-get install luajit lua-busted lua-dkjson
 busted                          # from the repository root
 luajit tools/gen_fixture.lua    # after editing specs/fixtures/relay-01.json
+luajit tools/check_l10n.lua     # after editing content/l10n/DS/*.yaml
 ```
+
+To boot the engine with the probe, see [reproduce the probe](specs/openmw.md#reproduce-the-probe).
 
 ## License
 

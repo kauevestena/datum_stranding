@@ -18,6 +18,7 @@ jobs:
         run: luajit tools/gen_fixture.lua
       - name: Fail if the generated fixture drifted from the JSON
         run: git diff --exit-code -- domain/fixtures
-      - name: Run the headless domain suite
+      - name: Check the string tables (N08)
+        run: luajit tools/check_l10n.lua
+      - name: Run the headless suite
         run: busted --output=utfTerminal
-      # tools/check_l10n.lua joins this workflow in M2, when string tables exist.

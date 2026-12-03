@@ -1,0 +1,65 @@
+name: Engine probe
+
+# Boots OpenMW 0.51.0 headless (Mesa llvmpipe, offscreen) with the pinned game
+# template and the M0a probe. Runs the pure domain inside the engine, renders
+# the string tables in en and pt-BR, and measures the ENU calibration.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "content/**"
+      - "domain/**"
+      - "specs/probe/**"
+      - "tools/omw_probe.sh"
+      - ".github/workflows/engine-probe.yml"
+
+permissions:
+  contents: read
+
+env:
+  OPENMW_URL: https://github.com/OpenMW/openmw/releases/download/openmw-0.51.0/openmw-0.51.0-Linux-64Bit.tar.gz
+  OPENMW_SHA256: a39459e6adad06163eb0ffd4d80229e13aec8748211c3dfd5bf95c204ae68f0b
+  SUITE_URL: https://gitlab.com/OpenMW/example-suite.git
+  SUITE_REV: 5cfb3cf53db4e744ef7a2f0b37f59e53719f2ad9
+  TEMPLATE_SHA256: 376ed9ee516e26f05a95aae247eaaff49b5f1e51b8bbd0c334994c22ecb29116
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Mesa (software OpenGL/EGL) and Git LFS
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri libgl1 libglx-mesa0 git-lfs
+      - name: Cache engine and template
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/omw
+          key: omw-0.51.0-${{ env.OPENMW_SHA256 }}-${{ env.SUITE_REV }}
+      - name: Fetch the pinned engine and template
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/omw" && cd "$RUNNER_TEMP/omw"
+          if [ ! -x openmw-0.51.0-Linux-64Bit/openmw ]; then
+            curl -fsSL -o openmw.tar.gz "$OPENMW_URL"
+            echo "$OPENMW_SHA256  openmw.tar.gz" | sha256sum -c -
+            tar xzf openmw.tar.gz && rm openmw.tar.gz
+          fi
+          if [ ! -f example-suite/game_template/data/template.omwgame ]; then
+            git clone -q "$SUITE_URL" example-suite
+            git -C example-suite checkout -q "$SUITE_REV"
+            git -C example-suite lfs pull --include "game_template/**"
+          fi
+          echo "$TEMPLATE_SHA256  example-suite/game_template/data/template.omwgame" | sha256sum -c -
+      - name: Probe in English
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out probe-en --locale en
+      - name: Probe in Brazilian Portuguese
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out probe-pt_BR --locale pt_BR
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: engine-probe-logs
+          path: |
+            probe-*/boot.log
+            probe-*/markers.txt

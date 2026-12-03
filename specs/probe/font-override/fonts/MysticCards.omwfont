@@ -1,0 +1,17 @@
+<MyGUI type="Resource" version="1.1">
+    <!-- Probe only: replaces the default UI font with the engine's own
+         DejaVu LGC Sans Mono to test the font fallback path (L09). -->
+    <Resource type="ResourceTrueTypeFont">
+        <Property key="Source" value="DejaVuLGCSansMono.ttf"/>
+        <Property key="Antialias" value="false"/>
+        <Property key="SubstituteCode" value="95"/>
+        <Property key="TabWidth" value="8"/>
+        <Property key="OffsetHeight" value="0"/>
+        <Property key="Resolution" value="60"/>
+        <Codes>
+            <Code range="32 126"/>
+            <Code range="160 382"/>
+            <Code range="8208 8230"/>
+        </Codes>
+    </Resource>
+</MyGUI>

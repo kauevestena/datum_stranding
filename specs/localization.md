@@ -7,7 +7,7 @@ The game ships in two languages. **English (`en`) is the main, default and sourc
 | ID | Rule |
 | --- | --- |
 | L01 · Default | A fresh profile starts in English. The language selector in settings lists “English” and “Português (Brasil)”, each written in its own language. |
-| L02 · Switching | The language can be changed in settings at any time. If the engine can reload strings at runtime, the change applies immediately. Otherwise it applies on restart and the menu says so. M0a decides which. |
+| L02 · Switching | The language can be changed in settings at any time. If the engine can reload strings at runtime, the change applies immediately. Otherwise it applies on restart and the menu says so. M0a decides which. The M0a.1 probe confirmed that the `preferred locales` setting selects the table at start-up. Switching from the in-game settings menu is tested on a workstation in M0a.2. |
 | L03 · Keys only | Every player-facing string is looked up by key from a string table. The survey and mission domain never produces text: it returns codes (reason codes, states, IDs, numbers) and the adapters localize them. No player-facing literal may appear in Lua code. |
 | L04 · Language-free data | Saves, the ledger and the frozen report store codes and numbers, never rendered text. A report therefore re-renders in the current language, and a save made in one language loads in the other. |
 | L05 · Identifiers | IDs are never translated: P01–P05, B01, K01–K04, C1–C4, T01–T08 and frame/mission IDs. |
@@ -20,7 +20,9 @@ The game ships in two languages. **English (`en`) is the main, default and sourc
 
 ## String format
 
-Strings use ICU MessageFormat, the format OpenMW's Lua localization documents (verified in M0a, see [OpenMW feasibility](openmw.md)). Gender uses `select` on a `gender` argument whose values are `masc` and `fem`. ICU requires an `other` branch, and here it repeats the masculine form; it is never reached in practice.
+Strings use ICU MessageFormat, the format OpenMW's Lua localization uses. It was verified in the M0a.1 engine probe, along with the file names below ([results](openmw.md#m0a-engine-probe-results-3-december-2026)). Gender uses `select` on a `gender` argument whose values are `masc` and `fem`. ICU requires an `other` branch, and here it repeats the masculine form; it is never reached in practice.
+
+The tables live in `content/l10n/DS/en.yaml` and `content/l10n/DS/pt_BR.yaml`, one `key: "double-quoted value"` per line. Adapters pass raw numbers, and each string formats its own: `{length, number, ::.0 group-off}` for 0.1 m and `{h, number, ::precision-integer group-off}` for whole millimetres or seconds. ICU takes the decimal separator from the locale. Write `'s` freely, but never put an apostrophe directly before a brace, which ICU reads as a quote.
 
 ```yaml
 # en.yaml
@@ -38,7 +40,9 @@ Keys are dotted, lowercase and grouped by area: `hud.*`, `menu.*`, `report.*`, `
 
 1. Write or change the English string first. English is the source of truth.
 2. Add or update the pt-BR string in the same PR. A missing translation fails CI. It never silently falls back to English in a shipping build.
-3. `tools/check_l10n.lua` (see [engineering](engineering.md)) fails on missing or extra keys, placeholders that differ between languages, a pt-BR gender string without both forms, and lines over the length budget.
+3. `tools/check_l10n.lua` (see [engineering](engineering.md)) fails on missing or extra keys, placeholders that differ between languages, a pt-BR gender string without both forms, an apostrophe before a brace, lines outside the supported YAML subset, and HUD lines over the length budget. The budget check fills placeholders with sample values (`{cause}` with the longest cause in that language). It runs in CI.
+
+The engine ships no pt-BR text for its own contexts (`Interface`, `OMWControls`, ...). The game must supply `l10n/<Context>/pt_BR.yaml` for every engine context the player sees.
 4. A native pt-BR speaker (the owner) reviews every player-facing string before M6.
 
 ## Terminology

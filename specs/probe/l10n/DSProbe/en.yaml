@@ -1,0 +1,4 @@
+oneDecimal: "{x, number, ::.0 group-off} m"
+integer: "{x, number, ::precision-integer group-off} mm"
+plain: "{x} mm"
+diacritics: "ÁÀÂÃÉÊÍÓÔÕÚÇ áàâãéêíóôõúç · – —"

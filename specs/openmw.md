@@ -1,6 +1,6 @@
 # OpenMW feasibility and adoption decision
 
-**Decision, 2 December 2026.** Proceed to a bounded OpenMW 0.51.0 greybox spike. A standalone boot and a player Lua update in third person have run. Production architecture remains provisional until the field interactions, original assets and protection boundary below pass on the same release.
+**Decision, 2 December 2026.** Proceed to a bounded OpenMW 0.51.0 greybox spike. A standalone boot and a player Lua update in third person have run. **Update, 3 December 2026:** the engine probe (M0a.1) ran the unchanged domain inside the engine, rendered both string tables and calibrated ENU. See the [results](#m0a-engine-probe-results-3-december-2026). Production architecture remains provisional until the field interactions, original assets and protection boundary below pass on the same release.
 
 ## Runtime evidence
 
@@ -12,31 +12,51 @@ On Linux x86-64, a clean user configuration loaded only the engine's built-in sc
 | After a player script requested third person, the camera reported thirdPerson=true. The Controls and Combat interfaces were visible to the player script. | The camera request and script context work. Animation quality, weapon behavior and the appearance of the rendered character need separate tests. |
 | Mesa llvmpipe rendered offscreen with audio disabled. The log reported missing energy-bar textures, hu_male.dds and ash, blight, snow and blizzard meshes. | This test checks boot and Lua execution. Validate every asset actually referenced in the shipping profile, including UI/character defaults. Supply original replacements or point unused effects to appropriate licensed resources. |
 
-### Reproduce the smoke check
+### Reproduce the probe
 
-Use the [Linux release](https://github.com/OpenMW/openmw/releases/tag/openmw-0.51.0) and the [pinned template tree](https://gitlab.com/OpenMW/example-suite/-/tree/5cfb3cf53db4e744ef7a2f0b37f59e53719f2ad9). Extract the release into its own directory. Check out the template revision and fetch its LFS objects under game_template/data, or use a source archive with LFS blobs included. From the root of this repository run the shell fragment below with the two absolute paths filled in. It writes only to a fresh temporary profile.
+`tools/omw_probe.sh` builds a fresh, throwaway profile and runs the engine with the pinned template and the test-only probe in `specs/probe`:
+
+1. Extract the [Linux release](https://github.com/OpenMW/openmw/releases/tag/openmw-0.51.0). The archive's SHA-256 is `a39459e6adad06163eb0ffd4d80229e13aec8748211c3dfd5bf95c204ae68f0b`.
+2. Clone the [example suite](https://gitlab.com/OpenMW/example-suite/-/tree/5cfb3cf53db4e744ef7a2f0b37f59e53719f2ad9) and check out the pinned revision, then run `git lfs pull --include "game_template/**"`. A pointer file instead of an LFS object makes esmtool report an invalid format.
+3. On a headless Linux machine, install Mesa: `sudo apt-get install libegl1 libegl-mesa0 libgl1-mesa-dri libgl1 libglx-mesa0`. Without it the engine stops with "Could not load EGL library".
+4. Run:
 
 ```sh
-engine=/absolute/path/to/openmw-0.51.0-Linux-64Bit
-suite=/absolute/path/to/example-suite
-run=$(mktemp -d)
-mkdir -p "$run/config/openmw" "$run/data"
-cp "$suite/settings.cfg" "$run/config/openmw/settings.cfg"
-cat > "$run/config/openmw/openmw.cfg" <<CFG
-data="$suite/game_template/data"
-data="$PWD/specs/probe"
-content=template.omwgame
-content=probe.omwscripts
-CFG
-sha256sum "$suite/game_template/data/template.omwgame"
-"$engine/esmtool" -t CELL dump "$suite/game_template/data/template.omwgame"
-XDG_CONFIG_HOME="$run/config" XDG_DATA_HOME="$run/data" \
-  SDL_VIDEODRIVER=offscreen LIBGL_ALWAYS_SOFTWARE=1 \
-  timeout -k 2 45 "$engine/openmw" --skip-menu --no-sound --no-grab > "$run/boot.log" 2>&1
-grep -E 'Loading content file|Loading cell Island|DATUM_PROBE|Failed to load|Failed to open image' "$run/boot.log"
+tools/omw_probe.sh /path/to/openmw-0.51.0-Linux-64Bit /path/to/example-suite --locale pt_BR
+# --display xvfb also saves screenshots; --extra-data DIR adds a data directory last
 ```
 
-The timeout closes the interactive process. Inspect the marker in the log; timeout alone says nothing about success. On a workstation use the normal display driver and audio for the manual checks. The observed marker was `DATUM_PROBE cell=exterior(0, 0, "sys::default") thirdPerson=true controls=userdata combat=userdata`. The probe belongs to the test profile only.
+The script copies `domain/` into a staging data directory, so the engine's `require('domain.survey')` loads exactly the files the headless tests run. It also adds `content/` (string tables, `scripts/datum/enu.lua`) and the probe. It prints the `DATUM_*` markers and the missing-resource lines. It exits non-zero if a marker is missing or the in-engine domain self-test fails. The `Engine probe` workflow runs it in CI, in both languages, whenever `content/`, `domain/` or the probe changes.
+
+## M0a engine probe results (3 December 2026)
+
+These were measured headless on Linux x86-64: Ubuntu 24.04, Mesa llvmpipe, offscreen and under Xvfb at 1280×720, with sound off. The release reported revision `f4bec41444`, and the template master SHA-256 matched. Every run reproduced the earlier smoke marker `DATUM_PROBE cell=exterior(0, 0, "sys::default") thirdPerson=true`.
+
+| Check | Result | Consequence |
+| --- | --- | --- |
+| Pure domain inside the engine | A global script `require`s the unchanged `domain/` modules and the generated fixture. It replays the golden and trap-selection cases and a full scripted mission (install, 30 s setup at 60 Hz, five dwells, submit). 20/20 checks pass. The engine reports `Lua 5.1`, and no `jit` table is visible to scripts. | The Lua 5.1 subset rule holds. The adapters can call the domain directly. |
+| String tables | `l10n/DS/en.yaml` and `l10n/DS/pt_BR.yaml` load under `core.l10n('DS')`, chosen by the `preferred locales` setting in `[General]`. A gender `select` gives Agrimensor/Agrimensora. An apostrophe before a letter is literal. A missing key renders as the key itself. | The locale file name is `pt_BR.yaml`. Parity is enforced in CI, so a missing pt-BR key never reaches a build. |
+| Numbers | The locale picks the decimal separator by itself (`13.5` / `13,5`). The skeleton `::.0 group-off` gives 0.1 m and `::precision-integer group-off` whole units: `110,0 m`, `14 mm`. | Adapters pass raw numbers. The format lives in the string (L06). |
+| UI font, pt-BR | The default UI font, MysticCards, has every pt-BR letter, but on capitals the accents are squashed into the letter tops, so É and Ê read like “e” ([capture](evidence/m0a/ui-font-pt_BR.png), top). It has no glyph for “·” (U+00B7), which the HUD strings use, and draws “_” instead. An override `fonts/MysticCards.omwfont` in a later data directory replaced it cleanly (bottom row, with the engine's DejaVu LGC Sans Mono). | L09 fails for the default font. M0a.2 picks an OFL UI font, ships it as an override and repeats the capture. |
+| Engine UI text | The release has no pt-BR file for its own l10n contexts (`Interface`, `OMWControls`, `OMWCamera`, ...). | Any engine menu the player sees, such as settings, needs `l10n/<Context>/pt_BR.yaml` shipped by the game (N08). M2 lists the visible contexts. |
+| Third person | The camera switched to third person, and the template character renders ([capture](evidence/m0a/third-person-pt_BR.png)). | As expected. Animation quality is still an asset task. |
+| Missing resources | `textures/hu_male.dds`, the three `menu_small_energy_bar_*.dds`, and the `ashcloud`, `blightcloud`, `snow` and `blizzard` meshes. | The same list as before. The HUD bars need a project texture (already in [controls and HUD](controls-and-hud.md#hud-layout-at-1280720)), and the weather effects must be pointed at our own or no meshes. |
+
+### ENU calibration
+
+The probe lifts and moves the player through a global-script teleport, reads `self.position` back, and walks with `self.controls` (built-in movement handling overridden through `Controls.overrideMovementControls`). `content/scripts/datum/enu.lua` holds the result. The busted suite tests it.
+
+| Measurement | Result |
+| --- | --- |
+| Axes | Facing yaw 0, walking forward moves on bearing 0.0° (north, +Y) and strafing right on 87.9° (east, +X). Gravity pulls along −Z. So **east = +X, north = +Y, up = +Z**, right-handed. |
+| Scale | **69.99125109 units per metre**, OpenMW's own constant (an exterior cell is 8192 units, 117.0 m). A 20 m step on each axis reads back as 20.0000 m. The template actor's collision half-height (69.149 units) gives a 1.98 m character, which is a plausible independent check. |
+| Gravity | About −8.7 m/s² measured, against the engine constant 627.2 units/s² = 8.96 m/s², not 9.81. Jump is disabled, so this only affects falls. |
+| Template movement | Walk 2.14 m/s, run 4.79 m/s, strafe 1.60 m/s, averaged over 2 s from a standstill. The [tuning targets](encounter-tuning.md) are walk 1.6 and run 5.0, and the hunch timing depends on them, so M2 must set the player's speed. |
+
+### Still open after M0a.1
+
+- Runtime language switching (L02) needs the in-game settings menu on a workstation.
+- Original assets (cell, survey prop, rig, kit, creature), the asset ledger, the replacement UI font, a workstation capture and the reference hardware (Q06) make up M0a.2.
 
 ## Candidate interfaces and required proofs
 

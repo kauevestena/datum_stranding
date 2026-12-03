@@ -57,7 +57,7 @@ Each state has distinct text and a distinct symbol shape, so it reads without co
 
 ## Reason messages
 
-One line, at most 48 characters in English and 60 in pt-BR, shown for 3 s or until the next action.
+One line, at most 48 characters in English and 60 in pt-BR, shown for 3 s or until the next action. The keys and every other string are in `content/l10n/DS/en.yaml` and `pt_BR.yaml`, which are the normative copies. Each checkpoint has its own restore message because pt-BR needs the contraction “à”, which a `{checkpoint}` placeholder can't supply. Interruption causes (`{cause}`) are short labels under `hud.cause.*`.
 
 | Code | English | pt-BR |
 | --- | --- | --- |
@@ -77,7 +77,8 @@ One line, at most 48 characters in English and 60 in pt-BR, shown for 3 s or unt
 | Submit, missing points | Missing: {ids}. | Faltam: {ids}. |
 | Submit, wrong place | Submit at the benchmark. | Entregue no marco de referência. |
 | Save refused | You can only save inside the refuge. | Só é possível salvar dentro do refúgio. |
-| Checkpoint restored | Back at {checkpoint}. Observations lost: {n}. | De volta a {checkpoint}. Observações perdidas: {n}. |
+| Checkpoint restored, entry | Back at the road. Observations lost: {n}. | De volta à estrada. Observações perdidas: {n}. |
+| Checkpoint restored, clearing | Back in the clearing. Observations lost: {n}. | De volta à clareira. Observações perdidas: {n}. |
 | Disarm, weapon drawn | Stow your weapon to disarm. | Guarde a arma para desarmar. |
 | Disarm, running | Stand still or walk to disarm. | Pare ou caminhe para desarmar. |
 | Disarm interrupted | Disarm interrupted: {cause}. Retry. | Desarme interrompido: {cause}. Tente de novo. |

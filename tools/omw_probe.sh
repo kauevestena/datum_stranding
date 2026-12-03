@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Run the M0a engine probe in a fresh, throwaway OpenMW profile.
+#
+#   tools/omw_probe.sh ENGINE_DIR SUITE_DIR [options]
+#
+#   ENGINE_DIR  extracted openmw-0.51.0-Linux-64Bit release
+#   SUITE_DIR   example-suite checkout at the pinned revision, LFS objects pulled
+#
+# Options:
+#   --locale L        preferred locale: en (default) or pt_BR
+#   --display MODE    offscreen (default, no capture) or xvfb (screenshots)
+#   --seconds N       wall-clock limit for the engine (default 90)
+#   --out DIR         keep the profile, log and screenshots here (default: mktemp)
+#   --extra-data DIR  add one more data directory last (e.g. a font override)
+#
+# Writes nothing outside the output directory. Exits 0 only when every
+# DATUM_* marker the probe promises is present and the domain self-test passed.
+set -euo pipefail
+
+usage() { sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+[ $# -ge 2 ] || usage
+engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd); shift 2
+locale=en; display=offscreen; seconds=90; out=""; extra=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --locale) locale=$2; shift 2 ;;
+    --display) display=$2; shift 2 ;;
+    --seconds) seconds=$2; shift 2 ;;
+    --out) out=$2; shift 2 ;;
+    --extra-data) extra=$(cd "$2" && pwd); shift 2 ;;
+    *) usage ;;
+  esac
+done
+repo=$(cd "$(dirname "$0")/.." && pwd)
+[ -n "$out" ] || out=$(mktemp -d)
+mkdir -p "$out/config/openmw" "$out/data" "$out/stage"
+out=$(cd "$out" && pwd)
+
+# The pure domain is staged into its own data directory so the engine's
+# require('domain.survey') resolves exactly the files the tests run.
+rm -rf "$out/stage/domain" && cp -r "$repo/domain" "$out/stage/domain"
+
+cp "$suite/settings.cfg" "$out/config/openmw/settings.cfg"
+cat >> "$out/config/openmw/settings.cfg" <<CFG
+
+[General]
+preferred locales = $locale
+
+[Video]
+resolution x = 1280
+resolution y = 720
+window mode = 2
+CFG
+cat > "$out/config/openmw/openmw.cfg" <<CFG
+data="$suite/game_template/data"
+data="$repo/content"
+data="$out/stage"
+data="$repo/specs/probe"
+content=template.omwgame
+content=probe.omwscripts
+CFG
+[ -z "$extra" ] || sed -i "4a data=\"$extra\"" "$out/config/openmw/openmw.cfg"
+
+echo "template sha256: $(sha256sum "$suite/game_template/data/template.omwgame" | cut -d' ' -f1)"
+echo "engine version:  $(tr '\n' ' ' < "$engine/resources/version")"
+
+log="$out/boot.log"
+run_engine() {
+  XDG_CONFIG_HOME="$out/config" XDG_DATA_HOME="$out/data" LIBGL_ALWAYS_SOFTWARE=1 \
+    timeout -k 5 "$seconds" "$engine/openmw" --skip-menu --no-sound --no-grab > "$log" 2>&1 || true
+}
+
+if [ "$display" = xvfb ]; then
+  # Capture the screen once the diacritics message is up and once at the end.
+  export SDL_VIDEODRIVER=x11
+  xvfb-run -a -s "-screen 0 1280x720x24" bash -c '
+    log=$1; out=$2; shift 2
+    "$@" &
+    pid=$!
+    until grep -q "DATUM_PROBE" "$log" 2>/dev/null || ! kill -0 $pid 2>/dev/null; do sleep 0.5; done
+    sleep 1; import -window root "$out/hud-message.png" || true
+    until grep -q "DATUM_DONE" "$log" 2>/dev/null || ! kill -0 $pid 2>/dev/null; do sleep 0.5; done
+    import -window root "$out/after-calibration.png" || true
+    kill $pid 2>/dev/null || true; wait $pid 2>/dev/null || true
+  ' _ "$log" "$out" bash -c "$(declare -f run_engine); out='$out' engine='$engine' seconds='$seconds' log='$log' run_engine"
+else
+  SDL_VIDEODRIVER=offscreen run_engine
+fi
+
+grep -E 'Loading content file|Loading cell|DATUM_|Failed to load|Failed to open image|Lua error|\[E\]' "$log" | sort -u > "$out/markers.txt" || true
+cat "$out/markers.txt"
+echo "profile and log: $out"
+
+status=0
+for marker in DATUM_PROBE DATUM_L10N DATUM_CALIB DATUM_DONE; do
+  grep -q "$marker" "$log" || { echo "MISSING $marker"; status=1; }
+done
+grep -q 'DATUM_DOMAIN ok=true' "$log" || { echo "DOMAIN SELF-TEST FAILED"; status=1; }
+exit $status
