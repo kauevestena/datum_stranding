@@ -96,6 +96,11 @@ function V.validate(def)
   for j, n in ipairs(def.layout.spawnNodesM) do outsideRing("layout.spawnNodesM[" .. j .. "]", n) end
   for j, n in ipairs(def.layout.retreatNodesM) do outsideRing("layout.retreatNodesM[" .. j .. "]", n) end
 
+  local trap = def.encounter.trap
+  positive(errs, "encounter.trap.disarmSeconds", trap.disarmSeconds)
+  if positive(errs, "encounter.trap.disarmReachM", trap.disarmReachM) then
+    need(trap.disarmReachM > trap.triggerRadiusM, "encounter.trap.disarmReachM: must exceed triggerRadiusM")
+  end
   local ex = def.encounter.trap.exclusion
   local marks = {}
   for _, p in ipairs(def.points) do marks[#marks + 1] = p.markM end
@@ -115,6 +120,9 @@ function V.validate(def)
   for _, k in ipairs(def.clues) do
     for _, m in ipairs(marks) do
       if S.dist3(k.positionM, m) < 4 then errs[#errs + 1] = "clues." .. k.id .. ": closer than 4 m to a survey mark" break end
+    end
+    for _, t in ipairs(sites) do
+      if S.distH(k.positionM, t.centerM) < 4 then errs[#errs + 1] = "clues." .. k.id .. ": closer than 4 m to trap site " .. t.id break end
     end
   end
 

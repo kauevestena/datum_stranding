@@ -100,7 +100,7 @@
       "survival": {"creatures": 4, "traps": 4, "sunTolerance": "6", "creatureHealth": 100, "hitDamage": 34, "sightM": 35, "pursueMps": 4.5, "windupSeconds": 0.6, "recoverySeconds": 1.2, "searchSeconds": 12}
     },
     "trap": {
-      "triggerRadiusM": 1.0, "damage": 40, "immobiliseSeconds": 2,
+      "triggerRadiusM": 1.0, "disarmReachM": 2.0, "disarmSeconds": 5, "damage": 40, "immobiliseSeconds": 2,
       "seedSalt": 1009, "epochMultiplier": 7919,
       "exclusion": {"minFromClearingCenterM": 23, "minFromMarkM": 6, "minBetweenTrapsM": 3}
     },
