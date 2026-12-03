@@ -1,0 +1,101 @@
+# DS: Crepúsculo da Agrimensura - textos em português do Brasil.
+# Traduz content/l10n/DS/en.yaml chave por chave (specs/localization.md).
+# Formas [masc|fem] usam {gender, select, masc {...} fem {...} other {...}}.
+# Revisão de falante nativo pendente antes do M6.
+
+# Menus e nomes
+menu.language.en: "English"
+menu.language.pt_BR: "Português (Brasil)"
+game.title: "DS: Crepúsculo da Agrimensura"
+mission.name: "Vale da Repetidora"
+community.name: "Pombas Brancas"
+difficulty.easy: "Fácil"
+difficulty.medium: "Médio"
+difficulty.hard: "Difícil"
+difficulty.survival: "Sobrevivência"
+
+# Comandos
+bind.move: "Mover"
+bind.run: "Correr"
+bind.dodge: "Esquivar"
+bind.look: "Olhar"
+bind.survey: "Ação de levantamento"
+bind.useWeapon: "Usar arma"
+bind.drawFacao: "Sacar facão"
+bind.drawPistol: "Sacar pistola"
+bind.stow: "Guardar"
+bind.packStatus: "Painel da mochila"
+bind.journal: "Diário"
+bind.map: "Mapa"
+bind.pause: "Pausa, configurações"
+bind.quickSave: "Salvamento rápido"
+
+# Estados
+hud.state.PROTECTED: "NO REFÚGIO"
+hud.state.EXPOSED: "SEM PROTEÇÃO"
+hud.state.INITIALIZING: "INICIALIZANDO {t, number, ::precision-integer group-off} / {total, number, ::precision-integer group-off} s"
+hud.state.NO_CORRECTIONS: "SEM CORREÇÕES"
+hud.state.CORRECTED: "FIXA · H {h, number, ::precision-integer group-off} mm V {v, number, ::precision-integer group-off} mm"
+hud.state.USABLE: "UTILIZÁVEL · H {h, number, ::precision-integer group-off} mm V {v, number, ::precision-integer group-off} mm"
+hud.state.REJECTED: "REJEITADA · {reason}"
+hud.state.ACCEPTED: "{point} ACEITO"
+hud.state.CLUE_FOUND: "PISTA {id} NO DIÁRIO"
+hud.state.DISARMING: "DESARMANDO {t, number, ::precision-integer group-off} / {total, number, ::precision-integer group-off} s"
+hud.state.TRAP_DISARMED: "ARMADILHA DESARMADA"
+hud.weapon.stowed: "guardada"
+hud.status.noObservations: "Nenhuma observação"
+
+# Motivos (uma linha do HUD: 60 caracteres em pt-BR)
+hud.reason.INCAPACITATED: "Você caiu."
+hud.reason.WRONG_PHASE: "A base ainda não está em operação."
+hud.reason.NO_TARGET: "Nenhum marco ao alcance."
+hud.reason.ALREADY_RECORDED: "{point} já foi registrado."
+hud.reason.HANDS_BUSY: "Guarde a arma para observar."
+hud.reason.RUNNING: "Pare ou caminhe para observar."
+hud.reason.OUTSIDE_TOLERANCE: "Posicione-se sobre o marco {point}."
+hud.reason.NO_BASE: "Nenhuma base ativa."
+hud.reason.OUT_OF_RANGE: "Fora do alcance de {base}. Aproxime-se."
+hud.reason.LOW_QUALITY: "Obstruído. Mude de posição."
+
+# Causas de interrupção
+hud.cause.DAMAGE: "dano"
+hud.cause.RUNNING: "corrida"
+hud.cause.WEAPON: "arma sacada"
+hud.cause.LEFT_TOLERANCE: "saiu do marco"
+hud.cause.LEFT_REACH: "longe da armadilha"
+hud.cause.NO_BASE: "sem base"
+hud.cause.OUT_OF_RANGE: "fora do alcance"
+hud.cause.LOW_QUALITY: "obstrução"
+hud.cause.INCAPACITATED: "queda"
+hud.cause.LOAD: "jogo carregado"
+
+# Outras mensagens
+hud.message.dwellInterrupted: "Observação interrompida: {cause}. Tente de novo."
+hud.message.installWrongPlace: "Instale apenas no marco de referência."
+hud.message.setupReset: "Saiu do raio de inicialização. Contagem reiniciada."
+hud.message.submitMissing: "Faltam: {ids}."
+hud.message.submitWrongPlace: "Entregue no marco de referência."
+hud.message.saveRefused: "Só é possível salvar dentro do refúgio."
+hud.message.checkpointRestored.ENTRY: "De volta à estrada. Observações perdidas: {n}."
+hud.message.checkpointRestored.ACTIVE_BASE: "De volta à clareira. Observações perdidas: {n}."
+hud.message.unsupportedSave: "Este jogo salvo é de uma versão não suportada ({v})."
+hud.message.disarmHandsBusy: "Guarde a arma para desarmar."
+hud.message.disarmRunning: "Pare ou caminhe para desarmar."
+hud.message.disarmInterrupted: "Desarme interrompido: {cause}. Tente de novo."
+
+# História (specs/localization.md#draft-pt-br-story-texts)
+story.briefing.greeting: "{gender, select, masc {Agrimensor,} fem {Agrimensora,} other {Agrimensor,}}"
+story.briefing.body: "As Pombas Brancas têm arame para uma única cerca no Vale da Repetidora, e nem um metro a mais. O registro da antiga equipe lista cinco marcos lá. Coloque a base de novo em operação no B01, meça os cinco e traga os números para casa. Sem eles, cercamos às cegas, e uma cerca no lugar errado é pior que nenhuma.\nOs satélites ainda respondem. Ninguém sabe por quanto tempo.\n— Pombas Brancas"
+story.clue.K01.title: "Caderneta de campo"
+story.clue.K01.text: "Dia 3. Base no B01 de novo. Todos os satélites ainda cantam: sinais limpos, órbitas atualizadas. Foi o chão que ficou em silêncio.\nDia 4. Nenhuma resposta da repetidora. P04 registrado. Alguma coisa andou pela crista ontem à noite. Ao amanhecer encontrei o que ela deixou para trás: a casca de uma formiga mais alta do que eu. O que quer que esteja dentro dessas coisas já estava morto muito antes de começar a andar. Vou deixar o registro na clareira. A luz lá ainda resiste."
+story.clue.K02.title: "Registrador da repetidora"
+story.clue.K02.text: "REPETIDORA RV-2 · ENLACE DE CORREÇÕES: FORA DO AR\nORIGEM: CENTRO DE CONTROLE 7 · MODO: AUTÔNOMO · OPERADORES NO LOCAL: 0\nATUALIZAÇÃO DA CONSTELAÇÃO: OK\nÚLTIMA SESSÃO DE USUÁRIO LOCAL: --:--:--"
+story.clue.K03.title: "Aviso de racionamento"
+story.clue.K03.text: "AVISO. O arame está racionado. Nenhum mourão vai para o chão antes que a agrimensura marque a linha. Cada metro economizado é um metro para a próxima família.\n— Pombas Brancas"
+story.clue.K04.title: "Placa memorial"
+story.clue.K04.text: "Aos agrimensores e às agrimensoras do vale. Mediram para que pudéssemos ficar.\nR. Okafor · L. Brandão · M. Sato · J. Ferreira\n(espaço para mais nomes)"
+story.closing: "{gender, select, masc {Agrimensor} fem {Agrimensora} other {Agrimensor}}, os números chegaram. As Pombas Brancas podem encomendar {length, number, ::.0 group-off} m de arame para a linha do vale, na medida certa. As famílias começam a construir ao amanhecer. Obrigado. Mais uma vez."
+
+# Relatório
+report.fenceLine: "Linha de cerca P02–P03–P05: {length, number, ::.0 group-off} m · pior precisão horizontal {worstH, number, ::precision-integer group-off} mm"
+report.planning: "Planejamento: a partir do marco perdido {alt}, os {altGood} pontos teriam sido BONS e sua maior linha de base seria {altLongest, number, ::.0 group-off} m em vez de {longest, number, ::.0 group-off} m. Mas o monumento de {alt} não existe mais, e a inicialização teria sido na floresta aberta, fora do refúgio. Escolher a base é trocar precisão por segurança."

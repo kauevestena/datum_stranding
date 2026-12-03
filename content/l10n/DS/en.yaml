@@ -1,0 +1,102 @@
+# DS: Twilight of Surveying - English source strings (specs/localization.md).
+# English is the source of truth. Every key must exist in pt_BR.yaml with the
+# same placeholders. Checked by tools/check_l10n.lua in CI.
+# Numbers: lengths to 0.1 m, H/V to whole millimetres, timers to whole seconds
+# (L06). ICU applies the locale's decimal separator.
+
+# Menus and names
+menu.language.en: "English"
+menu.language.pt_BR: "Português (Brasil)"
+game.title: "DS: Twilight of Surveying"
+mission.name: "Relay Valley"
+community.name: "The White Dovers"
+difficulty.easy: "Easy"
+difficulty.medium: "Medium"
+difficulty.hard: "Hard"
+difficulty.survival: "Survival"
+
+# Bindings (specs/controls-and-hud.md#default-bindings-keyboard-and-mouse)
+bind.move: "Move"
+bind.run: "Run"
+bind.dodge: "Dodge"
+bind.look: "Look"
+bind.survey: "Survey action"
+bind.useWeapon: "Use weapon"
+bind.drawFacao: "Draw facão"
+bind.drawPistol: "Draw pistol"
+bind.stow: "Stow"
+bind.packStatus: "Pack status"
+bind.journal: "Journal"
+bind.map: "Map"
+bind.pause: "Pause, settings"
+bind.quickSave: "Quick save"
+
+# Feedback states (specs/controls-and-hud.md#feedback-states)
+hud.state.PROTECTED: "PROTECTED"
+hud.state.EXPOSED: "EXPOSED"
+hud.state.INITIALIZING: "INITIALIZING {t, number, ::precision-integer group-off} / {total, number, ::precision-integer group-off} s"
+hud.state.NO_CORRECTIONS: "NO CORRECTIONS"
+hud.state.CORRECTED: "FIX · H {h, number, ::precision-integer group-off} mm V {v, number, ::precision-integer group-off} mm"
+hud.state.USABLE: "USABLE · H {h, number, ::precision-integer group-off} mm V {v, number, ::precision-integer group-off} mm"
+hud.state.REJECTED: "REJECTED · {reason}"
+hud.state.ACCEPTED: "{point} ACCEPTED"
+hud.state.CLUE_FOUND: "CLUE {id} ADDED TO JOURNAL"
+hud.state.DISARMING: "DISARMING {t, number, ::precision-integer group-off} / {total, number, ::precision-integer group-off} s"
+hud.state.TRAP_DISARMED: "SNARE DISARMED"
+hud.weapon.stowed: "stowed"
+hud.status.noObservations: "No observations"
+
+# Observation reasons (one HUD line: 48 characters in English)
+hud.reason.INCAPACITATED: "You are down."
+hud.reason.WRONG_PHASE: "The base is not online yet."
+hud.reason.NO_TARGET: "No survey mark within reach."
+hud.reason.ALREADY_RECORDED: "{point} is already recorded."
+hud.reason.HANDS_BUSY: "Stow your weapon to observe."
+hud.reason.RUNNING: "Stand still or walk to observe."
+hud.reason.OUTSIDE_TOLERANCE: "Step onto {point}'s mark."
+hud.reason.NO_BASE: "No active base."
+hud.reason.OUT_OF_RANGE: "Out of range of {base}. Move closer."
+hud.reason.LOW_QUALITY: "Obstructed. Change your stance."
+
+# Interruption causes, used inside messages and the REJECTED state
+hud.cause.DAMAGE: "hit"
+hud.cause.RUNNING: "running"
+hud.cause.WEAPON: "weapon drawn"
+hud.cause.LEFT_TOLERANCE: "left the mark"
+hud.cause.LEFT_REACH: "out of reach"
+hud.cause.NO_BASE: "no base"
+hud.cause.OUT_OF_RANGE: "out of range"
+hud.cause.LOW_QUALITY: "obstructed"
+hud.cause.INCAPACITATED: "down"
+hud.cause.LOAD: "game loaded"
+
+# Other HUD messages
+hud.message.dwellInterrupted: "Observation interrupted: {cause}. Retry."
+hud.message.installWrongPlace: "Install only at the benchmark."
+hud.message.setupReset: "Left the setup radius. Setup reset."
+hud.message.submitMissing: "Missing: {ids}."
+hud.message.submitWrongPlace: "Submit at the benchmark."
+hud.message.saveRefused: "You can only save inside the refuge."
+hud.message.checkpointRestored.ENTRY: "Back at the road. Observations lost: {n}."
+hud.message.checkpointRestored.ACTIVE_BASE: "Back in the clearing. Observations lost: {n}."
+hud.message.unsupportedSave: "This save is from an unsupported version ({v})."
+hud.message.disarmHandsBusy: "Stow your weapon to disarm."
+hud.message.disarmRunning: "Stand still or walk to disarm."
+hud.message.disarmInterrupted: "Disarm interrupted: {cause}. Retry."
+
+# Story (specs/world-and-story.md#draft-texts-english-source)
+story.briefing.greeting: "Surveyor,"
+story.briefing.body: "The White Dovers have wire for one fence across Relay Valley, and not a metre more. The old crew's register lists five marks there. Bring the base back online on B01, measure all five and bring the numbers home. Without them we fence blind, and a fence in the wrong place is worse than none.\nThe satellites still answer. Nobody knows for how long.\n— The White Dovers"
+story.clue.K01.title: "Field book"
+story.clue.K01.text: "Day 3. Base on B01 again. Every satellite still sings: clean signals, fresh orbits. It's the ground that went quiet.\nDay 4. No answer on the relay. P04 logged. Something walked the ridge last night. At dawn I found what it had shed: the husk of an ant taller than me. Whatever is inside those things was dead long before it started walking. Leaving the register in the clearing. The light there still holds."
+story.clue.K02.title: "Relay logger"
+story.clue.K02.text: "RELAY RV-2 · CORRECTION LINK: DOWN\nUPSTREAM: CONTROL CENTRE 7 · MODE: AUTONOMOUS · OPERATORS ON SITE: 0\nCONSTELLATION UPLOAD: OK\nLAST LOCAL USER SESSION: --:--:--"
+story.clue.K03.title: "Rationing notice"
+story.clue.K03.text: "NOTICE. Wire is rationed. No post goes into the ground until a surveyor has marked the line. Every metre saved is a metre for the next family.\n— The White Dovers"
+story.clue.K04.title: "Memorial plate"
+story.clue.K04.text: "To the surveyors of the valley. They measured so that we could stay.\nR. Okafor · L. Brandão · M. Sato · J. Ferreira\n(space left for more names)"
+story.closing: "Surveyor, the numbers are in. The White Dovers can order {length, number, ::.0 group-off} m of wire for the valley line, cut to the mark. The families start building at first light. Thank you. Again."
+
+# Debrief (specs/field-mission.md#acceptance F10)
+report.fenceLine: "Fence line P02–P03–P05: {length, number, ::.0 group-off} m · worst horizontal precision {worstH, number, ::precision-integer group-off} mm"
+report.planning: "Planning: from the lost mark {alt}, all {altGood} points would have been GOOD and your longest baseline {altLongest, number, ::.0 group-off} m instead of {longest, number, ::.0 group-off} m. But {alt}'s monument is gone, and its setup would have been in the open forest, outside the refuge. Choosing a base trades precision against safety."
