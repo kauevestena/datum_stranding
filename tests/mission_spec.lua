@@ -402,6 +402,7 @@ describe("mission", function()
       assert.are.equal("medium", report.lowestDifficulty)
       assert.are.equal(0, report.cluesFound)
       assert.are.equal(4, report.cluesTotal)
+      assert.are.same({ triggered = 0, disarmedByHand = 0, disarmedByShot = 0 }, report.traps)
     end)
 
     it("leads with the patch when P04 was rejected then accepted", function()

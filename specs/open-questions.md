@@ -10,7 +10,7 @@ Decisions that belong to the project owner. Each pending question has a working 
 | Q06 | Which machine is the reference hardware for N03? | Declare it in M0a. | M0a |
 | Q07 | Should incapacitation after activation keep losing every observation (the active-base checkpoint is never updated)? | Yes for the first playtests, as in F08. Revisit if most playtime becomes repetition. | After the M4a playtest |
 | Q08 | Should creatures later set traps live, in view of the player, rather than only at the start of an attempt? | No in the slice. Traps are selected at attempt start or restore. | After the M4b playtest |
-| Q09 | Are trap damage (40), immobilisation (2 s) and the hunch timing (1.0 s ahead, 1.5 m minimum) right? | Values in [encounter tuning](encounter-tuning.md). | After the M4b playtest |
+| Q09 | Are trap damage (40), immobilisation (2 s), the hunch timing (1.0 s ahead, 1.5 m minimum) and disarming (5 s by hand within 2.0 m, one pistol hit) right? | Values in [encounter tuning](encounter-tuning.md). | After the M4b playtest |
 | Q10 | What should the hunch be called in game? | “The hunch” / “pressentimento”, a working name. It must stay original. | Before M6 |
 
 ## Decided

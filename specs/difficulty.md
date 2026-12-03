@@ -60,12 +60,24 @@ The player has an uncanny sense for snares: the hunch *(working name, original t
 
 **Reaction margin.** Stopping or dodging away within 0.5 s of the warning must avoid the trigger at walk and run speed. At 5.0 m/s a player who reacts after 0.5 s has 2.5 m to spare. At 1.6 m/s they have 0.8 m.
 
+## Disarming traps
+
+A spotted trap can be disarmed by hand or with the pistol. Doing it by hand is silent but slow and leaves the player exposed. The pistol is instant but loud, and it spends a scarce round. All values are *(provisional)* (Q09).
+
+**Spotting.** When the hunch fires for a trap, that trap is spotted: a faint glint of its woven line shows at the site for the rest of the attempt, even after the hunch re-arms. An unspotted trap stays invisible and can't be targeted by hand or by pistol. A checkpoint restore reselects traps, so nothing is spotted afterwards. Loading a save restores both the armed and the spotted sets.
+
+**By hand.** Stand within `disarmReachM` of a spotted trap and press the survey action key (E). That is 2.0 m horizontally from its centre, just outside the 1.0 m trigger. Disarming takes `disarmSeconds` (5 s). As with a dwell, the weapon must be stowed and the player must stand still or walk. Damage, running, dodging, drawing a weapon or moving beyond reach interrupts it and clears its progress. Pressing E again cancels it, and pause freezes it. It makes no noise.
+
+**By pistol.** One pistol round that hits a spotted trap disarms it at once, at any distance the pistol reaches. The engine reports the hit, so a miss changes nothing. Every shot, hit or miss, spends its round and makes the 60 m shot noise. A hit that arrives after a checkpoint restore belongs to the old attempt and is ignored. The facão does not disarm traps.
+
+**Afterwards.** A disarmed trap is spent until the next selection, like a triggered one. The report counts traps triggered, disarmed by hand and disarmed by pistol over the whole mission, including failed attempts.
+
 ## Acceptance
 
 | ID | What the player does or sees | Acceptance check |
 | --- | --- | --- |
 | F13 · Difficulty | Pick a level at mission start and change it at any time from the pause menu. Easy teaches without danger, Medium is the intended first run, Hard and Survival add more and tougher creatures. | Switch through every level in both directions during a pursuit and during a dwell. Easy removes all damage sources at once. Counts, stats and spawn positions follow the rules above. A checkpoint restore spawns the current level's population. The report's per-level seconds match the timeline. Survey results for an identical trace are identical at every level. |
-| F14 · Traps and hunch | In Survival, snares wait on the paths. The hunch flashes a direction and a chevron count just before the player would step in. Stopping, sidestepping or dodging avoids it. | Walk and run straight at each selected trap. The hunch fires at 1.6 m and 5.0 m from the trigger edge respectively, points the right way and avoids the trigger when the player stops 0.5 s later. Standing still near a trap warns at 1.5 m. Leaving Survival disarms all traps. Selection after a restore matches `trapSelectionCases`. A load restores the saved armed set. Muted and monochrome runs still allow avoidance. |
+| F14 · Traps and hunch | In Survival, snares wait on the paths. The hunch flashes a direction and a chevron count just before the player would step in. Stopping, sidestepping or dodging avoids it. A spotted trap glints and can be disarmed by hand or shot with the pistol. | Walk and run straight at each selected trap. The hunch fires at 1.6 m and 5.0 m from the trigger edge respectively, points the right way and avoids the trigger when the player stops 0.5 s later. Standing still near a trap warns at 1.5 m. Leaving Survival disarms all traps. Selection after a restore matches `trapSelectionCases`. A load restores the saved armed and spotted sets. Muted and monochrome runs still allow avoidance. Disarm one spotted trap by hand in 5 s and another with one pistol hit. A hand disarm interrupted at 4.9 s leaves the trap armed. An unspotted trap can't be disarmed or shot. The report's trap counts match the run. |
 
 ## Domain tests
 
@@ -74,4 +86,5 @@ These run headless with the survey suite:
 - Replay `trapSelectionCases` for epochs 0–2. Each epoch gives its listed set, and repeating an epoch reproduces it exactly.
 - Hunch trigger: approach at 1.6 m/s and 5.0 m/s, at a standstill and moving away. Expect warnings at 1.6 m, 5.0 m, 1.5 m and none. After a warning, retreat beyond 3.0 m and return to get exactly one more.
 - Difficulty timeline: change level at known times under 30 Hz and 120 Hz steps with a pause. Expect identical per-level seconds.
+- Disarming: an unspotted trap gives NO_TARGET by hand and ignores a pistol hit. A spotted trap disarms after exactly 5 s at 30 Hz, and also on one pistol hit. Damage, running, a drawn weapon and stepping beyond 2.0 m each interrupt a hand disarm, and pause freezes it. A hit from a stale epoch is ignored. A restore clears the spotted set, and a load keeps it.
 - Fixture validation rejects a trap site that breaks an exclusion rule, an unknown difficulty name and a patrol count that does not match a level's creature count.

@@ -34,6 +34,8 @@ The specs use these terms with one meaning each. Player-facing text may use plai
 | Difficulty | dificuldade | Easy / Fácil, Medium / Médio, Hard / Difícil, Survival / Sobrevivência. Changes perils only. | |
 | Peril | perigo | Anything that can harm the player: creatures and traps. | |
 | Trap | armadilha | A creature-set snare at one of the authored trap sites. Survival only. | |
+| Spotted trap | armadilha avistada | A trap the hunch has fired for. It shows a faint glint and can be disarmed. | |
+| Disarm | desarmar | Make a spotted trap safe, by hand in 5 s or with one pistol hit. | |
 | Hunch | pressentimento | The player's last-moment warning of a trap's direction and proximity. | “spider sense” |
 | Clue | pista | An optional object that adds a journal entry about the world or the mystery. | |
 | Journal | diário | The pack page that keeps the briefing, clues and field notes. | |

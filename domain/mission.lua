@@ -12,6 +12,9 @@ M.SAVE_VERSION = 1
 
 local ACCEPTED_PHASES = { SURVEY = true, RETURN = true }
 
+-- Trap selection helpers, defined with the other trap rules below.
+local selectTraps, clearTraps
+
 local function requiredCount(def) return #def.points end
 
 -- Bases as plain records for the survey rules.
@@ -76,6 +79,9 @@ function M.new(def, opts)
     difficulty = level,
     difficultyTimeline = { easy = 0, medium = 0, hard = 0, survival = 0 },
     armedTraps = {},
+    traps = { lit = {}, spotted = {}, shownId = nil, shownS = nil },
+    disarm = nil,
+    trapStats = { triggered = 0, disarmedByHand = 0, disarmedByShot = 0 },
     player = { health = def.encounter.player.health, ammo = def.encounter.pistol.rounds, brushCleared = {} },
     history = { patchRejection = false, outOfRange = false },
     progression = false,
@@ -85,9 +91,7 @@ function M.new(def, opts)
     state.base.state = "ACTIVE"
     state.phase = "SURVEY"
   end
-  if level == "survival" then
-    state.armedTraps = P.selectTraps(def, state.epoch, def.encounter.difficulties.survival.traps)
-  end
+  if level == "survival" then selectTraps(state, def) end
   state.checkpoint = snapshot(state, def, def.spawnM)
   state.checkpointName = "ENTRY"
   return state
@@ -99,6 +103,13 @@ local function abortDwell(state, events, cause)
   if state.dwell then
     event(events, { type = "DWELL_INTERRUPTED", pointId = state.dwell.pointId, cause = cause })
     state.dwell = nil
+  end
+end
+
+local function abortDisarm(state, events, cause)
+  if state.disarm then
+    event(events, { type = "DISARM_INTERRUPTED", trapId = state.disarm.trapId, cause = cause })
+    state.disarm = nil
   end
 end
 
@@ -140,6 +151,52 @@ local function activateBase(state, def, events)
   event(events, { type = "CHECKPOINT_CREATED", checkpoint = "ACTIVE_BASE" })
 end
 
+local function trapSite(def, id)
+  for _, site in ipairs(def.layout.trapSites) do
+    if site.id == id then return site end
+  end
+  return nil
+end
+
+local function isArmed(state, id)
+  return U.indexOf(state.armedTraps, id) ~= nil
+end
+
+-- Arm a fresh selection for the current epoch; nothing is spotted.
+selectTraps = function(state, def)
+  state.armedTraps = P.selectTraps(def, state.epoch, def.encounter.difficulties.survival.traps)
+  state.traps = { lit = {}, spotted = {} }
+end
+
+clearTraps = function(state)
+  state.armedTraps = {}
+  state.traps = { lit = {}, spotted = {} }
+  state.disarm = nil
+end
+
+-- A triggered or disarmed trap is spent until the next selection.
+local function spendTrap(state, id)
+  local kept = {}
+  for _, t in ipairs(state.armedTraps) do
+    if t ~= id then kept[#kept + 1] = t end
+  end
+  state.armedTraps = kept
+  state.traps.lit[id] = nil
+  state.traps.spotted[id] = nil
+end
+
+-- The nearest spotted, armed trap within disarm reach of X (horizontal).
+local function disarmTarget(state, def, X)
+  local best, bestD = nil, nil
+  for _, id in ipairs(state.armedTraps) do
+    if state.traps.spotted[id] then
+      local d = S.distH(X, trapSite(def, id).centerM)
+      if d <= def.encounter.trap.disarmReachM and (bestD == nil or d < bestD) then best, bestD = id, d end
+    end
+  end
+  return best
+end
+
 -- Restore the latest checkpoint (after incapacitation). Health returns to
 -- maximum, the epoch increases, clues and difficulty persist.
 function M.restoreCheckpoint(state, def, events)
@@ -156,10 +213,11 @@ function M.restoreCheckpoint(state, def, events)
   state.player.brushCleared = U.deepcopy(cp.brushCleared)
   state.epoch = state.epoch + 1
   state.retries = state.retries + 1
+  state.disarm = nil
   if state.difficulty == "survival" then
-    state.armedTraps = P.selectTraps(def, state.epoch, def.encounter.difficulties.survival.traps)
+    selectTraps(state, def)
   else
-    state.armedTraps = {}
+    clearTraps(state)
   end
   event(events, { type = "CHECKPOINT_RESTORED", checkpoint = state.checkpointName,
                   spawnM = U.deepcopy(cp.spawnM), lost = lost })
@@ -181,13 +239,35 @@ function M.update(state, def, input)
 
   if input.incapacitated then
     abortDwell(state, events, "INCAPACITATED")
+    abortDisarm(state, events, "INCAPACITATED")
     state.incapacitations = state.incapacitations + 1
     M.restoreCheckpoint(state, def, events)
     return events, nil
   end
 
   local protected = M.isProtected(def, X)
-  local damaged = input.damaged and not protected
+
+  -- Traps: a trigger is damage this update; the hunch spots traps.
+  local trapDamage = false
+  if #state.armedTraps > 0 then
+    local hit = not protected and P.trapTriggered(def, X, state.armedTraps)
+    if hit then
+      spendTrap(state, hit)
+      state.trapStats.triggered = state.trapStats.triggered + 1
+      trapDamage = true
+      event(events, { type = "TRAP_TRIGGERED", trapId = hit })
+    end
+    local fired, shownId, shownS = P.hunchUpdate(def, state.traps.lit, X, input.velocityEN or { 0, 0 }, state.armedTraps)
+    for _, id in ipairs(fired) do
+      state.traps.spotted[id] = true
+      event(events, { type = "HUNCH", trapId = id })
+    end
+    state.traps.shownId, state.traps.shownS = shownId, shownS
+  else
+    state.traps.shownId, state.traps.shownS = nil, nil
+  end
+
+  local damaged = (input.damaged or trapDamage) and not protected
 
   -- Passive coverage for the HUD, in every live phase.
   local coverage = S.grade(baseRecords(state, def), X, S.regionCover(def, X), def.quality)
@@ -221,6 +301,28 @@ function M.update(state, def, input)
         if T.isComplete(dw.elapsed, def.rover.dwellSeconds, def.timing.completionEpsilonSeconds) then
           commitObservation(state, def, events)
         end
+      end
+    end
+  end
+
+  -- Hand disarm: interruptions first, then completion.
+  if state.disarm then
+    local dis = state.disarm
+    local cause = nil
+    if damaged then cause = "DAMAGE"
+    elseif input.running or input.dodging then cause = "RUNNING"
+    elseif input.weaponDrawn then cause = "WEAPON"
+    elseif S.distH(X, trapSite(def, dis.trapId).centerM) > def.encounter.trap.disarmReachM then cause = "LEFT_REACH"
+    end
+    if cause then
+      abortDisarm(state, events, cause)
+    else
+      dis.elapsed = dis.elapsed + dt
+      if T.isComplete(dis.elapsed, def.encounter.trap.disarmSeconds, def.timing.completionEpsilonSeconds) then
+        spendTrap(state, dis.trapId)
+        state.disarm = nil
+        state.trapStats.disarmedByHand = state.trapStats.disarmedByHand + 1
+        event(events, { type = "TRAP_DISARMED", trapId = dis.trapId, method = "HAND" })
       end
     end
   end
@@ -311,6 +413,7 @@ local function buildReport(state, def)
     lowestDifficulty = P.lowestLevel(state.difficultyTimeline, state.difficulty),
     kit = { roverReturned = true, baseOperational = state.base.state == "ACTIVE" },
     cluesFound = U.count(state.clues), cluesTotal = #def.clues,
+    traps = U.deepcopy(state.trapStats),
     fenceLine = S.fenceLine(def, state.observations),
     planning = S.planning(def, def.planningAlternative, ids),
     consequences = { primary, "REFERENCE_BIAS" },
@@ -388,6 +491,35 @@ function M.command(state, def, cmd, ctx)
     state.clues[clue.id] = true
     event(events, { type = "CLUE_FOUND", clueId = clue.id })
     return { ok = true, events = events }
+
+  elseif cmd.action == "DISARM" then
+    if ctx.incapacitated then return { ok = false, reason = "INCAPACITATED", events = events } end
+    local id = disarmTarget(state, def, X)
+    if state.disarm and id == state.disarm.trapId then
+      state.disarm = nil
+      event(events, { type = "DISARM_CANCELLED", trapId = id })
+      return { ok = true, cancelled = true, events = events }
+    end
+    if not id then return { ok = false, reason = "NO_TARGET", events = events } end
+    if ctx.weaponDrawn then return { ok = false, reason = "HANDS_BUSY", trapId = id, events = events } end
+    if ctx.running or ctx.dodging then return { ok = false, reason = "RUNNING", trapId = id, events = events } end
+    if state.dwell then return { ok = false, reason = "BUSY", trapId = id, events = events } end
+    state.disarm = { trapId = id, elapsed = 0 }
+    event(events, { type = "DISARM_STARTED", trapId = id })
+    return { ok = true, events = events }
+
+  elseif cmd.action == "TRAP_HIT" then
+    -- The engine reports a pistol round hitting a trap. Only a spotted,
+    -- armed trap reacts; anything else is ignored.
+    local id = cmd.targetId
+    if not (isArmed(state, id) and state.traps.spotted[id]) then
+      return { ok = false, reason = "NO_TARGET", ignored = true, events = events }
+    end
+    spendTrap(state, id)
+    if state.disarm and state.disarm.trapId == id then state.disarm = nil end
+    state.trapStats.disarmedByShot = state.trapStats.disarmedByShot + 1
+    event(events, { type = "TRAP_DISARMED", trapId = id, method = "SHOT" })
+    return { ok = true, events = events }
   end
 
   return { ok = false, reason = "UNKNOWN_ACTION", events = events }
@@ -400,9 +532,9 @@ function M.setDifficulty(state, def, level)
   local wasSurvival = state.difficulty == "survival"
   state.difficulty = level
   if level == "survival" and not wasSurvival then
-    state.armedTraps = P.selectTraps(def, state.epoch, def.encounter.difficulties.survival.traps)
+    selectTraps(state, def)
   elseif level ~= "survival" then
-    state.armedTraps = {}
+    clearTraps(state)
   end
   return true, change
 end
@@ -430,6 +562,10 @@ function M.load(def, data)
   if state.dwell then
     event(events, { type = "DWELL_INTERRUPTED", pointId = state.dwell.pointId, cause = "LOAD" })
     state.dwell = nil
+  end
+  if state.disarm then
+    event(events, { type = "DISARM_INTERRUPTED", trapId = state.disarm.trapId, cause = "LOAD" })
+    state.disarm = nil
   end
   state.epoch = state.epoch + 1
   return state, events

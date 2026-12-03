@@ -10,8 +10,8 @@ Default bindings, input arbitration, the feedback states and message text in bot
 | Run / Correr | Hold Left Shift | Aborts a dwell. |
 | Dodge / Esquivar | Space | Jump is disabled. Aborts a dwell. |
 | Look / Olhar | Mouse | Third person only. |
-| Survey action / Ação de levantamento | E | Install, Observe, cancel Observe or Submit, depending on context (see below). Outside survey context it performs the native activation, including reading a clue. |
-| Use weapon / Usar arma | Left mouse | Facão strike or pistol shot when a weapon is drawn. Does nothing when stowed. |
+| Survey action / Ação de levantamento | E | Install, Observe, cancel Observe or Submit, depending on context (see below). Near a spotted trap it starts or cancels Disarm. Elsewhere it performs the native activation, including reading a clue. |
+| Use weapon / Usar arma | Left mouse | Facão strike or pistol shot when a weapon is drawn. Does nothing when stowed. A pistol hit on a spotted trap disarms it. |
 | Draw facão / Sacar facão | 1 | Drawing a weapon aborts a dwell. |
 | Draw pistol / Sacar pistola | 2 | |
 | Stow / Guardar | X | Toggles the last weapon. |
@@ -29,6 +29,8 @@ Default bindings, input arbitration, the feedback states and message text in bot
 - **Submit:** at B01 in Survey or Return.
 
 An invalid action shows its reason instead of doing something else. Clues are always placed outside survey context.
+
+**Trap context.** Within 2.0 m of a spotted, armed trap, E starts or cancels Disarm. Trap sites are at least 6 m from every mark and at least 4 m from every clue, so trap context never overlaps survey context or a clue. Disarm has its own reasons, listed below, because the survey reason texts say “to observe”.
 
 **Weapons.** Left mouse acts only with a weapon drawn, and never in the same update as a survey action. One press produces at most one action. Holding the button or a repeated event does not spend a second round.
 
@@ -49,6 +51,8 @@ Each state has distinct text and a distinct symbol shape, so it reads without co
 | Rejected | Cross | REJECTED · {reason} | REJEITADA · {reason} | Buzz |
 | Accepted | Check mark | {point} ACCEPTED | {point} ACEITO | Confirm chord |
 | Clue found | Open book | CLUE {id} ADDED TO JOURNAL | PISTA {id} NO DIÁRIO | Page turn |
+| Disarming | Open loop | DISARMING {t} / 5 s | DESARMANDO {t} / 5 s | Fibres creaking |
+| Trap disarmed | Cut loop | SNARE DISARMED | ARMADILHA DESARMADA | Snap |
 | Hunch | Edge arc with 1–3 chevrons | none | none | Directional hiss |
 
 ## Reason messages
@@ -74,6 +78,9 @@ One line, at most 48 characters in English and 60 in pt-BR, shown for 3 s or unt
 | Submit, wrong place | Submit at the benchmark. | Entregue no marco de referência. |
 | Save refused | You can only save inside the refuge. | Só é possível salvar dentro do refúgio. |
 | Checkpoint restored | Back at {checkpoint}. Observations lost: {n}. | De volta a {checkpoint}. Observações perdidas: {n}. |
+| Disarm, weapon drawn | Stow your weapon to disarm. | Guarde a arma para desarmar. |
+| Disarm, running | Stand still or walk to disarm. | Pare ou caminhe para desarmar. |
+| Disarm interrupted | Disarm interrupted: {cause}. Retry. | Desarme interrompido: {cause}. Tente de novo. |
 | Unsupported save | This save is from an unsupported version ({v}). | Este jogo salvo é de uma versão não suportada ({v}). |
 
 ## HUD layout at 1280×720
@@ -85,13 +92,13 @@ Regions do not overlap in either language. Text is at least 18 px high.
 | Top left | Protection state. Health bar with its number (a project texture: the template's bar textures are missing). |
 | Top center | Reason or event message line. |
 | Top right | Correction state, active base, baseline length and live H/V. Pending point IDs beneath. |
-| Bottom center | Progress bar with seconds, only during setup or a dwell. |
+| Bottom center | Progress bar with seconds, only during setup, a dwell or a disarm. |
 | Bottom left | Drawn weapon and rounds left, or “stowed” / “guardada”. |
 | Screen edge | The hunch arc. It never covers the other regions. |
 
 ## Accessibility checks
 
 - Complete setup and diagnose an out-of-range and an obstructed reading with sound muted and colors removed.
-- In Survival, avoid a trap from the hunch alone with sound muted and in monochrome.
+- In Survival, avoid a trap from the hunch alone with sound muted and in monochrome. Then find the spotted glint and disarm it the same way.
 - Every binding shown in the pause menu matches the active binding after remapping.
 - Repeat the layout check in pt-BR.

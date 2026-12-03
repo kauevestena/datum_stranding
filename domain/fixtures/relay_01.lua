@@ -147,6 +147,8 @@ return {
     },
     ["trap"] = {
       ["damage"] = 40,
+      ["disarmReachM"] = 2,
+      ["disarmSeconds"] = 5,
       ["epochMultiplier"] = 7919,
       ["exclusion"] = {
         ["minBetweenTrapsM"] = 3,
