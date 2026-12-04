@@ -7,7 +7,7 @@ Starting values for the player, field tools and creatures. Every value is *(prov
 | Parameter | Value | Notes |
 | --- | --- | --- |
 | Health | 100 | Shown on the HUD. No regeneration outside the refuge. Inside it, 10 per second up to maximum. A checkpoint restore sets health to maximum. |
-| Walk / run speed | 1.6 / 5.0 m/s | No stamina in the slice. Running aborts a dwell. The template character measured 2.14 / 4.79 m/s in M0a ([calibration](openmw.md#enu-calibration)), so M2 sets the player's speed to these values. The hunch timing depends on them. |
+| Walk / run speed | 1.6 / 5.0 m/s | No stamina in the slice. Running aborts a dwell. The template character measured 2.14 / 4.82 m/s in M0a ([calibration](openmw.md#enu-calibration)), so M2 sets the player's speed to these values. The hunch timing depends on them. |
 | Dodge | 2.5 m over 0.35 s | Invulnerable for the first 0.25 s, 1.0 s cooldown, in the movement direction (backward if standing). Counts as a defensive action and aborts a dwell. |
 | Jump | Disabled | Removes an untested way to leave the setup radius and simplifies collision near marks. |
 

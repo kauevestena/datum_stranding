@@ -44,18 +44,19 @@ These were measured headless on Linux x86-64: Ubuntu 24.04, Mesa llvmpipe, offsc
 
 ### ENU calibration
 
-The probe lifts and moves the player through a global-script teleport, reads `self.position` back, and walks with `self.controls` (built-in movement handling overridden through `Controls.overrideMovementControls`). `content/scripts/datum/enu.lua` holds the result. The busted suite tests it.
+Remeasured on 3 December 2026 on a workstation (Ubuntu 24.04, GTX 1050, driver 535.309.01), three runs. The probe locks mouse look and overrides movement, because player input disturbed earlier runs.
 
 | Measurement | Result |
 | --- | --- |
-| Axes | Facing yaw 0, walking forward moves on bearing 0.0° (north, +Y) and strafing right on 87.9° (east, +X). Gravity pulls along −Z. So **east = +X, north = +Y, up = +Z**, right-handed. |
-| Scale | **69.99125109 units per metre**, OpenMW's own constant (an exterior cell is 8192 units, 117.0 m). A 20 m step on each axis reads back as 20.0000 m. The template actor's collision half-height (69.149 units) gives a 1.98 m character, which is a plausible independent check. |
-| Gravity | About −8.7 m/s² measured, against the engine constant 627.2 units/s² = 8.96 m/s², not 9.81. Jump is disabled, so this only affects falls. |
-| Template movement | Walk 2.14 m/s, run 4.79 m/s, strafe 1.60 m/s, averaged over 2 s from a standstill. The [tuning targets](encounter-tuning.md) are walk 1.6 and run 5.0, and the hunch timing depends on them, so M2 must set the player's speed. |
+| Axes | Yaw 0, 90, 180 and 270 walk on bearings 0, 90, 180 and 270. Strafing right at yaw 0 goes to 90. Gravity pulls along -Z. So **east = +X, north = +Y, up = +Z**, right-handed. |
+| Movement in engine units | Walk 150, strafe 112.5, run 337.5 units/s as reported by the engine. Measured displacement agrees within 0.6 %. This does not use the metre constant. |
+| Scale | **69.99125109 units per metre is a project convention, not a measurement.** The API exposes no metre. The earlier "20.0000 m" read-back used the constant in both directions, so it only checks the transform. At this scale the character is 133.4 units, or 1.91 m, and gravity (620 to 642 units/s2) is about 8.9 to 9.2 m/s2. Plausible, not proof. |
+| Template speeds at this scale | Walk 2.14, strafe 1.61, run 4.82 m/s. The [targets](encounter-tuning.md) are 1.6 and 5.0, so M2 sets the player's speed. |
+
+NVIDIA driver 535 crashes in `libnvidia-tls` at startup on this machine. `__GL_WRITE_TEXT_SECTION=0` avoids it. Changing the language in the settings menu needs a restart, and the menu says so (L02). Engine menus stay English until we translate them. Portuguese work is deferred until the game is playable.
 
 ### Still open after M0a.1
 
-- Runtime language switching (L02) needs the in-game settings menu on a workstation.
 - Original assets (cell, survey prop, rig, kit, creature), the asset ledger, the replacement UI font, a workstation capture and the reference hardware (Q06) make up M0a.2.
 
 ## Candidate interfaces and required proofs
