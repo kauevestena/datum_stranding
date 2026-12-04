@@ -54,7 +54,7 @@ Educational panel text must cite its sources when written (M5). The existing fie
 
 ## The mystery
 
-Survivors know what happened but not why. The player uncovers the reason clue by clue, mission by mission. They know that plentiful sunlight keeps the creatures away, but not why, since the living insects never feared the sun. They also do not know what happened to the people who ran the control centres.
+Survivors know what happened but not why. Over the campaign, the Surveyor pieces together the truth behind the Waking and the creatures' aversion to sunlight, clue by clue and mission by mission. They know that plentiful sunlight keeps the creatures away, but not why, since the living insects never feared the sun. They also do not know what happened to the people who ran the control centres.
 
 **Clue-writing rule.** Every clue must be consistent with the [canon](#canon-writers-only) and reveal it gradually. In Relay Valley clues only hint that the creatures were dead insects before they walked and that the land was poisoned. No clue in the slice states the whole cause. No clue may contradict real GNSS science.
 
@@ -68,7 +68,9 @@ For decades mankind abused the Earth. Nature grew tired of so much harm, and the
 
 **Theme.** Most people are innocent, but mankind as a whole is the true villain. The people the Surveyor protects, and the community named after the dove of peace, are survivors of a species that wounded its own world. Writing should let this irony show without lecturing.
 
-**Sunlight.** The risen creatures cannot stand plentiful direct sunlight, although the insects they once were lived happily in it. Weak creatures endure only filtered or hazy light. The strongest endure strong sun, but nothing endures the full, plentiful sunlight of a refuge clearing. Before the Waking, the sun was a source of life for insects. Humanity's pollution killed them, and they remained dead for so long that the Waking could raise their bodies without restoring their life. They are still dead even as they walk. That is why they cannot withstand the full strength of the sunlight that once sustained them. Survivors know that direct sunlight keeps the creatures away, but no one in the world knows why. Player-facing dialogue and records may describe what people have observed, and campaign clues may hint at the connection without presenting it as established human knowledge.
+**Sunlight.** The risen creatures cannot stand plentiful direct sunlight, although the insects they once were lived happily in it. Weak creatures endure only filtered or hazy light. The strongest endure strong sun, but nothing endures the full, plentiful sunlight of a refuge clearing. Before the Waking, the sun was a source of life for insects. Humanity's pollution killed them, and they remained dead for so long that the Waking could raise their bodies without restoring their life. They are still dead even as they walk. That is why they cannot withstand the full strength of the sunlight that once sustained them. Survivors know that direct sunlight keeps the creatures away. The cause is unknown to humanity at the start and never becomes common knowledge. Player-facing dialogue and records may describe what people have observed. Across the campaign, the Surveyor pieces together the cause from those observations and clues.
+
+**The Surveyor's name.** The Surveyor begins the game unaware of their own name and discovers it in the campaign ending. Their name is **Luan** in both languages. The spelling echoes *lua*, Portuguese for “moon”, with a final **n**. Keep the name out of player-facing dialogue, journal entries and interface text until the ending reveals it.
 
 **The hunch.** Surveyors spend their lives reading land carefully: disturbed soil, a path that has been walked too often, a line pulled too tight. The best of them become expert trackers, and the Surveyor is one of the best. Survivors also say the Earth “talks” a little to people who read it so closely, and that this is part of why surveyors are valued. Whether that is true stays ambiguous.
 
@@ -85,7 +87,7 @@ Mutant insect zombies: dead insects grown to human size, walking upright, driven
 
 ## Characters
 
-**The Surveyor.** The protagonist has no personal name. At a new game the player chooses one of two surveyor models, which share one skeleton and animation set. The choice also sets the grammatical gender of Portuguese text (o Agrimensor / a Agrimensora). It is stored in the save and can be changed only by starting a new game. English text is unaffected because it addresses the player as “you” and “Surveyor”.
+**The Surveyor.** The protagonist knows no personal name at the start and is known as the Surveyor until the campaign ending. At a new game the player chooses one of two surveyor models, which share one skeleton and animation set. The choice also sets the grammatical gender of Portuguese text (o Agrimensor / a Agrimensora). It is stored in the save and can be changed only by starting a new game. Before the finale, English text addresses the player as “you” and “Surveyor” regardless of model choice.
 
 **The White Dovers** / **Pombas Brancas**. The small community that sent the Surveyor to Relay Valley. They have wire for one fence and no more. They are only heard through messages in the slice. The name is deliberately ironic: they protect what is left of mankind, and most of them are innocent, yet mankind as a whole caused the catastrophe.
 
