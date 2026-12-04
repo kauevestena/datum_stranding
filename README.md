@@ -6,7 +6,7 @@ Civilisation ended the day dead insects rose as mutant, man-sized creatures, and
 
 ## Game wiki
 
-Open [the wiki home page](docs/index.html) from a checkout to browse the history, canon, characters, creatures and installation guide. The wiki includes campaign spoilers.
+Open [the wiki home page](docs/index.html) from a checkout to browse the history, canon, characters, creatures and installation guide. The wiki includes campaign spoilers. Update the specifications first and rebuild the HTML with `python3 tools/build_wiki.py`. See the [wiki synchronization rules](specs/engineering.md#wiki-synchronization) for the source review and CI checks.
 
 To publish later, choose **Deploy from a branch** under **Settings → Pages**, then select the branch containing the wiki and the `/docs` folder. The HTML uses relative links for local browsing and GitHub Pages.
 

@@ -1,0 +1,12 @@
+{
+  ".github/workflows/engine-probe.yml": "e5af93c374e401492d1e078678af55d1798a3311abd79b9c94af4b39531f4404",
+  "specs/difficulty.md": "6d3aa7b982d66573c67755d02186d6b2b0dcf72587990116e666ba1bd57ad483",
+  "specs/encounter-tuning.md": "28c859ca06be1c4f9480d0f10cbcfa6a334fcca8cd756fc49233d33684d169ac",
+  "specs/field-mission.md": "b3e5d6b91f6f3ba2e49c80dc570979ad42024d2e064aeba91c4d8101e17e951a",
+  "specs/openmw.md": "daedba82b8419bd5eb9d279c5c680ba973c7dc11de60d9b9817c6ef5f6bbf11a",
+  "specs/roadmap.md": "636b078bbf9c2b4f4fd7be1d171c3063287163d2c62173a6197476efd79483de",
+  "specs/survey-model.md": "7ae7a884a3d8fda0b066d200ce5981173f58b1ab1a20e9384678a0e3d5eccaad",
+  "specs/world-and-story.md": "d0ebf89bcf424b515550c1939183dec95ccdc36762ea3c7122240972b4be2450",
+  "specs/world-layout.md": "076b0e959c8984e729d7a3924297a21b08d4d84e74159c07d75a785bc2a80370",
+  "tools/omw_probe.sh": "b66872cb116b1bc42bfe98e021bd0e0646ea36614223cb98da7325bf9a059c66"
+}

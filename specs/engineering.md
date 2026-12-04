@@ -47,6 +47,16 @@ The engine probe in `specs/probe` stays a test-only profile and never ships. Its
 - `.github/workflows/engine-probe.yml` downloads the pinned engine and template, verifies their SHA-256 and runs `tools/omw_probe.sh` in English and pt-BR (offscreen, Mesa llvmpipe). It runs when `content/`, `domain/` or the probe changes, and on demand. Visual checks (fonts, layout, captures) still need `--display xvfb` locally or a workstation.
 - Numeric comparisons in tests use 0.001 m and 0.01 mm (N02). Threshold decisions use unrounded values.
 
+## Wiki synchronization
+
+The specifications are the source of truth for lore, backstory, installation, and technical instructions. Change the relevant specification first. Record any wiki-facing wording changes in [the article specifications](wiki/articles.json) or [the installation specification](wiki/installation.json) in the same PR. The canon page draws its text directly from [the story specification](world-and-story.md).
+
+- After changing an article specification, run `python3 tools/build_wiki.py` to regenerate the HTML in `docs/`.
+- When the builder flags a changed source, check the affected articles against that source, edit the article specifications as needed, then run `python3 tools/build_wiki.py --reviewed`. Commit the updated specifications, source review and generated HTML together.
+- The Wiki sync workflow regenerates the expected HTML and checks it against the committed pages. It also checks that the wiki has been reviewed against changes to the source specifications it covers. Fix failures in the specifications and regenerate the site.
+
+Use `python3 tools/build_wiki.py --check` to run the same check locally. The generated HTML is what GitHub Pages serves from `docs/`.
+
 ## Saves
 
 OpenMW `onSave` returns a plain Lua table with `saveVersion = 1` and the fields of the runtime save record in the [survey model](survey-model.md#data-and-integration-contract). `onLoad` restores plain domain data first, then reconnects scene objects when they become active. A save with an unknown `saveVersion` is refused with the unsupported-save message and left untouched.
