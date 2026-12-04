@@ -1,0 +1,2 @@
+GLOBAL: scripts/datum/global.lua
+PLAYER: scripts/datum/player.lua

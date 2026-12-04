@@ -99,3 +99,18 @@ story.closing: "{gender, select, masc {Agrimensor} fem {Agrimensora} other {Agri
 # Relatório
 report.fenceLine: "Linha de cerca P02–P03–P05: {length, number, ::.0 group-off} m · pior precisão horizontal {worstH, number, ::precision-integer group-off} mm"
 report.planning: "Planejamento: a partir do marco perdido {alt}, os {altGood} pontos teriam sido BONS e sua maior linha de base seria {altLongest, number, ::.0 group-off} m em vez de {longest, number, ::.0 group-off} m. Mas o monumento de {alt} não existe mais, e a inicialização teria sido na floresta aberta, fora do refúgio. Escolher a base é trocar precisão por segurança."
+
+# Greybox HUD (pt-BR deferred until the game is playable)
+hud.objective.APPROACH: "Follow the road to the clearing."
+hud.objective.COMMISSION: "Stay near the base until it is online."
+hud.objective.SURVEY: "Measure the five points."
+hud.objective.RETURN: "Return to the base and submit."
+hud.target: "{id} · {d, number, ::precision-integer group-off} m {dir}"
+hud.facing: "Facing {dir}"
+hud.observing: "OBSERVING {t, number, ::.0 group-off} / {total, number, ::precision-integer group-off} s"
+hud.prompt.INSTALL: "[E] Install the base"
+hud.prompt.OBSERVE: "[E] Observe"
+hud.prompt.SUBMIT: "[E] Submit"
+report.title: "SURVEY COMPLETE"
+report.point: "{point}  {class}  H {h, number, ::precision-integer group-off} mm  V {v, number, ::precision-integer group-off} mm  {d, number, ::.0 group-off} m"
+report.time: "Time: {t, number, ::precision-integer group-off} s"

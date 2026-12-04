@@ -7,7 +7,7 @@ Decisions that belong to the project owner. Each pending question has a working 
 | ID | Question | Working default | Decide by |
 | --- | --- | --- | --- |
 | Q02 | Does the territory unlock live in the save or in the player profile across new games? | Per save, as a progression flag in the runtime save. | Before M5 |
-| Q06 | Which machine is the reference hardware for N03? | Declare it in M0a.2. The headless probe runs on CI and cloud machines, which are not representative. | M0a.2 |
+| Q06 | Which machine is the reference hardware for N03? | Decided 3 December 2026: the owner's laptop (Ubuntu 24.04, i7-10750H, 62 GB RAM, GTX 1050 3 GB Max-Q, driver 535.309.01). The headless probe runs on CI and cloud machines, which are not representative. | M0a.2 |
 | Q07 | Should incapacitation after activation keep losing every observation (the active-base checkpoint is never updated)? | Yes for the first playtests, as in F08. Revisit if most playtime becomes repetition. | After the M4a playtest |
 | Q08 | Should creatures later set traps live, in view of the player, rather than only at the start of an attempt? | No in the slice. Traps are selected at attempt start or restore. | After the M4b playtest |
 | Q09 | Are trap damage (40), immobilisation (2 s), the hunch timing (1.0 s ahead, 1.5 m minimum) and disarming (5 s by hand within 2.0 m, one pistol hit) right? | Values in [encounter tuning](encounter-tuning.md). | After the M4b playtest |
