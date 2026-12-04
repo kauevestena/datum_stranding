@@ -7,7 +7,7 @@
       [
         "history-summary",
         "History in brief",
-        "<p>The Waking emptied cities and broke the local communications and correction networks. Navigation satellites and their automated control centres kept working. In Relay Valley, one of the last surveyors sets out to restore a reference station and measure the marks needed for the White Dovers’ next fence. The job leads into the mystery of the Waking and a conflict over who gets to live behind a protected boundary.</p><p>Read the <a href=\"history.html\">full history</a> for the campaign chronology or the <a href=\"canon.html\">story canon</a> for the answers behind its mysteries. Both contain ending spoilers.</p>"
+        "<p>The Waking emptied cities and broke the local communications and correction networks. Navigation satellites and their automated control centres kept working. The campaign starts in a White Dover community, where one of the last surveyors learns the terms of the job before leaving to restore a reference station and measure the marks for the next fence. The job leads into the mystery of the Waking and a conflict over who gets to live behind a protected boundary.</p><p>Read the <a href=\"history.html\">full history</a> for the campaign chronology or the <a href=\"canon.html\">story canon</a> for the answers behind its mysteries. Both contain ending spoilers.</p>"
       ],
       [
         "people",
@@ -64,6 +64,20 @@
         "<p>Dead insects across the world rose as human-sized, upright mutants and attacked people. The catastrophe broke civilisation. Harvests dwindled, mines and factories fell silent, and small fenced settlements replaced much of the old world. The correction networks failed, while autonomous ground control centres and navigation satellites continued to operate.</p><p>Survivors learned that full sunlight drove the creatures away. Its deeper cause stayed unknown. The Surveyor pieces it together across the campaign.</p>"
       ],
       [
+        "old-friendship",
+        "Kauê and the Surveyor’s father",
+        {
+          "canon": [
+            "Kauê and Luan's father"
+          ]
+        }
+      ],
+      [
+        "opening",
+        "The White Dover tutorial",
+        "<p>The Surveyor begins in a White Dover community and states the mission before departure. The player practises the controls and learns what the base and rover do, what observations are required, and what survivors know about the world. White Dovers address the protagonist by title, following the rule “No names, no weaknesses.”</p>"
+      ],
+      [
         "relay-valley",
         "Relay Valley",
         "<p>The White Dovers have material for one fence. They commission the Surveyor to reoccupy B01, measure five marks and bring the observations home. The previous crew vanished, leaving a register and traces of its work. An old field book and other clues introduce the mystery while the Surveyor completes the field commission.</p>"
@@ -86,7 +100,7 @@
       [
         "finale",
         "Final confrontation",
-        "<p>During the final battle, Kauê tells the Surveyor about the raid and the harm his community has suffered. Both survive and come to recognise that each wants to live peacefully with their own community. The conflict between the communities remains unresolved. In the ending, the Surveyor discovers their name is Luan.</p>"
+        "<p>During the final battle, Kauê tells the Surveyor about the raid and the harm his community has suffered. Both survive and come to recognise that each wants to live peacefully with their own community. The conflict between the communities remains unresolved. Kauê calls the Surveyor Luan during the confrontation. The player hears the name for the first time, and Luan asks how Kauê knows it. Kauê tells Luan about his friendship with Luan’s father and the White Dover attack that ended it.</p>"
       ]
     ],
     "facts": [],
@@ -134,7 +148,8 @@
         {
           "canon": [
             "Carbolife",
-            "The White Dovers' name"
+            "The White Dovers' name",
+            "No names, no weaknesses"
           ]
         }
       ],
@@ -143,6 +158,7 @@
         "Kauê and Luan",
         {
           "canon": [
+            "Kauê and Luan's father",
             "The morning raid",
             "The breach mission",
             "Final confrontation",
@@ -179,12 +195,12 @@
   "luan": {
     "title": "Luan",
     "category": "Character",
-    "intro": "<p><strong>Luan</strong> is the protagonist, known as the Surveyor through the campaign. They are one of the last people able to put a defensible boundary on the ground. At first, they do not know their own name.</p>",
+    "intro": "<p><strong>Luan</strong> is the protagonist, known as the Surveyor through the campaign. They are one of the last people able to put a defensible boundary on the ground. They know their own name and keep it private. At the start, they believe only they and their two deceased parents ever knew it.</p>",
     "sections": [
       [
         "fieldwork",
         "The Relay Valley commission",
-        "<p>The White Dovers send the Surveyor into Relay Valley with a GNSS base and rover. The task is to reoccupy B01, measure five points and return the observations. The Surveyor’s ability to read the land also helps them sense danger.</p>"
+        "<p>The campaign opens inside a White Dover community, where the Surveyor states the mission before leaving for Relay Valley with a GNSS base and rover. The task is to reoccupy B01, measure five points and return the observations. The Surveyor’s ability to read the land also helps them sense danger.</p>"
       ],
       [
         "investigation",
@@ -194,7 +210,7 @@
       [
         "ending",
         "Confrontation and name reveal",
-        "<p>The night breach forces the Surveyor to defend civilians. During the final battle, Kauê reveals the morning raid and the harm done to his community. They both survive. In the ending, the Surveyor learns their name is <strong>Luan</strong>. It echoes <span lang=\"pt-BR\">lua</span>, Portuguese for “moon”, with an <em>n</em> at the end.</p>"
+        "<p>The night breach forces the Surveyor to defend civilians. During the final battle, Kauê reveals the morning raid and the harm done to his community. Kauê calls the Surveyor <strong>Luan</strong> during their fight. It is the first time the player hears the name. Luan asks how Kauê knows it and learns that Kauê and Luan’s father were once friends. They both survive the confrontation. It echoes <span lang=\"pt-BR\">lua</span>, Portuguese for “moon”, with an <em>n</em> at the end.</p>"
       ]
     ],
     "facts": [
@@ -235,6 +251,15 @@
         "<p>Kauê’s community has little protection from the creatures and has endured years of harm at the hands of the White Dovers. His reasons for protecting it and the harm caused by his response both matter to his role in the story.</p>"
       ],
       [
+        "old-friendship",
+        "Friendship with Luan’s father",
+        {
+          "canon": [
+            "Kauê and Luan's father"
+          ]
+        }
+      ],
+      [
         "breach",
         "Raid and retaliation",
         "<p>The White Dovers kill around 200 people in Kauê’s community during a morning raid. That night he brings down a 10-metre fence section. The mutants enter the settlement and put civilians in danger. By then, the Surveyor knows of Kauê but is unaware of the raid that drove his retaliation.</p>"
@@ -242,7 +267,7 @@
       [
         "confrontation",
         "Confrontation with the Surveyor",
-        "<p>Kauê explains the raid during their final fight. Both survive and see that the other wants to live in peace with their own people. Their communities’ conflict remains open.</p>"
+        "<p>During the final fight, Kauê surprises the Surveyor by calling them Luan and explains his history with Luan’s father as well as the morning raid. Both survive and see that the other wants to live in peace with their own people. Their communities’ conflict remains open.</p>"
       ]
     ],
     "facts": [
@@ -280,9 +305,18 @@
         "<p>The name invokes the dove of peace. Its origin leaves room for a sincere commitment to peaceful coexistence and for a claim to authority over neighbouring settlements. Both readings matter when the community decides where a fence goes and who stays outside.</p>"
       ],
       [
+        "names",
+        "No names, no weaknesses",
+        {
+          "canon": [
+            "No names, no weaknesses"
+          ]
+        }
+      ],
+      [
         "relay-valley",
         "Relay Valley",
-        "<p>The White Dovers have wire for one fence and depend on a survey to place it. In Relay Valley, they communicate by messages. Their closing message explains what the fence means for the families who will build it.</p>"
+        "<p>The White Dovers have wire for one fence and depend on a survey to place it. The full campaign opens in one of their communities, where everyone addresses the protagonist as the Surveyor. In the Relay Valley field mission itself, they communicate by messages. Their closing message explains what the fence means for the families who will build it.</p>"
       ],
       [
         "conflict",
@@ -536,7 +570,7 @@
       [
         "commission",
         "Commission",
-        "<p>Reoccupy B01 with a GNSS base in the sunlit refuge. Use the rover to observe P01 to P05, then return with the observations. P01 and P04 are control points. P02, P03 and P05 define the fence line. The lost mark A01 appears in the debrief as a planning comparison.</p>"
+        "<p>In the full campaign, a tutorial inside a White Dover community introduces this commission. The field mission begins at the road entry.</p><p>Reoccupy B01 with a GNSS base in the sunlit refuge. Use the rover to observe P01 to P05, then return with the observations. P01 and P04 are control points. P02, P03 and P05 define the fence line. The lost mark A01 appears in the debrief as a planning comparison.</p>"
       ],
       [
         "landmarks",

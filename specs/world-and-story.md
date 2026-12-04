@@ -54,6 +54,14 @@ Educational panels and the field note label each statement as real practice or g
 
 Educational panel text must cite its sources when written (M5). The existing field-note references in the [survey model](survey-model.md#what-the-player-learns) are the starting point.
 
+## Campaign opening
+
+The campaign begins inside a White Dover community. The Surveyor states the mission before departure: reoccupy the registered base mark in Relay Valley, record the five survey points and bring the observations back so the community can place its fence. Everyone addresses the protagonist as the Surveyor.
+
+The opening is a playable tutorial. Have the player practise the controls they need to move, interact and handle the survey kit. Introduce the base and rover, what must be measured and what counts as a completed job. Use the community and its briefing to show what survivors already know about the Waking, the danger beyond the fence, the protection offered by sunlight and Carbolife, and the reasons surveyors are needed. Keep the origin of the Waking, the reason sunlight affects the mutants and the Surveyor's personal name out of the tutorial.
+
+**Opening acceptance.** Start a new campaign and complete the tutorial inside the community. Check that the player can state the objective, recognise the base and rover, and reach the Relay Valley road entry with the briefing available on the pack. Check both languages for early name or mystery spoilers.
+
 ## The mystery
 
 Survivors know what happened but not why. Over the campaign, the Surveyor pieces together the truth behind the Waking and the creatures' aversion to sunlight, clue by clue and mission by mission. They know that plentiful sunlight keeps the creatures away, but not why, since the living insects never feared the sun. They also do not know what happened to the people who ran the control centres.
@@ -74,9 +82,13 @@ For decades mankind abused the Earth. Nature grew tired of so much harm, and the
 
 **Sunlight.** The risen creatures cannot stand plentiful direct sunlight, although the insects they once were lived happily in it. Weak creatures endure only filtered or hazy light. The strongest endure strong sun, but nothing endures the full, plentiful sunlight of a refuge clearing. Before the Waking, the sun was a source of life for insects. Humanity's pollution killed them, and they remained dead for so long that the Waking could raise their bodies without restoring their life. They are still dead even as they walk. That is why they cannot withstand the full strength of the sunlight that once sustained them. Survivors know that direct sunlight keeps the creatures away. The cause is unknown to humanity at the start and never becomes common knowledge. Player-facing dialogue and records may describe what people have observed. Across the campaign, the Surveyor pieces together the cause from those observations and clues.
 
-**The Surveyor's name.** The Surveyor begins the game unaware of their own name and discovers it in the campaign ending. Their name is **Luan** in both languages. The spelling echoes *lua*, Portuguese for “moon”, with a final **n**. Keep the name out of player-facing dialogue, journal entries and interface text until the ending reveals it.
+**No names, no weaknesses.** This is a White Dover rule and a philosophy taught from early childhood. People keep their given names private and address one another by role or title. Parents normally know the names of their own children because they named them. Outside that relationship, a person is expected to know only their own given name.
+
+**The Surveyor's name.** The Surveyor has always known their own name and keeps it private. Before the finale, the Surveyor believes only three people ever knew it: the Surveyor and their two parents, both now dead. The player knows the protagonist only as the Surveyor until Kauê says **Luan** during the final confrontation. The spelling echoes *lua*, Portuguese for “moon”, with a final **n**. Keep the name out of player-facing dialogue, subtitles, journal entries and interface text before that moment in both languages.
 
 **Kauê.** Kauê lives in a community beyond the White Dovers' fences. He has the means to combat the White Dovers and is willing to use them to defend his own community. He is a human antagonist whose idea of protecting his people can put others at risk. His grounds for opposing the White Dovers and his methods can be judged separately. Spell his name **Kauê** in both languages, with a circumflex on the final **ê**.
+
+**Kauê and Luan's father.** Kauê and Luan's father were once friends. They parted ways after an earlier White Dover attack on the outsiders and never saw each other again. Kauê remained bitter toward Luan's father. Years later, Luan's father died of natural causes, while Kauê lived on. Keep open exactly how Kauê learned Luan's name.
 
 **Campaign midpoint.** Around the halfway point of the main story, the Surveyor finds four or five dead White Dovers. Each body has multiple gunshot wounds, and the Surveyor realises that another human being killed them. The Surveyor finds a flash drive in the pocket of one of the dead White Dovers. It bears the inscription “Death to the White Dovers” / “Morte às Pombas Brancas”. The drive contains a video showing the bodies of people killed by the White Dovers. After watching it, the Surveyor starts to question what the self-proclaimed stewards of peace are really trying to protect. The discovery leads the Surveyor to hear Kauê's name for the first time. Leave the shooter's identity and the source of the recording unconfirmed in this scene. As the story continues, the Surveyor learns what Kauê is protecting and why he is prepared to fight the White Dovers.
 
@@ -86,7 +98,7 @@ For decades mankind abused the Earth. Nature grew tired of so much harm, and the
 
 **The breach mission.** Around 90% of the way through the main story, the Surveyor is worn down by the conflict and the White Dovers' contradictions. On the night of the raid, before the final confrontation, Kauê uses tools to bring down a 10 m section of a Carbolife fence. Groundbound mutants cross an 8 m bridge and pour through the opening into inhabited sections of the settlement. The Surveyor must fight off as many mutants as necessary to save most of the people caught inside. The civilian danger turns the Surveyor's exhaustion into rage at Kauê.
 
-**Final confrontation.** The final boss battle pits the Surveyor, revealed in the ending to be Luan, against Kauê. During the confrontation, Kauê tells the Surveyor what the White Dovers have done to his community, including the morning raid, and why he retaliated that night. After the fight, both survive and recognise that each is trying to live in peace with their own community. That recognition does not settle the conflict between the communities.
+**Final confrontation.** During the final boss battle, Kauê calls the Surveyor by the name Luan. The Surveyor is startled and asks how Kauê knows their name. This is the first time the player learns it. Kauê tells Luan about his friendship with Luan's father, the earlier White Dover attack that ended it, and what the White Dovers have done to Kauê's community, including the morning raid and why he retaliated that night. After the fight, both survive and recognise that each is trying to live in peace with their own community. That recognition does not settle the conflict between the communities.
 
 **The hunch.** Surveyors spend their lives reading land carefully: disturbed soil, a path that has been walked too often, a line pulled too tight. The best of them become expert trackers, and the Surveyor is one of the best. Survivors also say the Earth “talks” a little to people who read it so closely, and that this is part of why surveyors are valued. Whether that is true stays ambiguous.
 
@@ -105,7 +117,7 @@ Mutant insect zombies: dead insects grown to human size, walking upright, driven
 
 ## Characters
 
-**The Surveyor.** The protagonist knows no personal name at the start and is known as the Surveyor until the campaign ending. At a new game the player chooses one of two surveyor models, which share one skeleton and animation set. The choice also sets the grammatical gender of Portuguese text (o Agrimensor / a Agrimensora). It is stored in the save and can be changed only by starting a new game. Before the finale, English text addresses the player as “you” and “Surveyor” regardless of model choice.
+**The Surveyor.** The protagonist keeps their personal name private and is known to the player as the Surveyor until the final confrontation. At a new game the player chooses one of two surveyor models, which share one skeleton and animation set. The choice also sets the grammatical gender of Portuguese text (o Agrimensor / a Agrimensora). It is stored in the save and can be changed only by starting a new game. Before the finale, English text addresses the player as “you” and “Surveyor” regardless of model choice.
 
 **The White Dovers** / **Pombas Brancas**. The small community that sent the Surveyor to Relay Valley. They have wire for one fence and no more. They are only heard through messages in the slice. Their claim to be the “stewards of peace” shapes how they present themselves to the Surveyor.
 

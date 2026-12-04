@@ -1,6 +1,6 @@
 # Implementation order and release gates
 
-The deliverable is a playable job from road entry to delivery of the five observations, at every difficulty. Start with M0a. A milestone is one reviewable PR unless the table splits it explicitly. Each PR should name the feature IDs it exercises, add the indicated evidence and revise the specification and fixture if the experiment changes a rule. Conventions for code, tests and the asset ledger are in [engineering](engineering.md).
+The deliverable is a playable job from road entry to delivery of the five observations, at every difficulty. The [White Dover tutorial](world-and-story.md#campaign-opening) precedes the road entry in the full campaign. Deliver it as a separate campaign-opening milestone before the full campaign ships. Start with M0a. A milestone is one reviewable PR unless the table splits it explicitly. Each PR should name the feature IDs it exercises, add the indicated evidence and revise the specification and fixture if the experiment changes a rule. Conventions for code, tests and the asset ledger are in [engineering](engineering.md).
 
 | Order | Depends on | Deliverable | Evidence required to close |
 | --- | --- | --- | --- |

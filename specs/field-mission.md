@@ -4,6 +4,8 @@ Civilisation fell when dead insects rose as mutant, man-sized creatures, and nob
 
 ## Walkthrough and feature acceptance
 
+In the full campaign, a [playable White Dover tutorial](world-and-story.md#campaign-opening) precedes the road entry. The road entry remains the start of the standalone Relay Valley slice and its entry checkpoint.
+
 The numbers and layout in [the mission fixture](fixtures/relay-01.json) are prototype defaults. Coordinates are explained in [world layout](world-layout.md), bindings and messages in [controls and HUD](controls-and-hud.md), perils in [difficulty](difficulty.md) and [encounter tuning](encounter-tuning.md), terms in the [glossary](glossary.md), and languages in [localization](localization.md). Each row specifies a player-visible outcome and a check for the implementation PR. Unless a row says otherwise, run its check on Medium.
 
 | ID | What the player does or sees | Acceptance check |
