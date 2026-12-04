@@ -74,6 +74,12 @@ For decades mankind abused the Earth. Nature grew tired of so much harm, and the
 
 **The Surveyor's name.** The Surveyor begins the game unaware of their own name and discovers it in the campaign ending. Their name is **Luan** in both languages. The spelling echoes *lua*, Portuguese for “moon”, with a final **n**. Keep the name out of player-facing dialogue, journal entries and interface text until the ending reveals it.
 
+**Kauê.** Kauê lives in a community beyond the White Dovers' fences. He has the means to combat the White Dovers and is willing to use them to defend his own community. He is a human antagonist whose idea of protecting his people can put others at risk. His grounds for opposing the White Dovers and his methods can be judged separately. Spell his name **Kauê** in both languages, with a circumflex on the final **ê**.
+
+**Campaign midpoint.** Around the halfway point of the main story, the Surveyor first learns that Kauê exists. As the story continues, the Surveyor learns what Kauê is protecting and why he is prepared to fight the White Dovers.
+
+**Final confrontation.** The final boss battle pits the Surveyor, revealed in the ending to be Luan, against Kauê. After the fight, both survive and recognise that each is trying to live in peace with their own community. That recognition does not settle the conflict between the communities.
+
 **The hunch.** Surveyors spend their lives reading land carefully: disturbed soil, a path that has been walked too often, a line pulled too tight. The best of them become expert trackers, and the Surveyor is one of the best. Survivors also say the Earth “talks” a little to people who read it so closely, and that this is part of why surveyors are valued. Whether that is true stays ambiguous.
 
 ## Creatures
@@ -95,7 +101,7 @@ Mutant insect zombies: dead insects grown to human size, walking upright, driven
 
 **The old crew.** The survey crew who last worked the valley. They left the register and the field book (K01) and then vanished.
 
-**Tone and rating.** Dark and quiet but hopeful: survival through knowledge and care. The target audience is 16 and over (most players are adult students). The targets are PEGI 16 and ClassInd 16; in the US this would likely be ESRB M. The rating bodies make the final call. Combat violence against creatures and creature gore (ichor, broken exoskeletons, severed limbs) are allowed. There is no sexual content and no violence against non-hostile humans. Combat stays optional (F07).
+**Tone and rating.** Dark and quiet but hopeful: survival through knowledge and care. The target audience is 16 and over (most players are adult students). The targets are PEGI 16 and ClassInd 16; in the US this would likely be ESRB M. The rating bodies make the final call. Combat violence against creatures and creature gore (ichor, broken exoskeletons, severed limbs) are allowed. There is no sexual content and no violence against non-hostile humans. Combat stays optional in Relay Valley (F07). The campaign finale includes the fight with Kauê.
 
 ## Relay Valley story beats
 
