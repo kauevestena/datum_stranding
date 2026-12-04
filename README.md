@@ -4,6 +4,12 @@ A modern, third-person survival surveying game set in a dark post-apocalyptic wo
 
 Civilisation ended the day dead insects rose as mutant, man-sized creatures, and nobody knows why. The Earth gives less since then. The satellites and their unmanned control centres still work, for now. Fence material is so scarce that every community boundary must be surveyed and optimised, so surveyors are the heroes humanity depends on, and you are one of the last. Along the way you learn real GNSS surveying and find clues about what happened. The game is bilingual, English (default) and Brazilian Portuguese, and is aimed at players aged 16 and over.
 
+## Game wiki
+
+Open [the wiki home page](docs/index.html) from a checkout to browse the history, canon, characters, creatures and installation guide. The wiki includes campaign spoilers.
+
+To publish later, choose **Deploy from a branch** under **Settings → Pages**, then select the branch containing the wiki and the `/docs` folder. The HTML uses relative links for local browsing and GitHub Pages.
+
 ## Development specification
 
 | Read | Use it to |
