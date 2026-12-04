@@ -76,7 +76,7 @@ For decades mankind abused the Earth. Nature grew tired of so much harm, and the
 
 **Kauê.** Kauê lives in a community beyond the White Dovers' fences. He has the means to combat the White Dovers and is willing to use them to defend his own community. He is a human antagonist whose idea of protecting his people can put others at risk. His grounds for opposing the White Dovers and his methods can be judged separately. Spell his name **Kauê** in both languages, with a circumflex on the final **ê**.
 
-**Campaign midpoint.** Around the halfway point of the main story, the Surveyor first learns that Kauê exists. As the story continues, the Surveyor learns what Kauê is protecting and why he is prepared to fight the White Dovers.
+**Campaign midpoint.** Around the halfway point of the main story, the Surveyor finds four or five dead White Dovers. Each body has multiple gunshot wounds, and the Surveyor realises that another human being killed them. The discovery prompts an investigation and leads the Surveyor to hear Kauê's name for the first time. Leave the shooter's identity unconfirmed in this scene. As the story continues, the Surveyor learns what Kauê is protecting and why he is prepared to fight the White Dovers.
 
 **Final confrontation.** The final boss battle pits the Surveyor, revealed in the ending to be Luan, against Kauê. After the fight, both survive and recognise that each is trying to live in peace with their own community. That recognition does not settle the conflict between the communities.
 
