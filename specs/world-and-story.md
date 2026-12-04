@@ -21,6 +21,8 @@ What did not survive is everything local: the internet, the correction networks 
 
 Communities survive behind fences. A fence keeps the creatures out, settles who may farm where, and prevents feuds between neighbours. Since the Waking, fence material is extremely expensive: wire, posts and the work of setting them. Communities cannot afford to guess a line, overlap a neighbour, or build a metre more than needed. Optimising every boundary is non-negotiable.
 
+**Carbolife.** The main cost of a protective fence is Carbolife, a rare and precious material fitted as a narrow, flexible strip along the fence. It holds the sun's light indefinitely and glows even at night. Its light is weaker than direct sunlight and protects only the immediate perimeter. Every mutant insect stops at least **1 m** from an intact Carbolife fence, making the enclosed perimeter safe from creatures approaching from outside. The strip must run continuously along the perimeter, so every extra metre of fence requires another metre of Carbolife.
+
 Only a surveyor can put a line on the ground that everyone accepts. Surveyors are therefore rare, valued and treated as heroes. The protagonist is one of the last surveyors on Earth. Without them, communities would fence blind, waste material they cannot replace, and fight over lines nobody can prove. Humanity would be doomed.
 
 ## How the fiction explains the mechanics
@@ -48,7 +50,7 @@ Educational panels and the field note label each statement as real practice or g
 | Precise point positioning reaches decimetre level after a convergence period. | The self-levelling pack and its assistance under canopy. |
 | Tree canopy blocks and reflects satellite signals. | The sunlit refuge, the creatures, their traps and the hunch. |
 | Insect populations have declined in many regions, with pollution and pesticides among the reported causes *(needs a citation before shipping, N09)*. | Dead insects rising as mutant creatures, and the Earth withdrawing its abundance. |
-| A reference error shifts every coordinate surveyed from it. | Fence-material scarcity as the reason surveying decides survival. |
+| A reference error shifts every coordinate surveyed from it. | Carbolife and the scarcity of protective fence material as the reason surveying decides survival. |
 
 Educational panel text must cite its sources when written (M5). The existing field-note references in the [survey model](survey-model.md#what-the-player-learns) are the starting point.
 
@@ -76,7 +78,7 @@ For decades mankind abused the Earth. Nature grew tired of so much harm, and the
 
 **Kauê.** Kauê lives in a community beyond the White Dovers' fences. He has the means to combat the White Dovers and is willing to use them to defend his own community. He is a human antagonist whose idea of protecting his people can put others at risk. His grounds for opposing the White Dovers and his methods can be judged separately. Spell his name **Kauê** in both languages, with a circumflex on the final **ê**.
 
-**Campaign midpoint.** Around the halfway point of the main story, the Surveyor finds four or five dead White Dovers. Each body has multiple gunshot wounds, and the Surveyor realises that another human being killed them. The discovery prompts an investigation and leads the Surveyor to hear Kauê's name for the first time. Leave the shooter's identity unconfirmed in this scene. As the story continues, the Surveyor learns what Kauê is protecting and why he is prepared to fight the White Dovers.
+**Campaign midpoint.** Around the halfway point of the main story, the Surveyor finds four or five dead White Dovers. Each body has multiple gunshot wounds, and the Surveyor realises that another human being killed them. The Surveyor finds a flash drive in the pocket of one of the dead White Dovers. It bears the inscription “Death to the White Dovers” / “Morte às Pombas Brancas”. The drive contains a video showing the bodies of people killed by the White Dovers. After watching it, the Surveyor starts to question what the self-proclaimed stewards of peace are really trying to protect. The discovery leads the Surveyor to hear Kauê's name for the first time. Leave the shooter's identity and the source of the recording unconfirmed in this scene. As the story continues, the Surveyor learns what Kauê is protecting and why he is prepared to fight the White Dovers.
 
 **Final confrontation.** The final boss battle pits the Surveyor, revealed in the ending to be Luan, against Kauê. After the fight, both survive and recognise that each is trying to live in peace with their own community. That recognition does not settle the conflict between the communities.
 
@@ -86,7 +88,7 @@ For decades mankind abused the Earth. Nature grew tired of so much harm, and the
 
 Mutant insect zombies: dead insects grown to human size, walking upright, driven to attack people. Relay Valley has **ants only**.
 
-**Sunlight tolerance.** Each creature tier endures light up to a certain level of the [sunlight scale](encounter-tuning.md#sunlight-scale) and never enters brighter ground. Weak creatures (tolerance 5) keep to haze, fog and shade. Strong creatures (tolerance 6) also cross strong sun. Elite creatures in later missions (6K) endure very strong sun. No creature enters a refuge (level 7).
+**Sunlight tolerance.** Each creature tier endures light up to a certain level of the [sunlight scale](encounter-tuning.md#sunlight-scale) and never enters brighter ground. Weak creatures (tolerance 5) keep to haze, fog and shade. Strong creatures (tolerance 6) also cross strong sun. Elite creatures in later missions (6K) endure very strong sun. No creature enters a refuge (level 7). At a Carbolife fence, all creature tiers stop at the [one-metre boundary](#why-surveying-matters), including at night.
 
 - **Mutant ant** (every level that has creatures). Bipedal, about 2 m tall, with a cracked exoskeleton and extra limbs. Medium has weak workers (tolerance 5) and Hard and Survival have strong ones (tolerance 6), using the same model. Workers patrol, hunt by sight and sound, and in Survival they build the snares (traps). Stats per level are in [encounter tuning](encounter-tuning.md). One model and animation set serve every level. Its upright posture suits a humanoid skeleton, with the extra limbs as secondary bones, to keep asset cost low.
 - **Later missions.** Flying insects and mutant ladybugs, once a symbol of something cute, become a terrifying airborne threat. They need flying AI, which is not yet tested in OpenMW.
