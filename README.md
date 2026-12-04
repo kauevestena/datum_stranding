@@ -18,6 +18,7 @@ Civilisation ended the day dead insects rose as mutant, man-sized creatures, and
 | [Localization](specs/localization.md) | Ship every string in English and Brazilian Portuguese, including gendered forms, number formats and fonts. |
 | [First mission fixture](specs/fixtures/relay-01.json) | Load the reference layout and exercise its known survey, trap and reduction cases. |
 | [OpenMW feasibility](specs/openmw.md) | Reproduce the engine probe and decide whether the standalone adapter can support the slice. |
+| [Asset acquisition and production](specs/asset-pipeline.md) | Acquire open assets directly, use functional substitutes for bespoke assets, and replace them independently of gameplay. |
 | [Engineering conventions](specs/engineering.md) | Follow the repository layout, Lua runtime, test, CI, save and asset-ledger rules. |
 | [Delivery roadmap](specs/roadmap.md) | Pick the next scoped PR, its prerequisites and the evidence required to finish it. |
 | [Open questions](specs/open-questions.md) | See owner decisions still pending and their working defaults. |
@@ -42,4 +43,5 @@ To boot the engine with the probe, see [reproduce the probe](specs/openmw.md#rep
 
 - Source code and machine-read data (Lua, JSON fixtures, `.omwscripts`, tools, tests and configuration): [MIT](LICENSE).
 - Documentation and original media (these specs, art, audio, models and in-game text): [CC BY 4.0](LICENSES/CC-BY-4.0.txt).
+- Personal likeness assets are excluded from the default media license unless explicitly approved and separately licensed (see [asset pipeline](specs/asset-pipeline.md)).
 - Third-party assets keep their own licenses, recorded per file in the asset ledger described in [engineering](specs/engineering.md#licensing).
