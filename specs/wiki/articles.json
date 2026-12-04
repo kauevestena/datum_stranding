@@ -85,7 +85,7 @@
       [
         "midpoint",
         "Midpoint and the flash drive",
-        "<p>At roughly the midpoint, the Surveyor finds four or five dead White Dovers, each with multiple gunshot wounds. The Surveyor concludes that a human killed them and finds a flash drive in a pocket. Inscribed “Death to the White Dovers” (<span lang=\"pt-BR\">Morte às Pombas Brancas</span>), it holds a video showing people the White Dovers killed. The discovery undermines the Surveyor’s trust in the self-proclaimed stewards of peace and leads to hearing Kauê’s name for the first time. The shooter and the source of the recording are unconfirmed at this point.</p>"
+        "<p>At roughly the midpoint, the Surveyor finds four or five dead White Dovers, each with multiple gunshot wounds. The Surveyor concludes that a human killed them and finds a flash drive in a pocket. Inscribed “Death to the White Dovers” (<span lang=\"pt-BR\">Morte às Pombas Brancas</span>), it holds a video showing people the White Dovers killed. After the footage ends, Kauê shows his face on camera and says, “I’m going to stop the White Dovers.” The discovery undermines the Surveyor’s trust in the self-proclaimed stewards of peace and leads to hearing Kauê’s name for the first time. The shooter and the source of the recording are unconfirmed at this point.</p>"
       ],
       [
         "morning-raid",
@@ -258,6 +258,11 @@
             "Kauê and Luan's father"
           ]
         }
+      ],
+      [
+        "flash-drive",
+        "The flash-drive recording",
+        "<p>At the campaign midpoint, the Surveyor finds a drive containing footage of people killed by the White Dovers. After the footage ends, Kauê shows his face on camera and says, “I’m going to stop the White Dovers.”</p>"
       ],
       [
         "breach",
