@@ -66,7 +66,9 @@ Survivors know what happened but not why. Over the campaign, the Surveyor pieces
 
 For decades mankind abused the Earth. Nature grew tired of so much harm, and the planet severed the head of the cornucopia: the age of abundance ended. In the same event, insects that pollution had killed rose at once as mutant, anthropomorphic zombie creatures and attacked mankind. Ants, flying insects and even the once-loved ladybugs came back as killers.
 
-**Theme.** Most people are innocent, but mankind as a whole is the true villain. The people the Surveyor protects, and the community named after the dove of peace, are survivors of a species that wounded its own world. Writing should let this irony show without lecturing.
+**Theme.** Most people are innocent, but mankind as a whole is the true villain. The people the Surveyor protects are survivors of a species that wounded its own world. Writing should let this irony show without lecturing.
+
+**The White Dovers' name.** The White Dovers call themselves the “stewards of peace” and invoke the dove of peace in their name. Leave open what led them to choose it. It could express a sincere commitment to keeping peace between neighbours or a claim to moral authority over them. They protect what remains of a humanity that helped bring about the Waking, and their claim takes on an uneasy meaning when protecting their own community means deciding where the fence goes and who stays outside.
 
 **Sunlight.** The risen creatures cannot stand plentiful direct sunlight, although the insects they once were lived happily in it. Weak creatures endure only filtered or hazy light. The strongest endure strong sun, but nothing endures the full, plentiful sunlight of a refuge clearing. Before the Waking, the sun was a source of life for insects. Humanity's pollution killed them, and they remained dead for so long that the Waking could raise their bodies without restoring their life. They are still dead even as they walk. That is why they cannot withstand the full strength of the sunlight that once sustained them. Survivors know that direct sunlight keeps the creatures away. The cause is unknown to humanity at the start and never becomes common knowledge. Player-facing dialogue and records may describe what people have observed. Across the campaign, the Surveyor pieces together the cause from those observations and clues.
 
@@ -89,7 +91,7 @@ Mutant insect zombies: dead insects grown to human size, walking upright, driven
 
 **The Surveyor.** The protagonist knows no personal name at the start and is known as the Surveyor until the campaign ending. At a new game the player chooses one of two surveyor models, which share one skeleton and animation set. The choice also sets the grammatical gender of Portuguese text (o Agrimensor / a Agrimensora). It is stored in the save and can be changed only by starting a new game. Before the finale, English text addresses the player as “you” and “Surveyor” regardless of model choice.
 
-**The White Dovers** / **Pombas Brancas**. The small community that sent the Surveyor to Relay Valley. They have wire for one fence and no more. They are only heard through messages in the slice. The name is deliberately ironic: they protect what is left of mankind, and most of them are innocent, yet mankind as a whole caused the catastrophe.
+**The White Dovers** / **Pombas Brancas**. The small community that sent the Surveyor to Relay Valley. They have wire for one fence and no more. They are only heard through messages in the slice. Their claim to be the “stewards of peace” shapes how they present themselves to the Surveyor.
 
 **The old crew.** The survey crew who last worked the valley. They left the register and the field book (K01) and then vanished.
 
