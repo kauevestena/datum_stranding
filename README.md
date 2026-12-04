@@ -12,7 +12,7 @@ Civilisation ended the day dead insects rose as mutant, man-sized creatures, and
 | [Survey model and data contracts](specs/survey-model.md) | Implement and test the base, coverage and rover independently of the engine. |
 | [Difficulty, traps and the hunch](specs/difficulty.md) | Implement the four difficulty levels, switching during play, Survival traps and their warning. |
 | [Encounter tuning](specs/encounter-tuning.md) | Look up player, tool and creature starting values by level. |
-| [World layout](specs/world-layout.md) | Place landmarks, paths, cover regions, patrols and trap sites in the greybox. |
+| [World layout](specs/world-layout.md) | Place landmarks, paths, cover regions, patrols and trap sites in the AI-agent-generated fictional landscape. |
 | [Controls and HUD](specs/controls-and-hud.md) | Bind input, arbitrate survey and weapon actions, and show states and messages. |
 | [World and story](specs/world-and-story.md) | Write the setting, the mystery and its clues, the briefing and the debrief, keeping real practice and fiction apart. |
 | [Localization](specs/localization.md) | Ship every string in English and Brazilian Portuguese, including gendered forms, number formats and fonts. |
