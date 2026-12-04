@@ -1,6 +1,6 @@
 # Relay Valley layout
 
-This page turns the walkthrough in the [field mission](field-mission.md#space-art-and-sound) into placeable coordinates. All positions are ENU metres in `relay-valley-enu`, from the fixture's top level and its `layout` block. The greybox (M0a/M3) places these first. Positions are *(provisional)* until the greybox walk confirms reachability and scale. If terrain forces a move, update the fixture and rerun the content checks.
+This page turns the walkthrough in the [field mission](field-mission.md#space-art-and-sound) into placeable coordinates. All positions are ENU metres in `relay-valley-enu`, from the fixture's top level and its `layout` block. The first AI-agent-generated atmospheric landscape (M0a/M3) places these first. Positions are *(provisional)* until a walk through that landscape confirms reachability and scale. If terrain forces a move, update the fixture and rerun the content checks.
 
 ## Landmarks and route
 
@@ -89,4 +89,4 @@ Fixed late afternoon with no day cycle. Weather varies fog density only. The cle
 
 ## Content checks
 
-Before play, content validation confirms: every point is within range, the repeater is beyond it, the P04 patch lies wholly inside P04's occupation tolerance with a clear stance beside it, both respawns are where this page says, each point's region class matches its own class, every trap site meets the exclusion rules and lies on a path, every clue is at least 4 m from every mark and every trap site, and every patrol, spawn, retreat and trap node lies outside the 22 m bright ring. In the greybox, walk a test actor to each mark, through both paths and around each trap site.
+Before play, content validation confirms: every point is within range, the repeater is beyond it, the P04 patch lies wholly inside P04's occupation tolerance with a clear stance beside it, both respawns are where this page says, each point's region class matches its own class, every trap site meets the exclusion rules and lies on a path, every clue is at least 4 m from every mark and every trap site, and every patrol, spawn, retreat and trap node lies outside the 22 m bright ring. In the generated atmospheric landscape, walk a test actor to each mark, through both paths and around each trap site.

@@ -67,6 +67,8 @@ Code and machine-read data are MIT ([LICENSE](../LICENSE)). Documentation and or
 - Anything derived from the Example Suite template keeps that tree's LICENSE and AUTHORS (see [OpenMW feasibility](openmw.md)).
 - Credits list every CC BY attribution the ledger requires.
 
+Personal likeness captures and derived assets are excluded from the default original-media license. Keep them private unless the owner explicitly approves distribution under a separately documented license. Follow the [asset pipeline](asset-pipeline.md) for stable asset IDs, acquisition and substitute/replacement rules.
+
 ## PR conventions
 
 Each PR names the milestone and feature IDs it exercises, attaches the evidence listed in the [roadmap](roadmap.md), and updates the spec and fixture in the same PR when an experiment changes a rule.
