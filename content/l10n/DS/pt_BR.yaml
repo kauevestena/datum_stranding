@@ -33,7 +33,7 @@ bind.quickSave: "Salvamento rápido"
 # Estados
 hud.state.PROTECTED: "NO REFÚGIO"
 hud.state.EXPOSED: "SEM PROTEÇÃO"
-hud.state.INITIALIZING: "INICIALIZANDO {t, number, ::precision-integer group-off} / {total, number, ::precision-integer group-off} s"
+hud.state.INITIALIZING: "INICIALIZANDO"
 hud.state.NO_CORRECTIONS: "SEM CORREÇÕES"
 hud.state.CORRECTED: "FIXA · H {h, number, ::precision-integer group-off} mm V {v, number, ::precision-integer group-off} mm"
 hud.state.USABLE: "UTILIZÁVEL · H {h, number, ::precision-integer group-off} mm V {v, number, ::precision-integer group-off} mm"

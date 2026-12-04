@@ -17,7 +17,7 @@ The specs use these terms with one meaning each. Player-facing text may use plai
 | Refuge | refúgio | The sunlit clearing around B01 (horizontal radius 18 m) where the player is protected from all perils. | “safe zone” |
 | Protected / exposed | no refúgio / sem proteção | Inside / outside the refuge, by horizontal distance. Protection depends only on position. | gendered adjectives in pt-BR |
 | Install radius | raio de instalação | 3D radius (1 m) around B01 within which Install is accepted. | “install circle” |
-| Setup radius | raio de inicialização | 3D radius (3 m) around B01 that the player must stay inside for 30 s of setup. | “setup circle” |
+| Setup radius | raio de inicialização | 3D radius (3 m) around B01 that the player must stay inside for 5 s of setup. | “setup circle” |
 | Target radius | raio de alcance | 3D radius (3 m) around a mark within which survey actions apply to it. | |
 | Occupation tolerance | tolerância de ocupação | 3D radius (0.75 m) around a point within which a dwell can run. | |
 | Coverage | cobertura | Where an active base's corrections reach: 3D baseline ≤ range (250 m). | “signal” in specs |

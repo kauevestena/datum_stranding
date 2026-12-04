@@ -9,7 +9,7 @@
   "defaultSunLevel": "5",
   "base": {
     "id": "B01", "markM": [0, 0, 0], "registeredM": [1000, 2000, 100],
-    "permanent": false, "installRadiusM": 1, "setupRadiusM": 3, "setupSeconds": 30,
+    "permanent": false, "installRadiusM": 1, "setupRadiusM": 3, "setupSeconds": 5,
     "submitRadiusM": 3, "rangeM": 250
   },
   "rover": {"targetRadiusM": 3, "occupyRadiusM": 0.75, "dwellSeconds": 2, "antennaHeightM": 1.8},

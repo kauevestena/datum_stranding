@@ -77,7 +77,7 @@ The survey core and mission rules are one pure Lua module set that runs unchange
 ## Contract tests for the first domain PR
 
 - Replay all `goldenCases` using raw metres and millimetres, within 0.001 m and 0.01 mm. An exact quality or range boundary passes. An epsilon above a limiting value takes the next class or fails. A purely vertical baseline counts toward range.
-- Replay the 30 s setup with 30 Hz and 120 Hz steps, a pause, a radius exit at 29.9 s, a single 5 s step (clamped) and save/load. Expect the same transition, no duplicate base and no progress during pause.
+- Replay the 5 s setup with 30 Hz and 120 Hz steps, a pause, a radius exit at 4.9 s, a single 10 s step (clamped) and save/load. Expect the same transition, no duplicate base and no progress during pause.
 - Occupy each of the five nominal marks. Expect GOOD, USABLE, USABLE, GOOD, USABLE in point order. At P04 move to the obstructed patch within tolerance. Get LOW_QUALITY, step back to the mark and succeed. One poor intermediate sample aborts even if the final sample is clear.
 - Replay `reductionCases`: P01's coordinate, a +2 m reference error and a change in antenna height. Changing height consistently in the antenna observation and reduction leaves the ground result unchanged.
 - Replay `twoBaseCases`. At [280,0,0] only B02 qualifies. At [150,0,0] equal distances select B01. Old ledger entries keep their original reference.

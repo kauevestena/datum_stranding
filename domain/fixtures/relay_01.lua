@@ -8,7 +8,7 @@ return {
     ["rangeM"] = 250,
     ["registeredM"] = {1000, 2000, 100},
     ["setupRadiusM"] = 3,
-    ["setupSeconds"] = 30,
+    ["setupSeconds"] = 5,
     ["submitRadiusM"] = 3,
   },
   ["beyondRangeM"] = {252, 0, 0},

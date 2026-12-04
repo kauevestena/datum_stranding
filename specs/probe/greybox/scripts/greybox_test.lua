@@ -34,7 +34,8 @@ add(2, go(def.points[1].markM))
 add(0.5, act) -- refused: no base yet
 add(2, go(def.base.markM))
 add(0.1, where('B01', def.base.markM))
-add(31.5, act)
+add(2.5, act)
+add(4, function() print('DATUM_GREY setup running=' .. tostring(I.DatumPlayer.getView().setup)) end)
 for _, p in ipairs(def.points) do
   add(3, go(p.markM))
   add(0.1, where(p.id, p.markM))

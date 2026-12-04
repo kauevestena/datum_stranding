@@ -32,12 +32,28 @@ local function set(name, value)
   end
 end
 
+-- Shrinking bar: full when setup starts, empty when the base is online.
+local BAR_W, BAR_H = 320, 14
+local function setBar(fraction)
+  local e = elements.bar
+  e.layout.props.visible = fraction ~= nil
+  if fraction then e.layout.content[2].props.size = util.vector2(BAR_W * fraction, BAR_H) end
+  e:update()
+end
+
 local function start()
   ready = true
   elements.left = text({ 0.02, 0.03 }, { 0, 0 }, 20)
   elements.message = text({ 0.5, 0.12 }, { 0.5, 0 }, 24)
   elements.right = text({ 0.98, 0.03 }, { 1, 0 }, 20)
   elements.progress = text({ 0.5, 0.86 }, { 0.5, 0 }, 24)
+  local white = ui.texture { path = 'white' }
+  local function rect(color, alpha)
+    return { type = ui.TYPE.Image, props = { resource = white, color = color, alpha = alpha, size = util.vector2(BAR_W, BAR_H) } }
+  end
+  elements.bar = ui.create { layer = 'HUD', props = { relativePosition = util.vector2(0.5, 0.91), anchor = util.vector2(0.5, 0),
+    size = util.vector2(BAR_W, BAR_H), visible = false },
+    content = ui.content { rect(util.color.rgb(0, 0, 0), 0.6), rect(util.color.rgb(1, 0.85, 0.2), 1) } }
   elements.report = text({ 0.5, 0.2 }, { 0.5, 0 }, 22)
   camera.setMode(camera.MODE.ThirdPerson)
   types.Player.setControlSwitch(self, types.Player.CONTROL_SWITCH.Jumping, false)
@@ -82,7 +98,7 @@ local function draw()
     lines[#lines + 1] = l('report.fenceLine', { length = r.fenceLine.lengthM, worstH = r.fenceLine.worstHMm })
     lines[#lines + 1] = l('report.time', { t = r.activeSeconds })
     set('report', table.concat(lines, '\n'))
-    set('left', '') set('right', '') set('progress', '')
+    set('left', '') set('right', '') set('progress', '') setBar(nil)
     return
   end
   set('report', '')
@@ -97,10 +113,11 @@ local function draw()
   local yaw = math.deg(camera.getYaw()) % 360
   set('right', right .. '\n' .. table.concat(v.pending, ' ') .. '\n' .. l('hud.facing', { dir = COMPASS[math.floor((yaw + 22.5) / 45) % 8 + 1] }))
   local p = ''
-  if v.setup then p = l('hud.state.INITIALIZING', { t = math.floor(v.setup), total = v.setupTotal })
+  if v.setup then p = l('hud.state.INITIALIZING')
   elseif v.dwell then p = l('hud.observing', { t = v.dwell, total = v.dwellTotal })
   elseif v.context then p = l('hud.prompt.' .. v.context) end
   set('progress', p)
+  setBar(v.setup and math.max(0, 1 - v.setup / v.setupTotal) or nil)
 end
 
 local function surveyAction()

@@ -44,7 +44,7 @@ Each state has distinct text and a distinct symbol shape, so it reads without co
 | --- | --- | --- | --- | --- |
 | Protected | Shield outline | PROTECTED | NO REFÚGIO | Birdsong swells |
 | Exposed | Broken shield | EXPOSED | SEM PROTEÇÃO | Wind rises |
-| Initializing | Hourglass | INITIALIZING {t} / 30 s | INICIALIZANDO {t} / 30 s | Slow tick |
+| Initializing | Hourglass | INITIALIZING with a shrinking bar | INICIALIZANDO com barra que diminui | Slow tick |
 | No corrections | Hollow circle | NO CORRECTIONS | SEM CORREÇÕES | Low tone |
 | Corrected | Filled diamond | FIX · H {h} mm V {v} mm | FIXA · H {h} mm V {v} mm | Soft chime |
 | Marginal | Hollow diamond | USABLE · H {h} mm V {v} mm | UTILIZÁVEL · H {h} mm V {v} mm | Two-note chime |

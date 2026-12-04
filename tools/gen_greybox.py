@@ -129,7 +129,7 @@ def main():
             name = f"terrain_{i+1}_{j+1}"
             dae(name, v, t)
             put(name, i * CELL / U, j * CELL / U, 0)
-    Mesh().cone("trunk", 0, 0, -1, 2.5, .25, .2, 6).cone("leaf", 0, 0, 2, 8, 1.9, .05, 7).save("tree")
+    Mesh().cone("trunk", 0, 0, -1, 5.5, .25, .18, 6).cone("leaf", 0, 0, 5, 11, 1.9, .05, 7).save("tree")
     # Disc on the mark, pole 0.6 m to the north so a player can stand on it.
     Mesh().cone("yellow", 0, 0, 0, .03, .3, .3, 12).cone("white", 0, .6, -.3, 2.6, .04, .04, 6).cone("red", 0, .6, 2.6, 3.1, .2, .2, 8).save("mark")
     Mesh().cone("white", 0, 0, 0, .03, .5, .5, 16).cone("red", 0, 0, .03, .04, .12, .12, 8).save("benchmark")

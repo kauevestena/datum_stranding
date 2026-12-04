@@ -32,7 +32,7 @@ local function domainSelfTest()
     local got = table.concat(P.selectTraps(def, c.epoch, 4), ',')
     check(got == table.concat(c.expected, ','), 'traps epoch ' .. c.epoch)
   end
-  -- A scripted nominal run: install, 30 s setup at 60 Hz, five dwells, submit.
+  -- A scripted nominal run: install, setup at 60 Hz, five dwells, submit.
   local state = M.new(def)
   local id = 0
   local function cmd(action)
@@ -40,7 +40,7 @@ local function domainSelfTest()
     return { missionId = state.missionId, epoch = state.epoch, id = 'e' .. id, action = action }
   end
   M.command(state, def, cmd('INSTALL'), { X = def.base.markM })
-  for _ = 1, 30 * 60 do M.update(state, def, { dt = 1 / 60, X = def.base.markM }) end
+  for _ = 1, def.base.setupSeconds * 60 do M.update(state, def, { dt = 1 / 60, X = def.base.markM }) end
   check(state.phase == 'SURVEY', 'activation')
   for _, p in ipairs(def.points) do
     M.command(state, def, cmd('OBSERVE'), { X = p.markM })
