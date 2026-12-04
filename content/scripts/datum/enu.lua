@@ -3,8 +3,9 @@
 --
 -- Axes (calibrated in M0a, specs/openmw.md#enu-calibration):
 --   east  = +X, north = +Y, up = +Z (right-handed, gravity along -Z).
--- Scale: OpenMW's own metre constant, 69.99125109 units per metre
--- (components/misc/constants.hpp); an exterior cell is 8192 units, 117.0 m.
+-- Scale: a project convention, 69.99125109 units per metre. The API exposes
+-- no metre to measure
+-- against; an exterior cell is 8192 units, 117.0 m.
 local E = {}
 
 E.UNITS_PER_METRE = 69.99125109

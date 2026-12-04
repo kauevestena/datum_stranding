@@ -5,6 +5,7 @@ local core = require('openmw.core')
 local interfaces = require('openmw.interfaces')
 local self = require('openmw.self')
 local ui = require('openmw.ui')
+local types = require('openmw.types')
 local ENU = require('scripts.datum.enu')
 
 local U = ENU.UNITS_PER_METRE
@@ -19,6 +20,21 @@ local function teleport(dx, dy, dz, onGround, yaw)
 end
 local function stop()
   self.controls.movement, self.controls.sideMovement, self.controls.run = 0, 0, false
+end
+local function lockInput(on)
+  interfaces.Controls.overrideMovementControls(on)
+  for _, k in ipairs({ 'Looking' }) do
+    types.Player.setControlSwitch(self, types.Player.CONTROL_SWITCH[k], not on)
+  end
+end
+local function beginMove(name)
+  samples.moves = samples.moves or {}
+  table.insert(samples.moves, { name = name, a = pos(), t0 = t, yaw0 = self.rotation:getYaw() })
+end
+local function endMove()
+  local m = samples.moves[#samples.moves]
+  m.z, m.t1, m.yaw1 = pos(), t, self.rotation:getYaw()
+  m.engine = types.Actor.getCurrentSpeed(self)
 end
 local function fmt(v) return ('%.4f'):format(v) end
 
@@ -61,32 +77,56 @@ local STEPS = {
   { dur = 0.5, start = function() teleport(20 * U, 0, 100, true) end },
   { dur = 0.5, start = function() samples.east = pos(); teleport(0, 20 * U, 100, true) end },
   { dur = 0.5, start = function() samples.north = pos(); teleport(0, 0, 100, true, 0) end },
-  -- Facing north (yaw 0): walk forward, strafe right, run forward.
-  { dur = 2.0, start = function() interfaces.Controls.overrideMovementControls(true); mark = pos(); self.controls.movement = 1 end },
-  { dur = 2.0, start = function() stop(); samples.walk = { mark, pos() }; mark = pos(); self.controls.sideMovement = 1 end },
-  { dur = 2.0, start = function() stop(); samples.strafe = { mark, pos() }; mark = pos(); self.controls.movement = 1; self.controls.run = true end },
+  -- Walk in four headings, then strafe and run. Yaw is read back at both ends.
+  -- Speed is measured after a settling time and compared with the engine's own
+  -- speed in units/s, so UNITS_PER_METRE is not involved.
+  { dur = 0.5, start = function() lockInput(true) end },
+  { dur = 0.6, start = function() stop(); teleport(0, 0, 100, true, math.rad(0)) end },
+  { dur = 0.6, start = function() self.controls.movement, self.controls.sideMovement, self.controls.run = 1, 0, false end },
+  { dur = 1.2, start = function() beginMove('north') end },
+  { dur = 0.1, start = function() endMove() end },
+  { dur = 0.6, start = function() stop(); teleport(0, 0, 100, true, math.rad(90)) end },
+  { dur = 0.6, start = function() self.controls.movement, self.controls.sideMovement, self.controls.run = 1, 0, false end },
+  { dur = 1.2, start = function() beginMove('east') end },
+  { dur = 0.1, start = function() endMove() end },
+  { dur = 0.6, start = function() stop(); teleport(0, 0, 100, true, math.rad(180)) end },
+  { dur = 0.6, start = function() self.controls.movement, self.controls.sideMovement, self.controls.run = 1, 0, false end },
+  { dur = 1.2, start = function() beginMove('south') end },
+  { dur = 0.1, start = function() endMove() end },
+  { dur = 0.6, start = function() stop(); teleport(0, 0, 100, true, math.rad(270)) end },
+  { dur = 0.6, start = function() self.controls.movement, self.controls.sideMovement, self.controls.run = 1, 0, false end },
+  { dur = 1.2, start = function() beginMove('west') end },
+  { dur = 0.1, start = function() endMove() end },
+  { dur = 0.6, start = function() stop(); teleport(0, 0, 100, true, math.rad(0)) end },
+  { dur = 0.6, start = function() self.controls.movement, self.controls.sideMovement, self.controls.run = 0, 1, false end },
+  { dur = 1.2, start = function() beginMove('strafe') end },
+  { dur = 0.1, start = function() endMove() end },
+  { dur = 0.6, start = function() stop(); teleport(0, 0, 100, true, math.rad(0)) end },
+  { dur = 0.6, start = function() self.controls.movement, self.controls.sideMovement, self.controls.run = 1, 0, true end },
+  { dur = 1.2, start = function() beginMove('run') end },
+  { dur = 0.1, start = function() endMove() end },
   { dur = 0.5, start = function()
-      stop(); samples.run = { mark, pos() }
-      interfaces.Controls.overrideMovementControls(false)
+      lockInput(false)
       local f = samples.fall
       samples.up = { origin[1], origin[2], f[1][2] }
       local a0, a1, a2 = f[1], f[math.floor((#f + 1) / 2)], f[#f]
       local g = 2 * ((a2[2] - a1[2]) / (a2[1] - a1[1]) - (a1[2] - a0[2]) / (a1[1] - a0[1])) / (a2[1] - a0[1])
-      local function axis(name, p, k)
-        local e = ENU.toEnu(origin, p)
-        print(('DATUM_CALIB axis=%s measured=%s m expected=20 m scaleError=%s%%'):format(
-          name, fmt(e[k]), fmt(100 * (e[k] - 20) / 20)))
+      -- Teleport read-back: checks axes and the transform, NOT the scale.
+      for _, a in ipairs({ { 'up', 3 }, { 'east', 1 }, { 'north', 2 } }) do
+        local e = ENU.toEnu(origin, samples[a[1]])
+        print(('DATUM_CALIB readback=%s enu=%s,%s,%s'):format(a[1], fmt(e[1]), fmt(e[2]), fmt(e[3])))
       end
-      axis('up', samples.up, 3)
-      axis('east', samples.east, 1)
-      axis('north', samples.north, 2)
-      print(('DATUM_CALIB gravity=%s m/s2 along +Z (negative = falls along -Z) samples=%d'):format(
-        fmt(g / U), #f))
-      for _, name in ipairs({ 'walk', 'strafe', 'run' }) do
-        local a, b = samples[name][1], samples[name][2]
-        local de, dn = (b[1] - a[1]) / U, (b[2] - a[2]) / U
-        print(('DATUM_CALIB move=%s bearing=%s deg distance=%s m speed=%s m/s'):format(
-          name, fmt(ENU.bearing(de, dn)), fmt(math.sqrt(de * de + dn * dn)), fmt(math.sqrt(de * de + dn * dn) / 2)))
+      print(('DATUM_CALIB gravity=%s units/s2'):format(fmt(g)))
+      local b = self:getBoundingBox().halfSize
+      local h = types.Actor.getPathfindingAgentBounds(self).halfExtents
+      print(('DATUM_CALIB size units: bbox=%s,%s,%s agent=%s,%s,%s'):format(
+        fmt(b.x * 2), fmt(b.y * 2), fmt(b.z * 2), fmt(h.x * 2), fmt(h.y * 2), fmt(h.z * 2)))
+      for _, m in ipairs(samples.moves or {}) do
+        local a, z = m.a, m.z
+        local dx, dy = z[1] - a[1], z[2] - a[2]
+        print(('DATUM_CALIB move=%s yaw=%s..%s bearing=%s speed=%s engine=%s units/s'):format(
+          m.name, fmt(math.deg(m.yaw0)), fmt(math.deg(m.yaw1)), fmt(ENU.bearing(dx, dy)),
+          fmt(math.sqrt(dx * dx + dy * dy) / (m.t1 - m.t0)), fmt(m.engine)))
       end
       print('DATUM_DONE')
     end },
