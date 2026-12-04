@@ -15,6 +15,10 @@ The deliverable is a playable job from road entry to delivery of the five observ
 | M5 · Delivery and debrief | M4b | Guard submission, report precision/time/survival/difficulty/kit and persist the territory unlock. Add the protagonist choice, briefing, closing message, fence line, short fiction/field note, debrief consequence and the planning comparison panel. | F09/F10/F15, duplicate submissions, reload after completion, reference-shift fixture and a recorded start-to-report traversal. Settle Q02 in [open questions](open-questions.md). |
 | M6 · Distributable slice | M5 | Package one original mission, controls, credits and clean configuration. Measure a complete run on a named desktop. | All F01–F16 checks (F12 domain only), quality gates below, two fresh-profile runs including a retry (one on Medium in English, one on Survival in pt-BR with the other protagonist), native-speaker review of all pt-BR text, content reviewed against the 16+ rating target, and verified asset manifest. Settle Q10 and Q16. Expansion starts after sign-off on this build. |
 
+## Parallel asset workstream
+
+Follow [asset acquisition and production](asset-pipeline.md) from M0a.2 onward. Use directly acquired validated assets when available; otherwise provide a functional generic or procedural substitute. Final cosmetic replacements, owner likeness and advanced facial animation are not prerequisites for gameplay milestones or M6. Functional content, licensing, collision, scale, offline packaging and performance gates remain mandatory.
+
 ## Nonfunctional acceptance
 
 | ID | Target and test |
