@@ -1,0 +1,648 @@
+{
+  "index": {
+    "title": "Home",
+    "category": "Wiki",
+    "intro": "<p><strong>Datum Stranding</strong>, also titled <cite>DS: Twilight of Surveying</cite>, is a third-person survival and surveying game set after the Waking. Dead insects have risen as human-sized mutants. The surviving communities rely on fences, and on the surveyors who can measure a boundary without wasting scarce material.</p>",
+    "sections": [
+      [
+        "history-summary",
+        "History in brief",
+        "<p>The Waking emptied cities and broke the local communications and correction networks. Navigation satellites and their automated control centres kept working. The campaign starts in a White Dover community, where one of the last surveyors learns the terms of the job before leaving to restore a reference station and measure the marks for the next fence. The job leads into the mystery of the Waking and a conflict over who gets to live behind a protected boundary.</p><p>Read the <a href=\"history.html\">full history</a> for the campaign chronology or the <a href=\"canon.html\">story canon</a> for the answers behind its mysteries. Both contain ending spoilers.</p>"
+      ],
+      [
+        "people",
+        "People and communities",
+        "<ul class=\"directory\" aria-label=\"People and communities\"><li><a href=\"luan.html\">Luan</a><p>The Surveyor and the name revealed in the ending.</p></li><li><a href=\"kaue.html\">Kauê</a><p>An antagonist from beyond the fence.</p></li><li><a href=\"white-dovers.html\">White Dovers</a><p>The self-proclaimed stewards of peace.</p></li><li><a href=\"outsiders.html\">Outsiders</a><p>Communities beyond the protected perimeter.</p></li></ul>"
+      ],
+      [
+        "world",
+        "World and fieldwork",
+        "<ul class=\"directory\" aria-label=\"World and fieldwork\"><li><a href=\"monsters.html\">Mutant insects</a><p>The risen insects, sunlight and the known creature types.</p></li><li><a href=\"carbolife.html\">Carbolife</a><p>The material that keeps a fence line safe.</p></li><li><a href=\"relay-valley.html\">Relay Valley</a><p>The first field mission, its landmarks and clues.</p></li><li><a href=\"surveying.html\">Surveying and GNSS</a><p>Reference stations, RTK and why precision matters.</p></li></ul>"
+      ],
+      [
+        "play",
+        "Installation",
+        "<p><a href=\"install.html\">Read the Debian-based Linux and Windows instructions</a> and check which builds are available.</p>"
+      ]
+    ],
+    "facts": [
+      [
+        "Setting",
+        "After the Waking"
+      ],
+      [
+        "First mission",
+        "<a href=\"relay-valley.html\">Relay Valley</a>"
+      ],
+      [
+        "Game languages",
+        "English and Brazilian Portuguese"
+      ]
+    ],
+    "sources": [
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": []
+  },
+  "history": {
+    "title": "History",
+    "category": "Timeline",
+    "intro": "<p>The campaign follows a surveyor from an ordinary fence commission to the truth about the Waking and a confrontation with Kauê. The order below includes what the Surveyor learns and when.</p>",
+    "sections": [
+      [
+        "before-the-waking",
+        "Before the Waking",
+        "<p>For decades, humanity damaged the Earth. Pollution killed insects across the world. Sunlight had sustained them while they lived. Those that would rise in the Waking had been dead long before they began to walk.</p>"
+      ],
+      [
+        "the-waking",
+        "The Waking",
+        "<p>Dead insects across the world rose as human-sized, upright mutants and attacked people. The catastrophe broke civilisation. Harvests dwindled, mines and factories fell silent, and small fenced settlements replaced much of the old world. The correction networks failed, while autonomous ground control centres and navigation satellites continued to operate.</p><p>Survivors learned that full sunlight drove the creatures away. Its deeper cause stayed unknown. The Surveyor pieces it together across the campaign.</p>"
+      ],
+      [
+        "old-friendship",
+        "Kauê and the Surveyor’s father",
+        {
+          "canon": [
+            "Kauê and Luan's father"
+          ]
+        }
+      ],
+      [
+        "opening",
+        "The White Dover tutorial",
+        "<p>The Surveyor begins in a White Dover community and states the mission before departure. The player practises the controls and learns what the base and rover do, what observations are required, and what survivors know about the world. White Dovers address the protagonist by title, following the rule “No names, no weaknesses.”</p>"
+      ],
+      [
+        "relay-valley",
+        "Relay Valley",
+        "<p>The White Dovers have material for one fence. They commission the Surveyor to reoccupy B01, measure five marks and bring the observations home. The previous crew vanished, leaving a register and traces of its work. An old field book and other clues introduce the mystery while the Surveyor completes the field commission.</p>"
+      ],
+      [
+        "midpoint",
+        "Midpoint and the flash drive",
+        "<p>At roughly the midpoint, the Surveyor finds four or five dead White Dovers, each with multiple gunshot wounds. The Surveyor concludes that a human killed them and finds a flash drive in a pocket. Inscribed “Death to the White Dovers” (<span lang=\"pt-BR\">Morte às Pombas Brancas</span>), it holds a video showing people the White Dovers killed. The discovery undermines the Surveyor’s trust in the self-proclaimed stewards of peace and leads to hearing Kauê’s name for the first time. The shooter and the source of the recording are unconfirmed at this point.</p>"
+      ],
+      [
+        "morning-raid",
+        "The morning raid",
+        "<p>The White Dovers attack Kauê’s community and kill around 200 people. The raid follows years of harm to a poor settlement with little protection. It is what finally drives Kauê to retaliate. The Surveyor does not know about it when the breach happens.</p>"
+      ],
+      [
+        "night-breach",
+        "The night breach",
+        "<p>That same night, around 90% of the way through the main story, Kauê brings down 10 metres of a Carbolife fence. Groundbound mutants cross an eight-metre bridge, pass through the opening and reach inhabited parts of the settlement. The Surveyor must fight off enough mutants to save most of the people caught inside. The attack turns the Surveyor’s exhaustion with the conflict into rage at Kauê.</p>"
+      ],
+      [
+        "finale",
+        "Final confrontation",
+        "<p>During the final battle, Kauê tells the Surveyor about the raid and the harm his community has suffered. Both survive and come to recognise that each wants to live peacefully with their own community. The conflict between the communities remains unresolved. Kauê calls the Surveyor Luan during the confrontation. The player hears the name for the first time, and Luan asks how Kauê knows it. Kauê explains that Luan’s father once trusted him enough to share both their names, breaking the White Dover rule. He tells Luan about their friendship and the attack that ended it.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "canon",
+      "luan",
+      "kaue",
+      "relay-valley"
+    ]
+  },
+  "canon": {
+    "title": "Story canon",
+    "category": "Lore",
+    "intro": "<p>The story canon records the causes and identities that the campaign reveals gradually. Characters start with partial knowledge of these events.</p>",
+    "sections": [
+      [
+        "origin",
+        "The Earth and the Waking",
+        {
+          "canon": [
+            "origin",
+            "Theme"
+          ]
+        }
+      ],
+      [
+        "sunlight",
+        "Why sunlight works",
+        {
+          "canon": [
+            "Sunlight"
+          ]
+        }
+      ],
+      [
+        "fences",
+        "Fences and the cost of peace",
+        {
+          "canon": [
+            "Carbolife",
+            "The White Dovers' name",
+            "No names, no weaknesses"
+          ]
+        }
+      ],
+      [
+        "late-story",
+        "Kauê and Luan",
+        {
+          "canon": [
+            "Kauê and Luan's father",
+            "The morning raid",
+            "The breach mission",
+            "Final confrontation",
+            "The Surveyor's name"
+          ]
+        }
+      ],
+      [
+        "hunch",
+        "The Surveyor’s hunch",
+        {
+          "canon": [
+            "The hunch"
+          ]
+        }
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "history",
+      "monsters",
+      "carbolife",
+      "white-dovers",
+      "outsiders"
+    ]
+  },
+  "luan": {
+    "title": "Luan",
+    "category": "Character",
+    "intro": "<p><strong>Luan</strong> is the protagonist, known as the Surveyor through the campaign. They are one of the last people able to put a defensible boundary on the ground. They know their own name and keep it private. At the start, they believe only they and their two deceased parents ever knew it.</p>",
+    "sections": [
+      [
+        "fieldwork",
+        "The Relay Valley commission",
+        "<p>The campaign opens inside a White Dover community, where the Surveyor states the mission before leaving for Relay Valley with a GNSS base and rover. The task is to reoccupy B01, measure five points and return the observations. The Surveyor’s ability to read the land also helps them sense danger.</p>"
+      ],
+      [
+        "investigation",
+        "Investigation",
+        "<p>Across the campaign, the Surveyor pieces together what caused the Waking and why the mutants fear sunlight. At the midpoint, a recording found on a dead White Dover makes them question the community’s motives. Kauê enters the story through that discovery.</p>"
+      ],
+      [
+        "ending",
+        "Confrontation and name reveal",
+        "<p>The night breach forces the Surveyor to defend civilians. During the final battle, Kauê reveals the morning raid and the harm done to his community. Kauê calls the Surveyor <strong>Luan</strong> during their fight. It is the first time the player hears the name. Luan asks how Kauê knows it. Luan’s father and Kauê were once so close that his father broke the White Dover rule and entrusted Kauê with both his own name and his son’s. They both survive the confrontation. It echoes <span lang=\"pt-BR\">lua</span>, Portuguese for “moon”, with an <em>n</em> at the end.</p>"
+      ]
+    ],
+    "facts": [
+      [
+        "Role",
+        "Protagonist"
+      ],
+      [
+        "Known as",
+        "The Surveyor"
+      ],
+      [
+        "First mission",
+        "<a href=\"relay-valley.html\">Relay Valley</a>"
+      ]
+    ],
+    "sources": [
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "kaue",
+      "history",
+      "surveying"
+    ]
+  },
+  "kaue": {
+    "title": "Kauê",
+    "category": "Character",
+    "intro": "<p><strong>Kauê</strong> is a human antagonist from a poor settlement beyond the White Dovers’ fences. He has the means to fight the White Dovers and is prepared to use them to defend his community.</p>",
+    "sections": [
+      [
+        "community",
+        "Life beyond the fence",
+        "<p>Kauê’s community has little protection from the creatures and has endured years of harm at the hands of the White Dovers. His reasons for protecting it and the harm caused by his response both matter to his role in the story.</p>"
+      ],
+      [
+        "old-friendship",
+        "Friendship with Luan’s father",
+        {
+          "canon": [
+            "Kauê and Luan's father"
+          ]
+        }
+      ],
+      [
+        "breach",
+        "Raid and retaliation",
+        "<p>The White Dovers kill around 200 people in Kauê’s community during a morning raid. That night he brings down a 10-metre fence section. The mutants enter the settlement and put civilians in danger. By then, the Surveyor knows of Kauê but is unaware of the raid that drove his retaliation.</p>"
+      ],
+      [
+        "confrontation",
+        "Confrontation with the Surveyor",
+        "<p>During the final fight, Kauê surprises the Surveyor by calling them Luan and explains his history with Luan’s father as well as the morning raid. Both survive and see that the other wants to live in peace with their own people. Their communities’ conflict remains open.</p>"
+      ]
+    ],
+    "facts": [
+      [
+        "Community",
+        "<a href=\"outsiders.html\">Settlement beyond the fence</a>"
+      ],
+      [
+        "First known to Luan",
+        "Around the story midpoint"
+      ]
+    ],
+    "sources": [
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "luan",
+      "outsiders",
+      "white-dovers",
+      "history"
+    ]
+  },
+  "white-dovers": {
+    "title": "White Dovers",
+    "category": "Community",
+    "intro": "<p>The <strong>White Dovers</strong> (<span lang=\"pt-BR\">Pombas Brancas</span>) are the community that commissions the Surveyor in Relay Valley. They call themselves the <strong>“stewards of peace.”</strong></p>",
+    "sections": [
+      [
+        "name",
+        "Name and claim",
+        "<p>The name invokes the dove of peace. Its origin leaves room for a sincere commitment to peaceful coexistence and for a claim to authority over neighbouring settlements. Both readings matter when the community decides where a fence goes and who stays outside.</p>"
+      ],
+      [
+        "names",
+        "No names, no weaknesses",
+        {
+          "canon": [
+            "No names, no weaknesses"
+          ]
+        }
+      ],
+      [
+        "relay-valley",
+        "Relay Valley",
+        "<p>The White Dovers have wire for one fence and depend on a survey to place it. The full campaign opens in one of their communities, where everyone addresses the protagonist as the Surveyor. In the Relay Valley field mission itself, they communicate by messages. Their closing message explains what the fence means for the families who will build it.</p>"
+      ],
+      [
+        "conflict",
+        "Conflict beyond the fence",
+        "<p>A recording found midway through the campaign shows the bodies of people they killed. Later, the White Dovers raid Kauê’s settlement and kill about 200 people. The raid and Kauê’s retaliation expose what protected borders cost the people on either side.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "outsiders",
+      "kaue",
+      "relay-valley",
+      "carbolife"
+    ]
+  },
+  "outsiders": {
+    "title": "Outsiders",
+    "category": "Communities",
+    "intro": "<p><strong>Outsiders</strong> is what the White Dovers call the people living in poor settlements beyond their protected perimeter. Those communities have no collective name for themselves.</p>",
+    "sections": [
+      [
+        "defences",
+        "Life without Carbolife",
+        "<p>Ordinary fences help keep a settlement together, but the mutants can overrun or destroy them. Families seek shelter wherever they can. Without access to Carbolife, these settlements lack the continuous protection that the White Dovers take for granted.</p>"
+      ],
+      [
+        "kaues-community",
+        "Kauê’s community",
+        "<p>Kauê comes from one of these settlements. His community endures years of harm, culminating in a White Dover raid that kills around 200 people. His decision to strike back exposes a protected settlement to the same creatures his people have lived with for years.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "kaue",
+      "white-dovers",
+      "carbolife",
+      "history"
+    ]
+  },
+  "monsters": {
+    "title": "Mutant insects",
+    "category": "Bestiary",
+    "intro": "<p><strong>Mutant insects</strong> are the dead insects that rose during the Waking. They are human-sized, generally upright and hostile to people. Every species is groundbound.</p>",
+    "sections": [
+      [
+        "origin",
+        "Origin and sunlight",
+        "<p>Human pollution killed the insects long before the Waking restored their movement. They remained lifeless. Full sunlight, which once sustained them, now repels them. Survivors discovered the effect before they had any explanation for it.</p>"
+      ],
+      [
+        "wings",
+        "Crooked wings",
+        "<p>The transformation twisted the wings of insects that once flew. Some still rattle or buzz their crooked wings when attempting to take off. Even the strongest cannot leave the ground or fly over a fence.</p>"
+      ],
+      [
+        "tolerance",
+        "Light and barriers",
+        "<table><caption>Light tolerance by tier</caption><thead><tr><th scope=\"col\">Tier</th><th scope=\"col\">Brightest light crossed</th></tr></thead><tbody><tr><th scope=\"row\">Weak</th><td>Level 5, including haze, fog and shade</td></tr><tr><th scope=\"row\">Strong</th><td>Level 6, strong sun</td></tr><tr><th scope=\"row\">Elite</th><td>Level 6K, very strong sun</td></tr></tbody></table><p>Full refuge sunlight is level 7. All tiers stop at least one metre from an intact Carbolife fence, even at night.</p>"
+      ],
+      [
+        "types",
+        "Known creature types",
+        "<ul class=\"directory\" aria-label=\"Creature types\"><li><a href=\"mutant-ant.html\">Mutant ant</a><p>Relay Valley’s ground predator.</p></li><li><a href=\"winged-mutants.html\">Crooked-winged mutants</a><p>Descendants of once-flying insects.</p></li><li><a href=\"mutant-ladybug.html\">Mutant ladybug</a><p>A winged ground threat planned for later missions.</p></li></ul>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ],
+      [
+        "Encounter tuning",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/encounter-tuning.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "canon",
+      "carbolife"
+    ]
+  },
+  "mutant-ant": {
+    "title": "Mutant ant",
+    "category": "Bestiary",
+    "intro": "<p>The <strong>mutant ant</strong> is the only creature type encountered in Relay Valley. It is a bipedal worker roughly two metres tall, with a cracked exoskeleton and extra limbs.</p>",
+    "sections": [
+      [
+        "behaviour",
+        "Behaviour",
+        "<p>Mutant ants patrol and hunt by sight and sound. In Survival they also build snares. The worker on Medium tolerates level 5 sunlight, while the strong workers on Hard and Survival tolerate level 6. On the creature-free teaching setting, the valley has no ants.</p>"
+      ],
+      [
+        "refuge",
+        "Refuge boundary",
+        "<p>Weak workers stop at the clearing’s bright outer ring. Strong workers can cross the ring and stop at the fully sunlit clearing. The clearing remains a refuge for the Surveyor.</p>"
+      ]
+    ],
+    "facts": [
+      [
+        "Location",
+        "<a href=\"relay-valley.html\">Relay Valley</a>"
+      ],
+      [
+        "Movement",
+        "Ground only"
+      ]
+    ],
+    "sources": [
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ],
+      [
+        "Difficulty specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/difficulty.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "monsters",
+      "relay-valley"
+    ]
+  },
+  "winged-mutants": {
+    "title": "Crooked-winged mutants",
+    "category": "Bestiary",
+    "intro": "<p><strong>Crooked-winged mutants</strong> are risen insects descended from species that could fly while alive. The Waking left their wings twisted and unusable.</p>",
+    "sections": [
+      [
+        "behaviour",
+        "Ground behaviour",
+        "<p>Some still attempt takeoff. Their wings may rattle or buzz, giving away their presence or sounding threatening. They remain on the ground throughout the attempt and cannot cross over a Carbolife fence.</p>"
+      ],
+      [
+        "appearances",
+        "Appearances",
+        "<p>Winged mutants are planned for later missions. The mutant ladybug is one identified type.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "mutant-ladybug",
+      "monsters",
+      "carbolife"
+    ]
+  },
+  "mutant-ladybug": {
+    "title": "Mutant ladybug",
+    "category": "Bestiary",
+    "intro": "<p>The <strong>mutant ladybug</strong> is a planned later-campaign creature. A familiar insect once thought of as harmless or cute becomes a threat after the Waking.</p>",
+    "sections": [
+      [
+        "wings",
+        "Wings and movement",
+        "<p>Its wings are crooked and unusable, like those of the other risen insects that once flew. It is a ground threat and cannot bypass a Carbolife fence by flying.</p>"
+      ]
+    ],
+    "facts": [
+      [
+        "Campaign",
+        "Later missions"
+      ],
+      [
+        "Movement",
+        "Ground only"
+      ]
+    ],
+    "sources": [
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "winged-mutants",
+      "monsters"
+    ]
+  },
+  "carbolife": {
+    "title": "Carbolife",
+    "category": "Material",
+    "intro": "<p><strong>Carbolife</strong> is a rare and precious material that holds sunlight indefinitely. A narrow, flexible band of Carbolife runs along the perimeter of a protective fence and glows after dark.</p>",
+    "sections": [
+      [
+        "protection",
+        "Perimeter protection",
+        "<p>Carbolife’s light is weaker than direct sunlight. It keeps all mutant insects at least one metre away from an intact fence instead of lighting a whole refuge. The band must be continuous. Survivors trust an intact perimeter because every mutant is groundbound.</p>"
+      ],
+      [
+        "cost",
+        "Cost and surveying",
+        "<p>Each extra metre of fence requires another metre of scarce Carbolife, in addition to wire, posts and labour. A surveyed line lets a settlement order the length it needs and agree on where its land ends.</p>"
+      ]
+    ],
+    "facts": [
+      [
+        "Form",
+        "Narrow flexible strip"
+      ],
+      [
+        "Clearance",
+        "One metre"
+      ],
+      [
+        "Light",
+        "Continuous, including at night"
+      ]
+    ],
+    "sources": [
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "surveying",
+      "monsters",
+      "white-dovers",
+      "outsiders"
+    ]
+  },
+  "relay-valley": {
+    "title": "Relay Valley",
+    "category": "Location",
+    "intro": "<p><strong>Relay Valley</strong> is the site of the first field mission. The valley takes its name from a failed correction relay. The last survey crew disappeared, leaving a register of six marks.</p>",
+    "sections": [
+      [
+        "commission",
+        "Commission",
+        "<p>In the full campaign, a tutorial inside a White Dover community introduces this commission. The field mission begins at the road entry.</p><p>Reoccupy B01 with a GNSS base in the sunlit refuge. Use the rover to observe P01 to P05, then return with the observations. P01 and P04 are control points. P02, P03 and P05 define the fence line. The lost mark A01 appears in the debrief as a planning comparison.</p>"
+      ],
+      [
+        "landmarks",
+        "Landmarks and clues",
+        "<table><caption>Optional journal entries</caption><thead><tr><th scope=\"col\">Clue</th><th scope=\"col\">Location</th><th scope=\"col\">Subject</th></tr></thead><tbody><tr><th scope=\"row\">K01 · Field book</th><td>Pump house</td><td>The old crew, the ant husk and the clearing</td></tr><tr><th scope=\"row\">K02 · Relay logger</th><td>Broken repeater</td><td>The failed correction link and autonomous control centre</td></tr><tr><th scope=\"row\">K03 · Rationing notice</th><td>Broken mast</td><td>Why every metre of wire matters</td></tr><tr><th scope=\"row\">K04 · Memorial plate</th><td>Refuge edge</td><td>How the valley remembers its surveyors</td></tr></tbody></table><p>Clues are optional journal entries and survive checkpoint recovery. The mission can be completed without collecting them.</p>"
+      ],
+      [
+        "refuge",
+        "The sunlit clearing",
+        "<p>The clearing protects the Surveyor even before base installation. A bright ring around it stops weaker ants. Only mutant ants inhabit this valley, and the teaching difficulty removes creature encounters.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ],
+      [
+        "First field mission",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/field-mission.md"
+      ],
+      [
+        "World layout",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-layout.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "surveying",
+      "mutant-ant",
+      "white-dovers",
+      "history"
+    ]
+  },
+  "surveying": {
+    "title": "Surveying and GNSS",
+    "category": "Fieldwork",
+    "intro": "<p>Surveying lets communities place a fence with confidence, order enough material, and agree on a boundary that others can find on the ground.</p>",
+    "sections": [
+      [
+        "signal",
+        "What survived",
+        "<p>Navigation satellites still broadcast, and automated control centres still track them and upload orbit and clock predictions. The local relay and correction networks are gone. Survivors cannot repair the control centres or launch replacement satellites, so every season of signal availability matters.</p>"
+      ],
+      [
+        "base-and-rover",
+        "The base and rover",
+        "<p>The Surveyor reoccupies a known mark with a GNSS base and uses its corrections with a rover for real-time kinematic positioning (RTK). Baseline length and tree cover affect survey quality. Satellite-only positioning can take longer to converge. The fence commission needs centimetre-level results.</p>"
+      ],
+      [
+        "learning",
+        "Real fieldwork and game rules",
+        "<p>A known base and short baseline are real surveying concepts. A wrong reference coordinate shifts the survey tied to it. The game’s exact ranges, simplified precision bands, short rover dwell and self-levelling pack are mission rules. The autonomous infrastructure and Carbolife are part of the setting.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ],
+      [
+        "Survey model and data contracts",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/survey-model.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "relay-valley",
+      "carbolife",
+      "canon"
+    ]
+  }
+}

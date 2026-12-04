@@ -21,6 +21,8 @@ What did not survive is everything local: the internet, the correction networks 
 
 Communities survive behind fences. A fence keeps the creatures out, settles who may farm where, and prevents feuds between neighbours. Since the Waking, fence material is extremely expensive: wire, posts and the work of setting them. Communities cannot afford to guess a line, overlap a neighbour, or build a metre more than needed. Optimising every boundary is non-negotiable.
 
+**Carbolife.** The main cost of a protective fence is Carbolife, a rare and precious material fitted as a narrow, flexible strip along the fence. It holds the sun's light indefinitely and glows even at night. Its light is weaker than direct sunlight and protects only the immediate perimeter. Every mutant insect stops at least **1 m** from an intact Carbolife fence. Survivors know the continuous fence is enough to keep creatures outside because all mutants are groundbound and none can fly over it. The strip must run continuously along the perimeter, so every extra metre of fence requires another metre of Carbolife.
+
 Only a surveyor can put a line on the ground that everyone accepts. Surveyors are therefore rare, valued and treated as heroes. The protagonist is one of the last surveyors on Earth. Without them, communities would fence blind, waste material they cannot replace, and fight over lines nobody can prove. Humanity would be doomed.
 
 ## How the fiction explains the mechanics
@@ -48,13 +50,21 @@ Educational panels and the field note label each statement as real practice or g
 | Precise point positioning reaches decimetre level after a convergence period. | The self-levelling pack and its assistance under canopy. |
 | Tree canopy blocks and reflects satellite signals. | The sunlit refuge, the creatures, their traps and the hunch. |
 | Insect populations have declined in many regions, with pollution and pesticides among the reported causes *(needs a citation before shipping, N09)*. | Dead insects rising as mutant creatures, and the Earth withdrawing its abundance. |
-| A reference error shifts every coordinate surveyed from it. | Fence-material scarcity as the reason surveying decides survival. |
+| A reference error shifts every coordinate surveyed from it. | Carbolife and the scarcity of protective fence material as the reason surveying decides survival. |
 
 Educational panel text must cite its sources when written (M5). The existing field-note references in the [survey model](survey-model.md#what-the-player-learns) are the starting point.
 
+## Campaign opening
+
+The campaign begins inside a White Dover community. The Surveyor states the mission before departure: reoccupy the registered base mark in Relay Valley, record the five survey points and bring the observations back so the community can place its fence. Everyone addresses the protagonist as the Surveyor.
+
+The opening is a playable tutorial. Have the player practise the controls they need to move, interact and handle the survey kit. Introduce the base and rover, what must be measured and what counts as a completed job. Use the community and its briefing to show what survivors already know about the Waking, the danger beyond the fence, the protection offered by sunlight and Carbolife, and the reasons surveyors are needed. Keep the origin of the Waking, the reason sunlight affects the mutants and the Surveyor's personal name out of the tutorial.
+
+**Opening acceptance.** Start a new campaign and complete the tutorial inside the community. Check that the player can state the objective, recognise the base and rover, and reach the Relay Valley road entry with the briefing available on the pack. Check both languages for early name or mystery spoilers.
+
 ## The mystery
 
-Survivors know what happened but not why. The player uncovers the reason clue by clue, mission by mission. They know that plentiful sunlight keeps the creatures away, but not why, since the living insects never feared the sun. They also do not know what happened to the people who ran the control centres.
+Survivors know what happened but not why. Over the campaign, the Surveyor pieces together the truth behind the Waking and the creatures' aversion to sunlight, clue by clue and mission by mission. They know that plentiful sunlight keeps the creatures away, but not why, since the living insects never feared the sun. They also do not know what happened to the people who ran the control centres.
 
 **Clue-writing rule.** Every clue must be consistent with the [canon](#canon-writers-only) and reveal it gradually. In Relay Valley clues only hint that the creatures were dead insects before they walked and that the land was poisoned. No clue in the slice states the whole cause. No clue may contradict real GNSS science.
 
@@ -66,9 +76,29 @@ Survivors know what happened but not why. The player uncovers the reason clue by
 
 For decades mankind abused the Earth. Nature grew tired of so much harm, and the planet severed the head of the cornucopia: the age of abundance ended. In the same event, insects that pollution had killed rose at once as mutant, anthropomorphic zombie creatures and attacked mankind. Ants, flying insects and even the once-loved ladybugs came back as killers.
 
-**Theme.** Most people are innocent, but mankind as a whole is the true villain. The people the Surveyor protects, and the community named after the dove of peace, are survivors of a species that wounded its own world. Writing should let this irony show without lecturing.
+**Theme.** Most people are innocent, but mankind as a whole is the true villain. The people the Surveyor protects are survivors of a species that wounded its own world. Writing should let this irony show without lecturing.
 
-**Sunlight.** The risen creatures cannot stand plentiful direct sunlight, although the insects they once were lived happily in it. Weak creatures endure only filtered or hazy light. The strongest endure strong sun, but nothing endures the full, plentiful sunlight of a refuge clearing. Neither survivors nor this canon explain why. It is a fact of the new world, and writers must not resolve it.
+**The White Dovers' name.** The White Dovers call themselves the “stewards of peace” and invoke the dove of peace in their name. Leave open what led them to choose it. It could express a sincere commitment to keeping peace between neighbours or a claim to moral authority over them. They protect what remains of a humanity that helped bring about the Waking, and their claim takes on an uneasy meaning when protecting their own community means deciding where the fence goes and who stays outside.
+
+**Sunlight.** The risen creatures cannot stand plentiful direct sunlight, although the insects they once were lived happily in it. Weak creatures endure only filtered or hazy light. The strongest endure strong sun, but nothing endures the full, plentiful sunlight of a refuge clearing. Before the Waking, the sun was a source of life for insects. Humanity's pollution killed them, and they remained dead for so long that the Waking could raise their bodies without restoring their life. They are still dead even as they walk. That is why they cannot withstand the full strength of the sunlight that once sustained them. Survivors know that direct sunlight keeps the creatures away. The cause is unknown to humanity at the start and never becomes common knowledge. Player-facing dialogue and records may describe what people have observed. Across the campaign, the Surveyor pieces together the cause from those observations and clues.
+
+**No names, no weaknesses.** This is a White Dover rule and a philosophy taught from early childhood. People keep their given names private and address one another by role or title. Parents normally know the names of their own children because they named them. Outside that relationship, a person is expected to know only their own given name.
+
+**The Surveyor's name.** The Surveyor has always known their own name and keeps it private. Before the finale, the Surveyor believes only three people ever knew it: the Surveyor and their two parents, both now dead. The player knows the protagonist only as the Surveyor until Kauê says **Luan** during the final confrontation. The spelling echoes *lua*, Portuguese for “moon”, with a final **n**. Keep the name out of player-facing dialogue, subtitles, journal entries and interface text before that moment in both languages.
+
+**Kauê.** Kauê lives in a community beyond the White Dovers' fences. He has the means to combat the White Dovers and is willing to use them to defend his own community. He is a human antagonist whose idea of protecting his people can put others at risk. His grounds for opposing the White Dovers and his methods can be judged separately. Spell his name **Kauê** in both languages, with a circumflex on the final **ê**.
+
+**Kauê and Luan's father.** Kauê and Luan's father were close friends. Luan's father trusted Kauê enough to break the White Dovers' rule of “No names, no weaknesses”: he told Kauê his own given name and his son's name, Luan. They parted ways after an earlier White Dover attack on the outsiders and never saw each other again. Kauê remained bitter toward Luan's father. Years later, Luan's father died of natural causes, while Kauê lived on.
+
+**Campaign midpoint.** Around the halfway point of the main story, the Surveyor finds four or five dead White Dovers. Each body has multiple gunshot wounds, and the Surveyor realises that another human being killed them. The Surveyor finds a flash drive in the pocket of one of the dead White Dovers. It bears the inscription “Death to the White Dovers” / “Morte às Pombas Brancas”. The drive contains a video showing the bodies of people killed by the White Dovers. After watching it, the Surveyor starts to question what the self-proclaimed stewards of peace are really trying to protect. The discovery leads the Surveyor to hear Kauê's name for the first time. Leave the shooter's identity and the source of the recording unconfirmed in this scene. As the story continues, the Surveyor learns what Kauê is protecting and why he is prepared to fight the White Dovers.
+
+**Outsiders.** “Outsiders” is what the White Dovers call people living in poor settlements beyond their protected perimeter. Those communities have no collective name for themselves. They lack the White Dovers' access to Carbolife and the security it brings. Their ordinary fences are repeatedly overrun or destroyed by mutants, forcing families to take shelter wherever they can.
+
+**The morning raid.** The White Dovers raid Kauê's community and kill around 200 people. His community is poor and has spent years facing hardship and violence with little protection. Kauê retaliates that night because of what the White Dovers have done to his people over the years. The morning raid is what finally drives him to strike back. The Surveyor already has reasons to question the White Dovers, but knows nothing about this raid at the time of the breach.
+
+**The breach mission.** Around 90% of the way through the main story, the Surveyor is worn down by the conflict and the White Dovers' contradictions. On the night of the raid, before the final confrontation, Kauê uses tools to bring down a 10 m section of a Carbolife fence. Groundbound mutants cross an 8 m bridge and pour through the opening into inhabited sections of the settlement. The Surveyor must fight off as many mutants as necessary to save most of the people caught inside. The civilian danger turns the Surveyor's exhaustion into rage at Kauê.
+
+**Final confrontation.** During the final boss battle, Kauê calls the Surveyor by the name Luan. The Surveyor is startled and asks how Kauê knows their name. This is the first time the player learns it. Kauê tells Luan that his father trusted him with both their names. He explains their friendship, the earlier White Dover attack that ended it, and what the White Dovers have done to Kauê's community, including the morning raid and why he retaliated that night. After the fight, both survive and recognise that each is trying to live in peace with their own community. That recognition does not settle the conflict between the communities.
 
 **The hunch.** Surveyors spend their lives reading land carefully: disturbed soil, a path that has been walked too often, a line pulled too tight. The best of them become expert trackers, and the Surveyor is one of the best. Survivors also say the Earth “talks” a little to people who read it so closely, and that this is part of why surveyors are valued. Whether that is true stays ambiguous.
 
@@ -76,22 +106,24 @@ For decades mankind abused the Earth. Nature grew tired of so much harm, and the
 
 Mutant insect zombies: dead insects grown to human size, walking upright, driven to attack people. Relay Valley has **ants only**.
 
-**Sunlight tolerance.** Each creature tier endures light up to a certain level of the [sunlight scale](encounter-tuning.md#sunlight-scale) and never enters brighter ground. Weak creatures (tolerance 5) keep to haze, fog and shade. Strong creatures (tolerance 6) also cross strong sun. Elite creatures in later missions (6K) endure very strong sun. No creature enters a refuge (level 7).
+**Groundbound creatures.** The Waking twisted the wings of formerly flying insects until they were unusable. Some mutants try to take off, rattling or buzzing their crooked wings, but remain on the ground. This applies to every species and creature tier throughout the campaign.
+
+**Sunlight tolerance.** Each creature tier endures light up to a certain level of the [sunlight scale](encounter-tuning.md#sunlight-scale) and never enters brighter ground. Weak creatures (tolerance 5) keep to haze, fog and shade. Strong creatures (tolerance 6) also cross strong sun. Elite creatures in later missions (6K) endure very strong sun. No creature enters a refuge (level 7). At a Carbolife fence, all creature tiers stop at the [one-metre boundary](#why-surveying-matters), including at night.
 
 - **Mutant ant** (every level that has creatures). Bipedal, about 2 m tall, with a cracked exoskeleton and extra limbs. Medium has weak workers (tolerance 5) and Hard and Survival have strong ones (tolerance 6), using the same model. Workers patrol, hunt by sight and sound, and in Survival they build the snares (traps). Stats per level are in [encounter tuning](encounter-tuning.md). One model and animation set serve every level. Its upright posture suits a humanoid skeleton, with the extra limbs as secondary bones, to keep asset cost low.
-- **Later missions.** Flying insects and mutant ladybugs, once a symbol of something cute, become a terrifying airborne threat. They need flying AI, which is not yet tested in OpenMW.
+- **Later missions.** Mutants descended from winged insects, including ladybugs, appear as ground threats. Attempted takeoff can serve as a frightening sound and animation.
 
 **Originality.** The creatures, their look, how they behave and how the outbreak spread must be designed for this game. Do not reuse names, characters, creature designs, infection imagery or other iconography from existing zombie games, series or films, including works that inspired the tone.
 
 ## Characters
 
-**The Surveyor.** The protagonist has no personal name. At a new game the player chooses one of two surveyor models, which share one skeleton and animation set. The choice also sets the grammatical gender of Portuguese text (o Agrimensor / a Agrimensora). It is stored in the save and can be changed only by starting a new game. English text is unaffected because it addresses the player as “you” and “Surveyor”.
+**The Surveyor.** The protagonist keeps their personal name private and is known to the player as the Surveyor until the final confrontation. At a new game the player chooses one of two surveyor models, which share one skeleton and animation set. The choice also sets the grammatical gender of Portuguese text (o Agrimensor / a Agrimensora). It is stored in the save and can be changed only by starting a new game. Before the finale, English text addresses the player as “you” and “Surveyor” regardless of model choice.
 
-**The White Dovers** / **Pombas Brancas**. The small community that sent the Surveyor to Relay Valley. They have wire for one fence and no more. They are only heard through messages in the slice. The name is deliberately ironic: they protect what is left of mankind, and most of them are innocent, yet mankind as a whole caused the catastrophe.
+**The White Dovers** / **Pombas Brancas**. The small community that sent the Surveyor to Relay Valley. They have wire for one fence and no more. They are only heard through messages in the slice. Their claim to be the “stewards of peace” shapes how they present themselves to the Surveyor.
 
 **The old crew.** The survey crew who last worked the valley. They left the register and the field book (K01) and then vanished.
 
-**Tone and rating.** Dark and quiet but hopeful: survival through knowledge and care. The target audience is 16 and over (most players are adult students). The targets are PEGI 16 and ClassInd 16; in the US this would likely be ESRB M. The rating bodies make the final call. Combat violence against creatures and creature gore (ichor, broken exoskeletons, severed limbs) are allowed. There is no sexual content and no violence against non-hostile humans. Combat stays optional (F07).
+**Tone and rating.** Dark and quiet but hopeful: survival through knowledge and care. The target audience is 16 and over (most players are adult students). The targets are PEGI 16 and ClassInd 16; in the US this would likely be ESRB M. The rating bodies make the final call. Combat violence against creatures and creature gore (ichor, broken exoskeletons, severed limbs) are allowed. There is no sexual content. Harm to civilians is conveyed through aftermath and testimony. Combat stays optional in Relay Valley (F07). The late campaign includes the breach rescue and the fight with Kauê.
 
 ## Relay Valley story beats
 
@@ -147,7 +179,7 @@ The names are invented and must not refer to real people.
 
 ## Later ideas (not in the slice)
 
-- **Flying insects and ladybugs.** New creature types, with flying AI, from the second mission on.
+- **Winged mutants.** Groundbound descendants of winged insects, including ladybugs, can appear from the second mission on. Their crooked wings can be used for threat sounds and animations.
 - **Choosing the base.** From the second mission, the register offers two or three candidate base marks. The player compares their coverage on the map before setting out, trading precision against a safe setup. The Relay Valley [planning comparison](field-mission.md#walkthrough-and-feature-acceptance) prepares this choice.
 - **Constellation decay.** In later missions satellites fall silent one by one, so precision and the dwell get worse over the campaign. Survey while you still can.
 - **Visiting a control centre.** A mission at one of the automated centres, rich in clues.

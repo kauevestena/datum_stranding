@@ -1,0 +1,47 @@
+{
+  "title": "Install the game",
+  "category": "Support",
+  "intro": "<p>Datum Stranding is in development. Check the project’s <a href=\"https://github.com/kauevestena/datum_stranding/releases\">releases page</a> for a standalone game build for your operating system. The current project documentation verifies a Linux engine probe and targets Linux x86-64 for the first distributable game. It does not document a verified Windows game build.</p>",
+  "sections": [
+    [
+      "debian",
+      "Debian-based Linux",
+      "<ol><li>When a Linux x86-64 game archive appears under Releases, download that archive and extract it.</li><li>Keep the extracted files together. From the extracted folder, follow the release notes for the launcher and any version-specific dependencies.</li><li>Launch the game with its bundled profile. The standalone package is designed to run without Morrowind or an existing OpenMW profile.</li></ol><p>If the release provides a <code>.tar.gz</code>, extract it with your file manager or run <code>tar -xzf PATH_TO_ARCHIVE</code>, replacing <code>PATH_TO_ARCHIVE</code> with the downloaded file.</p>"
+    ],
+    [
+      "windows",
+      "Windows",
+      "<ol><li>Open Releases and look for an asset explicitly labelled as a Windows game build. If there is no such asset, a Windows installation is not available through these instructions.</li><li>For a ZIP release, right-click the downloaded file and choose <strong>Extract All</strong>. Keep the extracted directory together.</li><li>Open that directory and run the launcher named in the release notes. For a release that provides an installer or lists prerequisites, follow those release-specific instructions.</li></ol><p>The upstream OpenMW installer contains the engine. A playable copy also requires Datum Stranding’s own game data and configuration.</p>"
+    ],
+    [
+      "engine-probe",
+      "Linux developer probe",
+      "<p>On Debian-based Linux x86-64, the project documents the following OpenMW 0.51.0 probe. It runs a test scene and verifies the engine integration. Run these commands from the directory where you want the three downloads extracted or cloned.</p><pre><code>sudo apt update\nsudo apt install git git-lfs curl libegl1 libegl-mesa0 libgl1-mesa-dri libgl1 libglx-mesa0\ngit lfs install\n\ngit clone https://gitlab.com/OpenMW/example-suite.git\ngit -C example-suite checkout 5cfb3cf53db4e744ef7a2f0b37f59e53719f2ad9\ngit -C example-suite lfs pull --include &#x27;game_template/**&#x27;\n\ncurl -fLO https://github.com/OpenMW/openmw/releases/download/openmw-0.51.0/openmw-0.51.0-Linux-64Bit.tar.gz\necho &#x27;a39459e6adad06163eb0ffd4d80229e13aec8748211c3dfd5bf95c204ae68f0b  openmw-0.51.0-Linux-64Bit.tar.gz&#x27; | sha256sum -c -\ntar -xzf openmw-0.51.0-Linux-64Bit.tar.gz\n\ngit clone https://github.com/kauevestena/datum_stranding.git\ncd datum_stranding\ntools/omw_probe.sh ../openmw-0.51.0-Linux-64Bit ../example-suite --locale en</code></pre><p>Successful runs print <code>DATUM_*</code> markers. Use <code>--locale pt_BR</code> for the Brazilian Portuguese probe. The project recorded these steps on Ubuntu 24.04.</p>"
+    ]
+  ],
+  "facts": [],
+  "sources": [
+    [
+      "Installation specification",
+      "https://github.com/kauevestena/datum_stranding/blob/main/specs/wiki/installation.json"
+    ],
+    [
+      "Project releases",
+      "https://github.com/kauevestena/datum_stranding/releases"
+    ],
+    [
+      "OpenMW feasibility and probe instructions",
+      "https://github.com/kauevestena/datum_stranding/blob/main/specs/openmw.md"
+    ],
+    [
+      "Release roadmap",
+      "https://github.com/kauevestena/datum_stranding/blob/main/specs/roadmap.md"
+    ],
+    [
+      "OpenMW 0.51.0 release",
+      "https://github.com/OpenMW/openmw/releases/tag/openmw-0.51.0"
+    ]
+  ],
+  "spoiler": false,
+  "related": []
+}

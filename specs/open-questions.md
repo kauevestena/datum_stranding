@@ -28,4 +28,4 @@ Decisions that belong to the project owner. Each pending question has a working 
 | Q15 | What age rating is targeted? | 16+ (PEGI 16, ClassInd 16). Most students are adults, and all-ages surveying games already exist, so this one can be more violent. See [tone and rating](world-and-story.md#characters). |
 | Q16 | Why do refuges protect people, and what is the hunch? | The mutants cannot stand plentiful direct sunlight, though nobody knows why. Weak creatures endure up to sunlight level 5, strong ones 6 or 6K, and nothing endures a refuge's level 7. A bright ring (18–22 m) keeps weak ants out. The hunch is an expert tracker's instinct from a lifetime of reading land, and perhaps the Earth speaking a little to surveyors. See the [canon](world-and-story.md#canon-writers-only). |
 
-Relay Valley has mutant ants only. Flying insects and ladybugs come in later missions ([creatures](world-and-story.md#creatures)).
+Relay Valley has mutant ants only. Groundbound mutants descended from winged insects, including ladybugs, come in later missions ([creatures](world-and-story.md#creatures)).
