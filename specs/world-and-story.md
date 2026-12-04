@@ -21,7 +21,7 @@ What did not survive is everything local: the internet, the correction networks 
 
 Communities survive behind fences. A fence keeps the creatures out, settles who may farm where, and prevents feuds between neighbours. Since the Waking, fence material is extremely expensive: wire, posts and the work of setting them. Communities cannot afford to guess a line, overlap a neighbour, or build a metre more than needed. Optimising every boundary is non-negotiable.
 
-**Carbolife.** The main cost of a protective fence is Carbolife, a rare and precious material fitted as a narrow, flexible strip along the fence. It holds the sun's light indefinitely and glows even at night. Its light is weaker than direct sunlight and protects only the immediate perimeter. Every mutant insect stops at least **1 m** from an intact Carbolife fence, making the enclosed perimeter safe from creatures approaching from outside. The strip must run continuously along the perimeter, so every extra metre of fence requires another metre of Carbolife.
+**Carbolife.** The main cost of a protective fence is Carbolife, a rare and precious material fitted as a narrow, flexible strip along the fence. It holds the sun's light indefinitely and glows even at night. Its light is weaker than direct sunlight and protects only the immediate perimeter. Every mutant insect stops at least **1 m** from an intact Carbolife fence. Survivors know the continuous fence is enough to keep creatures outside because all mutants are groundbound and none can fly over it. The strip must run continuously along the perimeter, so every extra metre of fence requires another metre of Carbolife.
 
 Only a surveyor can put a line on the ground that everyone accepts. Surveyors are therefore rare, valued and treated as heroes. The protagonist is one of the last surveyors on Earth. Without them, communities would fence blind, waste material they cannot replace, and fight over lines nobody can prove. Humanity would be doomed.
 
@@ -88,10 +88,12 @@ For decades mankind abused the Earth. Nature grew tired of so much harm, and the
 
 Mutant insect zombies: dead insects grown to human size, walking upright, driven to attack people. Relay Valley has **ants only**.
 
+**Groundbound creatures.** The Waking twisted the wings of formerly flying insects until they were unusable. Some mutants try to take off, rattling or buzzing their crooked wings, but remain on the ground. This applies to every species and creature tier throughout the campaign.
+
 **Sunlight tolerance.** Each creature tier endures light up to a certain level of the [sunlight scale](encounter-tuning.md#sunlight-scale) and never enters brighter ground. Weak creatures (tolerance 5) keep to haze, fog and shade. Strong creatures (tolerance 6) also cross strong sun. Elite creatures in later missions (6K) endure very strong sun. No creature enters a refuge (level 7). At a Carbolife fence, all creature tiers stop at the [one-metre boundary](#why-surveying-matters), including at night.
 
 - **Mutant ant** (every level that has creatures). Bipedal, about 2 m tall, with a cracked exoskeleton and extra limbs. Medium has weak workers (tolerance 5) and Hard and Survival have strong ones (tolerance 6), using the same model. Workers patrol, hunt by sight and sound, and in Survival they build the snares (traps). Stats per level are in [encounter tuning](encounter-tuning.md). One model and animation set serve every level. Its upright posture suits a humanoid skeleton, with the extra limbs as secondary bones, to keep asset cost low.
-- **Later missions.** Flying insects and mutant ladybugs, once a symbol of something cute, become a terrifying airborne threat. They need flying AI, which is not yet tested in OpenMW.
+- **Later missions.** Mutants descended from winged insects, including ladybugs, appear as ground threats. Attempted takeoff can serve as a frightening sound and animation.
 
 **Originality.** The creatures, their look, how they behave and how the outbreak spread must be designed for this game. Do not reuse names, characters, creature designs, infection imagery or other iconography from existing zombie games, series or films, including works that inspired the tone.
 
@@ -159,7 +161,7 @@ The names are invented and must not refer to real people.
 
 ## Later ideas (not in the slice)
 
-- **Flying insects and ladybugs.** New creature types, with flying AI, from the second mission on.
+- **Winged mutants.** Groundbound descendants of winged insects, including ladybugs, can appear from the second mission on. Their crooked wings can be used for threat sounds and animations.
 - **Choosing the base.** From the second mission, the register offers two or three candidate base marks. The player compares their coverage on the map before setting out, trading precision against a safe setup. The Relay Valley [planning comparison](field-mission.md#walkthrough-and-feature-acceptance) prepares this choice.
 - **Constellation decay.** In later missions satellites fall silent one by one, so precision and the dwell get worse over the campaign. Survey while you still can.
 - **Visiting a control centre.** A mission at one of the automated centres, rich in clues.
