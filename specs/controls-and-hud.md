@@ -49,6 +49,9 @@ Each state has distinct text and a distinct symbol shape, so it reads without co
 | No corrections | Hollow circle | NO CORRECTIONS | SEM CORREÇÕES | Low tone |
 | Corrected | Filled diamond | FIX · H {h} mm V {v} mm | FIXA · H {h} mm V {v} mm | Soft chime |
 | Marginal | Hollow diamond | USABLE · H {h} mm V {v} mm | UTILIZÁVEL · H {h} mm V {v} mm | Two-note chime |
+| Out of range | Small ring with an arrow leaving it | OUT OF RANGE | FORA DO ALCANCE | Low tone |
+| Obstructed | Hollow diamond struck through | OBSTRUCTED · NO FIX | OBSTRUÍDO · SEM FIXA | Low tone |
+| RTK jammed | Lightning bolt | RTK JAMMED | RTK SOB INTERFERÊNCIA | Static |
 | Rejected | Cross | REJECTED · {reason} | REJEITADA · {reason} | Buzz |
 | Accepted | Check mark | {point} ACCEPTED | {point} ACEITO | Confirm chord |
 | Clue found | Open book | CLUE {id} ADDED TO JOURNAL | PISTA {id} NO DIÁRIO | Page turn |
@@ -90,6 +93,8 @@ One line, at most 48 characters in English and 60 in pt-BR, shown for 3 s or unt
 The RTK solution panel is a required part of the bottom-right HUD throughout every surveying gameplay phase. The panel is visible while walking between points and when an RTK solution is unavailable. Hide it during non-survey scenes, including the closing cinematic. Restore it on return to surveying gameplay.
 
 The panel updates automatically from the current GNSS solution state. Show correction status, active base and baseline when available, and live H/V precision for a valid solution. Timed point logging keeps the survey action defined above. The final mission opens in survey context. When Kauê approaches with his shield, the encounter script sets the RTK solution to `JAMMED`. Use “RTK JAMMED” in English and “RTK SOB INTERFERÊNCIA” in pt-BR, with a distinct symbol. Clear live H/V when the fix is lost and reject observations for the duration of the interruption. Keep the loss visible during the opening survey beat before the encounter moves out of survey context.
+
+The panel has three lines: the title (RTK), the solution state with its symbol, and the base line. The base line reads “Base B01 · 12.3 m” with a valid or obstructed solution, “No active base” before activation, and “B01 is beyond 250 m” out of range. Live H/V shows only with a valid solution (fixed or usable). While jammed, no base line shows.
 
 ## HUD layout at 1280×720
 
