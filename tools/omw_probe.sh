@@ -100,7 +100,10 @@ if [ "$display" = xvfb ]; then
       while [ "${k:-0}" -gt "$keys" ]; do
         keys=$((keys + 1))
         key=$(grep "DATUM_KEY " "$log" | sed -n "${keys}p" | sed "s/.*DATUM_KEY //" | tr -cd "A-Za-z0-9_")
-        xdotool mousemove 640 360 key --delay 120 "$key" || echo "DATUM_KEYFAIL $key" >> "$out/keys.log"
+        # Held 0.2 s, as a player presses it: a script that watches a key
+        # (the plan windows, M3.3) sees it down even at a low frame rate.
+        { xdotool mousemove 640 360 keydown "$key" && sleep 0.2 && xdotool keyup "$key"; } \
+          || echo "DATUM_KEYFAIL $key" >> "$out/keys.log"
       done
       grep -q "DATUM_VIEWS done" "$log" 2>/dev/null && break
       sleep 0.3
