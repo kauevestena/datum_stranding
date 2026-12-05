@@ -28,6 +28,7 @@ local REPATH_M = 1.0        -- re-issue a walk when its goal moved this far
 
 local st, level, patrolId = nil, nil, nil
 local hurt = false
+local heard = nil           -- a noise to consider on the next step (ENU)
 local sightClock, clear = 0, false
 local issued = nil          -- the goal of the active Travel package (ENU)
 local retreatHidden = nil   -- whether the chosen retreat node was hidden from the player
@@ -130,9 +131,9 @@ local function onUpdate(dt)
   local before = st.mode
   local cmd = C.step(def, level, st, {
     X = X, heading = math.deg(self.rotation:getYaw()), player = Pl, clear = clear,
-    protected = protected, hidden = hidden, hurt = hurt,
+    protected = protected, hidden = hidden, hurt = hurt, noise = heard,
   }, dt)
-  hurt = false
+  hurt, heard = false, nil
   if st.mode == 'retreat' and before ~= 'retreat' then retreatHidden = hidden and hidden[st.retreat] == true end
   if cmd.windup then
     attack()
@@ -147,16 +148,35 @@ local function onUpdate(dt)
   end
 end
 
--- Registered after the built-in damage handler, so it runs first. A
--- retreating ant takes no damage from a protected player: nothing to farm.
+-- Damage from the player's field tools: exactly the fixture's damage per hit,
+-- whatever the engine rolled (hit chance, armor, the difficulty slider).
+local TOOL_DAMAGE = {
+  ds_pistol = def.encounter.pistol.damage,
+  ds_facao = def.encounter.facao.damage,
+}
+
+-- Registered after the built-in damage handler, so it runs first and stops
+-- it for the player's hits. A retreating ant takes no damage from a
+-- protected player: nothing to farm.
 I.Combat.addOnHitHandler(function(attack)
   local a = attack.attacker
   if not (a and types.Player.objectIsInstance(a)) then return end
-  if st and st.mode == 'retreat' and M.isProtected(def, enu(a.position)) then
-    attack.successful = false
-    return false
+  attack.successful = false
+  if st and st.mode == 'retreat' and M.isProtected(def, enu(a.position)) then return false end
+  local tool = attack.ammo == 'ds_pistol_round' and 'ds_pistol' or (attack.weapon and attack.weapon.recordId)
+  local damage = tool and TOOL_DAMAGE[tool]
+  if not damage then return false end
+  local health = Actor.stats.dynamic.health(self)
+  health.current = math.max(0, health.current - damage)
+  hurt = true
+  if health.current > 0 then
+    I.AnimationController.playBlendedAnimation('hit1', {
+      startKey = 'start', stopKey = 'stop', priority = anim.PRIORITY.Hit, autoDisable = true,
+    })
   end
-  if attack.successful then hurt = true end
+  core.sendGlobalEvent('DatumCreatureHurt', { id = patrolId, damage = damage, health = health.current,
+    weapon = tool, ammo = attack.ammo, sourceType = attack.sourceType })
+  return false
 end)
 
 return {
@@ -176,6 +196,7 @@ return {
   },
   eventHandlers = {
     DatumLevel = function(e) applyLevel(e.level) end,
+    DatumNoise = function(e) heard = e.at end,
     -- Back to patrol from node `node` (the encounter moved the ant).
     DatumCreatureReset = function(e)
       st = C.new(def, patrolId, e.node)

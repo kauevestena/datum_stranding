@@ -8,6 +8,7 @@ local self = require('openmw.self')
 local anim = require('openmw.animation')
 local ui = require('openmw.ui')
 local types = require('openmw.types')
+local util = require('openmw.util')
 local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
 local def = require('domain.fixtures.relay_01')
@@ -417,6 +418,276 @@ local function encounterSteps(steps)
       health.base, health.current = saved.base, saved.current
     end })
 end
+-- M0b.2: the field tools. The surveyor starts with the facão, the pistol
+-- and six rounds. Each tool hits C1 once for exactly its damage; the shot
+-- spends one round and is heard 45 m away; with no rounds the pistol does
+-- nothing; a facão cut clears BR01 and the weed cut opens.
+local function toolSteps(steps)
+  local Actor = types.Actor
+  local SLOT = Actor.EQUIPMENT_SLOT
+  local health = Actor.stats.dynamic.health(self)
+  local saved = {}
+  local function tools(cmd, e) e = e or {} e.cmd = cmd core.sendGlobalEvent('DatumTools', e) end
+  local function enc(cmd, e) e = e or {} e.cmd = cmd core.sendGlobalEvent('DatumEnc', e) end
+  local function stand(at, towards)
+    local p = V.toEngine(at)
+    teleportTo({ p[1], p[2], p[3] + 100 }, true, V.yawTowards(at, towards))
+  end
+  local function wield(id, ammo)
+    local inv = Actor.inventory(self)
+    local eq = { [SLOT.CarriedRight] = inv:find(id) }
+    if ammo then eq[SLOT.Ammunition] = inv:find(ammo) end
+    Actor.setEquipment(self, eq)
+    Actor.setStance(self, Actor.STANCE.Weapon)
+  end
+  local function swing(st)
+    -- Hold Use for a moment, then release: one attack.
+    local held = t - stepStart
+    self.controls.use = (held > 0.1 and held < 0.45) and 1 or 0
+  end
+  local function shotAt(name, delay)
+    return function(st)
+      if not st.shot and t - stepStart > delay then st.shot = true print('DATUM_SHOT ' .. name) end
+    end
+  end
+  local P, A = { -22, 18, 0 }, { -38, 30, 0 }
+  local dx, dy = A[1] - P[1], A[2] - P[2]
+  local n = math.sqrt(dx * dx + dy * dy)
+  local function ahead(m) return { P[1] + dx / n * m, P[2] + dy / n * m, 0 } end
+  -- A static camera in front of the player and to its right, looking at the
+  -- right hand, to show how the tool is held.
+  local function closeUp(name)
+    return { dur = 1.6, tick = function(st)
+        if not st.shot and t - stepStart > 1.0 then st.shot = true print('DATUM_SHOT ' .. name) end
+      end,
+      start = function()
+        local p, yaw = self.position, self.rotation:getYaw()
+        local fx, fy = math.sin(yaw), math.cos(yaw)
+        local rx, ry = fy, -fx
+        local cam = p + util.vector3((fx * 1.2 + rx * 0.8) * U, (fy * 1.2 + ry * 0.8) * U, 1.3 * U)
+        local at = p + util.vector3(rx * 0.25 * U, ry * 0.25 * U, 1.05 * U)
+        local d = at - cam
+        camera.setMode(camera.MODE.Static)
+        camera.setStaticPosition(cam)
+        camera.setYaw(math.atan2(d.x, d.y))
+        camera.setPitch(math.atan2(-d.z, math.sqrt(d.x * d.x + d.y * d.y)))
+      end }
+  end
+  local function thirdPerson()
+    return { dur = 0.3, start = function() camera.setMode(camera.MODE.ThirdPerson) end }
+  end
+  table.insert(steps, { dur = 1.0, start = function()
+      saved.base, saved.current = health.base, health.current
+      health.base, health.current = 1000, 1000
+      interfaces.Controls.overrideCombatControls(true)
+      tools('kit')
+      enc('level', { level = 'medium' })
+      stand(P, A)
+    end })
+  -- Facão: C1 1.3 m ahead, facing away.
+  table.insert(steps, { dur = 1.8, start = function()
+      enc('place', { id = 'C1', at = ahead(1.3), towards = ahead(10), node = 1 })
+      wield('ds_facao')
+    end })
+  table.insert(steps, closeUp('tools-hand-facao'))
+  table.insert(steps, thirdPerson())
+  table.insert(steps, { dur = 1.6, tick = function(st) swing(st) shotAt('tools-facao', 0.32)(st) end,
+    start = function()
+      enc('place', { id = 'C1', at = ahead(1.3), towards = ahead(10), node = 1 })
+      tools('arm')
+    end })
+  table.insert(steps, { dur = 0.1, start = function()
+      self.controls.use = 0
+      tools('hit', { label = 'facao', weapon = 'ds_facao' })
+    end })
+  -- Pistol: C1 8 m ahead.
+  table.insert(steps, { dur = 2.2, start = function()
+      enc('place', { id = 'C1', at = ahead(8), towards = ahead(20), node = 1 })
+      wield('ds_pistol', 'ds_pistol_round')
+    end })
+  table.insert(steps, closeUp('tools-hand-pistol'))
+  table.insert(steps, thirdPerson())
+  table.insert(steps, { dur = 1.8, tick = function(st) swing(st) shotAt('tools-pistol', 0.5)(st) end,
+    start = function()
+      enc('place', { id = 'C1', at = ahead(8), towards = ahead(20), node = 1 })
+      tools('arm')
+    end })
+  table.insert(steps, { dur = 0.1, start = function()
+      self.controls.use = 0
+      tools('hit', { label = 'pistol', weapon = 'ds_pistol', rounds = def.encounter.pistol.rounds - 1 })
+    end })
+  -- Noise: C1 45 m behind the player, out of sight but within a shot's 60 m.
+  table.insert(steps, { dur = 1.0, start = function()
+      local back = { P[1] - dx / n * 45, P[2] - dy / n * 45, 0 }
+      enc('place', { id = 'C1', at = back, towards = { back[1] - dx, back[2] - dy, 0 }, node = 1 })
+    end })
+  table.insert(steps, { dur = 2.0, tick = swing, start = function() end })
+  table.insert(steps, { dur = 0.1, start = function() self.controls.use = 0 tools('noise') end })
+  -- Empty: no rounds left, Use does nothing.
+  table.insert(steps, { dur = 1.0, start = function()
+      enc('level', { level = 'easy' })
+      enc('level', { level = 'medium' })
+      tools('strip')
+    end })
+  table.insert(steps, { dur = 1.0, start = function()
+      enc('place', { id = 'C1', at = ahead(8), towards = ahead(20), node = 1 })
+      wield('ds_pistol')
+      tools('arm')
+    end })
+  table.insert(steps, { dur = 1.8, tick = swing, start = function() end })
+  table.insert(steps, { dur = 0.1, start = function() self.controls.use = 0 tools('empty') end })
+  -- Brush: 1 m south of BR01's edge, facing it; one facão cut, then walk in.
+  -- Along the weed cut, as the player takes it (and as the collision check walks).
+  local b = def.layout.brushPatches[1]
+  local w = def.layout.weedCutPathM[2]
+  local wx, wy = b.centerM[1] - w[1], b.centerM[2] - w[2]
+  local wn = math.sqrt(wx * wx + wy * wy)
+  local at = { b.centerM[1] - wx / wn * (b.radiusM + 1.0), b.centerM[2] - wy / wn * (b.radiusM + 1.0), b.centerM[3] }
+  table.insert(steps, { dur = 2.0, start = function()
+      enc('level', { level = 'easy' })
+      stand(at, b.centerM)
+      wield('ds_facao')
+    end })
+  table.insert(steps, { dur = 1.6, tick = swing, start = function() end })
+  table.insert(steps, { dur = 0.5, start = function() self.controls.use = 0 tools('brush') end })
+  table.insert(steps, { dur = 1.5, tick = shotAt('tools-brush', 1.0), start = function()
+      Actor.setStance(self, Actor.STANCE.Nothing)
+    end })
+  local from
+  -- While combat controls are overridden the engine does not walk the
+  -- player (M0b.2 finding), so hand them back first.
+  table.insert(steps, { dur = 0.2, start = function()
+      interfaces.Controls.overrideCombatControls(false)
+      lockInput(true)
+    end })
+  table.insert(steps, { dur = 0.8, start = function() stop() stand(at, b.centerM) end })
+  table.insert(steps, { dur = 2.5, start = function()
+      from = pos()
+      self.controls.movement, self.controls.run = 1, false
+    end })
+  table.insert(steps, { dur = 0.5, start = function()
+      stop()
+      lockInput(false)
+      local p = pos()
+      local moved = math.sqrt((p[1] - from[1]) ^ 2 + (p[2] - from[2]) ^ 2) / U
+      print(('DATUM_TOOLS brush-walk ok=%s moved=%.2f m'):format(tostring(moved > 3.0), moved))
+      Actor.setEquipment(self, {})
+      health.base, health.current = saved.base, saved.current
+    end })
+end
+-- M0b.2: the dodge, on the Jump trigger as Space would fire it: forward,
+-- backward from standing and to the left, the cooldown, the invulnerable
+-- window against creature hits, and a dodge into the pump-house wall.
+local dodges = {}
+local function dodgeSteps(steps)
+  local health = types.Actor.stats.dynamic.health(self)
+  local d = def.encounter.dodge
+  local P, A = { -22, 18, 0 }, { -38, 30, 0 }
+  -- With the Looking switch on the camera turns the player back to its own
+  -- yaw after the teleport, so the probe holds input (and Looking) throughout.
+  local function stand(at, yaw)
+    stop()
+    lockInput(true)
+    local p = V.toEngine(at)
+    teleportTo({ p[1], p[2], p[3] + 100 }, true, yaw)
+  end
+  -- Distance once the player has settled, from where the dodge started.
+  local function report(name, check)
+    local starts, last = 0, nil
+    for _, e in ipairs(dodges) do
+      if e.phase == 'start' then starts = starts + 1 end
+      if e.phase == 'end' then last = e end
+    end
+    local moved, a, b = -1, nil, ENU.toEnu(ENU.VALLEY_ORIGIN, pos())
+    if last then
+      a = ENU.toEnu(ENU.VALLEY_ORIGIN, { last.from.x, last.from.y, last.from.z })
+      moved = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+      last.moved = moved
+    end
+    local ok = last ~= nil and check(last, starts)
+    print(('DATUM_DODGE %s ok=%s direction=%s moved=%.2f m seconds=%.2f starts=%d frame=%.3f s from=%s to=%.1f,%.1f'):format(
+      name, tostring(ok), last and last.direction or '-', moved, last and last.seconds or -1, starts, t / frames,
+      a and ('%.1f,%.1f'):format(a[1], a[2]) or '-', b[1], b[2]))
+  end
+  -- A dodge lasts a whole number of frames, so its distance is good to half a
+  -- frame at the dodge's pace: about 0.25 m at the probe's 15 frames per
+  -- second, 0.06 m at 60 (plus 0.15 m for the engine's own start and stop).
+  local function normal(e, starts)
+    local frame = t / frames
+    local tol = 0.15 + d.distanceM / d.durationSeconds * frame / 2
+    return starts == 1 and math.abs(e.moved - d.distanceM) <= tol
+      and math.abs(e.seconds - d.durationSeconds) <= frame
+  end
+  local function attempt(name, movement, side, check)
+    table.insert(steps, { dur = 0.8, start = function()
+        stand(P, V.yawTowards(P, A))
+      end })
+    table.insert(steps, { dur = 0.3, start = function()
+        dodges = {}
+        self.controls.movement, self.controls.sideMovement = movement, side
+      end })
+    table.insert(steps, { dur = 1.2, start = function() input.activateTrigger('Jump') end })
+    table.insert(steps, { dur = 0.1, start = function() report(name, check or normal) end })
+  end
+  attempt('forward', 1, 0)
+  attempt('back', 0, 0, function(e, n) return normal(e, n) and e.direction == 'back' end)
+  attempt('left', 0, -1, function(e, n) return normal(e, n) and e.direction == 'left' end)
+  -- Cooldown: a second press 0.5 s after the first does nothing.
+  table.insert(steps, { dur = 0.8, start = function() stand(P, V.yawTowards(P, A)) end })
+  table.insert(steps, { dur = 1.5, start = function() dodges = {} input.activateTrigger('Jump') end,
+    tick = function(st)
+      if not st.again and t - stepStart > 0.5 then st.again = true input.activateTrigger('Jump') end
+    end })
+  table.insert(steps, { dur = 0.1, start = function()
+      report('cooldown', function(_, n) return n == 1 end)
+    end })
+  -- Invulnerable for the first 0.25 s: a hit 0.1 s in does nothing, one
+  -- 0.3 s in lands (C1 the attacker, outside the refuge).
+  local saved
+  table.insert(steps, { dur = 1.5, start = function()
+      core.sendGlobalEvent('DatumEnc', { cmd = 'level', level = 'medium' })
+      stand(P, V.yawTowards(P, A))
+      saved = health.current
+      health.current = 100
+    end })
+  table.insert(steps, { dur = 1.2, start = function() dodges = {} input.activateTrigger('Jump') end,
+    tick = function(st)
+      local s = dodges[1] and dodges[1].phase == 'start' and dodges[1].t
+      if s and not st.early and t - s >= 0.1 then
+        st.early = true
+        core.sendGlobalEvent('DatumEnc', { cmd = 'hit', id = 'C1', damage = 5 })
+        st.afterEarly = nil
+      end
+      if s and not st.late and t - s >= 0.3 then
+        st.late = true
+        st.atLate = health.current
+        core.sendGlobalEvent('DatumEnc', { cmd = 'hit', id = 'C1', damage = 5 })
+      end
+      if st.late and not st.checked and t - s >= 0.8 then
+        st.checked = true
+        print(('DATUM_DODGE invulnerable ok=%s early=%.1f late=%.1f'):format(
+          tostring(st.atLate == 100 and health.current == 95), 100 - st.atLate, st.atLate - health.current))
+      end
+    end })
+  table.insert(steps, { dur = 0.5, start = function()
+      core.sendGlobalEvent('DatumEnc', { cmd = 'level', level = 'easy' })
+      health.current = saved
+    end })
+  -- Into a wall: 1 m west of the pump house's west wall, facing it.
+  local h = def.layout.pumpHouse
+  local W = { h.centerM[1] - h.sizeM[1] / 2 - 1.0, h.centerM[2], h.centerM[3] }
+  table.insert(steps, { dur = 0.8, start = function() stand(W, math.rad(90)) end })
+  table.insert(steps, { dur = 0.3, start = function()
+      dodges = {}
+      self.controls.movement = 1
+    end })
+  table.insert(steps, { dur = 1.2, start = function() input.activateTrigger('Jump') end })
+  table.insert(steps, { dur = 0.1, start = function()
+      stop()
+      lockInput(false)
+      report('wall', function(e, n) return n == 1 and e.moved < 1.2 end)
+    end })
+end
 -- M0a.2e: the survey kit. The base station stands on B01 and the player wears
 -- the rover pack, attached to the root bone so the pack keeps its antenna level.
 local function kitSteps(steps)
@@ -442,6 +713,8 @@ collisionSteps(STEPS)
 antSteps(STEPS)
 kitSteps(STEPS)
 encounterSteps(STEPS)
+toolSteps(STEPS)
+dodgeSteps(STEPS)
 locomotionSteps(STEPS)
 fontSteps(STEPS)
 viewSteps(STEPS)
@@ -467,6 +740,7 @@ return {
   engineHandlers = { onUpdate = onUpdate },
   eventHandlers = {
     DatumAntState = function(e) antState[e.group] = antState[e.group] or t end,
+    DatumDodge = function(e) e.t = t dodges[#dodges + 1] = e end,
     DatumEncMode = function(e)
       encMode[e.mode] = encMode[e.mode] or t
       encCount[e.mode] = (encCount[e.mode] or 0) + 1

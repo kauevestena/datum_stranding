@@ -71,6 +71,7 @@ TEXTURE_SIZE = 256
 import gen_creature  # noqa: E402
 import gen_flora  # noqa: E402
 import gen_kit  # noqa: E402
+import gen_tools  # noqa: E402
 import gen_props  # noqa: E402
 from procnoise import fbm, ridged, smoothstep, value_noise  # noqa: E402
 
@@ -418,15 +419,21 @@ def cell_refs(fx, heights):
     return refs
 
 
+# Walk speed at Speed 100 over walk speed at Speed 0. The player's Speed stays
+# 0, so walk and run are the fixture's; a dodge raises Speed for its 0.35 s
+# (domain/field.lua MAX_WALK_FACTOR, which must match).
+MAX_WALK_FACTOR = 2
+
+
 def game_settings(fx):
-    """Player locomotion from the fixture (encounter tuning): walk and run speeds
-    that do not depend on the character's Speed or Athletics. Walk is
+    """Player locomotion from the fixture (encounter tuning). Walk is
     fMinWalkSpeed + Speed/100 * (fMaxWalkSpeed - fMinWalkSpeed), and run is walk
-    * (Athletics/100 * fAthleticsRunBonus + fBaseRunMultiplier). Creatures keep
-    their own settings."""
+    * (Athletics/100 * fAthleticsRunBonus + fBaseRunMultiplier). With the
+    player's Speed held at 0 (scripts/datum/player.lua) walk is fMinWalkSpeed,
+    and Athletics never matters. Creatures keep their own settings."""
     p = fx["encounter"]["player"]
     walk = p["walkMps"] * UNITS_PER_METRE
-    return [("fMinWalkSpeed", walk), ("fMaxWalkSpeed", walk), ("fAthleticsRunBonus", 0.0),
+    return [("fMinWalkSpeed", walk), ("fMaxWalkSpeed", walk * MAX_WALK_FACTOR), ("fAthleticsRunBonus", 0.0),
             ("fBaseRunMultiplier", p["runMps"] / p["walkMps"])]
 
 
@@ -439,6 +446,7 @@ def build_addon(fx):
     records += [esm3.stat(mid, gen_flora.model_path(mid)) for mid in gen_flora.MODELS]
     records += [esm3.stat(kid, gen_kit.model_path(kid)) for kid in gen_kit.MODELS]
     records.append(gen_creature.record(fx, UNITS_PER_METRE, esm3))
+    records += gen_tools.records(fx, esm3)
     records.append(esm3.ligh(REFUGE_LIGHT, int(REFUGE_LIGHT_RADIUS_M * UNITS_PER_METRE), (255, 236, 196)))
     refs = cell_refs(fx, heights)
     for cy in CELLS_Y:
@@ -605,6 +613,10 @@ def outputs(fx):
     for rel, data in gen_kit.meshes(UNITS_PER_METRE, fx).items():
         files[os.path.join(content, rel)] = data
     for rel, data in gen_kit.textures(png).items():
+        files[os.path.join(content, rel)] = data
+    for rel, data in gen_tools.meshes(UNITS_PER_METRE, fx).items():
+        files[os.path.join(content, rel)] = data
+    for rel, data in gen_tools.textures(png).items():
         files[os.path.join(content, rel)] = data
     if gen_creature.verify(fx):
         raise SystemExit(f"gen_valley: creature contract: {'; '.join(gen_creature.verify(fx))}")

@@ -2,33 +2,135 @@
 -- game settings in the generated addon (tools/gen_valley.py); this script
 -- applies the fixture's jump rule through the engine's Jumping control switch
 -- (M0a.2d) and keeps the refuge safe (M0b.1): a creature never damages a
--- protected player (encounter tuning).
+-- protected player (encounter tuning). M0b.2: a facão cut clears brush in
+-- reach, and the player's steps, cuts and shots make noises the encounter
+-- director passes to the ants that hear them, and Space (the jump key, with
+-- jump disabled) dodges.
+local async = require('openmw.async')
 local core = require('openmw.core')
+local input = require('openmw.input')
 local self = require('openmw.self')
 local types = require('openmw.types')
 local I = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local M = require('domain.mission')
+local F = require('domain.field')
 local def = require('domain.fixtures.relay_01')
 
+-- Speed stays 0, so the addon's walk and run speeds are the fixture's; only
+-- a dodge raises it.
 local function applyControlRules()
   types.Player.setControlSwitch(self, types.Player.CONTROL_SWITCH.Jumping,
     def.encounter.player.jumpEnabled == true)
+  types.Actor.stats.attributes.speed(self).base = 0
+end
+
+local function enu()
+  local p = self.position
+  return ENU.toEnu(ENU.VALLEY_ORIGIN, { p.x, p.y, p.z })
 end
 
 local function protected()
-  local p = self.position
-  return M.isProtected(def, ENU.toEnu(ENU.VALLEY_ORIGIN, { p.x, p.y, p.z }))
+  return M.isProtected(def, enu())
 end
+
+local function noise(kind)
+  core.sendGlobalEvent('DatumNoise', { kind = kind, at = enu() })
+end
+
+local function wielding(recordId)
+  local w = types.Actor.getEquipment(self, types.Actor.EQUIPMENT_SLOT.CarriedRight)
+  return w ~= nil and w.recordId == recordId
+end
+
+-- The moment a one-handed swing or a crossbow shot lands, from the
+-- animation's text keys: the facão cuts brush in reach and makes its noise;
+-- the pistol makes the shot noise once the round is released.
+I.AnimationController.addTextKeyHandler('weapononehand', function(_, key)
+  if not (key == 'chop hit' or key == 'slash hit' or key == 'thrust hit') then return end
+  if not wielding('ds_facao') then return end
+  noise('facaoCut')
+  local id = F.brushInReach(def, enu(), math.deg(self.rotation:getYaw()))
+  if id then core.sendGlobalEvent('DatumCutBrush', { id = id }) end
+end)
+I.AnimationController.addTextKeyHandler('crossbow', function(_, key)
+  if key == 'shoot release' and wielding('ds_pistol') then noise('shot') end
+end)
+
+-- Footsteps: one walk or run noise every half second while moving.
+local STEP_PERIOD = 0.5
+local stepClock = 0
+local function footsteps(dt)
+  stepClock = stepClock - dt
+  if stepClock > 0 then return end
+  stepClock = STEP_PERIOD
+  local kind = F.stepNoise(def, types.Actor.getCurrentSpeed(self) / ENU.UNITS_PER_METRE)
+  if kind then noise(kind) end
+end
+
+-- The dodge: the engine runs the player in the dodge's direction at a raised
+-- Speed for the dodge's duration (domain/field.lua).
+local dodge = nil          -- { t, waiting, from, direction, movement, side }
+local cooldown = 0
+
+local function startDodge()
+  if dodge or cooldown > 0 or not types.Actor.canMove(self) or core.isWorldPaused() then return end
+  -- Space jumps when jumping is allowed (never in the slice, but the probe's
+  -- control jump turns it on).
+  if types.Player.getControlSwitch(self, types.Player.CONTROL_SWITCH.Jumping) then return end
+  local direction = F.dodgeDirection(self.controls.movement, self.controls.sideMovement)
+  local axis = {
+    forward = { 1, 0 }, back = { -1, 0 }, left = { 0, -1 }, right = { 0, 1 },
+  }
+  -- The clock starts on the next frame, the first one the engine moves the
+  -- player at the dodge's speed, so a slow frame rate does not shorten it.
+  dodge = { t = 0, waiting = true, from = self.position, direction = direction,
+    movement = axis[direction][1], side = axis[direction][2] }
+  types.Actor.stats.attributes.speed(self).base = F.dodgeSpeed(def, direction)
+  I.Controls.overrideMovementControls(true)
+  self.controls.movement, self.controls.sideMovement, self.controls.run = dodge.movement, dodge.side, true
+  noise('dodge')
+  self:sendEvent('DatumDodge', { phase = 'start', direction = direction })
+end
+
+local function endDodge()
+  self.controls.movement, self.controls.sideMovement, self.controls.run = 0, 0, false
+  types.Actor.stats.attributes.speed(self).base = 0
+  I.Controls.overrideMovementControls(false)
+  self:sendEvent('DatumDodge', { phase = 'end', direction = dodge.direction, seconds = dodge.t, from = dodge.from })
+  dodge = nil
+  cooldown = def.encounter.dodge.cooldownSeconds
+end
+
+local function updateDodge(dt)
+  if cooldown > 0 then cooldown = math.max(0, cooldown - dt) end
+  if not dodge then return end
+  if dodge.waiting then dodge.waiting = false else dodge.t = dodge.t + dt end
+  -- End on the frame nearest the duration, not the first one past it.
+  if F.dodgeState(def, dodge.t + dt / 2) then
+    endDodge()
+  else
+    self.controls.movement, self.controls.sideMovement, self.controls.run = dodge.movement, dodge.side, true
+  end
+end
+
+local function invulnerable()
+  if not dodge then return false end
+  local _, inv = F.dodgeState(def, dodge.t)
+  return inv
+end
+
+input.registerTriggerHandler('Jump', async:callback(startDodge))
 
 -- Registered after the built-in damage handler, so it runs first and stops
 -- it for creature hits. A creature never damages a protected player; outside
 -- the refuge its hit deals exactly the fixture's damage, with no armor or
--- engine difficulty scaling (the built-in handler would apply both).
+-- engine difficulty scaling (the built-in handler would apply both). The
+-- first 0.25 s of a dodge ignore creature hits too.
 I.Combat.addOnHitHandler(function(attack)
   local a = attack.attacker
   if not (a and types.Creature.objectIsInstance(a)) then return end
-  if attack.successful and not protected() then
+  if attack.successful and not protected() and not invulnerable() then
     local damage = attack.damage and attack.damage.health or 0
     local health = types.Actor.stats.dynamic.health(self)
     health.current = math.max(0, health.current - damage)
@@ -43,5 +145,10 @@ return {
     onInit = applyControlRules,
     onLoad = applyControlRules,
     onActive = applyControlRules,
+    onUpdate = function(dt)
+      if dt <= 0 then return end
+      updateDodge(dt)
+      footsteps(dt)
+    end,
   },
 }

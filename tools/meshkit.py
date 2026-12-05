@@ -183,10 +183,12 @@ def _floats(values):
     return " ".join(_fmt(v) for v in values)
 
 
-def collada(mesh, materials, units_per_metre, name, sockets=()):
+def collada(mesh, materials, units_per_metre, name, sockets=(), markers=(), tool="tools/gen_props.py"):
     """materials: {material name: texture path relative to the data directory}.
     sockets: [(name, (x, y, z) in metres)], written as empty nodes named
-    socket_<name>: attachment points that belong to the asset interface."""
+    socket_<name>: attachment points that belong to the asset interface.
+    markers: [(name, (x, y, z))], empty nodes with exactly that name, for
+    nodes the engine itself looks up (ArrowBone on a marksman weapon)."""
     u = units_per_metre
     images, effects, mats, geoms, nodes = [], [], [], [], []
     for mat in sorted(mesh.groups):
@@ -254,7 +256,7 @@ def collada(mesh, materials, units_per_metre, name, sockets=()):
                         '<instance_geometry url="#geo-collision"/></node>')
     return ("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
             '<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">\n'
-            f'<asset><contributor><authoring_tool>tools/gen_props.py</authoring_tool></contributor>'
+            f'<asset><contributor><authoring_tool>{tool}</authoring_tool></contributor>'
             f'<unit meter="1.0" name="meter"/><up_axis>Z_UP</up_axis></asset>\n'
             f'<library_images>{"".join(images)}</library_images>\n'
             f'<library_effects>{"".join(effects)}</library_effects>\n'
@@ -264,5 +266,8 @@ def collada(mesh, materials, units_per_metre, name, sockets=()):
             + "".join(f'<node id="socket_{sn}" name="socket_{sn}" type="NODE"><matrix sid="transform">'
                       f'1 0 0 {_fmt(p[0] * u)} 0 1 0 {_fmt(p[1] * u)} 0 0 1 {_fmt(p[2] * u)} 0 0 0 1</matrix></node>'
                       for sn, p in sockets)
+            + "".join(f'<node id="{mn}" name="{mn}" type="NODE"><matrix sid="transform">'
+                      f'1 0 0 {_fmt(p[0] * u)} 0 1 0 {_fmt(p[1] * u)} 0 0 1 {_fmt(p[2] * u)} 0 0 0 1</matrix></node>'
+                      for mn, p in markers)
             + f'</visual_scene></library_visual_scenes>\n'
             '<scene><instance_visual_scene url="#scene"/></scene>\n</COLLADA>\n').encode("utf-8")

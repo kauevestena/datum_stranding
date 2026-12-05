@@ -8,19 +8,19 @@ Starting values for the player, field tools and creatures. Every value is *(prov
 | --- | --- | --- |
 | Health | 100 | Shown on the HUD. No regeneration outside the refuge. Inside it, 10 per second up to maximum. A checkpoint restore sets health to maximum. |
 | Walk / run speed | 1.6 / 5.0 m/s | No stamina in the slice. Running aborts a dwell. The template character measured 2.14 / 4.82 m/s in M0a ([calibration](openmw.md#enu-calibration)), so the generated addon sets them as game settings ([M0a.2d](openmw.md#m0a2d-font-and-locomotion-5-december-2026)). The hunch timing depends on them. |
-| Dodge | 2.5 m over 0.35 s | Invulnerable for the first 0.25 s, 1.0 s cooldown, in the movement direction (backward if standing). Counts as a defensive action and aborts a dwell. |
+| Dodge | 2.5 m over 0.35 s | Invulnerable for the first 0.25 s, 1.0 s cooldown, in the movement direction (backward if standing). Counts as a defensive action and aborts a dwell. The player script raises Speed for the dodge and lets the engine move the player, so collision stops it ([M0b.2](openmw.md#m0b2-field-tools-and-dodge-5-december-2026)). |
 | Jump | Disabled | Removes an untested way to leave the setup radius and simplifies collision near marks. |
 
 ## Field tools
 
 | Tool | Value | Notes |
 | --- | --- | --- |
-| Facão | 12.5 damage per hit | Cuts a tagged brush patch in one hit (`brushCutsToClear` = 1). Emergency melee defense. |
+| Facão | 12.5 damage per hit | Cuts a tagged brush patch in one hit (`brushCutsToClear` = 1) when the patch's edge is within 1.5 m, and within 60° of the player's facing. Emergency melee defense. |
 | Pistol | 6 rounds, 25 damage | No ammunition pickups in the slice. One valid action spends one round. An empty action spends nothing and causes no hit. Rounds are stored in checkpoints. |
 
 ## Noise
 
-Creatures investigate noises within these radii (horizontal, metres): walk 5, run 15, dodge 8, facão cut 12, shot 60, trap trigger 30. Noises made inside the refuge are ignored.
+Creatures investigate noises within these radii (horizontal, metres): walk 5, run 15, dodge 8, facão cut 12, shot 60, trap trigger 30. Noises made inside the refuge are ignored. Footsteps count as a walk or a run by the player's speed, split halfway between the two, every 0.5 s. Both tools deal exactly their damage, without the engine's rolls.
 
 ## Creatures by level
 
