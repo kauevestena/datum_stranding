@@ -112,7 +112,8 @@ done
 grep -q 'DATUM_DOMAIN ok=true' "$log" || { echo "DOMAIN SELF-TEST FAILED"; status=1; }
 grep -q 'DATUM_TERRAIN ok=true' "$log" || { echo "TERRAIN CHECK FAILED"; status=1; }
 grep -q 'DATUM_SPAWN ok=true' "$log" || { echo "NEW GAME DID NOT START AT THE ENTRY SPAWN"; status=1; }
-for wall in rock pump-house-wall pump-house-door; do
+grep -q 'DATUM_PROBE .*weather=foggy hour=17\.5' "$log" || { echo "NOT A FOGGY LATE AFTERNOON"; status=1; }
+for wall in rock pump-house-wall pump-house-door brush; do
   grep -q "DATUM_COLLIDE $wall ok=true" "$log" || { echo "COLLISION CHECK FAILED: $wall"; status=1; }
 done
 exit $status

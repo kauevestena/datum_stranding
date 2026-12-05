@@ -61,6 +61,13 @@ def stat(record_id, model):
     return record("STAT", [sub("NAME", zstr(record_id)), sub("MODL", zstr(model))])
 
 
+def ligh(record_id, radius_units, rgb, flags=0):
+    """Invisible light (no model): LHDT weight, value, time, radius, colour, flags."""
+    r, g, b = rgb
+    lhdt = struct.pack("<fiiiBBBBi", 0.0, 0, -1, radius_units, r, g, b, 0, flags)
+    return record("LIGH", [sub("NAME", zstr(record_id)), sub("LHDT", lhdt)])
+
+
 def cell(grid_x, grid_y, region, refs=()):
     """Exterior cell. refs: list of (refnum, object_id, (x, y, z), (rx, ry, rz), scale)."""
     subs = [sub("NAME", zstr("")), sub("DATA", struct.pack("<Iii", 0, grid_x, grid_y)),

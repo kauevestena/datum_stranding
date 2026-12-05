@@ -25,13 +25,24 @@ end
 -- Rendered evidence: stand at a fixture viewpoint and announce it, so the
 -- Xvfb runner captures the screen (tools/omw_probe.sh --display xvfb).
 local function viewSteps(steps)
+  local tour = {}
+  table.insert(steps, { dur = 0.1, start = function() tour.t, tour.frames = t, frames end })
   for _, v in ipairs(V.views(def)) do
     local at = V.toEngine(v.at)
     table.insert(steps, { dur = 3.0, shot = false,
       start = function() teleportTo({ at[1], at[2], at[3] + 100 }, true, V.yawTowards(v.at, v.towards)) end,
-      tick = function(s) if not s.shot and t - stepStart > 1.5 then s.shot = true print('DATUM_SHOT ' .. v.id) end end })
+      tick = function(s) if not s.shot and t - stepStart > 1.5 then s.shot = true print('DATUM_SHOT ' .. v.id)
+        local w, n = core.weather.getCurrent(self.cell), core.weather.getNext(self.cell)
+        print(('DATUM_WEATHER at=%s current=%s next=%s transition=%s'):format(v.id, w and w.recordId or 'none',
+          n and n.recordId or 'none', tostring(core.weather.getTransition(self.cell))))
+      end end })
   end
-  table.insert(steps, { dur = 2.0, start = function() print('DATUM_VIEWS done') end })
+  table.insert(steps, { dur = 2.0, start = function()
+    -- Not a benchmark (N03): software rendering, teleports and captures included.
+    print(('DATUM_FPS views=%.1f frames=%d seconds=%.1f'):format((frames - tour.frames) / (t - tour.t),
+      frames - tour.frames, t - tour.t))
+    print('DATUM_VIEWS done')
+  end })
   -- Every marker is out: leave instead of idling until the runner's timeout.
   table.insert(steps, { dur = 1.0, start = function() core.quit() end })
 end
@@ -92,9 +103,11 @@ local STEPS = {
     end },
   { dur = 0.5, start = function()
       origin = pos()
-      print(('DATUM_PROBE cell=%s thirdPerson=%s controls=%s combat=%s'):format(
+      local weather = core.weather.getCurrent(self.cell)
+      print(('DATUM_PROBE cell=%s thirdPerson=%s controls=%s combat=%s weather=%s hour=%.2f'):format(
         tostring(self.cell), tostring(camera.getMode() == camera.MODE.ThirdPerson),
-        type(interfaces.Controls), type(interfaces.Combat)))
+        type(interfaces.Controls), type(interfaces.Combat), weather and weather.recordId or 'none',
+        (core.getGameTime() / 3600) % 24))
       l10nReport()
     end },
   -- Up: lift 20 m and record every frame of the fall. The first frame
@@ -164,6 +177,8 @@ local STEPS = {
 local function collisionSteps(steps)
   local lay = def.layout
   local rock, house = lay.rockM.centerM, lay.pumpHouse.centerM
+  local brush = lay.brushPatches[1]
+  local cut = lay.weedCutPathM[2]  -- the weed-cut vertex before the brush
   local walks = {
     { id = 'rock', from = { rock[1] - 7, rock[2], rock[3] }, yaw = 90,
       pass = function(e) return e[1] < rock[1] - 1.5 end },
@@ -171,6 +186,11 @@ local function collisionSteps(steps)
       pass = function(e) return e[1] < house[1] - lay.pumpHouse.sizeM[1] / 2 end },
     { id = 'pump-house-door', from = { house[1], house[2] - 6, house[3] }, yaw = 0,
       pass = function(e) return e[2] > house[2] - lay.pumpHouse.sizeM[2] / 2 + 0.5 end },
+    -- M0a.2c: BR01 blocks the weed cut until it is cleared (F06).
+    { id = 'brush', from = cut, yaw = ENU.bearing(brush.centerM[1] - cut[1], brush.centerM[2] - cut[2]),
+      pass = function(e)
+        return math.sqrt((e[1] - brush.centerM[1]) ^ 2 + (e[2] - brush.centerM[2]) ^ 2) > brush.radiusM - 0.5
+      end },
   }
   table.insert(steps, { dur = 0.2, start = function() lockInput(true) end })
   for _, w in ipairs(walks) do

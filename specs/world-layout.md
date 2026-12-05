@@ -85,7 +85,7 @@ Each path is wide enough at every site to step around the trigger radius.
 
 ## Time and weather
 
-Fixed late afternoon with no day cycle. Weather varies fog density only. The clearing stays sunlit in every weather, so light and birdsong always identify the refuge.
+Fixed late afternoon (17:30) with no day cycle. Weather varies fog density only: every weather the region draws shares one palette (`content/scripts/datum/bootstrap.lua`). The clearing stays sunlit in every weather, so light and birdsong always identify the refuge.
 
 ## Engine placement
 
@@ -116,6 +116,17 @@ B01's mark, the ENU origin, is at engine position (4096, 4096, 2048): the middle
 
 The clue props are static for now. M3 makes them activatable.
 
+## Vegetation and light
+
+`tools/gen_flora.py` places vegetation on a seeded 4 m jittered grid:
+
+- Dense conifers, dead trees and logs in the FOREST region where its cover class is 1. The weed cut and the pump yard are class 0 regions and stay open, with a few shrubs at most.
+- Sparse dead trees, conifers and shrubs on the open valley sides, more of them higher up.
+- Nothing within 27 m of the clearing centre, within 4.2 m of a path inside the forest or 5 m outside it, within 2.5 m of any fixture anchor, or near a landmark. Marks keep 4.5 m and the pump house 7.5 m.
+- BR01 (`ds_brush_patch`) at its fixture centre, collidable to its 3 m radius.
+
+`ds_refuge_sun`, a warm light without a model, hangs 9 m above B01 with a 34 m radius.
+
 ## Content checks
 
-Before play, content validation confirms: every point is within range, the repeater is beyond it, the P04 patch lies wholly inside P04's occupation tolerance with a clear stance beside it, both respawns are where this page says, each point's region class matches its own class, every trap site meets the exclusion rules and lies on a path, every clue is at least 4 m from every mark and every trap site, and every patrol, spawn, retreat and trap node lies outside the 22 m bright ring. The land puts every anchor and path vertex within 0.1 m of its fixture height: the generator checks its own output and the engine probe checks `core.land.getHeightAt` (`DATUM_TERRAIN`). The probe also walks into the rock and the pump-house west wall and through its doorway (`DATUM_COLLIDE`). In the generated atmospheric landscape, walk a test actor to each mark, through both paths and around each trap site (M3).
+Before play, content validation confirms: every point is within range, the repeater is beyond it, the P04 patch lies wholly inside P04's occupation tolerance with a clear stance beside it, both respawns are where this page says, each point's region class matches its own class, every trap site meets the exclusion rules and lies on a path, every clue is at least 4 m from every mark and every trap site, and every patrol, spawn, retreat and trap node lies outside the 22 m bright ring. The land puts every anchor and path vertex within 0.1 m of its fixture height: the generator checks its own output and the engine probe checks `core.land.getHeightAt` (`DATUM_TERRAIN`). The probe also walks into the rock and the pump-house west wall and through its doorway, and along the weed cut into BR01 (`DATUM_COLLIDE`). In the generated atmospheric landscape, walk a test actor to each mark, through both paths and around each trap site (M3).

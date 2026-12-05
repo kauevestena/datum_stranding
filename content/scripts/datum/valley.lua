@@ -60,7 +60,7 @@ function V.views(def)
     { id = 'clearing', at = def.base.markM, towards = p.P02 },
     { id = 'mast', at = { lay.brokenMastM[1] - 6, lay.brokenMastM[2] - 4, 0 }, towards = lay.brokenMastM },
     { id = 'forest', at = p.P02, towards = p.P03 },
-    { id = 'pump-house', at = { lay.pumpHouse.centerM[1] - 3, p.P04[2] - 6, p.P04[3] },
+    { id = 'pump-house', at = { p.P04[1], p.P04[2] - 5, p.P04[3] },
       towards = lay.pumpHouse.centerM },
     { id = 'ridge', at = p.P05, towards = def.repeaterM },
     { id = 'refuge-from-forest', at = p.P02, towards = def.clearing.centerM },

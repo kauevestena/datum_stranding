@@ -310,7 +310,7 @@ def placements(fx, ground):
     # A boulder between each retreat node and the clearing hides it (world layout).
     for node in lay["retreatNodesM"]:
         dx, dy = centre[0] - node[0], centre[1] - node[1]
-        d = (dx * dx + dy * dy) ** 0.5
+        d = mk.sqrt(dx * dx + dy * dy)
         e, n = node[0] + dx / d * 4.0, node[1] + dy / d * 4.0
         out.append(("ds_rock", [e, n, ground(e, n) - 0.3], bearing_deg(node, centre)))
     return [(pid, (float(p[0]), float(p[1]), float(p[2])), yaw) for pid, p, yaw in out]

@@ -32,6 +32,9 @@ ADDON = os.path.join(ROOT, "content", "datum.omwaddon")
 TEXTURE_DIR = os.path.join(ROOT, "content", "textures", "datum")
 
 SEED = 1907  # change only on purpose: it reshapes the whole valley
+REFUGE_LIGHT = "ds_refuge_sun"   # the warm light that marks the refuge (F02)
+REFUGE_LIGHT_RADIUS_M = 34.0
+REFUGE_LIGHT_HEIGHT_M = 9.0
 MASTER = "template.omwgame"
 REGION = "relay_valley"
 
@@ -65,6 +68,7 @@ T = {name: i + 1 for i, name in enumerate(TEXTURES)}
 TEXTURE_SIZE = 256
 
 
+import gen_flora  # noqa: E402
 import gen_props  # noqa: E402
 from procnoise import fbm, ridged, smoothstep, value_noise  # noqa: E402
 
@@ -378,16 +382,37 @@ def ground_m(heights, e, n):
     return (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty
 
 
+def slope_m(heights, e, n):
+    fi, fj = enu_to_vertex(e, n)
+    i, j = min(max(int(fi + 0.5), 1), GRID - 2), min(max(int(fj + 0.5), 1), GRID - 2)
+    return slope_deg_tan(heights, i, j)
+
+
+def keep_out(fx, props):
+    """Circles (e, n, radius) that vegetation leaves free: anchors and the props."""
+    clear = {"ds_pump_house": 7.5, "ds_repeater": 5.0, "ds_rock": 5.0, "ds_mast": 3.5, "ds_memorial": 2.5,
+             "ds_lost_mark": 3.0, "ds_benchmark": 3.0, "ds_mark": 4.5, "ds_pipe_rack": 3.0, "ds_logger": 2.0,
+             "ds_field_book": 2.0, "ds_notice": 1.0, "ds_stake": 1.0}
+    out = [(e, n, clear[pid]) for pid, (e, n, _), _ in props]
+    out += [(e, n, 2.5) for _, e, n, _, _ in anchors(fx)]
+    return out
+
+
 def cell_refs(fx, heights):
     """Object references per exterior cell: {(cx, cy): [(refnum, id, pos, rot, scale)]}."""
     refs = {}
-    places = gen_props.placements(fx, lambda e, n: ground_m(heights, e, n))
-    for refnum, (prop_id, (e, n, z), yaw) in enumerate(places, start=1):
+    ground = lambda e, n: ground_m(heights, e, n)  # noqa: E731
+    props = gen_props.placements(fx, ground)
+    flora = gen_flora.placements(fx, ground, lambda e, n: slope_m(heights, e, n), keep_out(fx, props))
+    c = fx["clearing"]["centerM"]
+    light = (REFUGE_LIGHT, (float(c[0]), float(c[1]), float(c[2]) + REFUGE_LIGHT_HEIGHT_M), 0.0, 1.0)
+    places = [(pid, pos, yaw, 1.0) for pid, pos, yaw in props] + [light] + flora
+    for refnum, (prop_id, (e, n, z), yaw, scale) in enumerate(places, start=1):
         x = ORIGIN[0] + e * UNITS_PER_METRE
         y = ORIGIN[1] + n * UNITS_PER_METRE
         cell = (math.floor(x / esm3.CELL_UNITS), math.floor(y / esm3.CELL_UNITS))
         rot = (0.0, 0.0, yaw * gen_props.mk.PI / 180.0)
-        refs.setdefault(cell, []).append((refnum, prop_id, (x, y, ORIGIN[2] + z * UNITS_PER_METRE), rot, 1.0))
+        refs.setdefault(cell, []).append((refnum, prop_id, (x, y, ORIGIN[2] + z * UNITS_PER_METRE), rot, scale))
     return refs
 
 
@@ -396,6 +421,8 @@ def build_addon(fx):
     records = [esm3.regn(REGION, [0, 10, 55, 35, 0, 0, 0, 0, 0, 0], (60, 64, 58))]
     records += [esm3.ltex(f"datum_{name}", i, f"datum/ground_{name}.png") for i, name in enumerate(TEXTURES)]
     records += [esm3.stat(pid, gen_props.model_path(pid)) for pid in gen_props.PROPS]
+    records += [esm3.stat(mid, gen_flora.model_path(mid)) for mid in gen_flora.MODELS]
+    records.append(esm3.ligh(REFUGE_LIGHT, int(REFUGE_LIGHT_RADIUS_M * UNITS_PER_METRE), (255, 236, 196)))
     refs = cell_refs(fx, heights)
     for cy in CELLS_Y:
         for cx in CELLS_X:
@@ -549,6 +576,10 @@ def outputs(fx):
     for rel, data in gen_props.meshes(UNITS_PER_METRE).items():
         files[os.path.join(content, rel)] = data
     for rel, data in gen_props.textures(png).items():
+        files[os.path.join(content, rel)] = data
+    for rel, data in gen_flora.meshes(UNITS_PER_METRE, fx).items():
+        files[os.path.join(content, rel)] = data
+    for rel, data in gen_flora.textures(png).items():
         files[os.path.join(content, rel)] = data
     count, (worst, worst_id), bad = verify(fx, addon)
     text = report(fx, con, heights) + (f"\n{count} anchors and path vertices on the ground, "

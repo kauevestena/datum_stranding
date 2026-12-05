@@ -9,6 +9,8 @@ series), so the text output is identical on every IEEE-754 machine and CI can
 compare it byte for byte.
 """
 
+import math
+
 PI = 3.14159265358979323846
 
 
@@ -34,7 +36,7 @@ def dcos(x):
 
 
 def sqrt(x):
-    return x ** 0.5
+    return math.sqrt(x)  # correctly rounded IEEE-754, unlike pow
 
 
 def sub(a, b):
