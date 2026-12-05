@@ -84,6 +84,12 @@ One line, at most 48 characters in English and 60 in pt-BR, shown for 3 s or unt
 | Disarm interrupted | Disarm interrupted: {cause}. Retry. | Desarme interrompido: {cause}. Tente de novo. |
 | Unsupported save | This save is from an unsupported version ({v}). | Este jogo salvo é de uma versão não suportada ({v}). |
 
+## RTK solution panel
+
+The RTK solution panel is a required part of the bottom-right HUD throughout every surveying gameplay phase. The panel is visible while walking between points and when an RTK solution is unavailable. Hide it during non-survey scenes, including the closing cinematic. Restore it on return to surveying gameplay.
+
+The panel updates automatically from the current GNSS solution state. Show correction status, active base and baseline when available, and live H/V precision for a valid solution. Timed point logging keeps the survey action defined above. The final mission opens in survey context. When Kauê approaches with his shield, the encounter script sets the RTK solution to `JAMMED`. Use “RTK JAMMED” in English and “RTK SOB INTERFERÊNCIA” in pt-BR, with a distinct symbol. Clear live H/V when the fix is lost and reject observations for the duration of the interruption. Keep the loss visible during the opening survey beat before the encounter moves out of survey context.
+
 ## HUD layout at 1280×720
 
 Regions do not overlap in either language. Text is at least 18 px high.
@@ -92,7 +98,8 @@ Regions do not overlap in either language. Text is at least 18 px high.
 | --- | --- |
 | Top left | Protection state. Health bar with its number (a project texture: the template's bar textures are missing). |
 | Top center | Reason or event message line. |
-| Top right | Correction state, active base, baseline length and live H/V. Pending point IDs beneath. |
+| Top right | Pending point IDs. |
+| Bottom right | RTK solution panel during surveying. |
 | Bottom center | Progress bar with seconds, only during setup, a dwell or a disarm. |
 | Bottom left | Drawn weapon and rounds left, or “stowed” / “guardada”. |
 | Screen edge | The hunch arc. It never covers the other regions. |
@@ -103,3 +110,4 @@ Regions do not overlap in either language. Text is at least 18 px high.
 - In Survival, avoid a trap from the hunch alone with sound muted and in monochrome. Then find the spotted glint and disarm it the same way.
 - Every binding shown in the pause menu matches the active binding after remapping.
 - Repeat the layout check in pt-BR.
+- Verify the RTK panel stays bottom right during live surveying, remains visible through a simulated jam, clears stale H/V, and hides in non-survey scenes. Verify visibility is restored when surveying resumes.
