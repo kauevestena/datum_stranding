@@ -8,11 +8,17 @@
 -- CharGenState global is not -1 (M0b.3). The template's start script used to
 -- reset it to -1; the generated addon overrides that (tools/gen_valley.py),
 -- so this script owns the value: -1 inside the refuge, 1 outside.
-local core = require('openmw.core')
+--
+-- M2.1: the deployed base stands on B01 while the mission says it is out of
+-- the pack, and the player's HUD (scripts/datum/hud.lua) gets the progress
+-- bar every frame it shows, the events and each command's result.
 local types = require('openmw.types')
+local util = require('openmw.util')
 local world = require('openmw.world')
 local ENU = require('scripts.datum.enu')
+local V = require('scripts.datum.valley')
 local M = require('domain.mission')
+local HUD = require('domain.hud')
 local def = require('domain.fixtures.relay_01')
 
 local CAN_SAVE, CANNOT_SAVE = -1, 1
@@ -21,6 +27,10 @@ local state = nil
 local commandId = 0
 local dodging, damaged = false, false
 local allowed = nil   -- the CharGenState last written
+local station = nil   -- the deployed base on B01
+local barShown = false
+
+local STATION = 'ds_base_station'
 
 local function enu(p) return ENU.toEnu(ENU.VALLEY_ORIGIN, { p.x, p.y, p.z }) end
 
@@ -39,10 +49,34 @@ local function updateSaving(player)
   allowed = value
 end
 
+-- The base stands on B01 exactly while it is out of the pack: deployed,
+-- initializing or active. A restored entry checkpoint puts it back.
+local function syncStation()
+  local out = state.base.state ~= 'CARRIED'
+  if station and not station:isValid() then station = nil end
+  if out and not station then
+    station = world.createObject(STATION)
+    local p = V.toEngine(def.base.markM)
+    local cx, cy = ENU.cellOf(p)
+    station:teleport(world.getExteriorCell(cx, cy), util.vector3(p[1], p[2], p[3]))
+  elseif station and not out then
+    station:remove()
+    station = nil
+  end
+end
+
+-- The bottom-centre bar: every frame while it shows, once when it goes.
+local function sendProgress(player)
+  local bar = HUD.progress(state, def)
+  if bar or barShown then player:sendEvent('DatumHudProgress', { bar = bar }) end
+  barShown = bar ~= nil
+end
+
 local function onUpdate(dt)
   local player = world.players[1]
   if not player or not state then return end
   updateSaving(player)
+  syncStation()
   if dt <= 0 then return end
   local running = types.Actor.getCurrentSpeed(player) / ENU.UNITS_PER_METRE
     > (def.encounter.player.walkMps + def.encounter.player.runMps) / 2
@@ -53,6 +87,8 @@ local function onUpdate(dt)
   })
   damaged = false
   publish(player, events)
+  syncStation()
+  sendProgress(player)
 end
 
 -- A player action: { action = 'INSTALL' | 'OBSERVE' | 'SUBMIT' | ..., targetId }.
@@ -66,7 +102,19 @@ local function command(e)
       running = false, dodging = dodging })
   print(('DATUM_MISSION command=%s ok=%s reason=%s'):format(e.action, tostring(result.ok), tostring(result.reason)))
   publish(player, result.events)
-  player:sendEvent('DatumCommandResult', { action = e.action, ok = result.ok, reason = result.reason })
+  syncStation()
+  player:sendEvent('DatumCommandResult', { action = e.action, ok = result.ok, reason = result.reason,
+    ignored = result.ignored, pointId = result.pointId, missing = result.missing })
+end
+
+-- E, the survey action (specs/controls-and-hud.md#input-arbitration): the
+-- domain names the action for where the player stands; outside survey
+-- context E is only the native activation, and nothing happens here.
+local function surveyAction()
+  local player = world.players[1]
+  if not player or not state then return end
+  local action, targetId = M.surveyAction(state, def, enu(player.position))
+  if action then command({ action = action, targetId = targetId }) end
 end
 
 return {
@@ -74,12 +122,14 @@ return {
   interface = {
     -- The live state, for probes and HUD adapters: read it, never change it.
     state = function() return state end,
+    -- The deployed base on B01, or nil while it is in the pack.
+    station = function() return station end,
   },
   engineHandlers = {
     onInit = function() state = M.new(def) end,
     onUpdate = onUpdate,
     onPlayerAdded = function(player) allowed = nil updateSaving(player) end,
-    onSave = function() return { mission = M.save(state), commandId = commandId } end,
+    onSave = function() return { mission = M.save(state), commandId = commandId, station = station } end,
     onLoad = function(data)
       local events
       state, events = M.load(def, data and data.mission)
@@ -88,13 +138,15 @@ return {
         state, events = M.new(def), {}
       end
       commandId = data and data.commandId or 0
-      dodging, damaged, allowed = false, false, nil
+      station = data and data.station or nil
+      dodging, damaged, allowed, barShown = false, false, nil, true
       -- The player may not be in the world yet: tell them next frame.
       for _, e in ipairs(events) do print('DATUM_MISSION event=' .. e.type .. ' cause=' .. tostring(e.cause)) end
     end,
   },
   eventHandlers = {
     DatumCommand = command,
+    DatumSurveyAction = surveyAction,
     DatumDodge = function(e) dodging = e.phase == 'start' end,
     DatumPlayerHurt = function() damaged = true end,
   },

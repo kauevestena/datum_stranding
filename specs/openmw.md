@@ -166,9 +166,21 @@ The last M0b PR. `content/scripts/datum/mission.lua`, a global script, owns the 
 | A probe run on Hard at the 18 m edge (the domain tests cover it) | M4b. |
 | The dodge on slopes and inside a mark's setup radius | M2, with the marks. |
 | Saves during an occupation, after an acceptance and after delivery (the domain tests discard an in-flight occupation on load) | M2 and M3. |
-| Autosaves (rest and checkpoint) against the refusal rule, and the main menu's save entry | M2, with the refuge-only saving it delivers. |
-| The engine's generic refusal line beside the slice's, and record names (the tools, the creature's tooltip) that are not localized | M2, with the HUD. |
+| Autosaves (rest and checkpoint) against the refusal rule, and the main menu's save entry | M2.3, with the checkpoints. |
+| The engine's generic refusal line beside the slice's, and record names (the tools, the creature's tooltip) that are not localized | M2.2, with the field HUD. |
 | Traps and the hunch arc | M4b. |
+
+## M2.1 survey action and HUD (5 December 2026)
+
+The first M2 PR. E now sends the survey action: `content/scripts/datum/mission.lua` asks the domain which action applies where the player stands (`M.surveyAction`: Install, Observe or Submit at B01 or a point, nothing elsewhere) and runs it as a command. The deployed base stands on B01 while the mission says it is out of the pack. `content/scripts/datum/hud.lua` draws the HUD's top-left, top-centre and bottom-centre regions from `domain/hud.lua`, which maps every reason and event to its string key and arguments, with headless tests that each key exists in both languages with its placeholders. `tools/gen_hud.py` generates one icon shape per feedback state. The probe ran these checks in the persistence scene ([captures](evidence/m2/hud-views.jpg): the setup bar, the missing-points reason).
+
+| Check | Result | Consequence |
+| --- | --- | --- |
+| Install with E | E at 0.7 m from B01, with the base in the pack, installs it: one base station stands on the mark (`DATUM_BASE placed`), none before (`DATUM_BASE carried`). After a save at 26 s of setup and a load, exactly one station is on B01 (`DATUM_LOAD restored`). The probe first stood 1.0 m away and the install was refused with its reason: the install radius is 1 m in three dimensions. | A runtime-created object kept in a script's saved data survives a load without a duplicate. |
+| Reasons on the message line | A refused quick save shows "You can only save inside the refuge." (`DATUM_HUD refused`). E at B01 before activation is Submit, refused with "The base is not online yet." (`DATUM_HUD wrong-phase`). Leaving the setup radius shows the reset line and hides the bar (`DATUM_HUD reset`). After activation, E at B01 lists the five missing points (`DATUM_HUD missing`). | The domain decides each message; the adapter only formats it. |
+| Setup bar | While the base initializes, the bottom-centre bar shows INITIALIZING with whole seconds counted down from the elapsed time (`DATUM_HUD setup`). | |
+| The engine's HUD | `I.UI.setHudVisibility(false)` hides the engine's bars, weapon and spell icons and minimap. The slice's HUD has its own layer (`DatumHUD`, after `HUD`), which stays visible. | F11 (Toggle HUD) no longer hides the slice's HUD: M2.2 handles it. |
+| E and the engine's activation | A trigger handler cannot cancel the engine's own activation, so E still activates what the crosshair points at. Survey sites hold nothing activatable. | Clues stay outside survey context, as the layout already requires. |
 
 ## Candidate interfaces and required proofs
 

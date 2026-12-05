@@ -3,7 +3,8 @@
 -- applies the fixture's jump rule through the engine's Jumping control switch
 -- (M0a.2d) and keeps the refuge safe (M0b.1): a creature never damages a
 -- protected player (encounter tuning). M0b.3: a quick save outside the
--- refuge names why it is refused. M0b.2: a facão cut clears brush in
+-- refuge names why it is refused (on the HUD's message line since M2.1).
+-- M2.1: E sends the survey action. M0b.2: a facão cut clears brush in
 -- reach, and the player's steps, cuts and shots make noises the encounter
 -- director passes to the ants that hear them, and Space (the jump key, with
 -- jump disabled) dodges.
@@ -12,7 +13,6 @@ local core = require('openmw.core')
 local input = require('openmw.input')
 local self = require('openmw.self')
 local types = require('openmw.types')
-local ui = require('openmw.ui')
 local I = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local M = require('domain.mission')
@@ -132,7 +132,15 @@ input.registerTriggerHandler('Jump', async:callback(startDodge))
 -- Saving outside the refuge: the engine refuses it (scripts/datum/mission.lua
 -- holds CharGenState) with its own generic line; this names the reason.
 input.registerTriggerHandler('QuickSave', async:callback(function()
-  if not protected() then ui.showMessage(core.l10n('DS')('hud.message.saveRefused')) end
+  if not protected() then self:sendEvent('DatumHudMessage', { key = 'hud.message.saveRefused' }) end
+end))
+
+-- E, the survey action: the mission script picks Install, Observe or Submit
+-- for where the player stands, or nothing outside survey context, where the
+-- engine's own activation runs as usual (M2.1).
+input.registerTriggerHandler('Activate', async:callback(function()
+  if core.isWorldPaused() then return end
+  core.sendGlobalEvent('DatumSurveyAction', {})
 end))
 
 -- Registered after the built-in damage handler, so it runs first and stops
