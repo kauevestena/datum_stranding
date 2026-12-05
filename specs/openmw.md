@@ -165,9 +165,9 @@ The last M0b PR. `content/scripts/datum/mission.lua`, a global script, owns the 
 | The workstation capture, the reference hardware (Q06) and the L02 result | Project owner, before M6. |
 | A probe run on Hard at the 18 m edge (the domain tests cover it) | M4b. |
 | The dodge on slopes and inside a mark's setup radius | M4a, with the field routes. |
-| Saves after an acceptance (M3.2, with the clues kept through a load) and after delivery (M5). Every mark is outside the refuge, so no manual save falls during an occupation; a load discards one (domain tests). | M3.2 and M5. |
+| Saves after delivery (saves after the acceptances passed in [M3.2](#m32-paths-and-clues-5-december-2026)). Every mark is outside the refuge, so no manual save falls during an occupation; a load discards one (domain tests). | M5. |
 | Rest autosaves and the main menu's save entry against the refusal rule (the checkpoint autosaves passed in [M2.3](#m23-inventory-and-checkpoints-5-december-2026)) | M4a, with incapacitation and the checkpoint restores. |
-| The engine's generic refusal line beside the slice's ([M2.2](#m22-rtk-panel-and-field-hud-5-december-2026)), and record names (the tools in the inventory, the creature's tooltip) that are not localized | M6, with the language review. |
+| The engine's generic refusal line beside the slice's ([M2.2](#m22-rtk-panel-and-field-hud-5-december-2026)), and record names (the tools in the inventory, the creature's tooltip, the clue props) that are not localized | M6, with the language review. |
 | Traps and the hunch arc | M4b. |
 
 ## M2.1 survey action and HUD (5 December 2026)
@@ -221,6 +221,20 @@ The first M3 PR. The probe observes the five marks with E once the base is activ
 | Cancel and interrupt | E during P02's dwell cancels it: "Observation of P02 cancelled.", the bar hides and P02 stays pending (`DATUM_HUD observing`, `cancelled`). Drawing the facão during P03's dwell interrupts it with its cause, and P03 stays pending (`interrupted`). Both are then observed again and accepted. | A stow asked for while the draw animation still plays is ignored by the engine; the probe asks again until the weapon is away. A player's stow key is handled by the engine itself. |
 | Return objective | The fifth acceptance shows "All points recorded. Submit at B01." and the pending line reads "All points recorded" (`DATUM_HUD return`). | Submission and the report are M5. |
 | The engine probe's save refusal | In one CI run the key press landed quickly and the 3 s refusal line had expired by the check, though the save was refused. The check now runs while the line is up. | |
+
+## M3.2 paths and clues (5 December 2026)
+
+The second M3 PR. The four clue props are now activators (`ds_field_book`, `ds_logger`, `ds_notice`, `ds_memorial`, ACTI records from `tools/gen_props.py`). E on one is the engine's activation: the mission script catches it with an activation handler, collects the clue in the ledger and opens the pack journal at its entry; the engine's own activation does nothing. `content/scripts/datum/journal.lua` replaces the engine's journal window, so J and Esc open and close it and the game pauses while it is open. It lists the briefing and the found clues in fixture order (`domain/journal.lua`), with the selected entry's text beside the list and the clue count below. The briefing opens by itself at the spawn of a new game. The probe walks the four path legs as a player would, with the run key and the mouse aim, and activates each prop with the engine's own activation ([captures](evidence/m3/journal-views.jpg): the briefing at the spawn and the field book in English, and the same in Brazilian Portuguese).
+
+| Check | Result | Consequence |
+| --- | --- | --- |
+| Both paths walked | From P01 to P04 by the sheltered path, from P02 to P04 by the weed cut once BR01 is cleared (it is cut earlier in the run, `DATUM_TOOLS brush`), P04 to P05 by the final leg, and from B01 to the relay repeater (`DATUM_PATH`). English: sheltered path 21.8 s, weed cut 13.7 s, final leg 9.7 s, repeater path 16.2 s. Brazilian Portuguese: sheltered path 22.2 s, weed cut 14.0 s, final leg 9.9 s, repeater path 16.7 s. | The walk re-aims at each vertex every 1.5 s and counts a vertex passed within 2.5 m to the side as reached. A stuck leg prints where it stopped and keeps a capture. A re-aim is a teleport from a player script, which lands a frame or two later at the position it was sent from, so the walk records a vertex as reached when it is, not by measuring again after a teleport may have landed. |
+| The repeater cutting | The first walk stopped at the ridge on the repeater path: its cutting was 4 m wide and the floor between the 2 to 3 m walls was about 1 m. The corridor is now 6 m wide ([world layout](world-layout.md)), and the walk takes it. | |
+| Each clue once, one entry | E on each prop adds its clue and opens the journal at its entry, with "Clue K01 added to journal." on the message line (`DATUM_CLUE`, `DATUM_JOURNAL`, `DATUM_HUD clue-found`). E on the field book again opens its entry with no message and no second entry (`K01-again`). | |
+| The briefing | At the spawn the journal is open at the briefing, with no clues (`DATUM_JOURNAL briefing`). It stays in the list as the first entry, so it can be read again. | The briefing does not open again after a load. |
+| Clues through a load | With K01 to K03 read and the five points recorded, a quick save at B01. K04 is read after the save, then F9. The ledger has K01 to K03, five observations and the RETURN phase, and the journal lists the briefing and K01 to K03 (`DATUM_SAVE after-survey`, `DATUM_LOAD after-survey`, `DATUM_JOURNAL restored`). | A save after the acceptances keeps them; a clue read after the save is lost with the rest of that play. Clues kept through incapacitation are M4a. |
+| Record names | The props' tooltip names come from the records and are English in both locales. | M6, with the other record names. |
+| CI budget | The engine probe now runs 540 s per locale, in a 25-minute job. | |
 
 ## Candidate interfaces and required proofs
 
