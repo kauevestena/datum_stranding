@@ -777,9 +777,11 @@ local function persistSteps(steps)
       print(('DATUM_TIMER reset ok=%s'):format(tostring(missionEv.SETUP_RESET ~= nil)))
       hud('reset', function(v) return v.messageKey == 'hud.message.setupReset' and v.progressKind == nil end)
     end })
-  -- Back in: 26 s of setup, then a quick save in the refuge.
-  table.insert(steps, { dur = 26.0, tick = shotAfter('hud-setup', 20), start = function() stand(B, OUT) end })
-  table.insert(steps, { dur = 3.0, start = function() before = saves persist('gate', { label = 'refuge' }) print('DATUM_KEY F5') end })
+  -- Back in: a quick save in the refuge at about 29 s of setup (F03's load
+  -- at 29 s), done as soon as the save is written, before the activation.
+  table.insert(steps, { dur = 28.0, tick = shotAfter('hud-setup', 20), start = function() stand(B, OUT) end })
+  table.insert(steps, { dur = 1.5, start = function() before = saves persist('gate', { label = 'refuge' }) print('DATUM_KEY F5') end,
+    done = function() return saves > before end })
   table.insert(steps, { dur = 0.1, start = function()
       print(('DATUM_SAVE refuge ok=%s saves=%d'):format(tostring(saves == before + 1), saves - before))
     end })
