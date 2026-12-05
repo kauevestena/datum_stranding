@@ -172,6 +172,10 @@ for check in K01 K01-again K02 K03 K04; do
 done
 grep -q "DATUM_JOURNAL briefing ok=true" "$log" || { echo "NO BRIEFING AT THE SPAWN"; status=1; }
 grep -q "DATUM_HUD clue-found ok=true" "$log" || { echo "HUD CHECK FAILED: clue-found"; status=1; }
+# The encounter in the field, with levels from the settings page (M4a.2).
+for check in settings-easy spawn-medium detect cover dodge easy-pursuit easy-harmless easy-gone; do
+  grep -q "DATUM_FIELD $check ok=true" "$log" || { echo "FIELD CHECK FAILED: $check"; status=1; }
+done
 # Incapacitation restores the latest checkpoint (M4a.1): before the base is
 # installed, and after two points.
 for check in entry after-two; do
@@ -189,6 +193,8 @@ if [ "$display" = xvfb ]; then
     grep -q "DATUM_MENU $check ok=true" "$log" || { echo "MENU CHECK FAILED: $check"; status=1; }
     grep -q "DATUM_MENU $check-closed ok=true" "$log" || { echo "MENU CHECK FAILED: $check-closed"; status=1; }
   done
+  # A boundary attack repeated after the load (M4a.2).
+  grep -q "DATUM_ENC veto-after-load ok=true" "$log" || { echo "ENCOUNTER CHECK FAILED: veto-after-load"; status=1; }
   # After the five points and the load (M4a.1).
   grep -q "DATUM_RECOVERY after-five ok=true" "$log" || { echo "RECOVERY CHECK FAILED: after-five"; status=1; }
   grep -q "DATUM_HUD recovery-after-five ok=true" "$log" || { echo "RECOVERY HUD CHECK FAILED: after-five"; status=1; }

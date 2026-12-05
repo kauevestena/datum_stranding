@@ -3,6 +3,11 @@
 -- patrol and removed when it loses it (perils.populationChange); ants that
 -- stay get the new level's stats live. Each ant runs scripts/datum/creature.lua.
 -- M4a.1: a checkpoint restore puts every ant back at its patrol's start.
+-- M4a.2 (specs/difficulty.md): a level with fewer ants dismisses the surplus
+-- ones, which turn non-hostile, walk away and are removed once the player
+-- cannot see them; a level with more spawns each added ant at the first spawn
+-- node out of the player's sight and at least 40 m away, retrying each second
+-- (the player script reports which spawn nodes it can see).
 local types = require('openmw.types')
 local world = require('openmw.world')
 local util = require('openmw.util')
@@ -11,6 +16,7 @@ local V = require('scripts.datum.valley')
 local P = require('domain.perils')
 local S = require('domain.survey')
 local F = require('domain.field')
+local C = require('domain.creature')
 local def = require('domain.fixtures.relay_01')
 
 local RECORD = 'ds_mutant_ant'
@@ -21,6 +27,10 @@ local populated = false
 local ants = {}    -- patrol id -> ant object
 local leaving = {} -- ants to remove once they are in the world
 local modes = {}   -- patrol id -> last reported mode
+local dismissed = {} -- ants walking away after a level change, until out of sight
+local pending = {}   -- patrol ids added by a level change, waiting for a spawn node
+local sight = nil    -- spawn node index -> seen by the player (the player script's last report)
+local retry = 0      -- seconds until the next spawn attempt
 
 local function patrol(id)
   for _, p in ipairs(def.layout.patrols) do if p.id == id then return p end end
@@ -84,6 +94,59 @@ local function despawn(id)
   removeWhenPlaced()
 end
 
+-- An added ant at a spawn node, joining its patrol at the nearest node.
+local function spawnAtNode(id, i)
+  local at = def.layout.spawnNodesM[i]
+  local nodes = patrol(id).nodesM
+  local join = C.nearestNode(def, id, at)
+  local ant = world.createObject(RECORD)
+  ant:addScript(SCRIPT, { patrolId = id, level = level, node = join })
+  place(ant, at, nodes[join])
+  ants[id], modes[id] = ant, 'patrol'
+  print(('DATUM_ENC spawned id=%s node=%d'):format(id, i))
+end
+
+local function trySpawns(dt)
+  if next(pending) == nil then return end
+  retry = retry - dt
+  if retry > 0 then return end
+  retry = 1
+  local X = playerEnu()
+  for _, id in ipairs(P.population(def, level)) do
+    if pending[id] then
+      local i = sight and P.spawnNode(def, X, sight) or nil
+      if i then
+        pending[id] = nil
+        spawnAtNode(id, i)
+      end
+    end
+  end
+end
+
+local function dismiss(id)
+  local ant = ants[id]
+  ants[id], modes[id] = nil, nil
+  if ant and ant:isValid() and not types.Actor.isDead(ant) then
+    dismissed[#dismissed + 1] = ant
+    ant:sendEvent('DatumDismiss', {})
+  elseif ant then
+    leaving[#leaving + 1] = ant
+  end
+end
+
+-- A dismissed ant the player cannot see any more: remove it.
+local function gone(e)
+  for i, ant in ipairs(dismissed) do
+    if ant == e.object then
+      table.remove(dismissed, i)
+      leaving[#leaving + 1] = ant
+      print(('DATUM_ENC gone id=%s'):format(tostring(e.id)))
+      break
+    end
+  end
+  removeWhenPlaced()
+end
+
 local function populate()
   populated = true
   for _, id in ipairs(P.population(def, level)) do
@@ -94,6 +157,8 @@ end
 -- A checkpoint restore (M4a.1): every ant of the level back at the first node
 -- of its patrol, patrolling, at full health; a defeated ant comes back.
 local function resetPatrols()
+  for _, ant in ipairs(dismissed) do leaving[#leaving + 1] = ant end
+  dismissed, pending = {}, {}
   for _, id in ipairs(P.population(def, level)) do
     local ant = ants[id]
     if ant and (not ant:isValid() or types.Actor.isDead(ant)) then
@@ -115,11 +180,16 @@ local function setLevel(newLevel)
   assert(P.isLevel(newLevel), 'unknown difficulty ' .. tostring(newLevel))
   local change = P.populationChange(def, level, newLevel)
   level = newLevel
-  for _, id in ipairs(change.remove) do despawn(id) end
+  for _, id in ipairs(change.remove) do
+    if pending[id] then pending[id] = nil else dismiss(id) end
+  end
   for id, ant in pairs(ants) do
     if ant:isValid() then ant:sendEvent('DatumLevel', { level = level }) end
   end
-  for _, id in ipairs(change.add) do spawn(id) end
+  for _, id in ipairs(change.add) do
+    if not ants[id] then pending[id] = true end
+  end
+  retry = 0
 end
 
 return {
@@ -129,6 +199,9 @@ return {
     resetPatrols = resetPatrols,
     setLevel = setLevel,
     ants = function() return ants end,
+    -- Ants walking away after a level change, and patrol ids waiting to spawn.
+    dismissed = function() return dismissed end,
+    pending = function() return pending end,
     mode = function(id) return modes[id] end,
     -- Move an ant (ENU) facing a point and send it back to patrol from `node`.
     place = function(id, at, towards, node)
@@ -139,19 +212,25 @@ return {
     end,
   },
   engineHandlers = {
-    onUpdate = function()
+    onUpdate = function(dt)
       if #leaving > 0 then removeWhenPlaced() end
       if not populated and world.players[1] then populate() end
+      if dt > 0 then trySpawns(dt) end
     end,
-    onSave = function() return { level = level, ants = ants, populated = populated } end,
+    onSave = function()
+      return { level = level, ants = ants, populated = populated, dismissed = dismissed, pending = pending }
+    end,
     onLoad = function(data)
       if not data then return end
       level, ants, populated = data.level or level, data.ants or {}, data.populated == true
+      dismissed, pending = data.dismissed or {}, data.pending or {}
       for id in pairs(ants) do modes[id] = 'patrol' end
     end,
   },
   eventHandlers = {
     DatumSetDifficulty = function(e) setLevel(e.level) end,
+    DatumCreatureGone = gone,
+    DatumSpawnSight = function(e) sight = e.visible end,
     DatumCreatureMode = function(e) modes[e.id] = e.mode end,
     -- A noise from the player: every ant that hears it investigates.
     DatumNoise = function(e)

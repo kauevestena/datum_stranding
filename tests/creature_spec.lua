@@ -207,6 +207,40 @@ describe("creature", function()
     end)
   end)
 
+  describe("dismissal", function()
+    it("cancels an attack in progress and walks away to the farthest spawn node", function()
+      local st = C.new(def, "C3")
+      local player = { 60, 70, 0 }
+      run(def, "medium", st, { 60, 50 }, { player = function() return player end }, 12,
+        function(s) return s.mode == "attack" end)
+      C.dismiss(def, st, { 60, 69 }, player)
+      assert.are.equal("leave", st.mode)
+      local far, farD = nil, -1
+      for i, n in ipairs(def.layout.spawnNodesM) do
+        if S.distH(player, n) > farD then far, farD = i, S.distH(player, n) end
+      end
+      assert.are.equal(far, st.leave)
+      -- In sight, unprotected, hurt and loud: it strikes nothing and leaves.
+      local log = run(def, "medium", st, { 60, 69 }, { player = function() return player end,
+        hurt = function() return true end, noise = function() return player end }, 3)
+      for _, e in ipairs(log) do
+        assert.is_falsy(e.cmd.strike)
+        assert.is_falsy(e.cmd.windup)
+        assert.is_false(e.cmd.gone)
+        assert.are.equal("leave", e.mode)
+      end
+      assert.is_true(S.distH(log[#log].X, player) > S.distH({ 60, 69 }, player))
+    end)
+
+    it("is gone once the player cannot see it", function()
+      local st = C.new(def, "C1")
+      C.dismiss(def, st, { 70, 100 }, { 0, 0, 0 })
+      local log = run(def, "medium", st, { 70, 100 }, { player = function() return { 0, 0, 0 } end, clear = false }, 0.1)
+      assert.is_true(log[1].cmd.gone)
+      assert.is_true(C.step(def, "medium", st, { X = { 70, 100, 0 } }, 0.05).gone)
+    end)
+  end)
+
   describe("noise", function()
     it("investigates a noise outside the refuge and ignores one inside it", function()
       local st = C.new(def, "C3")
