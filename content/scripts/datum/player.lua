@@ -24,19 +24,22 @@ local def = require('domain.fixtures.relay_01')
 -- Speed stays 0, so the addon's walk and run speeds are the fixture's; only
 -- a dodge raises it.
 -- M2.3: the surveyor wears the rover pack, attached to the root bone so its
--- antenna stays level (M0a.2e).
+-- antenna stays level (M0a.2e). It is attached on the first update after a
+-- start, a load or a cell change: added from onInit, it did not show.
 local PACK_VFX = 'datum_rover_pack'
+local packWorn = false
 local function wearPack()
   anim.removeVfx(self, PACK_VFX)
   anim.addVfx(self, types.Static.records['ds_rover_pack'].model,
     { boneName = 'Bip01', loop = true, vfxId = PACK_VFX, useAmbientLight = false })
+  packWorn = true
 end
 
 local function applyControlRules()
   types.Player.setControlSwitch(self, types.Player.CONTROL_SWITCH.Jumping,
     def.encounter.player.jumpEnabled == true)
   types.Actor.stats.attributes.speed(self).base = 0
-  wearPack()
+  packWorn = false
 end
 
 local function enu()
@@ -186,6 +189,7 @@ return {
     onLoad = applyControlRules,
     onActive = applyControlRules,
     onUpdate = function(dt)
+      if not packWorn then wearPack() end
       if dt <= 0 then return end
       updateDodge(dt)
       footsteps(dt)
