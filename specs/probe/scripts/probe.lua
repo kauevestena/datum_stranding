@@ -872,7 +872,15 @@ local function surveySteps(steps)
     Actor.setEquipment(self, { [Actor.EQUIPMENT_SLOT.CarriedRight] = Actor.inventory(self):find('ds_facao') })
     Actor.setStance(self, Actor.STANCE.Weapon)
   end
+  -- A stow asked for while the draw animation still plays is ignored, so it
+  -- is asked again every frame of the step until the weapon is away.
   local function stow() Actor.setStance(self, Actor.STANCE.Nothing) end
+  local function stowStep()
+    table.insert(steps, { dur = 3.0, start = stow, tick = function()
+        if Actor.getStance(self) ~= Actor.STANCE.Nothing then stow() end
+      end,
+      done = function() return t - stepStart > 0.5 and Actor.getStance(self) == Actor.STANCE.Nothing end })
+  end
   local function off(m, dx, dy) return { m[1] + dx, m[2] + dy, m[3] } end
   local function shotAfter(name, delay)
     return function(st)
@@ -906,9 +914,9 @@ local function surveySteps(steps)
       table.insert(steps, { dur = 1.0, start = press })
       table.insert(steps, { dur = 0.5, start = function()
           hud('hands-busy', function(v) return v.messageKey == 'hud.reason.HANDS_BUSY' end)
-          stow()
-          stand(off(p.markM, -1.5, 0), p.markM)
         end })
+      stowStep()
+      table.insert(steps, { dur = 0.2, start = function() stand(off(p.markM, -1.5, 0), p.markM) end })
       table.insert(steps, { dur = 1.0, start = function() end })
       table.insert(steps, { dur = 1.0, start = press })
       table.insert(steps, { dur = 0.5, start = function()
@@ -938,12 +946,12 @@ local function surveySteps(steps)
         done = function() return missionEv.DWELL_STARTED ~= nil end })
       table.insert(steps, { dur = 0.5, start = function() end })
       table.insert(steps, { dur = 1.5, start = draw, done = function() return missionEv.DWELL_INTERRUPTED ~= nil end })
-      table.insert(steps, { dur = 0.8, start = function()
+      table.insert(steps, { dur = 0.3, start = function()
           hud('interrupted', function(v)
             return v.messageKey == 'hud.message.dwellInterrupted' and v.pending:find(p.id, 1, true) ~= nil
           end)
-          stow()
         end })
+      stowStep()
     end,
     -- On the obstructed patch the reading is LOW_QUALITY; the mark itself,
     -- half a metre west, is clear.

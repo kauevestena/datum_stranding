@@ -387,7 +387,9 @@ end
 
 -- M3.1: an observation recorded in the engine against the fixture's golden
 -- case at that mark (same position and cover class): class, H, V and the
--- baseline, with the ground mark reduced exactly.
+-- baseline, and the ground mark reduced exactly into the register's frame
+-- (the base's registered coordinates plus the mark's offset from B01, as in
+-- the fixture's reduction cases).
 local function surveyCommand(e)
   local Mi = I.DatumMission.state()
   if e.cmd == 'obs' then
@@ -404,7 +406,10 @@ local function surveyCommand(e)
       check(math.abs(o.H - g.expectedMm[1]) < 0.1 and math.abs(o.V - g.expectedMm[2]) < 0.1, 'H/V')
       check(not g.expectedBaselineM or math.abs(o.baselineM - g.expectedBaselineM) < 0.1, 'baseline')
       check(o.baseId == def.base.id, 'base')
-      for i = 1, 3 do check(math.abs(o.groundM[i] - p.markM[i]) < 0.001, 'ground') end
+      local reg, b = def.base.registeredM, def.base.markM
+      local ground = true
+      for i = 1, 3 do ground = ground and math.abs(o.groundM[i] - (reg[i] + p.markM[i] - b[i])) < 0.001 end
+      check(ground, 'ground')
     end
     print(('DATUM_OBS %s ok=%s why=%s class=%s H=%.3f V=%.3f d=%.3f expected=%s %s/%s'):format(e.id, tostring(ok), why,
       o and o.class or '-', o and o.H or -1, o and o.V or -1, o and o.baselineM or -1, g and g.expected or '-',
