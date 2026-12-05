@@ -49,6 +49,14 @@ def gmst_float(name, value):
     return record("GMST", [sub("NAME", zstr(name)), sub("FLTV", struct.pack("<f", value))])
 
 
+def scpt(record_id, text):
+    """MWScript from source only: the header counts no variables and the
+    compiled data is empty, so the engine compiles the text on load (as the
+    template's own scripts do). Overrides a master's script of the same id."""
+    schd = record_id.encode("ascii")[:31].ljust(32, b"\0") + struct.pack("<5I", 0, 0, 0, 0, 0)
+    return record("SCPT", [sub("SCHD", schd), sub("SCDT", b""), sub("SCTX", text.encode("ascii"))])
+
+
 def ltex(record_id, index, texture):
     return record("LTEX", [sub("NAME", zstr(record_id)), sub("INTV", struct.pack("<I", index)),
                            sub("DATA", zstr(texture))])

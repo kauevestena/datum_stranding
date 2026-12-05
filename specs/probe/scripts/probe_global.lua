@@ -295,9 +295,86 @@ local function kitCommand(e)
   end
 end
 
+-- M0b.3: persistence. The world as the probe sees it: every ant's health
+-- and mode, the mission's timer and epoch, the save gate. onSave keeps the
+-- snapshot taken at the moment of the save, so the probe can compare the
+-- world after the load with it.
+local function persistSnapshot()
+  local E, Mi = I.DatumEncounter, I.DatumMission.state()
+  local ants = {}
+  for id, ant in pairs(E.ants()) do
+    if ant:isValid() and ant.count > 0 then
+      local h = types.Actor.stats.dynamic.health(ant)
+      ants[id] = { base = h.base, current = h.current, mode = E.mode(id) }
+    end
+  end
+  local player = world.players[1]
+  return {
+    level = E.level(), ants = ants, epoch = Mi.epoch, phase = Mi.phase, base = Mi.base.state,
+    setup = Mi.base.setupElapsed, chargen = world.mwscript.getGlobalVariables(player).chargenstate,
+    rounds = types.Actor.inventory(player):countOf('ds_pistol_round'),
+    brush = I.DatumField.cleared('BR01'),
+  }
+end
+local function describe(snap)
+  local ids = {}
+  for id in pairs(snap.ants) do ids[#ids + 1] = id end
+  table.sort(ids)
+  local parts = {}
+  for _, id in ipairs(ids) do
+    local a = snap.ants[id]
+    parts[#parts + 1] = ('%s:%.0f/%.0f:%s'):format(id, a.current, a.base, tostring(a.mode))
+  end
+  return ('level=%s ants=%s epoch=%d phase=%s base=%s setup=%.2f chargen=%d rounds=%d brush=%s'):format(
+    snap.level, table.concat(parts, ','), snap.epoch, snap.phase, snap.base, snap.setup, snap.chargen,
+    snap.rounds, tostring(snap.brush))
+end
+local atSave = nil   -- the snapshot taken by the last save (restored by a load)
+local function persistCommand(e)   -- e.since: seconds since the load (restored)
+  local now = persistSnapshot()
+  if e.cmd == 'gate' then
+    print(('DATUM_SAVE gate label=%s %s'):format(e.label, describe(now)))
+  elseif e.cmd == 'live' then
+    -- Stats changed during a pursuit: the ant still pursues, at the new level's health.
+    local a = now.ants[e.id]
+    local want = require('domain.fixtures.relay_01').encounter.difficulties[now.level].creatureHealth
+    local ok = a ~= nil and a.base == want and a.mode == 'pursue'
+    print(('DATUM_LOAD live ok=%s id=%s %s'):format(tostring(ok), e.id, describe(now)))
+  elseif e.cmd == 'restored' then
+    local ok, why = atSave ~= nil, atSave and '' or 'no save'
+    if atSave then
+      local function check(cond, what) if not cond then ok, why = false, why .. what .. ';' end end
+      check(now.level == atSave.level, 'level')
+      for id, a in pairs(atSave.ants) do
+        local b = now.ants[id]
+        check(b ~= nil and b.base == a.base and math.abs(b.current - a.current) < 0.01, 'ant ' .. id)
+        check(b ~= nil and b.mode == a.mode, 'mode ' .. id)
+      end
+      for id in pairs(now.ants) do check(atSave.ants[id] ~= nil, 'extra ' .. id) end
+      check(now.epoch == atSave.epoch + 1, 'epoch')
+      -- The timer picks up where the save left it and has run since the load.
+      local ran = now.setup - atSave.setup
+      check(now.phase == atSave.phase and ran >= -0.01 and ran <= (e.since or 0) + 0.3, 'timer')
+      check(now.rounds == atSave.rounds and now.brush == atSave.brush, 'kit')
+      check(now.chargen == -1, 'gate')
+    end
+    print(('DATUM_LOAD restored ok=%s why=%s'):format(tostring(ok), why))
+    print('DATUM_LOAD saved ' .. (atSave and describe(atSave) or '-'))
+    print('DATUM_LOAD now ' .. describe(now))
+  end
+end
+
 return {
-  engineHandlers = { onUpdate = onUpdate },
+  engineHandlers = {
+    onUpdate = onUpdate,
+    onSave = function()
+      atSave = persistSnapshot()
+      return { atSave = atSave, ran = ran }
+    end,
+    -- After a load the start-up checks have run: never reset the level again.
+    onLoad = function(data) atSave, ran = data and data.atSave, data ~= nil and data.ran == true end,
+  },
   eventHandlers = { DatumTeleport = teleportPlayer, DatumAnt = antCommand, DatumKit = kitCommand,
     DatumEnc = encReport, DatumCreatureMode = encMode, DatumTools = toolsCommand,
-    DatumCreatureHurt = creatureHurt },
+    DatumCreatureHurt = creatureHurt, DatumPersist = persistCommand },
 }

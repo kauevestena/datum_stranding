@@ -689,6 +689,88 @@ local function dodgeSteps(steps)
       report('wall', function(e, n) return n == 1 and e.moved < 1.2 end)
     end })
 end
+-- M0b.3: persistence. A quick save outside the refuge is refused; the base's
+-- setup timer resets when the player leaves its radius; stats change during
+-- a pursuit; a quick save in the refuge keeps the live ants, the timer and
+-- the kit, and a quick load restores them. The keys are pressed in the game
+-- window (DATUM_KEY, Xvfb only), so the probe resumes after the load at the
+-- step its onSave named.
+local saves, resumeStep, loaded, loadedAt = 0, nil, false, nil
+local missionEv = {}
+local function persistSteps(steps)
+  local health = types.Actor.stats.dynamic.health(self)
+  local function persist(cmd, e) e = e or {} e.cmd = cmd core.sendGlobalEvent('DatumPersist', e) end
+  local function enc(cmd, e) e = e or {} e.cmd = cmd core.sendGlobalEvent('DatumEnc', e) end
+  local function stand(at, towards)
+    stop()
+    lockInput(true)
+    local p = V.toEngine(at)
+    teleportTo({ p[1], p[2], p[3] + 100 }, true, V.yawTowards(at, towards))
+  end
+  local function shotAfter(name, delay)
+    return function(st)
+      if not st.shot and t - stepStart > delay then st.shot = true print('DATUM_SHOT ' .. name) end
+    end
+  end
+  local P0, A0 = { -22, 18, 0 }, { -38, 30, 0 }
+  local B, OUT = { 0.5, 0, 0 }, { 5, 0, 0 }   -- at B01, and 5 m away: outside its 3 m setup radius
+  local before
+  table.insert(steps, { dur = 1.5, start = function()
+      health.base, health.current = 100, 100
+      enc('level', { level = 'medium' })
+      encMode = {}
+      stand(P0, A0)
+    end })
+  table.insert(steps, { dur = 3.0, tick = shotAfter('save-refused', 0.8),
+    start = function() before = saves print('DATUM_KEY F5') end })
+  table.insert(steps, { dur = 0.1, start = function()
+      persist('gate', { label = 'exposed' })
+      print(('DATUM_SAVE refused ok=%s saves=%d'):format(tostring(saves == before), saves - before))
+    end })
+  -- Stats changed during a pursuit: Medium to Hard while C1 chases.
+  table.insert(steps, { dur = 10.0, start = function() enc('place', { id = 'C1', at = A0, towards = P0, node = 1 }) end,
+    done = function() return encMode.pursue ~= nil end })
+  table.insert(steps, { dur = 1.0, start = function() enc('level', { level = 'hard' }) end })
+  table.insert(steps, { dur = 0.1, start = function() persist('live', { id = 'C1' }) end })
+  -- Into the refuge at B01; the base goes down and its setup timer runs.
+  table.insert(steps, { dur = 1.0, start = function() missionEv = {} stand(B, OUT) end })
+  table.insert(steps, { dur = 3.0, start = function() core.sendGlobalEvent('DatumCommand', { action = 'INSTALL' }) end,
+    done = function() return missionEv.BASE_DEPLOYED ~= nil end })
+  table.insert(steps, { dur = 5.0, start = function() end })
+  -- Leaving the setup radius resets the timer.
+  table.insert(steps, { dur = 2.0, start = function() stand(OUT, B) end,
+    done = function() return missionEv.SETUP_RESET ~= nil end })
+  table.insert(steps, { dur = 0.1, start = function()
+      print(('DATUM_TIMER reset ok=%s'):format(tostring(missionEv.SETUP_RESET ~= nil)))
+    end })
+  -- Back in: 26 s of setup, then a quick save in the refuge.
+  table.insert(steps, { dur = 26.0, start = function() stand(B, OUT) end })
+  table.insert(steps, { dur = 3.0, start = function() before = saves persist('gate', { label = 'refuge' }) print('DATUM_KEY F5') end })
+  table.insert(steps, { dur = 0.1, start = function()
+      print(('DATUM_SAVE refuge ok=%s saves=%d'):format(tostring(saves == before + 1), saves - before))
+    end })
+  -- The world moves on (the base activates), then a quick load rolls it back.
+  table.insert(steps, { dur = 8.0, start = function() end, done = function() return missionEv.BASE_ACTIVE ~= nil end })
+  table.insert(steps, { dur = 0.1, start = function()
+      print(('DATUM_TIMER before-load active=%s'):format(tostring(missionEv.BASE_ACTIVE ~= nil)))
+    end })
+  table.insert(steps, { dur = 10.0, start = function() print('DATUM_KEY F9') end })
+  resumeStep = #steps + 1
+  table.insert(steps, { dur = 0.5, start = function() lockInput(true) missionEv = {} end })   -- the ants report
+  table.insert(steps, { dur = 0.1, start = function() persist('restored', { since = loadedAt and t - loadedAt or 0 }) end })
+  table.insert(steps, { dur = 8.0, tick = shotAfter('load-restored', 0.5), start = function() end,
+    done = function() return missionEv.BASE_ACTIVE ~= nil end })
+  table.insert(steps, { dur = 0.1, start = function()
+      local after = missionEv.BASE_ACTIVE and loadedAt and missionEv.BASE_ACTIVE - loadedAt or -1
+      print(('DATUM_TIMER activated ok=%s loaded=%s after=%.2f s'):format(
+        tostring(loaded and missionEv.BASE_ACTIVE ~= nil), tostring(loaded), after))
+    end })
+  table.insert(steps, { dur = 1.0, start = function()
+      enc('level', { level = 'easy' })
+      health.current = health.base
+      lockInput(false)
+    end })
+end
 -- M0a.2e: the survey kit. The base station stands on B01 and the player wears
 -- the rover pack, attached to the root bone so the pack keeps its antenna level.
 local function kitSteps(steps)
@@ -716,6 +798,7 @@ kitSteps(STEPS)
 encounterSteps(STEPS)
 toolSteps(STEPS)
 dodgeSteps(STEPS)
+persistSteps(STEPS)
 locomotionSteps(STEPS)
 fontSteps(STEPS)
 viewSteps(STEPS)
@@ -738,8 +821,25 @@ local function onUpdate(dt)
 end
 
 return {
-  engineHandlers = { onUpdate = onUpdate },
+  engineHandlers = {
+    onUpdate = onUpdate,
+    -- A load resumes the probe at the step after the quick load.
+    onSave = function()
+      saves = saves + 1
+      return { step = resumeStep or step, t = t, frames = frames, saves = saves, origin = origin, mark = mark, samples = samples }
+    end,
+    onLoad = function(data)
+      if not data then return end
+      step, t, frames, saves = data.step, data.t, data.frames, data.saves
+      origin, mark, samples = data.origin, data.mark, data.samples or {}
+      loaded, loadedAt = true, data.t
+      print(('DATUM_LOAD resumed step=%d t=%.1f'):format(step, t))
+    end,
+  },
   eventHandlers = {
+    DatumMissionEvents = function(e)
+      for _, ev in ipairs(e.events) do missionEv[ev.type] = missionEv[ev.type] or t end
+    end,
     DatumAntState = function(e) antState[e.group] = antState[e.group] or t end,
     DatumDodge = function(e) e.t = t dodges[#dodges + 1] = e end,
     DatumEncMode = function(e)

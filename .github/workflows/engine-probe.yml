@@ -35,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install Mesa (software OpenGL/EGL) and Git LFS
-        run: sudo apt-get update && sudo apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri libgl1 libglx-mesa0 git-lfs xvfb imagemagick
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri libgl1 libglx-mesa0 git-lfs xvfb imagemagick xdotool
       - name: Cache engine and template
         uses: actions/cache@v4
         with:

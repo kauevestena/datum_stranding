@@ -2,7 +2,8 @@
 -- game settings in the generated addon (tools/gen_valley.py); this script
 -- applies the fixture's jump rule through the engine's Jumping control switch
 -- (M0a.2d) and keeps the refuge safe (M0b.1): a creature never damages a
--- protected player (encounter tuning). M0b.2: a facão cut clears brush in
+-- protected player (encounter tuning). M0b.3: a quick save outside the
+-- refuge names why it is refused. M0b.2: a facão cut clears brush in
 -- reach, and the player's steps, cuts and shots make noises the encounter
 -- director passes to the ants that hear them, and Space (the jump key, with
 -- jump disabled) dodges.
@@ -11,6 +12,7 @@ local core = require('openmw.core')
 local input = require('openmw.input')
 local self = require('openmw.self')
 local types = require('openmw.types')
+local ui = require('openmw.ui')
 local I = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local M = require('domain.mission')
@@ -97,6 +99,7 @@ local function startDodge()
   drive(F.dodgePace(def, 0, 0))
   noise('dodge')
   self:sendEvent('DatumDodge', { phase = 'start', direction = direction })
+  core.sendGlobalEvent('DatumDodge', { phase = 'start' })
 end
 
 local function endDodge()
@@ -104,6 +107,7 @@ local function endDodge()
   types.Actor.stats.attributes.speed(self).base = 0
   I.Controls.overrideMovementControls(false)
   self:sendEvent('DatumDodge', { phase = 'end', direction = dodge.direction, seconds = dodge.t, from = dodge.from })
+  core.sendGlobalEvent('DatumDodge', { phase = 'end' })
   dodge = nil
   cooldown = def.encounter.dodge.cooldownSeconds
 end
@@ -125,6 +129,12 @@ end
 
 input.registerTriggerHandler('Jump', async:callback(startDodge))
 
+-- Saving outside the refuge: the engine refuses it (scripts/datum/mission.lua
+-- holds CharGenState) with its own generic line; this names the reason.
+input.registerTriggerHandler('QuickSave', async:callback(function()
+  if not protected() then ui.showMessage(core.l10n('DS')('hud.message.saveRefused')) end
+end))
+
 -- Registered after the built-in damage handler, so it runs first and stops
 -- it for creature hits. A creature never damages a protected player; outside
 -- the refuge its hit deals exactly the fixture's damage, with no armor or
@@ -137,7 +147,10 @@ I.Combat.addOnHitHandler(function(attack)
     local damage = attack.damage and attack.damage.health or 0
     local health = types.Actor.stats.dynamic.health(self)
     health.current = math.max(0, health.current - damage)
-    if damage > 0 then core.sound.playSound3d('Health Damage', self) end
+    if damage > 0 then
+      core.sound.playSound3d('Health Damage', self)
+      core.sendGlobalEvent('DatumPlayerHurt', { damage = damage })
+    end
   end
   attack.successful = false
   return false

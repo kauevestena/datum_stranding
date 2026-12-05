@@ -9,7 +9,8 @@
 #
 # Options:
 #   --locale L        preferred locale: en (default) or pt_BR
-#   --display MODE    offscreen (default, no capture) or xvfb (screenshots)
+#   --display MODE    offscreen (default, no capture) or xvfb (screenshots, and
+#                     the save and load checks, which need xdotool)
 #   --seconds N       wall-clock limit for the engine (default 90)
 #   --out DIR         keep the profile, log and screenshots here (default: mktemp)
 #   --extra-data DIR  add one more data directory last (e.g. a font override)
@@ -82,7 +83,7 @@ if [ "$display" = xvfb ]; then
     log=$1; out=$2; shift 2
     "$@" &
     pid=$!
-    hud=0; shots=0
+    hud=0; shots=0; keys=0
     while kill -0 $pid 2>/dev/null; do
       if [ $hud = 0 ] && grep -q "DATUM_PROBE" "$log" 2>/dev/null; then
         hud=1; sleep 1; import -window root "$out/hud-message.png" || true
@@ -92,6 +93,14 @@ if [ "$display" = xvfb ]; then
         shots=$((shots + 1))
         name=$(grep "DATUM_SHOT " "$log" | sed -n "${shots}p" | sed "s/.*DATUM_SHOT //" | tr -cd "a-z0-9-")
         sleep 0.5; import -window root "$out/$name.png" || true
+      done
+      # DATUM_KEY <keysym>: press a key in the game window (quick save F5,
+      # quick load F9), as a player would.
+      k=$(grep -c "DATUM_KEY " "$log" 2>/dev/null || true)
+      while [ "${k:-0}" -gt "$keys" ]; do
+        keys=$((keys + 1))
+        key=$(grep "DATUM_KEY " "$log" | sed -n "${keys}p" | sed "s/.*DATUM_KEY //" | tr -cd "A-Za-z0-9_")
+        xdotool mousemove 640 360 key --delay 120 "$key" || echo "DATUM_KEYFAIL $key" >> "$out/keys.log"
       done
       grep -q "DATUM_VIEWS done" "$log" 2>/dev/null && break
       sleep 0.3
@@ -131,6 +140,14 @@ done
 for check in forward back left cooldown invulnerable wall; do
   grep -q "DATUM_DODGE $check ok=true" "$log" || { echo "DODGE CHECK FAILED: $check"; status=1; }
 done
+grep -q "DATUM_LOAD live ok=true" "$log" || { echo "STATS CHANGE DURING A PURSUIT FAILED"; status=1; }
+grep -q "DATUM_TIMER reset ok=true" "$log" || { echo "SETUP TIMER DID NOT RESET"; status=1; }
+# The save checks press F5 and F9 in the game window: Xvfb only.
+if [ "$display" = xvfb ]; then
+  for check in "SAVE refused" "SAVE refuge" "LOAD restored" "TIMER activated"; do
+    grep -q "DATUM_$check ok=true" "$log" || { echo "PERSISTENCE CHECK FAILED: $check"; status=1; }
+  done
+fi
 for wall in rock pump-house-wall pump-house-door brush; do
   grep -q "DATUM_COLLIDE $wall ok=true" "$log" || { echo "COLLISION CHECK FAILED: $wall"; status=1; }
 done
