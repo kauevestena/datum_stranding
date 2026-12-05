@@ -43,6 +43,8 @@ end
 local function applyControlRules()
   types.Player.setControlSwitch(self, types.Player.CONTROL_SWITCH.Jumping,
     def.encounter.player.jumpEnabled == true)
+  -- Third person only: Tab is the pack status (scripts/datum/plan.lua), not the view switch.
+  types.Player.setControlSwitch(self, types.Player.CONTROL_SWITCH.ViewMode, false)
   types.Actor.stats.attributes.speed(self).base = 0
   packWorn = false
 end

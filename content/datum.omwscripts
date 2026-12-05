@@ -5,5 +5,6 @@ GLOBAL: scripts/datum/mission.lua
 PLAYER: scripts/datum/player.lua
 PLAYER: scripts/datum/hud.lua
 PLAYER: scripts/datum/journal.lua
+PLAYER: scripts/datum/plan.lua
 CUSTOM: scripts/datum/creature.lua
 MENU: scripts/datum/menu.lua

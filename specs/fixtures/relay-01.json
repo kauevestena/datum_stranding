@@ -65,6 +65,7 @@
     "repeaterPathM": [[150, 120, 10], [170, 140, 12], [205, 165, 12]],
     "pumpHouse": {"centerM": [118, 95, 8], "sizeM": [6, 4, 4]},
     "ridgeM": [[140, 140, 14], [200, 150, 16]],
+    "mapBoundsEN": [[-140, -85], [240, 195]],
     "brushPatches": [{"id": "BR01", "centerM": [84, 84, 2], "radiusM": 3}],
     "patrols": [
       {"id": "C1", "minDifficulty": "medium", "nodesM": [[70, 100, 2], [100, 128, 4], [130, 118, 8], [104, 92, 5]]},

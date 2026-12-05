@@ -710,6 +710,69 @@ end
 -- step its onSave named.
 local saves, resumeStep, loaded, loadedAt = 0, nil, false, nil
 local missionEv = {}
+-- M3.3: the pack status (Tab), the map (M) and the pause menu (Esc) pause the
+-- game, so steps stop while one is open. A visit presses the opening key;
+-- onFrame then reports what the window shows, takes a capture and presses the
+-- listed keys 1.2 s apart in real time, the last of which closes it. Back in
+-- play, nothing may have fired: no dwell, no clue, no new message and no round
+-- spent (F11).
+local visit = nil
+local function visitStep(steps, v)
+  table.insert(steps, { dur = 30, start = function()
+      missionEv = {}
+      v.hudBefore = interfaces.DatumHud.view().messageKey
+      v.rounds = types.Actor.inventory(self):countOf('ds_pistol_round')
+      visit = v
+      print('DATUM_KEY ' .. v.key)
+    end, done = function() return v.closed end })
+  table.insert(steps, { dur = 1.0, start = function() end })
+  table.insert(steps, { dur = 0.1, start = function()
+      local h = interfaces.DatumHud.view()
+      local quiet = missionEv.DWELL_STARTED == nil and missionEv.CLUE_FOUND == nil
+        and (h.messageKey == nil or h.messageKey == v.hudBefore)
+        and types.Actor.inventory(self):countOf('ds_pistol_round') == v.rounds and interfaces.UI.getMode() == nil
+      print(('DATUM_MENU %s-closed ok=%s keys=%s,%s message=%s dwell=%s rounds=%d'):format(v.label,
+        tostring(v.opened ~= nil and v.closed == true and quiet), v.key, table.concat(v.keys, ','),
+        tostring(h.messageKey), tostring(missionEv.DWELL_STARTED ~= nil),
+        types.Actor.inventory(self):countOf('ds_pistol_round')))
+      visit = nil
+    end })
+end
+local function visitFrame()
+  if not visit or visit.closed then return end
+  local now = core.getRealTime()
+  local mode = interfaces.UI.getMode()
+  local view = interfaces.DatumPlan.view()
+  local open = visit.which == 'menu' and mode == 'MainMenu' or visit.which ~= 'menu' and view.showing == visit.which
+  if not visit.opened then
+    if open then
+      visit.opened, visit.last, visit.i = now, now, 1
+      local ok, detail = visit.check(view, mode)
+      print(('DATUM_MENU %s ok=%s %s'):format(visit.label, tostring(ok), detail))
+      if visit.shot then print('DATUM_SHOT ' .. visit.shot) end
+    end
+  elseif visit.i <= #visit.keys then
+    if now - visit.last > 1.2 then
+      print('DATUM_KEY ' .. visit.keys[visit.i])
+      visit.i, visit.last = visit.i + 1, now
+    end
+  elseif mode == nil then
+    visit.closed = true
+  end
+end
+local function packDetail(v)
+  local p = v.pack
+  return ('base=%s corrections=%s baseline=%s rows=%d worst=%s'):format(p.base.key, p.corrections.status,
+    p.baseline and ('%.2f'):format(p.baseline.args.d) or 'nil', #p.rows, p.worst.key)
+end
+local function mapDetail(v)
+  return ('objectives=%s coverage=%s marks=%s'):format(table.concat(v.objectives, ','), tostring(v.coverageActive),
+    table.concat(v.marks, ','))
+end
+local function allMarks(v, status)
+  for _, m in ipairs(v.marks) do if not m:find('=' .. status, 1, true) then return false end end
+  return #v.marks == #def.points
+end
 local function persistSteps(steps)
   local health = types.Actor.stats.dynamic.health(self)
   local function persist(cmd, e) e = e or {} e.cmd = cmd core.sendGlobalEvent('DatumPersist', e) end
@@ -973,6 +1036,27 @@ local function surveySteps(steps)
     end })
   for i, p in ipairs(order) do
     table.insert(steps, { dur = 1.2, start = function() stand(p.markM, def.base.markM) end })
+    if i == 1 then
+      -- M3.3, on the first mark with the base online: the pack status and the
+      -- map, then the pause menu. E pressed while the pack shows starts no
+      -- observation, and the key that closes each fires nothing.
+      local d = math.sqrt((p.markM[1] - def.base.markM[1]) ^ 2 + (p.markM[2] - def.base.markM[2]) ^ 2
+        + (p.markM[3] - def.base.markM[3]) ^ 2)
+      visitStep(steps, { label = 'pack-survey', key = 'Tab', which = 'pack', keys = { 'e', 'Tab' }, shot = 'plan-pack',
+        check = function(v)
+          local k = v.pack
+          return k.base.key == 'plan.base.ACTIVE' and k.corrections.status == 'YES' and k.baseline ~= nil
+            and math.abs(k.baseline.args.d - d) < 0.5 and #k.rows == 0
+            and k.worst.key == 'hud.status.noObservations', packDetail(v) .. (' expected=%.2f'):format(d)
+        end })
+      visitStep(steps, { label = 'map-survey', key = 'm', which = 'map', keys = { 'Escape' }, shot = 'plan-map',
+        check = function(v)
+          return table.concat(v.objectives, ',') == 'DONE,CURRENT,PENDING' and v.coverageActive
+            and allMarks(v, 'PENDING'), mapDetail(v)
+        end })
+      visitStep(steps, { label = 'pause', key = 'Escape', which = 'menu', keys = { 'Escape' },
+        check = function(_, mode) return mode == 'MainMenu', 'mode=' .. tostring(mode) end })
+    end
     if special[p.id] then special[p.id](p) end
     observe(p.id, i == 1 and 'survey-observing' or nil, i == #order)
   end
@@ -1079,6 +1163,30 @@ local function fieldSteps(steps)
   read('K01', { pump[1] - 1.5, pump[2], pump[3] }, 'K01-again', { 'K01' })
   walk('final-leg', L.finalLegM)
   walk('repeater', L.repeaterPathM)
+  -- M3.3 at the end of the repeater path, past the base's range (F04): the
+  -- pack says corrections no longer reach, with the baseline beyond 250 m, and
+  -- the map shows the five points recorded and the return. With the pistol
+  -- drawn, E while the map shows and the M that closes it fire nothing.
+  local Actor = types.Actor
+  table.insert(steps, { dur = 0.8, start = function()
+      local inv = Actor.inventory(self)
+      Actor.setEquipment(self, { [Actor.EQUIPMENT_SLOT.CarriedRight] = inv:find('ds_pistol'),
+        [Actor.EQUIPMENT_SLOT.Ammunition] = inv:find('ds_pistol_round') })
+      Actor.setStance(self, Actor.STANCE.Weapon)
+    end })
+  visitStep(steps, { label = 'pack-range', key = 'Tab', which = 'pack', keys = { 'Tab' }, shot = 'plan-pack-range',
+    check = function(v)
+      local k = v.pack
+      return k.corrections.status == 'OUT_OF_RANGE' and k.baseline ~= nil and k.baseline.args.d > def.base.rangeM
+        and #k.rows == #def.points and k.worst.key == 'plan.worst', packDetail(v)
+    end })
+  visitStep(steps, { label = 'map-return', key = 'm', which = 'map', keys = { 'e', 'm' }, shot = 'plan-map-return',
+    check = function(v)
+      return table.concat(v.objectives, ',') == 'DONE,DONE,CURRENT' and allMarks(v, 'ACCEPTED'), mapDetail(v)
+    end })
+  table.insert(steps, { dur = 3.0, start = function() Actor.setStance(self, Actor.STANCE.Nothing) end,
+    tick = function() if Actor.getStance(self) ~= Actor.STANCE.Nothing then Actor.setStance(self, Actor.STANCE.Nothing) end end,
+    done = function() return t - stepStart > 0.5 and Actor.getStance(self) == Actor.STANCE.Nothing end })
   local rep = def.repeaterM
   read('K02', { rep[1] - 2, rep[2] - 2, rep[3] }, 'K02', { 'K01', 'K02' })
   local mast = L.brokenMastM
@@ -1162,6 +1270,7 @@ end
 -- first capture of each entry, and closes the journal 1.5 s later.
 local journalOpen = nil
 local function onFrame()
+  visitFrame()
   local J = interfaces.DatumJournal
   local v = J and J.view()
   if v and v.open then
