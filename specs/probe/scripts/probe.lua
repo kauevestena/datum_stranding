@@ -909,6 +909,8 @@ local function fieldEncounterSteps(steps)
   table.insert(steps, { dur = 3.0, start = function()
       before = health.current
       setLevel('easy')
+    end, tick = function(st)
+      if not st.shot and t - stepStart > 2.0 then st.shot = true print('DATUM_SHOT field-leaving') end
     end })
   table.insert(steps, { dur = 0.2, start = function()
       field('dismissed', { label = 'easy-pursuit', level = 'easy',

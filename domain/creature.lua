@@ -168,6 +168,14 @@ end
 -- A leaving creature changes its goal when the player moves so that another
 -- spawn node lies at least this much farther from them than its goal.
 C.LEAVE_SWITCH_M = 10
+-- and walks there in legs of at most this length: the engine's travel finds
+-- no path to a goal far outside the area it has loaded around the player
+-- (patrol legs are at most 43 m).
+C.LEAVE_LEG_M = 30
+-- Beyond this distance the player cannot see a creature whatever lies between
+-- them: the engine draws nothing past its viewing distance and moves no actor
+-- past its processing range, both 7168 units (102 m) by default.
+C.OUT_OF_VIEW_M = 100
 
 function C.dismiss(def, st, X, Pl)
   enter(st, "leave")
@@ -199,16 +207,26 @@ function C.step(def, level, st, sense, dt)
   local X, Pl = sense.X, sense.player
 
   -- Dismissed: it hears, sees and strikes nothing, and walks away until the
-  -- player cannot see it.
+  -- player cannot see it: a line of sight blocked, or beyond the view.
   if st.mode == "leave" then
     st.timer = st.timer + dt
-    local cmd = { speed = common.patrolMps, gone = Pl == nil or not sense.clear }
+    local cmd = { speed = common.patrolMps,
+                  gone = Pl == nil or not sense.clear or S.distH(X, Pl) > C.OUT_OF_VIEW_M }
     if Pl then
       local best, bestD = farthestNode(def, Pl)
       if bestD - S.distH(Pl, def.layout.spawnNodesM[st.leave]) >= C.LEAVE_SWITCH_M then st.leave = best end
     end
     local node = def.layout.spawnNodesM[st.leave]
-    if S.distH(X, node) > C.ARRIVE_M then cmd.goal = C.waypoint(def, level, X, node) end
+    if S.distH(X, node) > C.ARRIVE_M then
+      local g = C.waypoint(def, level, X, node)
+      local dx, dy = g[1] - X[1], g[2] - X[2]
+      local len = math.sqrt(dx * dx + dy * dy)
+      if len > C.LEAVE_LEG_M then
+        local k = C.LEAVE_LEG_M / len
+        g = { X[1] + dx * k, X[2] + dy * k, (X[3] or 0) + ((g[3] or 0) - (X[3] or 0)) * k }
+      end
+      cmd.goal = g
+    end
     return cmd
   end
 

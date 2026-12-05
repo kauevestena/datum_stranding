@@ -242,12 +242,25 @@ describe("creature", function()
       C.step(def, "medium", st, { X = { 70, 100 }, player = { 25, 120, 1 }, clear = true }, 0.05)
       assert.are.equal(goal, st.leave)
       -- At the goal itself, the node farthest from there becomes the goal.
-      local cmd = C.step(def, "medium", st, { X = { 70, 100 }, player = nodes[goal], clear = true }, 0.05)
+      local cmd = C.step(def, "medium", st, { X = { 170, 150 }, player = nodes[goal], clear = true }, 0.05)
       assert.are_not.equal(goal, st.leave)
       local d = S.distH(nodes[goal], nodes[st.leave])
       for _, n in ipairs(nodes) do assert.is_true(S.distH(nodes[goal], n) <= d) end
       assert.is_false(cmd.gone)
       assert.is_not_nil(cmd.goal)
+    end)
+
+    it("walks to a far node in legs the engine's travel can follow", function()
+      local st = C.new(def, "C1")
+      C.dismiss(def, st, { 40, 64, 0 }, { 40, 60, 0 })
+      local node = def.layout.spawnNodesM[st.leave]
+      local cmd = C.step(def, "medium", st, { X = { 40, 64, 0 }, player = { 40, 60, 0 }, clear = true }, 0.05)
+      H.near(S.distH({ 40, 64 }, cmd.goal), C.LEAVE_LEG_M, 1e-9, "one leg")
+      -- Toward the node: the leg's end is closer to it.
+      assert.is_true(S.distH(cmd.goal, node) < S.distH({ 40, 64 }, node) - C.LEAVE_LEG_M + 1e-6)
+      local near = { node[1] - 10, node[2], node[3] }
+      cmd = C.step(def, "medium", st, { X = near, player = { 40, 60, 0 }, clear = true }, 0.05)
+      H.near(S.distH(cmd.goal, node), 0, 1e-9, "the last leg ends at the node")
     end)
 
     it("is gone once the player cannot see it", function()
@@ -256,6 +269,13 @@ describe("creature", function()
       local log = run(def, "medium", st, { 70, 100 }, { player = function() return { 0, 0, 0 } end, clear = false }, 0.1)
       assert.is_true(log[1].cmd.gone)
       assert.is_true(C.step(def, "medium", st, { X = { 70, 100, 0 } }, 0.05).gone)
+      -- In a clear line but beyond the view.
+      local far = C.new(def, "C1")
+      C.dismiss(def, far, { 70, 100 }, { 0, 0, 0 })
+      local P0 = { 70 - C.OUT_OF_VIEW_M + 1, 100, 0 }
+      assert.is_false(C.step(def, "medium", far, { X = { 70, 100, 0 }, player = P0, clear = true }, 0.05).gone)
+      P0[1] = 70 - C.OUT_OF_VIEW_M - 1
+      assert.is_true(C.step(def, "medium", far, { X = { 70, 100, 0 }, player = P0, clear = true }, 0.05).gone)
     end)
   end)
 

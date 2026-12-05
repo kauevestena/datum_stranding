@@ -164,9 +164,9 @@ The last M0b PR. `content/scripts/datum/mission.lua`, a global script, owns the 
 | --- | --- |
 | The workstation capture, the reference hardware (Q06) and the L02 result | Project owner, before M6. |
 | A probe run on Hard at the 18 m edge (the domain tests cover it) | M4b. |
-| The dodge on slopes and inside a mark's setup radius | M4a, with the field routes. |
+| The dodge on slopes and inside a mark's setup radius | M4a.3, with the field routes (the dodge on C1's patrol passed in [M4a.2](#m4a2-patrols-in-the-field-5-december-2026)). |
 | Saves after delivery (saves after the acceptances passed in [M3.2](#m32-paths-and-clues-5-december-2026)). Every mark is outside the refuge, so no manual save falls during an occupation; a load discards one (domain tests). | M5. |
-| Rest autosaves and the main menu's save entry against the refusal rule (the checkpoint autosaves passed in [M2.3](#m23-inventory-and-checkpoints-5-december-2026)) | M4a.2 (the checkpoint restores passed in [M4a.1](#m4a1-recovery-5-december-2026)). |
+| Rest autosaves and the main menu's save entry against the refusal rule (the checkpoint autosaves passed in [M2.3](#m23-inventory-and-checkpoints-5-december-2026)) | M4a.3 (the checkpoint restores passed in [M4a.1](#m4a1-recovery-5-december-2026)). |
 | The engine's generic refusal line beside the slice's ([M2.2](#m22-rtk-panel-and-field-hud-5-december-2026)), and record names (the tools in the inventory, the creature's tooltip, the clue props) that are not localized | M6, with the language review. |
 | Traps and the hunch arc | M4b. |
 
@@ -262,6 +262,22 @@ The first M4a PR. A creature's hit that would take the surveyor's last health in
 | The surveyor's health | The template's character has 35 health, so two of Medium's 25-point hits incapacitated where the fixture says four. The player script sets the fixture's 100 at the start and after a load. | |
 | Probe key presses | The runner holds each key 0.2 s. With the 60 ms the press used to last, a frame of the slow software renderer could miss it, and the plan windows watch their keys frame by frame (M3.3). | |
 | CI budget | A locale's run takes about 455 s; the limit is now 600 s per locale. | |
+
+## M4a.2 patrols in the field (5 December 2026)
+
+The second M4a PR. The pause menu's Options list a Datum Stranding settings page (`scripts/datum/settings.lua`) with the difficulty, Easy or Medium for now; Hard and Survival join it in M4b. A change applies on the next unpaused update, as [difficulty](difficulty.md#changing-level-during-play) asks. The encounter director (`scripts/datum/encounter.lua`) dismisses the ants the new level drops: each turns non-hostile at once, cancelling an attack in progress, and walks to the spawn node farthest from the player (`C.dismiss`, `domain/creature.lua`). The director removes it once the player cannot see it. The ants the new level adds wait for a spawn node (`P.spawnNode`, `domain/perils.lua`): out of the player's sight by the player script's rays to the four nodes, at least 40 m away and not taken by another ant spawning in the same second. The director retries each second. Dismissed and waiting ants are kept in the save. The probe drives the page's own setting and meets C1 on its patrol ([capture](evidence/m4/field-views.jpg): C1 turning away as Easy takes effect mid-pursuit, in English and Brazilian Portuguese).
+
+| Check | Result | Consequence |
+| --- | --- | --- |
+| Settings page to Easy | From the clearing on Medium: C1 and C2 dismissed and removed, none left, the mission's level Easy (`DATUM_FIELD settings-easy`). | |
+| Back to Medium | Within four seconds C1 and C2 spawn on two different nodes out of sight, 199 m and 122 m away (`DATUM_FIELD spawn-medium`). | Two ants once took the same node in the same second; the director now skips a node taken in that pass. |
+| Detection on the patrol | 18 m ahead of C1 on its first leg, C1 pursues (`DATUM_FIELD detect`). | |
+| Cover | Behind the pump house, C1 goes on to where it last saw the surveyor and searches there; no pursuit and no attack, health unchanged (`DATUM_FIELD cover`). | |
+| Dodge in the field | C1 attacks and one dodge clears the blow, 100/100 health (`DATUM_FIELD dodge`). | |
+| Medium to Easy during a pursuit | C1, 4 to 5 m away and pursuing, turns away at once with C2; no blow lands in 3 s (`DATUM_FIELD easy-pursuit`, `easy-harmless`). At the road spawn, C1 is removed and none is left (`DATUM_FIELD easy-gone`). | |
+| A leaving ant | It walks in legs of at most 30 m and heads for the node farthest from where the player is now. It counts as out of sight beyond 100 m too: the engine draws nothing past its viewing distance and moves no actor past its processing range, both 7168 units (102 m) by default. One left in cells the engine no longer simulates is removed as well. | A 210 m travel package never moved the ant, and at the road the player stood 170 m from it in a clear line. |
+| Boundary attack after a load | After the save and load, two of C1's blows at 17.6 m from the centre do nothing and two at 18.4 m land: 100 to 90 health (`DATUM_ENC veto-after-load`). | |
+| CI budget | Each locale's run takes about 485 s of its 600 s. | |
 
 ## Candidate interfaces and required proofs
 
