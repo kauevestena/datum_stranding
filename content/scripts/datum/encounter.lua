@@ -149,6 +149,27 @@ local function gone(e)
   removeWhenPlaced()
 end
 
+-- A dismissed ant left in cells the engine no longer simulates runs no script
+-- and cannot be seen: remove it too (checked once a second).
+local inactiveClock = 0
+local function removeInactive(dt)
+  if #dismissed == 0 then return end
+  inactiveClock = inactiveClock - dt
+  if inactiveClock > 0 then return end
+  inactiveClock = 1
+  local active = {}
+  for _, a in ipairs(world.activeActors) do active[a.id] = true end
+  for i = #dismissed, 1, -1 do
+    local ant = dismissed[i]
+    if not ant:isValid() or not active[ant.id] then
+      table.remove(dismissed, i)
+      if ant:isValid() then leaving[#leaving + 1] = ant end
+      print('DATUM_ENC gone inactive')
+    end
+  end
+  removeWhenPlaced()
+end
+
 local function populate()
   populated = true
   for _, id in ipairs(P.population(def, level)) do
@@ -217,7 +238,10 @@ return {
     onUpdate = function(dt)
       if #leaving > 0 then removeWhenPlaced() end
       if not populated and world.players[1] then populate() end
-      if dt > 0 then trySpawns(dt) end
+      if dt > 0 then
+        trySpawns(dt)
+        removeInactive(dt)
+      end
     end,
     onSave = function()
       return { level = level, ants = ants, populated = populated, dismissed = dismissed, pending = pending }
