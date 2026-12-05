@@ -1,2 +1,4 @@
 GLOBAL: scripts/datum/bootstrap.lua
+GLOBAL: scripts/datum/encounter.lua
 PLAYER: scripts/datum/player.lua
+CUSTOM: scripts/datum/creature.lua

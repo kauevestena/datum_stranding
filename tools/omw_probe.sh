@@ -120,6 +120,11 @@ for phase in ready mode=idle mode=walk mode=attack mode=die; do
   grep -q "DATUM_ANT $phase ok=true" "$log" || { echo "CREATURE CHECK FAILED: $phase"; status=1; }
 done
 grep -q 'DATUM_KIT base ok=true' "$log" || { echo "BASE STATION NOT ON B01"; status=1; }
+n=$(grep -c 'DATUM_ENC population .*ok=true' "$log" || true)
+[ "$n" -ge 4 ] || { echo "RUNTIME POPULATION CHECK FAILED ($n/4)"; status=1; }
+for check in pursue strike retreat edge veto; do
+  grep -q "DATUM_ENC $check ok=true" "$log" || { echo "ENCOUNTER CHECK FAILED: $check"; status=1; }
+done
 for wall in rock pump-house-wall pump-house-door brush; do
   grep -q "DATUM_COLLIDE $wall ok=true" "$log" || { echo "COLLISION CHECK FAILED: $wall"; status=1; }
 done

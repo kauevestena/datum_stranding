@@ -1,0 +1,288 @@
+-- Creature behaviour (specs/encounter-tuning.md): one mutant ant's decisions
+-- from what it senses, as pure functions over plain data. The engine adapter
+-- (content/scripts/datum/creature.lua) senses, moves and animates; this module
+-- decides. Positions are ENU metres, headings degrees clockwise from north.
+--
+-- Modes:
+--   patrol       walk the patrol's nodes in order, looping
+--   investigate  walk to a heard noise, then search there
+--   pursue       chase a seen, reachable player at the level's pursue speed
+--   attack       stand, wind up, strike once if the player is still in reach
+--                and unprotected, then recover
+--   retreat      the player became protected: walk to a retreat node hidden
+--                from the player, ignoring damage and noise on the way
+--   search       wait at the last known position for the level's search
+--                time, then patrol again from the nearest node
+--
+-- A pursuer that loses sight runs on to the last position it saw the player
+-- at before it searches, so a line of sight that flickers over uneven ground
+-- does not end a chase.
+local S = require("domain.survey")
+local P = require("domain.perils")
+
+local C = {}
+
+C.MODES = { "patrol", "investigate", "pursue", "attack", "retreat", "search" }
+
+-- Distance at which a goal counts as reached, and how far outside the
+-- tolerance edge a creature stops.
+C.ARRIVE_M = 1.0
+C.EDGE_MARGIN_M = 0.5
+
+local function patrol(def, id)
+  for _, p in ipairs(def.layout.patrols) do
+    if p.id == id then return p end
+  end
+  error("unknown patrol " .. tostring(id))
+end
+
+local function copy3(X) return { X[1], X[2], X[3] or 0 } end
+
+-- Smallest horizontal distance from the clearing centre a creature of this
+-- level may stand at: the refuge radius if it endures the bright ring, the
+-- ring's outer radius if not.
+function C.edgeRadius(def, level)
+  local c = def.clearing
+  local probe = { c.centerM[1] + (c.radiusM + c.penumbraRadiusM) / 2, c.centerM[2], 0 }
+  if P.creatureMayEnter(def, level, probe) then return c.radiusM end
+  return c.penumbraRadiusM
+end
+
+-- Whether X lies beyond the creature's reach (inside its tolerance edge).
+function C.beyondEdge(def, level, X)
+  return S.distH(X, def.clearing.centerM) < C.edgeRadius(def, level)
+end
+
+-- X pushed radially out to the tolerance edge plus the margin when it lies
+-- inside it; otherwise X unchanged.
+function C.clampToEdge(def, level, X)
+  local c = def.clearing.centerM
+  local r = C.edgeRadius(def, level) + C.EDGE_MARGIN_M
+  local dx, dy = X[1] - c[1], X[2] - c[2]
+  local d = math.sqrt(dx * dx + dy * dy)
+  if d >= r then return copy3(X) end
+  if d < 1e-9 then dx, dy, d = 0, -1, 1 end -- straight south, arbitrary but fixed
+  return { c[1] + dx / d * r, c[2] + dy / d * r, X[3] or 0 }
+end
+
+-- Next waypoint from X towards goal that keeps the straight leg outside the
+-- tolerance edge: when the leg would cut the edge circle, the point of the
+-- leg nearest the centre is pushed out to the edge plus the margin, so the
+-- creature walks around the refuge rather than through it.
+function C.waypoint(def, level, X, goal)
+  local c = def.clearing.centerM
+  local r = C.edgeRadius(def, level) + C.EDGE_MARGIN_M
+  local ax, ay = X[1] - c[1], X[2] - c[2]
+  local bx, by = goal[1] - X[1], goal[2] - X[2]
+  local len2 = bx * bx + by * by
+  if len2 < 1e-12 then return copy3(goal) end
+  local t = -(ax * bx + ay * by) / len2
+  if t <= 0 or t >= 1 then return copy3(goal) end
+  local px, py = ax + t * bx, ay + t * by
+  local d = math.sqrt(px * px + py * py)
+  if d >= r - 1e-9 then return copy3(goal) end
+  if d < 1e-9 then px, py, d = -by, bx, math.sqrt(len2) end -- leg through the centre: go left
+  local k = (r + C.EDGE_MARGIN_M) / d
+  return { c[1] + px * k, c[2] + py * k, goal[3] or 0 }
+end
+
+-- Whether a creature at X facing headingDeg sees the player at Pl. clear:
+-- the engine's line-of-sight test (nothing solid between their eyes).
+function C.sees(def, level, X, headingDeg, Pl, clear)
+  if not clear then return false end
+  local d = def.encounter.difficulties[level]
+  local dx, dy = Pl[1] - X[1], Pl[2] - X[2]
+  local dist = math.sqrt(dx * dx + dy * dy)
+  if dist > d.sightM then return false end
+  if dist < 1e-9 then return true end
+  local bearing = math.deg(math.atan2(dx, dy))
+  local off = math.abs((bearing - headingDeg + 540) % 360 - 180)
+  return off <= def.encounter.creatureCommon.fieldOfViewDeg / 2
+end
+
+-- Retreat node for a creature at X: the nearest node hidden from the player
+-- (hidden[i] true), or the nearest node when none is hidden.
+function C.retreatNode(def, X, hidden)
+  local best, bestD, anyHidden = nil, nil, false
+  for i in ipairs(def.layout.retreatNodesM) do
+    if hidden and hidden[i] then anyHidden = true end
+  end
+  for i, n in ipairs(def.layout.retreatNodesM) do
+    if not anyHidden or hidden[i] then
+      local d = S.distH(X, n)
+      if bestD == nil or d < bestD then best, bestD = i, d end
+    end
+  end
+  return best
+end
+
+-- Index of the patrol node nearest X.
+function C.nearestNode(def, patrolId, X)
+  local best, bestD = 1, nil
+  for i, n in ipairs(patrol(def, patrolId).nodesM) do
+    local d = S.distH(X, n)
+    if bestD == nil or d < bestD then best, bestD = i, d end
+  end
+  return best
+end
+
+function C.new(def, patrolId, node)
+  patrol(def, patrolId)
+  return { patrolId = patrolId, mode = "patrol", node = node or 1, timer = 0 }
+end
+
+local function enter(st, mode)
+  st.mode, st.timer, st.phase = mode, 0, nil
+end
+
+local function startPursuit(st, Pl)
+  enter(st, "pursue")
+  st.lastSeen = copy3(Pl)
+end
+
+local function startSearch(st, at)
+  enter(st, "search")
+  st.searchAt = at and copy3(at) or nil
+end
+
+local function startRetreat(def, st, X, hidden)
+  enter(st, "retreat")
+  st.retreat = C.retreatNode(def, X, hidden)
+  st.lastSeen = nil
+end
+
+-- One decision step. st: the creature's state (C.new), mutated in place.
+-- sense:
+--   X           creature position
+--   heading     creature heading (degrees clockwise from north)
+--   player      player position, or nil when there is none to consider
+--   clear       line of sight to the player is unobstructed
+--   protected   the player stands in the refuge (mission.isProtected)
+--   hidden      retreat node index -> true when hidden from the player
+--               (needed only when a retreat may start)
+--   noise       position of a noise heard this step, or nil
+--   hurt        the creature took damage from the player this step
+-- dt: seconds since the last step.
+-- Returns the command for the adapter:
+--   goal        where to walk (nil: stand still)
+--   speed       m/s for the walk
+--   windup      true on the step an attack starts (play the attack)
+--   strike      true on the step the attack lands (deal hitDamage)
+function C.step(def, level, st, sense, dt)
+  local d = def.encounter.difficulties[level]
+  local common = def.encounter.creatureCommon
+  local X, Pl = sense.X, sense.player
+  local seen = Pl ~= nil and C.sees(def, level, X, sense.heading or 0, Pl, sense.clear)
+  local reachable = Pl ~= nil and not sense.protected and not C.beyondEdge(def, level, Pl)
+  -- Damage from a reachable player reveals where they are, seen or not.
+  local aware = seen or (reachable and sense.hurt == true)
+  local cmd = { speed = common.patrolMps }
+  st.timer = st.timer + dt
+
+  -- Reactions shared by the calm modes: a seen reachable player, damage from
+  -- an unprotected player, a noise.
+  local calm = st.mode == "patrol" or st.mode == "investigate" or st.mode == "search"
+  if calm and aware and reachable then
+    startPursuit(st, Pl)
+  elseif calm and sense.noise and st.mode ~= "investigate"
+      and S.distH(sense.noise, def.clearing.centerM) > def.clearing.radiusM then
+    -- Noises made inside the refuge are ignored.
+    enter(st, "investigate")
+    st.noiseAt = C.clampToEdge(def, level, sense.noise)
+  end
+
+  if st.mode == "pursue" then
+    if Pl ~= nil and sense.protected then
+      startRetreat(def, st, X, sense.hidden)
+    elseif aware then
+      st.lastSeen = copy3(Pl)
+      if reachable and S.distH(X, Pl) <= common.attackReachM then
+        enter(st, "attack")
+        cmd.windup = true
+        return cmd
+      end
+      local goal = C.clampToEdge(def, level, Pl)
+      if not reachable and S.distH(X, goal) <= C.ARRIVE_M then
+        -- Stopped at the edge with the target beyond it: unreachable.
+        startSearch(st, X)
+      else
+        cmd.goal, cmd.speed = C.waypoint(def, level, X, goal), d.pursueMps
+        return cmd
+      end
+    else
+      -- Sight lost: run on to where the player was last seen, then search.
+      local at = st.lastSeen and C.clampToEdge(def, level, st.lastSeen) or X
+      if S.distH(X, at) <= C.ARRIVE_M then
+        startSearch(st, X)
+      else
+        cmd.goal, cmd.speed = C.waypoint(def, level, X, at), d.pursueMps
+        return cmd
+      end
+    end
+  end
+
+  if st.mode == "attack" then
+    if Pl ~= nil and sense.protected then
+      startRetreat(def, st, X, sense.hidden)
+    elseif st.phase == "recover" then
+      if st.timer >= d.recoverySeconds then
+        if Pl ~= nil and reachable and seen then
+          startPursuit(st, Pl)
+        else
+          startSearch(st, st.lastSeen and C.clampToEdge(def, level, st.lastSeen) or X)
+        end
+      else
+        return cmd
+      end
+    elseif st.timer >= d.windupSeconds then
+      -- The blow lands now; a player who dodged out of reach is missed.
+      cmd.strike = Pl ~= nil and reachable and S.distH(X, Pl) <= common.attackReachM
+      st.phase, st.timer = "recover", 0
+      return cmd
+    else
+      return cmd
+    end
+  end
+
+  if st.mode == "retreat" then
+    local node = def.layout.retreatNodesM[st.retreat]
+    if S.distH(X, node) <= C.ARRIVE_M then
+      startSearch(st, nil)
+    else
+      cmd.goal = C.waypoint(def, level, X, node)
+      return cmd
+    end
+  end
+
+  if st.mode == "investigate" then
+    if S.distH(X, st.noiseAt) <= C.ARRIVE_M then
+      startSearch(st, nil)
+    else
+      cmd.goal = C.waypoint(def, level, X, st.noiseAt)
+      return cmd
+    end
+  end
+
+  if st.mode == "search" then
+    if st.searchAt and S.distH(X, st.searchAt) > C.ARRIVE_M then
+      cmd.goal = C.waypoint(def, level, X, st.searchAt)
+      st.timer = 0 -- the search time starts on arrival
+      return cmd
+    end
+    st.searchAt = nil
+    if st.timer < d.searchSeconds then return cmd end
+    enter(st, "patrol")
+    st.node = C.nearestNode(def, st.patrolId, X)
+  end
+
+  if st.mode == "patrol" then
+    local nodes = patrol(def, st.patrolId).nodesM
+    if S.distH(X, nodes[st.node]) <= C.ARRIVE_M then st.node = st.node % #nodes + 1 end
+    cmd.goal = C.waypoint(def, level, X, nodes[st.node])
+  end
+  -- Otherwise a mode entered this step (a pursuit after recovery) stands
+  -- still until the next step.
+  return cmd
+end
+
+return C

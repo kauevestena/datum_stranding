@@ -38,7 +38,7 @@ Every creature in Relay Valley is a mutant ant (see [world and story](world-and-
 | Traps | 0 | 0 | 0 | 4 |
 | Sunlight tolerance | – | 5 (weak) | 6 (strong) | 6 (strong) |
 
-Shared by every level: patrol speed 2.0 m/s, field of view 110°, attack reach 2 m, retreat at least 25 m from the clearing center, spawn at least 40 m from the player. Creature pursuit stays below the player's run speed, so running opens distance but does not break sight. The engine runs creatures at their walk speed, so the encounter scripts raise a creature's Speed while it pursues ([M0a.2e](openmw.md#m0a2e-creature-and-kit-5-december-2026)). Cover breaks sight and dodging avoids a committed attack.
+Shared by every level: patrol speed 2.0 m/s, field of view 110°, attack reach 2 m, retreat at least 25 m from the clearing center, spawn at least 40 m from the player. Creature pursuit stays below the player's run speed, so running opens distance but does not break sight. The engine runs creatures at their walk speed, so the encounter scripts raise a creature's Speed while it pursues ([M0a.2e](openmw.md#m0a2e-creature-and-kit-5-december-2026)). A creature's hit on the player deals exactly the listed damage: armor and the engine's difficulty slider do not apply ([M0b.1](openmw.md#m0b1-encounter-5-december-2026)). Cover breaks sight and dodging avoids a committed attack. A pursuer that loses sight runs on to where it last saw the player at its pursue speed, then searches there; it starts a pursuit only towards a player it can reach. It stops for an attack within reach and strikes at the end of the windup only if the player is still within reach and unprotected.
 
 ## Sunlight scale
 
@@ -55,7 +55,7 @@ In Relay Valley the refuge (≤ 18 m) is level 7, the bright ring (18–22 m) is
 
 ## Creature behavior near the refuge
 
-A creature never damages a protected player. On Medium, ants stop at the 22 m ring edge. On Hard and Survival they can reach the 18 m refuge edge. When its target becomes protected it clears attack intent, walks to the nearest retreat node (`layout.retreatNodesM`) that is outside the player's line of sight, waits there for its search time and returns to patrol. The player may still shoot or strike a creature from inside the refuge, but a retreating creature ignores damage and noise from protected players until it reaches its node, so there is nothing to farm. A creature defeated in the field stays down until the next checkpoint restore.
+A creature never damages a protected player. On Medium, ants stop at the 22 m ring edge. On Hard and Survival they can reach the 18 m refuge edge. When its target becomes protected it clears attack intent, walks to the nearest retreat node (`layout.retreatNodesM`) that is outside the player's line of sight, waits there for its search time and returns to patrol. The player may still shoot or strike a creature from inside the refuge, but a retreating creature ignores damage and noise from protected players until it reaches its node, so there is nothing to farm: it takes no damage from them either. A creature defeated in the field stays down until the next checkpoint restore.
 
 ## Traps and the hunch
 

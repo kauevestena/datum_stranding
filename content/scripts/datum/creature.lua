@@ -1,0 +1,187 @@
+-- Engine adapter for one mutant ant (M0b.1). Attached at runtime by
+-- encounter.lua with { patrolId, level, node }. It senses (positions, line of
+-- sight, damage), asks the pure domain (domain/creature.lua) what to do and
+-- carries the answer out: walks with AI Travel packages, raises its Speed
+-- while it pursues, plays the attack and sends the Hit.
+--
+-- The engine runs creatures at their walk speed whether they walk or run
+-- (M0a.2e), so the Speed attribute sets each mode's speed:
+-- walk = fMinWalkSpeedCreature + Speed / 100 * (fMax - fMin), in units/s.
+local anim = require('openmw.animation')
+local core = require('openmw.core')
+local nearby = require('openmw.nearby')
+local self = require('openmw.self')
+local types = require('openmw.types')
+local util = require('openmw.util')
+local I = require('openmw.interfaces')
+local ENU = require('scripts.datum.enu')
+local C = require('domain.creature')
+local M = require('domain.mission')
+local def = require('domain.fixtures.relay_01')
+
+local Actor = types.Actor
+local U = ENU.UNITS_PER_METRE
+local EYE_M = 0.6           -- the ant's eye height
+local PLAYER_EYE_M = 1.6
+local SIGHT_PERIOD = 0.1    -- seconds between line-of-sight rays
+local REPATH_M = 1.0        -- re-issue a walk when its goal moved this far
+
+local st, level, patrolId = nil, nil, nil
+local hurt = false
+local sightClock, clear = 0, false
+local issued = nil          -- the goal of the active Travel package (ENU)
+local retreatHidden = nil   -- whether the chosen retreat node was hidden from the player
+
+local function enu(p) return ENU.toEnu(ENU.VALLEY_ORIGIN, { p.x, p.y, p.z }) end
+local function engine(x) local p = ENU.toEngine(ENU.VALLEY_ORIGIN, x) return util.vector3(p[1], p[2], p[3]) end
+
+local RAY = nearby.COLLISION_TYPE.World + nearby.COLLISION_TYPE.HeightMap + nearby.COLLISION_TYPE.Door
+
+-- True when nothing solid lies between a and b (engine vectors).
+local function lineClear(a, b)
+  local r = nearby.castRay(a, b, { collisionType = RAY, ignore = self })
+  return not r.hit
+end
+
+local function setSpeed(mps)
+  local lo, hi = core.getGMST('fMinWalkSpeedCreature'), core.getGMST('fMaxWalkSpeedCreature')
+  local want = (mps * U - lo) / (hi - lo) * 100
+  -- The base value, written only when it changes: rewriting the modifier
+  -- every frame drifted it (M0b.1 finding).
+  local speed = Actor.stats.attributes.speed(self)
+  if math.abs(speed.base - want) > 0.01 then speed.base = want end
+end
+
+local function applyLevel(newLevel)
+  local d = def.encounter.difficulties[newLevel]
+  local health = Actor.stats.dynamic.health(self)
+  local fraction = health.base > 0 and health.current / health.base or 1
+  health.base = d.creatureHealth
+  health.current = d.creatureHealth * fraction
+  level = newLevel
+end
+
+local function report()
+  core.sendGlobalEvent('DatumCreatureMode', { id = patrolId, mode = st.mode, object = self.object,
+    node = st.mode == 'retreat' and st.retreat or nil, hidden = st.mode == 'retreat' and tostring(retreatHidden) or nil })
+end
+
+local function walkTo(goal, mps)
+  setSpeed(mps)
+  if issued and math.abs(issued[1] - goal[1]) + math.abs(issued[2] - goal[2]) < REPATH_M then return end
+  issued = goal
+  I.AI.startPackage({ type = 'Travel', destPosition = engine(goal) })
+end
+
+local function standStill()
+  if issued then
+    I.AI.removePackages()
+    issued = nil
+  end
+end
+
+local function attack()
+  standStill()
+  local start = anim.getTextKeyTime(self, 'attack1: start') or 0
+  local hit = anim.getTextKeyTime(self, 'attack1: hit')
+  local windup = def.encounter.difficulties[level].windupSeconds
+  local speed = hit and (hit - start) / windup or 1
+  I.AnimationController.playBlendedAnimation('attack1', {
+    startKey = 'start', stopKey = 'stop', priority = anim.PRIORITY.Scripted, speed = speed, autoDisable = true,
+  })
+end
+
+local function strike(player)
+  player:sendEvent('Hit', {
+    attacker = self.object, successful = true, strength = 1,
+    sourceType = I.Combat.ATTACK_SOURCE_TYPES.Melee, type = I.Combat.ATTACK_TYPES.Chop,
+    damage = { health = def.encounter.difficulties[level].hitDamage },
+  })
+end
+
+local function onUpdate(dt)
+  if dt <= 0 or not st or Actor.isDead(self) then return end
+  -- The encounter decides when to fight; never let the engine's own combat
+  -- AI take over after the player hits the ant.
+  local active = I.AI.getActivePackage()
+  if active and active.type == 'Combat' then
+    I.AI.removePackages()
+    issued = nil
+  end
+  local player = nearby.players[1]
+  local X = enu(self.position)
+  local Pl = player and enu(player.position) or nil
+  sightClock = sightClock - dt
+  if player and sightClock <= 0 then
+    sightClock = SIGHT_PERIOD
+    clear = lineClear(self.position + util.vector3(0, 0, EYE_M * U),
+      player.position + util.vector3(0, 0, PLAYER_EYE_M * U))
+  end
+  local protected = Pl ~= nil and M.isProtected(def, Pl)
+  local hidden = nil
+  if protected and (st.mode == 'pursue' or st.mode == 'attack') then
+    -- A retreat starts now: which retreat nodes can the player see?
+    hidden = {}
+    local eye = player.position + util.vector3(0, 0, PLAYER_EYE_M * U)
+    for i, n in ipairs(def.layout.retreatNodesM) do
+      hidden[i] = not lineClear(eye, engine({ n[1], n[2], n[3] + 1 }))
+    end
+  end
+  local before = st.mode
+  local cmd = C.step(def, level, st, {
+    X = X, heading = math.deg(self.rotation:getYaw()), player = Pl, clear = clear,
+    protected = protected, hidden = hidden, hurt = hurt,
+  }, dt)
+  hurt = false
+  if st.mode == 'retreat' and before ~= 'retreat' then retreatHidden = hidden and hidden[st.retreat] == true end
+  if cmd.windup then
+    attack()
+  elseif cmd.goal then
+    walkTo(cmd.goal, cmd.speed)
+  else
+    standStill()
+  end
+  if cmd.strike and player then strike(player) end
+  if st.mode ~= before then
+    report()
+  end
+end
+
+-- Registered after the built-in damage handler, so it runs first. A
+-- retreating ant takes no damage from a protected player: nothing to farm.
+I.Combat.addOnHitHandler(function(attack)
+  local a = attack.attacker
+  if not (a and types.Player.objectIsInstance(a)) then return end
+  if st and st.mode == 'retreat' and M.isProtected(def, enu(a.position)) then
+    attack.successful = false
+    return false
+  end
+  if attack.successful then hurt = true end
+end)
+
+return {
+  engineHandlers = {
+    onInit = function(data)
+      patrolId = data.patrolId
+      st = C.new(def, patrolId, data.node)
+      applyLevel(data.level)
+      setSpeed(def.encounter.creatureCommon.patrolMps)
+    end,
+    onUpdate = onUpdate,
+    onSave = function() return { st = st, level = level, patrolId = patrolId } end,
+    onLoad = function(data)
+      if not data then return end
+      st, level, patrolId = data.st, data.level, data.patrolId
+    end,
+  },
+  eventHandlers = {
+    DatumLevel = function(e) applyLevel(e.level) end,
+    -- Back to patrol from node `node` (the encounter moved the ant).
+    DatumCreatureReset = function(e)
+      st = C.new(def, patrolId, e.node)
+      issued = nil
+      I.AI.removePackages()
+      report()
+    end,
+  },
+}
