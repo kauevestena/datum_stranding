@@ -166,7 +166,7 @@ The last M0b PR. `content/scripts/datum/mission.lua`, a global script, owns the 
 | A probe run on Hard at the 18 m edge (the domain tests cover it) | M4b. |
 | The dodge on slopes and inside a mark's setup radius | M4a, with the field routes. |
 | Saves after delivery (saves after the acceptances passed in [M3.2](#m32-paths-and-clues-5-december-2026)). Every mark is outside the refuge, so no manual save falls during an occupation; a load discards one (domain tests). | M5. |
-| Rest autosaves and the main menu's save entry against the refusal rule (the checkpoint autosaves passed in [M2.3](#m23-inventory-and-checkpoints-5-december-2026)) | M4a, with incapacitation and the checkpoint restores. |
+| Rest autosaves and the main menu's save entry against the refusal rule (the checkpoint autosaves passed in [M2.3](#m23-inventory-and-checkpoints-5-december-2026)) | M4a.2 (the checkpoint restores passed in [M4a.1](#m4a1-recovery-5-december-2026)). |
 | The engine's generic refusal line beside the slice's ([M2.2](#m22-rtk-panel-and-field-hud-5-december-2026)), and record names (the tools in the inventory, the creature's tooltip, the clue props) that are not localized | M6, with the language review. |
 | Traps and the hunch arc | M4b. |
 
@@ -249,6 +249,19 @@ The third M3 PR. `content/scripts/datum/plan.lua` replaces the engine's Stats an
 | No action from a menu (F11) | E pressed inside the pack status and the map, and the keys that closed them, start no observation, show no message and spend no round (`DATUM_MENU *-closed`). | |
 | The engine's inventory | The engine's own Interface mode (its inventory key) shows every window it holds: there the map shows in place of the pack status. | M5 decides what the slice's inventory screen shows. |
 | CI budget | Each locale's run takes about 427 s of its 540 s. | |
+
+## M4a.1 recovery (5 December 2026)
+
+The first M4a PR. A creature's hit that would take the surveyor's last health incapacitates them instead: the player script keeps the engine from ever seeing zero health and tells the mission script, and the domain restores the latest checkpoint (`domain/mission.lua`). The mission script then puts the world back to it. The player goes to the checkpoint's spawn: the entry spawn on the road, facing the clearing, or the checkpoint spawn in the clearing, facing P01. Health is full and the weapon is stowed. The field script restores the brush and the rounds (`scripts/datum/field.lua`): a patch cut since the checkpoint grows back and the pack holds the stored rounds. The base and its receiver follow the restored base state, and the encounter director puts every ant of the level at the first node of its patrol, patrolling, at full health; a defeated ant comes back (`scripts/datum/encounter.lua`). The mission keeps a copy of the rounds and the cleared brush every frame (`M.syncKit`), so each checkpoint stores them. The HUD names the lost count ([capture](evidence/m4/recovery-views.jpg): back in the clearing after five points, in English and Brazilian Portuguese).
+
+| Check | Result | Consequence |
+| --- | --- | --- |
+| Before the install | On Medium, after a round is spent and BR01 cut, four hits from C1 on the road. The player is at the entry spawn with 100/100 health and the fixture's six rounds, BR01 is uncut, the receiver is in the pack and no station stands on B01, in the Approach phase. C1 and C2 patrol from their first nodes at full health. The epoch and the incapacitation count are one higher, and the difficulty and the elapsed time are kept (`DATUM_RECOVERY entry`, `DATUM_HUD recovery-entry`: "Back at the road. Observations lost: 0."). | |
+| After two points | Two more rounds given after the activation, then incapacitated 3 m from the second point. Back at the checkpoint spawn with an empty ledger, two lost, the base online, the rounds the activation had (two taken back), BR01 still cut as at the activation (`DATUM_RECOVERY after-two`). The survey then records the two points again and goes on. | |
+| After five points | After the survey, the save and load, and K01 to K03 read: incapacitated near the repeater, five lost, the found clues kept in the journal (`DATUM_RECOVERY after-five`). | |
+| The surveyor's health | The template's character has 35 health, so two of Medium's 25-point hits incapacitated where the fixture says four. The player script sets the fixture's 100 at the start and after a load. | |
+| Probe key presses | The runner holds each key 0.2 s. With the 60 ms the press used to last, a frame of the slow software renderer could miss it, and the plan windows watch their keys frame by frame (M3.3). | |
+| CI budget | A locale's run takes about 455 s; the limit is now 600 s per locale. | |
 
 ## Candidate interfaces and required proofs
 
