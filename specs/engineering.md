@@ -16,6 +16,7 @@ domain/                 pure rules, no openmw.* requires
   creature.lua          creature decisions: patrol, pursuit, attack, retreat, search
   field.lua             field tools and the dodge: facão reach, noises heard, dodge direction, speed and window
   hud.lua               what the HUD shows: message keys and arguments for reasons and events, progress bars, the RTK panel, pending IDs, the weapon line
+  journal.lua           the pack journal's entries: the briefing, then the found clues in fixture order
   timer.lua             clamped steps and completion epsilon
   validate.lua          mission content validation (N07)
   util.lua              deep copy and ordered helpers
@@ -32,10 +33,11 @@ content/                OpenMW data directory for the game (domain/ is staged in
     encounter.lua       one ant per active patrol of the level, spawned and removed at runtime (global)
     creature.lua        creature adapter: sight rays, AI travel, Speed, attack and hit (custom, per ant)
     field.lua           the field tools given once, brush clearing (global)
-    mission.lua         mission state, the base setup timer, commands, the survey action, the deployed base, the receiver in the pack, checkpoint autosaves and refuge-only saving (global)
+    mission.lua         mission state, the base setup timer, commands, the survey action, clue activation, the deployed base, the receiver in the pack, checkpoint autosaves and refuge-only saving (global)
     menu.lua            writes the checkpoint autosaves (menu)
     player.lua          jump rule, the worn rover pack, E as the survey action, footstep and tool noises, the dodge and the damage decision for creature hits (player)
     hud.lua             the slice's HUD on its own layer: protection, health, message line, progress bar, pending IDs, RTK panel, weapon line, F11 (player)
+    journal.lua         the pack journal in place of the engine's window, the briefing at the spawn (player)
   meshes/ textures/ sound/ fonts/
   l10n/DS/en.yaml       English source strings (locale file naming verified in M0a)
   l10n/DS/pt_BR.yaml    Brazilian Portuguese strings

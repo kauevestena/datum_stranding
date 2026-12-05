@@ -121,7 +121,7 @@ def corridors(fx):
     lay = fx["layout"]
     return [("road", lay["roadM"], 3.5), ("sheltered", lay["shelteredPathM"], 2.0),
             ("weedCut", lay["weedCutPathM"], 2.5), ("finalLeg", lay["finalLegM"], 2.5),
-            ("repeaterPath", lay["repeaterPathM"], 2.0), ("ridge", lay["ridgeM"], 4.0)]
+            ("repeaterPath", lay["repeaterPathM"], 3.0), ("ridge", lay["ridgeM"], 4.0)]
 
 
 def segment_query(e, n, a, b):
@@ -468,7 +468,8 @@ def build_addon(fx):
     records = [esm3.gmst_float(name, value) for name, value in game_settings(fx)]
     records.append(esm3.regn(REGION, [0, 10, 55, 35, 0, 0, 0, 0, 0, 0], (60, 64, 58)))
     records += [esm3.ltex(f"datum_{name}", i, f"datum/ground_{name}.png") for i, name in enumerate(TEXTURES)]
-    records += [esm3.stat(pid, gen_props.model_path(pid)) for pid in gen_props.PROPS]
+    records += [esm3.acti(pid, gen_props.model_path(pid), gen_props.CLUE_PROPS[pid][1]) if pid in gen_props.CLUE_PROPS
+                else esm3.stat(pid, gen_props.model_path(pid)) for pid in gen_props.PROPS]
     records += [esm3.stat(mid, gen_flora.model_path(mid)) for mid in gen_flora.MODELS]
     records += [esm3.stat(kid, gen_kit.model_path(kid)) for kid in gen_kit.MODELS]
     records.append(gen_creature.record(fx, UNITS_PER_METRE, esm3))

@@ -75,6 +75,11 @@ def stat(record_id, model):
     return record("STAT", [sub("NAME", zstr(record_id)), sub("MODL", zstr(model))])
 
 
+def acti(record_id, model, name):
+    """Activator: a static the player can activate, by name."""
+    return record("ACTI", [sub("NAME", zstr(record_id)), sub("MODL", zstr(model)), sub("FNAM", zstr(name))])
+
+
 def ligh(record_id, radius_units, rgb, flags=0):
     """Invisible light (no model): LHDT weight, value, time, radius, colour, flags."""
     r, g, b = rgb

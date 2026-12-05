@@ -239,6 +239,12 @@ PROPS = {
 }
 
 
+# M3.2: the clue props are activators, so E reads them (scripts/datum/mission.lua).
+# Their record names show on the engine's tooltip and are not localized (M6).
+CLUE_PROPS = {"ds_field_book": ("K01", "Field book"), "ds_logger": ("K02", "Relay logger"),
+              "ds_notice": ("K03", "Rationing notice"), "ds_memorial": ("K04", "Memorial plate")}
+
+
 def model_path(prop_id):
     return f"datum/{prop_id}.dae"
 

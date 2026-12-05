@@ -159,9 +159,20 @@ grep -q "DATUM_SURVEY .*ok=true" "$log" || { echo "SURVEY DID NOT REACH THE RETU
 for check in hands-busy outside-tolerance observing cancelled interrupted obstructed return already-recorded; do
   grep -q "DATUM_HUD $check ok=true" "$log" || { echo "SURVEY HUD CHECK FAILED: $check"; status=1; }
 done
+# M3.2: both paths and the route to the repeater walked, the clues read once each, the journal.
+for path in sheltered weed-cut final-leg repeater; do
+  grep -q "DATUM_PATH $path ok=true" "$log" || { echo "PATH NOT WALKED: $path"; status=1; }
+done
+for check in K01 K01-again K02 K03 K04; do
+  grep -q "DATUM_CLUE $check ok=true" "$log" || { echo "CLUE CHECK FAILED: $check"; status=1; }
+  grep -q "DATUM_JOURNAL $check ok=true" "$log" || { echo "JOURNAL CHECK FAILED: $check"; status=1; }
+done
+grep -q "DATUM_JOURNAL briefing ok=true" "$log" || { echo "NO BRIEFING AT THE SPAWN"; status=1; }
+grep -q "DATUM_HUD clue-found ok=true" "$log" || { echo "HUD CHECK FAILED: clue-found"; status=1; }
 # The save checks press F5 and F9 in the game window: Xvfb only.
 if [ "$display" = xvfb ]; then
-  for check in "SAVE refused" "SAVE refuge" "LOAD restored" "TIMER activated" "HUD refused" "HUD toggle-off" "HUD toggle-on"; do
+  for check in "SAVE refused" "SAVE refuge" "LOAD restored" "TIMER activated" "HUD refused" "HUD toggle-off" "HUD toggle-on" \
+      "SAVE after-survey" "LOAD after-survey" "JOURNAL restored"; do
     grep -q "DATUM_$check ok=true" "$log" || { echo "PERSISTENCE CHECK FAILED: $check"; status=1; }
   done
 fi

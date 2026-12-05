@@ -986,6 +986,128 @@ local function surveySteps(steps)
       lockInput(false)
     end })
 end
+-- M3.2: the sheltered path and the weed cut walked end to end, then the
+-- final leg and the repeater path, at a run; the four clues read with the
+-- engine's activation, each found once; and a save in the refuge after the
+-- survey, then a clue, then a load: the load restores the ledger and the
+-- clues of the save. The journal pauses the game, so probe onFrame closes it.
+local journalShots = {}
+local function fieldSteps(steps)
+  local function survey(cmd, e) e = e or {} e.cmd = cmd core.sendGlobalEvent('DatumSurvey', e) end
+  local function here() return ENU.toEnu(ENU.VALLEY_ORIGIN, pos()) end
+  local function distH(a, b) return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) end
+  local function stand(at, towards)
+    stop()
+    local q = V.toEngine(at)
+    teleportTo({ q[1], q[2], q[3] + 100 }, true, V.yawTowards(at, towards))
+  end
+  -- Run a polyline: each leg turns in place toward its vertex, runs, and
+  -- re-aims every 1.5 s, until within 1.5 m of the vertex or past it within
+  -- 2.5 m of the line. A leg that times out is captured where it stopped.
+  local function along(a, b, p)
+    local dx, dy = b[1] - a[1], b[2] - a[2]
+    local len = math.sqrt(dx * dx + dy * dy)
+    local u = ((p[1] - a[1]) * dx + (p[2] - a[2]) * dy) / len
+    local side = math.abs((p[1] - a[1]) * dy - (p[2] - a[2]) * dx) / len
+    return u, side, len
+  end
+  local function walk(name, path)
+    local res = {}
+    table.insert(steps, { dur = 1.2, start = function() lockInput(true) stand(path[1], path[2]) end })
+    for i = 2, #path do
+      local from, target = path[i - 1], path[i]
+      local function arrived()
+        local e = here()
+        local u, side, len = along(from, target, e)
+        return distH(e, target) < 1.5 or (u >= len and side < 2.5)
+      end
+      local function aim()
+        local q = pos()
+        teleportTo({ q[1], q[2], q[3] + 10 }, true, V.yawTowards(here(), target))
+        self.controls.movement, self.controls.run = 1, true
+      end
+      table.insert(steps, { dur = distH(from, target) / 4 + 3, start = function(st)
+          if i == 2 then res.t0 = t end
+          st.aimed = t
+          aim()
+        end,
+        tick = function(st) if t - st.aimed > 1.5 then st.aimed = t aim() end end,
+        -- Record the arrival here: a re-aim teleport still in flight can set the
+        -- player back a few decimetres on the next frame.
+        done = function() if arrived() then res[i] = true end return res[i] end })
+      table.insert(steps, { dur = 0.05, start = function()
+          if not res[i] and not res.fail then
+            local e = here()
+            res.fail = ('leg%d@%s,%s,%s'):format(i - 1, fmt(e[1]), fmt(e[2]), fmt(e[3]))
+            stop()
+            print('DATUM_SHOT path-stuck-' .. name)
+          end
+        end })
+    end
+    table.insert(steps, { dur = 0.3, start = function()
+        stop()
+        print(('DATUM_PATH %s ok=%s time=%.1f s legs=%d fail=%s'):format(name, tostring(res.fail == nil),
+          t - (res.t0 or t), #path - 1, tostring(res.fail)))
+      end })
+  end
+  -- Read a clue: stand beside it and activate its prop as E would.
+  local function read(id, from, label, want)
+    table.insert(steps, { dur = 1.2, start = function()
+        local c
+        for _, k in ipairs(def.clues) do if k.id == id then c = k end end
+        stand(from, c.positionM)
+      end })
+    table.insert(steps, { dur = 2.0, start = function() missionEv = {} survey('activate', { id = id }) end,
+      done = function() return t - stepStart > 1.0 end })
+    table.insert(steps, { dur = 0.2, start = function()
+        survey('clues', { label = label, want = want })
+        local j = interfaces.DatumJournal.view()
+        print(('DATUM_JOURNAL %s ok=%s entries=%s selected=%s'):format(label,
+          tostring(#j.entries == #want + 1 and j.selected == id), table.concat(j.entries, ','), j.selected))
+      end })
+  end
+  local L = def.layout
+  local B, OUT = { 0.7, 0, 0 }, { 5, 0, 0 }
+  walk('sheltered', L.shelteredPathM)
+  walk('weed-cut', L.weedCutPathM)
+  local pump = L.pumpHouse.centerM
+  read('K01', { pump[1] - 1.5, pump[2], pump[3] }, 'K01', { 'K01' })
+  table.insert(steps, { dur = 0.2, start = function()
+      hud('clue-found', function(v) return v.messageKey == 'hud.state.CLUE_FOUND' end)
+    end })
+  -- Read again: no second entry, and no message.
+  read('K01', { pump[1] - 1.5, pump[2], pump[3] }, 'K01-again', { 'K01' })
+  walk('final-leg', L.finalLegM)
+  walk('repeater', L.repeaterPathM)
+  local rep = def.repeaterM
+  read('K02', { rep[1] - 2, rep[2] - 2, rep[3] }, 'K02', { 'K01', 'K02' })
+  local mast = L.brokenMastM
+  read('K03', { mast[1] - 2, mast[2] - 2, mast[3] }, 'K03', { 'K01', 'K02', 'K03' })
+  -- A save in the refuge after the survey and three clues, then the fourth.
+  local before, resume = 0, {}
+  table.insert(steps, { dur = 1.2, start = function() stand(B, OUT) end })
+  table.insert(steps, { dur = 1.5, start = function()
+      before = saves
+      resumeStep = resume.step
+      print('DATUM_KEY F5')
+    end, done = function() return saves > before end })
+  table.insert(steps, { dur = 0.1, start = function()
+      print(('DATUM_SAVE after-survey ok=%s saves=%d'):format(tostring(saves == before + 1), saves - before))
+    end })
+  local k4 = nil
+  for _, k in ipairs(def.clues) do if k.id == 'K04' then k4 = k.positionM end end
+  read('K04', { k4[1] + 1.5, k4[2] - 1, k4[3] }, 'K04', { 'K01', 'K02', 'K03', 'K04' })
+  table.insert(steps, { dur = 10.0, start = function() print('DATUM_KEY F9') end })
+  resume.step = #steps + 1
+  table.insert(steps, { dur = 1.0, start = function() lockInput(true) end })
+  table.insert(steps, { dur = 0.2, start = function()
+      survey('restored', { want = { 'K01', 'K02', 'K03' }, loaded = loaded })
+      local j = interfaces.DatumJournal.view()
+      print(('DATUM_JOURNAL restored ok=%s entries=%s'):format(tostring(#j.entries == 4 and loaded),
+        table.concat(j.entries, ',')))
+      lockInput(false)
+    end })
+end
 -- M0a.2e: the survey kit. The base station stands on B01 and the player wears
 -- the rover pack, attached to the root bone so the pack keeps its antenna level.
 local function kitSteps(steps)
@@ -1013,6 +1135,7 @@ toolSteps(STEPS)
 dodgeSteps(STEPS)
 persistSteps(STEPS)
 surveySteps(STEPS)
+fieldSteps(STEPS)
 locomotionSteps(STEPS)
 fontSteps(STEPS)
 viewSteps(STEPS)
@@ -1026,7 +1149,7 @@ local function onUpdate(dt)
   if not s.started then
     s.started = true
     stepStart = t
-    s.start()
+    s.start(s)
   elseif t - stepStart >= s.dur or (s.done and s.done(s)) then
     step = step + 1
   elseif s.tick then
@@ -1034,9 +1157,37 @@ local function onUpdate(dt)
   end
 end
 
+-- The journal pauses the game, so steps stop; onFrame still runs. It reports
+-- each opening (the briefing at the spawn, a clue read with E), takes the
+-- first capture of each entry, and closes the journal 1.5 s later.
+local journalOpen = nil
+local function onFrame()
+  local J = interfaces.DatumJournal
+  local v = J and J.view()
+  if v and v.open then
+    if not journalOpen then
+      journalOpen = core.getRealTime()
+      print(('DATUM_JOURNAL open selected=%s entries=%s'):format(v.selected, table.concat(v.entries, ',')))
+      if v.selected == 'briefing' and not journalShots.briefing then
+        journalShots.briefing = true
+        print(('DATUM_JOURNAL briefing ok=%s'):format(tostring(#v.entries == 1)))
+        print('DATUM_SHOT journal-briefing')
+      elseif v.selected == 'K01' and not journalShots.K01 then
+        journalShots.K01 = true
+        print('DATUM_SHOT journal-clue')
+      end
+    elseif core.getRealTime() - journalOpen > 1.5 then
+      interfaces.UI.removeMode('Journal')
+    end
+  else
+    journalOpen = nil
+  end
+end
+
 return {
   engineHandlers = {
     onUpdate = onUpdate,
+    onFrame = onFrame,
     -- A load resumes the probe at the step after the quick load.
     onSave = function()
       saves = saves + 1
