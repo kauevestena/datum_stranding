@@ -165,6 +165,8 @@ describe("perils", function()
       assert.are.equal(2, P.spawnNode(def, def.clearing.centerM, { true }))
       -- Standing on node 1: too near, so node 2.
       assert.are.equal(2, P.spawnNode(def, nodes[1], nil))
+      -- Two added together take different nodes.
+      assert.are.equal(3, P.spawnNode(def, def.clearing.centerM, { true }, { [2] = true }))
       -- Every node seen or too near: none, retry later.
       assert.is_nil(P.spawnNode(def, def.clearing.centerM, { true, true, true, true }))
       for i, n in ipairs(nodes) do

@@ -112,10 +112,12 @@ local function trySpawns(dt)
   if retry > 0 then return end
   retry = 1
   local X = playerEnu()
+  local taken = {}
   for _, id in ipairs(P.population(def, level)) do
     if pending[id] then
-      local i = sight and P.spawnNode(def, X, sight) or nil
+      local i = sight and P.spawnNode(def, X, sight, taken) or nil
       if i then
+        taken[i] = true
         pending[id] = nil
         spawnAtNode(id, i)
       end
