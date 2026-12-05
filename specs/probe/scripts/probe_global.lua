@@ -531,6 +531,13 @@ local function fieldCommand(e)
   end
   table.sort(ids)
   local dismissed = #E.dismissed()
+  local leaving = {}
+  for _, ant in ipairs(E.dismissed()) do
+    if ant:isValid() then
+      local a = enu(ant)
+      leaving[#leaving + 1] = ('%.0f,%.0f@%.0fm'):format(a[1], a[2], distH(a, X))
+    end
+  end
   local pending = 0
   for _ in pairs(E.pending()) do pending = pending + 1 end
   if e.cmd == 'poll' then
@@ -547,8 +554,9 @@ local function fieldCommand(e)
   elseif e.cmd == 'gone' then
     ok = #ids == 0 and dismissed == 0
   end
-  print(('DATUM_FIELD %s ok=%s level=%s mission=%s ants=%s dismissed=%d pending=%d%s'):format(e.label, tostring(ok),
-    E.level(), Mi.difficulty, table.concat(ids, ','), dismissed, pending, e.extra or ''))
+  print(('DATUM_FIELD %s ok=%s level=%s mission=%s ants=%s dismissed=%d leaving=%s pending=%d%s'):format(e.label,
+    tostring(ok), E.level(), Mi.difficulty, table.concat(ids, ','), dismissed, table.concat(leaving, ';'), pending,
+    e.extra or ''))
 end
 
 return {

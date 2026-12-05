@@ -232,6 +232,24 @@ describe("creature", function()
       assert.is_true(S.distH(log[#log].X, player) > S.distH({ 60, 69 }, player))
     end)
 
+    it("turns to the node farthest from the player when the player moves toward its goal", function()
+      local st = C.new(def, "C1")
+      local nodes = def.layout.spawnNodesM
+      C.dismiss(def, st, { 70, 100 }, { 20, 120, 1 })
+      local goal = st.leave
+      assert.are.equal(4, goal)
+      -- A step to the side keeps the goal.
+      C.step(def, "medium", st, { X = { 70, 100 }, player = { 25, 120, 1 }, clear = true }, 0.05)
+      assert.are.equal(goal, st.leave)
+      -- At the goal itself, the node farthest from there becomes the goal.
+      local cmd = C.step(def, "medium", st, { X = { 70, 100 }, player = nodes[goal], clear = true }, 0.05)
+      assert.are_not.equal(goal, st.leave)
+      local d = S.distH(nodes[goal], nodes[st.leave])
+      for _, n in ipairs(nodes) do assert.is_true(S.distH(nodes[goal], n) <= d) end
+      assert.is_false(cmd.gone)
+      assert.is_not_nil(cmd.goal)
+    end)
+
     it("is gone once the player cannot see it", function()
       local st = C.new(def, "C1")
       C.dismiss(def, st, { 70, 100 }, { 0, 0, 0 })

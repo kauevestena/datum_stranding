@@ -155,15 +155,23 @@ end
 -- non-hostile at once, cancelling any attack in progress, and walks to the
 -- spawn node farthest from the player (Pl, or its own position when there is
 -- no player), to be removed once the player cannot see it (C.step's gone).
-function C.dismiss(def, st, X, Pl)
-  local from = Pl or X
+-- While it walks, the goal follows the player: the node farthest from them.
+local function farthestNode(def, from)
   local best, bestD = 1, nil
   for i, n in ipairs(def.layout.spawnNodesM) do
     local d = S.distH(from, n)
     if bestD == nil or d > bestD then best, bestD = i, d end
   end
+  return best, bestD
+end
+
+-- A leaving creature changes its goal when the player moves so that another
+-- spawn node lies at least this much farther from them than its goal.
+C.LEAVE_SWITCH_M = 10
+
+function C.dismiss(def, st, X, Pl)
   enter(st, "leave")
-  st.leave = best
+  st.leave = farthestNode(def, Pl or X)
   st.lastSeen = nil
 end
 
@@ -195,6 +203,10 @@ function C.step(def, level, st, sense, dt)
   if st.mode == "leave" then
     st.timer = st.timer + dt
     local cmd = { speed = common.patrolMps, gone = Pl == nil or not sense.clear }
+    if Pl then
+      local best, bestD = farthestNode(def, Pl)
+      if bestD - S.distH(Pl, def.layout.spawnNodesM[st.leave]) >= C.LEAVE_SWITCH_M then st.leave = best end
+    end
     local node = def.layout.spawnNodesM[st.leave]
     if S.distH(X, node) > C.ARRIVE_M then cmd.goal = C.waypoint(def, level, X, node) end
     return cmd
