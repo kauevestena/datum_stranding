@@ -54,7 +54,7 @@ The engine probe in `specs/probe` stays a test-only profile and never ships. Its
 - `tools/gen_fixture.lua` uses the pure-Lua `dkjson` library at build time only. A test loads both the JSON and the generated table and asserts they are deeply equal, so the generated file can't drift.
 - CI (`.github/workflows/domain.yml`, GitHub Actions on Ubuntu) installs LuaJIT, busted and dkjson from apt. It regenerates the fixture, fails if it differs from the committed file and runs the suite. It also runs `tools/check_l10n.lua`, `python3 tools/gen_valley.py --check` (the land and textures must match a fresh generation; textures are compared by pixels, because zlib builds compress differently) and `python3 tools/check_assets.py`.
 - After changing the fixture's layout or the generator, run `python3 tools/gen_valley.py`, then `python3 tools/check_assets.py --update` once you have looked at the result in the engine, and commit the addon, textures and ledger together.
-- `.github/workflows/engine-probe.yml` downloads the pinned engine and template, verifies their SHA-256 and runs `tools/omw_probe.sh` in English and pt-BR (offscreen, Mesa llvmpipe). It runs when `content/`, `domain/` or the probe changes, and on demand. Visual checks (fonts, layout, captures) still need `--display xvfb` locally or a workstation.
+- `.github/workflows/engine-probe.yml` downloads the pinned engine and template, verifies their SHA-256 and runs `tools/omw_probe.sh` in English and pt-BR under Xvfb (Mesa llvmpipe) and keeps the captures. It runs when `content/`, `domain/` or the probe changes, and on demand. Visual review of the captures and layout is still manual.
 - Numeric comparisons in tests use 0.001 m and 0.01 mm (N02). Threshold decisions use unrounded values.
 
 ## Wiki synchronization
@@ -77,7 +77,7 @@ OpenMW `onSave` returns a plain Lua table with `saveVersion = 1` and the fields 
 
 `path, kind, source (URL or author), revision, license, attribution, modifications, redistributable_source, ai_tool, ai_inputs, review_outcome, sha256`
 
-The AI columns are empty for non-AI assets. `tools/check_assets.py` fails if a file under `content/` has no row, a row has no file, a hash differs, a license is not on its redistributable list or a required column is empty. Scripts, string tables and `.omwscripts` files are project source under the MIT license and have no rows. Procedurally generated files name their generator as source and redistributable source, and the seed as revision. Engine resources and notices are audited separately (see [OpenMW feasibility](openmw.md)).
+The AI columns are empty for non-AI assets. `tools/check_assets.py` fails if a file under `content/` has no row, a row has no file, a hash differs, a license is not on its redistributable list or a required column is empty. Scripts, string tables and `.omwscripts` files are project source under the MIT license and have no rows. Procedurally generated files name their generator as source and redistributable source, and the seed as revision. Engine resources and notices are audited separately (see [OpenMW feasibility](openmw.md)). For L09 it also reads the character map of every font a `fonts/*.omwfont` definition names and fails if a pt-BR test character or HUD punctuation mark is missing from the font or from the definition's code ranges.
 
 ## Licensing
 

@@ -14,7 +14,7 @@ The game ships in two languages. **English (`en`) is the main, default and sourc
 | L06 · Numbers and units | Metric everywhere. English uses a decimal point (13.5 mm, 110.0 m). pt-BR uses a decimal comma (13,5 mm; 110,0 m). There are no thousands separators in the HUD. Display rounding is the same in both: whole millimetres for H/V, 0.1 m for lengths, whole seconds for timers. |
 | L07 · Protagonist gender | pt-BR strings that refer to the Surveyor choose masculine or feminine forms from the save's protagonist choice. English text has no variants. |
 | L08 · Length budget | HUD message line: at most 48 characters in English and 60 in pt-BR. Other HUD labels: pt-BR may be up to 30 % longer than English. Layout is checked at 1280×720 in both languages (N04, N08). |
-| L09 · Fonts | Every UI font must render the pt-BR characters á à â ã é ê í ó ô õ ú ç and their capitals. The asset audit checks this with a test string. |
+| L09 · Fonts | Every UI font must render the pt-BR characters á à â ã é ê í ó ô õ ú ç and their capitals. The asset audit (`tools/check_assets.py`) checks each packaged UI font's character map against this test string and the HUD punctuation (· – — ’ “ ” … °). |
 | L10 · Audio | No voice-over in the slice. Sounds carry no words, so audio is shared by both languages. |
 | L11 · Titles | English: **DS: Twilight of Surveying**. pt-BR: **DS: Crepúsculo da Agrimensura**. Mission: “Relay Valley” / “Vale da Repetidora”. Community: “the White Dovers” / “as Pombas Brancas”. Event: “the Waking” / “o Despertar” *(provisional)*. |
 

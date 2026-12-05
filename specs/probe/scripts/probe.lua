@@ -2,6 +2,7 @@
 -- calibration. Prints DATUM_* markers to the log. Never ships.
 local camera = require('openmw.camera')
 local core = require('openmw.core')
+local input = require('openmw.input')
 local interfaces = require('openmw.interfaces')
 local self = require('openmw.self')
 local ui = require('openmw.ui')
@@ -205,7 +206,61 @@ local function collisionSteps(steps)
   end
   table.insert(steps, { dur = 0.2, start = function() lockInput(false) end })
 end
+-- M0a.2d: speeds come from the addon's game settings, and jump is off.
+local function locomotionSteps(steps)
+  local P = def.encounter.player
+  local JUMPING = types.Player.CONTROL_SWITCH.Jumping
+  local jump = {}
+  table.insert(steps, { dur = 0.1, start = function()
+    local speed = {}
+    for _, m in ipairs(samples.moves or {}) do
+      local dx, dy = m.z[1] - m.a[1], m.z[2] - m.a[2]
+      speed[m.name] = math.sqrt(dx * dx + dy * dy) / (m.t1 - m.t0) / U
+    end
+    local walk, run = speed.north or 0, speed.run or 0
+    print(('DATUM_LOCOMOTION walk=%.3f run=%.3f target=%.3f,%.3f m/s ok=%s'):format(walk, run, P.walkMps, P.runMps,
+      tostring(math.abs(walk / P.walkMps - 1) < 0.03 and math.abs(run / P.runMps - 1) < 0.03)))
+    jump.initial = types.Player.getControlSwitch(self, JUMPING)
+  end })
+  -- Press Jump through the input layer, as a player would, once with the
+  -- switch forced on (a control that the press works) and once as shipped.
+  local function attempt(name, switch)
+    table.insert(steps, { dur = 0.8, start = function()
+        stop(); teleport(0, 0, 100, true, 0)
+        types.Player.setControlSwitch(self, JUMPING, switch())
+      end })
+    table.insert(steps, { dur = 1.2,
+      start = function() jump[name] = { z0 = pos()[3], top = pos()[3] } end,
+      tick = function()
+        if t - stepStart < 0.3 then input.activateTrigger('Jump') end
+        jump[name].top = math.max(jump[name].top, pos()[3])
+      end })
+  end
+  attempt('control', function() return true end)
+  attempt('shipped', function() return jump.initial end)
+  table.insert(steps, { dur = 0.1, start = function()
+    types.Player.setControlSwitch(self, JUMPING, P.jumpEnabled == true)
+    local c = (jump.control.top - jump.control.z0) / U
+    local r = (jump.shipped.top - jump.shipped.z0) / U
+    print(('DATUM_JUMP initial=%s control_rise=%.2f rise=%.2f m ok=%s'):format(tostring(jump.initial), c, r,
+      tostring(jump.initial == (P.jumpEnabled == true) and c > 0.3 and r < 0.05)))
+  end })
+end
+-- L09: the shipped UI font with every pt-BR letter, at the refuge.
+local function fontSteps(steps)
+  local c = def.clearing.centerM
+  local at = V.toEngine({ c[1], c[2] - 4, c[3] })
+  table.insert(steps, { dur = 3.0, shot = false,
+    start = function()
+      teleportTo({ at[1], at[2], at[3] + 100 }, true, 0)
+      ui.showMessage(core.l10n('DSProbe')('diacritics') .. '\n'
+        .. core.l10n('DS')('hud.reason.OUTSIDE_TOLERANCE', { point = 'P04' }))
+    end,
+    tick = function(s) if not s.shot and t - stepStart > 1.5 then s.shot = true print('DATUM_SHOT ui-font') end end })
+end
 collisionSteps(STEPS)
+locomotionSteps(STEPS)
+fontSteps(STEPS)
 viewSteps(STEPS)
 
 local function onUpdate(dt)
