@@ -100,7 +100,7 @@
       [
         "finale",
         "Final confrontation",
-        "<p>During the final battle, Kauê tells the Surveyor about the raid and the harm his community has suffered. Both survive and come to recognise that each wants to live peacefully with their own community. The conflict between the communities remains unresolved. Kauê calls the Surveyor Luan during the confrontation. The player hears the name for the first time, and Luan asks how Kauê knows it. Kauê explains that Luan’s father once trusted him enough to share both their names, breaking the White Dover rule. He tells Luan about their friendship and the attack that ended it.</p>"
+        "<p>The final mission opens with Luan’s RTK solution jammed. Kauê approaches to talk, but Luan attacks in a rage. During the confrontation, Kauê calls him Luan, revealing the name to the player. Luan breaks Kauê’s shield and mortally wounds him. Before dying, Kauê explains how he knew Luan’s name, how Luan’s father helped carry out the genocide against the outsiders and why he struck back after the later raid. The game ends with Luan kneeling and crying, holding the body of his father’s best friend.</p>"
       ]
     ],
     "facts": [],
@@ -159,9 +159,11 @@
         {
           "canon": [
             "Kauê and Luan's father",
+            "Luan's father and uncle",
             "The morning raid",
             "The breach mission",
             "Final confrontation",
+            "Kauê's last account",
             "The Surveyor's name"
           ]
         }
@@ -198,6 +200,15 @@
     "intro": "<p><strong>Luan</strong> is the protagonist, known as the Surveyor through the campaign. They are one of the last people able to put a defensible boundary on the ground. They know their own name and keep it private. At the start, they believe only they and their two deceased parents ever knew it.</p>",
     "sections": [
       [
+        "father-and-uncle",
+        "Father and uncle",
+        {
+          "canon": [
+            "Luan's father and uncle"
+          ]
+        }
+      ],
+      [
         "fieldwork",
         "The Relay Valley commission",
         "<p>The campaign opens inside a White Dover community, where the Surveyor states the mission before leaving for Relay Valley with a GNSS base and rover. The task is to reoccupy B01, measure five points and return the observations. The Surveyor’s ability to read the land also helps them sense danger.</p>"
@@ -210,7 +221,7 @@
       [
         "ending",
         "Confrontation and name reveal",
-        "<p>The night breach forces the Surveyor to defend civilians. During the final battle, Kauê reveals the morning raid and the harm done to his community. Kauê calls the Surveyor <strong>Luan</strong> during their fight. It is the first time the player hears the name. Luan asks how Kauê knows it. Luan’s father and Kauê were once so close that his father broke the White Dover rule and entrusted Kauê with both his own name and his son’s. They both survive the confrontation. It echoes <span lang=\"pt-BR\">lua</span>, Portuguese for “moon”, with an <em>n</em> at the end.</p>"
+        "<p>Kauê calls the Surveyor <strong>Luan</strong> during their fight. It is the first time the player hears the name, which echoes <span lang=\"pt-BR\">lua</span>, Portuguese for “moon”, with an <em>n</em> at the end. Luan breaks Kauê’s shield and wounds him fatally. Kauê tells Luan how his father once entrusted him with their names, and that his father took part in the White Dover genocide of the outsiders as a soldier. Luan ends the game kneeling and crying with Kauê’s body in his arms.</p>"
       ]
     ],
     "facts": [
@@ -272,7 +283,7 @@
       [
         "confrontation",
         "Confrontation with the Surveyor",
-        "<p>During the final fight, Kauê surprises the Surveyor by calling them Luan and explains his history with Luan’s father as well as the morning raid. Both survive and see that the other wants to live in peace with their own people. Their communities’ conflict remains open.</p>"
+        "<p>Kauê approaches the Surveyor to talk. Luan attacks, breaks Kauê’s shield and mortally wounds him. Before he dies, Kauê finishes recounting his friendship with Luan’s father, the father’s involvement in the genocide and the expulsion that would have threatened his family had he refused. He also explains the morning raid and his retaliation that night.</p>"
       ]
     ],
     "facts": [
@@ -326,7 +337,7 @@
       [
         "conflict",
         "Conflict beyond the fence",
-        "<p>A recording found midway through the campaign shows the bodies of people they killed. Later, the White Dovers raid Kauê’s settlement and kill about 200 people. The raid and Kauê’s retaliation expose what protected borders cost the people on either side.</p>"
+        "<p>A recording found midway through the campaign shows the bodies of people the White Dovers killed. In the final confrontation, Kauê tells Luan about an earlier White Dover genocide against the outsiders. Luan’s father took part as a soldier. Kauê says refusal would have meant expulsion for him, his wife and their child. A later raid on Kauê’s settlement kills about 200 people and leads to Kauê’s retaliation.</p>"
       ]
     ],
     "facts": [],
@@ -624,7 +635,7 @@
       [
         "base-and-rover",
         "The base and rover",
-        "<p>The Surveyor reoccupies a known mark with a GNSS base and uses its corrections with a rover for real-time kinematic positioning (RTK). Baseline length and tree cover affect survey quality. Satellite-only positioning can take longer to converge. The fence commission needs centimetre-level results.</p>"
+        "<p>The Surveyor reoccupies a known mark with a GNSS base and uses its corrections with a rover for real-time kinematic positioning (RTK). Baseline length and tree cover affect survey quality. Satellite-only positioning can take longer to converge. The fence commission needs centimetre-level results.</p><p>The HUD’s bottom-right RTK panel automatically tracks the live solution throughout surveying. It stays visible when the fix is unavailable, shows the interruption at the start of the finale and hides during non-survey scenes.</p>"
       ],
       [
         "learning",
@@ -641,6 +652,10 @@
       [
         "Survey model and data contracts",
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/survey-model.md"
+      ],
+      [
+        "Controls and HUD",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/controls-and-hud.md"
       ]
     ],
     "spoiler": false,

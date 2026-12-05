@@ -15,6 +15,7 @@ REVIEW = SPEC_ROOT / "reviewed-sources.json"
 REFERENCED_SPECS = (
     "specs/world-and-story.md",
     "specs/field-mission.md",
+    "specs/controls-and-hud.md",
     "specs/encounter-tuning.md",
     "specs/difficulty.md",
     "specs/world-layout.md",

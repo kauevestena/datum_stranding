@@ -61,7 +61,7 @@ Observe surfaces exactly one reason, the first that applies in this order. Messa
 | OUT_OF_RANGE | No active base reaches X. |
 | LOW_QUALITY | The estimate exceeds the usable limits. |
 
-A passive coverage HUD works in every live phase, including before activation, and shows NO_BASE, OUT_OF_RANGE or the live class. Successful observations and interruptions emit distinct feedback. A delayed combat or input event must never add an observation to a restored attempt.
+The bottom-right RTK panel updates automatically in live survey phases, including before activation, and shows NO_BASE, OUT_OF_RANGE or the live class. Campaign-scripted interference invalidates the live solution and displays JAMMED. Any active observation ends without a ledger entry and new observations remain unavailable while jammed. The Relay Valley fixture is unaffected by the finale event. Successful observations and interruptions emit distinct feedback. A delayed combat or input event must never add an observation to a restored attempt.
 
 ## Implementation constraints
 
