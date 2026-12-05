@@ -736,8 +736,13 @@ local function persistSteps(steps)
       encMode = {}
       stand(P0, A0)
     end })
+  -- The refusal line shows for 3 s from the key press, which lands a moment
+  -- after the marker: the check runs once the line is up (after the capture).
   table.insert(steps, { dur = 3.0, tick = shotAfter('save-refused', 0.8),
-    start = function() before = saves print('DATUM_KEY F5') end })
+    start = function() before = saves print('DATUM_KEY F5') end,
+    done = function(st)
+      return st.shot and interfaces.DatumHud.view().messageKey == 'hud.message.saveRefused'
+    end })
   table.insert(steps, { dur = 0.1, start = function()
       persist('gate', { label = 'exposed' })
       print(('DATUM_SAVE refused ok=%s saves=%d'):format(tostring(saves == before), saves - before))
