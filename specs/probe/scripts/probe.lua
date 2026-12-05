@@ -1001,25 +1001,44 @@ local function fieldSteps(steps)
     local q = V.toEngine(at)
     teleportTo({ q[1], q[2], q[3] + 100 }, true, V.yawTowards(at, towards))
   end
-  -- Run a polyline: each leg turns in place toward its vertex and runs until
-  -- within 1 m of it.
+  -- Run a polyline: each leg turns in place toward its vertex, runs, and
+  -- re-aims every 1.5 s, until within 1.5 m of the vertex or past it within
+  -- 2.5 m of the line. A leg that times out is captured where it stopped.
+  local function along(a, b, p)
+    local dx, dy = b[1] - a[1], b[2] - a[2]
+    local len = math.sqrt(dx * dx + dy * dy)
+    local u = ((p[1] - a[1]) * dx + (p[2] - a[2]) * dy) / len
+    local side = math.abs((p[1] - a[1]) * dy - (p[2] - a[2]) * dx) / len
+    return u, side, len
+  end
   local function walk(name, path)
     local res = {}
     table.insert(steps, { dur = 1.2, start = function() lockInput(true) stand(path[1], path[2]) end })
     for i = 2, #path do
-      local target, len = path[i], distH(path[i - 1], path[i])
-      table.insert(steps, { dur = len / 4 + 3, start = function()
+      local from, target = path[i - 1], path[i]
+      local function arrived()
+        local e = here()
+        local u, side, len = along(from, target, e)
+        return distH(e, target) < 1.5 or (u >= len and side < 2.5)
+      end
+      local function aim()
+        local q = pos()
+        teleportTo({ q[1], q[2], q[3] + 10 }, true, V.yawTowards(here(), target))
+        self.controls.movement, self.controls.run = 1, true
+      end
+      table.insert(steps, { dur = distH(from, target) / 4 + 3, start = function(st)
           if i == 2 then res.t0 = t end
-          local e = here()
-          local q = pos()
-          teleportTo({ q[1], q[2], q[3] + 10 }, true, V.yawTowards(e, target))
-          self.controls.movement, self.controls.run = 1, true
+          st.aimed = t
+          aim()
         end,
-        done = function() return distH(here(), target) < 1.0 end })
+        tick = function(st) if t - st.aimed > 1.5 then st.aimed = t aim() end end,
+        done = arrived })
       table.insert(steps, { dur = 0.05, start = function()
-          local e = here()
-          if distH(e, target) >= 1.0 and not res.fail then
-            res.fail = ('leg%d@%s,%s'):format(i - 1, fmt(e[1]), fmt(e[2]))
+          if not arrived() and not res.fail then
+            local e = here()
+            res.fail = ('leg%d@%s,%s,%s'):format(i - 1, fmt(e[1]), fmt(e[2]), fmt(e[3]))
+            stop()
+            print('DATUM_SHOT path-stuck-' .. name)
           end
         end })
     end
@@ -1128,7 +1147,7 @@ local function onUpdate(dt)
   if not s.started then
     s.started = true
     stepStart = t
-    s.start()
+    s.start(s)
   elseif t - stepStart >= s.dur or (s.done and s.done(s)) then
     step = step + 1
   elseif s.tick then
