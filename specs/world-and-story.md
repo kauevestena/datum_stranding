@@ -23,6 +23,8 @@ Communities survive behind fences. A fence keeps the creatures out, settles who 
 
 **Carbolife.** The main cost of a protective fence is Carbolife, a rare and precious material fitted as a narrow, flexible strip along the fence. It holds the sun's light indefinitely and glows even at night. Its light is weaker than direct sunlight and protects only the immediate perimeter. Every mutant insect stops at least **1 m** from an intact Carbolife fence. Survivors know the continuous fence is enough to keep creatures outside because all mutants are groundbound and none can fly over it. The strip must run continuously along the perimeter, so every extra metre of fence requires another metre of Carbolife.
 
+**Handling Carbolife.** Bare contact with Carbolife severely burns human skin. Touching it with an unprotected hand can burn the hand so badly that it is unusable. Workers need specialized protective and handling equipment that is costly, rare and heavy. The handling requirements rule out a Carbolife vest or other wearable protection for Luan.
+
 Only a surveyor can put a line on the ground that everyone accepts. Surveyors are therefore rare, valued and treated as heroes. The protagonist is one of the last surveyors on Earth. Without them, communities would fence blind, waste material they cannot replace, and fight over lines nobody can prove. Humanity would be doomed.
 
 ## How the fiction explains the mechanics

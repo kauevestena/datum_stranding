@@ -148,6 +148,7 @@
         {
           "canon": [
             "Carbolife",
+            "Handling Carbolife",
             "The White Dovers' name",
             "No names, no weaknesses"
           ]
@@ -545,6 +546,15 @@
         "<p>Carbolife’s light is weaker than direct sunlight. It keeps all mutant insects at least one metre away from an intact fence instead of lighting a whole refuge. The band must be continuous. Survivors trust an intact perimeter because every mutant is groundbound.</p>"
       ],
       [
+        "handling",
+        "Human contact and handling",
+        {
+          "canon": [
+            "Handling Carbolife"
+          ]
+        }
+      ],
+      [
         "cost",
         "Cost and surveying",
         "<p>Each extra metre of fence requires another metre of scarce Carbolife, in addition to wire, posts and labour. A surveyed line lets a settlement order the length it needs and agree on where its land ends.</p>"
@@ -562,6 +572,10 @@
       [
         "Light",
         "Continuous, including at night"
+      ],
+      [
+        "Contact hazard",
+        "Severe burns"
       ]
     ],
     "sources": [
