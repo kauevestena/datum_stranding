@@ -20,7 +20,7 @@ domain/                 pure rules, no openmw.* requires
 tests/                  busted specs, headless (*_spec.lua)
 .busted                 busted configuration: LuaJIT, tests/ root
 content/                OpenMW data directory for the game (domain/ is staged in beside it)
-  datum.omwaddon        generated Relay Valley land (tools/gen_valley.py), loaded over template.omwgame
+  datum.omwaddon        generated Relay Valley land and prop placements (tools/gen_valley.py), loaded over template.omwgame
   datum.omwscripts      script registration
   scripts/datum/        global coordinator, player adapter, creature adapter
     enu.lua             ENU metres <-> engine units and the valley origin (pure, calibrated in M0a)
@@ -33,6 +33,9 @@ tools/
   gen_fixture.lua       JSON → Lua table
   gen_valley.py         seeded land and ground textures from the fixture (stdlib Python)
   esm3.py               minimal ESM3 record writer used by gen_valley.py
+  gen_props.py          generated landmark and prop meshes, textures and placements
+  meshkit.py            procedural mesh primitives and the COLLADA writer
+  procnoise.py          seeded noise shared by the generators
   check_assets.py       compares content/ with the asset ledger
   check_l10n.lua        key parity, placeholders, gender forms, length budgets
   omw_probe.sh          clean-profile engine probe (headless or Xvfb)

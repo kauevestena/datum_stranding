@@ -69,8 +69,17 @@ NVIDIA driver 535 crashes in `libnvidia-tls` at startup on this machine. `__GL_W
 | Fixture heights | `core.land.getHeightAt` at all 73 anchors (marks, clues, landmarks, patrol, spawn, retreat and trap nodes, path vertices) is within 0.057 m of the fixture, which is the 8-unit height step. The generator checks the same anchors in the file it wrote, under both triangle splits of each quad. | Content checks for heights are automated in CI and in the engine. |
 | Paths | Inside the road and paths the steepest slope is 10.5°. The valley floor follows the route, and the sides rise into mountains up to about 296 m outside the playable area. | Walkable at the template's slope limit. Walking every route with a test actor waits for M3. |
 | New game | A global script (`scripts/datum/bootstrap.lua`) puts a new game's player at the entry spawn, facing the clearing, and fixes the hour at 17.5 with the game time scale at 0. The probe reads the spawn back to 0.0000 m. | F01's starting position. Loading a save keeps the saved position. |
-| Rendering | Under Xvfb (llvmpipe, 1280×720) the [six viewpoints](evidence/m0a2/terrain-views.jpg) show a dim, foggy valley, mountains in the fog and the warmer, brighter clearing. The vertex colours darken the valley and light the refuge and its ring. | Land and refuge contrast only. Landmarks, vegetation, light and the creature follow in M0a.2b–d. The workstation capture is still owed. |
+| Rendering | Under Xvfb (llvmpipe, 1280×720) the [viewpoints](evidence/m0a2/terrain-views.jpg) show a dim, foggy valley, mountains in the fog and the warmer, brighter clearing. The vertex colours darken the valley and light the refuge and its ring. | Land and refuge contrast only. Landmarks, vegetation, light and the creature follow in M0a.2b–d. The workstation capture is still owed. |
 
+## M0a.2b landmarks (5 December 2026)
+
+`tools/gen_props.py` builds 13 props with the small mesh kit in `tools/meshkit.py` and writes them as COLLADA 1.4.1 in engine units with Z up, like the template's own meshes. `tools/gen_valley.py` adds a `STAT` record per prop and places 43 references in the cells. The generated text is deterministic, so CI compares it byte for byte.
+
+| Check | Result | Consequence |
+| --- | --- | --- |
+| Import | Every mesh loads with its texture and no errors. A material needs an ambient term, otherwise the props render nearly black under the foggy weather. Binding `UV0` with `bind_vertex_input` avoids the template meshes' `CHANNEL1` warning. | Hand-written COLLADA is a validated static export path (A10). Rigged and animated meshes are still to be tested (M0a.2d). |
+| Collision | A node named `collision` gives the collision shape and is not drawn. Walking east at the rock for 3.5 s stops 3.5 m short of its centre. Walking at the pump-house west wall stops 0.2 m short of it, which is the actor's radius. Walking north through the doorway ends inside, beside the field book. | F01's collision check and the F07 line-of-sight walls work. Flush marks, stakes and small props have no collision, so the player can stand on a mark. |
+| Orientation | A reference's Z rotation turns the model clockwise seen from above, like a bearing. The K03 notice on the mast faces the approach road. | Props use bearings for yaw. |
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |
