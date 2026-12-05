@@ -47,6 +47,14 @@ local function applyControlRules()
   -- Third person only: Tab is the pack status (scripts/datum/plan.lua), not the view switch.
   types.Player.setControlSwitch(self, types.Player.CONTROL_SWITCH.ViewMode, false)
   types.Actor.stats.attributes.speed(self).base = 0
+  -- M4a.1: the surveyor's health is the fixture's (encounter tuning), not the
+  -- template character's: on Medium four hits incapacitate.
+  local health = types.Actor.stats.dynamic.health(self)
+  if health.base ~= def.encounter.player.health then
+    local fresh = health.current >= health.base
+    health.base = def.encounter.player.health
+    if fresh then health.current = health.base end
+  end
   packWorn = false
 end
 
