@@ -94,6 +94,12 @@ def weap(record_id, model, name, weapon_type, weight=1.0, value=0, health=60000,
                            sub("WPDT", wpdt)])
 
 
+def misc(record_id, model, name, icon, weight=1.0, value=0):
+    """Miscellaneous item. MCDT: weight, value, flags. icon: path under icons/."""
+    return record("MISC", [sub("NAME", zstr(record_id)), sub("MODL", zstr(model)), sub("FNAM", zstr(name)),
+                           sub("MCDT", struct.pack("<fii", weight, value, 0)), sub("ITEX", zstr(icon))])
+
+
 CREATURE_WALKS = 0x40
 
 

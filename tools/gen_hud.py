@@ -105,6 +105,25 @@ def shapes():
     }
 
 
+# Inventory icons (M2.3), under icons/: the item records name them.
+ITEM_ICONS = {
+    # The base receiver: a disc on a tripod.
+    "base_receiver": lambda: union(inside([(-0.45, 0.62), (0.45, 0.62), (0.38, 0.85), (-0.38, 0.85)]),
+                                   polyline([(0.0, 0.55), (0.0, 0.3)]),
+                                   polyline([(0.0, 0.3), (-0.7, -0.85)]), polyline([(0.0, 0.3), (0.7, -0.85)]),
+                                   polyline([(0.0, 0.3), (0.0, -0.85)])),
+}
+
+
+def icon_path(name):
+    return f"icons/datum/{name}.png"
+
+
+def icon_ref(name):
+    """The ITEX value: the path the engine resolves under icons/."""
+    return f"datum/{name}.png"
+
+
 def icon(test):
     rows = []
     for py in range(SIZE):
@@ -125,5 +144,7 @@ def textures():
     out = {tex_path(name): icon(test) for name, test in shapes().items()}
     # A solid white square for bars and panels, tinted by the HUD.
     out[tex_path("white")] = png_rgba(4, 4, [bytes((255, 255, 255, 255)) * 4] * 4)
+    for name, shape in ITEM_ICONS.items():
+        out[icon_path(name)] = icon(shape())
     assert sorted(n for n in shapes()) == sorted(ICONS)
     return out
