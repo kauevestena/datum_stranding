@@ -1032,9 +1032,11 @@ local function fieldSteps(steps)
           aim()
         end,
         tick = function(st) if t - st.aimed > 1.5 then st.aimed = t aim() end end,
-        done = arrived })
+        -- Record the arrival here: a re-aim teleport still in flight can set the
+        -- player back a few decimetres on the next frame.
+        done = function() if arrived() then res[i] = true end return res[i] end })
       table.insert(steps, { dur = 0.05, start = function()
-          if not arrived() and not res.fail then
+          if not res[i] and not res.fail then
             local e = here()
             res.fail = ('leg%d@%s,%s,%s'):format(i - 1, fmt(e[1]), fmt(e[2]), fmt(e[3]))
             stop()
