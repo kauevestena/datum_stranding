@@ -164,8 +164,8 @@ The last M0b PR. `content/scripts/datum/mission.lua`, a global script, owns the 
 | --- | --- |
 | The workstation capture, the reference hardware (Q06) and the L02 result | Project owner, before M6. |
 | A probe run on Hard at the 18 m edge (the domain tests cover it) | M4b. |
-| The dodge on slopes and inside a mark's setup radius | M2, with the marks. |
-| Saves during an occupation, after an acceptance and after delivery (the domain tests discard an in-flight occupation on load) | M2 and M3. |
+| The dodge on slopes and inside a mark's setup radius | M4a, with the field routes. |
+| Saves after an acceptance (M3.2, with the clues kept through a load) and after delivery (M5). Every mark is outside the refuge, so no manual save falls during an occupation; a load discards one (domain tests). | M3.2 and M5. |
 | Rest autosaves and the main menu's save entry against the refusal rule (the checkpoint autosaves passed in [M2.3](#m23-inventory-and-checkpoints-5-december-2026)) | M4a, with incapacitation and the checkpoint restores. |
 | The engine's generic refusal line beside the slice's ([M2.2](#m22-rtk-panel-and-field-hud-5-december-2026)), and record names (the tools in the inventory, the creature's tooltip) that are not localized | M6, with the language review. |
 | Traps and the hunch arc | M4b. |
@@ -208,6 +208,19 @@ The third M2 PR. The base receiver is now an item (`ds_base_receiver`, a MISC re
 | F9 and the newest save | The engine's quick load loads the newest save of any kind, autosaves included. The probe therefore leaves the setup radius right after its quick save, before the activation's autosave would be newer. | F9 already loads what the field mission's Continue must: the newest of the manual saves and checkpoint autosaves. A Continue entry in the main menu is not checked yet. |
 | The worn rover pack | Added from the player script's `onInit`, the pack did not show. Added on the first update, it did not show either once the probe switched to the third-person view: the engine rebuilds the player's model when the view changes between first person and the others, and drops its effects. The player script now wears the pack again on each such change, and the kit capture shows it on the surveyor's back. | Any effect worn on the player is re-applied after a view change. |
 | Encumbrance | With the receiver (6 kg) in the pack, the engine's walk speed fell 1.5 % (109.87 units/s against 111.49), and one run measured 1.53 m/s, outside `DATUM_LOCOMOTION`'s 3 %. The addon now sets `fEncumberedMoveEffect` to 0. | The slice has no encumbrance: the kit's weights show in the inventory and never change the speeds. |
+
+## M3.1 occupation (5 December 2026)
+
+The first M3 PR. The probe observes the five marks with E once the base is active, standing on each mark as a player would. `domain/hud.lua` adds two messages: a cancelled observation and the return objective ("All points recorded. Submit at B01."). A command now sees the same running state as the update, so Observe while running is refused with its reason. On a mark the RTK panel reads the mark's own cover, the obstructed patch included, so it agrees with an observation there. The English run takes the marks in fixture order and the Brazilian Portuguese run in reverse, so CI covers two orders ([captures](evidence/m3/survey-views.jpg): the dwell at P01 in English and at P05 in Brazilian Portuguese, the obstructed patch beside P04, the return objective).
+
+| Check | Result | Consequence |
+| --- | --- | --- |
+| Observations against the golden cases | Each recorded observation matches the fixture's golden case at its mark, with the same position and cover class (`DATUM_OBS`, within 0.1 mm and 0.1 m). P01 GOOD, H 13.000 V 23.000 mm, 50.000 m. P02 USABLE, 28.000 and 48.000 mm, 100.000 m. P03 USABLE, 31.000 and 53.000 mm, 150.000 m. P04 GOOD, 19.013 and 33.022 mm, 150.216 m. P05 USABLE, 33.541 and 57.236 mm, 192.357 m. The base is B01, and the ground mark is reduced into the register's frame: B01's registered coordinates plus the mark's offset from B01. | Standing on a mark, the engine's position is within millimetres of the mark, so the precision the player earns is the fixture's. |
+| Two orders | Five points accepted and the phase is RETURN in fixture order (English) and in reverse (Brazilian Portuguese) (`DATUM_SURVEY`). | |
+| Reasons at a mark | With the facão drawn: "Stow your weapon to observe." (`DATUM_HUD hands-busy`). 1.5 m from P01: "Step onto P01's mark." (`outside-tolerance`). On P04's obstructed patch: "Obstructed. Change your stance.", with the panel on OBSTRUCTED (`obstructed`); on the mark half a metre west the observation is GOOD. After the fifth point, E on it again: "P05 is already recorded." (`already-recorded`, P01 in reverse order). | |
+| Cancel and interrupt | E during P02's dwell cancels it: "Observation of P02 cancelled.", the bar hides and P02 stays pending (`DATUM_HUD observing`, `cancelled`). Drawing the facão during P03's dwell interrupts it with its cause, and P03 stays pending (`interrupted`). Both are then observed again and accepted. | A stow asked for while the draw animation still plays is ignored by the engine; the probe asks again until the weapon is away. A player's stow key is handled by the engine itself. |
+| Return objective | The fifth acceptance shows "All points recorded. Submit at B01." and the pending line reads "All points recorded" (`DATUM_HUD return`). | Submission and the report are M5. |
+| The engine probe's save refusal | In one CI run the key press landed quickly and the 3 s refusal line had expired by the check, though the save was refused. The check now runs while the line is up. | |
 
 ## Candidate interfaces and required proofs
 
