@@ -12,6 +12,13 @@
 -- M2.1: the deployed base stands on B01 while the mission says it is out of
 -- the pack, and the player's HUD (scripts/datum/hud.lua) gets the progress
 -- bar every frame it shows, the events and each command's result.
+--
+-- M2.3: the base receiver is an item in the player's pack while the base is
+-- carried: Install needs it, it leaves the pack once, and a restored entry
+-- checkpoint puts it back. The entry checkpoint (mission start) and the
+-- active-base checkpoint (activation) are also written as autosaves, by the
+-- menu script (scripts/datum/menu.lua), with the save gate held open until
+-- the save is written.
 local types = require('openmw.types')
 local util = require('openmw.util')
 local world = require('openmw.world')
@@ -32,6 +39,11 @@ local barShown = false
 local panelSent = nil -- the last RTK panel and pending line sent, as a signature
 
 local STATION = 'ds_base_station'
+local BASE_ITEM = 'ds_base_receiver'
+local AUTOSAVE_WAIT = 3   -- seconds the gate stays open for a checkpoint autosave
+local lastBase = nil      -- the base state the pack was last synced to
+local entrySaved = false  -- the entry checkpoint's autosave was requested
+local autosave = nil      -- { checkpoint, left } while a checkpoint autosave is pending
 
 local function enu(p) return ENU.toEnu(ENU.VALLEY_ORIGIN, { p.x, p.y, p.z }) end
 
@@ -42,9 +54,10 @@ local function publish(player, events)
   end
 end
 
--- Saving is allowed exactly while the player is protected.
+-- Saving is allowed exactly while the player is protected, or while a
+-- checkpoint autosave is being written.
 local function updateSaving(player)
-  local value = M.canSave(def, enu(player.position)) and CAN_SAVE or CANNOT_SAVE
+  local value = (autosave or M.canSave(def, enu(player.position))) and CAN_SAVE or CANNOT_SAVE
   if value == allowed then return end
   world.mwscript.getGlobalVariables(player).chargenstate = value
   allowed = value
@@ -63,6 +76,38 @@ local function syncStation()
   elseif station and not out then
     station:remove()
     station = nil
+  end
+end
+
+-- The base receiver is in the pack exactly while the base is carried. It
+-- leaves the pack when the base deploys and comes back when a restored
+-- entry checkpoint carries the base again; a dropped receiver is not replaced.
+local function syncPack(player)
+  local s = state.base.state
+  local inv = types.Actor.inventory(player)
+  if s ~= 'CARRIED' then
+    local item = inv:find(BASE_ITEM)
+    if item then item:remove() end
+  elseif lastBase and lastBase ~= 'CARRIED' and inv:countOf(BASE_ITEM) == 0 then
+    world.createObject(BASE_ITEM):moveInto(inv)
+  end
+  lastBase = s
+end
+
+-- A checkpoint's autosave: the gate opens, the menu script saves and says so.
+local function requestAutosave(player, checkpoint)
+  autosave = { checkpoint = checkpoint, left = AUTOSAVE_WAIT }
+  updateSaving(player)
+  player:sendEvent('DatumAutosave', { checkpoint = checkpoint })
+  print('DATUM_CHECKPOINT request checkpoint=' .. checkpoint)
+end
+
+local function updateAutosave(dt)
+  if not autosave then return end
+  autosave.left = autosave.left - dt
+  if autosave.left <= 0 then
+    print('DATUM_CHECKPOINT autosave checkpoint=' .. autosave.checkpoint .. ' ok=false why=timeout')
+    autosave = nil
   end
 end
 
@@ -89,8 +134,14 @@ end
 local function onUpdate(dt)
   local player = world.players[1]
   if not player or not state then return end
+  if not entrySaved then
+    entrySaved = true
+    requestAutosave(player, 'ENTRY')
+  end
+  updateAutosave(dt)
   updateSaving(player)
   syncStation()
+  syncPack(player)
   if dt <= 0 then return end
   local running = types.Actor.getCurrentSpeed(player) / ENU.UNITS_PER_METRE
     > (def.encounter.player.walkMps + def.encounter.player.runMps) / 2
@@ -101,7 +152,11 @@ local function onUpdate(dt)
   })
   damaged = false
   publish(player, events)
+  for _, e in ipairs(events) do
+    if e.type == 'CHECKPOINT_CREATED' then requestAutosave(player, e.checkpoint) end
+  end
   syncStation()
+  syncPack(player)
   sendProgress(player)
   sendPanel(player, coverage)
 end
@@ -129,6 +184,10 @@ local function surveyAction()
   local player = world.players[1]
   if not player or not state then return end
   local action, targetId = M.surveyAction(state, def, enu(player.position))
+  if action == 'INSTALL' and types.Actor.inventory(player):countOf(BASE_ITEM) == 0 then
+    player:sendEvent('DatumHudMessage', { key = 'hud.message.baseNotInPack' })
+    return
+  end
   if action then command({ action = action, targetId = targetId }) end
 end
 
@@ -144,7 +203,10 @@ return {
     onInit = function() state = M.new(def) end,
     onUpdate = onUpdate,
     onPlayerAdded = function(player) allowed = nil updateSaving(player) end,
-    onSave = function() return { mission = M.save(state), commandId = commandId, station = station } end,
+    onSave = function()
+      return { mission = M.save(state), commandId = commandId, station = station, lastBase = lastBase,
+        entrySaved = entrySaved }
+    end,
     onLoad = function(data)
       local events
       state, events = M.load(def, data and data.mission)
@@ -154,6 +216,9 @@ return {
       end
       commandId = data and data.commandId or 0
       station = data and data.station or nil
+      lastBase = data and data.lastBase or state.base.state
+      entrySaved = not data or data.entrySaved ~= false
+      autosave = nil
       dodging, damaged, allowed, barShown, panelSent = false, false, nil, true, nil
       -- The player may not be in the world yet: tell them next frame.
       for _, e in ipairs(events) do print('DATUM_MISSION event=' .. e.type .. ' cause=' .. tostring(e.cause)) end
@@ -162,6 +227,10 @@ return {
   eventHandlers = {
     DatumCommand = command,
     DatumSurveyAction = surveyAction,
+    DatumAutosaved = function(e)
+      print(('DATUM_CHECKPOINT autosave checkpoint=%s ok=%s'):format(tostring(e.checkpoint), tostring(e.ok)))
+      autosave = nil
+    end,
     DatumDodge = function(e) dodging = e.phase == 'start' end,
     DatumPlayerHurt = function() damaged = true end,
   },

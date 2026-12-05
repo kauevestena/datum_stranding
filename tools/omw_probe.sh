@@ -145,7 +145,10 @@ grep -q "DATUM_TIMER reset ok=true" "$log" || { echo "SETUP TIMER DID NOT RESET"
 for check in carried placed; do
   grep -q "DATUM_BASE $check ok=true" "$log" || { echo "BASE CHECK FAILED: $check"; status=1; }
 done
-for check in wrong-phase setup reset missing rtk-nobase rtk-fix rtk-range weapon-facao weapon-pistol; do
+grep -q "DATUM_CHECKPOINT autosave checkpoint=ENTRY ok=true" "$log" || { echo "NO ENTRY CHECKPOINT AUTOSAVE"; status=1; }
+grep -q "DATUM_CHECKPOINT autosave checkpoint=ACTIVE_BASE ok=true" "$log" || { echo "NO ACTIVE-BASE CHECKPOINT AUTOSAVE"; status=1; }
+grep -q "DATUM_CHECKPOINT saved ok=true" "$log" || { echo "ACTIVATION DID NOT WRITE ONE SAVE"; status=1; }
+for check in observe-approach wrong-phase setup reset missing rtk-nobase rtk-fix rtk-range weapon-facao weapon-pistol; do
   grep -q "DATUM_HUD $check ok=true" "$log" || { echo "HUD CHECK FAILED: $check"; status=1; }
 done
 # The save checks press F5 and F9 in the game window: Xvfb only.

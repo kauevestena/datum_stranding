@@ -1,5 +1,5 @@
--- Field tools (M0b.2): the surveyor arrives with the facão, the pistol and the
--- fixture's rounds (field mission), and a facão cut clears the BR01 brush
+-- Field tools (M0b.2): the surveyor arrives with the facão, the pistol, the
+-- fixture's rounds and (M2.3) the base receiver (field mission), and a facão cut clears the BR01 brush
 -- patch: the tangle is disabled and the cut stubble placed in its stead.
 local world = require('openmw.world')
 local types = require('openmw.types')
@@ -9,6 +9,7 @@ local V = require('scripts.datum.valley')
 local def = require('domain.fixtures.relay_01')
 
 local TOOLS = { facao = 'ds_facao', pistol = 'ds_pistol', round = 'ds_pistol_round' }
+local BASE_ITEM = 'ds_base_receiver'   -- M2.3: the base, carried until installed (scripts/datum/mission.lua)
 local BRUSH, BRUSH_CUT = 'ds_brush_patch', 'ds_brush_cut'
 
 local equipped = false
@@ -19,6 +20,7 @@ local function giveTools(player)
   world.createObject(TOOLS.facao):moveInto(inv)
   world.createObject(TOOLS.pistol):moveInto(inv)
   world.createObject(TOOLS.round, def.encounter.pistol.rounds):moveInto(inv)
+  world.createObject(BASE_ITEM):moveInto(inv)
 end
 
 local function patch(id)
