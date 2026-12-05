@@ -3,8 +3,9 @@ name: Engine probe
 # Boots OpenMW 0.51.0 headless (Mesa llvmpipe) with the pinned game template,
 # the generated Relay Valley and the M0a probe. Runs the pure domain inside the
 # engine, checks the land against the fixture heights and the new-game spawn,
-# renders the string tables in en and pt-BR, measures the ENU calibration and,
-# in English under Xvfb, captures the valley viewpoints.
+# renders the string tables in en and pt-BR, measures the ENU calibration, the
+# walk and run speeds and the disabled jump and, under Xvfb, captures the UI
+# font in both languages and the valley viewpoints.
 on:
   workflow_dispatch:
   pull_request:
@@ -58,7 +59,7 @@ jobs:
       - name: Probe in English
         run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out probe-en --locale en --display xvfb --seconds 150
       - name: Probe in Brazilian Portuguese
-        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out probe-pt_BR --locale pt_BR --seconds 150
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out probe-pt_BR --locale pt_BR --display xvfb --seconds 150
       - name: Keep the logs
         if: always()
         uses: actions/upload-artifact@v4

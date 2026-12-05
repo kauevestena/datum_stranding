@@ -1,7 +1,7 @@
 """Minimal TES3 (ESM3) writer for the generated game content.
 
-Only the records the generated valley needs: the file header, land
-textures, regions, exterior cells (with object references), land and
+Only the records the generated valley needs: the file header, game
+settings, land textures, regions, exterior cells (with object references), land and
 statics. Pure standard-library Python, so CI regenerates the addon and
 checks it byte for byte.
 
@@ -41,6 +41,12 @@ def header(records, masters, author="", description=""):
     for name, size in masters:
         subs += [sub("MAST", zstr(name)), sub("DATA", struct.pack("<Q", size))]
     return record("TES3", subs)
+
+
+def gmst_float(name, value):
+    """Game setting with a float value (FLTV). A later content file overrides the master's."""
+    assert name.startswith("f")
+    return record("GMST", [sub("NAME", zstr(name)), sub("FLTV", struct.pack("<f", value))])
 
 
 def ltex(record_id, index, texture):

@@ -1,0 +1,51 @@
+<MyGUI type="Resource" version="1.1">
+    <!-- Datum Stranding UI font (L09): Atkinson Hyperlegible Regular 1.006,
+         SIL Open Font License 1.1 (AtkinsonHyperlegible-OFL.txt). Selected
+         with fallback=Fonts_Font_0,DatumSans in openmw.cfg. The code ranges
+         are exactly the font's Latin and punctuation coverage, so no
+         character falls back to an empty box; "_" (95) substitutes. -->
+    <Resource type="ResourceTrueTypeFont">
+        <Property key="Source" value="AtkinsonHyperlegible-Regular.otf"/>
+        <Property key="Antialias" value="true"/>
+        <Property key="SubstituteCode" value="95"/>
+        <Property key="TabWidth" value="8"/>
+        <Property key="OffsetHeight" value="0"/>
+        <Property key="Resolution" value="96"/>
+        <Codes>
+            <Code range="32 126"/>
+            <Code range="160 263"/>
+            <Code range="266 275"/>
+            <Code range="278 283"/>
+            <Code range="286 291"/>
+            <Code range="294 295"/>
+            <Code range="298 299"/>
+            <Code range="302 303"/>
+            <Code range="305"/>
+            <Code range="310 311"/>
+            <Code range="315 318"/>
+            <Code range="321 328"/>
+            <Code range="336 341"/>
+            <Code range="344 347"/>
+            <Code range="350 357"/>
+            <Code range="362 363"/>
+            <Code range="366 371"/>
+            <Code range="376 382"/>
+            <Code range="402"/>
+            <Code range="536 539"/>
+            <Code range="710 711"/>
+            <Code range="728 733"/>
+            <Code range="8211 8212"/>
+            <Code range="8216 8218"/>
+            <Code range="8220 8222"/>
+            <Code range="8224 8226"/>
+            <Code range="8230"/>
+            <Code range="8240"/>
+            <Code range="8249 8250"/>
+            <Code range="8260"/>
+            <Code range="8308"/>
+            <Code range="8364"/>
+            <Code range="8467"/>
+            <Code range="8482"/>
+        </Codes>
+    </Resource>
+</MyGUI>

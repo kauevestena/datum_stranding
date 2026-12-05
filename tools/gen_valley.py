@@ -416,9 +416,22 @@ def cell_refs(fx, heights):
     return refs
 
 
+def game_settings(fx):
+    """Player locomotion from the fixture (encounter tuning): walk and run speeds
+    that do not depend on the character's Speed or Athletics. Walk is
+    fMinWalkSpeed + Speed/100 * (fMaxWalkSpeed - fMinWalkSpeed), and run is walk
+    * (Athletics/100 * fAthleticsRunBonus + fBaseRunMultiplier). Creatures keep
+    their own settings."""
+    p = fx["encounter"]["player"]
+    walk = p["walkMps"] * UNITS_PER_METRE
+    return [("fMinWalkSpeed", walk), ("fMaxWalkSpeed", walk), ("fAthleticsRunBonus", 0.0),
+            ("fBaseRunMultiplier", p["runMps"] / p["walkMps"])]
+
+
 def build_addon(fx):
     con, heights, detail, spine = build_heights(fx)
-    records = [esm3.regn(REGION, [0, 10, 55, 35, 0, 0, 0, 0, 0, 0], (60, 64, 58))]
+    records = [esm3.gmst_float(name, value) for name, value in game_settings(fx)]
+    records.append(esm3.regn(REGION, [0, 10, 55, 35, 0, 0, 0, 0, 0, 0], (60, 64, 58)))
     records += [esm3.ltex(f"datum_{name}", i, f"datum/ground_{name}.png") for i, name in enumerate(TEXTURES)]
     records += [esm3.stat(pid, gen_props.model_path(pid)) for pid in gen_props.PROPS]
     records += [esm3.stat(mid, gen_flora.model_path(mid)) for mid in gen_flora.MODELS]

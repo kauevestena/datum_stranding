@@ -8,11 +8,17 @@ Every file under content/ needs exactly one ledger row, except project source
 code and string tables (scripts/, l10n/, *.omwscripts), which the repository's
 MIT license covers. The check fails if a file has no row, a row has no file, a
 hash differs, a license is not redistributable or a required column is empty.
+
+L09 (specs/localization.md): every UI font definition (fonts/*.omwfont) must
+name a font file whose character map has each pt-BR test character and the
+HUD punctuation, and must declare those characters in its code ranges.
 """
 import argparse
 import csv
 import hashlib
 import os
+import re
+import struct
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -24,6 +30,71 @@ REQUIRED = ["path", "kind", "source", "revision", "license", "attribution", "red
             "review_outcome", "sha256"]
 LICENSES = {"CC0-1.0", "CC-BY-4.0", "CC-BY-3.0", "MIT", "OFL-1.1", "GPL-3.0-or-later"}
 CODE_DIRS = ("scripts/", "l10n/")
+# L09: the pt-BR letters and the punctuation the string tables use.
+FONT_TEST = "ÁÀÂÃÉÊÍÓÔÕÚÇ áàâãéêíóôõúç ·–—’“”…°"
+
+
+def font_cmap(data):
+    """Code points of a TrueType/OpenType font, from its Unicode cmap (format 4 or 12)."""
+    tables = {}
+    for i in range(struct.unpack_from(">H", data, 4)[0]):
+        tag, _, offset, _ = struct.unpack_from(">4sIII", data, 12 + 16 * i)
+        tables[tag] = offset
+    base = tables[b"cmap"]
+    codes = set()
+    for i in range(struct.unpack_from(">H", data, base + 2)[0]):
+        platform, encoding, offset = struct.unpack_from(">HHI", data, base + 4 + 8 * i)
+        if (platform, encoding) not in ((3, 1), (3, 10), (0, 3), (0, 4)):
+            continue
+        sub = base + offset
+        fmt = struct.unpack_from(">H", data, sub)[0]
+        if fmt == 4:
+            segs = struct.unpack_from(">H", data, sub + 6)[0] // 2
+            ends = struct.unpack_from(f">{segs}H", data, sub + 14)
+            starts = struct.unpack_from(f">{segs}H", data, sub + 16 + 2 * segs)
+            deltas = struct.unpack_from(f">{segs}h", data, sub + 16 + 4 * segs)
+            ro_at = sub + 16 + 6 * segs
+            ranges = struct.unpack_from(f">{segs}H", data, ro_at)
+            for k in range(segs):
+                for c in range(starts[k], ends[k] + 1):
+                    if c == 0xFFFF:
+                        continue
+                    if ranges[k]:
+                        g = struct.unpack_from(">H", data, ro_at + 2 * k + ranges[k] + 2 * (c - starts[k]))[0]
+                        g = (g + deltas[k]) & 0xFFFF if g else 0
+                    else:
+                        g = (c + deltas[k]) & 0xFFFF
+                    if g:
+                        codes.add(c)
+        elif fmt == 12:
+            for k in range(struct.unpack_from(">I", data, sub + 12)[0]):
+                start, end, glyph = struct.unpack_from(">III", data, sub + 16 + 12 * k)
+                codes.update(c for c in range(start, end + 1) if glyph + c - start)
+    return codes
+
+
+def check_font(path):
+    """Errors for one .omwfont: its font file and code ranges must cover FONT_TEST."""
+    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+        text = f.read()
+    source = re.search(r'key="Source" value="([^"]+)"', text)
+    if not source:
+        return [f"{path}: no Source property"]
+    font = os.path.join(os.path.dirname(path), source.group(1))
+    if not os.path.isfile(os.path.join(ROOT, font)):
+        return [f"{path}: font file {font} is not packaged"]
+    with open(os.path.join(ROOT, font), "rb") as f:
+        have = font_cmap(f.read())
+    declared = set()
+    for a, b in re.findall(r'<Code range="(\d+)(?: (\d+))?"', text):
+        declared.update(range(int(a), int(b or a) + 1))
+    errors = []
+    for ch in sorted(set(FONT_TEST) - {" "}):
+        if ord(ch) not in have:
+            errors.append(f"{font}: no glyph for {ch!r} (U+{ord(ch):04X}, L09)")
+        elif ord(ch) not in declared:
+            errors.append(f"{path}: code ranges omit {ch!r} (U+{ord(ch):04X}, L09)")
+    return errors
 
 
 def packaged_files():
@@ -81,6 +152,9 @@ def main():
             errors.append(f"{path}: license {row['license']!r} is not on the redistributable list")
         if row["ai_tool"].strip() and not (row["ai_inputs"].strip() and row["review_outcome"].strip()):
             errors.append(f"{path}: AI-assisted assets record their inputs and review outcome")
+    fonts = [p for p in files if p.endswith(".omwfont")]
+    for path in fonts:
+        errors += check_font(path)
     if args.update:
         with open(LEDGER, "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")
@@ -89,7 +163,8 @@ def main():
     if errors:
         print("\n".join("check_assets: " + e for e in errors))
         return 1
-    print(f"check_assets: {len(files)} packaged files match the ledger")
+    print(f"check_assets: {len(files)} packaged files match the ledger; "
+          f"{len(fonts)} UI font(s) cover the pt-BR test string")
     return 0
 
 
