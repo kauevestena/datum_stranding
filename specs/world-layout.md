@@ -30,7 +30,7 @@ This page turns the walkthrough in the [field mission](field-mission.md#space-ar
 | Repeater path | `repeaterPathM`: P05 → [170, 140] → repeater | Optional detour to demonstrate signal loss. |
 | Broken repeater | [205, 165, 12] | 263.4 m from B01, beyond the 250 m range: corrections are lost on the way. The domain-only range case `beyondRangeM` [252, 0, 0] stays in the fixture for tests and is not placed in the world. |
 
-The playable area spans roughly east −120 to 230 and north −60 to 190. Terrain outside it is silhouette only: rocks, fog and abandoned utility works.
+The playable area spans roughly east −120 to 230 and north −60 to 190. Terrain outside it is silhouette only: rocks, fog and abandoned utility works. The map (M) covers east −140 to 240 and north −85 to 195 (`layout.mapBoundsEN`), so every anchor, clue and path is on it. Its backdrop is the generated land as shaded relief with the road and paths drawn in (`tools/gen_valley.py`). The base's 250 m range crosses it as the coverage boundary.
 
 ## Clues
 
