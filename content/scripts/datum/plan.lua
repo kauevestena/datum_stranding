@@ -29,10 +29,11 @@ local SHADOW = util.color.rgb(0, 0, 0)
 local REFUGE = util.color.rgb(1.0, 0.82, 0.42)
 local RANGE_ON = util.color.rgb(0.62, 0.90, 1.0)
 local RANGE_OFF = util.color.rgb(0.62, 0.62, 0.62)
-local MAP_W, MAP_H = 712, 525          -- the 570 x 420 relief at 1.25
+-- Both windows fit between the HUD's top and bottom rows at 1280 x 720.
+local MAP_W, MAP_H = 516, 380          -- the 570 x 420 relief, scaled down
 local SIDE_W = 240
 local MAP_WIN_W, MAP_WIN_H = PAD * 3 + MAP_W + SIDE_W, MAP_H + 110
-local PACK_W, PACK_H = 760, 540
+local PACK_W, PACK_H = 760, 490
 
 local function tex(path) return ui.texture { path = path } end
 local white = tex('textures/datum/hud_white.png')
@@ -123,11 +124,15 @@ local function mapLayout()
       content[#content + 1] = image(white, x - size / 2, y - size / 2, size, size, color)
     end
   end
-  local function symbol(name, e, n, size, label, color)
+  -- A symbol with its label to the right, or placed by labelAt(x, y) as a
+  -- position and an anchor.
+  local function symbol(name, e, n, size, label, color, labelAt)
     local x, y = at(e, n)
     content[#content + 1] = image(ICON[name], x - size / 2, y - size / 2, size, size, color)
     if label then
-      content[#content + 1] = text { text = label, textSize = 18, position = util.vector2(x + size / 2 + 3, y - 11) }
+      local pos, anchor = util.vector2(x + size / 2 + 3, y - 11), util.vector2(0, 0)
+      if labelAt then pos, anchor = labelAt(x, y) end
+      content[#content + 1] = text { text = label, textSize = 18, position = pos, anchor = anchor }
     end
   end
   local cov = map.coverage
@@ -145,8 +150,10 @@ local function mapLayout()
   local rx, ry = at(map.refuge.centerM[1], map.refuge.centerM[2] - map.refuge.radiusM)
   content[#content + 1] = text { text = L('plan.map.refuge'), textSize = 18, textColor = REFUGE,
     position = util.vector2(rx - 24, ry + 4) }
+  -- B01 sits in the refuge: its label goes left of the refuge's edge.
+  local refugePx = map.refuge.radiusM / (b[2][1] - b[1][1]) * MAP_W
   symbol(map.base.status == 'ACTIVE' and 'map_base' or 'map_base_off', map.base.markM[1], map.base.markM[2], 22,
-    map.base.id)
+    map.base.id, nil, function(x, y) return util.vector2(x - refugePx - 6, y - 11), util.vector2(1, 0) end)
   for _, m in ipairs(map.marks) do
     symbol(m.status == 'ACCEPTED' and 'map_accepted' or 'map_pending', m.markM[1], m.markM[2], 16, m.id)
   end
@@ -154,7 +161,9 @@ local function mapLayout()
   local X = enu()
   local px, py = at(X[1], X[2])
   if px >= ox and px <= ox + MAP_W and py >= oy and py <= oy + MAP_H then
-    symbol('map_you', X[1], X[2], 20, L('plan.map.you'), TITLE)
+    -- Below the player's symbol, clear of the label of a mark they stand on.
+    symbol('map_you', X[1], X[2], 20, L('plan.map.you'), TITLE,
+      function(x, y) return util.vector2(x, y + 12), util.vector2(0.5, 0) end)
   end
   -- The objectives beside the map.
   local sx = ox + MAP_W + PAD
