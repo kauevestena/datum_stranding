@@ -35,7 +35,10 @@ tools/
   esm3.py               minimal ESM3 record writer used by gen_valley.py
   gen_props.py          generated landmark and prop meshes, textures and placements
   gen_flora.py          generated vegetation meshes, textures and placements
+  gen_creature.py       generated mutant ant: rig, animations, textures, creature record
+  gen_kit.py            generated survey kit meshes with sockets
   meshkit.py            procedural mesh primitives and the COLLADA writer
+  rigkit.py             skinned, animated COLLADA writer and pose preview
   procnoise.py          seeded noise shared by the generators
   check_assets.py       compares content/ with the asset ledger
   check_l10n.lua        key parity, placeholders, gender forms, length budgets

@@ -97,7 +97,43 @@ local function teleportPlayer(e)
   player:teleport(world.getExteriorCell(cx, cy), util.vector3(e.x, e.y, e.z), opts)
 end
 
+-- M0a.2e: one mutant ant, spawned at runtime and driven by probe_ant.lua.
+local ant = nil
+local function antCommand(e)
+  if e.cmd == 'spawn' then
+    ant = world.createObject('ds_mutant_ant')
+    ant:addScript('scripts/probe_ant.lua')
+    local cx, cy = ENU.cellOf({ e.x, e.y })
+    ant:teleport(world.getExteriorCell(cx, cy), util.vector3(e.x, e.y, e.z),
+      { onGround = true, rotation = util.transform.rotateZ(e.yaw) })
+  elseif e.cmd == 'remove' then
+    if ant then ant:remove() end
+    ant = nil
+  elseif ant then
+    e.target = world.players[1]
+    ant:sendEvent('DatumAntCmd', e)
+  end
+end
+
+-- M0a.2e: the base station on B01, placed at runtime as M2 will install it.
+local station = nil
+local function kitCommand(e)
+  if e.cmd == 'place' then
+    station = world.createObject('ds_base_station')
+    local cx, cy = ENU.cellOf({ e.x, e.y })
+    station:teleport(world.getExteriorCell(cx, cy), util.vector3(e.x, e.y, e.z))
+  elseif e.cmd == 'check' and station then
+    local p = station.position
+    local d = math.sqrt((p.x - e.x) ^ 2 + (p.y - e.y) ^ 2 + (p.z - e.z) ^ 2) / ENU.UNITS_PER_METRE
+    print(('DATUM_KIT base ok=%s offset=%.3f m model=%s'):format(tostring(d < 0.01), d,
+      tostring(station.type.records[station.recordId].model)))
+  elseif e.cmd == 'remove' and station then
+    station:remove()
+    station = nil
+  end
+end
+
 return {
   engineHandlers = { onUpdate = onUpdate },
-  eventHandlers = { DatumTeleport = teleportPlayer },
+  eventHandlers = { DatumTeleport = teleportPlayer, DatumAnt = antCommand, DatumKit = kitCommand },
 }
