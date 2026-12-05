@@ -284,6 +284,25 @@ describe("mission", function()
       assert.is_true(state.progression)
     end)
 
+    it("arbitrates E by place and progress (survey context)", function()
+      local state = M.new(def)
+      assert.is_nil((M.surveyAction(state, def, { 20, 0, 0 })))
+      assert.are.same({ "INSTALL", "B01" }, { M.surveyAction(state, def, { 2.9, 0, 0 }) })
+      assert.is_nil((M.surveyAction(state, def, { 3.1, 0, 0 })))
+      -- Install from 2 m away is still Install: its reason names the benchmark.
+      assert.are.equal("INSTALL_WRONG_PLACE", M.command(state, def, H.cmd(state, "INSTALL"), { X = { 2, 0, 0 } }).reason)
+      assert.is_true(M.command(state, def, H.cmd(state, "INSTALL"), { X = B() }).ok)
+      assert.are.same({ "SUBMIT", "B01" }, { M.surveyAction(state, def, B()) })
+      for _, p in ipairs(def.points) do
+        assert.are.same({ "OBSERVE", p.id }, { M.surveyAction(state, def, p.markM) })
+        local X = { p.markM[1] + 2.5, p.markM[2], p.markM[3] }
+        assert.are.same({ "OBSERVE", p.id }, { M.surveyAction(state, def, X) })
+      end
+      -- After a valid submission E is the native activation again.
+      state.phase = "REPORT"
+      assert.is_nil((M.surveyAction(state, def, B())))
+    end)
+
     it("collects clues once", function()
       local state = M.new(def)
       local k = def.clues[1]

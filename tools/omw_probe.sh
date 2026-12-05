@@ -142,9 +142,15 @@ for check in forward back left cooldown invulnerable wall; do
 done
 grep -q "DATUM_LOAD live ok=true" "$log" || { echo "STATS CHANGE DURING A PURSUIT FAILED"; status=1; }
 grep -q "DATUM_TIMER reset ok=true" "$log" || { echo "SETUP TIMER DID NOT RESET"; status=1; }
+for check in carried placed; do
+  grep -q "DATUM_BASE $check ok=true" "$log" || { echo "BASE CHECK FAILED: $check"; status=1; }
+done
+for check in wrong-phase setup reset missing; do
+  grep -q "DATUM_HUD $check ok=true" "$log" || { echo "HUD CHECK FAILED: $check"; status=1; }
+done
 # The save checks press F5 and F9 in the game window: Xvfb only.
 if [ "$display" = xvfb ]; then
-  for check in "SAVE refused" "SAVE refuge" "LOAD restored" "TIMER activated"; do
+  for check in "SAVE refused" "SAVE refuge" "LOAD restored" "TIMER activated" "HUD refused"; do
     grep -q "DATUM_$check ok=true" "$log" || { echo "PERSISTENCE CHECK FAILED: $check"; status=1; }
   done
 fi

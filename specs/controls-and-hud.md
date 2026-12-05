@@ -28,7 +28,7 @@ Default bindings, input arbitration, the feedback states and message text in bot
 - **Observe or cancel:** at a point.
 - **Submit:** at B01 in Survey or Return.
 
-An invalid action shows its reason instead of doing something else. Clues are always placed outside survey context.
+An invalid action shows its reason instead of doing something else. Clues are always placed outside survey context. In OpenMW (M2.1) E also reaches the engine's own activation, which a script cannot cancel. Survey sites hold nothing activatable, so in survey context it does nothing.
 
 **Trap context.** Within 2.0 m of a spotted, armed trap, E starts or cancels Disarm. Trap sites are at least 6 m from every mark and at least 4 m from every clue, so trap context never overlaps survey context or a clue. Disarm has its own reasons, listed below, because the survey reason texts say “to observe”.
 
@@ -45,6 +45,7 @@ Each state has distinct text and a distinct symbol shape, so it reads without co
 | Protected | Shield outline | PROTECTED | NO REFÚGIO | Birdsong swells |
 | Exposed | Broken shield | EXPOSED | SEM PROTEÇÃO | Wind rises |
 | Initializing | Hourglass | INITIALIZING {t} / 30 s | INICIALIZANDO {t} / 30 s | Slow tick |
+| Observing | Bar only, with the point | OBSERVING {point} {t} / 2 s | OBSERVANDO {point} {t} / 2 s | Soft hum |
 | No corrections | Hollow circle | NO CORRECTIONS | SEM CORREÇÕES | Low tone |
 | Corrected | Filled diamond | FIX · H {h} mm V {v} mm | FIXA · H {h} mm V {v} mm | Soft chime |
 | Marginal | Hollow diamond | USABLE · H {h} mm V {v} mm | UTILIZÁVEL · H {h} mm V {v} mm | Two-note chime |

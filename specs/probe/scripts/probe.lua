@@ -713,8 +713,15 @@ local function persistSteps(steps)
     end
   end
   local P0, A0 = { -22, 18, 0 }, { -38, 30, 0 }
-  local B, OUT = { 0.5, 0, 0 }, { 5, 0, 0 }   -- at B01, and 5 m away: outside its 3 m setup radius
+  local B, OUT = { 1, 0, 0 }, { 5, 0, 0 }   -- at B01, and 5 m away: outside its 3 m setup radius
   local before
+  -- M2.1: what the HUD shows, through its interface.
+  local function hud(label, cond)
+    local v = interfaces.DatumHud.view()
+    print(('DATUM_HUD %s ok=%s state=%s health=%.0f/%.0f message=%s progress=%s'):format(label,
+      tostring(cond(v) == true), v.state, v.health, v.healthBase, tostring(v.messageKey), tostring(v.progressText)))
+  end
+  local function press() input.activateTrigger('Activate') end
   table.insert(steps, { dur = 1.5, start = function()
       health.base, health.current = 100, 100
       enc('level', { level = 'medium' })
@@ -726,6 +733,7 @@ local function persistSteps(steps)
   table.insert(steps, { dur = 0.1, start = function()
       persist('gate', { label = 'exposed' })
       print(('DATUM_SAVE refused ok=%s saves=%d'):format(tostring(saves == before), saves - before))
+      hud('refused', function(v) return v.state == 'EXPOSED' and v.messageKey == 'hud.message.saveRefused' end)
     end })
   -- Stats changed during a pursuit: Medium to Hard while C1 chases.
   table.insert(steps, { dur = 10.0, start = function() enc('place', { id = 'C1', at = A0, towards = P0, node = 1 }) end,
@@ -734,17 +742,25 @@ local function persistSteps(steps)
   table.insert(steps, { dur = 0.1, start = function() persist('live', { id = 'C1' }) end })
   -- Into the refuge at B01; the base goes down and its setup timer runs.
   table.insert(steps, { dur = 1.0, start = function() missionEv = {} stand(B, OUT) end })
-  table.insert(steps, { dur = 3.0, start = function() core.sendGlobalEvent('DatumCommand', { action = 'INSTALL' }) end,
+  -- E at B01 with the base in the pack installs it: the base stands on B01.
+  table.insert(steps, { dur = 3.0, start = function() persist('station', { label = 'carried', out = false }) press() end,
     done = function() return missionEv.BASE_DEPLOYED ~= nil end })
-  table.insert(steps, { dur = 5.0, start = function() end })
+  table.insert(steps, { dur = 0.5, start = function() persist('station', { label = 'placed', out = true }) end })
+  -- E again before activation is Submit, refused with its reason; the setup bar counts.
+  table.insert(steps, { dur = 1.0, start = press })
+  table.insert(steps, { dur = 3.5, start = function()
+      hud('wrong-phase', function(v) return v.messageKey == 'hud.reason.WRONG_PHASE' end)
+      hud('setup', function(v) return v.state == 'PROTECTED' and v.progressKind == 'setup' end)
+    end })
   -- Leaving the setup radius resets the timer.
   table.insert(steps, { dur = 2.0, start = function() stand(OUT, B) end,
     done = function() return missionEv.SETUP_RESET ~= nil end })
   table.insert(steps, { dur = 0.1, start = function()
       print(('DATUM_TIMER reset ok=%s'):format(tostring(missionEv.SETUP_RESET ~= nil)))
+      hud('reset', function(v) return v.messageKey == 'hud.message.setupReset' and v.progressKind == nil end)
     end })
   -- Back in: 26 s of setup, then a quick save in the refuge.
-  table.insert(steps, { dur = 26.0, start = function() stand(B, OUT) end })
+  table.insert(steps, { dur = 26.0, tick = shotAfter('hud-setup', 20), start = function() stand(B, OUT) end })
   table.insert(steps, { dur = 3.0, start = function() before = saves persist('gate', { label = 'refuge' }) print('DATUM_KEY F5') end })
   table.insert(steps, { dur = 0.1, start = function()
       print(('DATUM_SAVE refuge ok=%s saves=%d'):format(tostring(saves == before + 1), saves - before))
@@ -764,6 +780,13 @@ local function persistSteps(steps)
       local after = missionEv.BASE_ACTIVE and loadedAt and missionEv.BASE_ACTIVE - loadedAt or -1
       print(('DATUM_TIMER activated ok=%s loaded=%s after=%.2f s'):format(
         tostring(loaded and missionEv.BASE_ACTIVE ~= nil), tostring(loaded), after))
+    end })
+  -- With the base active, E at B01 submits: refused, naming the missing points.
+  table.insert(steps, { dur = 1.0, start = press })
+  table.insert(steps, { dur = 2.0, tick = shotAfter('hud-missing', 0.3), start = function()
+      hud('missing', function(v)
+        return v.messageKey == 'hud.message.submitMissing' and v.message:find('P01', 1, true) ~= nil
+      end)
     end })
   table.insert(steps, { dur = 1.0, start = function()
       enc('level', { level = 'easy' })

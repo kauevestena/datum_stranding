@@ -356,6 +356,24 @@ local function targetPoint(def, X)
   return best
 end
 
+-- The survey action E means at X (specs/controls-and-hud.md#input-arbitration):
+-- nil outside survey context, where E is the native activation; otherwise
+-- the action and its target, at the nearer of B01 and a required point
+-- within the target radius. At B01 it is Install while the base is carried
+-- and Submit after; a command that cannot succeed there returns its reason,
+-- never another action. After a valid submission the survey is over and E is
+-- the native activation again.
+function M.surveyAction(state, def, X)
+  if state.phase == "REPORT" then return nil end
+  local dB = S.dist3(X, def.base.markM)
+  local p = targetPoint(def, X)
+  local atBase = dB <= def.rover.targetRadiusM
+  if p and (not atBase or S.dist3(X, p.markM) < dB) then return "OBSERVE", p.id end
+  if not atBase then return nil end
+  if state.base.state == "CARRIED" then return "INSTALL", def.base.id end
+  return "SUBMIT", def.base.id
+end
+
 -- Observation reasons, first that applies (specs/survey-model.md).
 function M.observeReason(state, def, ctx)
   if ctx.incapacitated then return "INCAPACITATED" end

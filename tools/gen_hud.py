@@ -1,0 +1,122 @@
+"""Generated HUD icons and bar textures (M2.1), white on transparent so the
+HUD tints them. One distinct shape per feedback state, so each reads
+without color or sound (specs/controls-and-hud.md#feedback-states).
+
+Each icon is a coverage function over [-1, 1] x [-1, 1] (y up), sampled 4 x 4
+per pixel for smooth edges. Called by tools/gen_valley.py.
+"""
+import math
+import struct
+import zlib
+
+SIZE = 64
+SS = 4          # samples per pixel, per axis
+STROKE = 0.13   # outline half-width, in icon units
+
+ICONS = ["protected", "exposed", "initializing", "no_corrections", "corrected", "marginal", "rejected",
+         "accepted", "clue", "disarming", "disarmed", "chevron"]
+
+
+def tex_path(name):
+    return f"textures/datum/hud_{name}.png"
+
+
+def png_rgba(width, height, rows):
+    raw = b"".join(b"\0" + bytes(row) for row in rows)
+
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+
+
+def seg_dist(px, py, ax, ay, bx, by):
+    dx, dy = bx - ax, by - ay
+    t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(px - ax - t * dx, py - ay - t * dy)
+
+
+def polyline(points, closed=False):
+    segs = list(zip(points, points[1:])) + ([(points[-1], points[0])] if closed else [])
+    return lambda x, y: min(seg_dist(x, y, *a, *b) for a, b in segs) <= STROKE
+
+
+def inside(points):
+    def test(x, y):
+        hit = False
+        for (ax, ay), (bx, by) in zip(points, points[1:] + points[:1]):
+            if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay):
+                hit = not hit
+        return hit
+    return test
+
+
+SHIELD = [(-0.7, 0.8), (0.7, 0.8), (0.7, 0.1), (0.0, -0.85), (-0.7, 0.1)]
+DIAMOND = [(0.0, 0.85), (0.85, 0.0), (0.0, -0.85), (-0.85, 0.0)]
+
+
+def ring(r, gap=None):
+    """A circle outline of radius r; gap: (start, end) angles in degrees left open."""
+    def test(x, y):
+        if abs(math.hypot(x, y) - r) > STROKE:
+            return False
+        if gap is None:
+            return True
+        a = math.degrees(math.atan2(y, x)) % 360
+        return not (gap[0] <= a <= gap[1])
+    return test
+
+
+def union(*fs):
+    return lambda x, y: any(f(x, y) for f in fs)
+
+
+def shapes():
+    crack = [(-0.15, 0.85), (0.1, 0.35), (-0.12, 0.0), (0.12, -0.45)]
+    broken_shield = lambda x, y: (polyline(SHIELD, closed=True)(x, y)
+                                  and seg_dist(x, y, *crack[0], *crack[1]) > 0.12
+                                  and seg_dist(x, y, *crack[1], *crack[2]) > 0.12
+                                  and seg_dist(x, y, *crack[2], *crack[3]) > 0.12)
+    hourglass = union(inside([(-0.6, 0.85), (0.6, 0.85), (0.0, 0.0)]), inside([(0.0, 0.0), (0.6, -0.85), (-0.6, -0.85)]),
+                      polyline([(-0.7, 0.85), (0.7, 0.85)]), polyline([(-0.7, -0.85), (0.7, -0.85)]))
+    book = union(polyline([(0.0, -0.6), (-0.85, -0.45), (-0.85, 0.65), (0.0, 0.5), (0.85, 0.65), (0.85, -0.45),
+                           (0.0, -0.6), (0.0, 0.5)]))
+    return {
+        "protected": polyline(SHIELD, closed=True),
+        "exposed": broken_shield,
+        "initializing": hourglass,
+        "no_corrections": ring(0.7),
+        "corrected": inside(DIAMOND),
+        "marginal": polyline(DIAMOND, closed=True),
+        "rejected": union(polyline([(-0.7, -0.7), (0.7, 0.7)]), polyline([(-0.7, 0.7), (0.7, -0.7)])),
+        "accepted": polyline([(-0.75, 0.0), (-0.2, -0.6), (0.8, 0.7)]),
+        "clue": book,
+        "disarming": ring(0.65, gap=(60, 120)),
+        "disarmed": union(ring(0.65, gap=(45, 135)), polyline([(-0.25, 0.75), (-0.05, 0.45)]),
+                          polyline([(0.25, 0.75), (0.05, 0.45)])),
+        "chevron": polyline([(-0.7, 0.45), (0.0, -0.35), (0.7, 0.45)]),
+    }
+
+
+def icon(test):
+    rows = []
+    for py in range(SIZE):
+        row = bytearray()
+        for px in range(SIZE):
+            hits = 0
+            for sy in range(SS):
+                for sx in range(SS):
+                    x = ((px + (sx + 0.5) / SS) / SIZE) * 2 - 1
+                    y = 1 - ((py + (sy + 0.5) / SS) / SIZE) * 2
+                    hits += test(x, y)
+            row += bytes((255, 255, 255, round(255 * hits / (SS * SS))))
+        rows.append(row)
+    return png_rgba(SIZE, SIZE, rows)
+
+
+def textures():
+    out = {tex_path(name): icon(test) for name, test in shapes().items()}
+    # A solid white square for bars and panels, tinted by the HUD.
+    out[tex_path("white")] = png_rgba(4, 4, [bytes((255, 255, 255, 255)) * 4] * 4)
+    assert sorted(n for n in shapes()) == sorted(ICONS)
+    return out

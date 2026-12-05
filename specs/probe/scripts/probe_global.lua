@@ -9,6 +9,7 @@ local V = require('scripts.datum.valley')
 local ran = false
 local I = require('openmw.interfaces')
 local types = require('openmw.types')
+local def = require('domain.fixtures.relay_01')
 
 -- The same checks the headless suite makes, on the engine's Lua runtime.
 local function domainSelfTest()
@@ -309,7 +310,19 @@ local function persistSnapshot()
     end
   end
   local player = world.players[1]
+  -- Every base station in B01's cell, and the mission's own one's offset from the mark.
+  local b = V.toEngine(def.base.markM)
+  local stations = 0
+  for _, o in ipairs(world.getExteriorCell(ENU.cellOf(b)):getAll(types.Static)) do
+    if o.recordId == 'ds_base_station' and o.count > 0 then stations = stations + 1 end
+  end
+  local st, offset = I.DatumMission.station(), -1
+  if st and st:isValid() then
+    local p = st.position
+    offset = math.sqrt((p.x - b[1]) ^ 2 + (p.y - b[2]) ^ 2 + (p.z - b[3]) ^ 2) / ENU.UNITS_PER_METRE
+  end
   return {
+    stations = stations, offset = offset,
     level = E.level(), ants = ants, epoch = Mi.epoch, phase = Mi.phase, base = Mi.base.state,
     setup = Mi.base.setupElapsed, chargen = world.mwscript.getGlobalVariables(player).chargenstate,
     rounds = types.Actor.inventory(player):countOf('ds_pistol_round'),
@@ -325,15 +338,20 @@ local function describe(snap)
     local a = snap.ants[id]
     parts[#parts + 1] = ('%s:%.0f/%.0f:%s'):format(id, a.current, a.base, tostring(a.mode))
   end
-  return ('level=%s ants=%s epoch=%d phase=%s base=%s setup=%.2f chargen=%d rounds=%d brush=%s'):format(
+  return ('level=%s ants=%s epoch=%d phase=%s base=%s setup=%.2f chargen=%d rounds=%d brush=%s stations=%d offset=%.3f'):format(
     snap.level, table.concat(parts, ','), snap.epoch, snap.phase, snap.base, snap.setup, snap.chargen,
-    snap.rounds, tostring(snap.brush))
+    snap.rounds, tostring(snap.brush), snap.stations, snap.offset)
 end
 local atSave = nil   -- the snapshot taken by the last save (restored by a load)
 local function persistCommand(e)   -- e.since: seconds since the load (restored)
   local now = persistSnapshot()
   if e.cmd == 'gate' then
     print(('DATUM_SAVE gate label=%s %s'):format(e.label, describe(now)))
+  elseif e.cmd == 'station' then
+    -- M2.1: one base on B01 once installed with E, none while carried.
+    local want = e.out and 1 or 0
+    local ok = now.stations == want and (not e.out or (now.offset >= 0 and now.offset < 0.01))
+    print(('DATUM_BASE %s ok=%s %s'):format(e.label, tostring(ok), describe(now)))
   elseif e.cmd == 'live' then
     -- Stats changed during a pursuit: the ant still pursues, at the new level's health.
     local a = now.ants[e.id]
@@ -357,6 +375,7 @@ local function persistCommand(e)   -- e.since: seconds since the load (restored)
       check(now.phase == atSave.phase and ran >= -0.01 and ran <= (e.since or 0) + 0.3, 'timer')
       check(now.rounds == atSave.rounds and now.brush == atSave.brush, 'kit')
       check(now.chargen == -1, 'gate')
+      check(now.stations == 1 and now.offset >= 0 and now.offset < 0.01, 'station')
     end
     print(('DATUM_LOAD restored ok=%s why=%s'):format(tostring(ok), why))
     print('DATUM_LOAD saved ' .. (atSave and describe(atSave) or '-'))
