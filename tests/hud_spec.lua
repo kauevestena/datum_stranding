@@ -41,6 +41,10 @@ describe("hud", function()
     shows(key, args)
   end)
 
+  it("shows nothing for a clue read again", function()
+    assert.is_nil(HUD.commandMessage(def, { ok = false, reason = "ALREADY_RECORDED", action = "COLLECT_CLUE" }))
+  end)
+
   it("shows nothing for a success or an ignored command", function()
     assert.is_nil(HUD.commandMessage(def, { ok = true }))
     assert.is_nil(HUD.commandMessage(def, { ok = false, reason = "STALE_EPOCH", ignored = true }))

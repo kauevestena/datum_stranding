@@ -22,6 +22,11 @@
 --
 -- M3.1: a command sees the same running state as the update, so Observe
 -- while running is refused with its reason.
+--
+-- M3.2: activating a clue prop (an activator at a clue's position) collects
+-- the clue; the player's journal (scripts/datum/journal.lua) gets the found
+-- clues whenever they change and after a load.
+local I = require('openmw.interfaces')
 local types = require('openmw.types')
 local util = require('openmw.util')
 local world = require('openmw.world')
@@ -123,6 +128,23 @@ local function updateAutosave(dt)
   end
 end
 
+-- The found clue IDs, in fixture order.
+local function foundClues()
+  local ids = {}
+  for _, k in ipairs(def.clues) do
+    if state.clues[k.id] then ids[#ids + 1] = k.id end
+  end
+  return ids
+end
+local journalSent = nil
+local function sendJournal(player)
+  local ids = foundClues()
+  local sig = table.concat(ids, ',')
+  if sig == journalSent then return end
+  journalSent = sig
+  player:sendEvent('DatumJournal', { clues = ids })
+end
+
 -- The bottom-centre bar: every frame while it shows, once when it goes.
 local function sendProgress(player)
   local bar = HUD.progress(state, def)
@@ -168,6 +190,7 @@ local function onUpdate(dt)
   syncPack(player)
   sendProgress(player)
   sendPanel(player, coverage)
+  sendJournal(player)
 end
 
 -- A player action: { action = 'INSTALL' | 'OBSERVE' | 'SUBMIT' | ..., targetId }.
@@ -183,7 +206,32 @@ local function command(e)
   syncStation()
   player:sendEvent('DatumCommandResult', { action = e.action, ok = result.ok, reason = result.reason,
     ignored = result.ignored, pointId = result.pointId, missing = result.missing })
+  return result
 end
+
+-- A clue prop stands on its clue's position: the clue there, or nil.
+local function clueAt(object)
+  local X = enu(object.position)
+  for _, k in ipairs(def.clues) do
+    local p = k.positionM
+    if math.abs(X[1] - p[1]) < 0.5 and math.abs(X[2] - p[2]) < 0.5 then return k end
+  end
+  return nil
+end
+
+-- E on a clue prop is the engine's own activation (outside survey context).
+I.Activation.addHandlerForType(types.Activator, function(object, actor)
+  if not state or not types.Player.objectIsInstance(actor) then return end
+  local clue = clueAt(object)
+  if not clue then return end
+  local result = command({ action = 'COLLECT_CLUE', targetId = clue.id })
+  sendJournal(actor)
+  -- Found now or before, the clue opens at its journal entry.
+  if result and (result.ok or result.reason == 'ALREADY_RECORDED') then
+    actor:sendEvent('DatumJournalOpen', { entry = clue.id })
+  end
+  return false
+end)
 
 -- E, the survey action (specs/controls-and-hud.md#input-arbitration): the
 -- domain names the action for where the player stands; outside survey
@@ -227,7 +275,7 @@ return {
       lastBase = data and data.lastBase or state.base.state
       entrySaved = not data or data.entrySaved ~= false
       autosave = nil
-      dodging, damaged, allowed, barShown, panelSent = false, false, nil, true, nil
+      dodging, damaged, allowed, barShown, panelSent, journalSent = false, false, nil, true, nil, nil
       -- The player may not be in the world yet: tell them next frame.
       for _, e in ipairs(events) do print('DATUM_MISSION event=' .. e.type .. ' cause=' .. tostring(e.cause)) end
     end,

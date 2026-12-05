@@ -104,6 +104,10 @@ hud.message.disarmInterrupted: "Disarm interrupted: {cause}. Retry."
 
 # Story (specs/world-and-story.md#draft-texts-english-source)
 story.briefing.greeting: "Surveyor,"
+journal.title: "Journal"
+journal.briefing: "Briefing"
+journal.clues: "Clues found: {n} / {total}"
+journal.close: "J or Esc to close"
 story.briefing.body: "The White Dovers have wire for one fence across Relay Valley, and not a metre more. The old crew's register lists five marks there. Bring the base back online on B01, measure all five and bring the numbers home. Without them we fence blind, and a fence in the wrong place is worse than none.\nThe satellites still answer. Nobody knows for how long.\n— The White Dovers"
 story.clue.K01.title: "Field book"
 story.clue.K01.text: "Day 3. Base on B01 again. Every satellite still sings: clean signals, fresh orbits. It's the ground that went quiet.\nDay 4. No answer on the relay. P04 logged. Something walked the ridge last night. At dawn I found what it had shed: the husk of an ant taller than me. Whatever is inside those things was dead long before it started walking. Leaving the register in the clearing. The light there still holds."

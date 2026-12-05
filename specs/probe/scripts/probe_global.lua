@@ -414,6 +414,33 @@ local function surveyCommand(e)
     print(('DATUM_OBS %s ok=%s why=%s class=%s H=%.3f V=%.3f d=%.3f expected=%s %s/%s'):format(e.id, tostring(ok), why,
       o and o.class or '-', o and o.H or -1, o and o.V or -1, o and o.baselineM or -1, g and g.expected or '-',
       g and tostring(g.expectedMm[1]) or '-', g and tostring(g.expectedMm[2]) or '-'))
+  elseif e.cmd == 'activate' then
+    -- M3.2: the clue's prop, activated by the player as E would.
+    local c
+    for _, k in ipairs(def.clues) do if k.id == e.id then c = k end end
+    local at = V.toEngine(c.positionM)
+    local found = nil
+    for _, o in ipairs(world.getExteriorCell(ENU.cellOf(at)):getAll(types.Activator)) do
+      local p = o.position
+      if math.abs(p.x - at[1]) < 0.5 * ENU.UNITS_PER_METRE and math.abs(p.y - at[2]) < 0.5 * ENU.UNITS_PER_METRE then
+        found = o
+      end
+    end
+    if found then found:activateBy(world.players[1]) end
+    print(('DATUM_CLUE activate id=%s prop=%s'):format(e.id, found and found.recordId or 'none'))
+  elseif e.cmd == 'clues' or e.cmd == 'restored' then
+    local ids = {}
+    for _, k in ipairs(def.clues) do if Mi.clues[k.id] then ids[#ids + 1] = k.id end end
+    local n = 0
+    for _ in pairs(Mi.observations) do n = n + 1 end
+    local ok = table.concat(ids, ',') == table.concat(e.want, ',')
+    if e.cmd == 'restored' then
+      ok = ok and e.loaded and n == #def.points and Mi.phase == 'RETURN'
+      print(('DATUM_LOAD after-survey ok=%s clues=%s observations=%d phase=%s'):format(tostring(ok),
+        table.concat(ids, ','), n, Mi.phase))
+    else
+      print(('DATUM_CLUE %s ok=%s clues=%s'):format(e.label, tostring(ok), table.concat(ids, ',')))
+    end
   elseif e.cmd == 'done' then
     local n = 0
     for _ in pairs(Mi.observations) do n = n + 1 end

@@ -29,6 +29,8 @@ local REASONS = {
 -- key, args; or nil when it shows nothing.
 function H.commandMessage(def, result)
   if result.ok or result.ignored then return nil end
+  -- A clue read again opens its journal entry and needs no message.
+  if result.action == "COLLECT_CLUE" then return nil end
   local key = COMMAND_MESSAGES[result.reason]
   if key then
     if result.reason == "MISSING_POINTS" then return key, { ids = table.concat(result.missing, ", ") } end
