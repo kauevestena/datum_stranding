@@ -205,6 +205,10 @@ return {
     DatumNoise = function(e) heard = e.at end,
     -- Back to patrol from node `node` (the encounter moved the ant).
     DatumCreatureReset = function(e)
+      if e.heal then
+        local health = Actor.stats.dynamic.health(self)
+        health.current = health.base
+      end
       st = C.new(def, patrolId, e.node)
       issued = nil
       I.AI.removePackages()

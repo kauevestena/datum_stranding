@@ -169,6 +169,12 @@ for check in K01 K01-again K02 K03 K04; do
 done
 grep -q "DATUM_JOURNAL briefing ok=true" "$log" || { echo "NO BRIEFING AT THE SPAWN"; status=1; }
 grep -q "DATUM_HUD clue-found ok=true" "$log" || { echo "HUD CHECK FAILED: clue-found"; status=1; }
+# Incapacitation restores the latest checkpoint (M4a.1): before the base is
+# installed, and after two points.
+for check in entry after-two; do
+  grep -q "DATUM_RECOVERY $check ok=true" "$log" || { echo "RECOVERY CHECK FAILED: $check"; status=1; }
+  grep -q "DATUM_HUD recovery-$check ok=true" "$log" || { echo "RECOVERY HUD CHECK FAILED: $check"; status=1; }
+done
 # The save checks press F5 and F9 in the game window: Xvfb only.
 if [ "$display" = xvfb ]; then
   for check in "SAVE refused" "SAVE refuge" "LOAD restored" "TIMER activated" "HUD refused" "HUD toggle-off" "HUD toggle-on" \
@@ -180,6 +186,9 @@ if [ "$display" = xvfb ]; then
     grep -q "DATUM_MENU $check ok=true" "$log" || { echo "MENU CHECK FAILED: $check"; status=1; }
     grep -q "DATUM_MENU $check-closed ok=true" "$log" || { echo "MENU CHECK FAILED: $check-closed"; status=1; }
   done
+  # After the five points and the load (M4a.1).
+  grep -q "DATUM_RECOVERY after-five ok=true" "$log" || { echo "RECOVERY CHECK FAILED: after-five"; status=1; }
+  grep -q "DATUM_HUD recovery-after-five ok=true" "$log" || { echo "RECOVERY HUD CHECK FAILED: after-five"; status=1; }
 fi
 for wall in rock pump-house-wall pump-house-door brush; do
   grep -q "DATUM_COLLIDE $wall ok=true" "$log" || { echo "COLLISION CHECK FAILED: $wall"; status=1; }

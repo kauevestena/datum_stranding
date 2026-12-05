@@ -773,6 +773,60 @@ local function allMarks(v, status)
   for _, m in ipairs(v.marks) do if not m:find('=' .. status, 1, true) then return false end end
   return #v.marks == #def.points
 end
+-- M4a.1: a failed excursion. On Medium, C1 strikes the exposed player until
+-- the last hit incapacitates them; the mission restores the latest checkpoint.
+-- opts: label, checkpoint, lost, at (where the player stands, exposed),
+-- prepare (changes the kit after the checkpoint), rounds/brush (what the
+-- restore must give back), after (the level to leave), shot.
+local function recoverySteps(steps, opts)
+  local health = types.Actor.stats.dynamic.health(self)
+  local function enc(cmd, e) e = e or {} e.cmd = cmd core.sendGlobalEvent('DatumEnc', e) end
+  local function rec(cmd, e) e = e or {} e.cmd = cmd core.sendGlobalEvent('DatumRecovery', e) end
+  local hits = math.ceil(def.encounter.player.health / def.encounter.difficulties.medium.hitDamage)
+  table.insert(steps, { dur = 1.5, start = function()
+      lockInput(true)
+      enc('level', { level = 'medium' })
+    end })
+  table.insert(steps, { dur = 1.0, start = function()
+      local q = V.toEngine(opts.at)
+      teleportTo({ q[1], q[2], q[3] + 100 }, true, V.yawTowards(opts.at, def.clearing.centerM))
+      health.current = health.base
+      if opts.prepare then opts.prepare(rec) end
+      rec('mark')
+      missionEv = {}
+    end })
+  for i = 1, hits do
+    table.insert(steps, { dur = 0.3, start = function()
+        enc('hit', { id = 'C1', damage = def.encounter.difficulties.medium.hitDamage })
+      end, done = i == hits and function() return missionEv.CHECKPOINT_RESTORED ~= nil end or nil })
+  end
+  table.insert(steps, { dur = 2.0, start = function() end,
+    done = function() return missionEv.CHECKPOINT_RESTORED ~= nil and t - stepStart > 1.0 end })
+  table.insert(steps, { dur = 1.0, start = function()
+      rec('check', { label = opts.label, checkpoint = opts.checkpoint, lost = opts.lost, rounds = opts.rounds,
+        notRounds = opts.notRounds, brush = opts.brush })
+      hud('recovery-' .. opts.label, function(v)
+        return v.messageKey == 'hud.message.checkpointRestored.' .. opts.checkpoint and v.health == v.healthBase
+      end)
+      if opts.shot then print('DATUM_SHOT ' .. opts.shot) end
+    end })
+  table.insert(steps, { dur = 1.0, start = function()
+      enc('level', { level = opts.after or 'easy' })
+      lockInput(false)
+    end })
+end
+
+-- Before the base is installed the entry checkpoint is the latest: a round
+-- spent and BR01 cut after it come back as they were, the base in the pack.
+local function entryRecoverySteps(steps)
+  recoverySteps(steps, { label = 'entry', checkpoint = 'ENTRY', lost = 0, at = { -60, -30, 0 },
+    rounds = def.encounter.pistol.rounds, brush = false,
+    prepare = function(rec)
+      rec('spend')
+      core.sendGlobalEvent('DatumCutBrush', { id = 'BR01' })
+    end })
+end
+
 local function persistSteps(steps)
   local health = types.Actor.stats.dynamic.health(self)
   local function persist(cmd, e) e = e or {} e.cmd = cmd core.sendGlobalEvent('DatumPersist', e) end
@@ -1059,6 +1113,19 @@ local function surveySteps(steps)
     end
     if special[p.id] then special[p.id](p) end
     observe(p.id, i == 1 and 'survey-observing' or nil, i == #order)
+    if i == 2 then
+      -- M4a.1: incapacitated after two points, the player is back in the
+      -- clearing with none: the active-base checkpoint's ledger is empty. Its
+      -- rounds come back too, and BR01 stays cut, as it was at activation.
+      recoverySteps(steps, { label = 'after-two', checkpoint = 'ACTIVE_BASE', lost = 2,
+        at = off(p.markM, 0, 3), brush = true,
+        prepare = function(rec) rec('give', { n = 2 }) end })
+      table.insert(steps, { dur = 0.2, start = function() lockInput(true) end })
+      for j = 1, 2 do
+        table.insert(steps, { dur = 1.2, start = function() stand(order[j].markM, def.base.markM) end })
+        observe(order[j].id, nil, false)
+      end
+    end
   end
   table.insert(steps, { dur = 1.2, tick = shotAfter('survey-return', 0.2), start = function()
       survey('done', { order = reverse and 'reverse' or 'fixture' })
@@ -1215,6 +1282,10 @@ local function fieldSteps(steps)
         table.concat(j.entries, ',')))
       lockInput(false)
     end })
+  -- M4a.1: incapacitated with the five points before delivery, all five are
+  -- lost; the clues found stay in the journal.
+  recoverySteps(steps, { label = 'after-five', checkpoint = 'ACTIVE_BASE', lost = #def.points,
+    at = { def.repeaterM[1] - 4, def.repeaterM[2] - 4, def.repeaterM[3] }, brush = true, shot = 'recovery-clearing' })
 end
 -- M0a.2e: the survey kit. The base station stands on B01 and the player wears
 -- the rover pack, attached to the root bone so the pack keeps its antenna level.
@@ -1239,6 +1310,7 @@ collisionSteps(STEPS)
 antSteps(STEPS)
 kitSteps(STEPS)
 encounterSteps(STEPS)
+entryRecoverySteps(STEPS)
 toolSteps(STEPS)
 dodgeSteps(STEPS)
 persistSteps(STEPS)
