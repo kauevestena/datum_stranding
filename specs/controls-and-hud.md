@@ -88,7 +88,7 @@ One line, at most 48 characters in English and 60 in pt-BR, shown for 3 s or unt
 
 The RTK solution panel is a required part of the bottom-right HUD throughout every surveying gameplay phase. The panel is visible while walking between points and when an RTK solution is unavailable. Hide it during non-survey scenes, including the closing cinematic. Restore it on return to surveying gameplay.
 
-The panel updates automatically from the current GNSS solution state. Show correction status, active base and baseline when available, and live H/V precision for a valid solution. Timed point logging keeps the survey action defined above. The final mission opens in survey context and triggers a scripted `JAMMED` state. Use “RTK JAMMED” in English and “RTK SOB INTERFERÊNCIA” in pt-BR, with a distinct symbol. Clear live H/V when the fix is lost and reject observations for the duration of the interruption. Keep the loss visible during the opening survey beat before the encounter moves out of survey context.
+The panel updates automatically from the current GNSS solution state. Show correction status, active base and baseline when available, and live H/V precision for a valid solution. Timed point logging keeps the survey action defined above. The final mission opens in survey context. When Kauê approaches with his shield, the encounter script sets the RTK solution to `JAMMED`. Use “RTK JAMMED” in English and “RTK SOB INTERFERÊNCIA” in pt-BR, with a distinct symbol. Clear live H/V when the fix is lost and reject observations for the duration of the interruption. Keep the loss visible during the opening survey beat before the encounter moves out of survey context.
 
 ## HUD layout at 1280×720
 

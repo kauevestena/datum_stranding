@@ -100,7 +100,7 @@
       [
         "finale",
         "Final confrontation",
-        "<p>The final mission opens with Luan’s RTK solution jammed. Kauê approaches to talk, but Luan attacks in a rage. During the confrontation, Kauê calls him Luan, revealing the name to the player. Luan breaks Kauê’s shield and mortally wounds him. Before dying, Kauê explains how he knew Luan’s name, how Luan’s father helped carry out the genocide against the outsiders and why he struck back after the later raid. The game ends with Luan kneeling and crying, holding the body of his father’s best friend.</p>"
+        "<p>The final mission opens as Kauê’s shield jams Luan’s RTK solution. Kauê has been looking for Luan to show him what the White Dovers have done and ask for help stopping them. Luan attacks in a rage. During the confrontation, Kauê calls him Luan, revealing the name to the player. Luan breaks Kauê’s shield and mortally wounds him. Before dying, Kauê explains how he knew Luan’s name, how Luan’s father helped carry out the genocide against the outsiders and why he struck back after the later raid. The game ends with Luan kneeling and crying, holding the body of his father’s best friend.</p>"
       ]
     ],
     "facts": [],
@@ -283,7 +283,7 @@
       [
         "confrontation",
         "Confrontation with the Surveyor",
-        "<p>Kauê approaches the Surveyor to talk. Luan attacks, breaks Kauê’s shield and mortally wounds him. Before he dies, Kauê finishes recounting his friendship with Luan’s father, the father’s involvement in the genocide and the expulsion that would have threatened his family had he refused. He also explains the morning raid and his retaliation that night.</p>"
+        "<p>Kauê looks for Luan to show him what the White Dovers have done and ask for his help in stopping them. As he approaches, his shield jams Luan’s RTK solution. Luan attacks, breaks Kauê’s shield and mortally wounds him. Before he dies, Kauê finishes recounting his friendship with Luan’s father, the father’s involvement in the genocide and the expulsion that would have threatened his family had he refused. He also explains the morning raid and his retaliation that night.</p>"
       ]
     ],
     "facts": [
@@ -635,7 +635,7 @@
       [
         "base-and-rover",
         "The base and rover",
-        "<p>The Surveyor reoccupies a known mark with a GNSS base and uses its corrections with a rover for real-time kinematic positioning (RTK). Baseline length and tree cover affect survey quality. Satellite-only positioning can take longer to converge. The fence commission needs centimetre-level results.</p><p>The HUD’s bottom-right RTK panel automatically tracks the live solution throughout surveying. It stays visible when the fix is unavailable, shows the interruption at the start of the finale and hides during non-survey scenes.</p>"
+        "<p>The Surveyor reoccupies a known mark with a GNSS base and uses its corrections with a rover for real-time kinematic positioning (RTK). Baseline length and tree cover affect survey quality. Satellite-only positioning can take longer to converge. The fence commission needs centimetre-level results.</p><p>The HUD’s bottom-right RTK panel automatically tracks the live solution throughout surveying. It stays visible when the fix is unavailable, shows the interference caused by Kauê’s shield when he approaches at the start of the finale and hides during non-survey scenes.</p>"
       ],
       [
         "learning",
