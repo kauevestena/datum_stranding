@@ -145,12 +145,12 @@ grep -q "DATUM_TIMER reset ok=true" "$log" || { echo "SETUP TIMER DID NOT RESET"
 for check in carried placed; do
   grep -q "DATUM_BASE $check ok=true" "$log" || { echo "BASE CHECK FAILED: $check"; status=1; }
 done
-for check in wrong-phase setup reset missing; do
+for check in wrong-phase setup reset missing rtk-nobase rtk-fix rtk-range weapon-facao weapon-pistol; do
   grep -q "DATUM_HUD $check ok=true" "$log" || { echo "HUD CHECK FAILED: $check"; status=1; }
 done
 # The save checks press F5 and F9 in the game window: Xvfb only.
 if [ "$display" = xvfb ]; then
-  for check in "SAVE refused" "SAVE refuge" "LOAD restored" "TIMER activated" "HUD refused"; do
+  for check in "SAVE refused" "SAVE refuge" "LOAD restored" "TIMER activated" "HUD refused" "HUD toggle-off" "HUD toggle-on"; do
     grep -q "DATUM_$check ok=true" "$log" || { echo "PERSISTENCE CHECK FAILED: $check"; status=1; }
   done
 fi

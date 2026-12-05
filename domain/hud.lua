@@ -84,4 +84,54 @@ function H.shownSeconds(t, total)
   return math.min(total, math.floor(t + 1e-6))
 end
 
+-- The bottom-right RTK solution panel (specs/controls-and-hud.md#rtk-solution-panel)
+-- for one passive coverage sample (domain/mission.lua M.update's second
+-- result). jammed: the scripted interference of the finale. Returns
+-- { status, icon, key, args, base = { key, args } or nil }, or nil when the
+-- panel hides (after the report). Live H/V shows only for a valid solution.
+local RTK = {
+  NO_BASE = { icon = "no_corrections", key = "hud.state.NO_CORRECTIONS" },
+  OUT_OF_RANGE = { icon = "out_of_range", key = "hud.rtk.OUT_OF_RANGE" },
+  LOW_QUALITY = { icon = "obstructed", key = "hud.rtk.OBSTRUCTED" },
+  GOOD = { icon = "corrected", key = "hud.state.CORRECTED" },
+  USABLE = { icon = "marginal", key = "hud.state.USABLE" },
+  JAMMED = { icon = "jammed", key = "hud.rtk.JAMMED" },
+}
+H.RTK = RTK
+
+function H.rtkPanel(state, def, coverage, jammed)
+  if state.phase == "REPORT" or not coverage then return nil end
+  local status = jammed and "JAMMED" or coverage.status
+  local r = RTK[status]
+  local panel = { status = status, icon = r.icon, key = r.key, args = {} }
+  if status == "GOOD" or status == "USABLE" then
+    panel.args = { h = math.floor(coverage.H + 0.5), v = math.floor(coverage.V + 0.5) }
+  end
+  if status == "NO_BASE" then
+    panel.base = { key = "hud.rtk.noBase", args = {} }
+  elseif status == "OUT_OF_RANGE" then
+    panel.base = { key = "hud.rtk.outOfRange", args = { base = def.base.id, range = def.base.rangeM } }
+  elseif coverage.baseId and not jammed then
+    panel.base = { key = "hud.rtk.baseline", args = { base = coverage.baseId, d = coverage.d } }
+  end
+  return panel
+end
+
+-- The top-right pending point IDs, in fixture order, or the all-recorded line.
+function H.pending(state, def)
+  local ids = {}
+  for _, p in ipairs(def.points) do
+    if not state.observations[p.id] then ids[#ids + 1] = p.id end
+  end
+  if #ids == 0 then return "hud.pending.none", {}, ids end
+  return "hud.pending.ids", { ids = table.concat(ids, " ") }, ids
+end
+
+-- The bottom-left weapon line: the drawn tool ("facao", "pistol" or nil
+-- when stowed) and the rounds left.
+function H.weapon(drawn, rounds)
+  local key = drawn and ("hud.weapon." .. drawn) or "hud.weapon.stowed"
+  return key, {}, "hud.weapon.rounds", { n = rounds }
+end
+
 return H

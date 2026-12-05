@@ -14,7 +14,7 @@ SS = 4          # samples per pixel, per axis
 STROKE = 0.13   # outline half-width, in icon units
 
 ICONS = ["protected", "exposed", "initializing", "no_corrections", "corrected", "marginal", "rejected",
-         "accepted", "clue", "disarming", "disarmed", "chevron"]
+         "accepted", "clue", "disarming", "disarmed", "chevron", "out_of_range", "obstructed", "jammed"]
 
 
 def tex_path(name):
@@ -55,9 +55,10 @@ SHIELD = [(-0.7, 0.8), (0.7, 0.8), (0.7, 0.1), (0.0, -0.85), (-0.7, 0.1)]
 DIAMOND = [(0.0, 0.85), (0.85, 0.0), (0.0, -0.85), (-0.85, 0.0)]
 
 
-def ring(r, gap=None):
-    """A circle outline of radius r; gap: (start, end) angles in degrees left open."""
+def ring(r, gap=None, cx=0.0):
+    """A circle outline of radius r centred at (cx, 0); gap: (start, end) angles in degrees left open."""
     def test(x, y):
+        x -= cx
         if abs(math.hypot(x, y) - r) > STROKE:
             return False
         if gap is None:
@@ -95,6 +96,12 @@ def shapes():
         "disarmed": union(ring(0.65, gap=(45, 135)), polyline([(-0.25, 0.75), (-0.05, 0.45)]),
                           polyline([(0.25, 0.75), (0.05, 0.45)])),
         "chevron": polyline([(-0.7, 0.45), (0.0, -0.35), (0.7, 0.45)]),
+        # The RTK panel's invalid states (M2.2): a small ring with an arrow
+        # leaving it, a hollow diamond struck through, a lightning bolt.
+        "out_of_range": union(ring(0.32, cx=-0.45), polyline([(-0.13, 0.0), (0.85, 0.0)]),
+                              polyline([(0.5, 0.35), (0.85, 0.0), (0.5, -0.35)])),
+        "obstructed": union(polyline(DIAMOND, closed=True), polyline([(-0.75, -0.75), (0.75, 0.75)])),
+        "jammed": inside([(0.2, 0.9), (-0.5, -0.05), (-0.05, -0.05), (-0.25, -0.9), (0.5, 0.15), (0.05, 0.15)]),
     }
 
 
