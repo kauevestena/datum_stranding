@@ -4,11 +4,14 @@
 -- (M0a.2d) and keeps the refuge safe (M0b.1): a creature never damages a
 -- protected player (encounter tuning). M0b.3: a quick save outside the
 -- refuge names why it is refused (on the HUD's message line since M2.1).
--- M2.1: E sends the survey action. M0b.2: a facão cut clears brush in
+-- M2.1: E sends the survey action. M2.3: the rover pack is worn, and
+-- checkpoint autosaves pass through to the menu script. M0b.2: a facão cut clears brush in
 -- reach, and the player's steps, cuts and shots make noises the encounter
 -- director passes to the ants that hear them, and Space (the jump key, with
 -- jump disabled) dodges.
+local anim = require('openmw.animation')
 local async = require('openmw.async')
+local camera = require('openmw.camera')
 local core = require('openmw.core')
 local input = require('openmw.input')
 local self = require('openmw.self')
@@ -21,10 +24,27 @@ local def = require('domain.fixtures.relay_01')
 
 -- Speed stays 0, so the addon's walk and run speeds are the fixture's; only
 -- a dodge raises it.
+-- M2.3: the surveyor wears the rover pack, attached to the root bone so its
+-- antenna stays level (M0a.2e). It is attached on the first update after a
+-- start, a load or a cell change, and again when the view changes between
+-- first person and the others: the engine rebuilds the player's model then
+-- and drops its effects.
+local PACK_VFX = 'datum_rover_pack'
+local packWorn = false
+local packFirstPerson = nil
+local function wearPack()
+  anim.removeVfx(self, PACK_VFX)
+  anim.addVfx(self, types.Static.records['ds_rover_pack'].model,
+    { boneName = 'Bip01', loop = true, vfxId = PACK_VFX, useAmbientLight = false })
+  packWorn = true
+  packFirstPerson = camera.getMode() == camera.MODE.FirstPerson
+end
+
 local function applyControlRules()
   types.Player.setControlSwitch(self, types.Player.CONTROL_SWITCH.Jumping,
     def.encounter.player.jumpEnabled == true)
   types.Actor.stats.attributes.speed(self).base = 0
+  packWorn = false
 end
 
 local function enu()
@@ -165,11 +185,16 @@ I.Combat.addOnHitHandler(function(attack)
 end)
 
 return {
+  eventHandlers = {
+    -- A checkpoint autosave: only a menu script can write it (scripts/datum/menu.lua).
+    DatumAutosave = function(e) types.Player.sendMenuEvent(self, 'DatumAutosave', e) end,
+  },
   engineHandlers = {
     onInit = applyControlRules,
     onLoad = applyControlRules,
     onActive = applyControlRules,
     onUpdate = function(dt)
+      if not packWorn or packFirstPerson ~= (camera.getMode() == camera.MODE.FirstPerson) then wearPack() end
       if dt <= 0 then return end
       updateDodge(dt)
       footsteps(dt)

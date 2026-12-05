@@ -15,6 +15,8 @@ the loaded round. Called by tools/gen_valley.py.
 """
 import meshkit as mk
 from procnoise import fbm, smoothstep, value_noise
+import gen_hud
+import gen_kit
 
 SEED = 6211
 MATERIALS = ["gunmetal", "polymer", "blade", "grip", "brass", "stubble"]
@@ -23,6 +25,7 @@ MATERIALS = ["gunmetal", "polymer", "blade", "grip", "brass", "stubble"]
 PISTOL, ROUND, FACAO = "ds_pistol", "ds_pistol_round", "ds_facao"
 TYPE_SHORT_BLADE, TYPE_CROSSBOW, TYPE_BOLT = 0, 10, 13
 BRUSH_CUT = "ds_brush_cut"
+BASE_ITEM = "ds_base_receiver"
 
 
 def tex_path(mat):
@@ -180,4 +183,7 @@ def records(fx, esm3):
         esm3.weap(FACAO, model_path(FACAO), "Facão", TYPE_SHORT_BLADE, weight=0.8,
                   chop=(lo, hi), slash=(lo, hi), thrust=(lo, hi), reach=1.0),
         esm3.stat(BRUSH_CUT, model_path(BRUSH_CUT)),
+        # M2.3: the base receiver in the pack, the deployed station's model when dropped.
+        esm3.misc(BASE_ITEM, gen_kit.model_path("ds_base_station"), "Base receiver",
+                  gen_hud.icon_ref("base_receiver"), weight=6.0),
     ]

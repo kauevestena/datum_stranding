@@ -736,8 +736,13 @@ local function persistSteps(steps)
       encMode = {}
       stand(P0, A0)
     end })
+  -- The refusal line shows for 3 s from the key press, which lands a moment
+  -- after the marker: the check runs once the line is up (after the capture).
   table.insert(steps, { dur = 3.0, tick = shotAfter('save-refused', 0.8),
-    start = function() before = saves print('DATUM_KEY F5') end })
+    start = function() before = saves print('DATUM_KEY F5') end,
+    done = function(st)
+      return st.shot and interfaces.DatumHud.view().messageKey == 'hud.message.saveRefused'
+    end })
   table.insert(steps, { dur = 0.1, start = function()
       persist('gate', { label = 'exposed' })
       print(('DATUM_SAVE refused ok=%s saves=%d'):format(tostring(saves == before), saves - before))
@@ -748,6 +753,12 @@ local function persistSteps(steps)
     done = function() return encMode.pursue ~= nil end })
   table.insert(steps, { dur = 1.0, start = function() enc('level', { level = 'hard' }) end })
   table.insert(steps, { dur = 0.1, start = function() persist('live', { id = 'C1' }) end })
+  -- F01: Observe on the approach, at P01's mark, gives WRONG_PHASE.
+  table.insert(steps, { dur = 1.0, start = function() stand(def.points[1].markM, B) end })
+  table.insert(steps, { dur = 1.0, start = press })
+  table.insert(steps, { dur = 0.1, start = function()
+      hud('observe-approach', function(v) return v.messageKey == 'hud.reason.WRONG_PHASE' end)
+    end })
   -- Into the refuge at B01; the base goes down and its setup timer runs.
   table.insert(steps, { dur = 1.0, start = function() missionEv = {} stand(B, OUT) end })
   -- E at B01 with the base in the pack installs it: the base stands on B01.
@@ -771,27 +782,40 @@ local function persistSteps(steps)
       print(('DATUM_TIMER reset ok=%s'):format(tostring(missionEv.SETUP_RESET ~= nil)))
       hud('reset', function(v) return v.messageKey == 'hud.message.setupReset' and v.progressKind == nil end)
     end })
-  -- Back in: 26 s of setup, then a quick save in the refuge.
-  table.insert(steps, { dur = 26.0, tick = shotAfter('hud-setup', 20), start = function() stand(B, OUT) end })
-  table.insert(steps, { dur = 3.0, start = function() before = saves persist('gate', { label = 'refuge' }) print('DATUM_KEY F5') end })
+  -- Back in: a quick save in the refuge at about 29 s of setup (F03's load
+  -- at 29 s), done as soon as the save is written, before the activation.
+  table.insert(steps, { dur = 28.0, tick = shotAfter('hud-setup', 20), start = function() stand(B, OUT) end })
+  table.insert(steps, { dur = 1.5, start = function() before = saves persist('gate', { label = 'refuge' }) print('DATUM_KEY F5') end,
+    done = function() return saves > before end })
   table.insert(steps, { dur = 0.1, start = function()
       print(('DATUM_SAVE refuge ok=%s saves=%d'):format(tostring(saves == before + 1), saves - before))
     end })
-  -- The world moves on (the base activates), then a quick load rolls it back.
-  table.insert(steps, { dur = 8.0, start = function() end, done = function() return missionEv.BASE_ACTIVE ~= nil end })
+  -- The world moves on (the player leaves and the setup resets), then a quick
+  -- load rolls it back. F9 loads the newest save of any kind, so the probe
+  -- leaves before the activation's checkpoint autosave would be newer.
+  table.insert(steps, { dur = 2.0, start = function() missionEv = {} stand(OUT, B) end,
+    done = function() return missionEv.SETUP_RESET ~= nil end })
   table.insert(steps, { dur = 0.1, start = function()
-      print(('DATUM_TIMER before-load active=%s'):format(tostring(missionEv.BASE_ACTIVE ~= nil)))
+      print(('DATUM_TIMER before-load reset=%s'):format(tostring(missionEv.SETUP_RESET ~= nil)))
     end })
   table.insert(steps, { dur = 10.0, start = function() print('DATUM_KEY F9') end })
   resumeStep = #steps + 1
   table.insert(steps, { dur = 0.5, start = function() lockInput(true) missionEv = {} end })   -- the ants report
   table.insert(steps, { dur = 0.1, start = function() persist('restored', { since = loadedAt and t - loadedAt or 0 }) end })
-  table.insert(steps, { dur = 8.0, tick = shotAfter('load-restored', 0.5), start = function() end,
+  -- Without a load (offscreen) the probe is still outside: back to B01, where
+  -- setup starts over. After a load it is there already.
+  table.insert(steps, { dur = 32.0, tick = shotAfter('load-restored', 0.5),
+    start = function() before = saves if not loaded then stand(B, OUT) end end,
     done = function() return missionEv.BASE_ACTIVE ~= nil end })
   table.insert(steps, { dur = 0.1, start = function()
       local after = missionEv.BASE_ACTIVE and loadedAt and missionEv.BASE_ACTIVE - loadedAt or -1
       print(('DATUM_TIMER activated ok=%s loaded=%s after=%.2f s'):format(
         tostring(loaded and missionEv.BASE_ACTIVE ~= nil), tostring(loaded), after))
+    end })
+  -- F03: one activation, one checkpoint, written as an autosave.
+  table.insert(steps, { dur = 3.0, start = function() end, done = function() return saves > before end })
+  table.insert(steps, { dur = 0.1, start = function()
+      print(('DATUM_CHECKPOINT saved ok=%s saves=%d'):format(tostring(saves == before + 1), saves - before))
     end })
   -- With the base active, the panel shows the fix and the baseline; E at B01
   -- submits: refused, naming the missing points.
@@ -833,9 +857,8 @@ local function kitSteps(steps)
   local m = def.base.markM
   local stand = V.toEngine({ m[1] - 1.2, m[2] - 3.2, m[3] })
   table.insert(steps, { dur = 1.0, start = function()
+      -- The rover pack is worn by scripts/datum/player.lua since M2.3.
       core.sendGlobalEvent('DatumKit', { cmd = 'place', x = b[1], y = b[2], z = b[3] })
-      anim.addVfx(self, types.Static.records['ds_rover_pack'].model,
-        { boneName = 'Bip01', loop = true, vfxId = 'datum_rover_pack', useAmbientLight = false })
       teleportTo({ stand[1], stand[2], stand[3] + 100 }, true, V.yawTowards({ m[1] - 1.2, m[2] - 3.2 }, { m[1] + 2.2, m[2] }))
     end })
   table.insert(steps, { dur = 2.5, shot = false, start = function()
@@ -844,7 +867,6 @@ local function kitSteps(steps)
     tick = function(st) if not st.shot and t - stepStart > 1.8 then st.shot = true print('DATUM_SHOT kit') end end })
   table.insert(steps, { dur = 0.3, start = function()
       core.sendGlobalEvent('DatumKit', { cmd = 'remove' })
-      anim.removeVfx(self, 'datum_rover_pack')
     end })
 end
 collisionSteps(STEPS)
