@@ -233,6 +233,50 @@ local function encMode(e)
   if watch and e.id == watch.id and e.mode == 'retreat' then watch.node, watch.hidden = e.node, e.hidden end
 end
 
+
+-- M0b.2: the field tools. Hits on ants arrive as DatumCreatureHurt from
+-- the creature script; the player probe asks for the checks.
+local hurts, before = {}, nil
+local function toolsCommand(e)
+  local def = require('domain.fixtures.relay_01')
+  local player = world.players[1]
+  local inv = types.Actor.inventory(player)
+  if e.cmd == 'kit' then
+    local f, p, r = inv:countOf('ds_facao'), inv:countOf('ds_pistol'), inv:countOf('ds_pistol_round')
+    print(('DATUM_TOOLS kit ok=%s facao=%d pistol=%d rounds=%d'):format(
+      tostring(f == 1 and p == 1 and r == def.encounter.pistol.rounds), f, p, r))
+  elseif e.cmd == 'arm' then
+    hurts = {}
+    local ant = I.DatumEncounter.ants()[e.id or 'C1']
+    before = ant and types.Actor.stats.dynamic.health(ant).current
+  elseif e.cmd == 'hit' then
+    local want = e.weapon == 'ds_pistol' and def.encounter.pistol.damage or def.encounter.facao.damage
+    local h = hurts[1]
+    local ok = #hurts == 1 and h.weapon == e.weapon and math.abs(h.damage - want) < 1e-6
+      and before ~= nil and math.abs(h.health - (before - want)) < 1e-6
+    local rounds = inv:countOf('ds_pistol_round')
+    if e.rounds then ok = ok and rounds == e.rounds end
+    print(('DATUM_TOOLS %s ok=%s hits=%d weapon=%s damage=%s health=%s rounds=%d source=%s'):format(e.label,
+      tostring(ok), #hurts, h and h.weapon or '-', h and ('%.1f'):format(h.damage) or '-',
+      h and ('%.1f'):format(h.health) or '-', rounds, h and tostring(h.sourceType) or '-'))
+  elseif e.cmd == 'empty' then
+    local rounds = inv:countOf('ds_pistol_round')
+    print(('DATUM_TOOLS empty ok=%s hits=%d rounds=%d'):format(tostring(#hurts == 0 and rounds == 0), #hurts, rounds))
+  elseif e.cmd == 'strip' then
+    local r = inv:find('ds_pistol_round')
+    if r then r:remove() end
+  elseif e.cmd == 'brush' then
+    local cleared = I.DatumField.cleared('BR01')
+    print(('DATUM_TOOLS brush ok=%s cleared=%s'):format(tostring(cleared), tostring(cleared)))
+  elseif e.cmd == 'noise' then
+    local mode = watch and I.DatumEncounter.mode(watch.id)
+    local ok = watch ~= nil and watch.since.investigate ~= nil
+    print(('DATUM_TOOLS noise ok=%s mode=%s heardAfter=%s'):format(tostring(ok), tostring(mode),
+      watch and watch.since.investigate and ('%.2f'):format(watch.since.investigate - watch.t0) or '-'))
+  end
+end
+local function creatureHurt(e) hurts[#hurts + 1] = e end
+
 -- M0a.2e: the base station on B01, placed at runtime as M2 will install it.
 local station = nil
 local function kitCommand(e)
@@ -254,5 +298,6 @@ end
 return {
   engineHandlers = { onUpdate = onUpdate },
   eventHandlers = { DatumTeleport = teleportPlayer, DatumAnt = antCommand, DatumKit = kitCommand,
-    DatumEnc = encReport, DatumCreatureMode = encMode },
+    DatumEnc = encReport, DatumCreatureMode = encMode, DatumTools = toolsCommand,
+    DatumCreatureHurt = creatureHurt },
 }

@@ -1,0 +1,93 @@
+-- Field tools and noise (specs/encounter-tuning.md, field mission F06).
+-- Pure rules the player and encounter adapters share. Positions are ENU
+-- metres, headings degrees clockwise from north.
+local S = require("domain.survey")
+
+local F = {}
+
+-- How far beyond a brush patch's edge a facão cut reaches, and how far off
+-- the player's heading the patch may lie.
+F.FACAO_REACH_M = 1.5
+F.FACAO_ARC_DEG = 60
+
+-- The brush patch a facão cut from X, facing heading, clears (nil: none).
+function F.brushInReach(def, X, heading)
+  for _, p in ipairs(def.layout.brushPatches) do
+    local dx, dy = p.centerM[1] - X[1], p.centerM[2] - X[2]
+    local d = math.sqrt(dx * dx + dy * dy)
+    if d - p.radiusM <= F.FACAO_REACH_M then
+      if d <= p.radiusM then return p.id end
+      local off = math.abs((math.deg(math.atan2(dx, dy)) - heading + 540) % 360 - 180)
+      if off <= F.FACAO_ARC_DEG then return p.id end
+    end
+  end
+  return nil
+end
+
+-- Footstep noise for a horizontal speed: nil standing, "walk" or "run",
+-- split halfway between the player's walk and run speeds.
+function F.stepNoise(def, mps)
+  local p = def.encounter.player
+  if mps < 0.2 then return nil end
+  if mps > (p.walkMps + p.runMps) / 2 then return "run" end
+  return "walk"
+end
+
+-- Whether a creature at C hears a noise of `kind` made at X. A noise made
+-- inside the refuge is never heard.
+function F.hears(def, C, kind, X)
+  local r = def.encounter.noiseRadiusM[kind]
+  if not r then error("unknown noise " .. tostring(kind)) end
+  if S.distH(X, def.clearing.centerM) <= def.clearing.radiusM then return false end
+  return S.distH(C, X) <= r
+end
+
+-- The dodge (encounter tuning): 2.5 m over 0.35 s in the movement
+-- direction, backward when standing, invulnerable for the first 0.25 s.
+-- The engine moves the player, so walls and slopes stop a dodge as they stop
+-- a run. The generated addon makes walk speed grow
+-- with Speed from walkMps at Speed 0 to MAX_WALK_FACTOR x walkMps at 100,
+-- the player's Speed stays 0, and a dodge runs at the Speed that gives the
+-- dodge's pace in that direction. Strafing runs at 0.75 of the pace forward
+-- (M0a.2d), and backward is measured by the probe.
+F.MAX_WALK_FACTOR = 2
+F.DIRECTION_FACTOR = { forward = 1.0, back = 1.0, left = 0.75, right = 0.75 }
+
+-- Dodge direction from the movement input (forward +1, right +1).
+function F.dodgeDirection(movement, side)
+  movement, side = movement or 0, side or 0
+  if math.abs(movement) < 0.1 and math.abs(side) < 0.1 then return "back" end
+  if math.abs(movement) >= math.abs(side) then return movement > 0 and "forward" or "back" end
+  return side > 0 and "right" or "left"
+end
+
+-- Speed attribute for a dodge in `direction`, running at `mps` (default the
+-- dodge's nominal pace, distance over duration).
+function F.dodgeSpeed(def, direction, mps)
+  local p, d = def.encounter.player, def.encounter.dodge
+  local pace = (mps or d.distanceM / d.durationSeconds) / F.DIRECTION_FACTOR[direction]
+  local walk = pace / (p.runMps / p.walkMps)
+  return (walk - p.walkMps) / (p.walkMps * (F.MAX_WALK_FACTOR - 1)) * 100
+end
+
+-- Pace (m/s) for a frame lasting dt seconds of a dodge that has been
+-- commanded `planned` metres so far: the nominal
+-- pace, except that the frame that reaches the distance is slowed to land on
+-- it. 0 once the distance is planned (the dodge is over). The plan counts
+-- what the script asked for, not where the player is: the engine reports
+-- positions a frame or two late, and a wall may stop the player short.
+function F.dodgePace(def, planned, dt)
+  local d = def.encounter.dodge
+  local nominal = d.distanceM / d.durationSeconds
+  local left = d.distanceM - planned
+  if left <= 1e-6 then return 0 end
+  if dt > 0 and left < nominal * dt * 1.5 then return left / dt end
+  return nominal
+end
+
+-- Whether the player is still invulnerable t seconds into a dodge.
+function F.dodgeInvulnerable(def, t)
+  return t < def.encounter.dodge.invulnerableSeconds
+end
+
+return F

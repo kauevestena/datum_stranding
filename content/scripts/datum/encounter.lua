@@ -8,6 +8,7 @@ local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
 local P = require('domain.perils')
 local S = require('domain.survey')
+local F = require('domain.field')
 local def = require('domain.fixtures.relay_01')
 
 local RECORD = 'ds_mutant_ant'
@@ -129,5 +130,16 @@ return {
   eventHandlers = {
     DatumSetDifficulty = function(e) setLevel(e.level) end,
     DatumCreatureMode = function(e) modes[e.id] = e.mode end,
+    -- A noise from the player: every ant that hears it investigates.
+    DatumNoise = function(e)
+      for _, ant in pairs(ants) do
+        if ant:isValid() and ant.count > 0 then
+          local p = ant.position
+          if F.hears(def, ENU.toEnu(ENU.VALLEY_ORIGIN, { p.x, p.y, p.z }), e.kind, e.at) then
+            ant:sendEvent('DatumNoise', { at = e.at, kind = e.kind })
+          end
+        end
+      end
+    end,
   },
 }

@@ -57,9 +57,9 @@ jobs:
           fi
           echo "$TEMPLATE_SHA256  example-suite/game_template/data/template.omwgame" | sha256sum -c -
       - name: Probe in English
-        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out probe-en --locale en --display xvfb --seconds 300
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out probe-en --locale en --display xvfb --seconds 420
       - name: Probe in Brazilian Portuguese
-        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out probe-pt_BR --locale pt_BR --display xvfb --seconds 300
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out probe-pt_BR --locale pt_BR --display xvfb --seconds 420
       - name: Keep the logs
         if: always()
         uses: actions/upload-artifact@v4

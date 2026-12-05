@@ -125,6 +125,12 @@ n=$(grep -c 'DATUM_ENC population .*ok=true' "$log" || true)
 for check in pursue strike retreat edge veto; do
   grep -q "DATUM_ENC $check ok=true" "$log" || { echo "ENCOUNTER CHECK FAILED: $check"; status=1; }
 done
+for check in kit facao pistol noise empty brush brush-walk; do
+  grep -q "DATUM_TOOLS $check ok=true" "$log" || { echo "FIELD TOOL CHECK FAILED: $check"; status=1; }
+done
+for check in forward back left cooldown invulnerable wall; do
+  grep -q "DATUM_DODGE $check ok=true" "$log" || { echo "DODGE CHECK FAILED: $check"; status=1; }
+done
 for wall in rock pump-house-wall pump-house-door brush; do
   grep -q "DATUM_COLLIDE $wall ok=true" "$log" || { echo "COLLISION CHECK FAILED: $wall"; status=1; }
 done

@@ -1,7 +1,7 @@
 """Minimal TES3 (ESM3) writer for the generated game content.
 
 Only the records the generated valley needs: the file header, game
-settings, land textures, regions, creatures, exterior cells (with object references), land and
+settings, land textures, regions, creatures, weapons, exterior cells (with object references), land and
 statics. Pure standard-library Python, so CI regenerates the addon and
 checks it byte for byte.
 
@@ -72,6 +72,18 @@ def ligh(record_id, radius_units, rgb, flags=0):
     r, g, b = rgb
     lhdt = struct.pack("<fiiiBBBBi", 0.0, 0, -1, radius_units, r, g, b, 0, flags)
     return record("LIGH", [sub("NAME", zstr(record_id)), sub("LHDT", lhdt)])
+
+
+def weap(record_id, model, name, weapon_type, weight=1.0, value=0, health=60000, speed=1.0, reach=1.0,
+         chop=(0, 0), slash=(0, 0), thrust=(0, 0), flags=0):
+    """Weapon (and ammunition). WPDT: weight, value, type, health, speed, reach,
+    enchantment, chop, slash and thrust (min, max), flags. Health is the
+    condition, high so a field tool never breaks in the slice."""
+    wpdt = struct.pack("<fiHHffH6Bi", weight, value, weapon_type, health, speed, reach, 0,
+                       *chop, *slash, *thrust, flags)
+    assert len(wpdt) == 32
+    return record("WEAP", [sub("NAME", zstr(record_id)), sub("MODL", zstr(model)), sub("FNAM", zstr(name)),
+                           sub("WPDT", wpdt)])
 
 
 CREATURE_WALKS = 0x40
