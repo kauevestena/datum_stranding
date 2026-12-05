@@ -15,9 +15,9 @@ Default bindings, input arbitration, the feedback states and message text in bot
 | Draw facão / Sacar facão | 1 | Drawing a weapon aborts a dwell. |
 | Draw pistol / Sacar pistola | 2 | |
 | Stow / Guardar | X | Toggles the last weapon. |
-| Pack status / Painel da mochila | Tab | Accepted points, pending IDs, worst values, active base. Pauses. |
+| Pack status / Painel da mochila | Tab | The base and its state, the baseline to it, whether corrections reach the player, accepted points with their class and precision, pending IDs and the worst values. Pauses. Tab or Esc closes it. |
 | Journal / Diário | J | Briefing, clues found and field notes. Pauses. |
-| Map / Mapa | M | Pauses. |
+| Map / Mapa | M | The valley's relief with the refuge, the coverage boundary, B01, the marks with their status, the repeater and the player, and the objectives with their status. Pauses. M or Esc closes it; Tab and M switch between the map and the pack status. |
 | Pause, settings / Pausa, configurações | Esc | Pauses. Includes language, difficulty, bindings and save. |
 | Quick save / Salvamento rápido | F5 | Accepted only while protected. |
 

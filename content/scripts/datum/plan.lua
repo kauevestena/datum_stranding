@@ -180,6 +180,9 @@ I.UI.registerWindow('Map', function() want.map = true refresh() end, function() 
 I.UI.registerWindow('Stats', function() want.pack = true refresh() end, function() want.pack = false refresh() end)
 
 -- Tab and M: open the window alone, switch from the other one, or close it.
+-- Out of a menu the engine's bindings fire the triggers below. In a menu the
+-- engine sends no key presses to scripts, so while a window is open onFrame
+-- watches the bound keys itself (pollKeys).
 local function toggle(window, which)
   local mode = I.UI.getMode()
   if mode == nil then
@@ -200,9 +203,35 @@ local BINDINGS = {
   DatumPack = { name = 'controls.pack', key = input.KEY.Tab, window = 'Stats', which = 'pack' },
 }
 local bindingSection = storage.playerSection('OMWInputBindings')
+local held = {}   -- whether each bound key was down at the last frame
 for id, b in pairs(BINDINGS) do
   input.registerTrigger { key = id, l10n = 'DS', name = b.name, description = b.name }
-  input.registerTriggerHandler(id, async:callback(function() toggle(b.window, b.which) end))
+  input.registerTriggerHandler(id, async:callback(function()
+    -- The key that opened a window is still down: it must be released before
+    -- it closes the window again.
+    held[id] = true
+    toggle(b.window, b.which)
+  end))
+end
+
+-- The keyboard key bound to a trigger now (nil when it is bound elsewhere).
+local function boundKey(id)
+  local binding = bindingSection:get(id)
+  if binding and binding.device == 'keyboard' then return binding.button end
+  return nil
+end
+
+-- While one of the windows is open: a fresh press of Tab or M closes it or
+-- switches to the other one.
+local function pollKeys()
+  for id, b in pairs(BINDINGS) do
+    local key = boundKey(id)
+    local down = key ~= nil and input.isKeyPressed(key)
+    if down and not held[id] and showing ~= nil and I.UI.getMode() == 'Interface' then
+      toggle(b.window, b.which)
+    end
+    held[id] = down
+  end
 end
 
 local bound = false
@@ -234,6 +263,7 @@ return {
         bound = true
         bindDefaults()
       end
+      pollKeys()
     end,
   },
   eventHandlers = {

@@ -17,6 +17,7 @@ domain/                 pure rules, no openmw.* requires
   field.lua             field tools and the dodge: facão reach, noises heard, dodge direction, speed and window
   hud.lua               what the HUD shows: message keys and arguments for reasons and events, progress bars, the RTK panel, pending IDs, the weapon line
   journal.lua           the pack journal's entries: the briefing, then the found clues in fixture order
+  plan.lua              the pack status and the map: base, baseline, corrections, ledger, objectives, map features and projection
   timer.lua             clamped steps and completion epsilon
   validate.lua          mission content validation (N07)
   util.lua              deep copy and ordered helpers
@@ -38,12 +39,13 @@ content/                OpenMW data directory for the game (domain/ is staged in
     player.lua          jump rule, the worn rover pack, E as the survey action, footstep and tool noises, the dodge and the damage decision for creature hits (player)
     hud.lua             the slice's HUD on its own layer: protection, health, message line, progress bar, pending IDs, RTK panel, weapon line, F11 (player)
     journal.lua         the pack journal in place of the engine's window, the briefing at the spawn (player)
+    plan.lua            the pack status (Tab) and the map (M) in place of the engine's Stats and Map windows (player)
   meshes/ textures/ sound/ fonts/
   l10n/DS/en.yaml       English source strings (locale file naming verified in M0a)
   l10n/DS/pt_BR.yaml    Brazilian Portuguese strings
 tools/
   gen_fixture.lua       JSON → Lua table
-  gen_valley.py         seeded land and ground textures from the fixture (stdlib Python)
+  gen_valley.py         seeded land, ground textures and the map's relief from the fixture (stdlib Python)
   esm3.py               minimal ESM3 record writer used by gen_valley.py
   gen_props.py          generated landmark and prop meshes, textures and placements
   gen_flora.py          generated vegetation meshes, textures and placements
