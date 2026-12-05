@@ -7,6 +7,8 @@ local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
 
 local ran = false
+local I = require('openmw.interfaces')
+local types = require('openmw.types')
 
 -- The same checks the headless suite makes, on the engine's Lua runtime.
 local function domainSelfTest()
@@ -74,9 +76,13 @@ local function terrainCheck()
     tostring(#bad == 0), n, worst, worstId, table.concat(bad, ',')))
 end
 
-local function onUpdate()
+local encWatch
+local function onUpdate(dt)
+  encWatch(dt)
   if ran then return end
   ran = true
+  -- No ambient ants: the encounter steps set the levels they test.
+  I.DatumEncounter.setLevel('easy')
   local ok, checks, failures = pcall(domainSelfTest)
   if not ok then
     print('DATUM_DOMAIN ok=false error=' .. tostring(checks))
@@ -115,6 +121,118 @@ local function antCommand(e)
   end
 end
 
+
+-- M0b.1: the encounter director (content/scripts/datum/encounter.lua) at
+-- work. The player probe sets levels, places C1 and asks for reports; this
+-- side watches C1 and the player every frame and prints DATUM_ENC markers.
+local function enu(o) local p = o.position return ENU.toEnu(ENU.VALLEY_ORIGIN, { p.x, p.y, p.z }) end
+local function distH(a, b) return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) end
+local watch = nil   -- { id, t, track = { {t, p, mode} }, since = { mode -> first t }, node }
+local clock = 0
+
+local function encReport(e)
+  local E = I.DatumEncounter
+  local def = require('domain.fixtures.relay_01')
+  local player = world.players[1]
+  if e.cmd == 'population' then
+    local ids, health, ok = {}, {}, true
+    for _, id in ipairs(require('domain.perils').population(def, E.level())) do
+      local ant = E.ants()[id]
+      ok = ok and ant ~= nil and ant:isValid()
+      if ant and ant:isValid() then
+        local h = types.Actor.stats.dynamic.health(ant)
+        health[#health + 1] = ('%s:%.0f/%.0f'):format(id, h.current, h.base)
+        ok = ok and h.base == def.encounter.difficulties[E.level()].creatureHealth
+      end
+    end
+    local all = {}
+    for id, ant in pairs(E.ants()) do if ant:isValid() then all[#all + 1] = id end end
+    table.sort(all)
+    ok = ok and table.concat(all, ',') == (e.expect or '')
+    print(('DATUM_ENC population level=%s ok=%s ids=%s health=%s'):format(E.level(), tostring(ok),
+      table.concat(all, ','), table.concat(health, ',')))
+  elseif e.cmd == 'place' then
+    E.place(e.id, e.at, e.towards, e.node)
+    watch = { id = e.id, track = {}, since = {}, t0 = clock }
+  elseif e.cmd == 'hit' then
+    local ant = E.ants()[e.id]
+    player:sendEvent('Hit', { attacker = ant, successful = true, strength = 1, sourceType = 'melee',
+      damage = { health = e.damage } })
+  elseif e.cmd == 'pursue' and watch then
+    -- Speed over one second of steady pursuit, after the turn and the start.
+    local t0 = watch.since.pursue
+    local a, b
+    for _, s in ipairs(watch.track) do
+      if t0 and s.mode == 'pursue' and s.t - t0 >= 0.6 and not a then a = s end
+      if a and s.mode == 'pursue' and s.t - a.t <= 1.0 then b = s end
+    end
+    local mps = (a and b and b.t > a.t) and distH(a.p, b.p) / (b.t - a.t) or 0
+    local want = def.encounter.difficulties[E.level()].pursueMps
+    local ant = E.ants()[watch.id]
+    print(('DATUM_ENC pursue ok=%s speed=%.2f target=%.2f m/s engine=%.2f speedAttr=%.0f seen=%s'):format(
+      tostring(math.abs(mps / want - 1) < 0.1), mps, want,
+      types.Actor.getWalkSpeed(ant) / ENU.UNITS_PER_METRE, types.Actor.stats.attributes.speed(ant).modified,
+      tostring(t0 ~= nil)))
+  elseif e.cmd == 'strike' then
+    local h = types.Actor.stats.dynamic.health(player).current
+    print(('DATUM_ENC strike ok=%s health=%.1f expected=%.1f attack=%s'):format(
+      tostring(math.abs(h - e.expect) < 0.01), h, e.expect, tostring(watch and watch.since.attack ~= nil)))
+  elseif (e.cmd == 'retreat' or e.cmd == 'edge') and watch then
+    local minR, arrived = math.huge, nil
+    for _, s in ipairs(watch.track) do
+      minR = math.min(minR, distH(s.p, def.clearing.centerM))
+      if not arrived and s.mode == 'search' then arrived = s end
+    end
+    local h = types.Actor.stats.dynamic.health(player).current
+    local edge = require('domain.creature').edgeRadius(def, E.level())
+    local ok = arrived ~= nil and minR >= edge - 0.3 and math.abs(h - e.health) < 0.01
+    local extra = ''
+    if e.cmd == 'retreat' then
+      local node = watch.node and def.layout.retreatNodesM[watch.node]
+      local d = (node and arrived) and distH(arrived.p, node) or -1
+      -- The player entered the refuge during the second attack's windup.
+      ok = ok and (e.attacks or 0) >= 2 and watch.since.retreat ~= nil and node ~= nil and d >= 0 and d <= 1.5
+      extra = (' attacks=%d node=%s hidden=%s arrival=%.2f m after=%.1f s'):format(e.attacks or 0, tostring(watch.node),
+        tostring(watch.hidden), d, arrived and watch.since.retreat and arrived.t - watch.since.retreat or -1)
+    else
+      -- It must have stopped at the edge itself, not short of it.
+      local r = arrived and distH(arrived.p, def.clearing.centerM) or -1
+      ok = ok and watch.since.pursue ~= nil and r <= edge + 1.5
+      extra = (' stop=%.2f m from the centre, %.2f m from the player'):format(r,
+        arrived and distH(arrived.p, enu(player)) or -1)
+    end
+    print(('DATUM_ENC %s ok=%s minRadius=%.2f edge=%.1f health=%.1f%s'):format(e.cmd, tostring(ok), minR, edge, h, extra))
+  elseif e.cmd == 'health' then
+    print(('DATUM_ENC %s ok=%s health=%.1f expected=%.1f'):format(e.label, tostring(
+      math.abs(types.Actor.stats.dynamic.health(player).current - e.expect) < 0.01),
+      types.Actor.stats.dynamic.health(player).current, e.expect))
+  elseif e.cmd == 'level' then
+    E.setLevel(e.level)
+  end
+end
+
+encWatch = function(dt)
+  clock = clock + dt
+  if not watch then return end
+  local E = I.DatumEncounter
+  local ant = E.ants()[watch.id]
+  if not (ant and ant:isValid()) then return end
+  local mode = E.mode(watch.id)
+  local s = { t = clock, p = enu(ant), mode = mode }
+  watch.track[#watch.track + 1] = s
+  if mode ~= watch.last then
+    watch.last = mode
+    watch.since[mode] = watch.since[mode] or clock
+    print(('DATUM_ENC mode id=%s mode=%s t=%.2f r=%.2f'):format(watch.id, mode, clock - watch.t0,
+      distH(s.p, { 0, 0 })))
+    world.players[1]:sendEvent('DatumEncMode', { id = watch.id, mode = mode })
+  end
+end
+
+local function encMode(e)
+  if watch and e.id == watch.id and e.mode == 'retreat' then watch.node, watch.hidden = e.node, e.hidden end
+end
+
 -- M0a.2e: the base station on B01, placed at runtime as M2 will install it.
 local station = nil
 local function kitCommand(e)
@@ -135,5 +253,6 @@ end
 
 return {
   engineHandlers = { onUpdate = onUpdate },
-  eventHandlers = { DatumTeleport = teleportPlayer, DatumAnt = antCommand, DatumKit = kitCommand },
+  eventHandlers = { DatumTeleport = teleportPlayer, DatumAnt = antCommand, DatumKit = kitCommand,
+    DatumEnc = encReport, DatumCreatureMode = encMode },
 }

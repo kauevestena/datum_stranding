@@ -91,7 +91,12 @@ end
 
 -- Each step runs for `dur` seconds of simulation time.
 local STEPS = {
-  { dur = 1.0, start = function() camera.setMode(camera.MODE.ThirdPerson) end },
+  -- No vanity camera: after 30 s without input it orbits the player and the
+  -- evidence shots would look the wrong way (M0b.1 finding).
+  { dur = 1.0, start = function()
+      types.Player.setControlSwitch(self, types.Player.CONTROL_SWITCH.VanityMode, false)
+      camera.setMode(camera.MODE.ThirdPerson)
+    end },
   -- M0a.2: a new game starts at the entry spawn (content/scripts/datum/bootstrap.lua).
   -- Calibration then runs from B01, in the flat clearing.
   { dur = 1.0, start = function()
@@ -317,6 +322,101 @@ local function antSteps(steps)
       health.current = health.base
     end })
 end
+-- M0b.1: the encounter. Runtime population across levels, then C1 on
+-- Medium: pursuit at the raised speed and a strike, a retreat when the player
+-- reaches the refuge, a stop at the tolerance edge, and the refuge's damage
+-- veto across repeated crossings. probe_global.lua prints the DATUM_ENC lines.
+local encMode, encCount = {}, {}
+local function encounterSteps(steps)
+  local health = types.Actor.stats.dynamic.health(self)
+  local saved = {}
+  local function enc(cmd, e)
+    e = e or {}
+    e.cmd = cmd
+    core.sendGlobalEvent('DatumEnc', e)
+  end
+  -- Turned a little left of `towards`, so the player model does not hide the ant.
+  local function stand(at, towards, turn)
+    local p = V.toEngine(at)
+    teleportTo({ p[1], p[2], p[3] + 100 }, true, V.yawTowards(at, towards) - math.rad(turn or 0))
+  end
+  local function shotAfter(name, delay)
+    return function(st)
+      if not st.shot and t - stepStart > delay then st.shot = true print('DATUM_SHOT ' .. name)
+      end
+    end
+  end
+  local c = def.clearing.centerM
+  -- Population: Medium has C1 and C2, Hard adds C3 and C4, back to Medium.
+  table.insert(steps, { dur = 1.0, start = function()
+      saved.base, saved.current = health.base, health.current
+      stand(c, { 0, 10, 0 })
+      enc('level', { level = 'medium' })
+    end })
+  for _, l in ipairs({ { 'medium', 'C1,C2' }, { 'hard', 'C1,C2,C3,C4' }, { 'medium', 'C1,C2' } }) do
+    table.insert(steps, { dur = 1.0, start = function() enc('level', { level = l[1] }) end })
+    table.insert(steps, { dur = 0.1, start = function() enc('population', { expect = l[2] }) end })
+  end
+  -- Pursuit: the player stands 28 m from the centre, C1 20 m beyond, facing them.
+  local P0, A0 = { -22, 18, 0 }, { -38, 30, 0 }
+  table.insert(steps, { dur = 1.0, start = function()
+      health.base, health.current = 100, 100
+      stand(P0, A0, 25)
+      encMode, encCount = {}, {}
+    end })
+  table.insert(steps, { dur = 10.0, tick = shotAfter('enc-pursuit', 3.2),
+    start = function() enc('place', { id = 'C1', at = A0, towards = P0, node = 1 }) end,
+    done = function() return health.current < 100 or (encMode.attack and t - encMode.attack > 3.0) end })
+  table.insert(steps, { dur = 0.1, start = function()
+      enc('pursue')
+      enc('strike', { expect = 100 - def.encounter.difficulties.medium.hitDamage })
+    end })
+  -- Retreat: C1 recovers and attacks again; during that windup the player
+  -- steps into the refuge. The attack in progress lands nothing and C1 leaves
+  -- for a retreat node hidden from the player.
+  local P1 = { -10, 8, 0 }
+  table.insert(steps, { dur = 6.0, start = function() end,
+    done = function() return (encCount.attack or 0) >= 2 end })
+  table.insert(steps, { dur = 40.0, tick = shotAfter('enc-retreat', 4.0),
+    start = function() encMode = {} stand(P1, A0, 25) end,
+    done = function() return encMode.search ~= nil end })
+  table.insert(steps, { dur = 0.1, start = function()
+      enc('retreat', { health = 100 - def.encounter.difficulties.medium.hitDamage, attacks = encCount.attack or 0 })
+    end })
+  -- Edge: pursued again, the player stops in the bright ring, which a Medium
+  -- ant does not endure: it stops at the edge and searches.
+  table.insert(steps, { dur = 1.0, start = function()
+      health.current = 100
+      stand(P0, A0, 25)
+      encMode = {}
+    end })
+  local P2 = { -15, 12, 0 }   -- 19.2 m from the centre: the bright ring
+  table.insert(steps, { dur = 15.0, tick = function(st)
+      -- Into the ring two seconds into the chase, still in the ant's sight.
+      if encMode.pursue and t - encMode.pursue > 2.0 and not st.moved then st.moved = true stand(P2, A0, 25) end
+      shotAfter('enc-edge', 6.0)(st)
+    end,
+    start = function() enc('place', { id = 'C1', at = A0, towards = P0, node = 1 }) end,
+    done = function() return encMode.search ~= nil and t - encMode.search > 1.0 end })
+  table.insert(steps, { dur = 0.1, start = function() enc('edge', { health = 100 }) end })
+  -- The veto across repeated crossings: hits from C1 at 17.6 m (inside) do
+  -- nothing, at 18.4 m (outside, in the ring) they land.
+  local inside, outside = { 0, -17.6, 0 }, { 0, -18.4, 0 }
+  table.insert(steps, { dur = 0.5, start = function() health.current = 100 end })
+  for _ = 1, 4 do
+    table.insert(steps, { dur = 0.4, start = function() stand(inside, c) end })
+    table.insert(steps, { dur = 0.3, start = function() enc('hit', { id = 'C1', damage = 5 }) end })
+    table.insert(steps, { dur = 0.4, start = function() stand(outside, c) end })
+    table.insert(steps, { dur = 0.3, start = function() enc('hit', { id = 'C1', damage = 5 }) end })
+  end
+  table.insert(steps, { dur = 0.1, start = function() enc('health', { label = 'veto', expect = 80 }) end })
+  -- Easy: every ant removed at runtime.
+  table.insert(steps, { dur = 1.0, start = function() enc('level', { level = 'easy' }) end })
+  table.insert(steps, { dur = 0.5, start = function()
+      enc('population', { expect = '' })
+      health.base, health.current = saved.base, saved.current
+    end })
+end
 -- M0a.2e: the survey kit. The base station stands on B01 and the player wears
 -- the rover pack, attached to the root bone so the pack keeps its antenna level.
 local function kitSteps(steps)
@@ -341,6 +441,7 @@ end
 collisionSteps(STEPS)
 antSteps(STEPS)
 kitSteps(STEPS)
+encounterSteps(STEPS)
 locomotionSteps(STEPS)
 fontSteps(STEPS)
 viewSteps(STEPS)
@@ -355,7 +456,7 @@ local function onUpdate(dt)
     s.started = true
     stepStart = t
     s.start()
-  elseif t - stepStart >= s.dur then
+  elseif t - stepStart >= s.dur or (s.done and s.done(s)) then
     step = step + 1
   elseif s.tick then
     s.tick(s)
@@ -364,5 +465,11 @@ end
 
 return {
   engineHandlers = { onUpdate = onUpdate },
-  eventHandlers = { DatumAntState = function(e) antState[e.group] = antState[e.group] or t end },
+  eventHandlers = {
+    DatumAntState = function(e) antState[e.group] = antState[e.group] or t end,
+    DatumEncMode = function(e)
+      encMode[e.mode] = encMode[e.mode] or t
+      encCount[e.mode] = (encCount[e.mode] or 0) + 1
+    end,
+  },
 }

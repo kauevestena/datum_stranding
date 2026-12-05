@@ -1,6 +1,6 @@
 -- Implementation constraints: no engine packages, no hidden state, no
 -- nondeterministic sources, Lua 5.1 subset.
-local MODULES = { "domain.util", "domain.timer", "domain.survey", "domain.perils", "domain.mission", "domain.validate" }
+local MODULES = { "domain.util", "domain.timer", "domain.survey", "domain.perils", "domain.mission", "domain.validate", "domain.creature" }
 
 local function source(mod)
   local f = assert(io.open(mod:gsub("%.", "/") .. ".lua", "rb"))

@@ -1,0 +1,225 @@
+local C = require("domain.creature")
+local S = require("domain.survey")
+local H = require("tests.helpers")
+
+-- Moves a creature along the commands it gives, at 20 Hz, for up to
+-- `seconds`. world.player(t) gives the player position (or nil), world.clear
+-- and world.hidden the line-of-sight answers. Returns a log of steps.
+local function run(def, level, st, X, world, seconds, stopWhen)
+  local dt, t, log = 0.05, 0, {}
+  local heading = world.heading or 0
+  X = { X[1], X[2], X[3] or 0 }
+  while t < seconds do
+    t = t + dt
+    local Pl = world.player and world.player(t) or nil
+    local sense = {
+      X = X, heading = heading, player = Pl,
+      clear = world.clear == nil and true or world.clear,
+      protected = Pl ~= nil and S.distH(Pl, def.clearing.centerM) <= def.clearing.radiusM,
+      hidden = world.hidden, noise = world.noise and world.noise(t) or nil,
+      hurt = world.hurt and world.hurt(t) or false,
+    }
+    local cmd = C.step(def, level, st, sense, dt)
+    if cmd.goal then
+      local dx, dy = cmd.goal[1] - X[1], cmd.goal[2] - X[2]
+      local d = math.sqrt(dx * dx + dy * dy)
+      local stepM = math.min(d, cmd.speed * dt)
+      if d > 1e-9 then
+        X = { X[1] + dx / d * stepM, X[2] + dy / d * stepM, 0 }
+        heading = math.deg(math.atan2(dx, dy))
+      end
+    end
+    log[#log + 1] = { t = t, mode = st.mode, X = X, cmd = cmd }
+    if stopWhen and stopWhen(st, cmd, t, X) then break end
+  end
+  return log, X
+end
+
+local function modes(log)
+  local out = {}
+  for _, e in ipairs(log) do
+    if out[#out] ~= e.mode then out[#out + 1] = e.mode end
+  end
+  return out
+end
+
+local function minRadius(def, log)
+  local r = math.huge
+  for _, e in ipairs(log) do r = math.min(r, S.distH(e.X, def.clearing.centerM)) end
+  return r
+end
+
+describe("creature", function()
+  local def
+  before_each(function() def = H.def() end)
+
+  describe("tolerance edge", function()
+    it("is the bright ring's outer edge on Medium and the refuge edge above", function()
+      assert.are.equal(22, C.edgeRadius(def, "medium"))
+      assert.are.equal(18, C.edgeRadius(def, "hard"))
+      assert.are.equal(18, C.edgeRadius(def, "survival"))
+    end)
+
+    it("clamps a goal inside the edge out to the edge plus the margin", function()
+      local g = C.clampToEdge(def, "medium", { 10, 0, 0 })
+      H.near(g[1], 22 + C.EDGE_MARGIN_M, 1e-9, "east")
+      H.near(g[2], 0, 1e-9, "north")
+      assert.are.same({ 40, 5, 0 }, C.clampToEdge(def, "medium", { 40, 5, 0 }))
+    end)
+
+    it("routes a leg that would cross the refuge around it", function()
+      local w = C.waypoint(def, "medium", { -40, 1, 0 }, { 40, 1, 0 })
+      assert.is_true(S.distH(w, def.clearing.centerM) > 22.5)
+      assert.are.same({ 40, 30, 0 }, C.waypoint(def, "medium", { -40, 30, 0 }, { 40, 30, 0 }))
+    end)
+  end)
+
+  describe("sight", function()
+    it("needs range, the field of view and a clear line", function()
+      assert.is_true(C.sees(def, "medium", { 0, 40 }, 0, { 0, 60 }, true))
+      assert.is_false(C.sees(def, "medium", { 0, 40 }, 0, { 0, 66 }, true))   -- 26 m > 25 m
+      assert.is_true(C.sees(def, "hard", { 0, 40 }, 0, { 0, 66 }, true))      -- 35 m on Hard
+      assert.is_false(C.sees(def, "medium", { 0, 40 }, 0, { 0, 60 }, false))  -- cover
+      assert.is_true(C.sees(def, "medium", { 0, 40 }, 0, { 10, 50 }, true))   -- 45 degrees off
+      assert.is_false(C.sees(def, "medium", { 0, 40 }, 0, { 10, 40 }, true))  -- 90 degrees off
+      assert.is_false(C.sees(def, "medium", { 0, 40 }, 0, { 0, 30 }, true))   -- behind
+    end)
+  end)
+
+  describe("patrol", function()
+    it("walks the nodes in order at the patrol speed, looping", function()
+      local st = C.new(def, "C1")
+      local nodes = def.layout.patrols[1].nodesM
+      local visited = {}
+      local log = run(def, "medium", st, nodes[1], {}, 200, function(s)
+        if visited[#visited] ~= s.node then visited[#visited + 1] = s.node end
+        return #visited >= 6
+      end)
+      assert.are.same({ 2, 3, 4, 1, 2 }, { visited[1], visited[2], visited[3], visited[4], visited[5] })
+      assert.are.equal(def.encounter.creatureCommon.patrolMps, log[1].cmd.speed)
+    end)
+  end)
+
+  describe("pursuit and attack", function()
+    it("pursues a seen player at the pursue speed and strikes after the windup", function()
+      local st = C.new(def, "C3")
+      local player = { 60, 70, 0 }
+      local log = run(def, "medium", st, { 60, 50 }, { player = function() return player end }, 12,
+        function(_, cmd) return cmd.strike end)
+      assert.are.same({ "pursue", "attack" }, modes(log))
+      assert.are.equal(4, log[1].cmd.speed)
+      local windup, strike
+      for _, e in ipairs(log) do
+        if e.cmd.windup then windup = e.t end
+        if e.cmd.strike then strike = e.t end
+      end
+      H.near(strike - windup, 0.8, 0.051, "windup")
+    end)
+
+    it("misses a player who dodged out of reach during the windup", function()
+      local st = C.new(def, "C3")
+      local dodged = nil
+      local log = run(def, "medium", st, { 60, 50 }, { player = function(t)
+        if st.mode == "attack" and not dodged then dodged = t end
+        if dodged and t - dodged > 0.3 then return { 60, 72.5 + 2.5, 0 } end
+        return { 60, 72.5, 0 }
+      end }, 12, function(s) return s.phase == "recover" end)
+      local last = log[#log]
+      assert.is_false(last.cmd.strike)
+    end)
+
+    it("recovers, then pursues again", function()
+      local st = C.new(def, "C3")
+      local player = { 60, 70, 0 }
+      local log = run(def, "hard", st, { 60, 50 }, { player = function() return player end }, 20)
+      local strikes = 0
+      for _, e in ipairs(log) do if e.cmd.strike then strikes = strikes + 1 end end
+      -- Each cycle: windup 0.6 s, recovery 1.2 s.
+      assert.is_true(strikes >= 8 and strikes <= 11, "strikes " .. strikes)
+    end)
+
+    it("searches the last known position when sight is lost, then patrols", function()
+      local st = C.new(def, "C3")
+      local log = run(def, "medium", st, { 60, 50 }, {
+        player = function(t) return t < 1 and { 60, 70, 0 } or { 60, 74, 0 } end,
+        clear = true,
+      }, 1)
+      assert.are.equal("pursue", st.mode)
+      -- Cover from now on.
+      log = run(def, "medium", st, log[#log].X, { player = function() return { 60, 74, 0 } end, clear = false }, 30)
+      -- It runs on to where it last saw the player, then searches there.
+      assert.are.same({ "pursue", "search", "patrol" }, modes(log))
+      local searchEnd
+      for _, e in ipairs(log) do if e.mode == "patrol" then searchEnd = e.t break end end
+      assert.is_true(searchEnd >= 8, "searched " .. searchEnd)
+    end)
+  end)
+
+  describe("the refuge", function()
+    it("never enters ground brighter than its tolerance and gives up at the edge", function()
+      for _, level in ipairs({ "medium", "hard" }) do
+        local st = C.new(def, "C3")
+        -- The player runs from 40 m out into the bright ring (20 m) and waits there.
+        local log = run(def, level, st, { 0, 60 }, { heading = 180, player = function(t)
+          return { 0, math.max(20, 40 - 5 * t), 0 }
+        end }, 30)
+        local m = modes(log)
+        if level == "medium" then
+          assert.are.same({ "pursue", "search", "patrol" }, m)
+          assert.is_true(minRadius(def, log) >= 22, "min radius " .. minRadius(def, log))
+        else
+          -- Hard ants endure the ring: they reach the player there.
+          assert.are.equal("attack", m[2])
+        end
+      end
+    end)
+
+    it("never strikes a protected player and retreats to a hidden node", function()
+      local st = C.new(def, "C3")
+      local inside = false
+      local log = run(def, "hard", st, { 30, 30 }, { heading = 225,
+        player = function() return inside and { 10, 10, 0 } or { 17, 15, 0 } end,
+        hidden = { [2] = true },
+      }, 60, function(s) if s.mode == "attack" then inside = true end return s.mode == "patrol" end)
+      for _, e in ipairs(log) do assert.is_falsy(e.cmd.strike) end
+      local m = modes(log)
+      assert.are.same({ "pursue", "attack", "retreat", "search", "patrol" }, m)
+      assert.are.equal(2, st.retreat)
+      local arrived
+      for _, e in ipairs(log) do if e.mode == "search" then arrived = e.X break end end
+      assert.is_true(S.distH(arrived, def.layout.retreatNodesM[2]) <= C.ARRIVE_M)
+      assert.is_true(minRadius(def, log) >= 18)
+    end)
+
+    it("ignores damage and noise while retreating", function()
+      local st = C.new(def, "C3")
+      st.mode, st.retreat, st.timer = "retreat", 1, 0
+      local cmd = C.step(def, "medium", st, { X = { 30, -10, 0 }, heading = 180, player = { 5, 0, 0 },
+        clear = true, protected = true, hurt = true, noise = { 25, -12, 0 } }, 0.05)
+      assert.are.equal("retreat", st.mode)
+      assert.are.same(def.layout.retreatNodesM[1], cmd.goal)
+    end)
+
+    it("picks the nearest hidden retreat node, or the nearest when none is hidden", function()
+      assert.are.equal(3, C.retreatNode(def, { 50, 20 }, {}))
+      assert.are.equal(1, C.retreatNode(def, { 50, 20 }, { [1] = true, [2] = true }))
+      assert.are.equal(2, C.retreatNode(def, { 50, 20 }, { [2] = true }))
+    end)
+  end)
+
+  describe("noise", function()
+    it("investigates a noise outside the refuge and ignores one inside it", function()
+      local st = C.new(def, "C3")
+      C.step(def, "medium", st, { X = { 45, 55 }, heading = 0, noise = { 5, 5, 0 } }, 0.05)
+      assert.are.equal("patrol", st.mode)
+      C.step(def, "medium", st, { X = { 45, 55 }, heading = 0, noise = { 40, 40, 0 } }, 0.05)
+      assert.are.equal("investigate", st.mode)
+    end)
+
+    it("pursues an unprotected player who hurts it, even unseen", function()
+      local st = C.new(def, "C3")
+      C.step(def, "medium", st, { X = { 45, 55 }, heading = 0, player = { 45, 45, 0 }, clear = true, hurt = true }, 0.05)
+      assert.are.equal("pursue", st.mode)
+    end)
+  end)
+end)

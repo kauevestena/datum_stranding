@@ -13,6 +13,7 @@ domain/                 pure rules, no openmw.* requires
   survey.lua            geometry, coverage, quality, reduction
   mission.lua           phases, ledger, checkpoints, commands, report
   perils.lua            difficulty population, trap selection, hunch, sunlight
+  creature.lua          creature decisions: patrol, pursuit, attack, retreat, search
   timer.lua             clamped steps and completion epsilon
   validate.lua          mission content validation (N07)
   util.lua              deep copy and ordered helpers
@@ -26,6 +27,9 @@ content/                OpenMW data directory for the game (domain/ is staged in
     enu.lua             ENU metres <-> engine units and the valley origin (pure, calibrated in M0a)
     valley.lua          fixture anchors and viewpoints in engine terms (pure)
     bootstrap.lua       new-game spawn, the fixed foggy late afternoon and the weather palette (global)
+    encounter.lua       one ant per active patrol of the level, spawned and removed at runtime (global)
+    creature.lua        creature adapter: sight rays, AI travel, Speed, attack and hit (custom, per ant)
+    player.lua          jump rule and the damage decision for creature hits (player)
   meshes/ textures/ sound/ fonts/
   l10n/DS/en.yaml       English source strings (locale file naming verified in M0a)
   l10n/DS/pt_BR.yaml    Brazilian Portuguese strings
