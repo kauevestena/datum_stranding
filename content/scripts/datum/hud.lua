@@ -31,7 +31,8 @@ if not ui.layers.indexOf(LAYER) then ui.layers.insertAfter('HUD', LAYER, { inter
 local TEXT_SIZE = 20   -- at least 18 px at 720 lines
 local WHITE = util.color.rgb(1, 1, 1)
 local SHADOW = util.color.rgb(0, 0, 0)
-local DIM = util.color.rgba(0, 0, 0, 0.55)
+local DIM = util.color.rgb(0, 0, 0)   -- drawn at DIM_ALPHA: an Image ignores its color's alpha
+local DIM_ALPHA = 0.5
 local STATE_COLOR = { PROTECTED = util.color.rgb(0.62, 0.86, 0.55), EXPOSED = util.color.rgb(0.95, 0.72, 0.38) }
 local HEALTH_COLOR = util.color.rgb(0.80, 0.24, 0.20)
 local BAR_COLOR = util.color.rgb(0.86, 0.86, 0.80)
@@ -75,7 +76,7 @@ end
 local BAR_W, BAR_H = 220, 12
 local function bar(name, props, color, width)
   return { name = name, props = props, content = ui.content {
-    image('white', { size = util.vector2(width, BAR_H), color = DIM }),
+    image('white', { size = util.vector2(width, BAR_H), color = DIM, alpha = DIM_ALPHA }),
     image('white', { name = 'fill', size = util.vector2(0, BAR_H), color = color }),
   } }
 end
@@ -96,7 +97,7 @@ local root = ui.create {
     { name = 'rtk', props = { relativePosition = util.vector2(1, 1), anchor = util.vector2(1, 1),
         position = util.vector2(-16, -16), size = util.vector2(PANEL_W, 92), visible = false },
       content = ui.content {
-        image('white', { size = util.vector2(PANEL_W, 92), color = DIM }),
+        image('white', { size = util.vector2(PANEL_W, 92), color = DIM, alpha = DIM_ALPHA }),
         text { name = 'title', position = util.vector2(10, 6), textSize = 18, textColor = MUTED },
         image('no_corrections', { name = 'icon', position = util.vector2(10, 32), size = util.vector2(26, 26) }),
         text { name = 'status', position = util.vector2(44, 34) },
