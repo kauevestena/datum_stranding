@@ -45,7 +45,7 @@ end
 -- The dodge (encounter tuning): 2.5 m over 0.35 s in the movement
 -- direction, backward when standing, invulnerable for the first 0.25 s.
 -- The engine moves the player, so walls and slopes stop a dodge as they stop
--- a run: the generated addon makes walk speed grow
+-- a run. The generated addon makes walk speed grow
 -- with Speed from walkMps at Speed 0 to MAX_WALK_FACTOR x walkMps at 100,
 -- the player's Speed stays 0, and a dodge runs at the Speed that gives the
 -- dodge's pace in that direction. Strafing runs at 0.75 of the pace forward
@@ -61,20 +61,33 @@ function F.dodgeDirection(movement, side)
   return side > 0 and "right" or "left"
 end
 
--- Speed attribute for a dodge in `direction`, running.
-function F.dodgeSpeed(def, direction)
+-- Speed attribute for a dodge in `direction`, running at `mps` (default the
+-- dodge's nominal pace, distance over duration).
+function F.dodgeSpeed(def, direction, mps)
   local p, d = def.encounter.player, def.encounter.dodge
-  local pace = d.distanceM / d.durationSeconds / F.DIRECTION_FACTOR[direction]
+  local pace = (mps or d.distanceM / d.durationSeconds) / F.DIRECTION_FACTOR[direction]
   local walk = pace / (p.runMps / p.walkMps)
   return (walk - p.walkMps) / (p.walkMps * (F.MAX_WALK_FACTOR - 1)) * 100
 end
 
--- Dodge progress t seconds after it started: whether it is over (it runs for
--- its duration; the engine's collision decides how far it gets) and whether
--- the player is still invulnerable.
-function F.dodgeState(def, t)
+-- Pace (m/s) for a frame lasting dt seconds of a dodge that has been
+-- commanded `planned` metres so far: the nominal
+-- pace, except that the frame that reaches the distance is slowed to land on
+-- it. 0 once the distance is planned (the dodge is over). The plan counts
+-- what the script asked for, not where the player is: the engine reports
+-- positions a frame or two late, and a wall may stop the player short.
+function F.dodgePace(def, planned, dt)
   local d = def.encounter.dodge
-  return t >= d.durationSeconds, t < d.invulnerableSeconds
+  local nominal = d.distanceM / d.durationSeconds
+  local left = d.distanceM - planned
+  if left <= 1e-6 then return 0 end
+  if dt > 0 and left < nominal * dt * 1.5 then return left / dt end
+  return nominal
+end
+
+-- Whether the player is still invulnerable t seconds into a dodge.
+function F.dodgeInvulnerable(def, t)
+  return t < def.encounter.dodge.invulnerableSeconds
 end
 
 return F

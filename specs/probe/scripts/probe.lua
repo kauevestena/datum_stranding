@@ -609,12 +609,13 @@ local function dodgeSteps(steps)
       name, tostring(ok), last and last.direction or '-', moved, last and last.seconds or -1, starts, t / frames,
       a and ('%.1f,%.1f'):format(a[1], a[2]) or '-', b[1], b[2]))
   end
-  -- A dodge lasts a whole number of frames, so its distance is good to half a
-  -- frame at the dodge's pace: about 0.25 m at the probe's 15 frames per
-  -- second, 0.06 m at 60 (plus 0.15 m for the engine's own start and stop).
+  -- Whether the Jump trigger lands before or after the player script's update
+  -- in its frame moves the start by up to a frame, so a dodge's distance is
+  -- good to one frame at its pace: about 0.45 m at the probe's 15 frames per
+  -- second, 0.12 m at 60 (plus 0.15 m for the engine's own start and stop).
   local function normal(e, starts)
     local frame = t / frames
-    local tol = 0.15 + d.distanceM / d.durationSeconds * frame / 2
+    local tol = 0.15 + d.distanceM / d.durationSeconds * frame
     return starts == 1 and math.abs(e.moved - d.distanceM) <= tol
       and math.abs(e.seconds - d.durationSeconds) <= frame
   end

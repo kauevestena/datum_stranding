@@ -50,12 +50,28 @@ describe("field tools", function()
       assert.is_true(F.dodgeSpeed(def, "left") > F.dodgeSpeed(def, "forward"))
     end)
 
-    it("lasts its duration and is invulnerable only at first", function()
-      local over, inv = F.dodgeState(def, 0.1)
-      assert.is_false(over) assert.is_true(inv)
-      over, inv = F.dodgeState(def, 0.3)
-      assert.is_false(over) assert.is_false(inv)
-      assert.is_true((F.dodgeState(def, 0.35)))
+    it("plans the nominal pace and lands the last frame on the distance", function()
+      local nominal = 2.5 / 0.35
+      H.near(F.dodgePace(def, 0, 1 / 60), nominal, 1e-9, "start")
+      H.near(F.dodgePace(def, 2.4, 1 / 15), 0.1 * 15, 1e-9, "last frame")
+      assert.equal(0, F.dodgePace(def, 2.5, 1 / 15))
+      H.near(F.dodgeSpeed(def, "forward", nominal), F.dodgeSpeed(def, "forward"), 1e-9)
+      -- Planned frame by frame at any steady frame rate, it lands on 2.5 m in
+      -- about the dodge's duration.
+      for _, fps in ipairs({ 15, 30, 60, 144 }) do
+        local dt, planned, t, pace = 1 / fps, 0, 0, F.dodgePace(def, 0, 1 / fps)
+        while pace > 0 do
+          planned, t = planned + pace * dt, t + dt
+          pace = F.dodgePace(def, planned, dt)
+        end
+        H.near(planned, 2.5, 1e-9, fps .. " fps")
+        assert.is_true(math.abs(t - 0.35) <= dt, fps .. " fps lasts " .. t)
+      end
+    end)
+
+    it("is invulnerable only at first", function()
+      assert.is_true(F.dodgeInvulnerable(def, 0.1))
+      assert.is_false(F.dodgeInvulnerable(def, 0.25))
     end)
   end)
 end)
