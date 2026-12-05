@@ -95,6 +95,14 @@ describe("mission", function()
       assert.are.equal("RETURN", state.phase)
     end)
 
+    it("shows the obstructed patch on the panel as the observation grades it", function()
+      local state = H.surveying(def)
+      local _, onPatch = M.update(state, def, { dt = 0.1, X = def.obstructedPatch.centerM })
+      assert.are.equal("LOW_QUALITY", onPatch.status)
+      local _, onMark = M.update(state, def, { dt = 0.1, X = H.point(def, "P04").markM })
+      assert.are.equal("GOOD", onMark.status)
+    end)
+
     it("prompts the return to the base once, on the fifth acceptance", function()
       local state = H.surveying(def)
       for i = 1, 4 do H.observe(state, def, ORDER[i]) end
