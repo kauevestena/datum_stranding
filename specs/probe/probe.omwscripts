@@ -1,2 +1,3 @@
 PLAYER: scripts/probe.lua
 GLOBAL: scripts/probe_global.lua
+CUSTOM: scripts/probe_ant.lua

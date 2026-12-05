@@ -183,8 +183,10 @@ def _floats(values):
     return " ".join(_fmt(v) for v in values)
 
 
-def collada(mesh, materials, units_per_metre, name):
-    """materials: {material name: texture path relative to the data directory}."""
+def collada(mesh, materials, units_per_metre, name, sockets=()):
+    """materials: {material name: texture path relative to the data directory}.
+    sockets: [(name, (x, y, z) in metres)], written as empty nodes named
+    socket_<name>: attachment points that belong to the asset interface."""
     u = units_per_metre
     images, effects, mats, geoms, nodes = [], [], [], [], []
     for mat in sorted(mesh.groups):
@@ -259,5 +261,8 @@ def collada(mesh, materials, units_per_metre, name):
             f'<library_materials>{"".join(mats)}</library_materials>\n'
             f'<library_geometries>{"".join(geoms)}</library_geometries>\n'
             f'<library_visual_scenes><visual_scene id="scene" name="{name}">{"".join(nodes)}'
-            f'</visual_scene></library_visual_scenes>\n'
+            + "".join(f'<node id="socket_{sn}" name="socket_{sn}" type="NODE"><matrix sid="transform">'
+                      f'1 0 0 {_fmt(p[0] * u)} 0 1 0 {_fmt(p[1] * u)} 0 0 1 {_fmt(p[2] * u)} 0 0 0 1</matrix></node>'
+                      for sn, p in sockets)
+            + f'</visual_scene></library_visual_scenes>\n'
             '<scene><instance_visual_scene url="#scene"/></scene>\n</COLLADA>\n').encode("utf-8")

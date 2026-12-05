@@ -38,7 +38,7 @@ Every creature in Relay Valley is a mutant ant (see [world and story](world-and-
 | Traps | 0 | 0 | 0 | 4 |
 | Sunlight tolerance | – | 5 (weak) | 6 (strong) | 6 (strong) |
 
-Shared by every level: patrol speed 2.0 m/s, field of view 110°, attack reach 2 m, retreat at least 25 m from the clearing center, spawn at least 40 m from the player. Creature pursuit stays below the player's run speed, so running opens distance but does not break sight. Cover breaks sight and dodging avoids a committed attack.
+Shared by every level: patrol speed 2.0 m/s, field of view 110°, attack reach 2 m, retreat at least 25 m from the clearing center, spawn at least 40 m from the player. Creature pursuit stays below the player's run speed, so running opens distance but does not break sight. The engine runs creatures at their walk speed, so the encounter scripts raise a creature's Speed while it pursues ([M0a.2e](openmw.md#m0a2e-creature-and-kit-5-december-2026)). Cover breaks sight and dodging avoids a committed attack.
 
 ## Sunlight scale
 

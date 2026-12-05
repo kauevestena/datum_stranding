@@ -5,6 +5,7 @@ local core = require('openmw.core')
 local input = require('openmw.input')
 local interfaces = require('openmw.interfaces')
 local self = require('openmw.self')
+local anim = require('openmw.animation')
 local ui = require('openmw.ui')
 local types = require('openmw.types')
 local ENU = require('scripts.datum.enu')
@@ -258,7 +259,88 @@ local function fontSteps(steps)
     end,
     tick = function(s) if not s.shot and t - stepStart > 1.5 then s.shot = true print('DATUM_SHOT ui-font') end end })
 end
+-- M0a.2e: the mutant ant on the road ahead of the entry spawn, in each animation.
+local antState = {}
+local function antSteps(steps)
+  local s, c = def.spawnM, def.clearing.centerM
+  local dx, dy = c[1] - s[1], c[2] - s[2]
+  local n = math.sqrt(dx * dx + dy * dy)
+  dx, dy = dx / n, dy / n
+  local at = { s[1] + 6 * dx - 2.2 * dy, s[2] + 6 * dy + 2.2 * dx, s[3] }   -- ahead, a little left
+  local to = { at[1] + 12 * dy, at[2] - 12 * dx, at[3] }   -- across the view, to the right
+  local antE, toE, stand = V.toEngine(at), V.toEngine(to), V.toEngine(s)
+  local health = types.Actor.stats.dynamic.health(self)
+  local function cmd(name, extra)
+    local e = extra or {}
+    e.cmd = name
+    core.sendGlobalEvent('DatumAnt', e)
+  end
+  local function shotAfter(name, delay, cond)
+    return function(st)
+      if not st.shot and t - stepStart > delay and (not cond or cond()) then
+        st.shot = true
+        print('DATUM_SHOT ' .. name)
+      end
+    end
+  end
+  table.insert(steps, { dur = 1.0, start = function()
+      health.current = 5000   -- survive the attack phase
+      teleportTo({ stand[1], stand[2], stand[3] + 100 }, true, V.yawTowards(s, c))
+      cmd('spawn', { x = antE[1], y = antE[2], z = antE[3] + 50, yaw = V.yawTowards(at, s) })
+    end })
+  table.insert(steps, { dur = 3.0, tick = shotAfter('ant-idle', 2.0), start = function() end })
+  table.insert(steps, { dur = 0.1, start = function() cmd('report') end })
+  -- Close up, from the ant's left, looking a little past it so the player does not hide it.
+  local fx, fy = s[1] - at[1], s[2] - at[2]
+  local fn = math.sqrt(fx * fx + fy * fy)
+  fx, fy = fx / fn, fy / fn                       -- the ant faces the spawn
+  -- In front of the ant and a little to its left, turned 22 degrees left of it.
+  local near = { at[1] + 3.4 * fx - 1.2 * fy, at[2] + 3.4 * fy + 1.2 * fx, at[3] }
+  local nearE = V.toEngine(near)
+  table.insert(steps, { dur = 3.0, tick = shotAfter('ant-close', 2.0), start = function()
+      teleportTo({ nearE[1], nearE[2], nearE[3] + 100 }, true, V.yawTowards(near, at) - math.rad(22))
+    end })
+  table.insert(steps, { dur = 0.5, start = function()
+      teleportTo({ stand[1], stand[2], stand[3] + 100 }, true, V.yawTowards(s, c))
+    end })
+  table.insert(steps, { dur = 6.5, tick = shotAfter('ant-walk', 2.5),
+    start = function() cmd('walk', { x = toE[1], y = toE[2], z = toE[3] }) end })
+  table.insert(steps, { dur = 0.1, start = function() cmd('report') end })
+  table.insert(steps, { dur = 7.0, tick = shotAfter('ant-attack', 0.0,
+      function() return antState.attack1 and t - antState.attack1 > 0.45 end),
+    start = function() antState = {}; cmd('attack') end })
+  table.insert(steps, { dur = 0.1, start = function() cmd('report') end })
+  table.insert(steps, { dur = 3.5, tick = shotAfter('ant-death', 2.8), start = function() cmd('die') end })
+  table.insert(steps, { dur = 0.1, start = function() cmd('report') end })
+  table.insert(steps, { dur = 0.5, start = function()
+      cmd('remove')
+      health.current = health.base
+    end })
+end
+-- M0a.2e: the survey kit. The base station stands on B01 and the player wears
+-- the rover pack, attached to the root bone so the pack keeps its antenna level.
+local function kitSteps(steps)
+  local b = V.toEngine(def.base.markM)
+  local m = def.base.markM
+  local stand = V.toEngine({ m[1] - 1.2, m[2] - 3.2, m[3] })
+  table.insert(steps, { dur = 1.0, start = function()
+      core.sendGlobalEvent('DatumKit', { cmd = 'place', x = b[1], y = b[2], z = b[3] })
+      anim.addVfx(self, types.Static.records['ds_rover_pack'].model,
+        { boneName = 'Bip01', loop = true, vfxId = 'datum_rover_pack', useAmbientLight = false })
+      teleportTo({ stand[1], stand[2], stand[3] + 100 }, true, V.yawTowards({ m[1] - 1.2, m[2] - 3.2 }, { m[1] + 2.2, m[2] }))
+    end })
+  table.insert(steps, { dur = 2.5, shot = false, start = function()
+      core.sendGlobalEvent('DatumKit', { cmd = 'check', x = b[1], y = b[2], z = b[3] })
+    end,
+    tick = function(st) if not st.shot and t - stepStart > 1.8 then st.shot = true print('DATUM_SHOT kit') end end })
+  table.insert(steps, { dur = 0.3, start = function()
+      core.sendGlobalEvent('DatumKit', { cmd = 'remove' })
+      anim.removeVfx(self, 'datum_rover_pack')
+    end })
+end
 collisionSteps(STEPS)
+antSteps(STEPS)
+kitSteps(STEPS)
 locomotionSteps(STEPS)
 fontSteps(STEPS)
 viewSteps(STEPS)
@@ -280,4 +362,7 @@ local function onUpdate(dt)
   end
 end
 
-return { engineHandlers = { onUpdate = onUpdate } }
+return {
+  engineHandlers = { onUpdate = onUpdate },
+  eventHandlers = { DatumAntState = function(e) antState[e.group] = antState[e.group] or t end },
+}

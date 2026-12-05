@@ -116,6 +116,10 @@ grep -q 'DATUM_SPAWN ok=true' "$log" || { echo "NEW GAME DID NOT START AT THE EN
 grep -q 'DATUM_PROBE .*weather=foggy hour=17\.5' "$log" || { echo "NOT A FOGGY LATE AFTERNOON"; status=1; }
 grep -q 'DATUM_LOCOMOTION .*ok=true' "$log" || { echo "WALK OR RUN SPEED OFF TARGET"; status=1; }
 grep -q 'DATUM_JUMP .*ok=true' "$log" || { echo "JUMP NOT DISABLED"; status=1; }
+for phase in ready mode=idle mode=walk mode=attack mode=die; do
+  grep -q "DATUM_ANT $phase ok=true" "$log" || { echo "CREATURE CHECK FAILED: $phase"; status=1; }
+done
+grep -q 'DATUM_KIT base ok=true' "$log" || { echo "BASE STATION NOT ON B01"; status=1; }
 for wall in rock pump-house-wall pump-house-door brush; do
   grep -q "DATUM_COLLIDE $wall ok=true" "$log" || { echo "COLLISION CHECK FAILED: $wall"; status=1; }
 done

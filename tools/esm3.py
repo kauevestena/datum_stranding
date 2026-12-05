@@ -1,7 +1,7 @@
 """Minimal TES3 (ESM3) writer for the generated game content.
 
 Only the records the generated valley needs: the file header, game
-settings, land textures, regions, exterior cells (with object references), land and
+settings, land textures, regions, creatures, exterior cells (with object references), land and
 statics. Pure standard-library Python, so CI regenerates the addon and
 checks it byte for byte.
 
@@ -72,6 +72,22 @@ def ligh(record_id, radius_units, rgb, flags=0):
     r, g, b = rgb
     lhdt = struct.pack("<fiiiBBBBi", 0.0, 0, -1, radius_units, r, g, b, 0, flags)
     return record("LIGH", [sub("NAME", zstr(record_id)), sub("LHDT", lhdt)])
+
+
+CREATURE_WALKS = 0x40
+
+
+def crea(record_id, model, name="", level=1, attributes=(50,) * 8, health=50, fatigue=100,
+         combat=50, attack=(1, 1), flags=CREATURE_WALKS, fight=0, flee=0, alarm=0):
+    """Creature. attributes: strength, intelligence, willpower, agility, speed,
+    endurance, personality, luck. attack: (min, max) damage of all three attacks.
+    AIDT: hello, fight, flee, alarm, three unused bytes, services."""
+    assert len(attributes) == 8
+    npdt = struct.pack("<2i8i7i6ii", 0, level, *attributes, health, 0, fatigue, 0, combat, 0, 0,
+                       *(attack * 3), 0)
+    aidt = struct.pack("<HBBB3sI", 0, fight, flee, alarm, b"\0\0\0", 0)
+    return record("CREA", [sub("NAME", zstr(record_id)), sub("MODL", zstr(model)), sub("FNAM", zstr(name)),
+                           sub("NPDT", npdt), sub("FLAG", struct.pack("<I", flags)), sub("AIDT", aidt)])
 
 
 def cell(grid_x, grid_y, region, refs=()):
