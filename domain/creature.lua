@@ -151,6 +151,38 @@ local function startRetreat(def, st, X, hidden)
   st.lastSeen = nil
 end
 
+-- A level change takes this creature away (specs/difficulty.md): it turns
+-- non-hostile at once, cancelling any attack in progress, and walks to the
+-- spawn node farthest from the player (Pl, or its own position when there is
+-- no player), to be removed once the player cannot see it (C.step's gone).
+-- While it walks, the goal follows the player: the node farthest from them.
+local function farthestNode(def, from)
+  local best, bestD = 1, nil
+  for i, n in ipairs(def.layout.spawnNodesM) do
+    local d = S.distH(from, n)
+    if bestD == nil or d > bestD then best, bestD = i, d end
+  end
+  return best, bestD
+end
+
+-- A leaving creature changes its goal when the player moves so that another
+-- spawn node lies at least this much farther from them than its goal.
+C.LEAVE_SWITCH_M = 10
+-- and walks there in legs of at most this length: the engine's travel finds
+-- no path to a goal far outside the area it has loaded around the player
+-- (patrol legs are at most 43 m).
+C.LEAVE_LEG_M = 30
+-- Beyond this distance the player cannot see a creature whatever lies between
+-- them: the engine draws nothing past its viewing distance and moves no actor
+-- past its processing range, both 7168 units (102 m) by default.
+C.OUT_OF_VIEW_M = 100
+
+function C.dismiss(def, st, X, Pl)
+  enter(st, "leave")
+  st.leave = farthestNode(def, Pl or X)
+  st.lastSeen = nil
+end
+
 -- One decision step. st: the creature's state (C.new), mutated in place.
 -- sense:
 --   X           creature position
@@ -168,10 +200,36 @@ end
 --   speed       m/s for the walk
 --   windup      true on the step an attack starts (play the attack)
 --   strike      true on the step the attack lands (deal hitDamage)
+--   gone        a dismissed creature the player cannot see: remove it
 function C.step(def, level, st, sense, dt)
   local d = def.encounter.difficulties[level]
   local common = def.encounter.creatureCommon
   local X, Pl = sense.X, sense.player
+
+  -- Dismissed: it hears, sees and strikes nothing, and walks away until the
+  -- player cannot see it: a line of sight blocked, or beyond the view.
+  if st.mode == "leave" then
+    st.timer = st.timer + dt
+    local cmd = { speed = common.patrolMps,
+                  gone = Pl == nil or not sense.clear or S.distH(X, Pl) > C.OUT_OF_VIEW_M }
+    if Pl then
+      local best, bestD = farthestNode(def, Pl)
+      if bestD - S.distH(Pl, def.layout.spawnNodesM[st.leave]) >= C.LEAVE_SWITCH_M then st.leave = best end
+    end
+    local node = def.layout.spawnNodesM[st.leave]
+    if S.distH(X, node) > C.ARRIVE_M then
+      local g = C.waypoint(def, level, X, node)
+      local dx, dy = g[1] - X[1], g[2] - X[2]
+      local len = math.sqrt(dx * dx + dy * dy)
+      if len > C.LEAVE_LEG_M then
+        local k = C.LEAVE_LEG_M / len
+        g = { X[1] + dx * k, X[2] + dy * k, (X[3] or 0) + ((g[3] or 0) - (X[3] or 0)) * k }
+      end
+      cmd.goal = g
+    end
+    return cmd
+  end
+
   local seen = Pl ~= nil and C.sees(def, level, X, sense.heading or 0, Pl, sense.clear)
   local reachable = Pl ~= nil and not sense.protected and not C.beyondEdge(def, level, Pl)
   -- Damage from a reachable player reveals where they are, seen or not.

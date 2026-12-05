@@ -31,7 +31,7 @@ content/                OpenMW data directory for the game (domain/ is staged in
     enu.lua             ENU metres <-> engine units and the valley origin (pure, calibrated in M0a)
     valley.lua          fixture anchors and viewpoints in engine terms (pure)
     bootstrap.lua       new-game spawn, the fixed foggy late afternoon and the weather palette (global)
-    encounter.lua       one ant per active patrol of the level, spawned and removed at runtime (global)
+    encounter.lua       one ant per active patrol of the level, spawned and removed at runtime; level changes (global)
     creature.lua        creature adapter: sight rays, AI travel, Speed, attack and hit (custom, per ant)
     field.lua           the field tools given once, brush clearing (global)
     mission.lua         mission state, the base setup timer, commands, the survey action, clue activation, the deployed base, the receiver in the pack, checkpoint autosaves and refuge-only saving (global)
@@ -40,6 +40,7 @@ content/                OpenMW data directory for the game (domain/ is staged in
     hud.lua             the slice's HUD on its own layer: protection, health, message line, progress bar, pending IDs, RTK panel, weapon line, F11 (player)
     journal.lua         the pack journal in place of the engine's window, the briefing at the spawn (player)
     plan.lua            the pack status (Tab) and the map (M) in place of the engine's Stats and Map windows (player)
+    settings.lua        the slice's settings page: the difficulty, applied on the next unpaused update (player)
   meshes/ textures/ sound/ fonts/
   l10n/DS/en.yaml       English source strings (locale file naming verified in M0a)
   l10n/DS/pt_BR.yaml    Brazilian Portuguese strings

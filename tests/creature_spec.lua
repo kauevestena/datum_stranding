@@ -207,6 +207,78 @@ describe("creature", function()
     end)
   end)
 
+  describe("dismissal", function()
+    it("cancels an attack in progress and walks away to the farthest spawn node", function()
+      local st = C.new(def, "C3")
+      local player = { 60, 70, 0 }
+      run(def, "medium", st, { 60, 50 }, { player = function() return player end }, 12,
+        function(s) return s.mode == "attack" end)
+      C.dismiss(def, st, { 60, 69 }, player)
+      assert.are.equal("leave", st.mode)
+      local far, farD = nil, -1
+      for i, n in ipairs(def.layout.spawnNodesM) do
+        if S.distH(player, n) > farD then far, farD = i, S.distH(player, n) end
+      end
+      assert.are.equal(far, st.leave)
+      -- In sight, unprotected, hurt and loud: it strikes nothing and leaves.
+      local log = run(def, "medium", st, { 60, 69 }, { player = function() return player end,
+        hurt = function() return true end, noise = function() return player end }, 3)
+      for _, e in ipairs(log) do
+        assert.is_falsy(e.cmd.strike)
+        assert.is_falsy(e.cmd.windup)
+        assert.is_false(e.cmd.gone)
+        assert.are.equal("leave", e.mode)
+      end
+      assert.is_true(S.distH(log[#log].X, player) > S.distH({ 60, 69 }, player))
+    end)
+
+    it("turns to the node farthest from the player when the player moves toward its goal", function()
+      local st = C.new(def, "C1")
+      local nodes = def.layout.spawnNodesM
+      C.dismiss(def, st, { 70, 100 }, { 20, 120, 1 })
+      local goal = st.leave
+      assert.are.equal(4, goal)
+      -- A step to the side keeps the goal.
+      C.step(def, "medium", st, { X = { 70, 100 }, player = { 25, 120, 1 }, clear = true }, 0.05)
+      assert.are.equal(goal, st.leave)
+      -- At the goal itself, the node farthest from there becomes the goal.
+      local cmd = C.step(def, "medium", st, { X = { 170, 150 }, player = nodes[goal], clear = true }, 0.05)
+      assert.are_not.equal(goal, st.leave)
+      local d = S.distH(nodes[goal], nodes[st.leave])
+      for _, n in ipairs(nodes) do assert.is_true(S.distH(nodes[goal], n) <= d) end
+      assert.is_false(cmd.gone)
+      assert.is_not_nil(cmd.goal)
+    end)
+
+    it("walks to a far node in legs the engine's travel can follow", function()
+      local st = C.new(def, "C1")
+      C.dismiss(def, st, { 40, 64, 0 }, { 40, 60, 0 })
+      local node = def.layout.spawnNodesM[st.leave]
+      local cmd = C.step(def, "medium", st, { X = { 40, 64, 0 }, player = { 40, 60, 0 }, clear = true }, 0.05)
+      H.near(S.distH({ 40, 64 }, cmd.goal), C.LEAVE_LEG_M, 1e-9, "one leg")
+      -- Toward the node: the leg's end is closer to it.
+      assert.is_true(S.distH(cmd.goal, node) < S.distH({ 40, 64 }, node) - C.LEAVE_LEG_M + 1e-6)
+      local near = { node[1] - 10, node[2], node[3] }
+      cmd = C.step(def, "medium", st, { X = near, player = { 40, 60, 0 }, clear = true }, 0.05)
+      H.near(S.distH(cmd.goal, node), 0, 1e-9, "the last leg ends at the node")
+    end)
+
+    it("is gone once the player cannot see it", function()
+      local st = C.new(def, "C1")
+      C.dismiss(def, st, { 70, 100 }, { 0, 0, 0 })
+      local log = run(def, "medium", st, { 70, 100 }, { player = function() return { 0, 0, 0 } end, clear = false }, 0.1)
+      assert.is_true(log[1].cmd.gone)
+      assert.is_true(C.step(def, "medium", st, { X = { 70, 100, 0 } }, 0.05).gone)
+      -- In a clear line but beyond the view.
+      local far = C.new(def, "C1")
+      C.dismiss(def, far, { 70, 100 }, { 0, 0, 0 })
+      local P0 = { 70 - C.OUT_OF_VIEW_M + 1, 100, 0 }
+      assert.is_false(C.step(def, "medium", far, { X = { 70, 100, 0 }, player = P0, clear = true }, 0.05).gone)
+      P0[1] = 70 - C.OUT_OF_VIEW_M - 1
+      assert.is_true(C.step(def, "medium", far, { X = { 70, 100, 0 }, player = P0, clear = true }, 0.05).gone)
+    end)
+  end)
+
   describe("noise", function()
     it("investigates a noise outside the refuge and ignores one inside it", function()
       local st = C.new(def, "C3")

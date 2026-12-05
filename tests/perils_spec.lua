@@ -1,4 +1,5 @@
 local P = require("domain.perils")
+local S = require("domain.survey")
 local M = require("domain.mission")
 local H = require("tests.helpers")
 
@@ -155,6 +156,23 @@ describe("perils", function()
       assert.are.same({ remove = {}, add = { "C3", "C4" } }, P.populationChange(def, "medium", "hard"))
       assert.are.same({ remove = { "C4", "C3" }, add = {} }, P.populationChange(def, "survival", "medium"))
       assert.are.same({ remove = { "C4", "C3", "C2", "C1" }, add = {} }, P.populationChange(def, "hard", "easy"))
+    end)
+
+    it("spawns an added creature at the first node far enough and out of sight", function()
+      local nodes = def.layout.spawnNodesM
+      local minD = def.encounter.creatureCommon.spawnMinDistanceM
+      assert.are.equal(1, P.spawnNode(def, def.clearing.centerM, {}))
+      assert.are.equal(2, P.spawnNode(def, def.clearing.centerM, { true }))
+      -- Standing on node 1: too near, so node 2.
+      assert.are.equal(2, P.spawnNode(def, nodes[1], nil))
+      -- Two added together take different nodes.
+      assert.are.equal(3, P.spawnNode(def, def.clearing.centerM, { true }, { [2] = true }))
+      -- Every node seen or too near: none, retry later.
+      assert.is_nil(P.spawnNode(def, def.clearing.centerM, { true, true, true, true }))
+      for i, n in ipairs(nodes) do
+        local j = P.spawnNode(def, n, {})
+        assert.is_true(j ~= i and S.distH(n, nodes[j]) >= minD)
+      end
     end)
 
     it("arms traps only on Survival", function()

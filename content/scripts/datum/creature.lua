@@ -33,6 +33,7 @@ local sightClock, clear = 0, false
 local issued = nil          -- the goal of the active Travel package (ENU)
 local retreatHidden = nil   -- whether the chosen retreat node was hidden from the player
 local reportPending = false -- report the mode once after a load
+local goneSent = false      -- a dismissed ant told the director it is out of sight
 
 local function enu(p) return ENU.toEnu(ENU.VALLEY_ORIGIN, { p.x, p.y, p.z }) end
 local function engine(x) local p = ENU.toEngine(ENU.VALLEY_ORIGIN, x) return util.vector3(p[1], p[2], p[3]) end
@@ -140,6 +141,10 @@ local function onUpdate(dt)
   }, dt)
   hurt, heard = false, nil
   if st.mode == 'retreat' and before ~= 'retreat' then retreatHidden = hidden and hidden[st.retreat] == true end
+  if cmd.gone and not goneSent then
+    goneSent = true
+    core.sendGlobalEvent('DatumCreatureGone', { id = patrolId, object = self.object })
+  end
   if cmd.windup then
     attack()
   elseif cmd.goal then
@@ -202,6 +207,14 @@ return {
   },
   eventHandlers = {
     DatumLevel = function(e) applyLevel(e.level) end,
+    -- A level change takes this ant away: non-hostile at once (M4a.2).
+    DatumDismiss = function()
+      local player = nearby.players[1]
+      C.dismiss(def, st, enu(self.position), player and enu(player.position) or nil)
+      issued = nil
+      I.AI.removePackages()
+      report()
+    end,
     DatumNoise = function(e) heard = e.at end,
     -- Back to patrol from node `node` (the encounter moved the ant).
     DatumCreatureReset = function(e)

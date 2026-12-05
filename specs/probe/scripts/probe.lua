@@ -816,6 +816,120 @@ local function recoverySteps(steps, opts)
     end })
 end
 
+-- M4a.2: the encounter in the field, with the levels set from the settings
+-- page as a player would. Easy to Medium spawns C1 and C2 out of sight and
+-- at least 40 m away; C1 sees the player along its patrol and pursues; the
+-- pump house breaks its sight and it searches; a dodge makes its blow miss;
+-- Medium to Easy during the pursuit turns both ants away at once, and they
+-- are removed when out of sight.
+local fieldGone = false   -- the global probe saw every dismissed ant removed
+local function fieldEncounterSteps(steps)
+  local health = types.Actor.stats.dynamic.health(self)
+  local function enc(cmd, e) e = e or {} e.cmd = cmd core.sendGlobalEvent('DatumEnc', e) end
+  local function field(cmd, e) e = e or {} e.cmd = cmd core.sendGlobalEvent('DatumEncField', e) end
+  local function setLevel(l) interfaces.DatumSettings.setLevel(l) end
+  local function stand(at, towards)
+    stop()
+    local q = V.toEngine(at)
+    teleportTo({ q[1], q[2], q[3] + 100 }, true, V.yawTowards(at, towards))
+  end
+  local c1 = nil
+  for _, pt in ipairs(def.layout.patrols) do if pt.id == 'C1' then c1 = pt.nodesM end end
+  -- On C1's first leg, 18 m ahead of its first node.
+  local a, b = c1[1], c1[2]
+  local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+  local onPath = { a[1] + (b[1] - a[1]) / len * 18, a[2] + (b[2] - a[2]) / len * 18, a[3] }
+  -- Behind the pump house as seen from there.
+  local pump = def.layout.pumpHouse.centerM
+  local ux, uy = pump[1] - onPath[1], pump[2] - onPath[2]
+  local ul = math.sqrt(ux * ux + uy * uy)
+  local behind = { pump[1] + ux / ul * 5.5, pump[2] + uy / ul * 5.5, pump[3] }
+  local before = 0
+
+  table.insert(steps, { dur = 0.8, start = function()
+      lockInput(true)
+      stand(def.clearing.centerM, c1[1])
+      health.current = health.base
+      setLevel('easy')
+    end })
+  table.insert(steps, { dur = 0.6, start = function() field('level', { label = 'settings-easy', level = 'easy', ants = 0 }) end })
+  -- Spawn nodes are tried each second, with the player's last sight report.
+  table.insert(steps, { dur = 4.0, start = function() setLevel('medium') end })
+  table.insert(steps, { dur = 0.2, start = function()
+      field('spawned', { label = 'spawn-medium', level = 'medium', ants = 2 })
+    end })
+  -- Detection along the patrol path.
+  table.insert(steps, { dur = 5.0, start = function()
+      encMode = {}
+      enc('place', { id = 'C1', at = a, towards = b, node = 2 })
+      stand(onPath, a)
+    end, done = function() return encMode.pursue ~= nil end })
+  table.insert(steps, { dur = 0.1, start = function()
+      print(('DATUM_FIELD detect ok=%s'):format(tostring(encMode.pursue ~= nil)))
+    end })
+  -- Cover: out of its sight behind the pump house, it runs on to where it last
+  -- saw the player and searches there.
+  table.insert(steps, { dur = 12.0, start = function()
+      before = health.current
+      encMode = {}
+      stand(behind, onPath)
+    end, done = function() return encMode.search ~= nil end })
+  table.insert(steps, { dur = 0.1, start = function()
+      print(('DATUM_FIELD cover ok=%s search=%s pursue=%s attack=%s health=%.0f/%.0f'):format(
+        tostring(encMode.search ~= nil and encMode.attack == nil and encMode.pursue == nil and health.current == before),
+        tostring(encMode.search ~= nil), tostring(encMode.pursue ~= nil), tostring(encMode.attack ~= nil),
+        health.current, before))
+    end })
+  -- A dodge as the blow winds up: it misses.
+  local A = { 40, 60, 0 }
+  local P = { 40, 66, 0 }
+  table.insert(steps, { dur = 6.0, start = function()
+      health.current = health.base
+      before = health.current
+      encMode = {}
+      enc('place', { id = 'C1', at = A, towards = P, node = 1 })
+      stand(P, A)
+    end, tick = function(st)
+      if encMode.attack and not st.dodged then
+        st.dodged = true
+        dodges = {}
+        self.controls.movement, self.controls.sideMovement = 0, 0
+        input.activateTrigger('Jump')
+      end
+    end, done = function(st) return st.dodged and t - encMode.attack > 1.4 end })
+  table.insert(steps, { dur = 0.1, start = function()
+      local starts = 0
+      for _, e in ipairs(dodges) do if e.phase == 'start' then starts = starts + 1 end end
+      print(('DATUM_FIELD dodge ok=%s attack=%s dodges=%d health=%.0f/%.0f'):format(
+        tostring(encMode.attack ~= nil and starts == 1 and health.current == before),
+        tostring(encMode.attack ~= nil), starts, health.current, before))
+    end })
+  -- Medium to Easy while C1, recovered from its blow, pursues: both ants
+  -- turn away at once and none strikes.
+  table.insert(steps, { dur = 3.0, start = function()
+      before = health.current
+      setLevel('easy')
+    end, tick = function(st)
+      if not st.shot and t - stepStart > 2.0 then st.shot = true print('DATUM_SHOT field-leaving') end
+    end })
+  table.insert(steps, { dur = 0.2, start = function()
+      field('dismissed', { label = 'easy-pursuit', level = 'easy',
+        extra = (' health=%.0f/%.0f'):format(health.current, before) })
+      print(('DATUM_FIELD easy-harmless ok=%s health=%.0f/%.0f'):format(tostring(health.current == before),
+        health.current, before))
+    end })
+  -- Out of their sight, they are removed.
+  table.insert(steps, { dur = 25.0, start = function()
+      fieldGone = false
+      stand(def.spawnM, def.clearing.centerM)
+    end, tick = function() field('poll') end, done = function() return fieldGone end })
+  table.insert(steps, { dur = 0.2, start = function()
+      field('gone', { label = 'easy-gone' })
+      health.current = health.base
+      lockInput(false)
+    end })
+end
+
 -- Before the base is installed the entry checkpoint is the latest: a round
 -- spent and BR01 cut after it come back as they were, the base in the pack.
 local function entryRecoverySteps(steps)
@@ -1282,6 +1396,30 @@ local function fieldSteps(steps)
         table.concat(j.entries, ',')))
       lockInput(false)
     end })
+  -- M4a.2: after the load, C1's blows across the refuge boundary still land
+  -- only outside it: two at 17.6 m (inside) do nothing, two at 18.4 m land.
+  do
+    local health = types.Actor.stats.dynamic.health(self)
+    local function enc(cmd, e) e = e or {} e.cmd = cmd core.sendGlobalEvent('DatumEnc', e) end
+    local c = def.clearing.centerM
+    local inside, outside = { 0, -17.6, 0 }, { 0, -18.4, 0 }
+    local function at(p) local q = V.toEngine(p) teleportTo({ q[1], q[2], q[3] + 100 }, true, V.yawTowards(p, c)) end
+    table.insert(steps, { dur = 1.5, start = function()
+        lockInput(true)
+        enc('level', { level = 'medium' })
+      end })
+    table.insert(steps, { dur = 0.4, start = function() health.current = health.base end })
+    for _ = 1, 2 do
+      table.insert(steps, { dur = 0.4, start = function() at(inside) end })
+      table.insert(steps, { dur = 0.3, start = function() enc('hit', { id = 'C1', damage = 5 }) end })
+      table.insert(steps, { dur = 0.4, start = function() at(outside) end })
+      table.insert(steps, { dur = 0.3, start = function() enc('hit', { id = 'C1', damage = 5 }) end })
+    end
+    table.insert(steps, { dur = 0.1, start = function()
+        enc('health', { label = 'veto-after-load', expect = health.base - 10 })
+        lockInput(false)
+      end })
+  end
   -- M4a.1: incapacitated with the five points before delivery, all five are
   -- lost; the clues found stay in the journal.
   recoverySteps(steps, { label = 'after-five', checkpoint = 'ACTIVE_BASE', lost = #def.points,
@@ -1311,6 +1449,7 @@ antSteps(STEPS)
 kitSteps(STEPS)
 encounterSteps(STEPS)
 entryRecoverySteps(STEPS)
+fieldEncounterSteps(STEPS)
 toolSteps(STEPS)
 dodgeSteps(STEPS)
 persistSteps(STEPS)
@@ -1388,6 +1527,7 @@ return {
     end,
     DatumAntState = function(e) antState[e.group] = antState[e.group] or t end,
     DatumDodge = function(e) e.t = t dodges[#dodges + 1] = e end,
+    DatumFieldGone = function() fieldGone = true end,
     DatumEncMode = function(e)
       encMode[e.mode] = encMode[e.mode] or t
       encCount[e.mode] = (encCount[e.mode] or 0) + 1

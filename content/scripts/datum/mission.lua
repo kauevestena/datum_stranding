@@ -342,6 +342,11 @@ return {
       autosave = nil
     end,
     DatumDodge = function(e) dodging = e.phase == 'start' end,
+    -- The level changed (scripts/datum/settings.lua, M4a.2): its time counts
+    -- from now in the report's timeline.
+    DatumSetDifficulty = function(e)
+      if state and state.difficulty ~= e.level then M.setDifficulty(state, def, e.level) end
+    end,
     DatumPlayerHurt = function(e)
       damaged = true
       if e.lethal then incapacitated = true end

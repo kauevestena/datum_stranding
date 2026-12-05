@@ -515,6 +515,50 @@ local function recoveryCommand(e)
   end
 end
 
+-- M4a.2: the encounter in the field. Levels come from the settings page;
+-- this side reports what the director and the mission hold.
+local function fieldCommand(e)
+  local def = require('domain.fixtures.relay_01')
+  local E, Mi = I.DatumEncounter, I.DatumMission.state()
+  local player = world.players[1]
+  local X = enu(player)
+  local ids, far = {}, true
+  for id, ant in pairs(E.ants()) do
+    if ant:isValid() and ant.count > 0 then
+      ids[#ids + 1] = ('%s@%.0fm'):format(id, distH(enu(ant), X))
+      if distH(enu(ant), X) < def.encounter.creatureCommon.spawnMinDistanceM then far = false end
+    end
+  end
+  table.sort(ids)
+  local dismissed = #E.dismissed()
+  local leaving = {}
+  for _, ant in ipairs(E.dismissed()) do
+    if ant:isValid() then
+      local a = enu(ant)
+      leaving[#leaving + 1] = ('%.0f,%.0f@%.0fm'):format(a[1], a[2], distH(a, X))
+    end
+  end
+  local pending = 0
+  for _ in pairs(E.pending()) do pending = pending + 1 end
+  if e.cmd == 'poll' then
+    if dismissed == 0 then player:sendEvent('DatumFieldGone', {}) end
+    return
+  end
+  local ok
+  if e.cmd == 'level' then
+    ok = E.level() == e.level and Mi.difficulty == e.level and #ids == e.ants and pending == 0
+  elseif e.cmd == 'spawned' then
+    ok = E.level() == e.level and Mi.difficulty == e.level and #ids == e.ants and pending == 0 and far
+  elseif e.cmd == 'dismissed' then
+    ok = E.level() == e.level and Mi.difficulty == e.level and #ids == 0
+  elseif e.cmd == 'gone' then
+    ok = #ids == 0 and dismissed == 0
+  end
+  print(('DATUM_FIELD %s ok=%s level=%s mission=%s ants=%s dismissed=%d leaving=%s pending=%d%s'):format(e.label,
+    tostring(ok), E.level(), Mi.difficulty, table.concat(ids, ','), dismissed, table.concat(leaving, ';'), pending,
+    e.extra or ''))
+end
+
 return {
   engineHandlers = {
     onUpdate = onUpdate,
@@ -528,5 +572,5 @@ return {
   eventHandlers = { DatumTeleport = teleportPlayer, DatumAnt = antCommand, DatumKit = kitCommand,
     DatumEnc = encReport, DatumCreatureMode = encMode, DatumTools = toolsCommand,
     DatumCreatureHurt = creatureHurt, DatumPersist = persistCommand, DatumSurvey = surveyCommand,
-    DatumRecovery = recoveryCommand },
+    DatumRecovery = recoveryCommand, DatumEncField = fieldCommand },
 }
