@@ -713,7 +713,7 @@ local function persistSteps(steps)
     end
   end
   local P0, A0 = { -22, 18, 0 }, { -38, 30, 0 }
-  local B, OUT = { 1, 0, 0 }, { 5, 0, 0 }   -- at B01, and 5 m away: outside its 3 m setup radius
+  local B, OUT = { 0.7, 0, 0 }, { 5, 0, 0 }   -- within B01's 1 m install radius, clear of the station's column, and 5 m away: outside its 3 m setup radius
   local before
   -- M2.1: what the HUD shows, through its interface.
   local function hud(label, cond)
