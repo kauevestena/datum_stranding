@@ -121,7 +121,7 @@ def corridors(fx):
     lay = fx["layout"]
     return [("road", lay["roadM"], 3.5), ("sheltered", lay["shelteredPathM"], 2.0),
             ("weedCut", lay["weedCutPathM"], 2.5), ("finalLeg", lay["finalLegM"], 2.5),
-            ("repeaterPath", lay["repeaterPathM"], 2.0), ("ridge", lay["ridgeM"], 4.0)]
+            ("repeaterPath", lay["repeaterPathM"], 3.0), ("ridge", lay["ridgeM"], 4.0)]
 
 
 def segment_query(e, n, a, b):

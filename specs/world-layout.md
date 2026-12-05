@@ -93,7 +93,7 @@ B01's mark, the ENU origin, is at engine position (4096, 4096, 2048): the middle
 
 `tools/gen_valley.py` builds the land from this page's fixture data (seed 1907):
 
-- Every anchor is a flat pad at its fixture height: the marks, clues, landmarks, both spawns, brush, trap sites, and patrol, spawn and retreat nodes. The clearing is one flat pad out to the bright ring. The road, paths, final leg and repeater path are flat-across corridors at the heights of their polylines, and their vertices are pads too. The ridge is a lower-priority crest that a path may cut through.
+- Every anchor is a flat pad at its fixture height: the marks, clues, landmarks, both spawns, brush, trap sites, and patrol, spawn and retreat nodes. The clearing is one flat pad out to the bright ring. The road, paths, final leg and repeater path are flat-across corridors at the heights of their polylines, and their vertices are pads too. The ridge is a lower-priority crest that a path may cut through. The repeater path's cutting through it is 6 m wide (3 m each side of the line): at 4 m the cutting floor was about 1 m wide between 2–3 m walls, and a player could not run through it (M3.2).
 - A harmonic surface fills the space between them. Away from the route, seeded noise roughens the ground and the valley sides rise into mountains, which bound the playable area and fade into the fog as silhouettes.
 - Ground textures follow the layout: sunlit grass in the clearing and ring, gravel on the road and paths, forest litter in the FOREST region, rock on steep slopes and far from the route, dry weeds and mud elsewhere. Vertex colours dim the valley and light the refuge and ring.
 
