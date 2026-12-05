@@ -138,7 +138,7 @@ local function commitObservation(state, def, events)
   event(events, { type = "OBSERVATION_ACCEPTED", pointId = p.id })
   if state.observationCount == requiredCount(def) then
     state.phase = "RETURN"
-    event(events, { type = "RETURN_PROMPT" })
+    event(events, { type = "RETURN_PROMPT", baseId = def.base.id })
   end
 end
 
@@ -229,6 +229,13 @@ end
 --   damaged (a hostile hit landed this update), incapacitated.
 -- Order: incapacity, protection, interruptions, then time completions.
 -- Returns events and the passive coverage reading at X.
+local function passiveCover(def, X)
+  for _, p in ipairs(def.points) do
+    if S.dist3(X, p.markM) <= def.rover.occupyRadiusM then return S.coverAt(def, X, p.id) end
+  end
+  return S.regionCover(def, X)
+end
+
 function M.update(state, def, input)
   local events = {}
   if input.paused or state.phase == "REPORT" then return events, nil end
@@ -269,8 +276,10 @@ function M.update(state, def, input)
 
   local damaged = (input.damaged or trapDamage) and not protected
 
-  -- Passive coverage for the HUD, in every live phase.
-  local coverage = S.grade(baseRecords(state, def), X, S.regionCover(def, X), def.quality)
+  -- Passive coverage for the HUD, in every live phase. On a mark it reads
+  -- the mark's own cover, the obstructed patch included, so the panel and an
+  -- observation there agree (M3.1); elsewhere the cover regions.
+  local coverage = S.grade(baseRecords(state, def), X, passiveCover(def, X), def.quality)
   if coverage.status == "OUT_OF_RANGE" and ACCEPTED_PHASES[state.phase] then
     state.history.outOfRange = true
   end

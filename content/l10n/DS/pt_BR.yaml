@@ -84,6 +84,8 @@ hud.cause.LOAD: "jogo carregado"
 
 # Outras mensagens
 hud.message.dwellInterrupted: "Observação interrompida: {cause}. Tente de novo."
+hud.message.dwellCancelled: "Observação de {point} cancelada."
+hud.message.returnPrompt: "Todos os pontos registrados. Entregue no {base}."
 hud.message.installWrongPlace: "Instale apenas no marco de referência."
 hud.message.setupReset: "Saiu do raio de inicialização. Contagem reiniciada."
 hud.message.submitMissing: "Faltam: {ids}."

@@ -85,6 +85,8 @@ hud.cause.LOAD: "game loaded"
 
 # Other HUD messages
 hud.message.dwellInterrupted: "Observation interrupted: {cause}. Retry."
+hud.message.dwellCancelled: "Observation of {point} cancelled."
+hud.message.returnPrompt: "All points recorded. Submit at {base}."
 hud.message.installWrongPlace: "Install only at the benchmark."
 hud.message.setupReset: "Left the setup radius. Setup reset."
 hud.message.submitMissing: "Missing: {ids}."

@@ -41,6 +41,8 @@ end
 -- The message for a mission event, or nil.
 function H.eventMessage(e)
   if e.type == "SETUP_RESET" then return "hud.message.setupReset", {} end
+  if e.type == "DWELL_CANCELLED" then return "hud.message.dwellCancelled", { point = e.pointId } end
+  if e.type == "RETURN_PROMPT" then return "hud.message.returnPrompt", { base = e.baseId } end
   if e.type == "DWELL_INTERRUPTED" then return "hud.message.dwellInterrupted", { cause = e.cause } end
   if e.type == "DISARM_INTERRUPTED" then return "hud.message.disarmInterrupted", { cause = e.cause } end
   if e.type == "OBSERVATION_ACCEPTED" then return "hud.state.ACCEPTED", { point = e.pointId } end

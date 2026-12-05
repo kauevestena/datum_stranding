@@ -51,6 +51,8 @@ describe("hud", function()
     local cases = {
       { type = "SETUP_RESET" },
       { type = "DWELL_INTERRUPTED", pointId = "P01", cause = "RUNNING" },
+      { type = "DWELL_CANCELLED", pointId = "P02" },
+      { type = "RETURN_PROMPT", baseId = "B01" },
       { type = "DISARM_INTERRUPTED", trapId = "T01", cause = "DAMAGE" },
       { type = "OBSERVATION_ACCEPTED", pointId = "P01" },
       { type = "CLUE_FOUND", clueId = "K01" },

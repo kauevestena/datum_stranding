@@ -76,6 +76,8 @@ One line, at most 48 characters in English and 60 in pt-BR, shown for 3 s or unt
 | OUT_OF_RANGE | Out of range of {base}. Move closer. | Fora do alcance de {base}. Aproxime-se. |
 | LOW_QUALITY | Obstructed. Change your stance. | Obstruído. Mude de posição. |
 | Dwell interrupted | Observation interrupted: {cause}. Retry. | Observação interrompida: {cause}. Tente de novo. |
+| Dwell cancelled | Observation of {point} cancelled. | Observação de {point} cancelada. |
+| Return objective | All points recorded. Submit at {base}. | Todos os pontos registrados. Entregue no {base}. |
 | Install, wrong place | Install only at the benchmark. | Instale apenas no marco de referência. |
 | Setup reset | Left the setup radius. Setup reset. | Saiu do raio de inicialização. Contagem reiniciada. |
 | Submit, missing points | Missing: {ids}. | Faltam: {ids}. |
