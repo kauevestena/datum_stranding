@@ -215,6 +215,15 @@
         "<p>The campaign opens inside a White Dover community, where the Surveyor states the mission before leaving for Relay Valley with a GNSS base and rover. The task is to reoccupy B01, measure five points and return the observations. The Surveyor’s ability to read the land also helps them sense danger.</p>"
       ],
       [
+        "field-defense",
+        "Field self-defense",
+        {
+          "canon": [
+            "Field self-defense"
+          ]
+        }
+      ],
+      [
         "investigation",
         "Investigation",
         "<p>Across the campaign, the Surveyor pieces together what caused the Waking and why the mutants fear sunlight. At the midpoint, a recording found on a dead White Dover makes them question the community’s motives. Kauê enters the story through that discovery.</p>"
