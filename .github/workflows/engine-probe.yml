@@ -1,8 +1,10 @@
 name: Engine probe
 
-# Boots OpenMW 0.51.0 headless (Mesa llvmpipe, offscreen) with the pinned game
-# template and the M0a probe. Runs the pure domain inside the engine, renders
-# the string tables in en and pt-BR, and measures the ENU calibration.
+# Boots OpenMW 0.51.0 headless (Mesa llvmpipe) with the pinned game template,
+# the generated Relay Valley and the M0a probe. Runs the pure domain inside the
+# engine, checks the land against the fixture heights and the new-game spawn,
+# renders the string tables in en and pt-BR, measures the ENU calibration and,
+# in English under Xvfb, captures the valley viewpoints.
 on:
   workflow_dispatch:
   pull_request:
@@ -11,6 +13,8 @@ on:
       - "domain/**"
       - "specs/probe/**"
       - "tools/omw_probe.sh"
+      - "tools/gen_valley.py"
+      - "tools/esm3.py"
       - ".github/workflows/engine-probe.yml"
 
 permissions:
@@ -30,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install Mesa (software OpenGL/EGL) and Git LFS
-        run: sudo apt-get update && sudo apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri libgl1 libglx-mesa0 git-lfs
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri libgl1 libglx-mesa0 git-lfs xvfb imagemagick
       - name: Cache engine and template
         uses: actions/cache@v4
         with:
@@ -52,9 +56,9 @@ jobs:
           fi
           echo "$TEMPLATE_SHA256  example-suite/game_template/data/template.omwgame" | sha256sum -c -
       - name: Probe in English
-        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out probe-en --locale en
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out probe-en --locale en --display xvfb --seconds 150
       - name: Probe in Brazilian Portuguese
-        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out probe-pt_BR --locale pt_BR
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out probe-pt_BR --locale pt_BR --seconds 150
       - name: Keep the logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -63,3 +67,4 @@ jobs:
           path: |
             probe-*/boot.log
             probe-*/markers.txt
+            probe-*/*.png

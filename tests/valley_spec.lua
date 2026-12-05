@@ -1,0 +1,44 @@
+-- Relay Valley placement (M0a.2): anchors and the engine origin.
+package.path = "./content/?.lua;" .. package.path
+local V = require("scripts.datum.valley")
+local E = require("scripts.datum.enu")
+local def = require("domain.fixtures.relay_01")
+
+describe("Relay Valley placement", function()
+  it("puts B01 at the valley origin, inside exterior cell (0, 0) and above the water", function()
+    local b = V.toEngine(def.base.markM)
+    assert.are.same(E.VALLEY_ORIGIN, b)
+    local cx, cy = E.cellOf(b)
+    assert.are.same({ 0, 0 }, { cx, cy })
+    assert.is_true(b[3] > 0)
+  end)
+
+  it("lists every mark, clue, landmark and node the terrain must honour, once", function()
+    local seen, n = {}, 0
+    for _, a in ipairs(V.anchors(def)) do
+      assert.is_nil(seen[a.id], a.id)
+      seen[a.id] = a.enu
+      n = n + 1
+    end
+    for _, id in ipairs({ 'spawn', 'checkpointSpawn', 'B01', 'P01', 'P02', 'P03', 'P04', 'P05', 'A01',
+      'repeater', 'K01', 'K02', 'K03', 'K04', 'rock', 'mast', 'pumpHouse', 'BR01', 'T01', 'T08',
+      'C1.1', 'C4.3', 'spawnNode4', 'retreat3', 'roadM.1', 'repeaterPathM.3' }) do
+      assert.is_not_nil(seen[id], id)
+    end
+    assert.are.same({ 120, 90, 8 }, seen.P04)
+    assert.is_nil(seen.beyondRange)
+    assert.are.equal(73, n)
+  end)
+
+  it("keeps the playable anchors within the generated cells", function()
+    for _, a in ipairs(V.anchors(def)) do
+      local cx, cy = E.cellOf(V.toEngine(a.enu))
+      assert.is_true(cx >= -2 and cx <= 3 and cy >= -2 and cy <= 3, a.id)
+    end
+  end)
+
+  it("faces the clearing from the spawn", function()
+    local yaw = V.yawTowards(def.spawnM, def.clearing.centerM)
+    assert.is_true(math.abs(math.deg(yaw) - E.bearing(90, 40)) < 1e-9)
+  end)
+end)

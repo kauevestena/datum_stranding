@@ -26,7 +26,7 @@ tools/omw_probe.sh /path/to/openmw-0.51.0-Linux-64Bit /path/to/example-suite --l
 # --display xvfb also saves screenshots; --extra-data DIR adds a data directory last
 ```
 
-The script copies `domain/` into a staging data directory, so the engine's `require('domain.survey')` loads exactly the files the headless tests run. It also adds `content/` (string tables, `scripts/datum/enu.lua`) and the probe. It prints the `DATUM_*` markers and the missing-resource lines. It exits non-zero if a marker is missing or the in-engine domain self-test fails. The `Engine probe` workflow runs it in CI, in both languages, whenever `content/`, `domain/` or the probe changes.
+The script copies `domain/` into a staging data directory, so the engine's `require('domain.survey')` loads exactly the files the headless tests run. It also adds `content/` (string tables, the generated valley `datum.omwaddon`, `datum.omwscripts` and `scripts/datum/`) and the probe. It prints the `DATUM_*` markers and the missing-resource lines. It exits non-zero if a marker is missing, the in-engine domain self-test fails, the land misses a fixture height (`DATUM_TERRAIN`) or a new game does not start at the entry spawn (`DATUM_SPAWN`). With `--display xvfb` it also saves one capture per valley viewpoint (`DATUM_SHOT <name>`). The probe quits the engine when it is done. The `Engine probe` workflow runs it in CI, in both languages, whenever `content/`, `domain/` or the probe changes.
 
 ## M0a engine probe results (3 December 2026)
 
@@ -57,7 +57,19 @@ NVIDIA driver 535 crashes in `libnvidia-tls` at startup on this machine. `__GL_W
 
 ### Still open after M0a.1
 
-- Original assets (AI-agent-generated atmospheric exterior cell and mutant insect, survey prop, rig, kit), the asset ledger, the replacement UI font, a workstation capture and the reference hardware (Q06) make up M0a.2.
+- Original assets (AI-agent-generated atmospheric exterior cell and mutant insect, survey prop, rig, kit), the asset ledger, the replacement UI font, a workstation capture and the reference hardware (Q06) make up M0a.2. M0a.2a below delivered the land and the ledger.
+
+## M0a.2a generated valley land (5 December 2026)
+
+`tools/gen_valley.py` writes `content/datum.omwaddon`, an ESM3 addon on top of `template.omwgame`, and six ground textures. It uses only the Python standard library (`tools/esm3.py` writes the records), so CI regenerates it and fails on any drift. The land is fictional and seeded (seed 1907). See [world layout](world-layout.md#engine-placement) for how it is placed.
+
+| Check | Result | Consequence |
+| --- | --- | --- |
+| Land records | 36 exterior cells (−2…3 × −2…3) with `LAND` heights, normals, vertex colours and texture indices, six `LTEX` records and a `REGN` with foggy and overcast weather. The engine loads them over the template's island without errors. | Writing ESM3 directly works. The CS is not needed for land. |
+| Fixture heights | `core.land.getHeightAt` at all 73 anchors (marks, clues, landmarks, patrol, spawn, retreat and trap nodes, path vertices) is within 0.057 m of the fixture, which is the 8-unit height step. The generator checks the same anchors in the file it wrote, under both triangle splits of each quad. | Content checks for heights are automated in CI and in the engine. |
+| Paths | Inside the road and paths the steepest slope is 10.5°. The valley floor follows the route, and the sides rise into mountains up to about 296 m outside the playable area. | Walkable at the template's slope limit. Walking every route with a test actor waits for M3. |
+| New game | A global script (`scripts/datum/bootstrap.lua`) puts a new game's player at the entry spawn, facing the clearing, and fixes the hour at 17.5 with the game time scale at 0. The probe reads the spawn back to 0.0000 m. | F01's starting position. Loading a save keeps the saved position. |
+| Rendering | Under Xvfb (llvmpipe, 1280×720) the [six viewpoints](evidence/m0a2/terrain-views.jpg) show a dim, foggy valley, mountains in the fog and the warmer, brighter clearing. The vertex colours darken the valley and light the refuge and its ring. | Land and refuge contrast only. Landmarks, vegetation, light and the creature follow in M0a.2b–d. The workstation capture is still owed. |
 
 ## Candidate interfaces and required proofs
 

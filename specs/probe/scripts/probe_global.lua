@@ -1,7 +1,10 @@
 -- Test-only global probe: runs the pure domain inside OpenMW and performs
 -- teleports requested by the player probe. Never ships.
+local core = require('openmw.core')
 local world = require('openmw.world')
 local util = require('openmw.util')
+local ENU = require('scripts.datum.enu')
+local V = require('scripts.datum.valley')
 
 local ran = false
 
@@ -53,24 +56,45 @@ local function domainSelfTest()
   return checks, failures
 end
 
+-- M0a.2: the generated land honours every fixture anchor (world layout content checks).
+local TERRAIN_TOLERANCE_M = 0.1
+local function terrainCheck()
+  local def = require('domain.fixtures.relay_01')
+  local worst, worstId, bad, n = 0, '-', {}, 0
+  for _, a in ipairs(V.anchors(def)) do
+    local p = V.toEngine(a.enu)
+    local cx, cy = ENU.cellOf(p)
+    local h = core.land.getHeightAt(util.vector3(p[1], p[2], p[3]), world.getExteriorCell(cx, cy))
+    local err = math.abs((h - p[3]) / ENU.UNITS_PER_METRE)
+    n = n + 1
+    if err > worst then worst, worstId = err, a.id end
+    if err > TERRAIN_TOLERANCE_M then bad[#bad + 1] = a.id end
+  end
+  print(('DATUM_TERRAIN ok=%s anchors=%d worst=%.3f m at %s %s'):format(
+    tostring(#bad == 0), n, worst, worstId, table.concat(bad, ',')))
+end
+
 local function onUpdate()
   if ran then return end
   ran = true
   local ok, checks, failures = pcall(domainSelfTest)
   if not ok then
     print('DATUM_DOMAIN ok=false error=' .. tostring(checks))
-    return
+  else
+    print(('DATUM_DOMAIN ok=%s checks=%d failures=%d lua=%s jit=%s %s'):format(
+      tostring(#failures == 0), checks, #failures, tostring(_VERSION), tostring(type(jit) == 'table'),
+      table.concat(failures, ';')))
   end
-  print(('DATUM_DOMAIN ok=%s checks=%d failures=%d lua=%s jit=%s %s'):format(
-    tostring(#failures == 0), checks, #failures, tostring(_VERSION), tostring(type(jit) == 'table'),
-    table.concat(failures, ';')))
+  local tok, terr = pcall(terrainCheck)
+  if not tok then print('DATUM_TERRAIN ok=false error=' .. tostring(terr)) end
 end
 
 local function teleportPlayer(e)
   local player = world.players[1]
   local opts = { onGround = e.onGround or false }
   if e.yaw then opts.rotation = util.transform.rotateZ(e.yaw) end
-  player:teleport(player.cell, util.vector3(e.x, e.y, e.z), opts)
+  local cx, cy = ENU.cellOf({ e.x, e.y })
+  player:teleport(world.getExteriorCell(cx, cy), util.vector3(e.x, e.y, e.z), opts)
 end
 
 return {

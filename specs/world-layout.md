@@ -87,6 +87,16 @@ Each path is wide enough at every site to step around the trigger radius.
 
 Fixed late afternoon with no day cycle. Weather varies fog density only. The clearing stays sunlit in every weather, so light and birdsong always identify the refuge.
 
+## Engine placement
+
+B01's mark, the ENU origin, is at engine position (4096, 4096, 2048): the middle of exterior cell (0, 0), 2048 units above the water plane (`VALLEY_ORIGIN` in `content/scripts/datum/enu.lua`). East, north and up are +X, +Y and +Z at 69.99125109 units per metre. The generated land covers cells −2…3 in both directions, about 702 m square. The playable area lies in cells −1…2.
+
+`tools/gen_valley.py` builds the land from this page's fixture data (seed 1907):
+
+- Every anchor is a flat pad at its fixture height: the marks, clues, landmarks, both spawns, brush, trap sites, and patrol, spawn and retreat nodes. The clearing is one flat pad out to the bright ring. The road, paths, final leg and repeater path are flat-across corridors at the heights of their polylines, and their vertices are pads too. The ridge is a lower-priority crest that a path may cut through.
+- A harmonic surface fills the space between them. Away from the route, seeded noise roughens the ground and the valley sides rise into mountains, which bound the playable area and fade into the fog as silhouettes.
+- Ground textures follow the layout: sunlit grass in the clearing and ring, gravel on the road and paths, forest litter in the FOREST region, rock on steep slopes and far from the route, dry weeds and mud elsewhere. Vertex colours dim the valley and light the refuge and ring.
+
 ## Content checks
 
-Before play, content validation confirms: every point is within range, the repeater is beyond it, the P04 patch lies wholly inside P04's occupation tolerance with a clear stance beside it, both respawns are where this page says, each point's region class matches its own class, every trap site meets the exclusion rules and lies on a path, every clue is at least 4 m from every mark and every trap site, and every patrol, spawn, retreat and trap node lies outside the 22 m bright ring. In the generated atmospheric landscape, walk a test actor to each mark, through both paths and around each trap site.
+Before play, content validation confirms: every point is within range, the repeater is beyond it, the P04 patch lies wholly inside P04's occupation tolerance with a clear stance beside it, both respawns are where this page says, each point's region class matches its own class, every trap site meets the exclusion rules and lies on a path, every clue is at least 4 m from every mark and every trap site, and every patrol, spawn, retreat and trap node lies outside the 22 m bright ring. The land puts every anchor and path vertex within 0.1 m of its fixture height: the generator checks its own output and the engine probe checks `core.land.getHeightAt` (`DATUM_TERRAIN`). In the generated atmospheric landscape, walk a test actor to each mark, through both paths and around each trap site (M3).

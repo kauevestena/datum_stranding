@@ -41,6 +41,8 @@ sudo apt-get install luajit lua-busted lua-dkjson
 busted                          # from the repository root
 luajit tools/gen_fixture.lua    # after editing specs/fixtures/relay-01.json
 luajit tools/check_l10n.lua     # after editing content/l10n/DS/*.yaml
+python3 tools/gen_valley.py     # after editing the fixture layout: regenerates the valley land
+python3 tools/check_assets.py   # content/ against the asset ledger
 ```
 
 To boot the engine with the probe, see [reproduce the probe](specs/openmw.md#reproduce-the-probe).

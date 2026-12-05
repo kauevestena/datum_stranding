@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run the M0a engine probe in a fresh, throwaway OpenMW profile.
+# Run the M0a engine probe in a fresh, throwaway OpenMW profile, with the
+# generated Relay Valley (content/datum.omwaddon) loaded over the template.
 #
 #   tools/omw_probe.sh ENGINE_DIR SUITE_DIR [options]
 #
@@ -57,6 +58,8 @@ data="$repo/content"
 data="$out/stage"
 data="$repo/specs/probe"
 content=template.omwgame
+content=datum.omwaddon
+content=datum.omwscripts
 content=probe.omwscripts
 CFG
 [ -z "$extra" ] || sed -i "4a data=\"$extra\"" "$out/config/openmw/openmw.cfg"
@@ -71,16 +74,27 @@ run_engine() {
 }
 
 if [ "$display" = xvfb ]; then
-  # Capture the screen once the diacritics message is up and once at the end.
+  # Capture the screen once the diacritics message is up, then at every
+  # DATUM_SHOT <name> viewpoint the probe announces, into <out>/<name>.png.
   export SDL_VIDEODRIVER=x11
   xvfb-run -a -s "-screen 0 1280x720x24" bash -c '
     log=$1; out=$2; shift 2
     "$@" &
     pid=$!
-    until grep -q "DATUM_PROBE" "$log" 2>/dev/null || ! kill -0 $pid 2>/dev/null; do sleep 0.5; done
-    sleep 1; import -window root "$out/hud-message.png" || true
-    until grep -q "DATUM_DONE" "$log" 2>/dev/null || ! kill -0 $pid 2>/dev/null; do sleep 0.5; done
-    import -window root "$out/after-calibration.png" || true
+    hud=0; shots=0
+    while kill -0 $pid 2>/dev/null; do
+      if [ $hud = 0 ] && grep -q "DATUM_PROBE" "$log" 2>/dev/null; then
+        hud=1; sleep 1; import -window root "$out/hud-message.png" || true
+      fi
+      n=$(grep -c "DATUM_SHOT " "$log" 2>/dev/null || true)
+      while [ "${n:-0}" -gt "$shots" ]; do
+        shots=$((shots + 1))
+        name=$(grep "DATUM_SHOT " "$log" | sed -n "${shots}p" | sed "s/.*DATUM_SHOT //" | tr -cd "a-z0-9-")
+        sleep 0.5; import -window root "$out/$name.png" || true
+      done
+      grep -q "DATUM_VIEWS done" "$log" 2>/dev/null && break
+      sleep 0.3
+    done
     kill $pid 2>/dev/null || true; wait $pid 2>/dev/null || true
   ' _ "$log" "$out" bash -c "$(declare -f run_engine); out='$out' engine='$engine' seconds='$seconds' log='$log' run_engine"
 else
@@ -96,4 +110,6 @@ for marker in DATUM_PROBE DATUM_L10N DATUM_CALIB DATUM_DONE; do
   grep -q "$marker" "$log" || { echo "MISSING $marker"; status=1; }
 done
 grep -q 'DATUM_DOMAIN ok=true' "$log" || { echo "DOMAIN SELF-TEST FAILED"; status=1; }
+grep -q 'DATUM_TERRAIN ok=true' "$log" || { echo "TERRAIN CHECK FAILED"; status=1; }
+grep -q 'DATUM_SPAWN ok=true' "$log" || { echo "NEW GAME DID NOT START AT THE ENTRY SPAWN"; status=1; }
 exit $status

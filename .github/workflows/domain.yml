@@ -18,6 +18,10 @@ jobs:
         run: luajit tools/gen_fixture.lua
       - name: Fail if the generated fixture drifted from the JSON
         run: git diff --exit-code -- domain/fixtures
+      - name: Regenerate the Relay Valley landscape and fail if it drifted (A07)
+        run: python3 tools/gen_valley.py --check
+      - name: Check packaged media against the asset ledger
+        run: python3 tools/check_assets.py
       - name: Check the string tables (N08)
         run: luajit tools/check_l10n.lua
       - name: Run the headless suite
