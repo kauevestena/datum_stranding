@@ -157,7 +157,9 @@ local function mapLayout()
   for _, m in ipairs(map.marks) do
     symbol(m.status == 'ACCEPTED' and 'map_accepted' or 'map_pending', m.markM[1], m.markM[2], 16, m.id)
   end
-  symbol('map_repeater', map.repeaterM[1], map.repeaterM[2], 22, L('plan.map.repeater'))
+  -- The repeater stands near the map's east edge: its label goes left.
+  symbol('map_repeater', map.repeaterM[1], map.repeaterM[2], 22, L('plan.map.repeater'), nil,
+    function(x, y) return util.vector2(x - 14, y - 11), util.vector2(1, 0) end)
   local X = enu()
   local px, py = at(X[1], X[2])
   if px >= ox and px <= ox + MAP_W and py >= oy and py <= oy + MAP_H then

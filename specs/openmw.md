@@ -242,13 +242,13 @@ The third M3 PR. `content/scripts/datum/plan.lua` replaces the engine's Stats an
 
 | Check | Result | Consequence |
 | --- | --- | --- |
-| Pack status at P01 | Base online, baseline 50.00 m (the fixture's 50 m), corrections reach, no rows and no observations yet (`DATUM_MENU pack-survey`). | |
+| Pack status at the first point | Base online, corrections reach, no rows and no observations yet. The baseline matches the mark's distance from B01: 50.00 m at P01 (English, fixture order), 192.36 m at P05 (Brazilian Portuguese, reverse order) (`DATUM_MENU pack-survey`). | |
 | Pack status past the range edge | At the broken repeater with the five points recorded: corrections do not reach, baseline 263.3 m of 250 m, five rows and the worst values (`DATUM_MENU pack-range`). The HUD's RTK panel reads out of range at the same spot (`DATUM_HUD rtk-range`), and corrections come back by themselves within range (domain test). | |
 | Map and objectives | Before the first point: setup done, points current, submission next, the coverage boundary live and every mark pending (`DATUM_MENU map-survey`). After the five points: setup and points done, submission current, every mark accepted (`DATUM_MENU map-return`). | |
 | Closing keys | Tab closes the pack status, M or Esc the map, Esc the pause menu. Tab and M switch between the two windows. The engine sends no key presses to scripts while a menu is open, so the plan script watches the two bound keys itself while one of its windows is open. A key must be released and pressed again to close the window it opened. | Rebinding the two keys through the engine's bindings changes the keys watched too. |
 | No action from a menu (F11) | E pressed inside the pack status and the map, and the keys that closed them, start no observation, show no message and spend no round (`DATUM_MENU *-closed`). | |
 | The engine's inventory | The engine's own Interface mode (its inventory key) shows every window it holds: there the map shows in place of the pack status. | M5 decides what the slice's inventory screen shows. |
-| CI budget | The English run takes about 425 s of its 540 s. | |
+| CI budget | Each locale's run takes about 427 s of its 540 s. | |
 
 ## Candidate interfaces and required proofs
 
