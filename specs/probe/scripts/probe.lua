@@ -7,6 +7,8 @@ local self = require('openmw.self')
 local ui = require('openmw.ui')
 local types = require('openmw.types')
 local ENU = require('scripts.datum.enu')
+local V = require('scripts.datum.valley')
+local def = require('domain.fixtures.relay_01')
 
 local U = ENU.UNITS_PER_METRE
 local t, frames = 0, 0
@@ -14,9 +16,24 @@ local step, stepStart = 1, 0
 local origin, mark, samples = nil, nil, {}
 
 local function pos() local p = self.position return { p.x, p.y, p.z } end
+local function teleportTo(p, onGround, yaw)
+  core.sendGlobalEvent('DatumTeleport', { x = p[1], y = p[2], z = p[3], onGround = onGround, yaw = yaw })
+end
 local function teleport(dx, dy, dz, onGround, yaw)
-  core.sendGlobalEvent('DatumTeleport', { x = origin[1] + dx, y = origin[2] + dy, z = origin[3] + dz,
-    onGround = onGround, yaw = yaw })
+  teleportTo({ origin[1] + dx, origin[2] + dy, origin[3] + dz }, onGround, yaw)
+end
+-- Rendered evidence: stand at a fixture viewpoint and announce it, so the
+-- Xvfb runner captures the screen (tools/omw_probe.sh --display xvfb).
+local function viewSteps(steps)
+  for _, v in ipairs(V.views(def)) do
+    local at = V.toEngine(v.at)
+    table.insert(steps, { dur = 3.0, shot = false,
+      start = function() teleportTo({ at[1], at[2], at[3] + 100 }, true, V.yawTowards(v.at, v.towards)) end,
+      tick = function(s) if not s.shot and t - stepStart > 1.5 then s.shot = true print('DATUM_SHOT ' .. v.id) end end })
+  end
+  table.insert(steps, { dur = 2.0, start = function() print('DATUM_VIEWS done') end })
+  -- Every marker is out: leave instead of idling until the runner's timeout.
+  table.insert(steps, { dur = 1.0, start = function() core.quit() end })
 end
 local function stop()
   self.controls.movement, self.controls.sideMovement, self.controls.run = 0, 0, false
@@ -62,6 +79,17 @@ end
 -- Each step runs for `dur` seconds of simulation time.
 local STEPS = {
   { dur = 1.0, start = function() camera.setMode(camera.MODE.ThirdPerson) end },
+  -- M0a.2: a new game starts at the entry spawn (content/scripts/datum/bootstrap.lua).
+  -- Calibration then runs from B01, in the flat clearing.
+  { dur = 1.0, start = function()
+      local e = ENU.toEnu(ENU.VALLEY_ORIGIN, pos())
+      local s = def.spawnM
+      local d = math.sqrt((e[1] - s[1]) ^ 2 + (e[2] - s[2]) ^ 2)
+      print(('DATUM_SPAWN ok=%s enu=%s,%s,%s horizontal_error=%s m'):format(
+        tostring(d < 0.5 and math.abs(e[3] - s[3]) < 0.5), fmt(e[1]), fmt(e[2]), fmt(e[3]), fmt(d)))
+      local b = V.toEngine(def.base.markM)
+      teleportTo({ b[1], b[2], b[3] + 100 }, true, 0)
+    end },
   { dur = 0.5, start = function()
       origin = pos()
       print(('DATUM_PROBE cell=%s thirdPerson=%s controls=%s combat=%s'):format(
@@ -131,6 +159,7 @@ local STEPS = {
       print('DATUM_DONE')
     end },
 }
+viewSteps(STEPS)
 
 local function onUpdate(dt)
   if dt <= 0 then return end
@@ -145,7 +174,7 @@ local function onUpdate(dt)
   elseif t - stepStart >= s.dur then
     step = step + 1
   elseif s.tick then
-    s.tick()
+    s.tick(s)
   end
 end
 

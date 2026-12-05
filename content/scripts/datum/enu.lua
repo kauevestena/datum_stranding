@@ -10,6 +10,19 @@ local E = {}
 
 E.UNITS_PER_METRE = 69.99125109
 
+-- Engine position of the Relay Valley ENU origin (B01's mark). It sits in the
+-- middle of exterior cell (0, 0), 2048 units above the water plane, so the
+-- generated land (tools/gen_valley.py reads this line) never dips into it.
+E.VALLEY_ORIGIN = { 4096, 4096, 2048 }
+
+-- Engine exterior cell size in units.
+E.CELL_UNITS = 8192
+
+-- Exterior cell grid coordinates of an engine position.
+function E.cellOf(p)
+  return math.floor(p[1] / E.CELL_UNITS), math.floor(p[2] / E.CELL_UNITS)
+end
+
 -- origin: engine position {x, y, z} of the ENU origin (B01's mark).
 function E.toEngine(origin, enu)
   local u = E.UNITS_PER_METRE
