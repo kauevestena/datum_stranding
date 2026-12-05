@@ -6,7 +6,7 @@ Civilisation ended the day dead insects rose as mutant, man-sized creatures, and
 
 ## Game wiki
 
-Open [the wiki home page](docs/index.html) from a checkout to browse the history, canon, characters, creatures and installation guide. The wiki includes campaign spoilers. Update the specifications first and rebuild the HTML with `python3 tools/build_wiki.py`. See the [wiki synchronization rules](specs/engineering.md#wiki-synchronization) for the source review and CI checks.
+Open [the wiki home page](docs/index.html) from a checkout, or browse [all articles](docs/articles.html) by subject. The wiki includes campaign spoilers. Update the specifications first and rebuild the HTML with `python3 tools/build_wiki.py`. See the [wiki synchronization rules](specs/engineering.md#wiki-synchronization) for the source review and CI checks.
 
 Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The **Publish wiki** workflow checks the generated HTML and publishes `docs/` on pushes to `main`. It can also be run manually from `main`. The deployment reports the published site URL.
 

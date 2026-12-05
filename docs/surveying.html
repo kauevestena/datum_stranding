@@ -12,11 +12,11 @@
   <header class="masthead">
     <div class="masthead-inner">
       <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">DS</span><span>Datum Stranding <small>Game wiki</small></span></a>
-      <nav class="primary" aria-label="Wiki"><ul><li><a href="index.html">Home</a></li><li><a href="history.html">History</a></li><li><a href="canon.html">Story canon</a></li><li><a href="monsters.html">Mutant insects</a></li><li><a href="install.html">Install the game</a></li></ul></nav>
+      <nav class="primary" aria-label="Wiki"><ul><li><a href="index.html">Home</a></li><li><a href="articles.html">All articles</a></li><li><a href="history.html">History</a></li><li><a href="canon.html">Story canon</a></li><li><a href="monsters.html">Mutant insects</a></li><li><a href="install.html">Install the game</a></li></ul></nav>
     </div>
   </header>
   <div class="layout">
-    <nav class="contents" aria-label="On this page"><h2>Contents</h2><ol><li><a href="#signal">What survived</a></li><li><a href="#base-and-rover">The base and rover</a></li><li><a href="#learning">Real fieldwork and game rules</a></li></ol></nav>
+    <nav class="contents" aria-label="On this page"><h2>Contents</h2><ol><li><a href="#signal">What survived</a></li><li><a href="#base-and-rover">The base and rover</a></li><li><a href="#learning">Real fieldwork and game rules</a></li><li><a href="#precision">Reading the survey results</a></li></ol></nav>
     <main id="main">
       <article>
         <header class="article-head"><p class="category">Fieldwork</p><h1>Surveying and GNSS</h1></header>
@@ -31,7 +31,10 @@
 <section aria-labelledby="learning"><h2 id="learning">Real fieldwork and game rules</h2>
 <p>A known base and short baseline are real surveying concepts. A wrong reference coordinate shifts the survey tied to it. The game’s exact ranges, simplified precision bands, short rover dwell and self-levelling pack are mission rules. The autonomous infrastructure and Carbolife are part of the setting.</p>
 </section>
-        <section aria-labelledby="related"><h2 id="related">See also</h2><ul class="related"><li><a href="relay-valley.html">Relay Valley</a></li><li><a href="carbolife.html">Carbolife</a></li><li><a href="canon.html">Story canon</a></li></ul></section>
+<section aria-labelledby="precision"><h2 id="precision">Reading the survey results</h2>
+<p>Baseline length and cover are part of the game’s horizontal and vertical precision estimate. The estimate is an expected spread, not an error measured against the true position. A clear stance can improve the estimate, while a bias in the registered base coordinates still shifts the resulting positions.</p><p>The Relay Valley debrief shows per-point results, the longest baseline, the worst accepted precision and a comparison with A01. Later missions can introduce additional marks or permanent bases. Each observation retains which reference station supplied its corrections.</p>
+</section>
+        <section aria-labelledby="related"><h2 id="related">See also</h2><ul class="related"><li><a href="relay-valley.html">Relay Valley</a></li><li><a href="carbolife.html">Carbolife</a></li><li><a href="canon.html">Story canon</a></li><li><a href="satellite-network.html">The satellite network</a></li><li><a href="reference-marks.html">Relay Valley reference marks</a></li><li><a href="rtk-field-kit.html">RTK field kit</a></li><li><a href="field-controls.html">Field controls and HUD</a></li><li><a href="development-status.html">Development and playtesting</a></li></ul></section>
         <section aria-labelledby="references"><h2 id="references">References</h2><ul><li><a href="https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md">World and story specification</a></li><li><a href="https://github.com/kauevestena/datum_stranding/blob/main/specs/survey-model.md">Survey model and data contracts</a></li><li><a href="https://github.com/kauevestena/datum_stranding/blob/main/specs/controls-and-hud.md">Controls and HUD</a></li></ul></section>
       </article>
     </main>
