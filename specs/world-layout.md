@@ -97,6 +97,25 @@ B01's mark, the ENU origin, is at engine position (4096, 4096, 2048): the middle
 - A harmonic surface fills the space between them. Away from the route, seeded noise roughens the ground and the valley sides rise into mountains, which bound the playable area and fade into the fog as silhouettes.
 - Ground textures follow the layout: sunlit grass in the clearing and ring, gravel on the road and paths, forest litter in the FOREST region, rock on steep slopes and far from the route, dry weeds and mud elsewhere. Vertex colours dim the valley and light the refuge and ring.
 
+## Generated props
+
+`tools/gen_props.py` places these props, each under a stable asset ID that is both its static record and its mesh name (`meshes/datum/<id>.dae`). Replacing a mesh keeps the ID, so no record, save or rule changes.
+
+| Asset ID | Placed at | Notes |
+| --- | --- | --- |
+| `ds_rock` | the rock, and 4 m from each retreat node towards the clearing | About 6 m across and 3.5 m high, collidable. The retreat rocks hide the nodes from the clearing. |
+| `ds_mast`, `ds_notice` | the broken mast and K03 | Pole snapped at 6.5 m. The notice faces the spawn. |
+| `ds_pump_house`, `ds_field_book` | the pump house and K01 | Roofless ruin, 6 × 4 m, walls 2.6–4 m. Doorway 1.2 m wide in the south wall, facing the yard. K01 lies on a crate inside. |
+| `ds_pipe_rack` | the P04 obstruction patch | Pipes at 2.3 m overhang the east side of P04, posts 1.6 m east of the patch. Overhead pipes have no collision. |
+| `ds_repeater`, `ds_logger` | the broken repeater and K02 | Lattice stand, cabinet and a fallen dish. Both face P05. |
+| `ds_memorial` | K04 | Faces the clearing centre. |
+| `ds_benchmark` | B01 | 0.3 m pillar, collidable. The base is installed beside it. |
+| `ds_mark` | P01–P05 | Flush concrete disk with a brass pin. Not collidable. |
+| `ds_lost_mark` | A01 | Broken monument. Not collidable or interactive. |
+| `ds_stake` | every 15° on the 18 m refuge boundary | 1.2 m, pale ribbon. Not collidable. |
+
+The clue props are static for now. M3 makes them activatable.
+
 ## Content checks
 
-Before play, content validation confirms: every point is within range, the repeater is beyond it, the P04 patch lies wholly inside P04's occupation tolerance with a clear stance beside it, both respawns are where this page says, each point's region class matches its own class, every trap site meets the exclusion rules and lies on a path, every clue is at least 4 m from every mark and every trap site, and every patrol, spawn, retreat and trap node lies outside the 22 m bright ring. The land puts every anchor and path vertex within 0.1 m of its fixture height: the generator checks its own output and the engine probe checks `core.land.getHeightAt` (`DATUM_TERRAIN`). In the generated atmospheric landscape, walk a test actor to each mark, through both paths and around each trap site (M3).
+Before play, content validation confirms: every point is within range, the repeater is beyond it, the P04 patch lies wholly inside P04's occupation tolerance with a clear stance beside it, both respawns are where this page says, each point's region class matches its own class, every trap site meets the exclusion rules and lies on a path, every clue is at least 4 m from every mark and every trap site, and every patrol, spawn, retreat and trap node lies outside the 22 m bright ring. The land puts every anchor and path vertex within 0.1 m of its fixture height: the generator checks its own output and the engine probe checks `core.land.getHeightAt` (`DATUM_TERRAIN`). The probe also walks into the rock and the pump-house west wall and through its doorway (`DATUM_COLLIDE`). In the generated atmospheric landscape, walk a test actor to each mark, through both paths and around each trap site (M3).

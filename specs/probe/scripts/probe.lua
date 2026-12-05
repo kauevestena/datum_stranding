@@ -159,6 +159,33 @@ local STEPS = {
       print('DATUM_DONE')
     end },
 }
+-- M0a.2b: walk into the rock and the pump-house wall, and through its doorway.
+-- Each walk would carry the player past the obstacle if it had no collision.
+local function collisionSteps(steps)
+  local lay = def.layout
+  local rock, house = lay.rockM.centerM, lay.pumpHouse.centerM
+  local walks = {
+    { id = 'rock', from = { rock[1] - 7, rock[2], rock[3] }, yaw = 90,
+      pass = function(e) return e[1] < rock[1] - 1.5 end },
+    { id = 'pump-house-wall', from = { house[1] - 8, house[2], house[3] }, yaw = 90,
+      pass = function(e) return e[1] < house[1] - lay.pumpHouse.sizeM[1] / 2 end },
+    { id = 'pump-house-door', from = { house[1], house[2] - 6, house[3] }, yaw = 0,
+      pass = function(e) return e[2] > house[2] - lay.pumpHouse.sizeM[2] / 2 + 0.5 end },
+  }
+  table.insert(steps, { dur = 0.2, start = function() lockInput(true) end })
+  for _, w in ipairs(walks) do
+    local at = V.toEngine(w.from)
+    table.insert(steps, { dur = 0.8, start = function() stop(); teleportTo({ at[1], at[2], at[3] + 50 }, true, math.rad(w.yaw)) end })
+    table.insert(steps, { dur = 3.5, start = function() self.controls.movement, self.controls.run = 1, false end })
+    table.insert(steps, { dur = 0.2, start = function()
+      stop()
+      local e = ENU.toEnu(ENU.VALLEY_ORIGIN, pos())
+      print(('DATUM_COLLIDE %s ok=%s end=%s,%s'):format(w.id, tostring(w.pass(e)), fmt(e[1]), fmt(e[2])))
+    end })
+  end
+  table.insert(steps, { dur = 0.2, start = function() lockInput(false) end })
+end
+collisionSteps(STEPS)
 viewSteps(STEPS)
 
 local function onUpdate(dt)
