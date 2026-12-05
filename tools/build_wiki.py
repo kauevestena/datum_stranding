@@ -16,6 +16,7 @@ REFERENCED_SPECS = (
     "specs/world-and-story.md",
     "specs/field-mission.md",
     "specs/controls-and-hud.md",
+    "specs/localization.md",
     "specs/encounter-tuning.md",
     "specs/difficulty.md",
     "specs/world-layout.md",
@@ -42,10 +43,10 @@ def render_page(slug, page, catalog, canon):
     menu = ''.join(
         f'<li><a href="{key}.html"' + (' aria-current="page"' if key == slug else '') +
         f'>{escape(catalog[key]["title"])}</a></li>'
-        for key in ('index', 'history', 'canon', 'monsters', 'install')
+        for key in ('index', 'articles', 'history', 'canon', 'monsters', 'install')
     )
     toc = ''.join(f'<li><a href="#{key}">{label}</a></li>' for key, label, _ in parts)
-    body = '\n'.join(f'<section aria-labelledby="{key}"><h2 id="{key}">{label}</h2>\n{section_html(html, canon)}\n</section>'
+    body = '\n'.join(f'<section aria-labelledby="{key}"><h2 id="{key}">{label}</h2>\n{section_html(html, canon, catalog)}\n</section>'
                      for key, label, html in parts)
     facts_html = ''.join(f'<div><dt>{label}</dt><dd>{value}</dd></div>' for label, value in facts)
     infobox = f'<aside class="infobox" aria-label="Article facts"><h2>At a glance</h2><dl>{facts_html}</dl></aside>' if facts else ''
@@ -90,9 +91,29 @@ def render_page(slug, page, catalog, canon):
 </html>
 '''
 
-def section_html(section, canon):
+def render_directory(catalog):
+    groups = {}
+    for slug, article in catalog.items():
+        if slug in ("index", "articles"):
+            continue
+        groups.setdefault(article["category"], []).append((slug, article))
+
+    parts = []
+    for category, articles in sorted(groups.items()):
+        parts.append(f"<h3>{escape(category)}</h3><ul>")
+        for slug, article in sorted(articles, key=lambda item: item[1]["title"].casefold()):
+            title = escape(article["title"])
+            spoiler = " (campaign spoilers)" if article["spoiler"] else ""
+            parts.append(f'<li><a href="{slug}.html">{title}</a>{spoiler}</li>')
+        parts.append("</ul>")
+    return "\n".join(parts)
+
+
+def section_html(section, canon, catalog):
     if isinstance(section, str):
         return section
+    if section.get("directory"):
+        return render_directory(catalog)
     paragraphs = []
     for label in section["canon"]:
         text = escape(canon[label])

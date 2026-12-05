@@ -10,6 +10,11 @@
         "<p>The Waking emptied cities and broke the local communications and correction networks. Navigation satellites and their automated control centres kept working. The campaign starts in a White Dover community, where one of the last surveyors learns the terms of the job before leaving to restore a reference station and measure the marks for the next fence. The job leads into the mystery of the Waking and a conflict over who gets to live behind a protected boundary.</p><p>Read the <a href=\"history.html\">full history</a> for the campaign chronology or the <a href=\"canon.html\">story canon</a> for the answers behind its mysteries. Both contain ending spoilers.</p>"
       ],
       [
+        "browse",
+        "Article directory",
+        "<p>Use the <a href='articles.html'>article directory</a> to browse by character, event, location, creature type or gameplay topic. Use <a href='development-status.html'>development and playtesting</a> to see which parts of the game have been demonstrated.</p>"
+      ],
+      [
         "people",
         "People and communities",
         "<ul class=\"directory\" aria-label=\"People and communities\"><li><a href=\"luan.html\">Luan</a><p>The Surveyor and the name revealed in the ending.</p></li><li><a href=\"kaue.html\">Kauê</a><p>An antagonist from beyond the fence.</p></li><li><a href=\"white-dovers.html\">White Dovers</a><p>The self-proclaimed stewards of peace.</p></li><li><a href=\"outsiders.html\">Outsiders</a><p>Communities beyond the protected perimeter.</p></li></ul>"
@@ -100,7 +105,7 @@
       [
         "finale",
         "Final confrontation",
-        "<p>The final mission opens as Kauê’s shield jams Luan’s RTK solution. Kauê has been looking for Luan to show him what the White Dovers have done and ask for help stopping them. Luan attacks in a rage. During the confrontation, Kauê calls him Luan, revealing the name to the player. Luan breaks Kauê’s shield and mortally wounds him. Before dying, Kauê explains how he knew Luan’s name, how Luan’s father helped carry out the genocide against the outsiders and why he struck back after the later raid. The game ends with Luan kneeling and crying, holding the body of his father’s best friend.</p>"
+        "<p>Kauê’s shield jams the Surveyor’s RTK during fieldwork. He approaches to tell Luan the truth and ask for help. Luan, enraged by the breach, attacks him. Kauê calls the Surveyor Luan before the story is over, revealing the name to the player. Once Luan breaks the shield and mortally wounds Kauê, Kauê explains the old friendship, the genocide, and the later raid. Luan ends the game kneeling with Kauê’s body in his arms.</p><p>The <a href='final-confrontation.html'>final mission</a> article follows the reveal, testimony and ending in order.</p>"
       ]
     ],
     "facts": [],
@@ -115,7 +120,13 @@
       "canon",
       "luan",
       "kaue",
-      "relay-valley"
+      "relay-valley",
+      "the-waking",
+      "campaign-opening",
+      "flash-drive",
+      "morning-raid",
+      "perimeter-breach",
+      "final-confrontation"
     ]
   },
   "canon": {
@@ -192,7 +203,12 @@
       "monsters",
       "carbolife",
       "white-dovers",
-      "outsiders"
+      "outsiders",
+      "the-waking",
+      "luans-father",
+      "flash-drive",
+      "morning-raid",
+      "final-confrontation"
     ]
   },
   "luan": {
@@ -232,6 +248,11 @@
         "ending",
         "Confrontation and name reveal",
         "<p>Kauê calls the Surveyor <strong>Luan</strong> during their fight. It is the first time the player hears the name, which echoes <span lang=\"pt-BR\">lua</span>, Portuguese for “moon”, with an <em>n</em> at the end. Luan breaks Kauê’s shield and wounds him fatally. Kauê tells Luan how his father once entrusted him with their names, and that his father took part in the White Dover genocide of the outsiders as a soldier. Luan ends the game kneeling and crying with Kauê’s body in his arms.</p>"
+      ],
+      [
+        "profession",
+        "Choice of profession",
+        "<p>Luan grew up seeing the effect of military service on his father and feared repeating that experience. His uncle offered another model of service. Surveyors earn their standing by putting a defensible line on the ground so a community can protect its families and use scarce material carefully.</p><p>When his uncle was too old to continue the work, Luan inherited the RTK kit. He takes the danger of field travel as part of the job and carries a pistol and facão for defense against the insects. Until the finale, that is the only kind of fighting he has done on survey assignments.</p>"
       ]
     ],
     "facts": [
@@ -258,7 +279,12 @@
     "related": [
       "kaue",
       "history",
-      "surveying"
+      "surveying",
+      "luans-father",
+      "luans-uncle",
+      "campaign-opening",
+      "flash-drive",
+      "final-confrontation"
     ]
   },
   "kaue": {
@@ -294,6 +320,11 @@
         "confrontation",
         "Confrontation with the Surveyor",
         "<p>Kauê looks for Luan to show him what the White Dovers have done and ask for his help in stopping them. As he approaches, his shield jams Luan’s RTK solution. Luan attacks, breaks Kauê’s shield and mortally wounds him. Before he dies, Kauê finishes recounting his friendship with Luan’s father, the father’s involvement in the genocide and the expulsion that would have threatened his family had he refused. He also explains the morning raid and his retaliation that night.</p>"
+      ],
+      [
+        "purpose",
+        "Why he seeks out the Surveyor",
+        "<p>Kauê’s appearance at the end of the recording is his first direct statement of intent. By the final mission he has sought out Luan to explain the White Dovers’ actions and ask him to help stop them. Luan meets him in the aftermath of the breach and responds with violence.</p><p>His shield serves two functions in the encounter. It shields him from bullets and causes the scripted loss of Luan’s RTK. When Kauê is mortally wounded, his remaining role is that of a witness to the events Luan never knew about.</p>"
       ]
     ],
     "facts": [
@@ -317,7 +348,12 @@
       "luan",
       "outsiders",
       "white-dovers",
-      "history"
+      "history",
+      "flash-drive",
+      "morning-raid",
+      "perimeter-breach",
+      "final-confrontation",
+      "luans-father"
     ]
   },
   "white-dovers": {
@@ -348,6 +384,16 @@
         "conflict",
         "Conflict beyond the fence",
         "<p>A recording found midway through the campaign shows the bodies of people the White Dovers killed. In the final confrontation, Kauê tells Luan about an earlier White Dover genocide against the outsiders. Luan’s father took part as a soldier. Kauê says refusal would have meant expulsion for him, his wife and their child. A later raid on Kauê’s settlement kills about 200 people and leads to Kauê’s retaliation.</p>"
+      ],
+      [
+        "settlement",
+        "Life behind their fences",
+        "<p>Protecting homes and farmland relies on a continuous strip of Carbolife and an accepted boundary. The rationing notice in Relay Valley orders the community to put down posts only after a surveyor has marked the line. The community has enough wire for the commission and depends on using as little extra length as possible.</p>"
+      ],
+      [
+        "testimony",
+        "Military orders and expulsion",
+        "<p>In the finale, Kauê tells Luan that a soldier who disobeyed would have been expelled along with his family. The threat explains what Luan’s father faced when ordered to take part in the earlier attack. The later raid on Kauê’s settlement and its reprisals give the community’s claim to steward peace a second test.</p>"
       ]
     ],
     "facts": [],
@@ -362,7 +408,12 @@
       "outsiders",
       "kaue",
       "relay-valley",
-      "carbolife"
+      "carbolife",
+      "campaign-opening",
+      "relay-valley-clues",
+      "luans-father",
+      "morning-raid",
+      "final-confrontation"
     ]
   },
   "outsiders": {
@@ -379,6 +430,16 @@
         "kaues-community",
         "Kauê’s community",
         "<p>Kauê comes from one of these settlements. His community endures years of harm, culminating in a White Dover raid that kills around 200 people. His decision to strike back exposes a protected settlement to the same creatures his people have lived with for years.</p>"
+      ],
+      [
+        "name",
+        "A name imposed from outside",
+        "<p>The term refers to multiple communities rather than a group with a common name. Their lack of access to Carbolife forces them to rely on ordinary fences and makes it harder to settle in a permanently protected area. They are vulnerable both to mutants and to violence by people from protected settlements.</p>"
+      ],
+      [
+        "two-attacks",
+        "Two attacks in the campaign history",
+        "<p>An earlier attack in the White Dover genocide broke the friendship between Kauê and Luan’s father. Years later, a morning raid kills about 200 people in Kauê’s community. The latter triggers the breach that night. The player learns their connection when Kauê gives his final account.</p>"
       ]
     ],
     "facts": [],
@@ -393,7 +454,11 @@
       "kaue",
       "white-dovers",
       "carbolife",
-      "history"
+      "history",
+      "morning-raid",
+      "perimeter-breach",
+      "luans-father",
+      "final-confrontation"
     ]
   },
   "monsters": {
@@ -420,6 +485,16 @@
         "types",
         "Known creature types",
         "<ul class=\"directory\" aria-label=\"Creature types\"><li><a href=\"mutant-ant.html\">Mutant ant</a><p>Relay Valley’s ground predator.</p></li><li><a href=\"winged-mutants.html\">Crooked-winged mutants</a><p>Descendants of once-flying insects.</p></li><li><a href=\"mutant-ladybug.html\">Mutant ladybug</a><p>A winged ground threat planned for later missions.</p></li></ul>"
+      ],
+      [
+        "behaviour",
+        "Hunting and blocking routes",
+        "<p>Relay Valley workers patrol designated routes. They investigate sights and sounds, give chase, and return to patrol after searching or retreating from the refuge. Survival adds traps along travel paths. The hunt can be broken by entering the clearing or using terrain to get out of sight.</p>"
+      ],
+      [
+        "barriers",
+        "The limits of protection",
+        "<p>Fixed sunlight determines which ground the ants can cross. Carbolife supplies an additional perimeter defense at night. Once the strip has an opening, groundbound creatures can enter through it. Carrying a piece of Carbolife is impractical for a surveyor because direct contact burns human skin and handling equipment is heavy and scarce.</p>"
       ]
     ],
     "facts": [],
@@ -436,7 +511,11 @@
     "spoiler": true,
     "related": [
       "canon",
-      "carbolife"
+      "carbolife",
+      "the-waking",
+      "refuge",
+      "difficulty",
+      "snares-and-hunch"
     ]
   },
   "mutant-ant": {
@@ -453,6 +532,21 @@
         "refuge",
         "Refuge boundary",
         "<p>Weak workers stop at the clearing’s bright outer ring. Strong workers can cross the ring and stop at the fully sunlit clearing. The clearing remains a refuge for the Surveyor.</p>"
+      ],
+      [
+        "appearance",
+        "Appearance and population",
+        "<p>An upright worker stands about two metres tall. It has a cracked exoskeleton and extra limbs. The specification uses the same model across difficulties. Easy has no ants, Medium has two, and Hard and Survival have four. The harder variants have more health, better sight and faster pursuit.</p>"
+      ],
+      [
+        "routes",
+        "Where they patrol",
+        "<p>Two patrols cover the pump-house approaches and the ridge near P05. Hard and Survival add one at the forest edge near P01–P02 and another toward the repeater. Weak ants halt at the 22-metre bright ring. Strong ants can approach the 18-metre refuge edge.</p>"
+      ],
+      [
+        "survival",
+        "Defense and evasion",
+        "<p>Luan can use the pistol or facão for defense, but the mission requires no kills or shots. Running, breaking line of sight and reaching sunlight can end an encounter. Under Survival rules, the ants’ snares add danger even where a creature is out of sight.</p>"
       ]
     ],
     "facts": [
@@ -473,12 +567,27 @@
       [
         "Difficulty specification",
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/difficulty.md"
+      ],
+      [
+        "Relay Valley layout",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-layout.md"
+      ],
+      [
+        "Encounter tuning",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/encounter-tuning.md"
+      ],
+      [
+        "First field mission",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/field-mission.md"
       ]
     ],
     "spoiler": false,
     "related": [
       "monsters",
-      "relay-valley"
+      "relay-valley",
+      "difficulty",
+      "snares-and-hunch",
+      "refuge"
     ]
   },
   "winged-mutants": {
@@ -495,6 +604,16 @@
         "appearances",
         "Appearances",
         "<p>Winged mutants are planned for later missions. The mutant ladybug is one identified type.</p>"
+      ],
+      [
+        "design",
+        "Sounds and movement",
+        "<p>Crooked wings can rattle or buzz during a visibly failed takeoff. They can make a mutant frightening while its movement remains subject to the same ground boundaries as other insect types. An intact Carbolife perimeter therefore still holds once these mutants appear.</p>"
+      ],
+      [
+        "campaign",
+        "Where they appear",
+        "<p>The ants populate Relay Valley. Descendants of formerly flying insects are reserved for later missions and may appear from the second mission onward. The mutant ladybug is the named example in the current creature spec.</p>"
       ]
     ],
     "facts": [],
@@ -508,7 +627,9 @@
     "related": [
       "mutant-ladybug",
       "monsters",
-      "carbolife"
+      "carbolife",
+      "the-waking",
+      "perimeter-breach"
     ]
   },
   "mutant-ladybug": {
@@ -520,6 +641,16 @@
         "wings",
         "Wings and movement",
         "<p>Its wings are crooked and unusable, like those of the other risen insects that once flew. It is a ground threat and cannot bypass a Carbolife fence by flying.</p>"
+      ],
+      [
+        "place",
+        "Place in the bestiary",
+        "<p>The ladybug is one of the once-familiar insects the Waking turns into a human threat. Like the other winged types, it moves on the ground. The current story specification places it in later missions and assigns the first valley encounters to mutant ants.</p>"
+      ],
+      [
+        "defences",
+        "Light and settlement barriers",
+        "<p>The same world rules apply to ladybugs as to the other insect mutants. A refuge’s full sunlight bars entry, and an intact Carbolife fence makes the creature stop outside it. Crooked wings can be a false takeoff warning.</p>"
       ]
     ],
     "facts": [
@@ -541,7 +672,11 @@
     "spoiler": false,
     "related": [
       "winged-mutants",
-      "monsters"
+      "monsters",
+      "mutant-ant",
+      "the-waking",
+      "carbolife",
+      "refuge"
     ]
   },
   "carbolife": {
@@ -567,6 +702,16 @@
         "cost",
         "Cost and surveying",
         "<p>Each extra metre of fence requires another metre of scarce Carbolife, in addition to wire, posts and labour. A surveyed line lets a settlement order the length it needs and agree on where its land ends.</p>"
+      ],
+      [
+        "fence-work",
+        "Why the boundary is surveyed first",
+        "<p>The White Dovers ration fence material by length. Wire, posts and labour contribute to the bill, but the strip is the main cost. A shorter accepted boundary can free material for another family. Set the posts on an agreed line and keep the protective strip continuous.</p>"
+      ],
+      [
+        "failure",
+        "Loss of a section",
+        "<p>The night breach demonstrates what happens when the strip is interrupted. The specification uses a 10-metre loss of fence near the bridge. Mutants stay outside intact sections and enter through the opening.</p>"
       ]
     ],
     "facts": [
@@ -598,13 +743,16 @@
       "surveying",
       "monsters",
       "white-dovers",
-      "outsiders"
+      "outsiders",
+      "reference-marks",
+      "refuge",
+      "perimeter-breach"
     ]
   },
   "relay-valley": {
     "title": "Relay Valley",
     "category": "Location",
-    "intro": "<p><strong>Relay Valley</strong> is the site of the first field mission. The valley takes its name from a failed correction relay. The last survey crew disappeared, leaving a register of six marks.</p>",
+    "intro": "<p><strong>Relay Valley</strong> is the site of the first field mission. The valley takes its name from a failed correction relay. The last survey crew disappeared, leaving the register that anchors the new survey.</p>",
     "sections": [
       [
         "commission",
@@ -620,6 +768,16 @@
         "refuge",
         "The sunlit clearing",
         "<p>The clearing protects the Surveyor even before base installation. A bright ring around it stops weaker ants. Only mutant ants inhabit this valley, and the teaching difficulty removes creature encounters.</p>"
+      ],
+      [
+        "route",
+        "A route through the valley",
+        "<p>Begin on the exposed service road southwest of the clearing. From B01, P01 is beside the open road and P02 is near the forest edge. The sheltered route winds past P03 under canopy. The quicker cut is more exposed and starts blocked by BR01, which can be cut with the facão.</p><p>The two paths meet by the ruined pump house. From its yard at P04, the path climbs to P05 by the ridge. The broken repeater is an optional continuation beyond the range of the base.</p>"
+      ],
+      [
+        "submission",
+        "Return and debrief",
+        "<p>The survey accepts the five marks in any order. Return to B01 and submit there to receive the results and the fence length. The report separates field safety statistics from estimated precision and compares the field plan with the lost A01 mark.</p><p>The road entry and the active-base refuge are checkpoints. An incapacitation after base commissioning returns the Surveyor to the clearing with an empty observation ledger. Journal knowledge survives the retry.</p>"
       ]
     ],
     "facts": [],
@@ -642,7 +800,14 @@
       "surveying",
       "mutant-ant",
       "white-dovers",
-      "history"
+      "history",
+      "campaign-opening",
+      "reference-marks",
+      "refuge",
+      "relay-valley-clues",
+      "old-survey-crew",
+      "rtk-field-kit",
+      "difficulty"
     ]
   },
   "surveying": {
@@ -664,6 +829,11 @@
         "learning",
         "Real fieldwork and game rules",
         "<p>A known base and short baseline are real surveying concepts. A wrong reference coordinate shifts the survey tied to it. The game’s exact ranges, simplified precision bands, short rover dwell and self-levelling pack are mission rules. The autonomous infrastructure and Carbolife are part of the setting.</p>"
+      ],
+      [
+        "precision",
+        "Reading the survey results",
+        "<p>Baseline length and cover are part of the game’s horizontal and vertical precision estimate. The estimate is an expected spread, not an error measured against the true position. A clear stance can improve the estimate, while a bias in the registered base coordinates still shifts the resulting positions.</p><p>The Relay Valley debrief shows per-point results, the longest baseline, the worst accepted precision and a comparison with A01. Later missions can introduce additional marks or permanent bases. Each observation retains which reference station supplied its corrections.</p>"
       ]
     ],
     "facts": [],
@@ -685,7 +855,865 @@
     "related": [
       "relay-valley",
       "carbolife",
+      "canon",
+      "satellite-network",
+      "reference-marks",
+      "rtk-field-kit",
+      "field-controls",
+      "development-status"
+    ]
+  },
+  "articles": {
+    "title": "All articles",
+    "category": "Index",
+    "intro": "<p>Browse the full wiki by subject. Campaign-spoiler labels are shown in the index.</p>",
+    "sections": [
+      [
+        "directory",
+        "Article directory",
+        {
+          "directory": true
+        }
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": []
+  },
+  "the-waking": {
+    "title": "The Waking",
+    "category": "History",
+    "intro": "<p>The Waking, provisionally called <span lang='pt-BR'>o Despertar</span> in Brazilian Portuguese, is the catastrophe that ended most of civilisation. Insects already dead across the world rose together and attacked people.</p>",
+    "sections": [
+      [
+        "collapse",
+        "The collapse",
+        "<p>Cities emptied, local communications and correction relays failed, and survivors fell back to small fenced settlements. Harvests shrank. Mines and factories fell silent. Materials that had once been cheap became precious.</p><p>Navigation satellites and their automated ground control centres survived the initial collapse. That remaining infrastructure is why the <a href='satellite-network.html'>satellite network</a> can still serve a surveyor even though the local link is gone.</p>"
+      ],
+      [
+        "cause",
+        "What caused it",
+        {
+          "canon": [
+            "origin",
+            "Sunlight"
+          ]
+        }
+      ],
+      [
+        "survivor-knowledge",
+        "What survivors know",
+        "<p>By the time of the tutorial, survivors know that plentiful direct sunlight drives the creatures away, although living insects once thrived in it. The Surveyor builds a fuller picture over the campaign, beginning with small clues in Relay Valley. The cause never becomes common knowledge.</p><p>The revived insects remain groundbound. Wings twisted in the transformation may still rattle or buzz when a mutant tries to take off. This is why a continuous <a href='carbolife.html'>Carbolife perimeter</a> can protect the land inside.</p>"
+      ]
+    ],
+    "facts": [
+      [
+        "Also called",
+        "o Despertar (provisional)"
+      ],
+      [
+        "Aftermath",
+        "Scattered settlements and scarcity"
+      ]
+    ],
+    "sources": [
+      [
+        "World and story",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "monsters",
+      "satellite-network",
+      "relay-valley-clues",
       "canon"
+    ]
+  },
+  "campaign-opening": {
+    "title": "Campaign opening",
+    "category": "Missions",
+    "intro": "<p>The full campaign starts inside a White Dover community. The opening is a playable tutorial that leads directly into the Relay Valley commission.</p>",
+    "sections": [
+      [
+        "commission",
+        "The commission",
+        "<p>The Surveyor states the job before departure. Reoccupy the registered benchmark in Relay Valley, record the five survey points and return the observations so the White Dovers can position their fence. The community has enough material for one fence.</p><p>The community addresses the protagonist by profession, following the rule <a href='white-dovers.html#names'>“No names, no weaknesses.”</a> The name remains private through the opening and the field mission.</p>"
+      ],
+      [
+        "tutorial",
+        "What the tutorial teaches",
+        "<p>The player practises movement, interaction and handling the survey kit. The briefing establishes the difference between the stationary reference receiver and the rover, what qualifies as a completed job, and why an accepted boundary matters.</p><p>The settlement introduces the knowledge people already share: the Waking happened, travel outside the perimeter is dangerous, and sunlight and Carbolife deter creatures. The campaign investigation reveals the deeper explanation later.</p>"
+      ],
+      [
+        "road-entry",
+        "From the community to Relay Valley",
+        "<p>The standalone Relay Valley slice starts on the exposed service road. In the full campaign, this road is the handoff from the tutorial. The pack displays the field briefing at entry and the journal keeps it available.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ],
+      [
+        "First field mission",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/field-mission.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "relay-valley",
+      "rtk-field-kit",
+      "white-dovers"
+    ]
+  },
+  "luans-father": {
+    "title": "Luan’s father",
+    "category": "Characters",
+    "intro": "<p>Luan’s father was a White Dover soldier and Kauê’s closest friend before they broke with each other. He died of cancer years after they last met.</p>",
+    "sections": [
+      [
+        "names",
+        "Friendship and the two names",
+        "<p>He trusted Kauê with two secrets protected by the White Dover naming rule: his own given name and his son’s name. Luan grew up believing that only he and his parents knew the latter. That is why hearing Kauê say “Luan” in the finale takes him by surprise.</p><p>An earlier White Dover attack that formed part of the genocide against the outsiders ended the friendship. Luan’s father participated as a soldier. The two men never saw each other again, and Kauê remained bitter about what happened.</p>"
+      ],
+      [
+        "home",
+        "Life after military service",
+        "<p>Luan saw his father’s PTSD in irritability, bouts of crying and outbursts of shouting. His father drank and smoked increasingly as his health declined. Luan attributed his father’s trauma entirely to repeated encounters with the mutant insects, in which his father lost close friends.</p><p>What he saw at home made Luan fear that military service would leave him with PTSD too. His admiration for <a href='luans-uncle.html'>his uncle</a> gave him a profession he wanted to pursue.</p>"
+      ],
+      [
+        "testimony",
+        "Kauê’s testimony",
+        "<p>During the final confrontation, Kauê tells Luan what his father did. In Kauê’s account, a soldier who refused would have been expelled with his wife and child. Beyond the protected perimeter, expulsion would have amounted to a death sentence for the family. The account comes too late for Luan to ask his father about it.</p>"
+      ]
+    ],
+    "facts": [
+      [
+        "Affiliation",
+        "White Dovers"
+      ],
+      [
+        "Occupation",
+        "Soldier"
+      ],
+      [
+        "Cause of death",
+        "Cancer"
+      ]
+    ],
+    "sources": [
+      [
+        "World and story",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "luan",
+      "luans-uncle",
+      "kaue",
+      "final-confrontation",
+      "white-dovers"
+    ]
+  },
+  "luans-uncle": {
+    "title": "Luan’s uncle",
+    "category": "Characters",
+    "intro": "<p>Luan’s uncle was a surveyor. Luan had long looked up to him and admired the work he did.</p>",
+    "sections": [
+      [
+        "influence",
+        "Influence on Luan",
+        "<p>Surveyors have a practical place in settlement life. Their measurements help a community agree where it can farm, calculate the material for a fence, and put its boundary on the ground. Luan chose that work after seeing what military service had done to his father.</p><p>The profession still exposes Luan to mutant insects in the field. A pistol and facão let him defend himself when necessary while he carries out a civilian commission.</p>"
+      ],
+      [
+        "inheritance",
+        "The inherited equipment",
+        "<p>When his uncle grew too old to continue working, Luan inherited his RTK equipment. That inheritance connects the work the player learns in the opening to Luan’s admiration for the profession. The kit uses a local base and rover because remote corrections disappeared with the relays.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "luan",
+      "luans-father",
+      "rtk-field-kit",
+      "surveying"
+    ]
+  },
+  "old-survey-crew": {
+    "title": "The old survey crew",
+    "category": "Characters",
+    "intro": "<p>The last crew known to work in Relay Valley left a register and a field book before vanishing. These records connect the current commission to measurements made before Luan’s arrival.</p>",
+    "sections": [
+      [
+        "work",
+        "The register",
+        "<p>The register preserves the coordinates of B01 and the five mission marks. Reoccupying B01 puts the new survey in the same reference frame. It also lists A01, a mark whose monument is now broken and serves only as a planning comparison.</p>"
+      ],
+      [
+        "field-book",
+        "The field book",
+        "<p>On day three the old crew reports clean satellite signals and fresh orbits from B01 even though ground communications have fallen silent. On day four the relay still fails and P04 has been logged. The writer describes finding an ant husk taller than a person and leaves the register in the clearing, where the light still holds.</p><p>The book is found in the pump-house ruin as clue K01. The surveyors’ memorial in the clearing names R. Okafor, L. Brandão, M. Sato and J. Ferreira. The memorial does not identify them as members of this particular crew.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ],
+      [
+        "Relay Valley layout",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-layout.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "relay-valley",
+      "relay-valley-clues",
+      "reference-marks",
+      "satellite-network"
+    ]
+  },
+  "relay-valley-clues": {
+    "title": "Relay Valley clues",
+    "category": "Missions",
+    "intro": "<p>Four optional clues connected to the survey are kept in the pack journal. Each links a landmark to the valley’s work or to a piece of the wider mystery.</p>",
+    "sections": [
+      [
+        "k01",
+        "K01 · Field book",
+        "<p>In the pump-house ruin, the old crew’s field book describes good satellite signals despite radio silence ashore, a measurement at P04 and an ant husk taller than its observer. It is the valley’s first direct clue that the creatures were already dead before they walked.</p>"
+      ],
+      [
+        "k02",
+        "K02 · Relay logger",
+        "<p>At the foot of the broken repeater, the logger shows RV-2’s correction link down. Its upstream station, Control Centre 7, is in autonomous mode with zero operators on site and a successful constellation upload. It gives concrete evidence that the local and orbital layers failed differently.</p>"
+      ],
+      [
+        "k03",
+        "K03 · Rationing notice",
+        "<p>Nailed to the broken mast, the notice bans setting a post before a surveyor has marked the line. Saving material on the first fence leaves more for another family. It is the first practical sign of what the White Dovers are asking the Surveyor to do.</p>"
+      ],
+      [
+        "k04",
+        "K04 · Surveyors’ memorial",
+        "<p>The plate near the refuge edge remembers R. Okafor, L. Brandão, M. Sato and J. Ferreira. Its inscription reads, “They measured so that we could stay.” A space is left for more names.</p>"
+      ],
+      [
+        "journal",
+        "Journal and progress",
+        "<p>The briefing and the discovered clues can be revisited in the pack journal. Clue knowledge persists after incapacitation and checkpoint restoration. The debrief shows how many of the four clues were found. Every clue is placed at least four metres from a survey mark, and clue completion is independent of the survey result.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ],
+      [
+        "Relay Valley layout",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-layout.md"
+      ],
+      [
+        "First field mission",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/field-mission.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "relay-valley",
+      "old-survey-crew",
+      "satellite-network",
+      "field-controls"
+    ]
+  },
+  "flash-drive": {
+    "title": "The flash-drive recording",
+    "category": "Campaign events",
+    "intro": "<p>Near the halfway point of the campaign, the Surveyor finds a recording that undermines the White Dovers’ account of their conduct.</p>",
+    "sections": [
+      [
+        "discovery",
+        "The discovery",
+        "<p>Four or five White Dovers are found dead, with several gunshot wounds each. The Surveyor concludes a human killed them and finds a drive in one of their pockets. It is inscribed “Death to the White Dovers” or <span lang='pt-BR'>“Morte às Pombas Brancas”</span>.</p>"
+      ],
+      [
+        "footage",
+        "The footage and Kauê’s statement",
+        "<p>The recording shows the bodies of people killed by the White Dovers. After the footage ends, Kauê shows his face on camera and says, “I’m going to stop the White Dovers.” The episode leads to the first mention of his name. The scene leaves the shooter’s identity and the recording’s provenance unconfirmed.</p>"
+      ],
+      [
+        "consequences",
+        "What the Surveyor learns",
+        "<p>The images put the White Dovers’ claim to be stewards of peace in doubt. The later morning raid is still unknown to the Surveyor when the perimeter is breached. Kauê supplies the missing history during the final confrontation.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "kaue",
+      "white-dovers",
+      "history",
+      "morning-raid",
+      "final-confrontation"
+    ]
+  },
+  "morning-raid": {
+    "title": "The morning raid",
+    "category": "Campaign events",
+    "intro": "<p>The White Dovers raid Kauê’s settlement in the morning and kill about 200 people. The attack follows years of hardship and violence against his community.</p>",
+    "sections": [
+      [
+        "community",
+        "The target",
+        "<p>Kauê’s settlement is one of the communities the White Dovers call outsiders. It lacks the continuous Carbolife protection available to White Dover settlements. Families already live with ordinary fences that mutants can overrun or destroy.</p>"
+      ],
+      [
+        "earlier-violence",
+        "The earlier genocide",
+        "<p>Years earlier, a separate White Dover attack formed part of a genocide against the outsiders. Luan’s father took part as a soldier. That attack ended his friendship with Kauê. The morning raid is the immediate cause of Kauê’s retaliation, distinct from the episode that split the two friends.</p>"
+      ],
+      [
+        "aftermath",
+        "Retaliation and revelation",
+        "<p>By night, Kauê brings down part of the White Dover perimeter. Luan has seen the flash-drive recording and has reason to doubt the White Dovers. The morning raid itself is news to him when Kauê recounts it during their last confrontation.</p>"
+      ]
+    ],
+    "facts": [
+      [
+        "Victims",
+        "About 200"
+      ],
+      [
+        "Retaliation",
+        "The same night"
+      ]
+    ],
+    "sources": [
+      [
+        "World and story",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "perimeter-breach",
+      "outsiders",
+      "kaue",
+      "luans-father",
+      "final-confrontation"
+    ]
+  },
+  "perimeter-breach": {
+    "title": "The night breach",
+    "category": "Campaign events",
+    "intro": "<p>The breach is the late-campaign rescue mission, placed around 90% of the way through the main story. Kauê sabotages the perimeter on the night of the White Dovers’ morning raid.</p>",
+    "sections": [
+      [
+        "opening",
+        "The opening in the fence",
+        "<p>Kauê brings down a 10-metre section of Carbolife fencing. The groundbound mutants cross an eight-metre bridge, pass through the opening and reach inhabited parts of the settlement. An intact strip keeps them at least one metre away. The gap makes the route possible.</p>"
+      ],
+      [
+        "rescue",
+        "The rescue",
+        "<p>The Surveyor must fight off enough mutants to save most of the people caught inside. By this point Luan is exhausted by the conflict and by the White Dovers’ contradictions. The danger to civilians turns that exhaustion into anger at Kauê.</p>"
+      ],
+      [
+        "knowledge",
+        "What the two sides know",
+        "<p>Kauê is retaliating for that morning and for the longer history of harm to his people. Luan sees the breach and its consequences without knowing about the raid. This is the state in which he encounters Kauê in the final mission.</p>"
+      ]
+    ],
+    "facts": [
+      [
+        "Fence opening",
+        "10 m"
+      ],
+      [
+        "Bridge",
+        "8 m"
+      ],
+      [
+        "Campaign placement",
+        "Around 90%"
+      ]
+    ],
+    "sources": [
+      [
+        "World and story",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "morning-raid",
+      "carbolife",
+      "kaue",
+      "final-confrontation"
+    ]
+  },
+  "final-confrontation": {
+    "title": "Final confrontation",
+    "category": "Campaign events",
+    "intro": "<p>The final mission starts while the Surveyor is working. It ends the conflict between Luan and Kauê and reveals both Luan’s given name and his father’s role in the genocide.</p>",
+    "sections": [
+      [
+        "signal",
+        "The lost RTK solution",
+        "<p>Kauê’s shield jams Luan’s RTK solution as he approaches. The bottom-right survey display shows the lost fix and stops showing live precision values. Kauê has been looking for Luan to tell him what the White Dovers have done and to ask for help stopping them.</p>"
+      ],
+      [
+        "combat",
+        "Defeat Kauê",
+        "<p>Luan is enraged by the breach and tries to kill him. The English objective reads “Defeat Kauê”, and the Brazilian Portuguese objective reads <span lang='pt-BR'>“Derrote o Kauê”</span>. The player has a pistol and facão while the survey solution updates automatically. Kauê’s shield stops bullets. Luan eventually breaks the shield and fatally wounds him.</p>"
+      ],
+      [
+        "name",
+        "The first use of Luan’s name",
+        "<p>During the confrontation Kauê addresses the Surveyor as Luan. This is the first time the player hears the name. Luan knows his own name and asks how Kauê knows it, having believed that only he and his parents ever knew.</p>"
+      ],
+      [
+        "last-account",
+        "Kauê’s last account",
+        {
+          "canon": [
+            "Kauê's last account"
+          ]
+        }
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ],
+      [
+        "Controls and HUD",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/controls-and-hud.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "luan",
+      "kaue",
+      "luans-father",
+      "perimeter-breach",
+      "field-controls"
+    ]
+  },
+  "satellite-network": {
+    "title": "The satellite network",
+    "category": "World",
+    "intro": "<p>The navigation satellites and automated control centres are the part of the old infrastructure that still works after the Waking. A surveyor can receive satellite signals while standing beyond the reach of any local correction service.</p>",
+    "sections": [
+      [
+        "space-and-ground",
+        "What kept working",
+        "<p>Navigation satellites still broadcast while automatic control centres track them and upload orbit and clock data. This arrangement keeps the signals useful even with no operators at the station. The RV-2 logger gives the Surveyor a concrete example, reporting a successful upload from Control Centre 7.</p>"
+      ],
+      [
+        "local-loss",
+        "What was lost",
+        "<p>Local internet, correction networks and the repeaters that could pass corrections to a field receiver fell silent. The broken repeater in Relay Valley is a landmark rather than a source of corrections. The Surveyor supplies corrections by setting up the base at B01.</p>"
+      ],
+      [
+        "twilight",
+        "Why the signals may fail",
+        "<p>Survivors cannot replace worn-out satellites or repair the control centres. In the setting, another period of useful signals is never guaranteed. The title’s “twilight” refers to the dwindling life of infrastructure the surveyors depend on. Later campaign proposals include declining constellation availability and a visit to a control centre.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ],
+      [
+        "Survey model",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/survey-model.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "the-waking",
+      "relay-valley-clues",
+      "surveying",
+      "rtk-field-kit"
+    ]
+  },
+  "rtk-field-kit": {
+    "title": "RTK field kit",
+    "category": "Surveying",
+    "intro": "<p>Luan inherited an RTK kit from his uncle. The field mission uses a base that stays at a known mark and a rover that travels with the Surveyor.</p>",
+    "sections": [
+      [
+        "base",
+        "Set up the reference station",
+        "<p>Install the base at B01, using the monument’s registered coordinates. The player must remain within three metres of the base for 30 continuous seconds of active play. Leaving that radius restarts setup. The full sun of the refuge protects the player before corrections become available.</p><p>The base provides corrections within the mission’s 250-metre 3D range. Outside that range, the field HUD shows the loss of coverage. Moving back within range restores the correction link automatically. The range applies to this scenario’s game model.</p>"
+      ],
+      [
+        "rover",
+        "Record a point with the rover",
+        "<p>Put away the weapon and use Observe at a mark. Stay inside its occupation tolerance during the two-second dwell. The solution updates automatically and the fictional pack levels the antenna and reduces the measurement to the ground mark. Damage, a dodge, a drawn weapon, excessive movement or a loss of valid coverage can cut the observation short.</p><p>The ledger records the base used along with the point, coordinates, baseline and estimated horizontal and vertical precision. One accepted observation is kept per required point.</p>"
+      ],
+      [
+        "readout",
+        "Read the solution",
+        "<p>The panel at bottom right is visible while surveying, even when no solution is available. It identifies the active base, baseline and live precision when usable. Initializing, no corrections, a valid reading and the scripted jam have distinct indications. A lost fix removes live precision figures from the panel.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ],
+      [
+        "Survey model",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/survey-model.md"
+      ],
+      [
+        "First field mission",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/field-mission.md"
+      ],
+      [
+        "Controls and HUD",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/controls-and-hud.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "surveying",
+      "reference-marks",
+      "field-controls",
+      "relay-valley",
+      "luans-uncle"
+    ]
+  },
+  "reference-marks": {
+    "title": "Relay Valley reference marks",
+    "category": "Surveying",
+    "intro": "<p>The register ties the current survey to marks the old crew worked before vanishing. B01 supplies the local reference. P01–P05 are the five required observations.</p>",
+    "sections": [
+      [
+        "marks",
+        "The register and the route",
+        "<table><caption>Relay Valley marks</caption><thead><tr><th scope='col'>Mark</th><th scope='col'>Role</th><th scope='col'>Where to find it</th></tr></thead><tbody><tr><th scope='row'>B01</th><td>Base and submission</td><td>Centre of the refuge</td></tr><tr><th scope='row'>P01</th><td>Control</td><td>Open road</td></tr><tr><th scope='row'>P02</th><td>Boundary</td><td>Forest edge, where the paths split</td></tr><tr><th scope='row'>P03</th><td>Boundary</td><td>Sheltered forest path</td></tr><tr><th scope='row'>P04</th><td>Control</td><td>Pump-house yard</td></tr><tr><th scope='row'>P05</th><td>Boundary</td><td>Final leg near the ridge</td></tr><tr><th scope='row'>A01</th><td>Lost base candidate</td><td>Broken monument in the forest</td></tr></tbody></table>"
+      ],
+      [
+        "p04",
+        "P04 and the bad stance",
+        "<p>An obstruction on the east side of P04 can produce a rejected reading while still inside the point’s occupation tolerance. Step onto the clear side of the same monument to retry. Position around the mark affects signal quality, even when the required mark stays the same.</p>"
+      ],
+      [
+        "debrief",
+        "Fence length and A01 comparison",
+        "<p>P02 → P03 → P05 is the boundary line used in the debrief. Its nominal length in the fixture is 110 m. P01 and P04 provide control. All five points are needed for submission, and the order of the field visits is up to the player.</p><p>The broken A01 monument is a planning comparison. In the prototype case it would shorten the longest baseline from about 192.4 m to 96.2 m and give five GOOD results instead of two. That location is outside the refuge and physically unavailable for installation.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ],
+      [
+        "First field mission",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/field-mission.md"
+      ],
+      [
+        "Relay Valley layout",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-layout.md"
+      ],
+      [
+        "Survey model",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/survey-model.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "relay-valley",
+      "old-survey-crew",
+      "rtk-field-kit",
+      "surveying",
+      "refuge"
+    ]
+  },
+  "refuge": {
+    "title": "The sunlit refuge",
+    "category": "Locations",
+    "intro": "<p>The clearing around B01 is Relay Valley’s safe area. Its protection comes from plentiful direct sunlight and is already active when the Surveyor reaches it.</p>",
+    "sections": [
+      [
+        "two-boundaries",
+        "Full sun and the bright ring",
+        "<p>The clearing extends 18 metres horizontally from the centre, with the boundary included. The bright ring between 18 and 22 metres stops weak ants. Strong ants on Hard and Survival can cross the ring, but still stop at the clearing’s full-sun boundary.</p><p>Light, stakes and a HUD icon mark the boundary. The slice is set in late afternoon, and weather only changes fog density. Bright light and birdsong remain cues even when the rest of the valley is obscured.</p>"
+      ],
+      [
+        "pursuit",
+        "Pursuit and recovery",
+        "<p>Once the Surveyor enters the refuge, pursuing creatures clear their attack intent and retreat out of view. The protected player cannot be injured by a pending creature attack. Health recovers inside the clearing. Manual saves are accepted while protected.</p>"
+      ],
+      [
+        "range",
+        "Three different distances",
+        "<p>The 18-metre refuge protects the player. The three-metre setup radius determines whether the 30-second installation can finish. The 250-metre correction range determines whether the rover receives the reference signal. Being outside sunlight does not by itself take the rover out of range.</p>"
+      ]
+    ],
+    "facts": [
+      [
+        "Protected radius",
+        "18 m"
+      ],
+      [
+        "Bright ring",
+        "18–22 m"
+      ],
+      [
+        "Benchmark",
+        "B01"
+      ]
+    ],
+    "sources": [
+      [
+        "World and story",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ],
+      [
+        "First field mission",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/field-mission.md"
+      ],
+      [
+        "Encounter tuning",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/encounter-tuning.md"
+      ],
+      [
+        "Relay Valley layout",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-layout.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "relay-valley",
+      "mutant-ant",
+      "rtk-field-kit",
+      "carbolife"
+    ]
+  },
+  "difficulty": {
+    "title": "Difficulty levels",
+    "category": "Gameplay",
+    "intro": "<p>Relay Valley has four difficulty settings. They change the danger in the valley while leaving the survey model, measurements and mission objectives consistent.</p>",
+    "sections": [
+      [
+        "levels",
+        "The four levels",
+        "<table><caption>Relay Valley population and hazards</caption><thead><tr><th scope='col'>Level</th><th scope='col'>Ants</th><th scope='col'>Snares and teaching aids</th></tr></thead><tbody><tr><th scope='row'>Easy · Fácil</th><td>None</td><td>Extra prompts at B01, P01 and the P04 obstruction</td></tr><tr><th scope='row'>Medium · Médio</th><td>Two weak ants</td><td>Default first run</td></tr><tr><th scope='row'>Hard · Difícil</th><td>Four strong ants</td><td>Stronger ants can cross the bright ring</td></tr><tr><th scope='row'>Survival · Sobrevivência</th><td>Four strong ants</td><td>Four snares and the hunch</td></tr></tbody></table>"
+      ],
+      [
+        "switching",
+        "Switching during a run",
+        "<p>Difficulty changes from the pause menu or settings before the report. It applies as play resumes, changes existing creatures’ stats and population, and determines whether snares can be armed. Leaving Survival disarms the traps and hides the hunch. A survey dwell already underway continues unless interrupted under its ordinary rules.</p>"
+      ],
+      [
+        "progress",
+        "Progress and the debrief",
+        "<p>Every difficulty grants the same mission progression. A zero-shot and zero-kill route is part of the design for every setting. The debrief records active time per level and the lowest difficulty used separately from estimated measurement precision.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "Difficulty, traps and the hunch",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/difficulty.md"
+      ],
+      [
+        "First field mission",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/field-mission.md"
+      ],
+      [
+        "Encounter tuning",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/encounter-tuning.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "relay-valley",
+      "mutant-ant",
+      "snares-and-hunch",
+      "surveying"
+    ]
+  },
+  "snares-and-hunch": {
+    "title": "Snares and the hunch",
+    "category": "Gameplay",
+    "intro": "<p>On Survival, mutant ants have placed snares along the valley’s paths. The Surveyor’s hunch warns the player just before they reach one.</p>",
+    "sections": [
+      [
+        "snares",
+        "Snares in Relay Valley",
+        "<p>Four of eight candidate sites are armed in a Survival attempt. The sites sit away from the refuge and survey marks, with space to walk around the trigger. A snare that catches the Surveyor deals damage, briefly pins them in place, interrupts timed work and draws nearby creatures with noise.</p>"
+      ],
+      [
+        "warning",
+        "How to read the hunch",
+        "<p>An arc near the edge of the screen points in the direction of the trap, with one to three chevrons indicating proximity. A short directional sound reinforces the visual cue. At the prototype’s normal walk or run speed the warning allows about one second of travel before the trigger edge. The visual warning remains useful with sound off.</p><p>Within the story, the Surveyor is an expert at reading subtle changes in the ground. Survivors also say the Earth may speak to people who read it closely. The campaign leaves that second explanation open.</p>"
+      ],
+      [
+        "response",
+        "What happens after a warning",
+        "<p>The trap glints once spotted. The player can avoid it, remove it by hand or spend a pistol round to disarm it. Disablement by hand is quiet and takes time. Shooting it is immediate and attracts attention. The report counts triggered traps and both disarm methods across the whole mission.</p>"
+      ],
+      [
+        "recovery",
+        "Retries and saves",
+        "<p>A checkpoint restore selects traps again. Loading a save restores the trap and spotting state from that save. Leaving Survival removes the hazard until the setting is enabled again.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ],
+      [
+        "Difficulty, traps and the hunch",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/difficulty.md"
+      ],
+      [
+        "Controls and HUD",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/controls-and-hud.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "difficulty",
+      "mutant-ant",
+      "field-controls",
+      "refuge",
+      "canon"
+    ]
+  },
+  "field-controls": {
+    "title": "Field controls and HUD",
+    "category": "Gameplay",
+    "intro": "<p>Movement, weapons and survey actions share a compact set of controls. The lower-right RTK display stays on screen throughout surveying gameplay.</p>",
+    "sections": [
+      [
+        "bindings",
+        "Default keyboard and mouse bindings",
+        "<table><caption>Common field controls</caption><thead><tr><th scope='col'>Input</th><th scope='col'>Action</th></tr></thead><tbody><tr><th scope='row'>W A S D, mouse</th><td>Move and look</td></tr><tr><th scope='row'>Left Shift, Space</th><td>Run and dodge</td></tr><tr><th scope='row'>E</th><td>Survey or interact with the active target</td></tr><tr><th scope='row'>1, 2, X</th><td>Draw facão, draw pistol, toggle stow</td></tr><tr><th scope='row'>Left mouse</th><td>Use the drawn tool</td></tr><tr><th scope='row'>Tab, J, M</th><td>Pack, journal and map</td></tr><tr><th scope='row'>Esc, F5</th><td>Pause and quick save while protected</td></tr></tbody></table>"
+      ],
+      [
+        "context",
+        "One interaction, chosen by context",
+        "<p>At B01, E installs the base or submits the finished survey, depending on the phase. At a point it starts or cancels an observation. Near a spotted snare it can start disarming. Drawing a weapon while measuring interrupts the dwell. The map, journal, pack and pause menu freeze timed actions while open.</p>"
+      ],
+      [
+        "tools",
+        "Pistol and facão",
+        "<p>The facão clears the marked brush patch in one action and doubles as a close-range defense tool. The first-mission fixture starts the pistol with six rounds, with no ammunition pickups planned for this slice. A valid shot spends one round. An empty action spends nothing. Shots can draw creatures toward the sound, so avoiding a patrol can be more useful than firing.</p>"
+      ],
+      [
+        "layout",
+        "Reading the screen",
+        "<p>The top left shows health and protection. The top centre carries reason and event messages. Pending marks sit at top right, tool and ammunition at bottom left, timed action progress at bottom centre, and the RTK solution at bottom right. The Survival hunch sits on the screen edge.</p><p>The RTK panel keeps its place while walking between points or when the fix is unavailable. It clears stale horizontal and vertical precision after losing the fix and hides in non-survey scenes. Symbols and text carry the same state in English and Brazilian Portuguese without relying on colour or sound.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "Controls and HUD",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/controls-and-hud.md"
+      ],
+      [
+        "First field mission",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/field-mission.md"
+      ],
+      [
+        "English and Brazilian Portuguese localization",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/localization.md"
+      ],
+      [
+        "Encounter tuning",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/encounter-tuning.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "rtk-field-kit",
+      "refuge",
+      "snares-and-hunch",
+      "campaign-opening"
+    ]
+  },
+  "development-status": {
+    "title": "Development and playtesting",
+    "category": "Support",
+    "intro": "<p>The wiki documents the game’s intended campaign and the first Relay Valley slice. The development roadmap tracks the evidence used to qualify a standalone build.</p>",
+    "sections": [
+      [
+        "engine",
+        "What the engine probe verified",
+        "<p>The OpenMW 0.51.0 probe booted a standalone template profile on Linux x86-64, ran game-domain checks inside the engine and demonstrated third-person rendering. It also exercised both string tables and calibrated east, north and up. The domain tests and engine probe verify specific components.</p>"
+      ],
+      [
+        "slice",
+        "What qualifies a distributable slice",
+        "<p>The package target is one original job through survey delivery, with controls, credits and a clean configuration. Release evidence includes full runs with retries, English and Brazilian Portuguese coverage, and a fresh system that can boot offline with no Morrowind files or pre-existing OpenMW profile.</p>"
+      ],
+      [
+        "campaign",
+        "Beyond the first build",
+        "<p>The community tutorial and the late-campaign chapters are specified separately. Later content includes the narrative confrontation, additional creature types, possible reference network expansion and later settlement surveys. The lore pages describe the campaign as specified. The installation guide follows releases and contains the documented Linux probe.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "Development roadmap",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/roadmap.md"
+      ],
+      [
+        "OpenMW feasibility and engine probe",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/openmw.md"
+      ],
+      [
+        "English and Brazilian Portuguese localization",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/localization.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "install",
+      "relay-valley",
+      "campaign-opening"
     ]
   }
 }
