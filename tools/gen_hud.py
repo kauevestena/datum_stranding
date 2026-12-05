@@ -14,7 +14,8 @@ SS = 4          # samples per pixel, per axis
 STROKE = 0.13   # outline half-width, in icon units
 
 ICONS = ["protected", "exposed", "initializing", "no_corrections", "corrected", "marginal", "rejected",
-         "accepted", "clue", "disarming", "disarmed", "chevron", "out_of_range", "obstructed", "jammed"]
+         "accepted", "clue", "disarming", "disarmed", "chevron", "out_of_range", "obstructed", "jammed",
+         "map_pending", "map_accepted", "map_base", "map_base_off", "map_you", "map_repeater"]
 
 
 def tex_path(name):
@@ -53,6 +54,8 @@ def inside(points):
 
 SHIELD = [(-0.7, 0.8), (0.7, 0.8), (0.7, 0.1), (0.0, -0.85), (-0.7, 0.1)]
 DIAMOND = [(0.0, 0.85), (0.85, 0.0), (0.0, -0.85), (-0.85, 0.0)]
+SQUARE = [(-0.65, 0.65), (0.65, 0.65), (0.65, -0.65), (-0.65, -0.65)]
+TRIANGLE = [(0.0, 0.85), (0.8, -0.65), (-0.8, -0.65)]
 
 
 def ring(r, gap=None, cx=0.0):
@@ -102,6 +105,16 @@ def shapes():
                               polyline([(0.5, 0.35), (0.85, 0.0), (0.5, -0.35)])),
         "obstructed": union(polyline(DIAMOND, closed=True), polyline([(-0.75, -0.75), (0.75, 0.75)])),
         "jammed": inside([(0.2, 0.9), (-0.5, -0.05), (-0.05, -0.05), (-0.25, -0.9), (0.5, 0.15), (0.05, 0.15)]),
+        # Map symbols (M3.3): a mark pending is a hollow square, a recorded one
+        # filled; the base a triangle, filled once online; the player a ringed
+        # dot; the repeater a mast with its two arms.
+        "map_pending": polyline(SQUARE, closed=True),
+        "map_accepted": inside(SQUARE),
+        "map_base": inside(TRIANGLE),
+        "map_base_off": polyline(TRIANGLE, closed=True),
+        "map_you": union(ring(0.75), lambda x, y: math.hypot(x, y) <= 0.38),
+        "map_repeater": union(polyline([(0.0, -0.85), (0.0, 0.85)]), polyline([(-0.6, 0.35), (0.0, 0.85), (0.6, 0.35)]),
+                              polyline([(-0.5, -0.85), (0.5, -0.85)])),
     }
 
 

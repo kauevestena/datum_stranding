@@ -175,6 +175,11 @@ if [ "$display" = xvfb ]; then
       "SAVE after-survey" "LOAD after-survey" "JOURNAL restored"; do
     grep -q "DATUM_$check ok=true" "$log" || { echo "PERSISTENCE CHECK FAILED: $check"; status=1; }
   done
+  # The pack status, the map and the pause menu open and close with their keys (M3.3).
+  for check in pack-survey map-survey pause pack-range map-return; do
+    grep -q "DATUM_MENU $check ok=true" "$log" || { echo "MENU CHECK FAILED: $check"; status=1; }
+    grep -q "DATUM_MENU $check-closed ok=true" "$log" || { echo "MENU CHECK FAILED: $check-closed"; status=1; }
+  done
 fi
 for wall in rock pump-house-wall pump-house-door brush; do
   grep -q "DATUM_COLLIDE $wall ok=true" "$log" || { echo "COLLISION CHECK FAILED: $wall"; status=1; }

@@ -558,6 +558,50 @@ def build_texture(name):
     return png(size, size, rows)
 
 
+# ---------------------------------------------------------------- the map (M3.3)
+
+MAP_PX_PER_M = 1.5
+MAP_PATH = os.path.join(TEXTURE_DIR, "map_relay.png")
+
+
+def build_map(fx, heights):
+    """The map's backdrop: the generated land as shaded relief over the fixture's
+    map bounds (layout.mapBoundsEN), north up, with the road and paths drawn in. The map window draws the live features over it."""
+    (e0, n0), (e1, n1) = fx["layout"]["mapBoundsEN"]
+    w, h = round((e1 - e0) * MAP_PX_PER_M), round((n1 - n0) * MAP_PX_PER_M)
+    step = 1.0 / MAP_PX_PER_M
+    grid = [[ground_m(heights, e0 + (px + 0.5) * step, n1 - (py + 0.5) * step) for px in range(w + 1)]
+            for py in range(h + 1)]
+    lay = fx["layout"]
+    lines = [(lay["roadM"], 2.2)] + [(lay[k], 1.3) for k in ("shelteredPathM", "weedCutPathM", "finalLegM",
+                                                             "repeaterPathM")]
+    segs = [(a, b, r) for line, r in lines for a, b in zip(line, line[1:])]
+    light = (-0.5, 0.5, 0.707)  # from the north-west, 45 degrees up
+    rows = []
+    for py in range(h):
+        row = bytearray()
+        n = n1 - (py + 0.5) * step
+        for px in range(w):
+            e = e0 + (px + 0.5) * step
+            z = grid[py][px]
+            dzdx = (grid[py][px + 1] - z) / step
+            dzdy = (z - grid[py + 1][px]) / step
+            norm = math.sqrt(dzdx * dzdx + dzdy * dzdy + 1.0)
+            shade = max(0.0, (-dzdx * light[0] - dzdy * light[1] + light[2]) / norm)
+            t = max(0.0, min(1.0, z / 40.0))
+            base = (0.30 + 0.16 * t, 0.34 + 0.08 * t, 0.27 + 0.10 * t)
+            k = 0.35 + 0.85 * shade
+            for (a, b, r) in segs:
+                if abs(e - a[0]) > 60 and abs(e - b[0]) > 60:
+                    continue
+                if gen_flora._seg_dist(e, n, a, b) <= r:
+                    base, k = (0.66, 0.58, 0.42), 0.6 + 0.4 * shade
+                    break
+            row += bytes(max(0, min(255, int(c * k * 255))) for c in base)
+        rows.append(row)
+    return png(w, h, rows)
+
+
 # ---------------------------------------------------------------- report and main
 
 def report(fx, con, heights):
@@ -648,6 +692,7 @@ def outputs(fx):
         files[os.path.join(content, rel)] = data
     for rel, data in gen_hud.textures().items():
         files[os.path.join(content, rel)] = data
+    files[MAP_PATH] = build_map(fx, heights)
     if gen_creature.verify(fx):
         raise SystemExit(f"gen_valley: creature contract: {'; '.join(gen_creature.verify(fx))}")
     if gen_kit.verify(fx):

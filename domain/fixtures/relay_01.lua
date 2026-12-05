@@ -248,6 +248,7 @@ return {
         ["radiusM"] = 3,
       }},
     ["finalLegM"] = {{114, 98, 7}, {135, 110, 9}, {150, 120, 10}},
+    ["mapBoundsEN"] = {{-140, -85}, {240, 195}},
     ["patrols"] = {{
         ["id"] = "C1",
         ["minDifficulty"] = "medium",

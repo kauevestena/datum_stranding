@@ -145,6 +145,23 @@ local function sendJournal(player)
   player:sendEvent('DatumJournal', { clues = ids })
 end
 
+-- What the pack status and the map need (M3.3, domain/plan.lua), sent when it
+-- changes: the phase, the base, the ledger and whether corrections reach the
+-- player. The player script reads its own position for the baseline.
+local planSent = nil
+local function sendPlan(player, coverage)
+  local status = coverage and coverage.status or 'NO_BASE'
+  local sig = table.concat({ state.phase, state.base.state, state.observationCount, status }, '|')
+  if sig == planSent then return end
+  planSent = sig
+  local obs = {}
+  for id, o in pairs(state.observations) do
+    obs[id] = { class = o.class, H = o.H, V = o.V, baselineM = o.baselineM }
+  end
+  player:sendEvent('DatumPlan', { phase = state.phase, base = { state = state.base.state },
+    observations = obs, observationCount = state.observationCount, coverage = { status = status } })
+end
+
 -- The bottom-centre bar: every frame while it shows, once when it goes.
 local function sendProgress(player)
   local bar = HUD.progress(state, def)
@@ -191,6 +208,7 @@ local function onUpdate(dt)
   sendProgress(player)
   sendPanel(player, coverage)
   sendJournal(player)
+  sendPlan(player, coverage)
 end
 
 -- A player action: { action = 'INSTALL' | 'OBSERVE' | 'SUBMIT' | ..., targetId }.
@@ -276,6 +294,7 @@ return {
       entrySaved = not data or data.entrySaved ~= false
       autosave = nil
       dodging, damaged, allowed, barShown, panelSent, journalSent = false, false, nil, true, nil, nil
+      planSent = nil
       -- The player may not be in the world yet: tell them next frame.
       for _, e in ipairs(events) do print('DATUM_MISSION event=' .. e.type .. ' cause=' .. tostring(e.cause)) end
     end,
