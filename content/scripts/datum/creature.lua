@@ -32,6 +32,7 @@ local heard = nil           -- a noise to consider on the next step (ENU)
 local sightClock, clear = 0, false
 local issued = nil          -- the goal of the active Travel package (ENU)
 local retreatHidden = nil   -- whether the chosen retreat node was hidden from the player
+local reportPending = false -- report the mode once after a load
 
 local function enu(p) return ENU.toEnu(ENU.VALLEY_ORIGIN, { p.x, p.y, p.z }) end
 local function engine(x) local p = ENU.toEngine(ENU.VALLEY_ORIGIN, x) return util.vector3(p[1], p[2], p[3]) end
@@ -102,6 +103,10 @@ end
 
 local function onUpdate(dt)
   if dt <= 0 or not st or Actor.isDead(self) then return end
+  if reportPending then
+    reportPending = false
+    report()
+  end
   -- The encounter decides when to fight; never let the engine's own combat
   -- AI take over after the player hits the ant.
   local active = I.AI.getActivePackage()
@@ -192,6 +197,7 @@ return {
     onLoad = function(data)
       if not data then return end
       st, level, patrolId = data.st, data.level, data.patrolId
+      reportPending = true   -- the director restarts with every ant on patrol
     end,
   },
   eventHandlers = {

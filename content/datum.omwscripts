@@ -1,5 +1,6 @@
 GLOBAL: scripts/datum/bootstrap.lua
 GLOBAL: scripts/datum/encounter.lua
 GLOBAL: scripts/datum/field.lua
+GLOBAL: scripts/datum/mission.lua
 PLAYER: scripts/datum/player.lua
 CUSTOM: scripts/datum/creature.lua

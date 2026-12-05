@@ -437,6 +437,28 @@ def game_settings(fx):
             ("fBaseRunMultiplier", p["runMps"] / p["walkMps"])]
 
 
+# The template's start script runs EnableMenus while CharGenState is not -1,
+# and EnableMenus sets it to -1. The engine refuses every save while
+# CharGenState is not -1, so the slice's persistence script
+# (scripts/datum/mission.lua) owns that value: this override enables the same
+# menus and leaves CharGenState alone.
+ENABLE_MENUS = """Begin EnableMenus
+
+;Enables all menus visible during normal gameplay. CharGenState belongs to
+;scripts/datum/mission.lua, which refuses saves outside the refuge with it.
+
+EnableMagicMenu
+EnableInventoryMenu
+EnableMapMenu
+EnableStatsMenu
+EnableRest
+
+stopscript EnableMenus
+
+End EnableMenus
+"""
+
+
 def build_addon(fx):
     con, heights, detail, spine = build_heights(fx)
     records = [esm3.gmst_float(name, value) for name, value in game_settings(fx)]
@@ -447,6 +469,7 @@ def build_addon(fx):
     records += [esm3.stat(kid, gen_kit.model_path(kid)) for kid in gen_kit.MODELS]
     records.append(gen_creature.record(fx, UNITS_PER_METRE, esm3))
     records += gen_tools.records(fx, esm3)
+    records.append(esm3.scpt("EnableMenus", ENABLE_MENUS))
     records.append(esm3.ligh(REFUGE_LIGHT, int(REFUGE_LIGHT_RADIUS_M * UNITS_PER_METRE), (255, 236, 196)))
     refs = cell_refs(fx, heights)
     for cy in CELLS_Y:

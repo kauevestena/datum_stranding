@@ -31,6 +31,7 @@ content/                OpenMW data directory for the game (domain/ is staged in
     encounter.lua       one ant per active patrol of the level, spawned and removed at runtime (global)
     creature.lua        creature adapter: sight rays, AI travel, Speed, attack and hit (custom, per ant)
     field.lua           the field tools given once, brush clearing (global)
+    mission.lua         mission state, the base setup timer, commands and refuge-only saving (global)
     player.lua          jump rule, footstep and tool noises, the dodge and the damage decision for creature hits (player)
   meshes/ textures/ sound/ fonts/
   l10n/DS/en.yaml       English source strings (locale file naming verified in M0a)
