@@ -25,7 +25,7 @@ content/                OpenMW data directory for the game (domain/ is staged in
   scripts/datum/        global coordinator, player adapter, creature adapter
     enu.lua             ENU metres <-> engine units and the valley origin (pure, calibrated in M0a)
     valley.lua          fixture anchors and viewpoints in engine terms (pure)
-    bootstrap.lua       new-game spawn and the fixed late afternoon (global)
+    bootstrap.lua       new-game spawn, the fixed foggy late afternoon and the weather palette (global)
   meshes/ textures/ sound/ fonts/
   l10n/DS/en.yaml       English source strings (locale file naming verified in M0a)
   l10n/DS/pt_BR.yaml    Brazilian Portuguese strings
@@ -34,6 +34,7 @@ tools/
   gen_valley.py         seeded land and ground textures from the fixture (stdlib Python)
   esm3.py               minimal ESM3 record writer used by gen_valley.py
   gen_props.py          generated landmark and prop meshes, textures and placements
+  gen_flora.py          generated vegetation meshes, textures and placements
   meshkit.py            procedural mesh primitives and the COLLADA writer
   procnoise.py          seeded noise shared by the generators
   check_assets.py       compares content/ with the asset ledger

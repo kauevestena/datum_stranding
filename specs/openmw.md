@@ -80,6 +80,18 @@ NVIDIA driver 535 crashes in `libnvidia-tls` at startup on this machine. `__GL_W
 | Import | Every mesh loads with its texture and no errors. A material needs an ambient term, otherwise the props render nearly black under the foggy weather. Binding `UV0` with `bind_vertex_input` avoids the template meshes' `CHANNEL1` warning. | Hand-written COLLADA is a validated static export path (A10). Rigged and animated meshes are still to be tested (M0a.2d). |
 | Collision | A node named `collision` gives the collision shape and is not drawn. Walking east at the rock for 3.5 s stops 3.5 m short of its centre. Walking at the pump-house west wall stops 0.2 m short of it, which is the actor's radius. Walking north through the doorway ends inside, beside the field book. | F01's collision check and the F07 line-of-sight walls work. Flush marks, stakes and small props have no collision, so the player can stand on a mark. |
 | Orientation | A reference's Z rotation turns the model clockwise seen from above, like a bearing. The K03 notice on the mast faces the approach road. | Props use bearings for yaw. |
+## M0a.2c vegetation and atmosphere (5 December 2026)
+
+`tools/gen_flora.py` generates eight vegetation models (three conifers, two dead trees, a shrub, a fallen log and the BR01 brush patch) and four textures, and places 1,708 of them. The open asset hosts named in A04 cannot be reached from the build environment, so these are the procedural fallback the asset pipeline allows. They may stay final. The addon also carries an invisible warm light, `ds_refuge_sun`, 9 m above B01 with a 34 m radius.
+
+| Check | Result | Consequence |
+| --- | --- | --- |
+| Weather | A global script can rewrite weather records: the foggy, overcast and cloudy records get one cold grey-green palette for fog, sky, ambient light and sun, and differ only in fog depth. A weather change takes about a minute of real time, however the game clock runs, so a new game opened in clear weather and faded into fog. `world.advanceTime`, like waiting, applies the pending change at once. Setting the `GameHour` variable from Lua did not move the clock (it stayed at 8.00), and `world.advanceTime` to 17.5 did. The probe now requires `weather=foggy hour=17.50`. | Bootstrap: change to foggy, advance to 17:30, then set the game time scale to 0. Weather changes in play, as fog density only, need a transition the player can watch. |
+| Refuge | The light and the vertex colours make the clearing a warm, bright island seen from the forest and the road ([captures](evidence/m0a2/atmosphere-views.jpg)). | F02's light contrast. Birdsong and the boundary sound need audio assets. |
+| Collision | Trunks and logs collide, foliage does not. Walking along the weed cut at BR01 stops 2.95 m from its centre (radius 3 m), so the cut is blocked until the brush is cleared. | F06 can swap BR01 for a cleared variant. |
+| Camera | The lowest foliage tier starts at a third of the tree's height, so the third-person camera stays below the canopy. | Keep that rule for replacement trees. |
+| Frame rate | 14.3 frames per second during the viewpoint tour, under llvmpipe at 1280×720 on four CPU cores, teleports and captures included. | Not an N03 measurement. The workstation run is still owed. |
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |
