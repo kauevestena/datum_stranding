@@ -69,6 +69,15 @@ local function endMove()
 end
 local function fmt(v) return ('%.4f'):format(v) end
 
+-- M2.1, M2.2: what the HUD shows, through its interface.
+local function hud(label, cond)
+  local v = interfaces.DatumHud.view()
+  print(('DATUM_HUD %s ok=%s state=%s health=%.0f/%.0f message=%s progress=%s rtk=%s/%s/%s pending=%s weapon=%s/%s visible=%s'):format(
+    label, tostring(cond(v) == true), v.state, v.health, v.healthBase, tostring(v.messageKey),
+    tostring(v.progressText), tostring(v.rtkStatus), tostring(v.rtkText), tostring(v.rtkBase), v.pending,
+    v.weapon, v.rounds, tostring(v.visible)))
+end
+
 local function l10nReport()
   local l = core.l10n('DS')
   local probe = core.l10n('DSProbe')
@@ -499,6 +508,7 @@ local function toolSteps(steps)
   table.insert(steps, { dur = 0.1, start = function()
       self.controls.use = 0
       tools('hit', { label = 'facao', weapon = 'ds_facao' })
+      hud('weapon-facao', function(v) return v.weaponKey == 'hud.weapon.facao' end)
     end })
   -- Pistol: C1 8 m ahead.
   table.insert(steps, { dur = 2.2, start = function()
@@ -515,6 +525,9 @@ local function toolSteps(steps)
   table.insert(steps, { dur = 0.1, start = function()
       self.controls.use = 0
       tools('hit', { label = 'pistol', weapon = 'ds_pistol', rounds = def.encounter.pistol.rounds - 1 })
+      hud('weapon-pistol', function(v)
+        return v.weaponKey == 'hud.weapon.pistol' and v.rounds:find(tostring(def.encounter.pistol.rounds - 1), 1, true) ~= nil
+      end)
     end })
   -- Noise: C1 45 m behind the player, out of sight but within a shot's 60 m.
   table.insert(steps, { dur = 1.0, start = function()
@@ -713,14 +726,9 @@ local function persistSteps(steps)
     end
   end
   local P0, A0 = { -22, 18, 0 }, { -38, 30, 0 }
+  local FAR = { 255, 20, 0 }   -- beyond B01's 250 m range
   local B, OUT = { 0.7, 0, 0 }, { 5, 0, 0 }   -- within B01's 1 m install radius, clear of the station's column, and 5 m away: outside its 3 m setup radius
   local before
-  -- M2.1: what the HUD shows, through its interface.
-  local function hud(label, cond)
-    local v = interfaces.DatumHud.view()
-    print(('DATUM_HUD %s ok=%s state=%s health=%.0f/%.0f message=%s progress=%s'):format(label,
-      tostring(cond(v) == true), v.state, v.health, v.healthBase, tostring(v.messageKey), tostring(v.progressText)))
-  end
   local function press() input.activateTrigger('Activate') end
   table.insert(steps, { dur = 1.5, start = function()
       health.base, health.current = 100, 100
@@ -743,7 +751,11 @@ local function persistSteps(steps)
   -- Into the refuge at B01; the base goes down and its setup timer runs.
   table.insert(steps, { dur = 1.0, start = function() missionEv = {} stand(B, OUT) end })
   -- E at B01 with the base in the pack installs it: the base stands on B01.
-  table.insert(steps, { dur = 3.0, start = function() persist('station', { label = 'carried', out = false }) press() end,
+  table.insert(steps, { dur = 3.0, start = function()
+      persist('station', { label = 'carried', out = false })
+      hud('rtk-nobase', function(v) return v.rtkStatus == 'NO_BASE' and v.pending:find('P05', 1, true) ~= nil end)
+      press()
+    end,
     done = function() return missionEv.BASE_DEPLOYED ~= nil end })
   table.insert(steps, { dur = 0.5, start = function() persist('station', { label = 'placed', out = true }) end })
   -- E again before activation is Submit, refused with its reason; the setup bar counts.
@@ -781,11 +793,31 @@ local function persistSteps(steps)
       print(('DATUM_TIMER activated ok=%s loaded=%s after=%.2f s'):format(
         tostring(loaded and missionEv.BASE_ACTIVE ~= nil), tostring(loaded), after))
     end })
-  -- With the base active, E at B01 submits: refused, naming the missing points.
-  table.insert(steps, { dur = 1.0, start = press })
+  -- With the base active, the panel shows the fix and the baseline; E at B01
+  -- submits: refused, naming the missing points.
+  table.insert(steps, { dur = 1.0, start = function()
+      hud('rtk-fix', function(v) return v.rtkStatus == 'GOOD' and v.rtkBase:find('B01', 1, true) ~= nil end)
+      press()
+    end })
   table.insert(steps, { dur = 2.0, tick = shotAfter('hud-missing', 0.3), start = function()
       hud('missing', function(v)
         return v.messageKey == 'hud.message.submitMissing' and v.message:find('P01', 1, true) ~= nil
+      end)
+    end })
+  -- F11 hides the slice's HUD and shows it again; the engine's stays hidden (Xvfb only).
+  table.insert(steps, { dur = 1.5, start = function() print('DATUM_KEY F11') end })
+  table.insert(steps, { dur = 1.5, start = function()
+      hud('toggle-off', function(v) return v.visible == false and not interfaces.UI.isHudVisible() end)
+      print('DATUM_KEY F11')
+    end })
+  table.insert(steps, { dur = 0.1, start = function()
+      hud('toggle-on', function(v) return v.visible == true and not interfaces.UI.isHudVisible() end)
+    end })
+  -- Beyond the base's 250 m range the panel says so and clears H/V.
+  table.insert(steps, { dur = 1.5, tick = shotAfter('hud-range', 1.0), start = function() stand(FAR, B) end })
+  table.insert(steps, { dur = 0.1, start = function()
+      hud('rtk-range', function(v)
+        return v.rtkStatus == 'OUT_OF_RANGE' and not v.rtkText:find('mm', 1, true)
       end)
     end })
   table.insert(steps, { dur = 1.0, start = function()

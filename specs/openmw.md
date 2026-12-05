@@ -167,7 +167,7 @@ The last M0b PR. `content/scripts/datum/mission.lua`, a global script, owns the 
 | The dodge on slopes and inside a mark's setup radius | M2, with the marks. |
 | Saves during an occupation, after an acceptance and after delivery (the domain tests discard an in-flight occupation on load) | M2 and M3. |
 | Autosaves (rest and checkpoint) against the refusal rule, and the main menu's save entry | M2.3, with the checkpoints. |
-| The engine's generic refusal line beside the slice's, and record names (the tools, the creature's tooltip) that are not localized | M2.2, with the field HUD. |
+| The engine's generic refusal line beside the slice's ([M2.2](#m22-rtk-panel-and-field-hud-5-december-2026)), and record names (the tools in the inventory, the creature's tooltip) that are not localized | M6, with the language review. |
 | Traps and the hunch arc | M4b. |
 
 ## M2.1 survey action and HUD (5 December 2026)
@@ -181,6 +181,19 @@ The first M2 PR. E now sends the survey action: `content/scripts/datum/mission.l
 | Setup bar | While the base initializes, the bottom-centre bar shows INITIALIZING with whole seconds counted down from the elapsed time (`DATUM_HUD setup`). | |
 | The engine's HUD | `I.UI.setHudVisibility(false)` hides the engine's bars, weapon and spell icons and minimap. The slice's HUD has its own layer (`DatumHUD`, after `HUD`), which stays visible. | F11 (Toggle HUD) no longer hides the slice's HUD: M2.2 handles it. |
 | E and the engine's activation | A trigger handler cannot cancel the engine's own activation, so E still activates what the crosshair points at. Survey sites hold nothing activatable. | Clues stay outside survey context, as the layout already requires. |
+
+## M2.2 RTK panel and field HUD (5 December 2026)
+
+The second M2 PR completes the HUD layout. `domain/hud.lua` builds the bottom-right RTK solution panel from the domain's passive coverage sample every update: the state with its symbol, live H/V only for a valid solution, and the base line. It also builds the top-right pending point IDs and the bottom-left weapon line, with headless tests that every state has its own icon and that each string exists in both languages with its placeholders. The mission script sends the panel only when what it shows changes. `tools/gen_hud.py` adds three symbols: out of range, obstructed and jammed. The probe ran these checks in English and Brazilian Portuguese ([captures](evidence/m2/hud-panel-views.jpg): the fix at B01 and out of range, in both languages).
+
+| Check | Result | Consequence |
+| --- | --- | --- |
+| RTK panel | Before activation the panel shows NO CORRECTIONS and "No active base" (`DATUM_HUD rtk-nobase`). After activation, at 0.7 m from B01: "FIX · H 10 mm V 18 mm" and "Base B01 · 0.7 m" (`DATUM_HUD rtk-fix`). At 255 m from B01: "OUT OF RANGE" with no H/V, and "B01 is beyond 250 m" (`DATUM_HUD rtk-range`). | The panel follows the domain's coverage between marks and in invalid states. The obstructed and jammed states are covered by the domain tests: the slice has no live obstruction outside P04's patch, and the jam belongs to the finale. |
+| Pending IDs | "Pending: P01 P02 P03 P04 P05" until points are accepted, in fixture order. | |
+| Weapon line | "Facão" with the facão drawn (`DATUM_HUD weapon-facao`). "Pistol" and "Rounds: 5" after one shot (`DATUM_HUD weapon-pistol`). "stowed" otherwise. The names come from the string tables. The engine's inventory still shows the record names. | |
+| F11 | F11 hides the slice's HUD and shows it again. The engine toggles its own HUD on the same key, and the HUD script hides it again on the next frame (`DATUM_HUD toggle-off`, `toggle-on`, Xvfb only). | |
+| Layout | In both languages at 1280×720, the six regions do not overlap, and every line drawn fits its region. The obstructed and jammed lines were not drawn in the engine. The longer of them, "RTK SOB INTERFERÊNCIA", is about as long as the drawn "FIXA · H 10 mm V 18 mm". | Check the jammed line in the engine with the finale. |
+| The engine's refusal line | The template defines the `sSaveGameDenied` game setting ("You cannot save your game at this time."), and the engine reads its line from it, in every language. A game setting has one value, so it cannot follow the language setting. The slice's localized reason shows on the HUD's message line. | The engine's English line stays beside the slice's. Replacing it needs a copy of the engine's own string mapping. Recorded for the language review in M6. |
 
 ## Candidate interfaces and required proofs
 

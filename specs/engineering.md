@@ -15,7 +15,7 @@ domain/                 pure rules, no openmw.* requires
   perils.lua            difficulty population, trap selection, hunch, sunlight
   creature.lua          creature decisions: patrol, pursuit, attack, retreat, search
   field.lua             field tools and the dodge: facão reach, noises heard, dodge direction, speed and window
-  hud.lua               what the HUD shows: message keys and arguments for reasons and events, progress bars
+  hud.lua               what the HUD shows: message keys and arguments for reasons and events, progress bars, the RTK panel, pending IDs, the weapon line
   timer.lua             clamped steps and completion epsilon
   validate.lua          mission content validation (N07)
   util.lua              deep copy and ordered helpers
@@ -34,7 +34,7 @@ content/                OpenMW data directory for the game (domain/ is staged in
     field.lua           the field tools given once, brush clearing (global)
     mission.lua         mission state, the base setup timer, commands, the survey action, the deployed base and refuge-only saving (global)
     player.lua          jump rule, E as the survey action, footstep and tool noises, the dodge and the damage decision for creature hits (player)
-    hud.lua             the slice's HUD on its own layer: protection, health, message line, progress bar (player)
+    hud.lua             the slice's HUD on its own layer: protection, health, message line, progress bar, pending IDs, RTK panel, weapon line, F11 (player)
   meshes/ textures/ sound/ fonts/
   l10n/DS/en.yaml       English source strings (locale file naming verified in M0a)
   l10n/DS/pt_BR.yaml    Brazilian Portuguese strings

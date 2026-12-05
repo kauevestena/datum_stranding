@@ -29,6 +29,7 @@ local dodging, damaged = false, false
 local allowed = nil   -- the CharGenState last written
 local station = nil   -- the deployed base on B01
 local barShown = false
+local panelSent = nil -- the last RTK panel and pending line sent, as a signature
 
 local STATION = 'ds_base_station'
 
@@ -72,6 +73,19 @@ local function sendProgress(player)
   barShown = bar ~= nil
 end
 
+-- The RTK panel and the pending IDs (M2.2): sent when what they show changes.
+local function sendPanel(player, coverage)
+  local rtk = HUD.rtkPanel(state, def, coverage, false)
+  local pendingKey, pendingArgs = HUD.pending(state, def)
+  local sig = rtk and table.concat({ rtk.status, tostring(rtk.args.h), tostring(rtk.args.v),
+    rtk.base and rtk.base.key or '-', rtk.base and rtk.base.args.d and ('%.1f'):format(rtk.base.args.d) or '-' }, '|')
+    or 'hidden'
+  sig = sig .. '|' .. pendingKey .. '|' .. tostring(pendingArgs.ids)
+  if sig == panelSent then return end
+  panelSent = sig
+  player:sendEvent('DatumHudPanel', { rtk = rtk, pendingKey = pendingKey, pendingArgs = pendingArgs })
+end
+
 local function onUpdate(dt)
   local player = world.players[1]
   if not player or not state then return end
@@ -80,7 +94,7 @@ local function onUpdate(dt)
   if dt <= 0 then return end
   local running = types.Actor.getCurrentSpeed(player) / ENU.UNITS_PER_METRE
     > (def.encounter.player.walkMps + def.encounter.player.runMps) / 2
-  local events = M.update(state, def, {
+  local events, coverage = M.update(state, def, {
     dt = dt, X = enu(player.position), running = running, dodging = dodging,
     weaponDrawn = types.Actor.getStance(player) ~= types.Actor.STANCE.Nothing,
     damaged = damaged,
@@ -89,6 +103,7 @@ local function onUpdate(dt)
   publish(player, events)
   syncStation()
   sendProgress(player)
+  sendPanel(player, coverage)
 end
 
 -- A player action: { action = 'INSTALL' | 'OBSERVE' | 'SUBMIT' | ..., targetId }.
@@ -139,7 +154,7 @@ return {
       end
       commandId = data and data.commandId or 0
       station = data and data.station or nil
-      dodging, damaged, allowed, barShown = false, false, nil, true
+      dodging, damaged, allowed, barShown, panelSent = false, false, nil, true, nil
       -- The player may not be in the world yet: tell them next frame.
       for _, e in ipairs(events) do print('DATUM_MISSION event=' .. e.type .. ' cause=' .. tostring(e.cause)) end
     end,
