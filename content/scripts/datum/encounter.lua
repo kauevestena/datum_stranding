@@ -2,6 +2,8 @@
 -- Each active patrol has one mutant ant, created when the level gains the
 -- patrol and removed when it loses it (perils.populationChange); ants that
 -- stay get the new level's stats live. Each ant runs scripts/datum/creature.lua.
+-- M4a.1: a checkpoint restore puts every ant back at its patrol's start.
+local types = require('openmw.types')
 local world = require('openmw.world')
 local util = require('openmw.util')
 local ENU = require('scripts.datum.enu')
@@ -52,9 +54,9 @@ local function place(ant, at, towards)
     { onGround = true, rotation = util.transform.rotateZ(V.yawTowards(at, towards)) })
 end
 
-local function spawn(id)
+local function spawn(id, at)
   local nodes = patrol(id).nodesM
-  local i = spawnNode(id, playerEnu())
+  local i = at or spawnNode(id, playerEnu())
   local ant = world.createObject(RECORD)
   ant:addScript(SCRIPT, { patrolId = id, level = level, node = i % #nodes + 1 })
   place(ant, nodes[i], nodes[i % #nodes + 1])
@@ -89,6 +91,26 @@ local function populate()
   end
 end
 
+-- A checkpoint restore (M4a.1): every ant of the level back at the first node
+-- of its patrol, patrolling, at full health; a defeated ant comes back.
+local function resetPatrols()
+  for _, id in ipairs(P.population(def, level)) do
+    local ant = ants[id]
+    if ant and (not ant:isValid() or types.Actor.isDead(ant)) then
+      despawn(id)
+      ant = nil
+    end
+    if ant then
+      local nodes = patrol(id).nodesM
+      place(ant, nodes[1], nodes[2])
+      modes[id] = 'patrol'
+      ant:sendEvent('DatumCreatureReset', { node = 2, heal = true })
+    else
+      spawn(id, 1)
+    end
+  end
+end
+
 local function setLevel(newLevel)
   assert(P.isLevel(newLevel), 'unknown difficulty ' .. tostring(newLevel))
   local change = P.populationChange(def, level, newLevel)
@@ -104,6 +126,7 @@ return {
   interfaceName = 'DatumEncounter',
   interface = {
     level = function() return level end,
+    resetPatrols = resetPatrols,
     setLevel = setLevel,
     ants = function() return ants end,
     mode = function(id) return modes[id] end,

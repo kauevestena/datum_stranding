@@ -365,6 +365,32 @@ describe("mission", function()
       assert.is_nil(state.observations.P03)
     end)
 
+    it("stores the field kit the engine reports and hands it back on a restore", function()
+      local state = installed()
+      M.syncKit(state, 4, { BR01 = true })
+      H.run(state, def, def.base.setupSeconds + 0.1, 30, { X = B() })
+      assert.are.equal("ACTIVE", state.base.state)
+      assert.are.equal(4, state.checkpoint.ammo)
+      assert.are.same({ BR01 = true }, state.checkpoint.brushCleared)
+      -- Rounds spent after the checkpoint come back; the brush stays cut.
+      M.syncKit(state, 1, { BR01 = true, BR02 = false })
+      assert.are.same({ BR01 = true }, state.player.brushCleared)
+      local restored = H.hasEvent(M.update(state, def, { dt = 1 / 30, X = B(), incapacitated = true }),
+        "CHECKPOINT_RESTORED")
+      assert.are.equal(4, restored.ammo)
+      assert.are.same({ BR01 = true }, restored.brushCleared)
+      assert.are.equal(4, state.player.ammo)
+    end)
+
+    it("restores the entry checkpoint with the fixture's rounds and the brush uncut", function()
+      local state = M.new(def)
+      M.syncKit(state, 0, { BR01 = true })
+      local restored = H.hasEvent(M.update(state, def, { dt = 1 / 30, X = def.spawnM, incapacitated = true }),
+        "CHECKPOINT_RESTORED")
+      assert.are.same({ "ENTRY", 0, def.encounter.pistol.rounds }, { restored.checkpoint, restored.lost, restored.ammo })
+      assert.are.same({}, restored.brushCleared)
+    end)
+
     it("restores the entry checkpoint before activation", function()
       local state = installed()
       H.run(state, def, 10, 30, { X = B() })

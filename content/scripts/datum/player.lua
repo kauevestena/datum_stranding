@@ -8,7 +8,8 @@
 -- checkpoint autosaves pass through to the menu script. M0b.2: a facão cut clears brush in
 -- reach, and the player's steps, cuts and shots make noises the encounter
 -- director passes to the ants that hear them, and Space (the jump key, with
--- jump disabled) dodges.
+-- jump disabled) dodges. M4a.1: a lethal hit incapacitates (the mission
+-- restores the latest checkpoint) and the restore heals and stows.
 local anim = require('openmw.animation')
 local async = require('openmw.async')
 local camera = require('openmw.camera')
@@ -46,6 +47,14 @@ local function applyControlRules()
   -- Third person only: Tab is the pack status (scripts/datum/plan.lua), not the view switch.
   types.Player.setControlSwitch(self, types.Player.CONTROL_SWITCH.ViewMode, false)
   types.Actor.stats.attributes.speed(self).base = 0
+  -- M4a.1: the surveyor's health is the fixture's (encounter tuning), not the
+  -- template character's: on Medium four hits incapacitate.
+  local health = types.Actor.stats.dynamic.health(self)
+  if health.base ~= def.encounter.player.health then
+    local fresh = health.current >= health.base
+    health.base = def.encounter.player.health
+    if fresh then health.current = health.base end
+  end
   packWorn = false
 end
 
@@ -170,14 +179,22 @@ end))
 -- the refuge its hit deals exactly the fixture's damage, with no armor or
 -- engine difficulty scaling (the built-in handler would apply both). The
 -- first 0.25 s of a dodge ignore creature hits too.
+-- M4a.1: a hit that would take the last health incapacitates instead of
+-- killing: the engine never sees zero health, the mission restores the latest
+-- checkpoint, and hits wait until the restore is done (DatumRestored).
+local incapacitated = false
 I.Combat.addOnHitHandler(function(attack)
   local a = attack.attacker
   if not (a and types.Creature.objectIsInstance(a)) then return end
-  if attack.successful and not protected() and not invulnerable() then
+  if attack.successful and not incapacitated and not protected() and not invulnerable() then
     local damage = attack.damage and attack.damage.health or 0
     local health = types.Actor.stats.dynamic.health(self)
-    health.current = math.max(0, health.current - damage)
-    if damage > 0 then
+    if damage > 0 and health.current - damage <= 0 then
+      incapacitated = true
+      health.current = 1
+      core.sendGlobalEvent('DatumPlayerHurt', { damage = damage, lethal = true })
+    elseif damage > 0 then
+      health.current = health.current - damage
       core.sound.playSound3d('Health Damage', self)
       core.sendGlobalEvent('DatumPlayerHurt', { damage = damage })
     end
@@ -186,10 +203,28 @@ I.Combat.addOnHitHandler(function(attack)
   return false
 end)
 
+-- A checkpoint restore (scripts/datum/mission.lua has moved the player and
+-- reset the kit): full health, the weapon stowed, the restored rounds back in
+-- the pistol if it is still equipped.
+local function restored()
+  incapacitated = false
+  local health = types.Actor.stats.dynamic.health(self)
+  health.current = health.base
+  types.Actor.setStance(self, types.Actor.STANCE.Nothing)
+  local eq = types.Actor.getEquipment(self)
+  local SLOT = types.Actor.EQUIPMENT_SLOT
+  local round = types.Actor.inventory(self):find('ds_pistol_round')
+  if round and eq[SLOT.CarriedRight] and eq[SLOT.CarriedRight].recordId == 'ds_pistol' and not eq[SLOT.Ammunition] then
+    eq[SLOT.Ammunition] = round
+    types.Actor.setEquipment(self, eq)
+  end
+end
+
 return {
   eventHandlers = {
     -- A checkpoint autosave: only a menu script can write it (scripts/datum/menu.lua).
     DatumAutosave = function(e) types.Player.sendMenuEvent(self, 'DatumAutosave', e) end,
+    DatumRestored = restored,
   },
   engineHandlers = {
     onInit = applyControlRules,

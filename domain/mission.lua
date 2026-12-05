@@ -197,6 +197,19 @@ local function disarmTarget(state, def, X)
   return best
 end
 
+-- The field kit as the engine holds it: the pistol rounds in the pack and
+-- the brush patches cleared (a set of patch IDs). The engine owns both; the
+-- mission keeps a copy so each checkpoint stores them with the base and the
+-- ledger, and a restore hands them back (CHECKPOINT_RESTORED).
+function M.syncKit(state, ammo, brushCleared)
+  state.player.ammo = ammo
+  local copy = {}
+  for id, v in pairs(brushCleared or {}) do
+    if v then copy[id] = true end
+  end
+  state.player.brushCleared = copy
+end
+
 -- Restore the latest checkpoint (after incapacitation). Health returns to
 -- maximum, the epoch increases, clues and difficulty persist.
 function M.restoreCheckpoint(state, def, events)
@@ -220,7 +233,8 @@ function M.restoreCheckpoint(state, def, events)
     clearTraps(state)
   end
   event(events, { type = "CHECKPOINT_RESTORED", checkpoint = state.checkpointName,
-                  spawnM = U.deepcopy(cp.spawnM), lost = lost })
+                  spawnM = U.deepcopy(cp.spawnM), lost = lost, ammo = cp.ammo,
+                  brushCleared = U.deepcopy(cp.brushCleared) })
   return events
 end
 
