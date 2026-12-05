@@ -26,6 +26,12 @@
 -- M3.2: activating a clue prop (an activator at a clue's position) collects
 -- the clue; the player's journal (scripts/datum/journal.lua) gets the found
 -- clues whenever they change and after a load.
+--
+-- M4a.1: the mission keeps a copy of the field kit (the rounds and the cleared
+-- brush, scripts/datum/field.lua) so each checkpoint stores it. A lethal hit
+-- (scripts/datum/player.lua) incapacitates the player: the domain restores the
+-- latest checkpoint, and this script puts the world back to it: the player at
+-- its spawn, the kit, the base and every ant of the level at its patrol start.
 local I = require('openmw.interfaces')
 local types = require('openmw.types')
 local util = require('openmw.util')
@@ -40,7 +46,7 @@ local CAN_SAVE, CANNOT_SAVE = -1, 1
 
 local state = nil
 local commandId = 0
-local dodging, damaged = false, false
+local dodging, damaged, incapacitated = false, false, false
 local allowed = nil   -- the CharGenState last written
 local station = nil   -- the deployed base on B01
 local barShown = false
@@ -182,6 +188,26 @@ local function sendPanel(player, coverage)
   player:sendEvent('DatumHudPanel', { rtk = rtk, pendingKey = pendingKey, pendingArgs = pendingArgs })
 end
 
+-- Where a restore puts the player, facing the way they will go: from the
+-- road towards the clearing, from the clearing towards the first point.
+local FACING = { ENTRY = def.clearing.centerM, ACTIVE_BASE = def.points[1].markM }
+
+local lastRestore = nil   -- the last CHECKPOINT_RESTORED event, for probes
+local function restoreWorld(player, e)
+  lastRestore = e
+  local p = V.toEngine(e.spawnM)
+  local cx, cy = ENU.cellOf(p)
+  player:teleport(world.getExteriorCell(cx, cy), util.vector3(p[1], p[2], p[3] + 100), {
+    onGround = true,
+    rotation = util.transform.rotateZ(V.yawTowards(e.spawnM, FACING[e.checkpoint] or def.clearing.centerM)),
+  })
+  if I.DatumField then I.DatumField.restore(player, e.brushCleared or {}, e.ammo) end
+  if I.DatumEncounter then I.DatumEncounter.resetPatrols() end
+  player:sendEvent('DatumRestored', { checkpoint = e.checkpoint, lost = e.lost })
+  print(('DATUM_RECOVERY restored checkpoint=%s lost=%d ammo=%d epoch=%d incapacitations=%d'):format(
+    e.checkpoint, e.lost, e.ammo, state.epoch, state.incapacitations))
+end
+
 local function onUpdate(dt)
   local player = world.players[1]
   if not player or not state then return end
@@ -194,15 +220,22 @@ local function onUpdate(dt)
   syncStation()
   syncPack(player)
   if dt <= 0 then return end
+  if I.DatumField then M.syncKit(state, I.DatumField.rounds(player), I.DatumField.clearedSet()) end
   local events, coverage = M.update(state, def, {
     dt = dt, X = enu(player.position), running = isRunning(player), dodging = dodging,
-    weaponDrawn = weaponDrawn(player), damaged = damaged,
+    weaponDrawn = weaponDrawn(player), damaged = damaged, incapacitated = incapacitated,
   })
-  damaged = false
+  local wasIncapacitated = incapacitated
+  damaged, incapacitated = false, false
   publish(player, events)
+  local restoredNow = false
   for _, e in ipairs(events) do
     if e.type == 'CHECKPOINT_CREATED' then requestAutosave(player, e.checkpoint) end
+    if e.type == 'CHECKPOINT_RESTORED' then restoreWorld(player, e) restoredNow = true end
   end
+  -- After the report there is no checkpoint to return to (M5): the player
+  -- only gets their health back.
+  if wasIncapacitated and not restoredNow then player:sendEvent('DatumRestored', {}) end
   syncStation()
   syncPack(player)
   sendProgress(player)
@@ -272,6 +305,8 @@ return {
     state = function() return state end,
     -- The deployed base on B01, or nil while it is in the pack.
     station = function() return station end,
+    -- The last checkpoint restore's event (checkpoint, lost, ammo, brush), or nil.
+    lastRestore = function() return lastRestore end,
   },
   engineHandlers = {
     onInit = function() state = M.new(def) end,
@@ -293,7 +328,7 @@ return {
       lastBase = data and data.lastBase or state.base.state
       entrySaved = not data or data.entrySaved ~= false
       autosave = nil
-      dodging, damaged, allowed, barShown, panelSent, journalSent = false, false, nil, true, nil, nil
+      dodging, damaged, incapacitated, allowed, barShown, panelSent, journalSent = false, false, false, nil, true, nil, nil
       planSent = nil
       -- The player may not be in the world yet: tell them next frame.
       for _, e in ipairs(events) do print('DATUM_MISSION event=' .. e.type .. ' cause=' .. tostring(e.cause)) end
@@ -307,6 +342,9 @@ return {
       autosave = nil
     end,
     DatumDodge = function(e) dodging = e.phase == 'start' end,
-    DatumPlayerHurt = function() damaged = true end,
+    DatumPlayerHurt = function(e)
+      damaged = true
+      if e.lethal then incapacitated = true end
+    end,
   },
 }

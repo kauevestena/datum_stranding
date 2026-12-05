@@ -450,6 +450,71 @@ local function surveyCommand(e)
   end
 end
 
+-- M4a.1: incapacitation and the checkpoint restore. 'mark' notes what must
+-- persist through the restore; 'check' compares the world with the checkpoint.
+local marked = nil
+local function recoveryCommand(e)
+  local def = require('domain.fixtures.relay_01')
+  local Mi = I.DatumMission.state()
+  local player = world.players[1]
+  local inv = types.Actor.inventory(player)
+  if e.cmd == 'mark' then
+    local clues = 0
+    for _ in pairs(Mi.clues) do clues = clues + 1 end
+    marked = { epoch = Mi.epoch, incapacitations = Mi.incapacitations, elapsed = Mi.elapsedActive,
+      difficulty = Mi.difficulty, clues = clues }
+  elseif e.cmd == 'spend' then
+    local r = inv:find('ds_pistol_round')
+    if r then r:remove(1) end
+  elseif e.cmd == 'give' then
+    world.createObject('ds_pistol_round', e.n):moveInto(inv)
+  elseif e.cmd == 'check' and marked then
+    local fails = {}
+    local function check(cond, what) if not cond then fails[#fails + 1] = what end end
+    local r = I.DatumMission.lastRestore()
+    local cp = e.checkpoint
+    local spawn = cp == 'ENTRY' and def.spawnM or def.checkpointSpawnM
+    local clues = 0
+    for _ in pairs(Mi.clues) do clues = clues + 1 end
+    check(r and r.checkpoint == cp and r.lost == e.lost, 'event')
+    check(Mi.phase == (cp == 'ENTRY' and 'APPROACH' or 'SURVEY'), 'phase')
+    check(Mi.base.state == (cp == 'ENTRY' and 'CARRIED' or 'ACTIVE'), 'base')
+    check(Mi.observationCount == 0, 'ledger')
+    check(Mi.epoch == marked.epoch + 1 and Mi.incapacitations == marked.incapacitations + 1, 'epoch')
+    check(Mi.difficulty == marked.difficulty and Mi.elapsedActive >= marked.elapsed and clues == marked.clues, 'persisted')
+    local d = distH(enu(player), spawn)
+    check(d < 1.5, 'spawn')
+    local health = types.Actor.stats.dynamic.health(player)
+    check(health.current == health.base, 'health')
+    local rounds = inv:countOf('ds_pistol_round')
+    local wantRounds = e.rounds or Mi.checkpoint.ammo
+    check(rounds == wantRounds and (e.notRounds == nil or rounds ~= e.notRounds), 'rounds')
+    local brush = I.DatumField.cleared('BR01')
+    check(brush == e.brush, 'brush')
+    local station = I.DatumMission.station()
+    check((station ~= nil) == (cp ~= 'ENTRY'), 'station')
+    check(inv:countOf('ds_base_receiver') == (cp == 'ENTRY' and 1 or 0), 'receiver')
+    local antsLine = {}
+    for _, id in ipairs(require('domain.perils').population(def, I.DatumEncounter.level())) do
+      local ant = I.DatumEncounter.ants()[id]
+      local nodes
+      for _, pt in ipairs(def.layout.patrols) do if pt.id == id then nodes = pt.nodesM end end
+      local ok = ant ~= nil and ant:isValid() and not types.Actor.isDead(ant)
+      local h = ok and types.Actor.stats.dynamic.health(ant)
+      local at = ok and distH(enu(ant), nodes[1]) or -1
+      ok = ok and h.current == h.base and I.DatumEncounter.mode(id) == 'patrol' and at < 4
+      check(ok, 'ant ' .. id)
+      antsLine[#antsLine + 1] = ('%s:%s/%.0f/%.1fm'):format(id, tostring(I.DatumEncounter.mode(id)),
+        h and h.current or -1, at)
+    end
+    print(('DATUM_RECOVERY %s ok=%s checkpoint=%s lost=%s phase=%s base=%s obs=%d epoch=%d incapacitations=%d level=%s spawn=%.2fm health=%.0f/%.0f rounds=%d/%d brush=%s station=%s receiver=%d ants=%s fails=%s'):format(
+      e.label, tostring(#fails == 0), tostring(r and r.checkpoint), tostring(r and r.lost), Mi.phase, Mi.base.state,
+      Mi.observationCount, Mi.epoch, Mi.incapacitations, Mi.difficulty, d, health.current, health.base, rounds, wantRounds,
+      tostring(brush), tostring(station ~= nil), inv:countOf('ds_base_receiver'), table.concat(antsLine, ','),
+      table.concat(fails, ',')))
+  end
+end
+
 return {
   engineHandlers = {
     onUpdate = onUpdate,
@@ -462,5 +527,6 @@ return {
   },
   eventHandlers = { DatumTeleport = teleportPlayer, DatumAnt = antCommand, DatumKit = kitCommand,
     DatumEnc = encReport, DatumCreatureMode = encMode, DatumTools = toolsCommand,
-    DatumCreatureHurt = creatureHurt, DatumPersist = persistCommand, DatumSurvey = surveyCommand },
+    DatumCreatureHurt = creatureHurt, DatumPersist = persistCommand, DatumSurvey = surveyCommand,
+    DatumRecovery = recoveryCommand },
 }
