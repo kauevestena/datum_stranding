@@ -19,6 +19,9 @@
 -- active-base checkpoint (activation) are also written as autosaves, by the
 -- menu script (scripts/datum/menu.lua), with the save gate held open until
 -- the save is written.
+--
+-- M3.1: a command sees the same running state as the update, so Observe
+-- while running is refused with its reason.
 local types = require('openmw.types')
 local util = require('openmw.util')
 local world = require('openmw.world')
@@ -46,6 +49,15 @@ local entrySaved = false  -- the entry checkpoint's autosave was requested
 local autosave = nil      -- { checkpoint, left } while a checkpoint autosave is pending
 
 local function enu(p) return ENU.toEnu(ENU.VALLEY_ORIGIN, { p.x, p.y, p.z }) end
+
+-- Running: faster than halfway between the fixture's walk and run speeds.
+local function isRunning(player)
+  return types.Actor.getCurrentSpeed(player) / ENU.UNITS_PER_METRE
+    > (def.encounter.player.walkMps + def.encounter.player.runMps) / 2
+end
+local function weaponDrawn(player)
+  return types.Actor.getStance(player) ~= types.Actor.STANCE.Nothing
+end
 
 local function publish(player, events)
   if player and #events > 0 then player:sendEvent('DatumMissionEvents', { events = events }) end
@@ -143,12 +155,9 @@ local function onUpdate(dt)
   syncStation()
   syncPack(player)
   if dt <= 0 then return end
-  local running = types.Actor.getCurrentSpeed(player) / ENU.UNITS_PER_METRE
-    > (def.encounter.player.walkMps + def.encounter.player.runMps) / 2
   local events, coverage = M.update(state, def, {
-    dt = dt, X = enu(player.position), running = running, dodging = dodging,
-    weaponDrawn = types.Actor.getStance(player) ~= types.Actor.STANCE.Nothing,
-    damaged = damaged,
+    dt = dt, X = enu(player.position), running = isRunning(player), dodging = dodging,
+    weaponDrawn = weaponDrawn(player), damaged = damaged,
   })
   damaged = false
   publish(player, events)
@@ -168,8 +177,7 @@ local function command(e)
   commandId = commandId + 1
   local result = M.command(state, def,
     { missionId = state.missionId, epoch = state.epoch, id = commandId, action = e.action, targetId = e.targetId },
-    { X = enu(player.position), weaponDrawn = types.Actor.getStance(player) ~= types.Actor.STANCE.Nothing,
-      running = false, dodging = dodging })
+    { X = enu(player.position), weaponDrawn = weaponDrawn(player), running = isRunning(player), dodging = dodging })
   print(('DATUM_MISSION command=%s ok=%s reason=%s'):format(e.action, tostring(result.ok), tostring(result.reason)))
   publish(player, result.events)
   syncStation()

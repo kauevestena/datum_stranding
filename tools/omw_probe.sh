@@ -151,6 +151,14 @@ grep -q "DATUM_CHECKPOINT saved ok=true" "$log" || { echo "ACTIVATION DID NOT WR
 for check in observe-approach wrong-phase setup reset missing rtk-nobase rtk-fix rtk-range weapon-facao weapon-pistol; do
   grep -q "DATUM_HUD $check ok=true" "$log" || { echo "HUD CHECK FAILED: $check"; status=1; }
 done
+# M3.1: the five marks observed in the engine, against the golden cases.
+for id in P01 P02 P03 P04 P05; do
+  grep -q "DATUM_OBS $id ok=true" "$log" || { echo "OBSERVATION CHECK FAILED: $id"; status=1; }
+done
+grep -q "DATUM_SURVEY .*ok=true" "$log" || { echo "SURVEY DID NOT REACH THE RETURN"; status=1; }
+for check in hands-busy outside-tolerance observing cancelled interrupted obstructed return already-recorded; do
+  grep -q "DATUM_HUD $check ok=true" "$log" || { echo "SURVEY HUD CHECK FAILED: $check"; status=1; }
+done
 # The save checks press F5 and F9 in the game window: Xvfb only.
 if [ "$display" = xvfb ]; then
   for check in "SAVE refused" "SAVE refuge" "LOAD restored" "TIMER activated" "HUD refused" "HUD toggle-off" "HUD toggle-on"; do

@@ -95,6 +95,22 @@ describe("mission", function()
       assert.are.equal("RETURN", state.phase)
     end)
 
+    it("prompts the return to the base once, on the fifth acceptance", function()
+      local state = H.surveying(def)
+      for i = 1, 4 do H.observe(state, def, ORDER[i]) end
+      local X = H.point(def, ORDER[5]).markM
+      assert.is_true(M.command(state, def, H.cmd(state, "OBSERVE"), { X = X }).ok)
+      local prompts = {}
+      for _ = 1, 3 * 60 do
+        for _, e in ipairs(M.update(state, def, { dt = 1 / 60, X = X })) do
+          if e.type == "RETURN_PROMPT" then prompts[#prompts + 1] = e end
+        end
+      end
+      assert.are.equal(1, #prompts)
+      assert.are.equal("B01", prompts[1].baseId)
+      assert.are.equal("RETURN", state.phase)
+    end)
+
     it("completes on the update that reaches 2 s, at any rate", function()
       for _, hz in ipairs({ 30, 60, 120 }) do
         local state = H.surveying(def)

@@ -138,7 +138,7 @@ local function commitObservation(state, def, events)
   event(events, { type = "OBSERVATION_ACCEPTED", pointId = p.id })
   if state.observationCount == requiredCount(def) then
     state.phase = "RETURN"
-    event(events, { type = "RETURN_PROMPT" })
+    event(events, { type = "RETURN_PROMPT", baseId = def.base.id })
   end
 end
 

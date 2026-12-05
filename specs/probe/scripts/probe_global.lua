@@ -385,6 +385,39 @@ local function persistCommand(e)   -- e.since: seconds since the load (restored)
   end
 end
 
+-- M3.1: an observation recorded in the engine against the fixture's golden
+-- case at that mark (same position and cover class): class, H, V and the
+-- baseline, with the ground mark reduced exactly.
+local function surveyCommand(e)
+  local Mi = I.DatumMission.state()
+  if e.cmd == 'obs' then
+    local o, p, g = Mi.observations[e.id], nil, nil
+    for _, q in ipairs(def.points) do if q.id == e.id then p = q end end
+    for _, c in ipairs(def.goldenCases) do
+      local m = c.offsetM
+      if p and m[1] == p.markM[1] and m[2] == p.markM[2] and m[3] == p.markM[3] and c.coverClass == p.coverClass then g = c end
+    end
+    local ok, why = o ~= nil and g ~= nil, (o and '' or 'not recorded;') .. (g and '' or 'no golden case;')
+    if ok then
+      local function check(cond, what) if not cond then ok, why = false, why .. what .. ';' end end
+      check(o.class == g.expected, 'class')
+      check(math.abs(o.H - g.expectedMm[1]) < 0.1 and math.abs(o.V - g.expectedMm[2]) < 0.1, 'H/V')
+      check(not g.expectedBaselineM or math.abs(o.baselineM - g.expectedBaselineM) < 0.1, 'baseline')
+      check(o.baseId == def.base.id, 'base')
+      for i = 1, 3 do check(math.abs(o.groundM[i] - p.markM[i]) < 0.001, 'ground') end
+    end
+    print(('DATUM_OBS %s ok=%s why=%s class=%s H=%.3f V=%.3f d=%.3f expected=%s %s/%s'):format(e.id, tostring(ok), why,
+      o and o.class or '-', o and o.H or -1, o and o.V or -1, o and o.baselineM or -1, g and g.expected or '-',
+      g and tostring(g.expectedMm[1]) or '-', g and tostring(g.expectedMm[2]) or '-'))
+  elseif e.cmd == 'done' then
+    local n = 0
+    for _ in pairs(Mi.observations) do n = n + 1 end
+    local ok = n == #def.points and Mi.observationCount == #def.points and Mi.phase == 'RETURN'
+    print(('DATUM_SURVEY order=%s ok=%s recorded=%d count=%d phase=%s'):format(e.order, tostring(ok), n,
+      Mi.observationCount, Mi.phase))
+  end
+end
+
 return {
   engineHandlers = {
     onUpdate = onUpdate,
@@ -397,5 +430,5 @@ return {
   },
   eventHandlers = { DatumTeleport = teleportPlayer, DatumAnt = antCommand, DatumKit = kitCommand,
     DatumEnc = encReport, DatumCreatureMode = encMode, DatumTools = toolsCommand,
-    DatumCreatureHurt = creatureHurt, DatumPersist = persistCommand },
+    DatumCreatureHurt = creatureHurt, DatumPersist = persistCommand, DatumSurvey = surveyCommand },
 }

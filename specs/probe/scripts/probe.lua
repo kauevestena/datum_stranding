@@ -850,6 +850,134 @@ local function persistSteps(steps)
       lockInput(false)
     end })
 end
+-- M3.1: the five marks, observed with E after the base is active: each
+-- recorded observation against the fixture's golden case, and on the way the
+-- reasons a player meets at a mark, a cancelled and an interrupted dwell,
+-- the obstructed stance at P04 and the return objective. English runs the
+-- fixture order and Brazilian Portuguese the reverse, so CI covers two orders.
+local function surveySteps(steps)
+  local Actor = types.Actor
+  local L = core.l10n('DS')
+  local reverse = L('hud.pending.none') ~= 'All points recorded'
+  local order = {}
+  for i, p in ipairs(def.points) do order[reverse and (#def.points + 1 - i) or i] = p end
+  local function press() input.activateTrigger('Activate') end
+  local function survey(cmd, e) e = e or {} e.cmd = cmd core.sendGlobalEvent('DatumSurvey', e) end
+  local function stand(at, towards)
+    stop()
+    local q = V.toEngine(at)
+    teleportTo({ q[1], q[2], q[3] + 100 }, true, V.yawTowards(at, towards))
+  end
+  local function draw()
+    Actor.setEquipment(self, { [Actor.EQUIPMENT_SLOT.CarriedRight] = Actor.inventory(self):find('ds_facao') })
+    Actor.setStance(self, Actor.STANCE.Weapon)
+  end
+  local function stow() Actor.setStance(self, Actor.STANCE.Nothing) end
+  local function off(m, dx, dy) return { m[1] + dx, m[2] + dy, m[3] } end
+  local function shotAfter(name, delay)
+    return function(st)
+      if not st.shot and t - stepStart > delay then st.shot = true print('DATUM_SHOT ' .. name) end
+    end
+  end
+  -- Press E and wait for the dwell to start, then for its end.
+  -- After the last point the return objective replaces the accepted line.
+  local function observe(id, shot, last)
+    table.insert(steps, { dur = 1.0, start = function() missionEv = {} press() end,
+      done = function() return missionEv.DWELL_STARTED ~= nil end })
+    table.insert(steps, { dur = 4.0, tick = shot and shotAfter(shot, 0.8) or nil, start = function() end,
+      done = function() return missionEv.OBSERVATION_ACCEPTED ~= nil end })
+    table.insert(steps, { dur = 0.6, start = function()
+        survey('obs', { id = id })
+        if last then
+          hud('return', function(v)
+            return v.messageKey == 'hud.message.returnPrompt' and v.pending == L('hud.pending.none')
+          end)
+        else
+          hud('accepted-' .. id, function(v)
+            return v.messageKey == 'hud.state.ACCEPTED' and not v.pending:find(id, 1, true)
+          end)
+        end
+      end })
+  end
+  local special = {
+    -- Hands busy, then off the mark: both refused with their reasons.
+    P01 = function(p)
+      table.insert(steps, { dur = 0.8, start = draw })
+      table.insert(steps, { dur = 1.0, start = press })
+      table.insert(steps, { dur = 0.5, start = function()
+          hud('hands-busy', function(v) return v.messageKey == 'hud.reason.HANDS_BUSY' end)
+          stow()
+          stand(off(p.markM, -1.5, 0), p.markM)
+        end })
+      table.insert(steps, { dur = 1.0, start = function() end })
+      table.insert(steps, { dur = 1.0, start = press })
+      table.insert(steps, { dur = 0.5, start = function()
+          hud('outside-tolerance', function(v) return v.messageKey == 'hud.reason.OUTSIDE_TOLERANCE' end)
+          stand(p.markM, def.base.markM)
+        end })
+      table.insert(steps, { dur = 1.0, start = function() end })
+    end,
+    -- E during the dwell cancels it; the point stays pending.
+    P02 = function(p)
+      table.insert(steps, { dur = 1.0, start = function() missionEv = {} press() end,
+        done = function() return missionEv.DWELL_STARTED ~= nil end })
+      table.insert(steps, { dur = 0.6, start = function()
+          hud('observing', function(v) return v.progressKind == 'dwell' end)
+        end })
+      table.insert(steps, { dur = 1.0, start = press, done = function() return missionEv.DWELL_CANCELLED ~= nil end })
+      table.insert(steps, { dur = 0.5, start = function()
+          hud('cancelled', function(v)
+            return v.messageKey == 'hud.message.dwellCancelled' and v.pending:find(p.id, 1, true) ~= nil
+              and v.progressKind == nil
+          end)
+        end })
+    end,
+    -- Drawing the facão interrupts the dwell, with its cause.
+    P03 = function(p)
+      table.insert(steps, { dur = 1.0, start = function() missionEv = {} press() end,
+        done = function() return missionEv.DWELL_STARTED ~= nil end })
+      table.insert(steps, { dur = 0.5, start = function() end })
+      table.insert(steps, { dur = 1.5, start = draw, done = function() return missionEv.DWELL_INTERRUPTED ~= nil end })
+      table.insert(steps, { dur = 0.8, start = function()
+          hud('interrupted', function(v)
+            return v.messageKey == 'hud.message.dwellInterrupted' and v.pending:find(p.id, 1, true) ~= nil
+          end)
+          stow()
+        end })
+    end,
+    -- On the obstructed patch the reading is LOW_QUALITY; the mark itself,
+    -- half a metre west, is clear.
+    P04 = function(p)
+      local patch = def.obstructedPatch.centerM
+      table.insert(steps, { dur = 1.0, tick = shotAfter('survey-obstructed', 0.7),
+        start = function() stand(patch, off(patch, -5, 0)) end })
+      table.insert(steps, { dur = 1.0, start = press })
+      table.insert(steps, { dur = 0.5, start = function()
+          hud('obstructed', function(v) return v.messageKey == 'hud.reason.LOW_QUALITY' end)
+          stand(p.markM, off(p.markM, -5, 0))
+        end })
+      table.insert(steps, { dur = 1.0, start = function() end })
+    end,
+  }
+  table.insert(steps, { dur = 0.5, start = function()
+      lockInput(true)
+      print('DATUM_SURVEY start order=' .. (reverse and 'reverse' or 'fixture'))
+    end })
+  for i, p in ipairs(order) do
+    table.insert(steps, { dur = 1.2, start = function() stand(p.markM, def.base.markM) end })
+    if special[p.id] then special[p.id](p) end
+    observe(p.id, i == 1 and 'survey-observing' or nil, i == #order)
+  end
+  table.insert(steps, { dur = 1.2, tick = shotAfter('survey-return', 0.2), start = function()
+      survey('done', { order = reverse and 'reverse' or 'fixture' })
+    end })
+  -- A recorded point is refused with its reason.
+  table.insert(steps, { dur = 1.0, start = press })
+  table.insert(steps, { dur = 0.2, start = function()
+      hud('already-recorded', function(v) return v.messageKey == 'hud.reason.ALREADY_RECORDED' end)
+      lockInput(false)
+    end })
+end
 -- M0a.2e: the survey kit. The base station stands on B01 and the player wears
 -- the rover pack, attached to the root bone so the pack keeps its antenna level.
 local function kitSteps(steps)
@@ -876,6 +1004,7 @@ encounterSteps(STEPS)
 toolSteps(STEPS)
 dodgeSteps(STEPS)
 persistSteps(STEPS)
+surveySteps(STEPS)
 locomotionSteps(STEPS)
 fontSteps(STEPS)
 viewSteps(STEPS)
