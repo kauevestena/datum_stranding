@@ -11,6 +11,7 @@
 -- jump disabled) dodges.
 local anim = require('openmw.animation')
 local async = require('openmw.async')
+local camera = require('openmw.camera')
 local core = require('openmw.core')
 local input = require('openmw.input')
 local self = require('openmw.self')
@@ -25,14 +26,18 @@ local def = require('domain.fixtures.relay_01')
 -- a dodge raises it.
 -- M2.3: the surveyor wears the rover pack, attached to the root bone so its
 -- antenna stays level (M0a.2e). It is attached on the first update after a
--- start, a load or a cell change: added from onInit, it did not show.
+-- start, a load or a cell change, and again when the view changes between
+-- first person and the others: the engine rebuilds the player's model then
+-- and drops its effects.
 local PACK_VFX = 'datum_rover_pack'
 local packWorn = false
+local packFirstPerson = nil
 local function wearPack()
   anim.removeVfx(self, PACK_VFX)
   anim.addVfx(self, types.Static.records['ds_rover_pack'].model,
     { boneName = 'Bip01', loop = true, vfxId = PACK_VFX, useAmbientLight = false })
   packWorn = true
+  packFirstPerson = camera.getMode() == camera.MODE.FirstPerson
 end
 
 local function applyControlRules()
@@ -189,7 +194,7 @@ return {
     onLoad = applyControlRules,
     onActive = applyControlRules,
     onUpdate = function(dt)
-      if not packWorn then wearPack() end
+      if not packWorn or packFirstPerson ~= (camera.getMode() == camera.MODE.FirstPerson) then wearPack() end
       if dt <= 0 then return end
       updateDodge(dt)
       footsteps(dt)
