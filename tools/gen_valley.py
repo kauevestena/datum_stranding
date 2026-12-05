@@ -431,11 +431,14 @@ def game_settings(fx):
     fMinWalkSpeed + Speed/100 * (fMaxWalkSpeed - fMinWalkSpeed), and run is walk
     * (Athletics/100 * fAthleticsRunBonus + fBaseRunMultiplier). With the
     player's Speed held at 0 (scripts/datum/player.lua) walk is fMinWalkSpeed,
-    and Athletics never matters. Creatures keep their own settings."""
+    and Athletics never matters. The slice has no encumbrance: the engine
+    slows walk by fEncumberedMoveEffect times the carried share of capacity,
+    and the base receiver in the pack took 1.5 % off it (M2.3), so that
+    setting is 0. Creatures keep their own settings."""
     p = fx["encounter"]["player"]
     walk = p["walkMps"] * UNITS_PER_METRE
     return [("fMinWalkSpeed", walk), ("fMaxWalkSpeed", walk * MAX_WALK_FACTOR), ("fAthleticsRunBonus", 0.0),
-            ("fBaseRunMultiplier", p["runMps"] / p["walkMps"])]
+            ("fBaseRunMultiplier", p["runMps"] / p["walkMps"]), ("fEncumberedMoveEffect", 0.0)]
 
 
 # The template's start script runs EnableMenus while CharGenState is not -1,
