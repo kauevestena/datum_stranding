@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "missionId": "relay-01",
+  "purpose": "authoring contract; not runtime schema",
+  "mode": "optional_read_only_debrief",
+  "lessons": [
+    {
+      "id": "rtk",
+      "titleKey": "report.lesson.rtk.title",
+      "realKey": "report.lesson.rtk.real",
+      "fictionKey": "report.lesson.rtk.fiction",
+      "questionKey": "report.lesson.rtk.question",
+      "choices": [
+        {
+          "id": "1",
+          "key": "report.lesson.rtk.choice.1"
+        },
+        {
+          "id": "2",
+          "key": "report.lesson.rtk.choice.2"
+        }
+      ],
+      "correctChoice": "1",
+      "feedbackKey": "report.lesson.rtk.feedback",
+      "interaction": {
+        "type": "compare_footprints",
+        "exampleIds": [
+          "range_boundary",
+          "range_outside"
+        ]
+      },
+      "bindings": {}
+    },
+    {
+      "id": "planning",
+      "titleKey": "report.lesson.planning.title",
+      "realKey": "report.lesson.planning.real",
+      "fictionKey": "report.lesson.planning.fiction",
+      "questionKey": "report.lesson.planning.question",
+      "choices": [
+        {
+          "id": "1",
+          "key": "report.lesson.planning.choice.1"
+        },
+        {
+          "id": "2",
+          "key": "report.lesson.planning.choice.2"
+        }
+      ],
+      "correctChoice": "2",
+      "feedbackKey": "report.lesson.planning.feedback",
+      "interaction": {
+        "type": "compare_rows",
+        "exampleIds": [
+          "nominal_B01",
+          "nominal_A01"
+        ],
+        "default": "actual_and_alternative",
+        "show": [
+          "baselineM",
+          "H",
+          "V",
+          "class"
+        ],
+        "showPrecisionDecimalsForP02": 3
+      },
+      "bindings": {
+        "actual": "report.observations",
+        "alternative": "report.planning.points",
+        "actualGood": "report.goodCount",
+        "alternativeGood": "report.planning.goodCount",
+        "actualLongest": "report.longestBaselineM",
+        "alternativeLongest": "report.planning.longestBaselineM"
+      }
+    },
+    {
+      "id": "canopy",
+      "titleKey": "report.lesson.canopy.title",
+      "realKey": "report.lesson.canopy.real",
+      "fictionKey": "report.lesson.canopy.fiction",
+      "questionKey": "report.lesson.canopy.question",
+      "choices": [
+        {
+          "id": "1",
+          "key": "report.lesson.canopy.choice.1"
+        },
+        {
+          "id": "2",
+          "key": "report.lesson.canopy.choice.2"
+        }
+      ],
+      "correctChoice": "2",
+      "feedbackKey": "report.lesson.canopy.feedback",
+      "interaction": {
+        "type": "toggle_examples",
+        "exampleIds": [
+          "p04_open",
+          "p04_patch",
+          "p04_same_distance_severe"
+        ]
+      },
+      "bindings": {}
+    },
+    {
+      "id": "bias",
+      "titleKey": "report.lesson.bias.title",
+      "realKey": "report.lesson.bias.real",
+      "fictionKey": "report.lesson.bias.fiction",
+      "questionKey": "report.lesson.bias.question",
+      "choices": [
+        {
+          "id": "1",
+          "key": "report.lesson.bias.choice.1"
+        },
+        {
+          "id": "2",
+          "key": "report.lesson.bias.choice.2"
+        }
+      ],
+      "correctChoice": "2",
+      "feedbackKey": "report.lesson.bias.feedback",
+      "interaction": {
+        "type": "toggle_overlay",
+        "exampleIds": [
+          "reference_original",
+          "reference_shift_east"
+        ],
+        "default": "original",
+        "axis": "E",
+        "shiftM": 2,
+        "readOnly": true
+      },
+      "bindings": {}
+    },
+    {
+      "id": "fence",
+      "titleKey": "report.lesson.fence.title",
+      "realKey": "report.lesson.fence.real",
+      "fictionKey": "report.lesson.fence.fiction",
+      "questionKey": "report.lesson.fence.question",
+      "choices": [
+        {
+          "id": "1",
+          "key": "report.lesson.fence.choice.1"
+        },
+        {
+          "id": "2",
+          "key": "report.lesson.fence.choice.2"
+        },
+        {
+          "id": "3",
+          "key": "report.lesson.fence.choice.3"
+        }
+      ],
+      "correctChoice": "1",
+      "feedbackKey": "report.lesson.fence.feedback",
+      "interaction": {
+        "type": "toggle_overlay",
+        "exampleIds": [
+          "reference_original",
+          "reference_shift_east"
+        ],
+        "show": [
+          "segmentLengthsM",
+          "horizontalLengthM"
+        ],
+        "readOnly": true
+      },
+      "bindings": {
+        "actualLength": "report.fenceLine.lengthM",
+        "worstH": "report.fenceLine.worstHMm"
+      }
+    },
+    {
+      "id": "has",
+      "titleKey": "report.lesson.has.title",
+      "realKey": "report.lesson.has.real",
+      "fictionKey": "report.lesson.has.fiction",
+      "questionKey": "report.lesson.has.question",
+      "choices": [
+        {
+          "id": "1",
+          "key": "report.lesson.has.choice.1"
+        },
+        {
+          "id": "2",
+          "key": "report.lesson.has.choice.2"
+        }
+      ],
+      "correctChoice": "2",
+      "feedbackKey": "report.lesson.has.feedback",
+      "interaction": {
+        "type": "concept_choice",
+        "exampleIds": []
+      },
+      "bindings": {}
+    }
+  ],
+  "commonKeys": {
+    "title": "report.lesson.title",
+    "next": "report.lesson.next",
+    "back": "report.lesson.back",
+    "reveal": "report.lesson.reveal",
+    "retry": "report.lesson.retry",
+    "close": "report.lesson.close",
+    "example": "report.lesson.example",
+    "actual": "report.lesson.actual",
+    "real": "report.lesson.real",
+    "fiction": "report.lesson.fiction",
+    "correct": "report.lesson.correct",
+    "incorrect": "report.lesson.incorrect"
+  },
+  "consequenceKeys": {
+    "PATCH_OBSTRUCTION": "report.lesson.consequence.patch",
+    "OUT_OF_RANGE_FOOTPRINT": "report.lesson.consequence.range",
+    "LONGEST_BASELINE": "report.lesson.consequence.longest",
+    "REFERENCE_BIAS": "report.lesson.consequence.bias"
+  },
+  "supplementalKeys": {
+    "planning.summary": "report.lesson.planning.summary",
+    "planning.threshold": "report.lesson.planning.threshold",
+    "bias.original": "report.lesson.bias.original",
+    "bias.shifted": "report.lesson.bias.shifted",
+    "fence.actual": "report.lesson.fence.actual",
+    "row": "report.lesson.row",
+    "coords": "report.lesson.coords",
+    "fence.segments": "report.lesson.fence.segments"
+  },
+  "gradeKeys": {
+    "GOOD": "report.lesson.grade.good",
+    "USABLE": "report.lesson.grade.usable",
+    "LOW_QUALITY": "report.lesson.grade.low_quality",
+    "OUT_OF_RANGE": "report.lesson.grade.out_of_range"
+  },
+  "exampleLabelKeys": {
+    "nominal_B01": "report.lesson.planning.nominal_b",
+    "nominal_A01": "report.lesson.planning.nominal_a",
+    "reference_original": "report.lesson.bias.original",
+    "reference_shift_east": "report.lesson.bias.shifted",
+    "p04_open": "report.lesson.canopy.open",
+    "p04_patch": "report.lesson.canopy.patch",
+    "p04_same_distance_severe": "report.lesson.canopy.same_distance",
+    "range_boundary": "report.lesson.rtk.boundary",
+    "range_outside": "report.lesson.rtk.outside"
+  }
+}
