@@ -9,7 +9,9 @@
 -- reach, and the player's steps, cuts and shots make noises the encounter
 -- director passes to the ants that hear them, and Space (the jump key, with
 -- jump disabled) dodges. M4a.1: a lethal hit incapacitates (the mission
--- restores the latest checkpoint) and the restore heals and stows.
+-- restores the latest checkpoint) and the restore heals and stows. M4a.4:
+-- the engine's rest window never stays open: resting would move the fixed
+-- clock, heal outside the refuge and write the engine's rest autosave.
 local anim = require('openmw.animation')
 local async = require('openmw.async')
 local camera = require('openmw.camera')
@@ -248,6 +250,14 @@ return {
     -- A checkpoint autosave: only a menu script can write it (scripts/datum/menu.lua).
     DatumAutosave = function(e) types.Player.sendMenuEvent(self, 'DatumAutosave', e) end,
     DatumRestored = restored,
+    -- The slice has no rest (specs/controls-and-hud.md): the rest key and a
+    -- bed alike close at once, before any hour passes.
+    UiModeChanged = function(e)
+      if e.newMode == 'Rest' then
+        I.UI.removeMode('Rest')
+        print('DATUM_REST closed')
+      end
+    end,
   },
   engineHandlers = {
     onInit = applyControlRules,

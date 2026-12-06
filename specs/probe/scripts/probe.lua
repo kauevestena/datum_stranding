@@ -591,6 +591,8 @@ end
 -- M0b.2: the dodge, on the Jump trigger as Space would fire it: forward,
 -- backward from standing and to the left, the cooldown, the invulnerable
 -- window against creature hits, and a dodge into the pump-house wall.
+-- M4a.4: up and down the steepest slope near the clearing (41 degrees) and up
+-- the sheltered path's steepest ramp.
 local dodges = {}
 local function dodgeSteps(steps)
   local health = types.Actor.stats.dynamic.health(self)
@@ -615,12 +617,12 @@ local function dodgeSteps(steps)
     if last then
       a = ENU.toEnu(ENU.VALLEY_ORIGIN, { last.from.x, last.from.y, last.from.z })
       moved = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
-      last.moved = moved
+      last.moved, last.dz = moved, b[3] - a[3]
     end
     local ok = last ~= nil and check(last, starts)
-    print(('DATUM_DODGE %s ok=%s direction=%s moved=%.2f m seconds=%.2f starts=%d frame=%.3f s from=%s to=%.1f,%.1f'):format(
-      name, tostring(ok), last and last.direction or '-', moved, last and last.seconds or -1, starts, t / frames,
-      a and ('%.1f,%.1f'):format(a[1], a[2]) or '-', b[1], b[2]))
+    print(('DATUM_DODGE %s ok=%s direction=%s moved=%.2f m dz=%.2f m seconds=%.2f starts=%d frame=%.3f s from=%s to=%.1f,%.1f'):format(
+      name, tostring(ok), last and last.direction or '-', moved, last and last.dz or 0, last and last.seconds or -1, starts,
+      t / frames, a and ('%.1f,%.1f'):format(a[1], a[2]) or '-', b[1], b[2]))
   end
   -- Whether the Jump trigger lands before or after the player script's update
   -- in its frame moves the start by up to a frame, so a dodge's distance is
@@ -632,9 +634,9 @@ local function dodgeSteps(steps)
     return starts == 1 and math.abs(e.moved - d.distanceM) <= tol
       and math.abs(e.seconds - d.durationSeconds) <= frame
   end
-  local function attempt(name, movement, side, check)
+  local function attempt(name, movement, side, check, at, towards)
     table.insert(steps, { dur = 0.8, start = function()
-        stand(P, V.yawTowards(P, A))
+        stand(at or P, V.yawTowards(at or P, towards or A))
       end })
     table.insert(steps, { dur = 0.3, start = function()
         dodges = {}
@@ -646,6 +648,17 @@ local function dodgeSteps(steps)
   attempt('forward', 1, 0)
   attempt('back', 0, 0, function(e, n) return normal(e, n) and e.direction == 'back' end)
   attempt('left', 0, -1, function(e, n) return normal(e, n) and e.direction == 'left' end)
+  -- On slopes the engine keeps the horizontal pace, so a dodge covers its
+  -- 2.5 m across the ground and climbs or drops with it. The spots and their
+  -- ground heights come from the generated land (tools/gen_valley.py).
+  local function climbs(sign)
+    return function(e, n) return normal(e, n) and sign * e.dz > 1.0 end
+  end
+  local STEEP, FALL = { 56, -50, 4.31 }, { 0.73, -0.68 }   -- 41 degrees, east of the clearing; uphill
+  attempt('slope-up', 1, 0, climbs(1), STEEP, { STEEP[1] + FALL[1], STEEP[2] + FALL[2], STEEP[3] })
+  attempt('slope-down', 1, 0, climbs(-1), STEEP, { STEEP[1] - FALL[1], STEEP[2] - FALL[2], STEEP[3] })
+  local RAMP = { 93.8, 118.3, 0.63 }   -- the sheltered path's steepest stretch, about 33 degrees over 3 m
+  attempt('slope-path', 1, 0, climbs(1), RAMP, { RAMP[1] + 0.75, RAMP[2] - 0.66, RAMP[3] })
   -- Cooldown: a second press 0.5 s after the first does nothing.
   table.insert(steps, { dur = 0.8, start = function() stand(P, V.yawTowards(P, A)) end })
   table.insert(steps, { dur = 1.5, start = function() dodges = {} input.activateTrigger('Jump') end,
@@ -736,6 +749,23 @@ local function visitStep(steps, v)
         tostring(h.messageKey), tostring(missionEv.DWELL_STARTED ~= nil),
         types.Actor.inventory(self):countOf('ds_pistol_round')))
       visit = nil
+    end })
+end
+-- M4a.4: the slice has no rest. The rest key opens the engine's rest window,
+-- which the player script closes at once: no hour passes and no rest
+-- autosave is written, inside the refuge or out.
+local restOpened = 0
+local function restStep(steps, label)
+  local before
+  table.insert(steps, { dur = 2.0, start = function()
+      before = { opened = restOpened, saves = saves, time = core.getGameTime() }
+      print('DATUM_KEY t')
+    end, done = function() return restOpened > before.opened and t - stepStart > 0.5 end })
+  table.insert(steps, { dur = 0.1, start = function()
+      local mode, hours = interfaces.UI.getMode(), (core.getGameTime() - before.time) / 3600
+      local ok = restOpened == before.opened + 1 and mode == nil and saves == before.saves and hours == 0
+      print(('DATUM_REST %s ok=%s opened=%d mode=%s saves=%d hours=%.3f'):format(label, tostring(ok),
+        restOpened - before.opened, tostring(mode), saves - before.saves, hours))
     end })
 end
 local function visitFrame()
@@ -945,6 +975,7 @@ local function persistSteps(steps)
   local health = types.Actor.stats.dynamic.health(self)
   local function persist(cmd, e) e = e or {} e.cmd = cmd core.sendGlobalEvent('DatumPersist', e) end
   local function enc(cmd, e) e = e or {} e.cmd = cmd core.sendGlobalEvent('DatumEnc', e) end
+  local function here() return ENU.toEnu(ENU.VALLEY_ORIGIN, pos()) end
   local function stand(at, towards)
     stop()
     lockInput(true)
@@ -979,6 +1010,10 @@ local function persistSteps(steps)
       print(('DATUM_SAVE refused ok=%s saves=%d'):format(tostring(saves == before), saves - before))
       hud('refused', function(v) return v.state == 'EXPOSED' and v.messageKey == 'hud.message.saveRefused' end)
     end })
+  -- M4a.4: no rest outside the refuge, and the pause menu lists no Save.
+  restStep(steps, 'exposed')
+  visitStep(steps, { label = 'pause-exposed', key = 'Escape', which = 'menu', keys = { 'Escape' }, shot = 'menu-exposed',
+    check = function(_, mode) return mode == 'MainMenu', 'mode=' .. tostring(mode) end })
   -- Stats changed during a pursuit: Medium to Hard while C1 chases.
   table.insert(steps, { dur = 10.0, start = function() enc('place', { id = 'C1', at = A0, towards = P0, node = 1 }) end,
     done = function() return encMode.pursue ~= nil end })
@@ -1015,7 +1050,24 @@ local function persistSteps(steps)
     end })
   -- Back in: a quick save in the refuge at about 29 s of setup (F03's load
   -- at 29 s), done as soon as the save is written, before the activation.
-  table.insert(steps, { dur = 28.0, tick = shotAfter('hud-setup', 20), start = function() stand(B, OUT) end })
+  -- M4a.4: a dodge inside the setup radius keeps the timer running. From
+  -- 1.3 m west of B01 and 1.2 m north, facing west, a dodge from standing goes
+  -- back, east, past the station and ends about 1.8 m from the mark.
+  local IN, WEST = { -1.3, 1.2, 0 }, { -6, 1.2, 0 }
+  local dodgeAt
+  table.insert(steps, { dur = 3.0, start = function() stand(B, OUT) end })
+  table.insert(steps, { dur = 0.8, start = function() missionEv = {} stand(IN, WEST) end })
+  table.insert(steps, { dur = 1.5, start = function() dodges = {} dodgeAt = here() input.activateTrigger('Jump') end })
+  table.insert(steps, { dur = 0.1, start = function()
+      local X, v = here(), interfaces.DatumHud.view()
+      local started = dodges[1] ~= nil and dodges[1].phase == 'start'
+      local fromB = math.sqrt(X[1] ^ 2 + X[2] ^ 2)
+      local ok = started and missionEv.SETUP_RESET == nil and v.progressKind == 'setup' and fromB < def.base.setupRadiusM
+        and X[1] - dodgeAt[1] > 2.0
+      print(('DATUM_DODGE setup-radius ok=%s moved=%.2f m from-B01=%.2f m reset=%s progress=%s'):format(tostring(ok),
+        X[1] - dodgeAt[1], fromB, tostring(missionEv.SETUP_RESET ~= nil), tostring(v.progressKind)))
+    end })
+  table.insert(steps, { dur = 22.6, tick = shotAfter('hud-setup', 14.3), start = function() stand(B, OUT) end })
   table.insert(steps, { dur = 1.5, start = function() before = saves persist('gate', { label = 'refuge' }) print('DATUM_KEY F5') end,
     done = function() return saves > before end })
   table.insert(steps, { dur = 0.1, start = function()
@@ -1375,6 +1427,10 @@ local function fieldSteps(steps)
   -- A save in the refuge after the survey and three clues, then the fourth.
   local before, resume = 0, {}
   table.insert(steps, { dur = 1.2, start = function() stand(B, OUT) end })
+  -- M4a.4: no rest in the refuge either, and there the pause menu lists Save.
+  restStep(steps, 'refuge')
+  visitStep(steps, { label = 'pause-refuge', key = 'Escape', which = 'menu', keys = { 'Escape' }, shot = 'menu-refuge',
+    check = function(_, mode) return mode == 'MainMenu', 'mode=' .. tostring(mode) end })
   table.insert(steps, { dur = 1.5, start = function()
       before = saves
       resumeStep = resume.step
@@ -1528,6 +1584,7 @@ return {
     DatumAntState = function(e) antState[e.group] = antState[e.group] or t end,
     DatumDodge = function(e) e.t = t dodges[#dodges + 1] = e end,
     DatumFieldGone = function() fieldGone = true end,
+    UiModeChanged = function(e) if e.newMode == 'Rest' then restOpened = restOpened + 1 end end,
     DatumEncMode = function(e)
       encMode[e.mode] = encMode[e.mode] or t
       encCount[e.mode] = (encCount[e.mode] or 0) + 1
