@@ -164,9 +164,9 @@ The last M0b PR. `content/scripts/datum/mission.lua`, a global script, owns the 
 | --- | --- |
 | The workstation capture, the reference hardware (Q06) and the L02 result | Project owner, before M6. |
 | A probe run on Hard at the 18 m edge (the domain tests cover it) | M4b. |
-| The dodge on slopes and inside a mark's setup radius | M4a.3, with the field routes (the dodge on C1's patrol passed in [M4a.2](#m4a2-patrols-in-the-field-5-december-2026)). |
+| The dodge on slopes and inside a mark's setup radius | M4a.4, with the Medium route (the dodge on C1's patrol passed in [M4a.2](#m4a2-patrols-in-the-field-5-december-2026)). |
 | Saves after delivery (saves after the acceptances passed in [M3.2](#m32-paths-and-clues-5-december-2026)). Every mark is outside the refuge, so no manual save falls during an occupation; a load discards one (domain tests). | M5. |
-| Rest autosaves and the main menu's save entry against the refusal rule (the checkpoint autosaves passed in [M2.3](#m23-inventory-and-checkpoints-5-december-2026)) | M4a.3 (the checkpoint restores passed in [M4a.1](#m4a1-recovery-5-december-2026)). |
+| Rest autosaves and the main menu's save entry against the refusal rule (the checkpoint autosaves passed in [M2.3](#m23-inventory-and-checkpoints-5-december-2026)) | M4a.4 (the checkpoint restores passed in [M4a.1](#m4a1-recovery-5-december-2026)). |
 | The engine's generic refusal line beside the slice's ([M2.2](#m22-rtk-panel-and-field-hud-5-december-2026)), and record names (the tools in the inventory, the creature's tooltip, the clue props) that are not localized | M6, with the language review. |
 | Traps and the hunch arc | M4b. |
 
@@ -278,6 +278,19 @@ The second M4a PR. The pause menu's Options list a Datum Stranding settings page
 | A leaving ant | It walks in legs of at most 30 m and heads for the node farthest from where the player is now. It counts as out of sight beyond 100 m too: the engine draws nothing past its viewing distance and moves no actor past its processing range, both 7168 units (102 m) by default. One left in cells the engine no longer simulates is removed as well. | A 210 m travel package never moved the ant, and at the road the player stood 170 m from it in a clear line. |
 | Boundary attack after a load | After the save and load, two of C1's blows at 17.6 m from the centre do nothing and two at 18.4 m land: 100 to 90 health (`DATUM_ENC veto-after-load`). | |
 | CI budget | Each locale's run takes about 485 s of its 600 s. | |
+
+## M4a.3 no-kill route (6 December 2026)
+
+The third M4a PR. `domain/route.lua` holds the reference route: the legs from the road spawn to B01, P01 to P05 in fixture order, P04 approached from the west, clear of the obstructed patch, then back along the sheltered path to the submission beside the station. For each leg and level it also gives the share of patrol phases at which a start goes unseen and unheard by every ant of the level (`R.windows`). It counts the run-noise radius, the level's sight range and the field of view, but not cover. The route probe (`tools/omw_probe.sh --route LEVEL`, `specs/probe/scripts/route.lua`) runs that plan in the engine with no weapon drawn. It watches the ants before each leg and goes only when none, kept on its patrol, would notice the surveyor on the leg and the dwell at its end. When chased, it runs away from the ant along the plan's graph toward the refuge, and it dodges a blow winding up within reach. After an incapacitation it runs the plan again from the checkpoint. It logs the escapes, dodges, waits, lost points and time (`DATUM_ROUTE done`).
+
+| Check | Result | Consequence |
+| --- | --- | --- |
+| Easy in the engine | The whole survey with no ant on patrol: install, five points, submission. 175 s of game time; no escape, dodge, wait, incapacitation or lost point, and no weapon drawn (`DATUM_ROUTE done ok=true level=easy`, in English and Brazilian Portuguese). About three minutes of wall time per run. | The CI route job runs Easy in both locales. |
+| Medium by timing | Every leg has a no-kill start window (`tests/route_spec.lua`). Shares of patrol phases that go unnoticed: the legs to P01 and P02 and from the sheltered path back to the road 1.0; P02 to P03 0.53 (C1); to P04 0.29; P04 to P05 0.065 (C2 0.13 alone); P05 back to the sheltered path 0.054 (C2 0.09); the sheltered path 0.20 and 0.44. | A no-kill route exists on Medium by waiting for the window, at most about one start in twenty near P05. |
+| Hard by timing | Every leg above zero with C1 to C4; the thinnest is P05 back to the sheltered path, 0.017 (C2 0.03). | Input to M4b's tuning: on Hard, P05 needs cover or another approach. |
+| Medium in the engine | Not completed. The best runs recorded all five points by 352 s and P04 by 138 s, then a chase near P05 ended in an incapacitation and the excursion's points were lost. P05 lies inside C2's loop, so the watcher's predictions of an ant on patrol are thin there. Behind cover, an ant that lost sight searches off its patrol, and the probe's extrapolation of that search was not reliable enough to time the legs. | An open item for M4a.4: the Medium route in the engine. |
+| The dodge and the movement override | The template's `endDodge` releases `overrideMovementControls`. A script that drives the player must set it again after each dodge and send no movement while the dodge plays. | The route probe does both. |
+| Attack reach and windup | An ant seeing the surveyor at distance d reaches a mark in time only if `d < reach + 2 + pursueMps × (time left + windup)`. The probe goes on with a dwell under pursuit only past that distance. | |
 
 ## Candidate interfaces and required proofs
 

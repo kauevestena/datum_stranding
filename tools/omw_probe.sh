@@ -14,15 +14,17 @@
 #   --seconds N       wall-clock limit for the engine (default 90)
 #   --out DIR         keep the profile, log and screenshots here (default: mktemp)
 #   --extra-data DIR  add one more data directory last (e.g. a font override)
+#   --route LEVEL     run the route probe instead (M4a.3): the whole survey on
+#                     LEVEL (easy or medium) from the spawn to the submission
 #
 # Writes nothing outside the output directory. Exits 0 only when every
 # DATUM_* marker the probe promises is present and the domain self-test passed.
 set -euo pipefail
 
-usage() { sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 [ $# -ge 2 ] || usage
 engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd); shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -30,6 +32,7 @@ while [ $# -gt 0 ]; do
     --seconds) seconds=$2; shift 2 ;;
     --out) out=$2; shift 2 ;;
     --extra-data) extra=$(cd "$2" && pwd); shift 2 ;;
+    --route) route=$2; shift 2 ;;
     *) usage ;;
   esac
 done
@@ -64,6 +67,12 @@ content=datum.omwaddon
 content=datum.omwscripts
 content=probe.omwscripts
 CFG
+if [ -n "$route" ]; then
+  case "$route" in easy|medium) ;; *) usage ;; esac
+  sed -i 's/^content=probe.omwscripts$/content=route.omwscripts/' "$out/config/openmw/openmw.cfg"
+  mkdir -p "$out/stage/scripts"
+  echo "return '$route'" > "$out/stage/scripts/route_level.lua"
+fi
 [ -z "$extra" ] || sed -i "4a data=\"$extra\"" "$out/config/openmw/openmw.cfg"
 
 echo "template sha256: $(sha256sum "$suite/game_template/data/template.omwgame" | cut -d' ' -f1)"
@@ -117,6 +126,12 @@ fi
 grep -E 'Loading content file|Loading cell|DATUM_|Failed to load|Failed to open image|Lua error|\[E\]' "$log" | sort -u > "$out/markers.txt" || true
 cat "$out/markers.txt"
 echo "profile and log: $out"
+
+if [ -n "$route" ]; then
+  grep "DATUM_ROUTE done" "$log" || true
+  grep -q "DATUM_ROUTE done ok=true level=$route " "$log" || { echo "ROUTE NOT COMPLETED: $route"; exit 1; }
+  exit 0
+fi
 
 status=0
 for marker in DATUM_PROBE DATUM_L10N DATUM_CALIB DATUM_DONE; do

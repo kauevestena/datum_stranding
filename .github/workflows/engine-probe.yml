@@ -69,3 +69,53 @@ jobs:
             probe-*/boot.log
             probe-*/markers.txt
             probe-*/*.png
+
+  # M4a.3: the whole survey from the road spawn to the submission at B01 with
+  # the ants of the level on patrol and no weapon drawn (tools/omw_probe.sh --route).
+  # Easy only: Medium's no-kill route is shown by timing in tests/route_spec.lua;
+  # its engine autopilot is an open item (specs/openmw.md, M4a.3).
+  route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - level: easy
+            locale: en
+          - level: easy
+            locale: pt_BR
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Mesa (software OpenGL/EGL) and Git LFS
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri libgl1 libglx-mesa0 git-lfs xvfb imagemagick xdotool
+      - name: Cache engine and template
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/omw
+          key: omw-0.51.0-${{ env.OPENMW_SHA256 }}-${{ env.SUITE_REV }}
+      - name: Fetch the pinned engine and template
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/omw" && cd "$RUNNER_TEMP/omw"
+          if [ ! -x openmw-0.51.0-Linux-64Bit/openmw ]; then
+            curl -fsSL -o openmw.tar.gz "$OPENMW_URL"
+            echo "$OPENMW_SHA256  openmw.tar.gz" | sha256sum -c -
+            tar xzf openmw.tar.gz && rm openmw.tar.gz
+          fi
+          if [ ! -f example-suite/game_template/data/template.omwgame ]; then
+            git clone -q "$SUITE_URL" example-suite
+            git -C example-suite checkout -q "$SUITE_REV"
+            git -C example-suite lfs pull --include "game_template/**"
+          fi
+          echo "$TEMPLATE_SHA256  example-suite/game_template/data/template.omwgame" | sha256sum -c -
+      - name: Route on ${{ matrix.level }} (${{ matrix.locale }})
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out route-${{ matrix.level }} --locale ${{ matrix.locale }} --display xvfb --seconds 600 --route ${{ matrix.level }}
+      - name: Keep the log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: route-${{ matrix.level }}-${{ matrix.locale }}-log
+          path: |
+            route-*/boot.log
+            route-*/*.png
