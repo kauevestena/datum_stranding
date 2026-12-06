@@ -155,7 +155,7 @@ done
 for check in kit facao pistol noise empty brush brush-walk; do
   grep -q "DATUM_TOOLS $check ok=true" "$log" || { echo "FIELD TOOL CHECK FAILED: $check"; status=1; }
 done
-for check in forward back left cooldown invulnerable wall; do
+for check in forward back left slope-up slope-down slope-path cooldown invulnerable wall setup-radius; do
   grep -q "DATUM_DODGE $check ok=true" "$log" || { echo "DODGE CHECK FAILED: $check"; status=1; }
 done
 grep -q "DATUM_LOAD live ok=true" "$log" || { echo "STATS CHANGE DURING A PURSUIT FAILED"; status=1; }
@@ -204,9 +204,13 @@ if [ "$display" = xvfb ]; then
     grep -q "DATUM_$check ok=true" "$log" || { echo "PERSISTENCE CHECK FAILED: $check"; status=1; }
   done
   # The pack status, the map and the pause menu open and close with their keys (M3.3).
-  for check in pack-survey map-survey pause pack-range map-return; do
+  for check in pack-survey map-survey pause pack-range map-return pause-exposed pause-refuge; do
     grep -q "DATUM_MENU $check ok=true" "$log" || { echo "MENU CHECK FAILED: $check"; status=1; }
     grep -q "DATUM_MENU $check-closed ok=true" "$log" || { echo "MENU CHECK FAILED: $check-closed"; status=1; }
+  done
+  # The rest window closes at once, outside the refuge and in it (M4a.4).
+  for check in exposed refuge; do
+    grep -q "DATUM_REST $check ok=true" "$log" || { echo "REST CHECK FAILED: $check"; status=1; }
   done
   # A boundary attack repeated after the load (M4a.2).
   grep -q "DATUM_ENC veto-after-load ok=true" "$log" || { echo "ENCOUNTER CHECK FAILED: veto-after-load"; status=1; }

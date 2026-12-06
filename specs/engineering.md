@@ -37,7 +37,7 @@ content/                OpenMW data directory for the game (domain/ is staged in
     field.lua           the field tools given once, brush clearing (global)
     mission.lua         mission state, the base setup timer, commands, the survey action, clue activation, the deployed base, the receiver in the pack, checkpoint autosaves and refuge-only saving (global)
     menu.lua            writes the checkpoint autosaves (menu)
-    player.lua          jump rule, the worn rover pack, E as the survey action, footstep and tool noises, the dodge and the damage decision for creature hits (player)
+    player.lua          jump rule, the worn rover pack, E as the survey action, footstep and tool noises, the dodge, the damage decision for creature hits and no rest (player)
     hud.lua             the slice's HUD on its own layer: protection, health, message line, progress bar, pending IDs, RTK panel, weapon line, F11 (player)
     journal.lua         the pack journal in place of the engine's window, the briefing at the spawn (player)
     plan.lua            the pack status (Tab) and the map (M) in place of the engine's Stats and Map windows (player)

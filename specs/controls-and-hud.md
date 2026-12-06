@@ -21,6 +21,8 @@ Default bindings, input arbitration, the feedback states and message text in bot
 | Pause, settings / Pausa, configurações | Esc | Pauses. Includes language, difficulty, bindings and save. |
 | Quick save / Salvamento rápido | F5 | Accepted only while protected. |
 
+The slice has no rest. The engine's rest key (T) and its rest window do nothing: the window closes as it opens, so no time passes and nothing is saved.
+
 ## Input arbitration
 
 **Survey context.** The player is in survey context when within the target radius (3 m) of B01 or of a required point. In survey context, E always means the survey action for that site and never a native activation or weapon action:
