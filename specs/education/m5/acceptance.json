@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "source": "specs/fixtures/relay-01.json; independent recomputation from its values",
+  "units": {
+    "coordinates": "local ENU metres",
+    "baseline": "metres",
+    "H": "millimetres",
+    "V": "millimetres"
+  },
+  "tolerances": {
+    "metres": 0.001,
+    "millimetres": 0.01,
+    "class": "exact; evaluate unrounded"
+  },
+  "examples": {
+    "nominal_B01": {
+      "baseId": "B01",
+      "baseMarkM": [
+        0,
+        0,
+        0
+      ],
+      "rows": [
+        {
+          "pointId": "P01",
+          "markOrStanceM": [
+            30,
+            40,
+            0
+          ],
+          "coverClass": 0,
+          "baselineM": 50,
+          "H": 13,
+          "V": 23,
+          "class": "GOOD"
+        },
+        {
+          "pointId": "P02",
+          "markOrStanceM": [
+            60,
+            80,
+            0
+          ],
+          "coverClass": 1,
+          "baselineM": 100,
+          "H": 28,
+          "V": 48,
+          "class": "USABLE"
+        },
+        {
+          "pointId": "P03",
+          "markOrStanceM": [
+            90,
+            120,
+            0
+          ],
+          "coverClass": 1,
+          "baselineM": 150,
+          "H": 31,
+          "V": 53,
+          "class": "USABLE"
+        },
+        {
+          "pointId": "P04",
+          "markOrStanceM": [
+            120,
+            90,
+            8
+          ],
+          "coverClass": 0,
+          "baselineM": 150.2131818450032,
+          "H": 19.01279091070019,
+          "V": 33.021318184500316,
+          "class": "GOOD"
+        },
+        {
+          "pointId": "P05",
+          "markOrStanceM": [
+            150,
+            120,
+            10
+          ],
+          "coverClass": 1,
+          "baselineM": 192.35384061671346,
+          "H": 33.54123043700281,
+          "V": 57.23538406167135,
+          "class": "USABLE"
+        }
+      ],
+      "longestBaselineM": 192.35384061671346,
+      "goodCount": 2,
+      "worstHMm": 33.54123043700281,
+      "worstVMm": 57.23538406167135,
+      "fenceWorstHMm": 33.54123043700281
+    },
+    "nominal_A01": {
+      "baseId": "A01",
+      "baseMarkM": [
+        105,
+        100,
+        5
+      ],
+      "rows": [
+        {
+          "pointId": "P01",
+          "markOrStanceM": [
+            30,
+            40,
+            0
+          ],
+          "coverClass": 0,
+          "baselineM": 96.17692030835673,
+          "H": 15.770615218501403,
+          "V": 27.617692030835673,
+          "class": "GOOD"
+        },
+        {
+          "pointId": "P02",
+          "markOrStanceM": [
+            60,
+            80,
+            0
+          ],
+          "coverClass": 1,
+          "baselineM": 49.49747468305833,
+          "H": 24.9698484809835,
+          "V": 42.94974746830583,
+          "class": "GOOD"
+        },
+        {
+          "pointId": "P03",
+          "markOrStanceM": [
+            90,
+            120,
+            0
+          ],
+          "coverClass": 1,
+          "baselineM": 25.495097567963924,
+          "H": 23.529705854077836,
+          "V": 40.5495097567964,
+          "class": "GOOD"
+        },
+        {
+          "pointId": "P04",
+          "markOrStanceM": [
+            120,
+            90,
+            8
+          ],
+          "coverClass": 0,
+          "baselineM": 18.275666882497067,
+          "H": 11.096540012949824,
+          "V": 19.827566688249707,
+          "class": "GOOD"
+        },
+        {
+          "pointId": "P05",
+          "markOrStanceM": [
+            150,
+            120,
+            10
+          ],
+          "coverClass": 1,
+          "baselineM": 49.49747468305833,
+          "H": 24.9698484809835,
+          "V": 42.94974746830583,
+          "class": "GOOD"
+        }
+      ],
+      "longestBaselineM": 96.17692030835673,
+      "goodCount": 5
+    },
+    "reference_original": {
+      "registeredM": [
+        1000,
+        2000,
+        100
+      ],
+      "groundM": {
+        "P01": [
+          1030,
+          2040,
+          100
+        ],
+        "P02": [
+          1060,
+          2080,
+          100
+        ],
+        "P03": [
+          1090,
+          2120,
+          100
+        ],
+        "P04": [
+          1120,
+          2090,
+          108
+        ],
+        "P05": [
+          1150,
+          2120,
+          110
+        ]
+      },
+      "segmentLengthsM": [
+        50,
+        60
+      ],
+      "horizontalLengthM": 110,
+      "slopeLengthM_not_reported": 110.8276253029822,
+      "p01BaselineM": 50,
+      "p01H": 13,
+      "p01V": 23
+    },
+    "reference_shift_east": {
+      "registeredM": [
+        1002,
+        2000,
+        100
+      ],
+      "groundM": {
+        "P01": [
+          1032,
+          2040,
+          100
+        ],
+        "P02": [
+          1062,
+          2080,
+          100
+        ],
+        "P03": [
+          1092,
+          2120,
+          100
+        ],
+        "P04": [
+          1122,
+          2090,
+          108
+        ],
+        "P05": [
+          1152,
+          2120,
+          110
+        ]
+      },
+      "segmentLengthsM": [
+        50,
+        60
+      ],
+      "horizontalLengthM": 110,
+      "slopeLengthM_not_reported": 110.8276253029822,
+      "p01BaselineM": 50,
+      "p01H": 13,
+      "p01V": 23
+    },
+    "p04_open": {
+      "pointId": "P04",
+      "markOrStanceM": [
+        120,
+        90,
+        8
+      ],
+      "coverClass": 0,
+      "baselineM": 150.2131818450032,
+      "H": 19.01279091070019,
+      "V": 33.021318184500316,
+      "class": "GOOD"
+    },
+    "p04_patch": {
+      "pointId": "P04",
+      "markOrStanceM": [
+        120.5,
+        90,
+        8
+      ],
+      "coverClass": 2,
+      "baselineM": 150.61291445291138,
+      "H": 43.036774867174685,
+      "V": 73.06129144529115,
+      "class": "LOW_QUALITY"
+    },
+    "p04_same_distance_severe": {
+      "pointId": "P04",
+      "markOrStanceM": [
+        120,
+        90,
+        8
+      ],
+      "coverClass": 2,
+      "baselineM": 150.2131818450032,
+      "H": 43.01279091070019,
+      "V": 73.02131818450032,
+      "class": "LOW_QUALITY"
+    },
+    "range_boundary": {
+      "pointId": "range",
+      "markOrStanceM": [
+        250,
+        0,
+        0
+      ],
+      "coverClass": 0,
+      "baselineM": 250,
+      "H": 25,
+      "V": 43,
+      "class": "GOOD"
+    },
+    "range_outside": {
+      "stanceM": [
+        250.01,
+        0,
+        0
+      ],
+      "baselineM": 250.01,
+      "class": "OUT_OF_RANGE",
+      "H": null,
+      "V": null
+    },
+    "antenna_height": {
+      "markM": [
+        30,
+        40,
+        0
+      ],
+      "registeredM": [
+        1000,
+        2000,
+        100
+      ],
+      "heightsM": [
+        1.8,
+        2.1
+      ],
+      "expectedGroundM": [
+        1030,
+        2040,
+        100
+      ]
+    },
+    "grade_boundary": {
+      "openAt250M": {
+        "H": 25,
+        "V": 43,
+        "class": "GOOD"
+      },
+      "forestAt50M": {
+        "H": 25,
+        "V": 43,
+        "class": "GOOD"
+      },
+      "forestAbove50M": {
+        "baselineM": 50.001,
+        "H": 25.00006,
+        "V": 43.0001,
+        "class": "USABLE"
+      }
+    }
+  },
+  "uiAcceptance": [
+    {
+      "id": "read_only",
+      "expect": "Report, ledger, registered coordinates, unlock and save state unchanged after all interactions and reload."
+    },
+    {
+      "id": "actual_vs_nominal",
+      "expect": "Actual rows remain actual; A01 nominal rows stay fixed and hypothetical. If player stance differs from mark, actual baseline differs and is not overwritten."
+    },
+    {
+      "id": "rounding",
+      "expect": "A01 P02 is GOOD even if H displayed as 25. Show 24.970 mm in lesson. Forest baseline 50.001 m is USABLE even if displayed H rounds to 25."
+    },
+    {
+      "id": "fence",
+      "expect": "110 m horizontal before/after translation; no claim that worst point H is length uncertainty."
+    },
+    {
+      "id": "locale",
+      "expect": "All headings, choice text, feedback and grade labels localized; 96.177 vs 96,177 with 3 decimals and group-off. No raw keys or clipped text."
+    },
+    {
+      "id": "consequence",
+      "expect": "Existing consequence order and reference note retained. P04 example labeled hypothetical when the event did not occur."
+    },
+    {
+      "id": "science",
+      "expect": "Distinguish HAS PPP from RTK, E6-B from fictional canopy aid, precision from accuracy and gameplay durations from real procedures."
+    }
+  ]
+}
