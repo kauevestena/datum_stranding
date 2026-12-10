@@ -180,7 +180,10 @@ local function watch(list)
         if L.s then L.total = L.total + circ(s - L.s, ant.loop) else L.total = 0 end
         L.s, L.t, L.d = s, t, d
         -- The pace at each metre, over spans of 2 to 6 m of progress on the
-        -- learnt track (a shorter span is jitter, a longer one a jump).
+        -- learnt track (a shorter span is jitter, a longer one a jump), up
+        -- to 5 s a metre at 2 m/s: C1 lingers about 5 s before the corner at
+        -- (130, 118), turning, and a pace capped at 1.25 s a metre foretold
+        -- it 5 m past the corner on every lap.
         local sp = trackPhase(ant, a.X, s)
         local span = L.span
         if span then
@@ -188,7 +191,7 @@ local function watch(list)
           if ds < 0 or ds >= 6 then
             L.span = { s = sp, t = t }
           elseif ds >= 2 then
-            local pace = math.max(1 / (1.3 * ctx.mps), math.min(1 / (0.4 * ctx.mps), (t - span.t) / ds))
+            local pace = math.max(1 / (1.3 * ctx.mps), math.min(1 / (0.1 * ctx.mps), (t - span.t) / ds))
             ant.pace = ant.pace or {}
             for k = math.floor(span.s), math.floor(span.s + ds) do
               local bin = k % math.ceil(ant.loop)
