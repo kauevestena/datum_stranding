@@ -308,13 +308,50 @@ function R.antAt(a, s)
   return R.onLoop(a.nodes, s)
 end
 
+-- An ant's pace along its loop as a timeline: tl[k + 1] is the seconds from
+-- phase 0 to phase k (k = 0..n, n = ceil(loop)), with each metre at its learnt
+-- pace (a.pace[k], seconds per metre) or at mps. a.timeline = R.timeline(a, mps).
+function R.timeline(a, mps)
+  local n = math.ceil(a.loop)
+  local tl, secs = { 0 }, {}
+  for k = 0, n - 1 do
+    local len = math.min(1, a.loop - k)
+    secs[k] = len * ((a.pace and a.pace[k]) or 1 / mps)
+    tl[k + 2] = tl[k + 1] + secs[k]
+  end
+  return { cum = tl, secs = secs, n = n, lap = tl[n + 1] }
+end
+
+-- The ant's phase tau seconds after phase s0: along its timeline when it has
+-- one, else at its measured pace (a.mps) or mps. Corners and slopes slow an
+-- ant; a single pace foretells it metres off there.
+function R.phaseAfter(a, s0, tau, mps)
+  local tl = a.timeline
+  if not tl then return s0 + (a.mps or mps) * tau end
+  local s = s0 % a.loop
+  local k = math.min(math.floor(s), tl.n - 1)
+  local len = math.min(1, a.loop - k)
+  local t0 = tl.cum[k + 1] + (s - k) / len * tl.secs[k]
+  local laps = math.floor((t0 + tau) / tl.lap)
+  local rest = t0 + tau - laps * tl.lap
+  -- The metre where the rest of the time falls.
+  local lo, hi = 0, tl.n - 1
+  while lo < hi do
+    local mid = math.floor((lo + hi + 1) / 2)
+    if tl.cum[mid + 1] <= rest then lo = mid else hi = mid - 1 end
+  end
+  local l = math.min(1, a.loop - lo)
+  local u = tl.secs[lo] > 0 and (rest - tl.cum[lo + 1]) / tl.secs[lo] or 0
+  return (s0 - s) + laps * a.loop + lo + math.max(0, math.min(1, u)) * l
+end
+
 -- Is the surveyor at X, moving in mode (run, walk or still), noticed t
 -- seconds after the ants stood at phases (metres along their loops)? An ant
--- moves at its own measured pace (a.mps) when it has one.
+-- moves at its learnt pace (R.phaseAfter) when it has one.
 function R.noticed(ctx, X, mode, phases, t)
   for i, a in ipairs(ctx.ants) do
     for _, dt in ipairs(ctx.offsets) do
-      local A, dir, lim = R.antAt(a, phases[i] + (a.mps or ctx.mps) * (t + dt))
+      local A, dir, lim = R.antAt(a, R.phaseAfter(a, phases[i], t + dt, ctx.mps))
       local d = S.distH(A, X)
       if d < ctx.noise[mode] then return true end
       if d <= ctx.sight
