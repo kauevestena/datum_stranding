@@ -45,6 +45,21 @@ describe("route", function()
     assert.is_false(R.notices(def, "medium", A, north, { 0, -16 }, true))
   end)
 
+  it("leaves out an absent ant (phase false) and counts the others", function()
+    local ctx = R.context(def, "hard")
+    local C4 = ctx.ants[4]
+    assert.are.equal("C4", C4.id)
+    local at = R.onLoop(C4.nodes, 0)
+    local phases = { 0, 0, 0, 0 }
+    -- Standing on C4's loop where it stands, running: heard.
+    assert.is_true(R.noticed(ctx, at, "run", phases, 0))
+    -- C4 absent (its cell not loaded): nothing there notices.
+    phases[4] = false
+    assert.is_false(R.noticed(ctx, at, "run", phases, 0))
+    -- C1 on its loop still does.
+    assert.is_true(R.noticed(ctx, R.onLoop(ctx.ants[1].nodes, 0), "run", phases, 0))
+  end)
+
   it("walks a patrol loop at its nodes and between them", function()
     local nodes = { { 0, 0 }, { 10, 0 }, { 10, 10 } }
     local X, dir = R.onLoop(nodes, 5)

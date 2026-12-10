@@ -347,10 +347,12 @@ end
 
 -- Is the surveyor at X, moving in mode (run, walk or still), noticed t
 -- seconds after the ants stood at phases (metres along their loops)? An ant
--- moves at its learnt pace (R.phaseAfter) when it has one.
+-- moves at its learnt pace (R.phaseAfter) when it has one. An ant whose
+-- phase is false is absent: the engine holds it still in a cell far from
+-- the surveyor, and the caller searches again once it is near.
 function R.noticed(ctx, X, mode, phases, t)
   for i, a in ipairs(ctx.ants) do
-    for _, dt in ipairs(ctx.offsets) do
+    for _, dt in ipairs(phases[i] ~= false and ctx.offsets or {}) do
       local A, dir, lim = R.antAt(a, R.phaseAfter(a, phases[i], t + dt, ctx.mps))
       local d = S.distH(A, X)
       if d < ctx.noise[mode] then return true end

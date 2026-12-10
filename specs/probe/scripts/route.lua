@@ -183,6 +183,9 @@ local function watch(list)
   for _, a in ipairs(list) do if a.patrol then byId[a.patrol] = a end end
   for i, ant in ipairs(ctx.ants) do
     local a, L = byId[ant.id], learn[i]
+    -- Present in the loaded cells at all: an ant out of them is held still
+    -- by the engine, and the search leaves it out (R.noticed).
+    L.present = a ~= nil
     if a and a.mode == 'patrol' then
       L.X, L.seenT = a.X, t
       local near = L.s and L.t and (L.s + (ant.mps or ctx.mps) * (t - L.t)) or nil
@@ -253,9 +256,14 @@ local function phases()
   local out = {}
   for i, ant in ipairs(ctx.ants) do
     local L = learn[i]
-    if not L.s or t - L.t > 0.6 then return nil, ant.id end
-    ant.timeline = R.timeline(ant, ant.mps or ctx.mps)
-    out[i] = R.phaseAfter(ant, L.tp, t - L.tpT, ctx.mps)
+    if not L.present and not L.s then
+      out[i] = false
+    elseif not L.s or t - L.t > 0.6 then
+      return nil, ant.id
+    else
+      ant.timeline = R.timeline(ant, ant.mps or ctx.mps)
+      out[i] = R.phaseAfter(ant, L.tp, t - L.tpT, ctx.mps)
+    end
   end
   return out
 end
@@ -271,11 +279,18 @@ local function drift()
   local worst, why = 0, ''
   for i, ant in ipairs(ctx.ants) do
     local L = learn[i]
-    if not L.X or t - L.seenT > 1.0 then return math.huge, ant.id .. ' unseen' end
-    local want = R.phaseAfter(planAnts[i], planPhases[i], L.seenT - refT0, ctx.mps)
-    if not L.tp then return math.huge, ant.id .. ' unseen' end
-    local s = R.phaseAfter(ant, L.tp, L.seenT - L.tpT, ctx.mps) % ant.loop
-    local d = math.abs(circ(s - want, ant.loop))
+    local d = 0
+    local want, s
+    if planPhases[i] == false then
+      -- Absent when planned: search again once it is in the loaded cells.
+      if L.present then return math.huge, ant.id .. ' appeared' end
+    else
+      if not L.X or t - L.seenT > 1.0 then return math.huge, ant.id .. ' unseen' end
+      want = R.phaseAfter(planAnts[i], planPhases[i], L.seenT - refT0, ctx.mps)
+      if not L.tp then return math.huge, ant.id .. ' unseen' end
+      s = R.phaseAfter(ant, L.tp, L.seenT - L.tpT, ctx.mps) % ant.loop
+      d = math.abs(circ(s - want, ant.loop))
+    end
     if d > worst then
       worst = d
       why = ('%s want=%.1f is=%.1f at=%.1f,%.1f mps=%.2f/%s'):format(ant.id, want % ant.loop, s, L.X[1], L.X[2],
@@ -382,9 +397,12 @@ local function beginEscape(why, threat)
   -- What the plan foretold of each ant now, against where it is and looks.
   if foretold then
     for i, ant in ipairs(ctx.ants) do
-      local P, dir = R.antAt(ant, R.phaseAfter(planAnts[i] or ant, foretold[i], t - refT0, ctx.mps))
+      local P, dir = nil, nil
+      if foretold[i] ~= false then
+        P, dir = R.antAt(ant, R.phaseAfter(planAnts[i] or ant, foretold[i], t - refT0, ctx.mps))
+      end
       for _, a in ipairs(ants()) do
-        if a.patrol == ant.id then
+        if P and a.patrol == ant.id then
           log('foretold %s at=%.1f,%.1f look=%s; is at=%.1f,%.1f look=%.2f,%.2f t=%.1f', ant.id, P[1], P[2],
             dir and ('%.2f,%.2f'):format(dir[1], dir[2]) or 'all', a.X[1], a.X[2], a.face[1], a.face[2], t)
         end
