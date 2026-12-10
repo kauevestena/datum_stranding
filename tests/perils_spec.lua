@@ -195,6 +195,22 @@ describe("perils", function()
       end
     end)
 
+    it("spawns an added creature at the eligible node nearest its patrol", function()
+      local function nodesOf(id)
+        for _, p in ipairs(def.layout.patrols) do if p.id == id then return p.nodesM end end
+      end
+      local X = def.clearing.centerM
+      -- C4 patrols the far east (180-210 m): node 4 (215, 175), not node 1.
+      assert.are.equal(4, P.spawnNode(def, X, {}, nil, nodesOf("C4")))
+      -- Seen there, the next nearest: node 2 (175, 95).
+      assert.are.equal(2, P.spawnNode(def, X, { [4] = true }, nil, nodesOf("C4")))
+      -- C3 patrols the west: node 3 (20, 120), 22 m from its node at (40, 110).
+      assert.are.equal(3, P.spawnNode(def, X, {}, nil, nodesOf("C3")))
+      -- Taken or too near still rule a node out.
+      assert.are.equal(1, P.spawnNode(def, X, {}, { [3] = true }, nodesOf("C3")))
+      assert.is_nil(P.spawnNode(def, X, { true, true, true, true }, nil, nodesOf("C3")))
+    end)
+
     it("arms traps only on Survival", function()
       local state = M.new(def, { difficulty = "hard" })
       assert.are.same({}, state.armedTraps)
