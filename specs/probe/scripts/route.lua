@@ -69,10 +69,11 @@ local plan, planT0, act, actIndex, planPhases = nil, 0, nil, 0, nil
 local planMps = {}        -- each ant's pace when the plan was searched
 local planAnts = {}       -- each ant's loop and timeline when the plan was searched
 local driftSince = nil    -- when the drift last went beyond DRIFT
+local refT0 = 0           -- when the ants were at planPhases (the plan's start, or the last time it was kept)
 local cur = nil              -- the node the surveyor stands on, or last left
 local missionEv, modes, patrolOf, tracks = {}, {}, {}, {}
 local counts = { escapes = 0, dodges = 0, incapacitations = 0, lost = 0, waits = 0, searches = 0, failed = 0,
-  replans = 0, stuck = 0, hurt = 0 }
+  replans = 0, kept = 0, stuck = 0, hurt = 0 }
 local waited, waitFrom = 0, nil
 local arrivalVertex = 2
 local escapeNode, escapeSince = nil, 0
@@ -271,7 +272,7 @@ local function drift()
   for i, ant in ipairs(ctx.ants) do
     local L = learn[i]
     if not L.X or t - L.seenT > 1.0 then return math.huge, ant.id .. ' unseen' end
-    local want = R.phaseAfter(planAnts[i], planPhases[i], L.seenT - planT0, ctx.mps)
+    local want = R.phaseAfter(planAnts[i], planPhases[i], L.seenT - refT0, ctx.mps)
     if not L.tp then return math.huge, ant.id .. ' unseen' end
     local s = R.phaseAfter(ant, L.tp, L.seenT - L.tpT, ctx.mps) % ant.loop
     local d = math.abs(circ(s - want, ant.loop))
@@ -329,9 +330,9 @@ local function finish()
   local rounds = Actor.inventory(self):countOf('ds_pistol_round')
   local ok = missionEv.REPORT_READY ~= nil and counts.hurt == 0 and counts.incapacitations == 0
     and rounds == def.encounter.pistol.rounds
-  log('done ok=%s level=%s seconds=%.0f escapes=%d dodges=%d incapacitations=%d lost=%d waits=%d waited=%.0f searches=%d failed=%d replans=%d stuck=%d hurt=%d rounds=%d/%d',
+  log('done ok=%s level=%s seconds=%.0f escapes=%d dodges=%d incapacitations=%d lost=%d waits=%d waited=%.0f searches=%d failed=%d replans=%d kept=%d stuck=%d hurt=%d rounds=%d/%d',
     tostring(ok), LEVEL, t, counts.escapes, counts.dodges, counts.incapacitations, counts.lost, counts.waits, waited,
-    counts.searches, counts.failed, counts.replans, counts.stuck, counts.hurt, rounds, def.encounter.pistol.rounds)
+    counts.searches, counts.failed, counts.replans, counts.kept, counts.stuck, counts.hurt, rounds, def.encounter.pistol.rounds)
   print('DATUM_VIEWS done')
 end
 
@@ -381,7 +382,7 @@ local function beginEscape(why, threat)
   -- What the plan foretold of each ant now, against where it is and looks.
   if foretold then
     for i, ant in ipairs(ctx.ants) do
-      local P, dir = R.antAt(ant, R.phaseAfter(planAnts[i] or ant, foretold[i], t - planT0, ctx.mps))
+      local P, dir = R.antAt(ant, R.phaseAfter(planAnts[i] or ant, foretold[i], t - refT0, ctx.mps))
       for _, a in ipairs(ants()) do
         if a.patrol == ant.id then
           log('foretold %s at=%.1f,%.1f look=%s; is at=%.1f,%.1f look=%.2f,%.2f t=%.1f', ant.id, P[1], P[2],
@@ -458,6 +459,7 @@ local function planStep(list)
   end
   endWait()
   plan, planT0, planPhases, actIndex, act = found, t, found.phases, 0, nil
+  refT0 = t
   driftSince = nil
   for i, ant in ipairs(ctx.ants) do
     planMps[i] = ant.mps or ctx.mps
@@ -566,8 +568,24 @@ local function execStep(dt, list)
   elseif not driftSince then
     driftSince = t
   elseif t - driftSince >= DRIFT_HOLD then
-    cur = act.act == 'wait' and act.to or nearestNode(here())
-    return replan(('ant %.1f m off (%s)'):format(d, why))
+    -- The rest of the plan may still be safe from where the ants are now
+    -- (R.planSafe, with the search's margins): then it goes on, foretelling
+    -- the ants from here. Near a corner the ants cut, their phase is
+    -- uncertain by a few metres every lap, and a plan dropped there each
+    -- time never got through (CI, M4b.3).
+    local ph = phases()
+    if ph and R.planSafe(G, ctx, plan.acts, ph, pt) then
+      counts.kept = counts.kept + 1
+      log('kept ant %.1f m off (%s) still safe t=%.1f', d, why, t)
+      planPhases, refT0, driftSince = ph, t, nil
+      for i, ant in ipairs(ctx.ants) do
+        planMps[i] = ant.mps or ctx.mps
+        planAnts[i] = { loop = ant.loop, timeline = ant.timeline, mps = ant.mps }
+      end
+    else
+      cur = act.act == 'wait' and act.to or nearestNode(here())
+      return replan(('ant %.1f m off (%s)'):format(d, why))
+    end
   end
   if act.act == 'wait' then
     stop()

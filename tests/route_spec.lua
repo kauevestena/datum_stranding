@@ -253,6 +253,26 @@ describe("route", function()
       assert.is_true((unnoticed(acts, phases)))
     end)
 
+    it("keeps a plan that is still safe from where the ants are, and drops one that is not", function()
+      local dist = R.distances(G, G.at.beside)
+      local phases = { 0, 0 }
+      local acts = R.search(G, ctx, G.at.inside, phases, R.markStages(G, hides, dist, "P04"), { horizon = 120 })
+      assert.is_not_nil(acts)
+      -- As searched: safe from its start, and from any moment on.
+      assert.is_true((R.planSafe(G, ctx, acts, phases, 0)))
+      local mid = acts[#acts].t1 / 2
+      local at = {}
+      for i, a in ipairs(ctx.ants) do at[i] = R.phaseAfter(a, phases[i], mid, ctx.mps) end
+      assert.is_true((R.planSafe(G, ctx, acts, at, mid)))
+      -- With an ant standing on the plan's last leg, looking along it: not safe.
+      local last = acts[#acts]
+      local P = G.nodes[last.to]
+      local ant = { id = "X", loop = 1, nodes = { { P[1], P[2] }, { P[1] + 0.5, P[2] } } }
+      local c = { ants = { ant }, offsets = ctx.offsets, noise = ctx.noise, sight = ctx.sight, cos = ctx.cos,
+        walls = ctx.walls, mps = ctx.mps }
+      assert.is_false((R.planSafe(G, c, acts, { 0 }, 0)))
+    end)
+
     -- F07 on Medium: the whole survey after the install, from beside the
     -- station back to it, with the margins the engine probe uses; every part
     -- unnoticed by the ants without margins.
