@@ -11,6 +11,7 @@ local types = require('openmw.types')
 local util = require('openmw.util')
 local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
+local HUD_CELLS = require('domain.hud').HUNCH_CELLS
 local def = require('domain.fixtures.relay_01')
 
 local U = ENU.UNITS_PER_METRE
@@ -1166,6 +1167,94 @@ local function trapSteps(steps)
   table.insert(steps, { dur = 0.1, start = function()
       trap('check', { label = 'reentered', expect = { level = 'survival', selection = true } })
     end })
+  -- M4b.3: the hunch, muted (the probe runs without sound) and read from its
+  -- shapes alone: walking and then running straight at a set trap, it lights
+  -- 1.6 m and 5.0 m from the trigger edge, pointing ahead, and stopping 0.5 s
+  -- later avoids the snare; turned 90 degrees right it points left; backing
+  -- off beyond 3 m re-arms it.
+  local hunchTrap, H, warn, frameMax = nil, nil, nil, 0
+  local r = def.encounter.trap.triggerRadiusM
+  local function sNow() return distH(here(), H) - r end
+  local function hunchLine(label, ok, extra)
+    local v = interfaces.DatumHud.view()
+    print(('DATUM_HUNCH %s ok=%s trap=%s shown=%s cell=%s chevrons=%s bearing=%s cues=%d%s'):format(label,
+      tostring(ok == true), hunchTrap, tostring(v.hunchId), tostring(v.hunchCell), tostring(v.hunchChevrons),
+      v.hunchBearing and ('%.0f'):format(math.deg(v.hunchBearing)) or '-', v.hunchCues or 0, extra or ''))
+  end
+  local function approach(label, run)
+    -- Straight at the trap until the hunch lights, on for 0.5 s, then stop.
+    table.insert(steps, { dur = 8.0, start = function(st)
+        missionEv = {}
+        warn, st.cues, frameMax = nil, interfaces.DatumHud.view().hunchCues or 0, 0
+        self.controls.movement, self.controls.run = 1, run
+      end, tick = function(st, dt)
+        if not warn then frameMax = math.max(frameMax, dt or 0) end
+        local v = interfaces.DatumHud.view()
+        if not warn and v.hunchId == hunchTrap then
+          warn = { t = t, s = sNow(), cell = v.hunchCell, chevrons = v.hunchChevrons, bearing = v.hunchBearing,
+            cues = (v.hunchCues or 0) - st.cues, fired = v.hunchFiredS }
+          print('DATUM_SHOT hunch-' .. label)
+        end
+        if warn and t - warn.t >= 0.5 then stop() end
+      end, done = function() return warn ~= nil and t - warn.t >= 2.0 end })
+    table.insert(steps, { dur = 0.1, start = function()
+        stop()
+        local s = sNow()
+        -- The domain fires on the first update within the warning distance
+        -- (specs/difficulty.md: 1.6 m walking, 5.0 m running), so up to one
+        -- frame of travel inside it; the HUD shows it a frame later.
+        local want = run and 5.0 or 1.6
+        local frame = want * frameMax + 0.1
+        local fired = warn and warn.fired
+        local ahead = warn and (warn.cell == 0 or warn.cell == 1 or warn.cell == HUD_CELLS - 1)
+        local ok = warn ~= nil and fired ~= nil and fired <= want + 0.1 and fired >= want - frame and ahead
+          and warn.chevrons == (warn.s > 2 and 1 or 2) and warn.cues == 1 and s > 0 and missionEv.TRAP_TRIGGERED == nil
+        hunchLine(label, ok, (' fired=%s frame=%.3f warned=%s chevronsAt=%s cellAt=%s cueAt=%s stopped=%.2f triggered=%s'):format(
+          fired and ('%.2f'):format(fired) or 'never', frameMax,
+          warn and ('%.2f'):format(warn.s) or 'never', warn and tostring(warn.chevrons) or '-',
+          warn and tostring(warn.cell) or '-', warn and tostring(warn.cues) or '-', s,
+          tostring(missionEv.TRAP_TRIGGERED ~= nil)))
+      end })
+  end
+  -- Set out of sight, from beyond it facing away.
+  table.insert(steps, { dur = 1.0, start = function()
+      hunchTrap = trapState.armed[1]
+      H = site(hunchTrap)
+      stand(along(H, 7), along(H, 20))
+    end })
+  table.insert(steps, { dur = 0.1, start = function()
+      trap('check', { label = 'hunch-set', expect = { waiting = { [hunchTrap] = false } } })
+    end })
+  table.insert(steps, { dur = 1.0, start = function() stand(along(H, -8), H) end })
+  table.insert(steps, { dur = 0.1, start = function()
+      local v = interfaces.DatumHud.view()
+      hunchLine('dark', v.hunchId == nil, (' s=%.2f'):format(sNow()))
+    end })
+  approach('walk', false)
+  -- Turned 90 degrees right where it stopped: the arc points left.
+  table.insert(steps, { dur = 1.0, start = function()
+      local X = here()
+      stop()
+      teleportTo(pos(), false, V.yawTowards(X, H) + math.pi / 2)
+    end, tick = function(st)
+      if not st.shot and t - stepStart > 0.6 then st.shot = true print('DATUM_SHOT hunch-left') end
+    end })
+  table.insert(steps, { dur = 0.1, start = function()
+      local v = interfaces.DatumHud.view()
+      local s = sNow()
+      hunchLine('left', v.hunchId == hunchTrap and v.hunchCell ~= nil and math.abs(v.hunchCell - HUD_CELLS * 3 / 4) <= 1
+        and v.hunchChevrons == (s >= 1 and 2 or 3), (' s=%.2f'):format(s))
+    end })
+  -- Backed off 12 m: re-armed, nothing shown; then a running approach.
+  table.insert(steps, { dur = 1.0, start = function() stand(along(H, -12), H) end })
+  table.insert(steps, { dur = 0.1, start = function()
+      hunchLine('rearmed', interfaces.DatumHud.view().hunchId == nil, (' s=%.2f'):format(sNow()))
+    end })
+  approach('run', true)
+  table.insert(steps, { dur = 0.1, start = function()
+      trap('check', { label = 'hunch-avoided', expect = { level = 'survival', triggered = 2,
+        waiting = { [hunchTrap] = false } } })
+    end })
   table.insert(steps, { dur = 1.0, start = function() setLevel('easy') end })
   table.insert(steps, { dur = 0.1, start = function()
       trap('check', { label = 'left-again', expect = { level = 'easy', armed = '' } })
@@ -1748,7 +1837,7 @@ local function onUpdate(dt)
   elseif t - stepStart >= s.dur or (s.done and s.done(s)) then
     step = step + 1
   elseif s.tick then
-    s.tick(s)
+    s.tick(s, dt)
   end
 end
 

@@ -364,6 +364,30 @@ function R.noticed(ctx, X, mode, phases, t)
   return false
 end
 
+-- Is the rest of a plan still unnoticed, from tNow seconds after its start,
+-- with the ants at phases at that moment? acts are R.search's ({ act, from,
+-- to, t0, t1 }, seconds from the plan's start), checked every step seconds.
+-- When an ant strays from where the plan put it, the plan may still be safe
+-- from where the ant is: then it goes on, and no search is needed.
+function R.planSafe(G, ctx, acts, phases, tNow, step)
+  step = step or 0.25
+  for _, a in ipairs(acts) do
+    if a.t1 >= tNow then
+      local A, B = G.nodes[a.from], G.nodes[a.to]
+      local mode = (a.act == "run" or a.act == "walk") and a.act or "still"
+      local t = math.max(a.t0, tNow)
+      while true do
+        local u = a.t1 > a.t0 and (t - a.t0) / (a.t1 - a.t0) or 1
+        local X = { A[1] + (B[1] - A[1]) * u, A[2] + (B[2] - A[2]) * u }
+        if R.noticed(ctx, X, mode, phases, t - tNow) then return false, a, t end
+        if t >= a.t1 then break end
+        t = math.min(a.t1, t + step)
+      end
+    end
+  end
+  return true
+end
+
 -- Nodes where a surveyor standing still is never noticed, whatever the
 -- phases: places to wait between legs.
 function R.hides(G, ctx, samples)

@@ -139,4 +139,80 @@ function H.weapon(drawn, rounds)
   return key, {}, "hud.weapon.rounds", { n = rounds }
 end
 
+-- The hunch (specs/difficulty.md#the-hunch, M4b.3): a segment of a ring
+-- around the screen edge toward the closest lit trap, relative to the
+-- camera, and 1-3 chevrons for its proximity, so it reads without color or
+-- sound. The arc and chevron images are pre-rotated in HUNCH_CELLS directions
+-- (tools/gen_hud.py's atlas, textures/datum/hud_hunch.png).
+H.HUNCH_CELLS = 24
+-- The ring: an ellipse inset from the screen edge by these margins (px), so
+-- neither the arc nor its chevrons cover another region (top left, the
+-- message line, the pending IDs, the bottom-centre bar, the weapon line, the
+-- RTK panel); H.HUNCH_REGIONS lists them at 1280 x 720 for the tests.
+H.HUNCH_MARGIN = { side = 60, top = 112, bottom = 190 }
+H.HUNCH_ARC_PX, H.HUNCH_CHEVRON_PX = 72, 30
+H.HUNCH_CHEVRON_STEP = { first = 42, next = 24 }
+H.HUNCH_REGIONS = {
+  { "state and health", 16, 14, 300, 70 }, { "message", 360, 14, 920, 46 }, { "pending", 980, 14, 1264, 46 },
+  { "progress", 480, 584, 800, 648 }, { "weapon", 16, 652, 300, 704 }, { "rtk", 934, 612, 1264, 704 },
+}
+
+-- Chevrons for s, the distance to the trigger edge: 1 beyond 2 m, 2 from
+-- 1 to 2 m, 3 within 1 m.
+function H.hunchChevrons(s)
+  if s > 2 then return 1 end
+  if s >= 1 then return 2 end
+  return 3
+end
+
+-- The trap's bearing from X relative to the camera's yaw (radians, 0 north,
+-- pi/2 east): 0 straight ahead, positive to the right, in (-pi, pi].
+function H.hunchBearing(X, center, yaw)
+  local b = math.atan2(center[1] - X[1], center[2] - X[2]) - yaw
+  b = (b + math.pi) % (2 * math.pi) - math.pi
+  if b <= -math.pi + 1e-12 then b = math.pi end
+  return b
+end
+
+-- The atlas cell for a bearing: cell k points k * 15 degrees clockwise from
+-- straight up (ahead).
+function H.hunchCell(bearing)
+  local step = 2 * math.pi / H.HUNCH_CELLS
+  return math.floor(bearing / step + 0.5) % H.HUNCH_CELLS
+end
+
+-- What the hunch shows: nil when no trap is lit, else its cell, chevrons
+-- and bearing.
+function H.hunch(X, center, s, yaw)
+  if not center then return nil end
+  local b = H.hunchBearing(X, center, yaw)
+  return { cell = H.hunchCell(b), chevrons = H.hunchChevrons(s), bearing = b }
+end
+
+-- The directional hiss for a bearing (tools/gen_audio.py): one of
+-- HUNCH_SOUNDS files, pre-panned every 45 degrees clockwise from ahead.
+H.HUNCH_SOUNDS = 8
+function H.hunchSound(bearing)
+  local k = math.floor(bearing / (2 * math.pi / H.HUNCH_SOUNDS) + 0.5) % H.HUNCH_SOUNDS
+  return ("sound/datum/hunch_%d.wav"):format(k), k
+end
+
+-- Where the arc and its chevrons go on a w x h screen (px, y down): the
+-- arc's centre on the inset ellipse along the cell's direction, the
+-- chevrons inward from it toward the screen centre.
+function H.hunchLayout(cell, chevrons, w, h)
+  local a = cell * 2 * math.pi / H.HUNCH_CELLS
+  local dx, dy = math.sin(a), -math.cos(a)
+  local m = H.HUNCH_MARGIN
+  local rx = w / 2 - m.side
+  local ry = dy < 0 and (h / 2 - m.top) or (h / 2 - m.bottom)
+  local arc = { w / 2 + rx * dx, h / 2 + ry * dy }
+  local out = { arc = arc, chevrons = {} }
+  for i = 1, chevrons do
+    local d = H.HUNCH_CHEVRON_STEP.first + (i - 1) * H.HUNCH_CHEVRON_STEP.next
+    out.chevrons[i] = { arc[1] - dx * d, arc[2] - dy * d }
+  end
+  return out
+end
+
 return H

@@ -138,6 +138,10 @@ def icon_ref(name):
 
 
 def icon(test):
+    return png_rgba(SIZE, SIZE, icon_rows(test))
+
+
+def icon_rows(test):
     rows = []
     for py in range(SIZE):
         row = bytearray()
@@ -150,11 +154,49 @@ def icon(test):
                     hits += test(x, y)
             row += bytes((255, 255, 255, round(255 * hits / (SS * SS))))
         rows.append(row)
-    return png_rgba(SIZE, SIZE, rows)
+    return rows
+
+
+# The hunch (M4b.3): an atlas of HUNCH_CELLS directions, cell k pointing
+# k * 360 / HUNCH_CELLS degrees clockwise from up. Row 0 is a segment of a
+# ring, convex outward; row 1 a chevron pointing outward. The HUD cannot
+# rotate an image, so it picks the cell (domain/hud.lua H.hunchCell).
+HUNCH_CELLS = 24
+HUNCH_ARC_HALF_DEG = 16
+
+
+def hunch_arc(k):
+    a = math.radians(k * 360 / HUNCH_CELLS)
+    ux, uy = math.sin(a), math.cos(a)
+    cx, cy, r = -2.4 * ux, -2.4 * uy, 2.4   # the apex on the cell centre
+    lim = math.cos(math.radians(HUNCH_ARC_HALF_DEG))
+
+    def test(x, y):
+        dx, dy = x - cx, y - cy
+        d = math.hypot(dx, dy)
+        return abs(d - r) <= 0.16 and (dx * ux + dy * uy) / d >= lim
+    return test
+
+
+def hunch_chevron(k):
+    a = math.radians(k * 360 / HUNCH_CELLS)
+    ca, sa = math.cos(a), math.sin(a)
+    pts = [(x * ca + y * sa, -x * sa + y * ca) for x, y in [(-0.6, -0.3), (0.0, 0.35), (0.6, -0.3)]]
+    return lambda x, y: any(seg_dist(x, y, *p, *q) <= 0.17 for p, q in zip(pts, pts[1:]))
+
+
+def hunch_atlas():
+    rows = []
+    for row_test in (hunch_arc, hunch_chevron):
+        cells = [icon_rows(row_test(k)) for k in range(HUNCH_CELLS)]
+        for py in range(SIZE):
+            rows.append(b"".join(bytes(c[py]) for c in cells))
+    return png_rgba(SIZE * HUNCH_CELLS, SIZE * 2, rows)
 
 
 def textures():
     out = {tex_path(name): icon(test) for name, test in shapes().items()}
+    out[tex_path("hunch")] = hunch_atlas()
     # A solid white square for bars and panels, tinted by the HUD.
     out[tex_path("white")] = png_rgba(4, 4, [bytes((255, 255, 255, 255)) * 4] * 4)
     for name, shape in ITEM_ICONS.items():

@@ -15,7 +15,7 @@ domain/                 pure rules, no openmw.* requires
   perils.lua            difficulty population, trap selection, trap sight cone, hunch, sunlight
   creature.lua          creature decisions: patrol, pursuit, attack, retreat, search
   field.lua             field tools and the dodge: facão reach, noises heard, dodge direction, speed and window
-  hud.lua               what the HUD shows: message keys and arguments for reasons and events, progress bars, the RTK panel, pending IDs, the weapon line
+  hud.lua               what the HUD shows: message keys and arguments for reasons and events, progress bars, the RTK panel, pending IDs, the weapon line, the hunch's arc, chevrons, layout and hiss
   journal.lua           the pack journal's entries: the briefing, then the found clues in fixture order
   plan.lua              the pack status and the map: base, baseline, corrections, ledger, objectives, map features and projection
   route.lua             the reference survey route, its no-kill start windows per leg and level, and the
@@ -39,7 +39,7 @@ content/                OpenMW data directory for the game (domain/ is staged in
     mission.lua         mission state, the base setup timer, commands, the survey action, clue activation, the deployed base, the receiver in the pack, checkpoint autosaves, refuge-only saving and Survival's snares (global)
     menu.lua            writes the checkpoint autosaves (menu)
     player.lua          jump rule, the worn rover pack, E as the survey action, footstep and tool noises, the dodge, the damage decision for creature hits and snares, which trap sites are in view, and no rest (player)
-    hud.lua             the slice's HUD on its own layer: protection, health, message line, progress bar, pending IDs, RTK panel, weapon line, F11 (player)
+    hud.lua             the slice's HUD on its own layer: protection, health, message line, progress bar, pending IDs, RTK panel, weapon line, the hunch arc and its hiss, F11 (player)
     journal.lua         the pack journal in place of the engine's window, the briefing at the spawn (player)
     plan.lua            the pack status (Tab) and the map (M) in place of the engine's Stats and Map windows (player)
     settings.lua        the slice's settings page: the difficulty, applied on the next unpaused update (player)
@@ -55,6 +55,8 @@ tools/
   gen_creature.py       generated mutant ant: rig, animations, textures, creature record
   gen_kit.py            generated survey kit meshes with sockets
   gen_tools.py          generated field tools (pistol, rounds, facão) and the cut brush: meshes, textures, WEAP records
+  gen_audio.py          generated sound cues: the hunch hiss, pre-panned in 8 directions (stdlib Python)
+  gen_hud.py            generated HUD icons, bars and the hunch atlas (arc and chevron in 24 directions)
   meshkit.py            procedural mesh primitives and the COLLADA writer
   rigkit.py             skinned, animated COLLADA writer and pose preview
   procnoise.py          seeded noise shared by the generators

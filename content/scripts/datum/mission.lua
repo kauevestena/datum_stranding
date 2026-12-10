@@ -56,6 +56,7 @@ local allowed = nil   -- the CharGenState last written
 local station = nil   -- the deployed base on B01
 local barShown = false
 local panelSent = nil -- the last RTK panel and pending line sent, as a signature
+local hunchSent = nil -- the trap the hunch last showed (M4b.3)
 
 local STATION = 'ds_base_station'
 local BASE_ITEM = 'ds_base_receiver'
@@ -200,6 +201,28 @@ local function sendPanel(player, coverage)
   player:sendEvent('DatumHudPanel', { rtk = rtk, pendingKey = pendingKey, pendingArgs = pendingArgs })
 end
 
+-- The hunch (M4b.3): the trap it shows, when that changes, and each trap it
+-- fires for. The HUD reads its own position and the camera for the arc's
+-- direction and the chevrons, and plays the hiss when it fires.
+local TRAP_CENTRE = {}
+for _, s in ipairs(def.layout.trapSites) do TRAP_CENTRE[s.id] = s.centerM end
+local function sendHunch(player, events, X)
+  local id = state.traps and state.traps.shownId or nil
+  local fired = {}
+  for _, e in ipairs(events) do
+    if e.type == 'HUNCH' then
+      local c = TRAP_CENTRE[e.trapId]
+      local s = math.sqrt((c[1] - X[1]) ^ 2 + (c[2] - X[2]) ^ 2) - def.encounter.trap.triggerRadiusM
+      print(('DATUM_HUNCH fired id=%s s=%.2f at=%.2f,%.2f'):format(e.trapId, s, X[1], X[2]))
+      fired[#fired + 1] = { id = e.trapId, center = c, s = s }
+    end
+  end
+  if id == hunchSent and #fired == 0 then return end
+  hunchSent = id
+  player:sendEvent('DatumHudHunch', { shown = id and { id = id, center = TRAP_CENTRE[id] } or nil, fired = fired,
+    radius = def.encounter.trap.triggerRadiusM })
+end
+
 -- Where a restore puts the player, facing the way they will go: from the
 -- road towards the clearing, from the clearing towards the first point.
 local FACING = { ENTRY = def.clearing.centerM, ACTIVE_BASE = def.points[1].markM }
@@ -276,6 +299,7 @@ local function onUpdate(dt)
   syncPack(player)
   sendProgress(player)
   sendPanel(player, coverage)
+  sendHunch(player, events, X)
   sendJournal(player)
   sendPlan(player, coverage)
 end
@@ -365,7 +389,7 @@ return {
       entrySaved = not data or data.entrySaved ~= false
       autosave = nil
       dodging, damaged, incapacitated, allowed, barShown, panelSent, journalSent = false, false, false, nil, true, nil, nil
-      planSent = nil
+      planSent, hunchSent = nil, nil
       seenTraps, lastX = nil, nil
       if state.difficulty == 'survival' then printTraps('load') end
       -- The player may not be in the world yet: tell them next frame.

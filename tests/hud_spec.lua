@@ -222,4 +222,75 @@ describe("hud panels", function()
     end
     assert.are.equal("hud.weapon.stowed", (HUD.weapon(nil, 0)))
   end)
+  -- M4b.3: the hunch arc and chevrons.
+  describe("hunch", function()
+    it("counts chevrons from the trigger edge: 1 beyond 2 m, 2 from 1 to 2 m, 3 within 1 m", function()
+      assert.are.equal(1, HUD.hunchChevrons(5.0))
+      assert.are.equal(1, HUD.hunchChevrons(2.01))
+      assert.are.equal(2, HUD.hunchChevrons(2.0))
+      assert.are.equal(2, HUD.hunchChevrons(1.6))
+      assert.are.equal(2, HUD.hunchChevrons(1.0))
+      assert.are.equal(3, HUD.hunchChevrons(0.99))
+      assert.are.equal(3, HUD.hunchChevrons(0))
+    end)
+
+    it("points relative to the camera: ahead, right, behind and left", function()
+      local X, north = { 10, 10 }, { 10, 20 }
+      assert.is_true(math.abs(HUD.hunchBearing(X, north, 0)) < 1e-9)
+      assert.are.equal(0, HUD.hunchCell(HUD.hunchBearing(X, north, 0)))
+      -- Facing west, a trap to the north is on the right.
+      assert.is_true(math.abs(HUD.hunchBearing(X, north, -math.pi / 2) - math.pi / 2) < 1e-9)
+      assert.are.equal(6, HUD.hunchCell(HUD.hunchBearing(X, north, -math.pi / 2)))
+      -- Facing south, it is behind; facing east, on the left.
+      assert.are.equal(12, HUD.hunchCell(HUD.hunchBearing(X, north, math.pi)))
+      assert.are.equal(18, HUD.hunchCell(HUD.hunchBearing(X, north, math.pi / 2)))
+      -- 20 degrees right of ahead rounds to the 15-degree cell.
+      assert.are.equal(1, HUD.hunchCell(math.rad(20)))
+      assert.are.equal(23, HUD.hunchCell(math.rad(-10)))
+    end)
+
+    it("picks the hiss panned toward the trap", function()
+      assert.are.equal("sound/datum/hunch_0.wav", (HUD.hunchSound(math.rad(10))))
+      assert.are.equal(2, select(2, HUD.hunchSound(math.pi / 2)))
+      assert.are.equal(4, select(2, HUD.hunchSound(math.pi)))
+      assert.are.equal(6, select(2, HUD.hunchSound(-math.pi / 2)))
+      assert.are.equal(7, select(2, HUD.hunchSound(math.rad(-40))))
+      for k = 0, HUD.HUNCH_SOUNDS - 1 do
+        local f = io.open(("content/sound/datum/hunch_%d.wav"):format(k), "rb")
+        assert.is_not_nil(f, "missing hunch_" .. k)
+        f:close()
+      end
+    end)
+
+    it("shows nothing without a lit trap", function()
+      assert.is_nil(HUD.hunch({ 0, 0 }, nil, nil, 0))
+      local v = HUD.hunch({ 0, 0 }, { 3, 0 }, 1.5, 0)
+      assert.are.same({ 6, 2 }, { v.cell, v.chevrons })
+    end)
+
+    -- The arc never covers the other HUD regions (specs/controls-and-hud.md).
+    it("keeps the arc and its chevrons clear of every other region at 1280 x 720", function()
+      local function box(c, size) return { c[1] - size / 2, c[2] - size / 2, c[1] + size / 2, c[2] + size / 2 } end
+      local function overlaps(a, r) return a[1] < r[4] and a[3] > r[2] and a[2] < r[5] and a[4] > r[3] end
+      for cell = 0, HUD.HUNCH_CELLS - 1 do
+        local l = HUD.hunchLayout(cell, 3, 1280, 720)
+        local boxes = { box(l.arc, HUD.HUNCH_ARC_PX) }
+        for _, c in ipairs(l.chevrons) do boxes[#boxes + 1] = box(c, HUD.HUNCH_CHEVRON_PX) end
+        for _, b in ipairs(boxes) do
+          assert.is_true(b[1] >= 0 and b[2] >= 0 and b[3] <= 1280 and b[4] <= 720, "off screen at cell " .. cell)
+          for _, r in ipairs(HUD.HUNCH_REGIONS) do
+            assert.is_false(overlaps(b, r), ("cell %d covers %s"):format(cell, r[1]))
+          end
+        end
+        -- The chevrons lead inward, toward the screen centre.
+        local c = l.chevrons
+        local function d(p) return math.sqrt((p[1] - 640) ^ 2 + (p[2] - 360) ^ 2) end
+        assert.is_true(d(c[1]) < d(l.arc) and d(c[2]) < d(c[1]) and d(c[3]) < d(c[2]))
+      end
+      -- Ahead is top centre, right is the right edge.
+      local ahead, right = HUD.hunchLayout(0, 1, 1280, 720), HUD.hunchLayout(6, 1, 1280, 720)
+      assert.are.same({ 640, 112 }, ahead.arc)
+      assert.is_true(math.abs(right.arc[1] - 1220) < 1e-9 and math.abs(right.arc[2] - 360) < 1e-9)
+    end)
+  end)
 end)
