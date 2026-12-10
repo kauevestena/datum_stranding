@@ -61,6 +61,7 @@ describe("hud", function()
       { type = "OBSERVATION_ACCEPTED", pointId = "P01" },
       { type = "CLUE_FOUND", clueId = "K01" },
       { type = "TRAP_DISARMED", trapId = "T01", method = "HAND" },
+      { type = "TRAP_TRIGGERED", trapId = "T01" },
       { type = "CHECKPOINT_RESTORED", checkpoint = "ENTRY", lost = 0 },
       { type = "CHECKPOINT_RESTORED", checkpoint = "ACTIVE_BASE", lost = 2 },
     }
@@ -70,6 +71,7 @@ describe("hud", function()
       shows(HUD.causeKey(cause), {})
     end
     assert.is_nil(HUD.eventMessage({ type = "BASE_DEPLOYED" }))
+    assert.is_nil(HUD.eventMessage({ type = "TRAP_SET", trapId = "T01" }))
   end)
 
   it("shows the setup bar only while the base initializes", function()

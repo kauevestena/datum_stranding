@@ -194,6 +194,41 @@ describe("route", function()
       assert.are.equal(G.at.beside, path[#path])
     end)
 
+    it("foretells an ant along its learnt pace", function()
+      local a = { loop = 30.5, nodes = ctx.ants[1].nodes }
+      -- No timeline: the measured pace, else the patrol speed.
+      H.near(R.phaseAfter(a, 3, 2, 2.0), 7, 1e-9, "linear")
+      a.timeline = R.timeline(a, 2.0)
+      H.near(a.timeline.lap, 15.25, 1e-9, "lap")
+      for _, c in ipairs({ { 3, 2 }, { 29.9, 1 }, { 0, -0.5 }, { 12.25, 40 }, { 61.2, 3.3 } }) do
+        local got = R.phaseAfter(a, c[1], c[2], 2.0)
+        H.near(got, c[1] + 2 * c[2], 1e-9, ("uniform %.2f+%.2f"):format(c[1], c[2]))
+      end
+      -- Ten slow metres (1 s each instead of 0.5) take twice as long.
+      a.pace = {}
+      for k = 10, 19 do a.pace[k] = 1.0 end
+      a.timeline = R.timeline(a, 2.0)
+      H.near(a.timeline.lap, 20.25, 1e-9, "slow lap")
+      H.near(R.phaseAfter(a, 10, 10, 2.0), 20, 1e-9, "through the slow metres")
+      H.near(R.phaseAfter(a, 5, 2.5, 2.0), 10, 1e-9, "up to them")
+      H.near(R.phaseAfter(a, 8, 2, 2.0), 11, 1e-9, "into them")
+      H.near(R.phaseAfter(a, 0, 20.25, 2.0), 30.5, 1e-9, "one lap")
+    end)
+
+    it("hops toward a mark to a hide nearer it", function()
+      local toP05 = R.distances(G, G.at.P05)
+      local hop = R.approachStages(G, hides, toP05, G.at.beside)
+      assert.is_not_nil(hop)
+      for n in pairs(hop[1].goal) do
+        assert.is_true(hides[n])
+        assert.is_true(toP05[n] < toP05[G.at.beside] - 20)
+      end
+      -- From the hide nearest P05 there is nowhere nearer to hop to.
+      local nearest = nil
+      for n in pairs(hides) do if not nearest or toP05[n] < toP05[nearest] then nearest = n end end
+      assert.is_nil(R.approachStages(G, hides, toP05, nearest))
+    end)
+
     it("times an edge learnt to be slow slower", function()
       local easy = R.context(def, "easy")
       local stages = R.markStages(G, R.hides(G, easy), R.distances(G, G.at.beside), "P01")

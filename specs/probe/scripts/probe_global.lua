@@ -10,6 +10,7 @@ local ran = false
 local I = require('openmw.interfaces')
 local types = require('openmw.types')
 local def = require('domain.fixtures.relay_01')
+local U = require('domain.util')
 
 -- The same checks the headless suite makes, on the engine's Lua runtime.
 local function domainSelfTest()
@@ -347,7 +348,15 @@ local function persistSnapshot()
     setup = Mi.base.setupElapsed, chargen = world.mwscript.getGlobalVariables(player).chargenstate,
     rounds = types.Actor.inventory(player):countOf('ds_pistol_round'),
     brush = I.DatumField.cleared('BR01'),
+    difficulty = Mi.difficulty, armed = table.concat(Mi.armedTraps, ','),
+    waiting = U.deepcopy(Mi.traps.waiting or {}), spotted = U.deepcopy(Mi.traps.spotted or {}),
   }
+end
+local function idSet(set)
+  local ids = {}
+  for id, v in pairs(set or {}) do if v then ids[#ids + 1] = id end end
+  table.sort(ids)
+  return table.concat(ids, ',')
 end
 local function describe(snap)
   local ids = {}
@@ -358,9 +367,10 @@ local function describe(snap)
     local a = snap.ants[id]
     parts[#parts + 1] = ('%s:%.0f/%.0f:%s'):format(id, a.current, a.base, tostring(a.mode))
   end
-  return ('level=%s ants=%s epoch=%d phase=%s base=%s setup=%.2f chargen=%d rounds=%d brush=%s stations=%d offset=%.3f items=%d'):format(
+  return ('level=%s ants=%s epoch=%d phase=%s base=%s setup=%.2f chargen=%d rounds=%d brush=%s stations=%d offset=%.3f items=%d difficulty=%s traps=%s waiting=%s spotted=%s'):format(
     snap.level, table.concat(parts, ','), snap.epoch, snap.phase, snap.base, snap.setup, snap.chargen,
-    snap.rounds, tostring(snap.brush), snap.stations, snap.offset, snap.items)
+    snap.rounds, tostring(snap.brush), snap.stations, snap.offset, snap.items, tostring(snap.difficulty),
+    tostring(snap.armed), idSet(snap.waiting), idSet(snap.spotted))
 end
 local atSave = nil   -- the snapshot taken by the last save (restored by a load)
 local function persistCommand(e)   -- e.since: seconds since the load (restored)
@@ -398,6 +408,11 @@ local function persistCommand(e)   -- e.since: seconds since the load (restored)
       check(now.rounds == atSave.rounds and now.brush == atSave.brush and now.items == atSave.items, 'kit')
       check(now.chargen == -1, 'gate')
       check(now.stations == 1 and now.offset >= 0 and now.offset < 0.01, 'station')
+      -- M4b.2: the level and the selected traps come back as saved; a trap
+      -- set at the save stays set (one waiting then may have been set since).
+      check(now.difficulty == atSave.difficulty and now.armed == atSave.armed and now.armed ~= '', 'traps')
+      check(idSet(now.spotted) == idSet(atSave.spotted), 'spotted')
+      for id in pairs(now.waiting or {}) do check(atSave.waiting and atSave.waiting[id], 'waiting ' .. id) end
     end
     print(('DATUM_LOAD restored ok=%s why=%s'):format(tostring(ok), why))
     print('DATUM_LOAD saved ' .. (atSave and describe(atSave) or '-'))
@@ -579,6 +594,40 @@ local function fieldCommand(e)
     e.extra or ''))
 end
 
+-- M4b.2: Survival traps. The player probe asks which traps the mission will
+-- select, and for checks of the selection; the noises a snare makes are
+-- counted here (every global script hears DatumNoise).
+local trapNoises = 0
+local function trapNoise(e) if e.kind == 'trapTrigger' then trapNoises = trapNoises + 1 end end
+local function trapCommand(e)
+  local def = require('domain.fixtures.relay_01')
+  local P = require('domain.perils')
+  local Mi = I.DatumMission.state()
+  local player = world.players[1]
+  local k = def.encounter.difficulties.survival.traps
+  if e.cmd == 'predict' then
+    player:sendEvent('DatumTrapState', { armed = P.selectTraps(def, Mi.epoch, k), epoch = Mi.epoch })
+    return
+  end
+  local waiting = Mi.traps.waiting or {}
+  local parts = {}
+  for _, id in ipairs(Mi.armedTraps) do parts[#parts + 1] = id .. (waiting[id] and ':waiting' or ':set') end
+  local ok = true
+  local function need(cond) ok = ok and cond == true end
+  local x = e.expect or {}
+  if x.level then need(Mi.difficulty == x.level) end
+  if x.selection then need(table.concat(Mi.armedTraps, ',') == table.concat(P.selectTraps(def, Mi.epoch, k), ',')) end
+  if x.armed then need(table.concat(Mi.armedTraps, ',') == x.armed) end
+  for id, w in pairs(x.waiting or {}) do need((waiting[id] == true) == w) end
+  if x.triggered then need(Mi.trapStats.triggered == x.triggered) end
+  if x.noises then need(trapNoises == x.noises) end
+  if x.epoch then need(Mi.epoch == x.epoch) end
+  print(('DATUM_TRAP %s ok=%s level=%s epoch=%d traps=%s triggered=%d noises=%d%s'):format(e.label, tostring(ok),
+    Mi.difficulty, Mi.epoch, table.concat(parts, ','), Mi.trapStats.triggered, trapNoises, e.extra or ''))
+  player:sendEvent('DatumTrapState', { armed = Mi.armedTraps, epoch = Mi.epoch, triggered = Mi.trapStats.triggered,
+    noises = trapNoises })
+end
+
 return {
   engineHandlers = {
     onUpdate = onUpdate,
@@ -592,5 +641,6 @@ return {
   eventHandlers = { DatumTeleport = teleportPlayer, DatumAnt = antCommand, DatumKit = kitCommand,
     DatumEnc = encReport, DatumCreatureMode = encMode, DatumTools = toolsCommand,
     DatumCreatureHurt = creatureHurt, DatumPersist = persistCommand, DatumSurvey = surveyCommand,
-    DatumRecovery = recoveryCommand, DatumEncField = fieldCommand },
+    DatumRecovery = recoveryCommand, DatumEncField = fieldCommand, DatumTrap = trapCommand,
+    DatumNoise = trapNoise },
 }

@@ -12,7 +12,7 @@ The survey and mission rules are pure Lua 5.1, so the same files run inside Open
 domain/                 pure rules, no openmw.* requires
   survey.lua            geometry, coverage, quality, reduction
   mission.lua           phases, ledger, checkpoints, commands, report
-  perils.lua            difficulty population, trap selection, hunch, sunlight
+  perils.lua            difficulty population, trap selection, trap sight cone, hunch, sunlight
   creature.lua          creature decisions: patrol, pursuit, attack, retreat, search
   field.lua             field tools and the dodge: facão reach, noises heard, dodge direction, speed and window
   hud.lua               what the HUD shows: message keys and arguments for reasons and events, progress bars, the RTK panel, pending IDs, the weapon line
@@ -36,9 +36,9 @@ content/                OpenMW data directory for the game (domain/ is staged in
     encounter.lua       one ant per active patrol of the level, spawned and removed at runtime; level changes (global)
     creature.lua        creature adapter: sight rays, AI travel, Speed, attack and hit (custom, per ant)
     field.lua           the field tools given once, brush clearing (global)
-    mission.lua         mission state, the base setup timer, commands, the survey action, clue activation, the deployed base, the receiver in the pack, checkpoint autosaves and refuge-only saving (global)
+    mission.lua         mission state, the base setup timer, commands, the survey action, clue activation, the deployed base, the receiver in the pack, checkpoint autosaves, refuge-only saving and Survival's snares (global)
     menu.lua            writes the checkpoint autosaves (menu)
-    player.lua          jump rule, the worn rover pack, E as the survey action, footstep and tool noises, the dodge, the damage decision for creature hits and no rest (player)
+    player.lua          jump rule, the worn rover pack, E as the survey action, footstep and tool noises, the dodge, the damage decision for creature hits and snares, which trap sites are in view, and no rest (player)
     hud.lua             the slice's HUD on its own layer: protection, health, message line, progress bar, pending IDs, RTK panel, weapon line, F11 (player)
     journal.lua         the pack journal in place of the engine's window, the briefing at the spawn (player)
     plan.lua            the pack status (Tab) and the map (M) in place of the engine's Stats and Map windows (player)

@@ -50,6 +50,7 @@ function H.eventMessage(e)
   if e.type == "OBSERVATION_ACCEPTED" then return "hud.state.ACCEPTED", { point = e.pointId } end
   if e.type == "CLUE_FOUND" then return "hud.state.CLUE_FOUND", { id = e.clueId } end
   if e.type == "TRAP_DISARMED" then return "hud.state.TRAP_DISARMED", {} end
+  if e.type == "TRAP_TRIGGERED" then return "hud.state.SNARED", {} end
   if e.type == "CHECKPOINT_RESTORED" then
     return "hud.message.checkpointRestored." .. e.checkpoint, { n = e.lost or 0 }
   end

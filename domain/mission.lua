@@ -162,16 +162,43 @@ local function isArmed(state, id)
   return U.indexOf(state.armedTraps, id) ~= nil
 end
 
--- Arm a fresh selection for the current epoch; nothing is spotted.
+-- Select a fresh set for the current epoch; nothing is spotted. Each
+-- selected site waits until the player cannot see it: only then is the trap
+-- set there (specs/difficulty.md#difficulty-changes).
 selectTraps = function(state, def)
   state.armedTraps = P.selectTraps(def, state.epoch, def.encounter.difficulties.survival.traps)
-  state.traps = { lit = {}, spotted = {} }
+  local waiting = {}
+  for _, id in ipairs(state.armedTraps) do waiting[id] = true end
+  state.traps = { lit = {}, spotted = {}, waiting = waiting }
 end
 
 clearTraps = function(state)
   state.armedTraps = {}
-  state.traps = { lit = {}, spotted = {} }
+  state.traps = { lit = {}, spotted = {}, waiting = {} }
   state.disarm = nil
+end
+
+-- The selected traps already set: the ones that can trigger and be sensed.
+local function setTraps(state)
+  local waiting = state.traps.waiting or {}
+  local set = {}
+  for _, id in ipairs(state.armedTraps) do
+    if not waiting[id] then set[#set + 1] = id end
+  end
+  return set
+end
+
+-- A waiting trap is set on the first update its site is out of sight
+-- (seen[id] not true); absent sight reports, every one is set at once.
+local function placeTraps(state, seen, events)
+  local waiting = state.traps.waiting
+  if not waiting then return end
+  for _, id in ipairs(state.armedTraps) do
+    if waiting[id] and not (seen and seen[id]) then
+      waiting[id] = nil
+      event(events, { type = "TRAP_SET", trapId = id })
+    end
+  end
 end
 
 -- A triggered or disarmed trap is spent until the next selection.
@@ -183,6 +210,7 @@ local function spendTrap(state, id)
   state.armedTraps = kept
   state.traps.lit[id] = nil
   state.traps.spotted[id] = nil
+  if state.traps.waiting then state.traps.waiting[id] = nil end
 end
 
 -- The nearest spotted, armed trap within disarm reach of X (horizontal).
@@ -238,17 +266,21 @@ function M.restoreCheckpoint(state, def, events)
   return events
 end
 
--- One simulation update. input:
---   dt, paused, X (player position), running, dodging, weaponDrawn,
---   damaged (a hostile hit landed this update), incapacitated.
--- Order: incapacity, protection, interruptions, then time completions.
--- Returns events and the passive coverage reading at X.
+-- The passive cover at X: a mark's own cover on a mark, else the regions.
 local function passiveCover(def, X)
   for _, p in ipairs(def.points) do
     if S.dist3(X, p.markM) <= def.rover.occupyRadiusM then return S.coverAt(def, X, p.id) end
   end
   return S.regionCover(def, X)
 end
+
+-- One simulation update. input:
+--   dt, paused, X (player position), running, dodging, weaponDrawn,
+--   damaged (a hostile hit landed this update), incapacitated,
+--   velocityEN (horizontal velocity, for the hunch), seenTraps (set of
+--   trap site IDs the player can see now; a waiting trap there stays unset).
+-- Order: incapacity, protection, interruptions, then time completions.
+-- Returns events and the passive coverage reading at X.
 
 function M.update(state, def, input)
   local events = {}
@@ -268,17 +300,21 @@ function M.update(state, def, input)
 
   local protected = M.isProtected(def, X)
 
-  -- Traps: a trigger is damage this update; the hunch spots traps.
+  -- Traps: out-of-sight sites are set, a trigger is damage this update,
+  -- the hunch spots traps.
+  placeTraps(state, input.seenTraps, events)
   local trapDamage = false
-  if #state.armedTraps > 0 then
-    local hit = not protected and P.trapTriggered(def, X, state.armedTraps)
+  local live = setTraps(state)
+  if #live > 0 then
+    local hit = not protected and P.trapTriggered(def, X, live)
     if hit then
       spendTrap(state, hit)
       state.trapStats.triggered = state.trapStats.triggered + 1
       trapDamage = true
       event(events, { type = "TRAP_TRIGGERED", trapId = hit })
     end
-    local fired, shownId, shownS = P.hunchUpdate(def, state.traps.lit, X, input.velocityEN or { 0, 0 }, state.armedTraps)
+    if hit then live = setTraps(state) end
+    local fired, shownId, shownS = P.hunchUpdate(def, state.traps.lit, X, input.velocityEN or { 0, 0 }, live)
     for _, id in ipairs(fired) do
       state.traps.spotted[id] = true
       event(events, { type = "HUNCH", trapId = id })
@@ -599,6 +635,7 @@ function M.load(def, data)
   end
   if data.missionId ~= def.missionId then return nil, "WRONG_MISSION" end
   local state = U.deepcopy(data)
+  state.traps.waiting = state.traps.waiting or {}
   local events = {}
   if state.dwell then
     event(events, { type = "DWELL_INTERRUPTED", pointId = state.dwell.pointId, cause = "LOAD" })
