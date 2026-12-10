@@ -216,7 +216,8 @@ end)
 
 -- M4a.2: which spawn nodes the player can see, once a second, for the
 -- encounter director: an ant added by a level change appears only where the
--- player cannot see it (specs/difficulty.md). Only a global script decides
+-- player cannot see it (specs/difficulty.md): nearer than the view distance,
+-- with a clear line. Only a global script decides
 -- spawns, and only a local one can cast rays.
 local SIGHT_PERIOD = 1.0
 local SIGHT_RAY = nearby.COLLISION_TYPE.World + nearby.COLLISION_TYPE.HeightMap + nearby.COLLISION_TYPE.Door
@@ -226,11 +227,21 @@ local function reportSpawnSight(dt)
   if sightClock > 0 then return end
   sightClock = SIGHT_PERIOD
   local eye = self.position + util.vector3(0, 0, 1.6 * ENU.UNITS_PER_METRE)
+  local X = ENU.toEnu(ENU.VALLEY_ORIGIN, { eye.x, eye.y, eye.z })
+  -- Beyond the view distance nothing is seen: a ray there finds no land
+  -- (its cells are not loaded), and C4's nodes 300 m off counted as seen
+  -- (M4b.4).
+  local farM = camera.getViewDistance() / ENU.UNITS_PER_METRE
   local visible = {}
   for i, n in ipairs(def.layout.spawnNodesM) do
-    local p = ENU.toEngine(ENU.VALLEY_ORIGIN, { n[1], n[2], n[3] + 1 })
-    local r = nearby.castRay(eye, util.vector3(p[1], p[2], p[3]), { collisionType = SIGHT_RAY, ignore = self })
-    visible[i] = not r.hit
+    local dx, dy = n[1] - X[1], n[2] - X[2]
+    if dx * dx + dy * dy > farM * farM then
+      visible[i] = false
+    else
+      local p = ENU.toEngine(ENU.VALLEY_ORIGIN, { n[1], n[2], n[3] + 1 })
+      local r = nearby.castRay(eye, util.vector3(p[1], p[2], p[3]), { collisionType = SIGHT_RAY, ignore = self })
+      visible[i] = not r.hit
+    end
   end
   core.sendGlobalEvent('DatumSpawnSight', { visible = visible })
 end
