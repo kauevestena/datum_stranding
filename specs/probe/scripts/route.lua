@@ -151,9 +151,18 @@ end
 -- foretells the ant along the learnt track (R.antAt), so it starts from a
 -- phase on that track; near a corner, which the ant cuts, the projection
 -- onto the loop's lines can be metres away from it.
+--
+-- Near a corner the ant cuts, its way out passes a few metres from its way
+-- in, and the nearest track point can be on the wrong leg: the phase read
+-- 70, 68, 66 while C1 walked on from the corner at (130, 118), and every
+-- plan through there was dropped, lap after lap (CI, M4b.3). So a point
+-- costs its distance plus TRACK_PULL per metre of phase from the guess, and
+-- the probe keeps each ant's phase continuously (learn[i].tp), guessing from
+-- the last one at the learnt pace.
 local TRACK_WINDOW = 8
+local TRACK_PULL = 0.5
 local function trackPhase(ant, X, guess)
-  local best, bestD = guess % ant.loop, nil
+  local best, bestScore = guess % ant.loop, nil
   for k = -TRACK_WINDOW, TRACK_WINDOW - 1 do
     local s0 = math.floor(guess) + k
     local P0, P1 = R.antAt(ant, s0), R.antAt(ant, s0 + 1)
@@ -161,7 +170,8 @@ local function trackPhase(ant, X, guess)
     local l2 = dx * dx + dy * dy
     local u = l2 > 1e-9 and math.max(0, math.min(1, ((X[1] - P0[1]) * dx + (X[2] - P0[2]) * dy) / l2)) or 0
     local d = distH(X, { P0[1] + u * dx, P0[2] + u * dy })
-    if not bestD or d < bestD then best, bestD = (s0 + u) % ant.loop, d end
+    local score = d + TRACK_PULL * math.abs(s0 + u - guess)
+    if not bestScore or score < bestScore then best, bestScore = (s0 + u) % ant.loop, score end
   end
   return best
 end
@@ -184,7 +194,10 @@ local function watch(list)
         -- to 5 s a metre at 2 m/s: C1 lingers about 5 s before the corner at
         -- (130, 118), turning, and a pace capped at 1.25 s a metre foretold
         -- it 5 m past the corner on every lap.
-        local sp = trackPhase(ant, a.X, s)
+        -- The phase on the learnt track, kept from the last one.
+        local guess = L.tp and R.phaseAfter(ant, L.tp, t - L.tpT, ctx.mps) or s
+        local sp = trackPhase(ant, a.X, guess)
+        L.tp, L.tpT = sp, t
         local span = L.span
         if span then
           local ds = circ(sp - span.s, ant.loop)
@@ -225,10 +238,10 @@ local function watch(list)
         e[5] = math.cos(math.min(math.pi, ctx.half + SPREAD * e[7]))
         L.track[bin] = e
       else
-        L.s, L.hist, L.span = nil, {}, nil
+        L.s, L.hist, L.span, L.tp = nil, {}, nil, nil
       end
     else
-      L.s, L.hist, L.span = nil, {}, nil
+      L.s, L.hist, L.span, L.tp = nil, {}, nil, nil
     end
   end
 end
@@ -241,7 +254,7 @@ local function phases()
     local L = learn[i]
     if not L.s or t - L.t > 0.6 then return nil, ant.id end
     ant.timeline = R.timeline(ant, ant.mps or ctx.mps)
-    out[i] = R.phaseAfter(ant, trackPhase(ant, L.X, L.s), t - L.t, ctx.mps)
+    out[i] = R.phaseAfter(ant, L.tp, t - L.tpT, ctx.mps)
   end
   return out
 end
@@ -259,7 +272,8 @@ local function drift()
     local L = learn[i]
     if not L.X or t - L.seenT > 1.0 then return math.huge, ant.id .. ' unseen' end
     local want = R.phaseAfter(planAnts[i], planPhases[i], L.seenT - planT0, ctx.mps)
-    local s = trackPhase(ant, L.X, want)
+    if not L.tp then return math.huge, ant.id .. ' unseen' end
+    local s = R.phaseAfter(ant, L.tp, L.seenT - L.tpT, ctx.mps) % ant.loop
     local d = math.abs(circ(s - want, ant.loop))
     if d > worst then
       worst = d
