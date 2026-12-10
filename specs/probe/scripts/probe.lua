@@ -420,6 +420,53 @@ local function encounterSteps(steps)
     table.insert(steps, { dur = 0.3, start = function() enc('hit', { id = 'C1', damage = 5 }) end })
   end
   table.insert(steps, { dur = 0.1, start = function() enc('health', { label = 'veto', expect = 80 }) end })
+  -- M4b.1: Hard. C1 takes the Hard stats at once. It sees the player at
+  -- 32 m (beyond Medium's 25 m) and pursues at 4.5 m/s, and its blow takes
+  -- 34. Its sunlight tolerance of 6 lets it into the bright ring, so it
+  -- follows the player in there and strikes again; inside the refuge it
+  -- retreats from the 18 m edge.
+  local hard = def.encounter.difficulties.hard
+  -- 32 m from P0, with P0 on its way to its next patrol node, so the ant
+  -- still faces the player when it turns to walk on.
+  local N1 = def.layout.patrols[1].nodesM[1]
+  local nx, ny = N1[1] - P0[1], N1[2] - P0[2]
+  local nl = math.sqrt(nx * nx + ny * ny)
+  local far = { P0[1] - nx / nl * 32, P0[2] - ny / nl * 32, 0 }
+  table.insert(steps, { dur = 1.0, start = function()
+      enc('level', { level = 'hard' })
+      health.current = 100
+      stand(P0, far, 25)
+      encMode, encCount = {}, {}
+    end })
+  table.insert(steps, { dur = 0.1, start = function() enc('population', { expect = 'C1,C2,C3,C4' }) end })
+  table.insert(steps, { dur = 12.0, tick = shotAfter('enc-hard-pursuit', 4.5),
+    start = function() enc('place', { id = 'C1', at = far, towards = P0, node = 1 }) end,
+    done = function() return health.current < 100 or (encMode.attack and t - encMode.attack > 3.0) end })
+  table.insert(steps, { dur = 0.1, start = function()
+      enc('pursue')
+      enc('strike', { expect = 100 - hard.hitDamage })
+      enc('seen', { from = 32 })
+    end })
+  -- Chased again from A0; two seconds in, the player steps into the ring,
+  -- still in the ant's sight, and it follows.
+  table.insert(steps, { dur = 1.0, start = function() stand(P0, A0, 25) encMode = {} end })
+  table.insert(steps, { dur = 15.0, tick = function(st)
+      if encMode.pursue and t - encMode.pursue > 2.0 and not st.moved then st.moved = true stand(P2, A0, 25) end
+      shotAfter('enc-hard-ring', 5.0)(st)
+    end,
+    start = function() enc('place', { id = 'C1', at = A0, towards = P0, node = 1 }) end,
+    done = function() return health.current <= 100 - 2 * hard.hitDamage + 0.01 end })
+  table.insert(steps, { dur = 0.1, start = function() enc('ring', { health = 100 - 2 * hard.hitDamage }) end })
+  table.insert(steps, { dur = 40.0, start = function() encMode = {} stand(P1, A0, 25) end,
+    done = function() return encMode.search ~= nil end })
+  table.insert(steps, { dur = 0.1, start = function()
+      enc('retreat', { health = 100 - 2 * hard.hitDamage, attacks = 2 })
+    end })
+  -- Easy to Hard and back: the four ants spawn out of sight, then all leave.
+  table.insert(steps, { dur = 1.0, start = function() health.current = 100 enc('level', { level = 'easy' }) end })
+  table.insert(steps, { dur = 0.5, start = function() enc('population', { expect = '' }) end })
+  table.insert(steps, { dur = 2.0, start = function() enc('level', { level = 'hard' }) end })
+  table.insert(steps, { dur = 0.1, start = function() enc('population', { expect = 'C1,C2,C3,C4' }) end })
   -- Easy: every ant removed at runtime.
   table.insert(steps, { dur = 1.0, start = function() enc('level', { level = 'easy' }) end })
   table.insert(steps, { dur = 0.5, start = function()
@@ -955,8 +1002,18 @@ local function fieldEncounterSteps(steps)
       fieldGone = false
       stand(def.spawnM, def.clearing.centerM)
     end, tick = function() field('poll') end, done = function() return fieldGone end })
+  table.insert(steps, { dur = 0.2, start = function() field('gone', { label = 'easy-gone' }) end })
+  -- M4b.1: Hard from the settings page: four ants spawn out of sight, at
+  -- least 40 m away; back on Easy they leave again.
+  table.insert(steps, { dur = 4.0, start = function() setLevel('hard') end })
   table.insert(steps, { dur = 0.2, start = function()
-      field('gone', { label = 'easy-gone' })
+      field('spawned', { label = 'spawn-hard', level = 'hard', ants = 4 })
+      setLevel('easy')
+    end })
+  table.insert(steps, { dur = 25.0, start = function() fieldGone = false end,
+    tick = function() field('poll') end, done = function() return fieldGone end })
+  table.insert(steps, { dur = 0.2, start = function()
+      field('gone', { label = 'hard-gone' })
       health.current = health.base
       lockInput(false)
     end })
