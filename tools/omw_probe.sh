@@ -15,7 +15,7 @@
 #   --out DIR         keep the profile, log and screenshots here (default: mktemp)
 #   --extra-data DIR  add one more data directory last (e.g. a font override)
 #   --route LEVEL     run the route probe instead (M4a.3): the whole survey on
-#                     LEVEL (easy or medium) from the spawn to the submission
+#                     LEVEL (easy, medium, hard or survival) from the spawn to the submission
 #
 # Writes nothing outside the output directory. Exits 0 only when every
 # DATUM_* marker the probe promises is present and the domain self-test passed.
@@ -68,7 +68,7 @@ content=datum.omwscripts
 content=probe.omwscripts
 CFG
 if [ -n "$route" ]; then
-  case "$route" in easy|medium) ;; *) usage ;; esac
+  case "$route" in easy|medium|hard|survival) ;; *) usage ;; esac
   sed -i 's/^content=probe.omwscripts$/content=route.omwscripts/' "$out/config/openmw/openmw.cfg"
   mkdir -p "$out/stage/scripts"
   echo "return '$route'" > "$out/stage/scripts/route_level.lua"
