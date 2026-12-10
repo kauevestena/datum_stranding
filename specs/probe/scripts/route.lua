@@ -409,9 +409,21 @@ local function execStep(dt, list)
       return setState('plan')
     end
     lastPos, lastProgress, actStart = nil, t, pt
-    if act.act == 'observe' then missionEv = {} press() end
   end
   if act.act == 'observe' then
+    -- Onto the stance at a walk first: a run arrives up to a frame past it
+    -- (P04's stance is west of its mark, clear of the obstructed patch).
+    if not act.pressed then
+      local stance = G.nodes[act.to]
+      if distH(here(), stance) > 0.2 then
+        moveTo(stance, dt, 0.2, true)
+        return
+      end
+      stop()
+      act.pressed, act.pressedAt, missionEv = true, pt, {}
+      press()
+      return
+    end
     stop()
     if missionEv.OBSERVATION_ACCEPTED then
       local id = MARK_NODE[act.to]
@@ -419,8 +431,11 @@ local function execStep(dt, list)
       log('observed %s t=%.1f', id, t)
       cur, act = act.to, nil
     elseif missionEv.DWELL_CANCELLED or missionEv.DWELL_INTERRUPTED or
-        (not missionEv.DWELL_STARTED and pt > act.t0 + 1.5) or pt > act.t1 + 3 then
-      log('dwell failed at %s t=%.1f', tostring(MARK_NODE[act.to]), t)
+        (not missionEv.DWELL_STARTED and pt > act.pressedAt + 1.5) or pt > act.pressedAt + (act.t1 - act.t0) + 3 then
+      local X, m = here(), nil
+      for _, p in ipairs(def.points) do if p.id == MARK_NODE[act.to] then m = p.markM end end
+      log('dwell failed at %s off=%.2f,%.2f,%.2f t=%.1f', tostring(MARK_NODE[act.to]), X[1] - m[1], X[2] - m[2],
+        X[3] - (m[3] or 0), t)
       cur = act.to
       return replan('dwell')
     end
