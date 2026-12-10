@@ -350,20 +350,38 @@ end
 -- moves at its learnt pace (R.phaseAfter) when it has one. An ant whose
 -- phase is false is absent: the engine holds it still in a cell far from
 -- the surveyor, and the caller searches again once it is near.
-function R.noticed(ctx, X, mode, phases, t)
+-- Where each present ant stands and looks t seconds after phases, at each
+-- of the context's offsets: { { A, dir, lim }, ... }.
+function R.antStates(ctx, phases, t)
+  local row = {}
   for i, a in ipairs(ctx.ants) do
     for _, dt in ipairs(phases[i] ~= false and ctx.offsets or {}) do
       local A, dir, lim = R.antAt(a, R.phaseAfter(a, phases[i], t + dt, ctx.mps))
-      local d = S.distH(A, X)
-      if d < ctx.noise[mode] then return true end
-      if d <= ctx.sight
-        and (d < 1e-9 or not dir or ((X[1] - A[1]) * dir[1] + (X[2] - A[2]) * dir[2]) / d >= (lim or ctx.cos))
-        and not R.blocked(ctx.walls, A, X) then
-        return true
-      end
+      row[#row + 1] = { A, dir, lim }
+    end
+  end
+  return row
+end
+
+-- Does any of the ant states (R.antStates) notice the surveyor at X?
+function R.noticedBy(ctx, row, X, mode)
+  local noise, sight = ctx.noise[mode], ctx.sight
+  for _, e in ipairs(row) do
+    local A, dir = e[1], e[2]
+    local dx, dy = X[1] - A[1], X[2] - A[2]
+    local d = math.sqrt(dx * dx + dy * dy)
+    if d < noise then return true end
+    if d <= sight
+      and (d < 1e-9 or not dir or (dx * dir[1] + dy * dir[2]) / d >= (e[3] or ctx.cos))
+      and not R.blocked(ctx.walls, A, X) then
+      return true
     end
   end
   return false
+end
+
+function R.noticed(ctx, X, mode, phases, t)
+  return R.noticedBy(ctx, R.antStates(ctx, phases, t), X, mode)
 end
 
 -- Is the rest of a plan still unnoticed, from tNow seconds after its start,
@@ -420,6 +438,14 @@ function R.search(G, ctx, start, phases, stages, opts)
   local dt, H = opts.dt or 0.25, math.floor((opts.horizon or 120) / (opts.dt or 0.25))
   local D = math.ceil(ctx.dwell / dt)
   local seen, layers = {}, { [0] = { { s = 1, n = start, k = 0 } } }
+  -- The ants at each step, worked out once: every state and edge of the
+  -- search checks against the same few hundred moments.
+  local rows = {}
+  local function noticed(X, mode, k)
+    local row = rows[k]
+    if not row then row = R.antStates(ctx, phases, k * dt) rows[k] = row end
+    return R.noticedBy(ctx, row, X, mode)
+  end
   local function key(s, n, k) return (s * 4096 + n) * 65536 + k end
   seen[key(1, start, 0)] = true
   local found
@@ -443,11 +469,11 @@ function R.search(G, ctx, start, phases, stages, opts)
         if stg.observe == st.n then
           local ok = true
           for j = 1, D do
-            if R.noticed(ctx, G.nodes[st.n], "still", phases, (k + j) * dt) then ok = false break end
+            if noticed(G.nodes[st.n], "still", k + j) then ok = false break end
           end
           if ok then push(st.s + 1, st.n, k + D, "observe") end
         end
-        if not R.noticed(ctx, G.nodes[st.n], "still", phases, (k + 1) * dt) then push(st.s, st.n, k + 1, "wait") end
+        if not noticed(G.nodes[st.n], "still", k + 1) then push(st.s, st.n, k + 1, "wait") end
         for m in pairs(G.adj[st.n]) do
           local a, b = G.nodes[st.n], G.nodes[m]
           for _, mode in ipairs({ "run", "walk" }) do
@@ -456,7 +482,7 @@ function R.search(G, ctx, start, phases, stages, opts)
             local ok = true
             for j = 1, steps do
               local u = j / steps
-              if R.noticed(ctx, { a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u }, mode, phases, (k + j) * dt) then
+              if noticed({ a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u }, mode, k + j) then
                 ok = false
                 break
               end
@@ -560,6 +586,63 @@ function R.tour(def, level, phases, opts)
     end
   end
   return { ok = cur == G.at.beside, seconds = t, retries = retries, parts = parts }
+end
+
+-- Around a known trap (Survival, once the hunch has named it): the point to
+-- head for on the way from X to goal. When the straight line passes within
+-- clearM of a trap's centre ahead, a point clearM + 0.4 m beside the centre,
+-- on the side the line already passes; else the goal itself. Asked again
+-- every frame, it leads round the trap and then straight on.
+R.TRAP_CLEAR_M = 1.8
+function R.sidestep(X, goal, traps, clearM)
+  clearM = clearM or R.TRAP_CLEAR_M
+  local dx, dy = goal[1] - X[1], goal[2] - X[2]
+  local len = math.sqrt(dx * dx + dy * dy)
+  if len < 1e-6 then return goal, nil end
+  dx, dy = dx / len, dy / len
+  local best, bestU
+  for _, c in ipairs(traps) do
+    local wx, wy = c[1] - X[1], c[2] - X[2]
+    local u = wx * dx + wy * dy
+    local off = wx * dy - wy * dx -- > 0: the centre is right of the line
+    if u > -clearM and u < len + clearM and math.abs(off) < clearM and (not bestU or u < bestU) then
+      local side = off > 0 and 1 or -1 -- left of the line is (-dy, dx): pass on the side the line is
+      local r = clearM + 0.4
+      best, bestU = { c[1] - dy * r * side, c[2] + dx * r * side }, u
+      -- A goal inside the clearance itself is left to the caller.
+      if math.sqrt((goal[1] - c[1]) ^ 2 + (goal[2] - c[2]) ^ 2) < clearM then best = goal end
+    end
+  end
+  return best or goal, best and best ~= goal or nil
+end
+
+-- A known trap on the paths: a node of the graph within clearM of its
+-- centre moves clearM + 0.4 m beside it, square to the path through the node
+-- (its first two neighbours), so no plan waits on the trap or aims into it.
+-- The edges keep their ends; their lengths follow the moved node. Returns
+-- the moved nodes.
+function R.avoidTrap(G, c, clearM)
+  clearM = clearM or R.TRAP_CLEAR_M
+  local moved = {}
+  for i, X in ipairs(G.nodes) do
+    local d = S.distH(X, c)
+    if d < clearM then
+      local nb = {}
+      for m in pairs(G.adj[i]) do nb[#nb + 1] = m end
+      table.sort(nb)
+      local dx, dy = 1, 0
+      if #nb >= 2 then
+        dx, dy = G.nodes[nb[2]][1] - G.nodes[nb[1]][1], G.nodes[nb[2]][2] - G.nodes[nb[1]][2]
+      elseif #nb == 1 then
+        dx, dy = X[1] - G.nodes[nb[1]][1], X[2] - G.nodes[nb[1]][2]
+      end
+      local l = math.max(math.sqrt(dx * dx + dy * dy), 1e-9)
+      local r = clearM + 0.4
+      X[1], X[2] = c[1] - dy / l * r, c[2] + dx / l * r
+      moved[#moved + 1] = i
+    end
+  end
+  return moved
 end
 
 -- Where to run from an ant hunting the surveyor at X, standing near node

@@ -85,6 +85,44 @@ describe("route", function()
     for _, r in ipairs(R.windows(def, "hard")) do assert.is_true(r.all > 0, "hard leg " .. r.leg) end
   end)
 
+  it("steps round a trap the hunch has named, on the side the line passes, then goes straight on", function()
+    local c = { 5, 0.5 }
+    local G = { 10, 0 }
+    local P, around = R.sidestep({ 0, 0 }, G, { c })
+    assert.is_true(around)
+    -- The centre is left of the line: pass right of it, clear of the trigger.
+    assert.is_true(P[2] < c[2] - R.TRAP_CLEAR_M)
+    assert.is_near(5, P[1], 1e-9)
+    -- From beside the trap the way on is straight, and the line keeps clear.
+    local Q, again = R.sidestep(P, G, { c })
+    assert.are.same(G, Q)
+    assert.is_nil(again)
+    -- A trap well off the line, or behind, changes nothing.
+    assert.are.same(G, (R.sidestep({ 0, 0 }, G, { { 5, 3 } })))
+    assert.are.same(G, (R.sidestep({ 0, 0 }, G, { { -4, 0 } })))
+    -- A goal inside the clearance is left as it is.
+    assert.are.same({ 5, 1 }, (R.sidestep({ 0, 0 }, { 5, 1 }, { c })))
+    -- The nearer of two traps ahead first.
+    local N = R.sidestep({ 0, 0 }, { 20, 0 }, { { 15, 0 }, { 5, -0.2 } })
+    assert.is_near(5, N[1], 1e-9)
+    assert.is_true(N[2] > -0.2 + R.TRAP_CLEAR_M)
+  end)
+
+  it("moves a graph node off a trap the hunch has named, beside the path", function()
+    local G = { nodes = { { 0, 0 }, { 4, 0 }, { 8, 0 } }, adj = { { [2] = true }, { [1] = true, [3] = true }, { [2] = true } } }
+    local moved = R.avoidTrap(G, { 4.2, 0.1 })
+    assert.are.same({ 2 }, moved)
+    assert.is_near(4.2, G.nodes[2][1], 1e-9)
+    assert.is_near(0.1 + R.TRAP_CLEAR_M + 0.4, G.nodes[2][2], 1e-9)
+    assert.are.same({ 0, 0 }, G.nodes[1])
+    -- The edges either side now pass clear of the trigger (1 m).
+    for _, e in ipairs({ { 1, 2 }, { 2, 3 } }) do
+      local a, b = G.nodes[e[1]], G.nodes[e[2]]
+      local P = R.sidestep(a, b, { { 4.2, 0.1 } }, 1.0)
+      assert.are.same(b, P)
+    end
+  end)
+
   describe("timed routes", function()
     local G, ctx, zero, hides
     local MARGINS = { sightM = 1, fovDeg = 5, seconds = 0.5, noiseM = 1 }
