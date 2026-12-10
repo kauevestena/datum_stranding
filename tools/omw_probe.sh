@@ -148,10 +148,12 @@ for phase in ready mode=idle mode=walk mode=attack mode=die; do
 done
 grep -q 'DATUM_KIT base ok=true' "$log" || { echo "BASE STATION NOT ON B01"; status=1; }
 n=$(grep -c 'DATUM_ENC population .*ok=true' "$log" || true)
-[ "$n" -ge 4 ] || { echo "RUNTIME POPULATION CHECK FAILED ($n/4)"; status=1; }
-for check in pursue strike retreat edge veto; do
+[ "$n" -ge 7 ] || { echo "RUNTIME POPULATION CHECK FAILED ($n/7)"; status=1; }
+for check in pursue strike retreat edge veto seen ring; do
   grep -q "DATUM_ENC $check ok=true" "$log" || { echo "ENCOUNTER CHECK FAILED: $check"; status=1; }
 done
+# M4b.1: Medium's and Hard's runs of a check both pass.
+if grep 'DATUM_ENC .*ok=false' "$log"; then echo "ENCOUNTER CHECK FAILED"; status=1; fi
 for check in kit facao pistol noise empty brush brush-walk; do
   grep -q "DATUM_TOOLS $check ok=true" "$log" || { echo "FIELD TOOL CHECK FAILED: $check"; status=1; }
 done
@@ -188,7 +190,7 @@ done
 grep -q "DATUM_JOURNAL briefing ok=true" "$log" || { echo "NO BRIEFING AT THE SPAWN"; status=1; }
 grep -q "DATUM_HUD clue-found ok=true" "$log" || { echo "HUD CHECK FAILED: clue-found"; status=1; }
 # The encounter in the field, with levels from the settings page (M4a.2).
-for check in settings-easy spawn-medium detect cover dodge easy-pursuit easy-harmless easy-gone; do
+for check in settings-easy spawn-medium detect cover dodge easy-pursuit easy-harmless easy-gone spawn-hard hard-gone; do
   grep -q "DATUM_FIELD $check ok=true" "$log" || { echo "FIELD CHECK FAILED: $check"; status=1; }
 done
 # Incapacitation restores the latest checkpoint (M4a.1): before the base is

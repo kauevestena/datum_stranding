@@ -128,7 +128,7 @@ The first of three M0b PRs. `domain/creature.lua` decides what a mutant ant does
 | Pursuit speed | Seen at 20 m, C1 pursues at 3.84 to 3.92 m/s measured over one second, with the engine reporting 4.00 m/s at Speed 93 (`DATUM_ENC pursue`, target 4.0). Writing the Speed modifier every frame drifted the value (modified Speed fell to 0 on a patrolling ant). Writing the base value only when it changes holds it. | The adapter sets Speed from `fMinWalkSpeedCreature` and `fMaxWalkSpeedCreature` for patrol, pursuit and retreat. |
 | Strike | After the 0.8 s windup the ant's hit takes exactly 25 health (`DATUM_ENC strike`). The built-in hit handler would apply armor (the unarmored rating cut 25 to 24.4) and the engine's difficulty slider, so the player script decides creature hits itself: no damage when protected, otherwise exactly the fixture's damage. The handler runs before the built-in one because content scripts register later, and returning false stops the chain. | Creature damage is project-owned, as the feasibility row asked. The player's own weapons need the same on the creature side (M0b.2). |
 | Retreat | C1 attacks again after its recovery. The player steps into the refuge 0.37 s into that 0.8 s windup: the attack lands nothing, and C1 leaves for retreat node 2, the nearest one hidden from the player by a ray test, arriving 0.9 m from it after 15 to 16 s at patrol speed, never nearer the centre than 30 m (`DATUM_ENC retreat`). While retreating it takes no damage from a protected player. | Zero hostile damage across the crossing, including an attack in progress. |
-| Tolerance edge | Pursued, the player stops in the bright ring at 19.2 m. The Medium ant (tolerance 5) stops 23.2 m from the centre, at the ring's outer edge plus its stopping distance, then searches and returns to patrol (`DATUM_ENC edge`). The domain tests the Hard and Survival ants (tolerance 6) reaching the 18 m edge. | A weak ant never enters the ring. A probe run on Hard is still owed. |
+| Tolerance edge | Pursued, the player stops in the bright ring at 19.2 m. The Medium ant (tolerance 5) stops 23.2 m from the centre, at the ring's outer edge plus its stopping distance, then searches and returns to patrol (`DATUM_ENC edge`). The domain tests the Hard and Survival ants (tolerance 6) reaching the 18 m edge. | A weak ant never enters the ring. The Hard run came in [M4b.1](#m4b1-hard-in-the-field-10-december-2026). |
 | Veto at the boundary | Hits sent to the player alternately at 17.6 m (inside) and 18.4 m (outside), four times each: the inside hits do nothing and the outside hits land (`DATUM_ENC veto`). | Repeated crossings are safe. |
 | Sight | Line of sight from the ant's eye (0.6 m) to the player's (1.6 m) flickered over uneven ground, and a chase ended half a second in. A pursuer that loses sight now runs on to the last position it saw the player at before it searches. | Recorded in encounter tuning. |
 | Camera | After 30 s without input the engine's vanity camera orbits the player, and the probe's shots looked backwards. The probe turns the VanityMode control switch off. | Whether the slice keeps the vanity camera is a controls decision. |
@@ -163,7 +163,6 @@ The last M0b PR. `content/scripts/datum/mission.lua`, a global script, owns the 
 | Item | Owner and milestone |
 | --- | --- |
 | The workstation capture, the reference hardware (Q06) and the L02 result | Project owner, before M6. |
-| A probe run on Hard at the 18 m edge (the domain tests cover it) | M4b. |
 | Saves after delivery (saves after the acceptances passed in [M3.2](#m32-paths-and-clues-5-december-2026)). Every mark is outside the refuge, so no manual save falls during an occupation; a load discards one (domain tests). | M5. |
 | The engine's generic refusal line beside the slice's ([M2.2](#m22-rtk-panel-and-field-hud-5-december-2026)), and record names (the tools in the inventory, the creature's tooltip, the clue props) that are not localized | M6, with the language review. |
 | Traps and the hunch arc | M4b. |
@@ -317,6 +316,20 @@ The fifth M4a PR completes the survey on Medium in the engine without a kill. Th
 | Easy after the changes | 176 s, no replan, wait, escape or incapacitation (`DATUM_ROUTE done ok=true level=easy`, Brazilian Portuguese). The old ramp had cost six replans. | |
 | A wall in the graph | The edge from the sheltered path's end to the turn west of P04 crossed the pump house's west wall, so the surveyor stuck on it. | It now goes round the south-west corner; a domain test checks that no edge crosses a wall. |
 | Search time | In the Medium run, 82 searches took a median of 0.14 s and at most 0.47 s of real time, run inside one frame under software rendering. | Fine for a probe; a player-facing use would spread a search over frames. |
+
+## M4b.1 Hard in the field (10 December 2026)
+
+The first M4b PR. The settings page now offers Hard beside Easy and Medium; Survival joins with its traps in M4b.2. The encounter director already kept any level's patrols, so Hard needed no new engine code: C3 and C4 join C1 and C2, and every ant takes the Hard stats at once. The probe checks those stats on C1 and the switches into and out of Hard ([captures](evidence/m4/hard-views.jpg): C1 closing from 32 m, and following the player into the bright ring).
+
+| Check | Result | Consequence |
+| --- | --- | --- |
+| Population | Medium to Hard spawns C3 and C4, back to Medium dismisses them. Easy to Hard spawns all four, Hard to Easy dismisses all four. Every Hard ant has 100 health (`DATUM_ENC population`, seven switches). From the settings page at the spawn, Hard spawns four ants out of sight and at least 40 m away; back on Easy they leave (`DATUM_FIELD spawn-hard`, `hard-gone`). | |
+| Sight | C1 sees the player 32 m away, beyond Medium's 25 m (`DATUM_ENC seen`, Hard's sight 35 m). Placed with the player off its way to its next patrol node, the ant turned toward the node before its first sight ray, and saw nothing. | The probe places it with the player on its way. |
+| Pursuit and blow | 4.48 m/s against 4.5, and a blow of 34 (`DATUM_ENC pursue`, `strike`). | |
+| The bright ring | C1 follows the player into the ring, to 21.0 m from the centre, and strikes there: two blows leave 32 of 100 (`DATUM_ENC ring`). Medium's ant still stops at 23.2 m (`DATUM_ENC edge`). | Sunlight tolerance 6 reaches the ring, as [difficulty](difficulty.md#levels) sets. |
+| The refuge edge | Inside the refuge C1 retreats to a hidden node and searches; it never comes nearer than the ring's 21.0 m (`DATUM_ENC retreat`, edge 18 m). | |
+| Every run of a check | The runner now fails if any `DATUM_ENC` line reports `ok=false`, so Medium's and Hard's runs of the same check must both pass. | |
+| CI | The full probe takes about 530 s of wall time with the Hard steps. | The probe job runs each locale as its own job, with a 900 s limit. |
 
 ## Candidate interfaces and required proofs
 

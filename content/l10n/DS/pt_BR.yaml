@@ -143,7 +143,7 @@ settings.page: "DS: Crepúsculo da Agrimensura"
 settings.page.description: "Configurações desta missão de campo. Elas ficam salvas no seu jogo."
 settings.difficulty.group: "Missão de campo"
 settings.difficulty: "Dificuldade"
-settings.difficulty.description: "Fácil não tem criaturas. Médio tem duas formigas fracas que param no anel iluminado. Mude quando quiser; vale quando você voltar ao jogo."
+settings.difficulty.description: "Fácil não tem criaturas. Médio tem duas formigas fracas que param no anel iluminado. Difícil tem quatro formigas fortes que entram no anel iluminado até o refúgio. Mude quando quiser; vale quando você voltar ao jogo."
 
 story.briefing.body: "As Pombas Brancas têm arame para uma única cerca no Vale da Repetidora, e nem um metro a mais. O registro da antiga equipe lista cinco marcos lá. Coloque a base de novo em operação no B01, meça os cinco e traga os números para casa. Sem eles, cercamos às cegas, e uma cerca no lugar errado é pior que nenhuma.\nOs satélites ainda respondem. Ninguém sabe por quanto tempo.\n— Pombas Brancas"
 story.clue.K01.title: "Caderneta de campo"

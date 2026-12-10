@@ -203,6 +203,26 @@ local function encReport(e)
         arrived and distH(arrived.p, enu(player)) or -1)
     end
     print(('DATUM_ENC %s ok=%s minRadius=%.2f edge=%.1f health=%.1f%s'):format(e.cmd, tostring(ok), minR, edge, h, extra))
+  elseif e.cmd == 'seen' and watch then
+    -- Seen from where it was placed: the pursuit began with the ant still near it.
+    local first
+    for _, s in ipairs(watch.track) do
+      if s.mode == 'pursue' then first = s break end
+    end
+    local d = first and distH(first.p, enu(player)) or -1
+    print(('DATUM_ENC seen ok=%s level=%s distance=%.1f m sight=%d m'):format(
+      tostring(first ~= nil and d >= e.from - 4 and d <= def.encounter.difficulties[E.level()].sightM), E.level(), d,
+      def.encounter.difficulties[E.level()].sightM))
+  elseif e.cmd == 'ring' and watch then
+    -- A Hard ant follows the player into the bright ring and strikes there.
+    local minR = math.huge
+    for _, s in ipairs(watch.track) do minR = math.min(minR, distH(s.p, def.clearing.centerM)) end
+    local h = types.Actor.stats.dynamic.health(player).current
+    local pr = distH(enu(player), def.clearing.centerM)
+    local ok = minR < def.clearing.penumbraRadiusM and minR >= def.clearing.radiusM - 0.3
+      and math.abs(h - e.health) < 0.01 and pr > def.clearing.radiusM and pr < def.clearing.penumbraRadiusM
+    print(('DATUM_ENC ring ok=%s level=%s minRadius=%.2f player=%.2f health=%.1f expected=%.1f'):format(
+      tostring(ok), E.level(), minR, pr, h, e.health))
   elseif e.cmd == 'health' then
     print(('DATUM_ENC %s ok=%s health=%.1f expected=%.1f'):format(e.label, tostring(
       math.abs(types.Actor.stats.dynamic.health(player).current - e.expect) < 0.01),
