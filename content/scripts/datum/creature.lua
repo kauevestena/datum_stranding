@@ -32,7 +32,7 @@ local heard = nil           -- a noise to consider on the next step (ENU)
 local sightClock, clear = 0, false
 local issued = nil          -- the goal of the active Travel package (ENU)
 local retreatHidden = nil   -- whether the chosen retreat node was hidden from the player
-local reportPending = false -- report the mode once after a load
+local reportPending = false -- report the mode once after a load or a spawn
 local goneSent = false      -- a dismissed ant told the director it is out of sight
 
 local function enu(p) return ENU.toEnu(ENU.VALLEY_ORIGIN, { p.x, p.y, p.z }) end
@@ -196,6 +196,10 @@ return {
       st = C.new(def, patrolId, data.node)
       applyLevel(data.level)
       setSpeed(def.encounter.creatureCommon.patrolMps)
+      -- An ant added by a level change tells the director and the probes it
+      -- is on patrol, as a loaded one does (M4b.4: the route probe plans only
+      -- with every ant's mode known).
+      reportPending = true
     end,
     onUpdate = onUpdate,
     onSave = function() return { st = st, level = level, patrolId = patrolId } end,
