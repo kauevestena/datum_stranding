@@ -18,7 +18,8 @@ domain/                 pure rules, no openmw.* requires
   hud.lua               what the HUD shows: message keys and arguments for reasons and events, progress bars, the RTK panel, pending IDs, the weapon line
   journal.lua           the pack journal's entries: the briefing, then the found clues in fixture order
   plan.lua              the pack status and the map: base, baseline, corrections, ledger, objectives, map features and projection
-  route.lua             the reference survey route and its no-kill start windows per leg and level
+  route.lua             the reference survey route, its no-kill start windows per leg and level, and the
+                        timed planner: the paths' graph, the hides, the space-time search and the escape
   timer.lua             clamped steps and completion epsilon
   validate.lua          mission content validation (N07)
   util.lua              deep copy and ordered helpers
@@ -74,7 +75,7 @@ The engine probe in `specs/probe` stays a test-only profile and never ships. `ro
 - `tools/gen_fixture.lua` uses the pure-Lua `dkjson` library at build time only. A test loads both the JSON and the generated table and asserts they are deeply equal, so the generated file can't drift.
 - CI (`.github/workflows/domain.yml`, GitHub Actions on Ubuntu) installs LuaJIT, busted and dkjson from apt. It regenerates the fixture, fails if it differs from the committed file and runs the suite. It also runs `tools/check_l10n.lua`, `python3 tools/gen_valley.py --check` (the land and textures must match a fresh generation; textures are compared by pixels, because zlib builds compress differently) and `python3 tools/check_assets.py`.
 - After changing the fixture's layout or the generator, run `python3 tools/gen_valley.py`, then `python3 tools/check_assets.py --update` once you have looked at the result in the engine, and commit the addon, textures and ledger together.
-- `.github/workflows/engine-probe.yml` downloads the pinned engine and template, verifies their SHA-256 and runs `tools/omw_probe.sh` in English and pt-BR under Xvfb (Mesa llvmpipe) and keeps the captures. Its route job runs `--route easy` in both locales and fails unless the survey reaches the submission without harm. It runs when `content/`, `domain/` or the probe changes, and on demand. Visual review of the captures and layout is still manual.
+- `.github/workflows/engine-probe.yml` downloads the pinned engine and template, verifies their SHA-256 and runs `tools/omw_probe.sh` in English and pt-BR under Xvfb (Mesa llvmpipe) and keeps the captures. Its route job runs `--route easy` in both locales and `--route medium` in English, and fails unless the survey reaches the submission without harm or an incapacitation. It runs when `content/`, `domain/` or the probe changes, and on demand. Visual review of the captures and layout is still manual.
 - Numeric comparisons in tests use 0.001 m and 0.01 mm (N02). Threshold decisions use unrounded values.
 
 ## Wiki synchronization

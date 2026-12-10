@@ -651,14 +651,16 @@ local function dodgeSteps(steps)
   -- On slopes the engine keeps the horizontal pace, so a dodge covers its
   -- 2.5 m across the ground and climbs or drops with it. The spots and their
   -- ground heights come from the generated land (tools/gen_valley.py).
-  local function climbs(sign)
-    return function(e, n) return normal(e, n) and sign * e.dz > 1.0 end
+  local function climbs(sign, least)
+    return function(e, n) return normal(e, n) and sign * e.dz > (least or 1.0) end
   end
   local STEEP, FALL = { 56, -50, 4.31 }, { 0.73, -0.68 }   -- 41 degrees, east of the clearing; uphill
   attempt('slope-up', 1, 0, climbs(1), STEEP, { STEEP[1] + FALL[1], STEEP[2] + FALL[2], STEEP[3] })
   attempt('slope-down', 1, 0, climbs(-1), STEEP, { STEEP[1] - FALL[1], STEEP[2] - FALL[2], STEEP[3] })
-  local RAMP = { 93.8, 118.3, 0.63 }   -- the sheltered path's steepest stretch, about 33 degrees over 3 m
-  attempt('slope-path', 1, 0, climbs(1), RAMP, { RAMP[1] + 0.75, RAMP[2] - 0.66, RAMP[3] })
+  -- The sheltered path's steepest stretch: 0.97 m up over 2.5 m, about 21
+  -- degrees (the paths climb from pad edge to pad edge, M4a.5).
+  local RAMP = { 98.8, 116.1, 2.29 }
+  attempt('slope-path', 1, 0, climbs(1, 0.8), RAMP, { RAMP[1] + 0.91, RAMP[2] - 0.41, RAMP[3] })
   -- Cooldown: a second press 0.5 s after the first does nothing.
   table.insert(steps, { dur = 0.8, start = function() stand(P, V.yawTowards(P, A)) end })
   table.insert(steps, { dur = 1.5, start = function() dodges = {} input.activateTrigger('Jump') end,

@@ -104,7 +104,7 @@ def anchors(fx):
     out += [(p["id"], p["markM"], 3.5) for p in fx["points"]]
     out += [(c["id"], c["positionM"], 3.0) for c in fx["clues"]]
     out += [(b["id"], b["centerM"], b["radiusM"] + 1.0) for b in lay["brushPatches"]]
-    out += [(t["id"], t["centerM"], 3.0) for t in lay["trapSites"]]
+    out += [(t["id"], t["centerM"], 1.0) for t in lay["trapSites"]]
     for p in lay["patrols"]:
         out += [(f"{p['id']}.{k + 1}", node, 3.0) for k, node in enumerate(p["nodesM"])]
     out += [(f"spawnNode{k + 1}", node, 3.0) for k, node in enumerate(lay["spawnNodesM"])]
@@ -124,13 +124,27 @@ def corridors(fx):
             ("repeaterPath", lay["repeaterPathM"], 3.0), ("ridge", lay["ridgeM"], 4.0)]
 
 
-def segment_query(e, n, a, b):
-    """Distance from (e, n) to segment ab and the interpolated height there."""
+def segment_query(e, n, a, b, ra=0.0, rb=0.0):
+    """Distance from (e, n) to segment ab and the height there. The height
+    climbs between the edges of the flat pads of radius ra and rb at the ends,
+    so a sloping path leaves a pad without a step."""
     dx, dy = b[0] - a[0], b[1] - a[1]
     ll = dx * dx + dy * dy
     t = 0.0 if ll == 0 else max(0.0, min(1.0, ((e - a[0]) * dx + (n - a[1]) * dy) / ll))
     px, py = a[0] + t * dx, a[1] + t * dy
-    return math.sqrt((e - px) ** 2 + (n - py) ** 2), a[2] + t * (b[2] - a[2])
+    length = math.sqrt(ll)
+    run = length - ra - rb
+    u = t if run <= 0 else max(0.0, min(1.0, (t * length - ra) / run))
+    return math.sqrt((e - px) ** 2 + (n - py) ** 2), a[2] + u * (b[2] - a[2])
+
+
+def pad_radius(pads, p):
+    """The widest flat pad centred on the path vertex p (within 0.5 m)."""
+    r = 0.0
+    for _, e, n, _, pr in pads:
+        if (e - p[0]) ** 2 + (n - p[1]) ** 2 <= 0.25:
+            r = max(r, pr)
+    return r
 
 
 class Constraints:
@@ -155,8 +169,9 @@ class Constraints:
             for a, b in zip(line, line[1:]):
                 lo_e, hi_e = min(a[0], b[0]) - w, max(a[0], b[0]) + w
                 lo_n, hi_n = min(a[1], b[1]) - w, max(a[1], b[1]) + w
-                self._stamp(lo_e, hi_e, lo_n, hi_n, lambda ve, vn, a=a, b=b, w=w: (
-                    (lambda d, z: (d - w, z))(*segment_query(ve, vn, a, b))),
+                ra, rb = pad_radius(pads, a), pad_radius(pads, b)
+                self._stamp(lo_e, hi_e, lo_n, hi_n, lambda ve, vn, a=a, b=b, w=w, ra=ra, rb=rb: (
+                    (lambda d, z: (d - w, z))(*segment_query(ve, vn, a, b, ra, rb))),
                     corridor=2 if cid == "ridge" else 1)
 
     def _stamp(self, lo_e, hi_e, lo_n, hi_n, query, corridor=0):
