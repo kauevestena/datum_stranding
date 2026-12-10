@@ -8,11 +8,19 @@
 -- draws them. Every state has its own icon shape (tools/gen_hud.py), so the
 -- HUD reads without color.
 --
+-- M4b.3: the hunch, on the screen edge: a segment of a ring toward the
+-- closest lit trap, relative to the camera, and 1-3 chevrons for how near it
+-- is (domain/hud.lua), white shapes that read in monochrome, and a hiss
+-- panned toward it when it fires (silent when the game is muted: the arc
+-- alone suffices).
+--
 -- The engine's own HUD (stat bars, weapon and spell icons, minimap) is
 -- hidden: its bar textures are missing from the template, and its corners
 -- belong to the slice's weapon and RTK panels. The slice's HUD has its own
 -- layer, so hiding the engine's does not hide it.
+local ambient = require('openmw.ambient')
 local async = require('openmw.async')
+local camera = require('openmw.camera')
 local core = require('openmw.core')
 local input = require('openmw.input')
 local self = require('openmw.self')
@@ -65,6 +73,17 @@ local function text(props)
   return { type = ui.TYPE.Text, name = name, props = props }
 end
 
+-- A cell of the hunch atlas (tools/gen_hud.py): row 0 the arc, row 1 the
+-- chevron, column the direction.
+local HUNCH_CELL_PX = 64
+local atlas = {}
+local function hunchTexture(row, cell)
+  local key = row * HUD.HUNCH_CELLS + cell
+  atlas[key] = atlas[key] or ui.texture { path = 'textures/datum/hud_hunch.png',
+    offset = util.vector2(cell * HUNCH_CELL_PX, row * HUNCH_CELL_PX), size = util.vector2(HUNCH_CELL_PX, HUNCH_CELL_PX) }
+  return atlas[key]
+end
+
 local function image(texName, props)
   local name = props.name
   props.name = nil
@@ -111,6 +130,15 @@ local root = ui.create {
     -- Top centre: the message line.
     text { name = 'message', relativePosition = util.vector2(0.5, 0), anchor = util.vector2(0.5, 0),
       position = util.vector2(0, 18) },
+    -- Screen edge: the hunch's arc and chevrons, placed each frame.
+    { type = ui.TYPE.Image, name = 'hunchArc', props = { size = util.vector2(HUD.HUNCH_ARC_PX, HUD.HUNCH_ARC_PX),
+        anchor = util.vector2(0.5, 0.5), visible = false, resource = hunchTexture(0, 0) } },
+    { type = ui.TYPE.Image, name = 'hunchChevron1', props = { size = util.vector2(HUD.HUNCH_CHEVRON_PX, HUD.HUNCH_CHEVRON_PX),
+        anchor = util.vector2(0.5, 0.5), visible = false, resource = hunchTexture(1, 0) } },
+    { type = ui.TYPE.Image, name = 'hunchChevron2', props = { size = util.vector2(HUD.HUNCH_CHEVRON_PX, HUD.HUNCH_CHEVRON_PX),
+        anchor = util.vector2(0.5, 0.5), visible = false, resource = hunchTexture(1, 0) } },
+    { type = ui.TYPE.Image, name = 'hunchChevron3', props = { size = util.vector2(HUD.HUNCH_CHEVRON_PX, HUD.HUNCH_CHEVRON_PX),
+        anchor = util.vector2(0.5, 0.5), visible = false, resource = hunchTexture(1, 0) } },
     -- Bottom centre: progress, only while something counts.
     { name = 'progress', props = { relativePosition = util.vector2(0.5, 1), anchor = util.vector2(0.5, 1),
         position = util.vector2(0, -72), size = util.vector2(320, 64), visible = false },
@@ -130,6 +158,7 @@ end
 local message = { key = nil, args = nil, left = 0 }
 local progress = nil
 local panel = { rtk = nil, pendingKey = nil, pendingArgs = nil }
+local hunch = { shown = nil, radius = 1, cues = 0 }   -- the lit trap the mission shows (DatumHudHunch)
 local shown = true   -- F11 hides and shows the slice's HUD
 local dirty = true
 
@@ -152,6 +181,29 @@ local function drawnTool()
   return w and TOOLS[w.recordId] or nil
 end
 
+local function cameraYaw() return camera.getYaw() + camera.getExtraYaw() end
+
+-- The hunch for the shown trap, from here and the camera: cell, chevrons,
+-- bearing; nil when no trap is lit.
+local function hunchView()
+  local h = hunch.shown
+  if not h then return nil end
+  local X = enu()
+  local s = math.sqrt((h.center[1] - X[1]) ^ 2 + (h.center[2] - X[2]) ^ 2) - hunch.radius
+  local v = HUD.hunch(X, h.center, s, cameraYaw())
+  v.id, v.s = h.id, s
+  return v
+end
+
+-- A hunch fired: the hiss panned toward the trap.
+local function hunchCue(fired)
+  local X = enu()
+  local file = HUD.hunchSound(HUD.hunchBearing(X, fired.center, cameraYaw()))
+  ambient.playSoundFile(file, { volume = 0.8 })
+  hunch.cues = hunch.cues + 1
+  hunch.lastCue = file
+end
+
 -- What the regions show now, as plain strings: for the probe and the draw.
 local function view()
   local health = types.Actor.stats.dynamic.health(self)
@@ -167,6 +219,11 @@ local function view()
     pending = panel.pendingKey and L(panel.pendingKey, panel.pendingArgs) or '',
     weapon = L(weaponKey, weaponArgs), weaponKey = weaponKey, rounds = L(roundsKey, roundsArgs),
   }
+  local hv = hunchView()
+  if hv then
+    v.hunchId, v.hunchCell, v.hunchChevrons, v.hunchBearing, v.hunchS = hv.id, hv.cell, hv.chevrons, hv.bearing, hv.s
+  end
+  v.hunchCues, v.hunchLastCue = hunch.cues, hunch.lastCue
   local rtk = panel.rtk
   if rtk then
     v.rtkStatus, v.rtkIcon = rtk.status, rtk.icon
@@ -240,6 +297,25 @@ local function draw()
     end
     dirty = true
   end
+  if v.hunchCell ~= last.hunchCell or v.hunchChevrons ~= last.hunchChevrons then
+    local arc = find(l, 'hunchArc')
+    arc.props.visible = v.hunchCell ~= nil
+    local size = ui.screenSize()
+    local at = v.hunchCell and HUD.hunchLayout(v.hunchCell, v.hunchChevrons, size.x, size.y)
+    if at then
+      arc.props.resource = hunchTexture(0, v.hunchCell)
+      arc.props.position = util.vector2(at.arc[1], at.arc[2])
+    end
+    for i = 1, 3 do
+      local c = find(l, 'hunchChevron' .. i)
+      c.props.visible = at ~= nil and at.chevrons[i] ~= nil
+      if c.props.visible then
+        c.props.resource = hunchTexture(1, v.hunchCell)
+        c.props.position = util.vector2(at.chevrons[i][1], at.chevrons[i][2])
+      end
+    end
+    dirty = true
+  end
   if v.visible ~= last.visible then
     l.props.visible = v.visible
     dirty = true
@@ -280,5 +356,9 @@ return {
     DatumHudProgress = function(e) progress = e.bar end,
     DatumHudPanel = function(e) panel = e end,
     DatumHudMessage = function(e) show(e.key, e.args or {}) end,
+    DatumHudHunch = function(e)
+      hunch.shown, hunch.radius = e.shown, e.radius or hunch.radius
+      for _, f in ipairs(e.fired or {}) do hunchCue(f) end
+    end,
   },
 }

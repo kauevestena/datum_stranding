@@ -70,6 +70,7 @@ TEXTURE_SIZE = 256
 
 import gen_creature  # noqa: E402
 import gen_flora  # noqa: E402
+import gen_audio  # noqa: E402
 import gen_hud  # noqa: E402
 import gen_kit  # noqa: E402
 import gen_tools  # noqa: E402
@@ -706,6 +707,8 @@ def outputs(fx):
     for rel, data in gen_tools.textures(png).items():
         files[os.path.join(content, rel)] = data
     for rel, data in gen_hud.textures().items():
+        files[os.path.join(content, rel)] = data
+    for rel, data in gen_audio.sounds().items():
         files[os.path.join(content, rel)] = data
     files[MAP_PATH] = build_map(fx, heights)
     if gen_creature.verify(fx):

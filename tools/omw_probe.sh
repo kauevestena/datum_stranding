@@ -199,6 +199,16 @@ for check in waits-in-view crossed-in-view crossed set-out-of-sight snared spent
   grep -q "DATUM_TRAP $check ok=true" "$log" || { echo "TRAP CHECK FAILED: $check"; status=1; }
 done
 grep -q "DATUM_HUD trap-snared ok=true" "$log" || { echo "HUD CHECK FAILED: trap-snared"; status=1; }
+# The hunch (M4b.3), muted: it lights at 1.6 m walking and 5.0 m running,
+# pointing ahead, stopping 0.5 s later avoids the snare, turned right it
+# points left, and backing off re-arms it.
+for check in hunch-set hunch-avoided; do
+  grep -q "DATUM_TRAP $check ok=true" "$log" || { echo "TRAP CHECK FAILED: $check"; status=1; }
+done
+for check in dark walk left rearmed run; do
+  grep -q "DATUM_HUNCH $check ok=true" "$log" || { echo "HUNCH CHECK FAILED: $check"; status=1; }
+done
+if grep 'DATUM_HUNCH .*ok=false' "$log"; then echo "HUNCH CHECK FAILED"; status=1; fi
 if grep 'DATUM_TRAP .*ok=false' "$log"; then echo "TRAP CHECK FAILED"; status=1; fi
 # Incapacitation restores the latest checkpoint (M4a.1): before the base is
 # installed, and after two points.
