@@ -69,4 +69,172 @@ describe("route", function()
     assert.is_true(thinnest >= 0.05, ("medium %.3f"):format(thinnest))
     for _, r in ipairs(R.windows(def, "hard")) do assert.is_true(r.all > 0, "hard leg " .. r.leg) end
   end)
+
+  describe("timed routes", function()
+    local G, ctx, zero, hides
+    local MARGINS = { sightM = 1, fovDeg = 5, seconds = 0.5, noiseM = 1 }
+    before_each(function()
+      G = G or R.graph(def)
+      ctx = ctx or R.context(def, "medium", MARGINS)
+      zero = zero or R.context(def, "medium")
+      hides = hides or R.hides(G, ctx)
+    end)
+
+    -- Every action of a plan, checked every 0.05 s against the ants with no
+    -- margins: never noticed.
+    local function unnoticed(acts, phases, check)
+      for _, a in ipairs(acts) do
+        local A, B = G.nodes[a.from], G.nodes[a.to]
+        local mode = (a.act == "run" or a.act == "walk") and a.act or "still"
+        local t = a.t0
+        while t <= a.t1 do
+          local u = a.t1 > a.t0 and (t - a.t0) / (a.t1 - a.t0) or 1
+          local X = { A[1] + (B[1] - A[1]) * u, A[2] + (B[2] - A[2]) * u }
+          if R.noticed(check or zero, X, mode, phases, t) then return false, a, t end
+          t = t + 0.05
+        end
+      end
+      return true
+    end
+
+    it("joins the marks, the base and the pump house's inside along the paths", function()
+      for _, name in ipairs({ "P01", "P02", "P03", "P04", "P05", "beside", "inside", "door" }) do
+        assert.is_not_nil(G.at[name], name)
+        assert.is_not_nil(next(G.adj[G.at[name]]), name .. " has a neighbour")
+      end
+      local dist = R.distances(G, G.at.beside)
+      for n = 1, #G.nodes do assert.is_true(dist[n] < math.huge, "node " .. n .. " reachable") end
+    end)
+
+    it("runs no edge through the pump house's walls", function()
+      local walls = R.walls(def)
+      for u, adj in pairs(G.adj) do
+        for v in pairs(adj) do
+          assert.is_false(R.blocked(walls, G.nodes[u], G.nodes[v]),
+            ("%.1f,%.1f to %.1f,%.1f"):format(G.nodes[u][1], G.nodes[u][2], G.nodes[v][1], G.nodes[v][2]))
+        end
+      end
+    end)
+
+    it("foretells an ant along the track it was seen to walk, at its own pace", function()
+      local a = { nodes = { { 0, 0 }, { 10, 0 } }, loop = 20 }
+      assert.are.same({ 5, 0 }, (R.antAt(a, 5)))
+      a.track = {}
+      for i = 0, 19 do a.track[i] = { i <= 10 and i or 20 - i, 2 } end
+      local X, dir = R.antAt(a, 5.5)
+      assert.are.same({ 5.5, 2 }, X)
+      assert.are.same({ 1, 0 }, dir)
+      local c = { ants = { a }, walls = {}, sight = 3, cos = math.cos(math.rad(55)), noise = { still = 0 },
+                  mps = 2, offsets = { 0 } }
+      assert.is_true(R.noticed(c, { 8, 2 }, "still", { 5.5 }, 0))
+      a.mps = 0.5
+      assert.is_true(R.noticed(c, { 8, 2 }, "still", { 5.5 }, 1))
+      assert.is_false(R.noticed(c, { 6, 2 }, "still", { 5.5 }, 2))
+      -- A learnt facing is where it looks, over its direction of travel.
+      for i = 0, 19 do a.track[i][3], a.track[i][4] = 0, 1 end
+      X, dir = R.antAt(a, 5.5)
+      assert.are.same({ 0, 1 }, dir)
+      a.mps = 2
+      assert.is_false(R.noticed(c, { 8, 2 }, "still", { 5.5 }, 0))
+      assert.is_true(R.noticed(c, { 5.5, 4 }, "still", { 5.5 }, 0))
+      -- A facing seen to wander widens its field of view there.
+      assert.is_false(R.noticed(c, { 4, 1 }, "still", { 5.5 }, 0))
+      for i = 0, 19 do a.track[i][5] = math.cos(math.rad(150)) end
+      assert.is_true(R.noticed(c, { 4, 1 }, "still", { 5.5 }, 0))
+      -- Where nothing is learnt, an ant whose track is being learnt looks all round.
+      a.omni = true
+      a.track[5] = nil
+      X, dir = R.antAt(a, 5.5)
+      assert.are.same({ 5.5, 0 }, X)
+      assert.is_nil(dir)
+      assert.is_true(R.noticed(c, { 3.5, 0 }, "still", { 5.5 }, 0))
+    end)
+
+    it("lets the pump house's walls block sight but not its doorway", function()
+      local walls = R.walls(def)
+      local c = def.layout.pumpHouse.centerM
+      local inside = G.nodes[G.at.inside]
+      assert.is_true(R.blocked(walls, { c[1], c[2] + 10 }, inside))
+      assert.is_true(R.blocked(walls, { c[1] + 10, c[2] }, inside))
+      assert.is_false(R.blocked(walls, { c[1], c[2] - 10 }, { c[1], c[2] }))
+    end)
+
+    it("finds places to wait on Medium: the road near the base and the pump house, not the marks beyond P02", function()
+      assert.is_true(hides[G.at.inside])
+      assert.is_true(hides[G.at.P01])
+      for _, id in ipairs({ "P03", "P04", "P05" }) do assert.is_nil(hides[G.at[id]], id) end
+    end)
+
+    it("runs straight to a mark and on to a hide on Easy", function()
+      local easy = R.context(def, "easy")
+      local all = R.hides(G, easy)
+      local acts = R.search(G, easy, G.at.beside, {}, R.markStages(G, all, R.distances(G, G.at.beside), "P01"))
+      assert.is_not_nil(acts)
+      local observed = 0
+      for _, a in ipairs(acts) do
+        assert.is_true(a.act == "run" or a.act == "observe", a.act)
+        if a.act == "observe" then observed = observed + 1 end
+      end
+      assert.are.equal(1, observed)
+      assert.are.equal(G.at.P01, acts[#acts].to)
+    end)
+
+    it("escapes along the paths with a lead on the ant, never into a dead end", function()
+      -- Beside the pump house, the ant coming from the east: away west, not
+      -- to P04's dead end.
+      local turn = G.nodes[G.at.turn]
+      local path, lead = R.escape(G, G.at.turn, turn, { 128, 98 }, { antMps = 4, refuge = G.at.beside })
+      assert.is_not_nil(path)
+      assert.is_number(lead)
+      for _, n in ipairs(path) do assert.are_not.equal(G.at.P04, n) end
+      assert.is_true(G.nodes[path[#path]][1] < turn[1])
+      -- Near the refuge with the ant up the road: into the refuge.
+      local p1 = G.nodes[G.at.P01]
+      path = R.escape(G, G.at.P01, p1, { 60, 80 }, { antMps = 4, refuge = G.at.beside })
+      assert.are.equal(G.at.beside, path[#path])
+    end)
+
+    it("times an edge learnt to be slow slower", function()
+      local easy = R.context(def, "easy")
+      local stages = R.markStages(G, R.hides(G, easy), R.distances(G, G.at.beside), "P01")
+      local _, T = R.search(G, easy, G.at.beside, {}, stages)
+      local acts = R.search(G, easy, G.at.beside, {}, stages)
+      local a = acts[1]
+      easy.slow = { [a.from .. ">" .. a.to] = 3 }
+      local slowActs, slowT = R.search(G, easy, G.at.beside, {}, stages)
+      assert.is_true(slowT > T)
+      local b = slowActs[1]
+      if b.from == a.from and b.to == a.to then
+        assert.is_true(b.t1 - b.t0 >= 3 * (a.t1 - a.t0) - 0.25)
+      end
+    end)
+
+    it("times P04 from inside the pump house on Medium, unnoticed", function()
+      local dist = R.distances(G, G.at.beside)
+      local phases = { 0, 0 }
+      local acts = R.search(G, ctx, G.at.inside, phases, R.markStages(G, hides, dist, "P04"), { horizon = 120 })
+      assert.is_not_nil(acts)
+      assert.is_true(hides[acts[#acts].to])
+      assert.is_true((unnoticed(acts, phases)))
+    end)
+
+    -- F07 on Medium: the whole survey after the install, from beside the
+    -- station back to it, with the margins the engine probe uses; every part
+    -- unnoticed by the ants without margins.
+    it("completes the survey on Medium without being noticed", function()
+      for _, start in ipairs({ { 0.1, 0.6 }, { 0.7, 0.2 } }) do
+        local phases = {}
+        for i, a in ipairs(ctx.ants) do phases[i] = a.loop * start[i] end
+        local r = R.tour(def, "medium", phases, { graph = G, ctx = ctx, hides = hides })
+        assert.is_true(r.ok, "stopped at " .. tostring(r.at))
+        assert.is_true(r.seconds < 600, ("%.0f s"):format(r.seconds))
+        for _, part in ipairs(r.parts) do
+          local shifted = {}
+          for i, a in ipairs(ctx.ants) do shifted[i] = phases[i] + ctx.mps * part.t0 end
+          local ok, act, t = unnoticed(part.acts, shifted)
+          assert.is_true(ok, part.what .. (act and (" " .. act.act .. " at " .. t) or ""))
+        end
+      end
+    end)
+  end)
 end)

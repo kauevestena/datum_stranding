@@ -9,6 +9,7 @@ local P = require("domain.perils")
 local R = {}
 
 R.RUN_MPS = 5.0 -- the surveyor's run speed (specs/encounter-tuning.md)
+R.DOOR_HALF_M = 0.6 -- half the pump house's doorway, centred in its south wall (tools/gen_props.py)
 
 local function mark(def, id)
   for _, p in ipairs(def.points) do if p.id == id then return p.markM end end
@@ -144,6 +145,394 @@ function R.windows(def, level)
     end
   end
   return out
+end
+
+-- Timed routes (M4a.5). The surveyor moves on a graph of the walked paths
+-- and may wait at any node; the ants walk their patrols at patrol speed.
+-- A search in space and time finds when to leave, where to wait and when to
+-- run or walk so that no ant of the level, kept on its patrol, notices them.
+
+-- The pump house's walls as 2D segments, its doorway left open: they block
+-- sight (the walls stand 2.6 m and more), not noise.
+function R.walls(def, widen)
+  local c, sz = def.layout.pumpHouse.centerM, def.layout.pumpHouse.sizeM
+  local x0, x1, y0, y1 = c[1] - sz[1] / 2, c[1] + sz[1] / 2, c[2] - sz[2] / 2, c[2] + sz[2] / 2
+  local door = R.DOOR_HALF_M + (widen or 0)
+  return {
+    { { x0, y0 }, { c[1] - door, y0 } }, { { c[1] + door, y0 }, { x1, y0 } },
+    { { x1, y0 }, { x1, y1 } }, { { x1, y1 }, { x0, y1 } }, { { x0, y1 }, { x0, y0 } },
+  }
+end
+
+local function side(a, b, p) return (b[1] - a[1]) * (p[2] - a[2]) - (b[2] - a[2]) * (p[1] - a[1]) end
+
+-- Does a wall stand between A and X?
+function R.blocked(walls, A, X)
+  for _, w in ipairs(walls) do
+    if side(A, X, w[1]) * side(A, X, w[2]) < 0 and side(w[1], w[2], A) * side(w[1], w[2], X) < 0 then return true end
+  end
+  return false
+end
+
+-- The graph: the road from the base, P01, the sheltered path, the final leg
+-- and the repeater path, cut into steps of at most stepM; P04 from the west
+-- and from the pump house's doorway; the pump house's inside.
+-- Returns { nodes = { {e, n} }, adj = { [i] = { [j] = true } }, at = { name = i } }.
+function R.graph(def, stepM)
+  stepM = stepM or 4
+  local L, B = def.layout, def.base.markM
+  local road, sh, fin, rep = L.roadM, L.shelteredPathM, L.finalLegM, L.repeaterPathM
+  local G = { nodes = {}, adj = {}, at = {} }
+  local function node(v)
+    for i, n in ipairs(G.nodes) do if S.distH(n, v) < 0.3 then return i end end
+    G.nodes[#G.nodes + 1] = { v[1], v[2] }
+    G.adj[#G.nodes] = {}
+    return #G.nodes
+  end
+  local function line(pts, step)
+    local prev = node(pts[1])
+    for i = 2, #pts do
+      local a, b = G.nodes[prev], pts[i]
+      local n = math.max(1, math.ceil(S.distH(a, b) / (step or stepM)))
+      for j = 1, n do
+        local q = node({ a[1] + (b[1] - a[1]) * j / n, a[2] + (b[2] - a[2]) * j / n })
+        G.adj[prev][q], G.adj[q][prev] = true, true
+        prev = q
+      end
+    end
+  end
+  local P04 = mark(def, "P04")
+  local c, sz = L.pumpHouse.centerM, L.pumpHouse.sizeM
+  local x0, x1, y0, y1 = c[1] - sz[1] / 2, c[1] + sz[1] / 2, c[2] - sz[2] / 2, c[2] + sz[2] / 2
+  local spots = {
+    beside = { B[1] + 1.6, B[2] + 1.2 }, atBase = { B[1] + 0.4, B[2] - 0.3 },
+    P04 = { P04[1] - 0.25, P04[2] }, turn = { P04[1] - 4, P04[2] + 1 },
+    corner = { x0 - 1.2, y0 - 0.8 }, door = { c[1], y0 - 0.8 }, threshold = { c[1], y0 + 0.8 },
+    inside = { x1 - 1.0, y1 - 0.9 },
+  }
+  line({ spots.beside, road[5], road[6], road[7] })
+  line({ spots.atBase, road[5] })
+  line({ road[6], mark(def, "P01"), road[7] })
+  line({ road[7], sh[1], sh[2], sh[3], sh[4], sh[5] })
+  line({ sh[5], fin[2], fin[3], rep[2], rep[3] })
+  line({ spots.corner, spots.turn, spots.P04 })
+  line({ sh[5], spots.corner, spots.door }, 2)
+  line({ spots.turn, spots.door }, 2)
+  line({ spots.door, spots.P04 }, 2)
+  line({ spots.door, spots.threshold, spots.inside }, 1.5)
+  for name, v in pairs(spots) do G.at[name] = node(v) end
+  for _, id in ipairs({ "P01", "P02", "P03", "P05" }) do G.at[id] = node(mark(def, id)) end
+  return G
+end
+
+-- Graph distances from node i along the edges.
+function R.distances(G, i)
+  local dist = {}
+  for n = 1, #G.nodes do dist[n] = math.huge end
+  dist[i] = 0
+  local queue, head = { i }, 1
+  while head <= #queue do
+    local u = queue[head]
+    head = head + 1
+    for v in pairs(G.adj[u]) do
+      local d = dist[u] + S.distH(G.nodes[u], G.nodes[v])
+      if d < dist[v] then dist[v] = d queue[#queue + 1] = v end
+    end
+  end
+  return dist
+end
+
+-- What the search checks against: the level's ants on their patrols, its
+-- sight range and field of view, the noise radii, the walls, and margins
+-- for the engine's ants (sightM metres, fovDeg degrees, seconds either side).
+function R.context(def, level, margins)
+  margins = margins or {}
+  local enc = def.encounter
+  local ctx = {
+    ants = {}, walls = R.walls(def, margins.doorM or 0),
+    sight = (enc.difficulties[level].sightM or 0) + (margins.sightM or 0),
+    half = math.rad(enc.creatureCommon.fieldOfViewDeg / 2 + (margins.fovDeg or 0)),
+    cos = math.cos(math.rad(enc.creatureCommon.fieldOfViewDeg / 2 + (margins.fovDeg or 0))),
+    noise = { run = enc.noiseRadiusM.run + (margins.noiseM or 0), walk = enc.noiseRadiusM.walk + (margins.noiseM or 0),
+              still = 0 },
+    mps = enc.creatureCommon.patrolMps, dwell = def.rover.dwellSeconds + (margins.dwellS or 0),
+    offsets = (margins.seconds or 0) > 0 and { -margins.seconds, 0, margins.seconds } or { 0 },
+    speed = { run = R.RUN_MPS, walk = def.player and def.player.walkMps or 1.6 },
+  }
+  local active = {}
+  for _, id in ipairs(P.population(def, level)) do active[id] = true end
+  for _, pt in ipairs(def.layout.patrols) do
+    if active[pt.id] then
+      local loop = 0
+      for k = 1, #pt.nodesM do loop = loop + S.distH(pt.nodesM[k], pt.nodesM[k % #pt.nodesM + 1]) end
+      ctx.ants[#ctx.ants + 1] = { id = pt.id, nodes = pt.nodesM, loop = loop }
+    end
+  end
+  return ctx
+end
+
+-- Where an ant of the context is at phase s (metres along its loop), and
+-- its heading. An ant may carry the track it was seen to walk (a.track: the
+-- position at each whole metre of phase, as the engine's ants stray from
+-- the straight legs); else the straight legs between its patrol nodes.
+function R.antAt(a, s)
+  local tr = a.track
+  if tr then
+    -- A learnt track: where nothing is learnt yet, the ant may look any way
+    -- (no direction; R.noticed then counts sight all round).
+    local q = tr[math.floor(s % a.loop)]
+    if not (q and q[3]) and a.omni then return (R.onLoop(a.nodes, s)), nil end
+    s = s % a.loop
+    local i = math.floor(s)
+    local p, q = tr[i], tr[(i + 1) % math.ceil(a.loop)]
+    if p and q then
+      local u = s - i
+      local dx, dy = q[1] - p[1], q[2] - p[2]
+      local l = math.sqrt(dx * dx + dy * dy)
+      if l > 1e-6 then
+        local hx, hy = dx / l, dy / l
+        -- A learnt facing, where the ant really looks (it turns before a
+        -- corner and wanders off its line), over the direction of travel.
+        if p[3] and q[3] then
+          local fx, fy = p[3] + (q[3] - p[3]) * u, p[4] + (q[4] - p[4]) * u
+          local fl = math.sqrt(fx * fx + fy * fy)
+          if fl > 1e-6 then hx, hy = fx / fl, fy / fl end
+        end
+        -- How far its facing was seen to wander there: the cosine of the
+        -- widest half field of view to count.
+        local lim = p[5] and q[5] and math.min(p[5], q[5]) or nil
+        return { p[1] + dx * u, p[2] + dy * u }, { hx, hy }, lim
+      end
+    end
+  end
+  return R.onLoop(a.nodes, s)
+end
+
+-- Is the surveyor at X, moving in mode (run, walk or still), noticed t
+-- seconds after the ants stood at phases (metres along their loops)? An ant
+-- moves at its own measured pace (a.mps) when it has one.
+function R.noticed(ctx, X, mode, phases, t)
+  for i, a in ipairs(ctx.ants) do
+    for _, dt in ipairs(ctx.offsets) do
+      local A, dir, lim = R.antAt(a, phases[i] + (a.mps or ctx.mps) * (t + dt))
+      local d = S.distH(A, X)
+      if d < ctx.noise[mode] then return true end
+      if d <= ctx.sight
+        and (d < 1e-9 or not dir or ((X[1] - A[1]) * dir[1] + (X[2] - A[2]) * dir[2]) / d >= (lim or ctx.cos))
+        and not R.blocked(ctx.walls, A, X) then
+        return true
+      end
+    end
+  end
+  return false
+end
+
+-- Nodes where a surveyor standing still is never noticed, whatever the
+-- phases: places to wait between legs.
+function R.hides(G, ctx, samples)
+  samples = samples or 60
+  local out = {}
+  for n, X in ipairs(G.nodes) do
+    local safe = true
+    for i = 0, samples - 1 do
+      for shift = 0, 1 do
+        local ph = {}
+        for j, a in ipairs(ctx.ants) do ph[j] = a.loop * ((i + shift * j * 17) % samples) / samples end
+        if R.noticed(ctx, X, "still", ph, 0) then safe = false break end
+      end
+      if not safe then break end
+    end
+    if safe then out[n] = true end
+  end
+  return out
+end
+
+-- Search from node start, the ants at phases, through stages in order: an
+-- observation ({ observe = node }: stand there for the dwell) or a goal
+-- ({ goal = set of nodes }). Time moves in steps of dt seconds up to horizon.
+-- Returns the actions in order, { act = wait | run | walk | observe, from, to,
+-- t0, t1 }, and the end time; nil when no unnoticed way exists in time.
+function R.search(G, ctx, start, phases, stages, opts)
+  opts = opts or {}
+  local dt, H = opts.dt or 0.25, math.floor((opts.horizon or 120) / (opts.dt or 0.25))
+  local D = math.ceil(ctx.dwell / dt)
+  local seen, layers = {}, { [0] = { { s = 1, n = start, k = 0 } } }
+  local function key(s, n, k) return (s * 4096 + n) * 65536 + k end
+  seen[key(1, start, 0)] = true
+  local found
+  for k = 0, H do
+    local layer = layers[k]
+    if layer then
+      for _, st in ipairs(layer) do
+        local stg = stages[st.s]
+        if stg.goal and stg.goal[st.n] then
+          if st.s == #stages then found = st break end
+        end
+        local function push(s, n, kk, act)
+          local id = key(s, n, kk)
+          if kk <= H and not seen[id] then
+            seen[id] = true
+            layers[kk] = layers[kk] or {}
+            table.insert(layers[kk], { s = s, n = n, k = kk, prev = st, act = act })
+          end
+        end
+        if stg.goal and stg.goal[st.n] then push(st.s + 1, st.n, k, "next") end
+        if stg.observe == st.n then
+          local ok = true
+          for j = 1, D do
+            if R.noticed(ctx, G.nodes[st.n], "still", phases, (k + j) * dt) then ok = false break end
+          end
+          if ok then push(st.s + 1, st.n, k + D, "observe") end
+        end
+        if not R.noticed(ctx, G.nodes[st.n], "still", phases, (k + 1) * dt) then push(st.s, st.n, k + 1, "wait") end
+        for m in pairs(G.adj[st.n]) do
+          local a, b = G.nodes[st.n], G.nodes[m]
+          for _, mode in ipairs({ "run", "walk" }) do
+            local slow = ctx.slow and ctx.slow[st.n .. ">" .. m] or 1
+            local steps = math.max(1, math.ceil(S.distH(a, b) * slow / ctx.speed[mode] / dt))
+            local ok = true
+            for j = 1, steps do
+              local u = j / steps
+              if R.noticed(ctx, { a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u }, mode, phases, (k + j) * dt) then
+                ok = false
+                break
+              end
+            end
+            if ok then push(st.s, m, k + steps, mode) end
+          end
+        end
+      end
+      layers[k] = nil
+      if found then break end
+    end
+  end
+  if not found then return nil end
+  local acts, st = {}, found
+  while st.prev do
+    if st.act ~= "next" then
+      table.insert(acts, 1, { act = st.act, from = st.prev.n, to = st.n, t0 = st.prev.k * dt, t1 = st.k * dt })
+    end
+    st = st.prev
+  end
+  -- Runs of waits at one node read as one wait.
+  local out = {}
+  for _, a in ipairs(acts) do
+    local last = out[#out]
+    if last and last.act == "wait" and a.act == "wait" and last.to == a.from then last.t1 = a.t1 else out[#out + 1] = a end
+  end
+  return out, found.k * dt
+end
+
+-- The stages for observing a mark: stand on it for the dwell, then reach a
+-- hide; from P05 only a hide nearer the base (dist: R.distances from it), so
+-- the surveyor does not end up beyond C2's loop.
+function R.markStages(G, hides, dist, id)
+  local m, exits = G.at[id], {}
+  for n in pairs(hides) do
+    if id ~= "P05" or dist[n] < dist[m] then exits[n] = true end
+  end
+  return { { observe = m }, { goal = exits } }
+end
+
+-- The next hop home from node cur: a hide at least 20 m nearer the base by
+-- the paths, or the spot beside the station itself.
+function R.homeStages(G, hides, dist, cur)
+  local goal = { [G.at.beside] = true }
+  for n in pairs(hides) do
+    if dist[n] < dist[cur] - 20 then goal[n] = true end
+  end
+  return { { goal = goal } }
+end
+
+-- The whole survey after the install, simulated: from the spot beside the
+-- station, P01 to P05 in order and back, each part searched from where the
+-- last ended with the ants moved on. A part with no unnoticed way yet waits
+-- retryS seconds where it is and searches again. Returns { ok, seconds,
+-- retries, parts = { { what, t0, t1 } } }.
+function R.tour(def, level, phases, opts)
+  opts = opts or {}
+  local G = opts.graph or R.graph(def)
+  local ctx = opts.ctx or R.context(def, level, opts.margins)
+  local hides = opts.hides or R.hides(G, ctx)
+  local dist = R.distances(G, G.at.beside)
+  local t, cur, retries, parts = 0, G.at.beside, 0, {}
+  local function shifted()
+    local out = {}
+    for i, a in ipairs(ctx.ants) do out[i] = phases[i] + ctx.mps * t end
+    return out
+  end
+  local function run(what, stages)
+    for _ = 1, opts.maxRetries or 20 do
+      local acts, T = R.search(G, ctx, cur, shifted(), stages, opts)
+      if acts then
+        parts[#parts + 1] = { what = what, t0 = t, t1 = t + T, acts = acts }
+        t = t + T
+        if #acts > 0 then cur = acts[#acts].to end
+        return true
+      end
+      retries = retries + 1
+      t = t + (opts.retryS or 20)
+    end
+    return false
+  end
+  for _, id in ipairs({ "P01", "P02", "P03", "P04", "P05" }) do
+    if not run(id, R.markStages(G, hides, dist, id)) then return { ok = false, at = id, seconds = t, retries = retries, parts = parts } end
+  end
+  for _ = 1, 40 do
+    if cur == G.at.beside then break end
+    if not run("home", R.homeStages(G, hides, dist, cur)) then
+      return { ok = false, at = "home", seconds = t, retries = retries, parts = parts }
+    end
+  end
+  return { ok = cur == G.at.beside, seconds = t, retries = retries, parts = parts }
+end
+
+-- Where to run from an ant hunting the surveyor at X, standing near node
+-- from: the path to a node at least opts.farM (30) from the ant, or the
+-- refuge's node opts.refuge, that the surveyor reaches with the widest lead
+-- over the ant, at every node on the way (surveyor at runMps along the
+-- edges, slowed by opts.slow; the ant straight at antMps). A dead end the ant
+-- walks into scores no lead. Returns the path's nodes after from, in order,
+-- and the lead in seconds.
+function R.escape(G, from, X, antX, opts)
+  opts = opts or {}
+  local runMps, antMps, farM = opts.runMps or R.RUN_MPS, opts.antMps or 4, opts.farM or 30
+  local slow = opts.slow or {}
+  local n = #G.nodes
+  local dist, prev, done = {}, {}, {}
+  dist[from] = S.distH(X, G.nodes[from])
+  for _ = 1, n do
+    local u, best = nil, math.huge
+    for v, d in pairs(dist) do
+      if not done[v] and d < best then u, best = v, d end
+    end
+    if not u then break end
+    done[u] = true
+    for v in pairs(G.adj[u]) do
+      local w = S.distH(G.nodes[u], G.nodes[v]) * (slow[u .. ">" .. v] or 1)
+      if not dist[v] or best + w < dist[v] then dist[v], prev[v] = best + w, u end
+    end
+  end
+  local bestPath, bestLead, bestScore = nil, nil, nil
+  for v, d in pairs(dist) do
+    local far = S.distH(G.nodes[v], antX)
+    if v ~= from and (far >= farM or v == opts.refuge) then
+      local lead, m = math.huge, v
+      while m and m ~= from do
+        lead = math.min(lead, S.distH(G.nodes[m], antX) / antMps - dist[m] / runMps)
+        m = prev[m]
+      end
+      local score = lead + (v == opts.refuge and 3 or 0) + 0.01 * far
+      if not bestScore or score > bestScore then bestPath, bestLead, bestScore = v, lead, score end
+    end
+  end
+  if not bestPath then return nil end
+  local path, m = {}, bestPath
+  while m and m ~= from do
+    table.insert(path, 1, m)
+    m = prev[m]
+  end
+  return path, bestLead
 end
 
 return R
