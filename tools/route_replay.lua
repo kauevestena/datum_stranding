@@ -1,0 +1,88 @@
+-- Replay a stuck route search headless from the route probe's dump
+-- (specs/probe/scripts/route.lua dumpAnts): the learnt tracks, facings,
+-- fields of view, paces and phases of the ants when the probe found no way.
+-- Usage: lua tools/route_replay.lua LEVEL MARK openmw.log [dump index]
+-- Prints whether a way exists with the probe's margins, without them, and
+-- with each ant left out in turn: the ant whose absence opens a way is the
+-- one that shuts it.
+package.path = "./?.lua;" .. package.path
+local R = require("domain.route")
+local def = require("domain.fixtures.relay_01")
+
+local level, markId, logPath, which = arg[1], arg[2], arg[3], tonumber(arg[4] or 1)
+assert(level and markId and logPath, "usage: lua tools/route_replay.lua LEVEL MARK openmw.log [dump index]")
+
+local dumps, cur = {}, nil
+for line in io.lines(logPath) do
+  local c = line:match("DATUM_ROUTE dump cur=(%d+)")
+  if c then
+    cur = { node = tonumber(c), ants = {} }
+    dumps[#dumps + 1] = cur
+  end
+  local id, phase, mps, track = line:match("DATUM_ROUTE dump ant=(%S+) phase=(%S+) mps=(%S+) track=(.*)$")
+  if id and cur then
+    local tr, pace = {}, {}
+    for k, x, y, fx, fy, lim, p in track:gmatch("(%d+):([%-%d%.]+),([%-%d%.]+),([%-%d%.]+),([%-%d%.]+),([%-%d%.]+),([%-%d%.]+)") do
+      k = tonumber(k)
+      local e = { tonumber(x), tonumber(y) }
+      if tonumber(fx) ~= 0 or tonumber(fy) ~= 0 then e[3], e[4] = tonumber(fx), tonumber(fy) end
+      if tonumber(lim) > -1.5 then e[5] = tonumber(lim) end
+      tr[k] = e
+      if tonumber(p) > 0 then pace[k] = tonumber(p) end
+    end
+    cur.ants[id] = { phase = phase == "false" and false or tonumber(phase), mps = tonumber(mps), track = tr,
+      pace = next(pace) and pace or nil }
+  end
+end
+local d = assert(dumps[which], "no dump " .. which .. " in " .. logPath)
+
+local G = R.graph(def)
+local MARGINS = { sightM = 1, fovDeg = 5, seconds = 0.5, noiseM = 1 }
+local function context(margins)
+  local ctx = R.context(def, level, margins)
+  local ph = {}
+  for i, a in ipairs(ctx.ants) do
+    local got = d.ants[a.id]
+    if got then
+      a.track, a.omni, a.pace, a.mps = got.track, true, got.pace, got.mps
+      a.timeline = R.timeline(a, a.mps or ctx.mps)
+      ph[i] = got.phase
+    else
+      ph[i] = false
+    end
+  end
+  return ctx, ph
+end
+
+local ctx, ph = context(MARGINS)
+local hides = R.hides(G, ctx)
+local dist = R.distances(G, G.at.beside)
+local st = R.markStages(G, hides, dist, markId)
+print(("dump %d: node %d at %.1f,%.1f, hide=%s"):format(which, d.node, G.nodes[d.node][1], G.nodes[d.node][2],
+  tostring(hides[d.node])))
+
+local function try(name, c, phases)
+  local clock = os.clock()
+  local acts, T = R.search(G, c, d.node, phases, st, { horizon = 120 })
+  print(("%-24s %s (%.2f s)"):format(name, acts and ("way in %.1f s, %d acts"):format(T, #acts) or "no way",
+    os.clock() - clock))
+  return acts
+end
+
+try("margins", ctx, ph)
+local bare, bph = context(nil)
+try("no margins", bare, bph)
+for i, a in ipairs(ctx.ants) do
+  if ph[i] ~= false then
+    local p2 = {}
+    for j = 1, #ph do p2[j] = ph[j] end
+    p2[i] = false
+    try("without " .. a.id, ctx, p2)
+  end
+end
+-- The same ants later: does a way open within a few laps?
+for _, later in ipairs({ 15, 30, 45, 60, 90 }) do
+  local p2 = {}
+  for i, a in ipairs(ctx.ants) do p2[i] = ph[i] ~= false and R.phaseAfter(a, ph[i], later, ctx.mps) or false end
+  try(("%d s later"):format(later), ctx, p2)
+end

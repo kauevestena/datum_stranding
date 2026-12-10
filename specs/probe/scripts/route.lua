@@ -73,7 +73,9 @@ local refT0 = 0           -- when the ants were at planPhases (the plan's start,
 local cur = nil              -- the node the surveyor stands on, or last left
 local missionEv, modes, patrolOf, tracks = {}, {}, {}, {}
 local counts = { escapes = 0, dodges = 0, incapacitations = 0, lost = 0, waits = 0, searches = 0, failed = 0,
-  replans = 0, kept = 0, stuck = 0, hurt = 0 }
+  replans = 0, kept = 0, stuck = 0, hurt = 0, hunches = 0, snared = 0 }
+-- Survival: the traps the hunch has named (centres), walked round from then on.
+local traps, trapKnown = {}, {}
 local waited, waitFrom = 0, nil
 local arrivalVertex = 2
 local escapeNode, escapeSince = nil, 0
@@ -317,7 +319,8 @@ end
 local function moveTo(goal, dt, tol, walk)
   local X = here()
   if distH(X, goal) < tol then return true end
-  head(goal, dt, walk)
+  -- Round a trap the hunch has named, then on to the goal.
+  head(#traps > 0 and R.sidestep(X, goal, traps) or goal, dt, walk)
   if not lastPos or distH(X, lastPos) > 0.4 then lastPos, lastProgress = X, t end
   if t - lastProgress > 3 then
     counts.stuck = counts.stuck + 1
@@ -344,10 +347,12 @@ local function finish()
   stop()
   local rounds = Actor.inventory(self):countOf('ds_pistol_round')
   local ok = missionEv.REPORT_READY ~= nil and counts.hurt == 0 and counts.incapacitations == 0
+    and counts.snared == 0
     and rounds == def.encounter.pistol.rounds
-  log('done ok=%s level=%s seconds=%.0f escapes=%d dodges=%d incapacitations=%d lost=%d waits=%d waited=%.0f searches=%d failed=%d replans=%d kept=%d stuck=%d hurt=%d rounds=%d/%d',
+  log('done ok=%s level=%s seconds=%.0f escapes=%d dodges=%d incapacitations=%d lost=%d waits=%d waited=%.0f searches=%d failed=%d replans=%d kept=%d stuck=%d hurt=%d hunches=%d snared=%d rounds=%d/%d',
     tostring(ok), LEVEL, t, counts.escapes, counts.dodges, counts.incapacitations, counts.lost, counts.waits, waited,
-    counts.searches, counts.failed, counts.replans, counts.kept, counts.stuck, counts.hurt, rounds, def.encounter.pistol.rounds)
+    counts.searches, counts.failed, counts.replans, counts.kept, counts.stuck, counts.hurt, counts.hunches, counts.snared, rounds,
+    def.encounter.pistol.rounds)
   print('DATUM_VIEWS done')
 end
 
@@ -454,6 +459,28 @@ local function search()
   return { acts = acts, T = T, what = what, phases = ph, cpu = cpu }
 end
 
+-- Stuck for a minute with no way on: what the search knows of each ant
+-- (learnt track, facing, field of view, pace) and the phases, once per
+-- spot, for replaying the search headless (tools/route_replay.lua).
+local dumped = {}
+local function dumpAnts()
+  if not noWaySince or t - noWaySince < 60 or dumped[cur] then return end
+  dumped[cur] = true
+  local ph = phases() or {}
+  log('dump cur=%d at=%.1f,%.1f t=%.1f', cur, G.nodes[cur][1], G.nodes[cur][2], t)
+  for i, ant in ipairs(ctx.ants) do
+    local parts = {}
+    for k = 0, math.ceil(ant.loop) - 1 do
+      local e = ant.track and ant.track[k]
+      if e then
+        parts[#parts + 1] = ('%d:%.2f,%.2f,%.3f,%.3f,%.3f,%.3f'):format(k, e[1], e[2], e[3] or 0, e[4] or 0, e[5] or -2,
+          ant.pace and ant.pace[k] or 0)
+      end
+    end
+    log('dump ant=%s phase=%s mps=%.3f track=%s', ant.id, tostring(ph[i]), ant.mps or ctx.mps, table.concat(parts, ';'))
+  end
+end
+
 -- At the node cur: go when the plan leaves now; while it waits first, wait
 -- here and search again shortly before it would leave.
 local function planStep(list)
@@ -467,6 +494,7 @@ local function planStep(list)
     beginWait()
     nextTry = t + 3
     log('wait %s at=%.0f,%.0f t=%.1f', why, G.nodes[cur][1], G.nodes[cur][2], t)
+    dumpAnts()
     return
   end
   local first = found.acts[1]
@@ -762,8 +790,30 @@ return {
     end,
     DatumRouteAnt = function(e) if e.object then modes[e.object.id] = e.mode end end,
     DatumRouteHurt = function() counts.hurt = counts.hurt + 1 end,
+    DatumSnared = function(e)
+      counts.snared = counts.snared + 1
+      log('snared %s t=%.1f', tostring(e.trapId), t)
+    end,
     DatumRouteIds = function(e) patrolOf = e.ids end,
     DatumDodge = function(e) dodging = e.phase == 'start' end,
+    -- The hunch: a trap ahead. From now on every move steps round it, and
+    -- the graph's nodes on it move beside it (the hides and distances with them).
+    DatumHudHunch = function(e)
+      for _, f in ipairs(e.fired or {}) do
+        if not trapKnown[f.id] and f.center then
+          trapKnown[f.id] = true
+          counts.hunches = counts.hunches + 1
+          traps[#traps + 1] = { f.center[1], f.center[2] }
+          local moved = R.avoidTrap(G, f.center)
+          if #moved > 0 then
+            HIDES, DIST, DIST_TO = R.hides(G, ctx), R.distances(G, G.at.beside), {}
+          end
+          local X = here()
+          log('hunch %s at=%.1f,%.1f s=%.2f from=%.1f,%.1f moved=%d t=%.1f', f.id, f.center[1], f.center[2], f.s or -1,
+            X[1], X[2], #moved, t)
+        end
+      end
+    end,
     -- Incapacitated: back at the checkpoint, the survey again from there.
     DatumRestored = function(e)
       if not e.checkpoint then return end
