@@ -58,6 +58,7 @@ Each state has distinct text and a distinct symbol shape, so it reads without co
 | Accepted | Check mark | {point} ACCEPTED | {point} ACEITO | Confirm chord |
 | Clue found | Open book | CLUE {id} ADDED TO JOURNAL | PISTA {id} NO DIÁRIO | Page turn |
 | Disarming | Open loop | DISARMING {t} / 5 s | DESARMANDO {t} / 5 s | Fibres creaking |
+| Snared | Closed loop | SNARED | PRESO NA ARMADILHA | Snap and a grunt |
 | Trap disarmed | Cut loop | SNARE DISARMED | ARMADILHA DESARMADA | Snap |
 | Hunch | Edge arc with 1–3 chevrons | none | none | Directional hiss |
 

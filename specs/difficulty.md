@@ -24,10 +24,10 @@ The player changes level from the pause menu or settings at any time before the 
 - Existing creatures take the new stats immediately. Current health keeps the same fraction of maximum.
 - If the new level has fewer creatures, the surplus ones (highest patrol ID first) become non-hostile at once, walk away, and are removed when out of the player's line of sight. Easy makes every creature non-hostile at once. A non-hostile creature cannot damage the player, so a pending attack is cancelled.
 - If the new level has more creatures, each added creature spawns at the first spawn node that is out of line of sight and at least 40 m from the player, then joins its patrol. If no node qualifies, it waits and retries each second.
-- Leaving Survival disarms every trap at once and hides the hunch. Entering Survival selects traps by the rule below and arms each selected site only while the player cannot see it. A site the player can see is armed as soon as it leaves view.
+- Leaving Survival disarms every trap at once and hides the hunch. Entering Survival selects traps by the rule below and arms each selected site only while the player cannot see it. A site the player can see is armed as soon as it leaves view, and stays armed after that. The player sees a site when it is within the camera's horizontal view (widened by 10° each side) or within 4 m, nearer than the view distance, with a clear line from the camera to 0.3 m above its centre. The engine checks this four times a second. Until a selected site is armed it cannot trigger, the hunch ignores it and it can't be spotted.
 - A dwell or setup in progress continues. Only damage or the player's own actions interrupt it, as usual.
 
-Difficulty is a setting, not checkpoint state. A checkpoint restore keeps the current level and spawns the population for that level at its canonical patrol start. The save stores the current level, its timeline and the armed trap IDs.
+Difficulty is a setting, not checkpoint state. A checkpoint restore keeps the current level and spawns the population for that level at its canonical patrol start. The save stores the current level, its timeline, the selected trap IDs and which of them are still waiting to be armed.
 
 The report shows active seconds at each level and the lowest level used. The territory unlock is granted at every level. This is an educational game, so learning on Easy is a complete result.
 
@@ -46,7 +46,7 @@ The report shows active seconds at each level and the lowest level used. The ter
 
 All intermediate values are below 2⁴⁷, so Lua doubles compute them exactly. `trapSelectionCases` in the fixture give the expected IDs for epochs 0–2.
 
-**Effect.** A trap triggers when the player's horizontal distance to its center is ≤ 1.0 m. It deals 40 damage, immobilises the player for 2 s, makes a 30 m noise that draws creatures, and is then spent until the next selection. Damage interrupts any timed action. A trap never fires while the player is protected (traps are never inside the refuge).
+**Effect.** A trap triggers when the player's horizontal distance to its center is ≤ 1.0 m. It deals 40 damage, immobilises the player for 2 s (no movement and no dodge, though the camera still turns), makes a 30 m noise that draws creatures, shows SNARED and is then spent until the next selection. Damage that would take the last health incapacitates, as a creature's blow does. Damage interrupts any timed action. A trap never fires while the player is protected (traps are never inside the refuge).
 
 ## The hunch
 

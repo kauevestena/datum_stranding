@@ -1019,6 +1019,161 @@ local function fieldEncounterSteps(steps)
     end })
 end
 
+-- M4b.2: Survival traps in the field, set from the settings page as a player
+-- would (the ants it adds are sent away at once: the encounter goes back to
+-- Easy, the mission stays on Survival). The probe asks which traps the
+-- mission will select, then: the first waits while its site is in view, even
+-- as the player walks across it, and is set once out of sight; walked into,
+-- it takes 40 health, holds the player still for 2 s (no dodge either),
+-- makes its noise, shows SNARED and is spent; a second snare at 30 health
+-- incapacitates, and the restore selects afresh for the new epoch; leaving
+-- Survival clears every trap.
+local trapState = nil
+local function trapSteps(steps)
+  local health = types.Actor.stats.dynamic.health(self)
+  local lay = def.layout
+  local function trap(cmd, e) e = e or {} e.cmd = cmd core.sendGlobalEvent('DatumTrap', e) end
+  local function enc(cmd, e) e = e or {} e.cmd = cmd core.sendGlobalEvent('DatumEnc', e) end
+  local function setLevel(l) interfaces.DatumSettings.setLevel(l) end
+  local function here() return ENU.toEnu(ENU.VALLEY_ORIGIN, pos()) end
+  local function distH(a, b) return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) end
+  local function stand(at, towards)
+    stop()
+    local q = V.toEngine(at)
+    teleportTo({ q[1], q[2], q[3] + 100 }, true, V.yawTowards(at, towards))
+  end
+  local function site(id)
+    for _, s in ipairs(lay.trapSites) do if s.id == id then return s.centerM end end
+  end
+  -- Along the path segment nearest a site: d metres on (or back, d < 0).
+  local PATHS = { lay.roadM, lay.shelteredPathM, lay.weedCutPathM, lay.finalLegM, lay.repeaterPathM }
+  local function along(c, d)
+    local best, u = nil, nil
+    for _, pl in ipairs(PATHS) do
+      for i = 2, #pl do
+        local a, b = pl[i - 1], pl[i]
+        local dx, dy = b[1] - a[1], b[2] - a[2]
+        local l2 = dx * dx + dy * dy
+        local k = math.max(0, math.min(1, ((c[1] - a[1]) * dx + (c[2] - a[2]) * dy) / l2))
+        local e = distH(c, { a[1] + k * dx, a[2] + k * dy })
+        if not best or e < best then best, u = e, { dx / math.sqrt(l2), dy / math.sqrt(l2) } end
+      end
+    end
+    return { c[1] + u[1] * d, c[2] + u[2] * d, c[3] }
+  end
+  local A, B, predicted = nil, nil, nil
+  local snare = {}
+
+  table.insert(steps, { dur = 1.0, start = function()
+      lockInput(true)
+      health.current = health.base
+      trapState = nil
+      trap('predict')
+    end })
+  -- Facing the first trap's site from 6 m back along its path, then Survival.
+  table.insert(steps, { dur = 1.0, start = function()
+      predicted = trapState
+      A, B = site(predicted.armed[1]), site(predicted.armed[2])
+      print(('DATUM_TRAP predict epoch=%d traps=%s'):format(predicted.epoch, table.concat(predicted.armed, ',')))
+      stand(along(A, -6), A)
+    end })
+  table.insert(steps, { dur = 1.0, start = function() missionEv = {} setLevel('survival') end })
+  table.insert(steps, { dur = 0.5, start = function() enc('level', { level = 'easy' }) end })
+  table.insert(steps, { dur = 0.1, start = function()
+      trap('check', { label = 'waits-in-view', expect = { level = 'survival', selection = true,
+        armed = table.concat(predicted.armed, ','), waiting = { [predicted.armed[1]] = true } } })
+    end })
+  -- Across the site while it is in view: nothing is set, nothing fires.
+  table.insert(steps, { dur = 5.6, start = function(st)
+      st.closest = 99
+      self.controls.movement = 1
+    end, tick = function(st) st.closest = math.min(st.closest, distH(here(), A)) snare.closest = st.closest end })
+  table.insert(steps, { dur = 0.1, start = function()
+      stop()
+      trap('check', { label = 'crossed-in-view', expect = { waiting = { [predicted.armed[1]] = true }, triggered = 0 },
+        extra = (' closest=%.2f'):format(snare.closest) })
+      print(('DATUM_TRAP crossed ok=%s closest=%.2f'):format(tostring(snare.closest < def.encounter.trap.triggerRadiusM),
+        snare.closest))
+    end })
+  -- Out of sight, beyond it and facing away: it is set.
+  table.insert(steps, { dur = 1.0, start = function() stand(along(A, 7), along(A, 20)) end })
+  table.insert(steps, { dur = 0.1, start = function()
+      trap('check', { label = 'set-out-of-sight', expect = { waiting = { [predicted.armed[1]] = false }, triggered = 0 },
+        extra = (' event=%s'):format(tostring(missionEv.TRAP_SET ~= nil)) })
+    end })
+  -- Walked into: snared.
+  table.insert(steps, { dur = 0.6, start = function() stand(along(A, 4), A) end })
+  table.insert(steps, { dur = 6.0, start = function()
+      missionEv = {}
+      health.current = health.base
+      self.controls.movement = 1
+    end, done = function() return missionEv.TRAP_TRIGGERED ~= nil end })
+  table.insert(steps, { dur = 3.0, start = function()
+      snare.t0, snare.at0 = missionEv.TRAP_TRIGGERED or t, here()
+      dodges = {}
+      input.activateTrigger('Jump')
+      hud('trap-snared', function(v) return v.messageKey == 'hud.state.SNARED' end)
+    end, tick = function(st)
+      if not st.held and t - snare.t0 >= def.encounter.trap.immobiliseSeconds - 0.2 then
+        st.held = true
+        snare.held = distH(here(), snare.at0)
+      end
+    end, done = function(st) return st.held and t - snare.t0 >= def.encounter.trap.immobiliseSeconds + 0.3 end })
+  table.insert(steps, { dur = 0.1, start = function()
+      local expect = health.base - def.encounter.trap.damage
+      print(('DATUM_TRAP snared ok=%s health=%.0f expected=%.0f held=%.2f dodges=%d'):format(
+        tostring(math.abs(health.current - expect) < 0.01 and snare.held < 0.3 and #dodges == 0),
+        health.current, expect, snare.held, #dodges))
+      trap('check', { label = 'spent', expect = { triggered = 1, noises = 1,
+        armed = table.concat({ predicted.armed[2], predicted.armed[3], predicted.armed[4] }, ',') } })
+    end })
+  -- Released: the player walks on, over the spent snare.
+  table.insert(steps, { dur = 1.2, start = function()
+      lockInput(true)
+      snare.at1 = here()
+      self.controls.movement = 1
+    end })
+  table.insert(steps, { dur = 0.1, start = function()
+      stop()
+      local moved = distH(here(), snare.at1)
+      print(('DATUM_TRAP released ok=%s moved=%.2f'):format(tostring(moved > 0.8), moved))
+      trap('check', { label = 'spent-twice', expect = { triggered = 1 } })
+    end })
+  -- A second snare with 30 health left: down, and the restore selects afresh.
+  table.insert(steps, { dur = 1.0, start = function() stand(along(B, 7), along(B, 20)) end })
+  table.insert(steps, { dur = 0.1, start = function()
+      trap('check', { label = 'second-set', expect = { waiting = { [predicted.armed[2]] = false } } })
+    end })
+  table.insert(steps, { dur = 0.6, start = function() stand(along(B, 4), B) end })
+  table.insert(steps, { dur = 8.0, start = function()
+      missionEv = {}
+      health.current = 30
+      self.controls.movement = 1
+    end, done = function() return missionEv.CHECKPOINT_RESTORED ~= nil and t - missionEv.CHECKPOINT_RESTORED > 1.5 end })
+  table.insert(steps, { dur = 0.1, start = function()
+      trap('check', { label = 'reselected', expect = { level = 'survival', selection = true, triggered = 2, noises = 2,
+        epoch = predicted.epoch + 1 }, extra = (' health=%.0f/%.0f restored=%s'):format(health.current, health.base,
+        tostring(missionEv.CHECKPOINT_RESTORED ~= nil)) })
+    end })
+  -- Leaving Survival clears every trap.
+  table.insert(steps, { dur = 1.0, start = function() lockInput(true) setLevel('easy') end })
+  table.insert(steps, { dur = 0.1, start = function()
+      trap('check', { label = 'left', expect = { level = 'easy', armed = '' } })
+    end })
+  -- And entered again: a fresh selection for the current epoch.
+  table.insert(steps, { dur = 1.0, start = function() setLevel('survival') end })
+  table.insert(steps, { dur = 0.5, start = function() enc('level', { level = 'easy' }) end })
+  table.insert(steps, { dur = 0.1, start = function()
+      trap('check', { label = 'reentered', expect = { level = 'survival', selection = true } })
+    end })
+  table.insert(steps, { dur = 1.0, start = function() setLevel('easy') end })
+  table.insert(steps, { dur = 0.1, start = function()
+      trap('check', { label = 'left-again', expect = { level = 'easy', armed = '' } })
+      health.current = health.base
+      lockInput(false)
+    end })
+end
+
 -- Before the base is installed the entry checkpoint is the latest: a round
 -- spent and BR01 cut after it come back as they were, the base in the pack.
 local function entryRecoverySteps(steps)
@@ -1126,7 +1281,12 @@ local function persistSteps(steps)
       print(('DATUM_DODGE setup-radius ok=%s moved=%.2f m from-B01=%.2f m reset=%s progress=%s'):format(tostring(ok),
         X[1] - dodgeAt[1], fromB, tostring(missionEv.SETUP_RESET ~= nil), tostring(v.progressKind)))
     end })
-  table.insert(steps, { dur = 22.6, tick = shotAfter('hud-setup', 14.3), start = function() stand(B, OUT) end })
+  -- M4b.2: the mission on Survival for the save (the encounter's Hard has
+  -- the same ants), so the load must bring its traps back.
+  table.insert(steps, { dur = 22.6, tick = shotAfter('hud-setup', 14.3), start = function()
+      stand(B, OUT)
+      core.sendGlobalEvent('DatumSetDifficulty', { level = 'survival' })
+    end })
   table.insert(steps, { dur = 1.5, start = function() before = saves persist('gate', { label = 'refuge' }) print('DATUM_KEY F5') end,
     done = function() return saves > before end })
   table.insert(steps, { dur = 0.1, start = function()
@@ -1187,7 +1347,7 @@ local function persistSteps(steps)
       end)
     end })
   table.insert(steps, { dur = 1.0, start = function()
-      enc('level', { level = 'easy' })
+      core.sendGlobalEvent('DatumSetDifficulty', { level = 'easy' })
       health.current = health.base
       lockInput(false)
     end })
@@ -1564,6 +1724,7 @@ antSteps(STEPS)
 kitSteps(STEPS)
 encounterSteps(STEPS)
 entryRecoverySteps(STEPS)
+trapSteps(STEPS)
 fieldEncounterSteps(STEPS)
 toolSteps(STEPS)
 dodgeSteps(STEPS)
@@ -1643,6 +1804,7 @@ return {
     DatumAntState = function(e) antState[e.group] = antState[e.group] or t end,
     DatumDodge = function(e) e.t = t dodges[#dodges + 1] = e end,
     DatumFieldGone = function() fieldGone = true end,
+    DatumTrapState = function(e) trapState = e end,
     UiModeChanged = function(e) if e.newMode == 'Rest' then restOpened = restOpened + 1 end end,
     DatumEncMode = function(e)
       encMode[e.mode] = encMode[e.mode] or t

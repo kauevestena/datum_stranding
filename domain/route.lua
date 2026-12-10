@@ -434,6 +434,18 @@ function R.markStages(G, hides, dist, id)
   return { { observe = m }, { goal = exits } }
 end
 
+-- A hop toward mark id while no way to the mark itself is found from cur:
+-- to a hide at least 20 m nearer the mark by the paths (distToMark from
+-- R.distances at the mark), to wait there instead. nil when there is none.
+function R.approachStages(G, hides, distToMark, cur)
+  local goal, any = {}, false
+  for n in pairs(hides) do
+    if distToMark[n] < distToMark[cur] - 20 then goal[n], any = true, true end
+  end
+  if not any then return nil end
+  return { { goal = goal } }
+end
+
 -- The next hop home from node cur: a hide at least 20 m nearer the base by
 -- the paths, or the spot beside the station itself.
 function R.homeStages(G, hides, dist, cur)

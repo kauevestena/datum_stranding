@@ -97,6 +97,19 @@ function P.trapTriggered(def, X, armedIds)
   return nil
 end
 
+-- Whether a point lies inside a horizontal view cone: seen from eye (ENU)
+-- facing yaw (radians, 0 north, pi/2 east), within halfRad of the facing
+-- either way. A point within nearM of the eye is always inside, whichever
+-- way the camera looks: the player would catch it at the edge of sight.
+-- The engine adds the line of sight (scripts/datum/player.lua).
+function P.inViewCone(eye, yaw, halfRad, X, nearM)
+  local dx, dy = X[1] - eye[1], X[2] - eye[2]
+  local d = math.sqrt(dx * dx + dy * dy)
+  if d <= (nearM or 0) then return true end
+  local fx, fy = math.sin(yaw), math.cos(yaw)
+  return (dx * fx + dy * fy) / d >= math.cos(halfRad)
+end
+
 -- Hunch update for one simulation sample. lit: table trapId -> true for traps
 -- whose warning has fired and not re-armed (mutated in place).
 -- velocityEN: horizontal velocity {east, north} in m/s.

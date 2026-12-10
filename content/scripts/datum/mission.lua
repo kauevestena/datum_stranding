@@ -32,6 +32,11 @@
 -- (scripts/datum/player.lua) incapacitates the player: the domain restores the
 -- latest checkpoint, and this script puts the world back to it: the player at
 -- its spawn, the kit, the base and every ant of the level at its patrol start.
+--
+-- M4b.2: on Survival the domain sets each selected trap once the player
+-- cannot see its site (the player script reports which sites are in view),
+-- and a trap the player steps into snares them: its damage, the hold and its
+-- noise are the player script's to apply (DatumSnared).
 local I = require('openmw.interfaces')
 local types = require('openmw.types')
 local util = require('openmw.util')
@@ -58,6 +63,13 @@ local AUTOSAVE_WAIT = 3   -- seconds the gate stays open for a checkpoint autosa
 local lastBase = nil      -- the base state the pack was last synced to
 local entrySaved = false  -- the entry checkpoint's autosave was requested
 local autosave = nil      -- { checkpoint, left } while a checkpoint autosave is pending
+local seenTraps = nil     -- the trap sites in view, from the player script
+local lastX = nil         -- the player's position last update (ENU), for the velocity
+local MAX_MPS = 10        -- a faster step is a teleport, not a velocity
+
+-- Until the player script has reported, every site counts as in view.
+local ALL_SEEN = {}
+for _, site in ipairs(def.layout.trapSites) do ALL_SEEN[site.id] = true end
 
 local function enu(p) return ENU.toEnu(ENU.VALLEY_ORIGIN, { p.x, p.y, p.z }) end
 
@@ -208,6 +220,15 @@ local function restoreWorld(player, e)
     e.checkpoint, e.lost, e.ammo, state.epoch, state.incapacitations))
 end
 
+-- The selected traps, for the log: each with set or waiting.
+local function printTraps(why)
+  local parts = {}
+  for _, id in ipairs(state.armedTraps) do
+    parts[#parts + 1] = id .. ((state.traps.waiting or {})[id] and ':waiting' or ':set')
+  end
+  print(('DATUM_TRAP selection why=%s epoch=%d traps=%s'):format(why, state.epoch, table.concat(parts, ',')))
+end
+
 local function onUpdate(dt)
   local player = world.players[1]
   if not player or not state then return end
@@ -221,9 +242,17 @@ local function onUpdate(dt)
   syncPack(player)
   if dt <= 0 then return end
   if I.DatumField then M.syncKit(state, I.DatumField.rounds(player), I.DatumField.clearedSet()) end
+  local X = enu(player.position)
+  local v = { 0, 0 }
+  if lastX then
+    v = { (X[1] - lastX[1]) / dt, (X[2] - lastX[2]) / dt }
+    if v[1] * v[1] + v[2] * v[2] > MAX_MPS * MAX_MPS then v = { 0, 0 } end
+  end
+  lastX = X
   local events, coverage = M.update(state, def, {
-    dt = dt, X = enu(player.position), running = isRunning(player), dodging = dodging,
+    dt = dt, X = X, running = isRunning(player), dodging = dodging,
     weaponDrawn = weaponDrawn(player), damaged = damaged, incapacitated = incapacitated,
+    velocityEN = v, seenTraps = seenTraps or ALL_SEEN,
   })
   local wasIncapacitated = incapacitated
   damaged, incapacitated = false, false
@@ -231,8 +260,15 @@ local function onUpdate(dt)
   local restoredNow = false
   for _, e in ipairs(events) do
     if e.type == 'CHECKPOINT_CREATED' then requestAutosave(player, e.checkpoint) end
-    if e.type == 'CHECKPOINT_RESTORED' then restoreWorld(player, e) restoredNow = true end
+    if e.type == 'CHECKPOINT_RESTORED' then restoreWorld(player, e) restoredNow = true lastX = nil end
+    if e.type == 'TRAP_SET' then print('DATUM_TRAP set id=' .. e.trapId) end
+    if e.type == 'TRAP_TRIGGERED' then
+      local trap = def.encounter.trap
+      print(('DATUM_TRAP triggered id=%s at=%.2f,%.2f'):format(e.trapId, X[1], X[2]))
+      player:sendEvent('DatumSnared', { trapId = e.trapId, damage = trap.damage, seconds = trap.immobiliseSeconds })
+    end
   end
+  if restoredNow and state.difficulty == 'survival' then printTraps('restore') end
   -- After the report there is no checkpoint to return to (M5): the player
   -- only gets their health back.
   if wasIncapacitated and not restoredNow then player:sendEvent('DatumRestored', {}) end
@@ -330,6 +366,8 @@ return {
       autosave = nil
       dodging, damaged, incapacitated, allowed, barShown, panelSent, journalSent = false, false, false, nil, true, nil, nil
       planSent = nil
+      seenTraps, lastX = nil, nil
+      if state.difficulty == 'survival' then printTraps('load') end
       -- The player may not be in the world yet: tell them next frame.
       for _, e in ipairs(events) do print('DATUM_MISSION event=' .. e.type .. ' cause=' .. tostring(e.cause)) end
     end,
@@ -345,8 +383,13 @@ return {
     -- The level changed (scripts/datum/settings.lua, M4a.2): its time counts
     -- from now in the report's timeline.
     DatumSetDifficulty = function(e)
-      if state and state.difficulty ~= e.level then M.setDifficulty(state, def, e.level) end
+      if state and state.difficulty ~= e.level then
+        M.setDifficulty(state, def, e.level)
+        printTraps('level-' .. e.level)
+      end
     end,
+    -- The trap sites the player can see now (scripts/datum/player.lua).
+    DatumTrapSight = function(e) seenTraps = e.seen end,
     DatumPlayerHurt = function(e)
       damaged = true
       if e.lethal then incapacitated = true end

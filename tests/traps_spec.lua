@@ -161,6 +161,54 @@ describe("trap disarming", function()
     assert.is_true(loaded.traps.spotted.T03)
   end)
 
+  it("sets a selected trap only once its site is out of sight", function()
+    local state = survival()
+    assert.is_true(state.traps.waiting.T03)
+    -- Standing on T03 while it is seen: nothing is set, nothing triggers.
+    local events = at(state, 0.5, { seenTraps = { T03 = true, T07 = true, T06 = true, T08 = true } })
+    assert.is_nil(H.hasEvent(events, "TRAP_SET"))
+    assert.is_nil(H.hasEvent(events, "TRAP_TRIGGERED"))
+    -- Out of view, T03 is set on the next update; the seen ones keep waiting.
+    events = at(state, 0.5, { seenTraps = { T07 = true } })
+    assert.is_truthy(H.hasEvent(events, "TRAP_SET", "trapId", "T03"))
+    assert.is_truthy(H.hasEvent(events, "TRAP_TRIGGERED", "trapId", "T03"))
+    assert.is_true(state.traps.waiting.T07)
+    assert.is_nil(state.traps.waiting.T06)
+    -- Once set, being seen again does not lift it.
+    events = at(state, 8, { seenTraps = { T06 = true, T07 = true } })
+    assert.is_nil(H.hasEvent(events, "TRAP_SET"))
+    assert.is_nil(state.traps.waiting.T06)
+  end)
+
+  it("gives no hunch for a waiting trap", function()
+    local state = survival()
+    local d = 8
+    for _ = 1, 10 * HZ do
+      local events = M.update(state, def, { dt = 1 / HZ, X = west(d), velocityEN = { WALK, 0 },
+        seenTraps = { T03 = true } })
+      assert.is_nil(H.hasEvent(events, "HUNCH", "trapId", "T03"))
+      d = math.max(1.2, d - WALK / HZ)
+    end
+    assert.is_nil(state.traps.spotted.T03)
+  end)
+
+  it("keeps the waiting set through a load and reselects it on a restore", function()
+    local state = survival()
+    at(state, 8, { seenTraps = { T03 = true } })
+    local loaded = M.load(def, M.save(state))
+    assert.are.same({ T03 = true }, loaded.traps.waiting)
+    at(loaded, 8, { incapacitated = true })
+    -- The load and the restore each raise the epoch: epoch 2's selection.
+    assert.are.same(def.trapSelectionCases[3].expected, loaded.armedTraps)
+    for _, id in ipairs(loaded.armedTraps) do
+      assert.is_true(loaded.traps.waiting[id], id)
+    end
+    -- A save from before the waiting set loads with every trap set.
+    local old = M.save(state)
+    old.traps.waiting = nil
+    assert.are.same({}, M.load(def, old).traps.waiting)
+  end)
+
   it("counts a triggered trap and spends it", function()
     local state = survival()
     local events = at(state, 0.5)

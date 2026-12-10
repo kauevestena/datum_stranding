@@ -193,6 +193,13 @@ grep -q "DATUM_HUD clue-found ok=true" "$log" || { echo "HUD CHECK FAILED: clue-
 for check in settings-easy spawn-medium detect cover dodge easy-pursuit easy-harmless easy-gone spawn-hard hard-gone; do
   grep -q "DATUM_FIELD $check ok=true" "$log" || { echo "FIELD CHECK FAILED: $check"; status=1; }
 done
+# Survival traps (M4b.2): set only out of sight, the snare, a spent trap, a
+# fresh selection after a restore, and none left after Survival.
+for check in waits-in-view crossed-in-view crossed set-out-of-sight snared spent released spent-twice second-set reselected left reentered left-again; do
+  grep -q "DATUM_TRAP $check ok=true" "$log" || { echo "TRAP CHECK FAILED: $check"; status=1; }
+done
+grep -q "DATUM_HUD trap-snared ok=true" "$log" || { echo "HUD CHECK FAILED: trap-snared"; status=1; }
+if grep 'DATUM_TRAP .*ok=false' "$log"; then echo "TRAP CHECK FAILED"; status=1; fi
 # Incapacitation restores the latest checkpoint (M4a.1): before the base is
 # installed, and after two points.
 for check in entry after-two; do

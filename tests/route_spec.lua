@@ -194,6 +194,20 @@ describe("route", function()
       assert.are.equal(G.at.beside, path[#path])
     end)
 
+    it("hops toward a mark to a hide nearer it", function()
+      local toP05 = R.distances(G, G.at.P05)
+      local hop = R.approachStages(G, hides, toP05, G.at.beside)
+      assert.is_not_nil(hop)
+      for n in pairs(hop[1].goal) do
+        assert.is_true(hides[n])
+        assert.is_true(toP05[n] < toP05[G.at.beside] - 20)
+      end
+      -- From the hide nearest P05 there is nowhere nearer to hop to.
+      local nearest = nil
+      for n in pairs(hides) do if not nearest or toP05[n] < toP05[nearest] then nearest = n end end
+      assert.is_nil(R.approachStages(G, hides, toP05, nearest))
+    end)
+
     it("times an edge learnt to be slow slower", function()
       local easy = R.context(def, "easy")
       local stages = R.markStages(G, R.hides(G, easy), R.distances(G, G.at.beside), "P01")

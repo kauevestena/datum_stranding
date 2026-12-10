@@ -12,6 +12,9 @@
 -- restores the latest checkpoint) and the restore heals and stows. M4a.4:
 -- the engine's rest window never stays open: resting would move the fixed
 -- clock, heal outside the refuge and write the engine's rest autosave.
+-- M4b.2: which trap sites the camera can see goes to the mission four times
+-- a second (a Survival trap is set only out of sight), and a snare takes its
+-- damage, holds the player still for its seconds and makes its noise.
 local anim = require('openmw.animation')
 local async = require('openmw.async')
 local camera = require('openmw.camera')
@@ -21,10 +24,12 @@ local nearby = require('openmw.nearby')
 local util = require('openmw.util')
 local self = require('openmw.self')
 local types = require('openmw.types')
+local ui = require('openmw.ui')
 local I = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local M = require('domain.mission')
 local F = require('domain.field')
+local P = require('domain.perils')
 local def = require('domain.fixtures.relay_01')
 
 -- Speed stays 0, so the addon's walk and run speeds are the fixture's; only
@@ -119,8 +124,10 @@ local function drive(pace)
   self.controls.movement, self.controls.sideMovement, self.controls.run = dodge.movement, dodge.side, true
 end
 
+local snared = 0   -- seconds of a snare's hold left
+
 local function startDodge()
-  if dodge or cooldown > 0 or not types.Actor.canMove(self) or core.isWorldPaused() then return end
+  if dodge or snared > 0 or cooldown > 0 or not types.Actor.canMove(self) or core.isWorldPaused() then return end
   -- Space jumps when jumping is allowed (never in the slice, but the probe's
   -- control jump turns it on).
   if types.Player.getControlSwitch(self, types.Player.CONTROL_SWITCH.Jumping) then return end
@@ -228,11 +235,84 @@ local function reportSpawnSight(dt)
   core.sendGlobalEvent('DatumSpawnSight', { visible = visible })
 end
 
+-- M4b.2: the trap sites the player can see, four times a second: inside the
+-- camera's horizontal view (widened by a margin, and always within a few
+-- metres), nearer than the view distance and with a clear line from the
+-- camera to just above the site. A selected trap waits until its site is
+-- out of this set (specs/difficulty.md#difficulty-changes).
+local TRAP_SIGHT_PERIOD = 0.25
+local TRAP_SIGHT_MARGIN = math.rad(10)
+local TRAP_SIGHT_NEAR_M = 4
+local TRAP_SIGHT_HEIGHT_M = 0.3
+local trapSightClock = 0
+local function reportTrapSight(dt)
+  trapSightClock = trapSightClock - dt
+  if trapSightClock > 0 then return end
+  trapSightClock = TRAP_SIGHT_PERIOD
+  local cam = camera.getPosition()
+  local eye = ENU.toEnu(ENU.VALLEY_ORIGIN, { cam.x, cam.y, cam.z })
+  local size = ui.screenSize()
+  local aspect = size.y > 0 and size.x / size.y or 16 / 9
+  local half = math.atan(math.tan(camera.getFieldOfView() / 2) * aspect) + TRAP_SIGHT_MARGIN
+  local yaw = camera.getYaw() + camera.getExtraYaw()
+  local farM = camera.getViewDistance() / ENU.UNITS_PER_METRE
+  local seen = {}
+  for _, site in ipairs(def.layout.trapSites) do
+    local c = site.centerM
+    local X = { c[1], c[2], c[3] + TRAP_SIGHT_HEIGHT_M }
+    local dx, dy = X[1] - eye[1], X[2] - eye[2]
+    if dx * dx + dy * dy <= farM * farM and P.inViewCone(eye, yaw, half, X, TRAP_SIGHT_NEAR_M) then
+      local p = ENU.toEngine(ENU.VALLEY_ORIGIN, X)
+      local r = nearby.castRay(cam, util.vector3(p[1], p[2], p[3]), { collisionType = SIGHT_RAY, ignore = self })
+      if not r.hit then seen[site.id] = true end
+    end
+  end
+  core.sendGlobalEvent('DatumTrapSight', { seen = seen })
+end
+
+-- A snare (scripts/datum/mission.lua): its damage as a creature hit's,
+-- incapacitating at the last health, its noise, and the hold: no movement
+-- and no dodge for its seconds. A dodge under way stops.
+local function snare(e)
+  if dodge then endDodge() end
+  local health = types.Actor.stats.dynamic.health(self)
+  if not incapacitated then
+    if health.current - e.damage <= 0 then
+      incapacitated = true
+      health.current = 1
+      core.sendGlobalEvent('DatumPlayerHurt', { damage = e.damage, lethal = true })
+    else
+      health.current = health.current - e.damage
+      core.sound.playSound3d('Health Damage', self)
+    end
+  end
+  noise('trapTrigger')
+  snared = e.seconds
+  I.Controls.overrideMovementControls(true)
+  self.controls.movement, self.controls.sideMovement, self.controls.run = 0, 0, false
+  print(('DATUM_TRAP snared id=%s health=%d seconds=%.1f'):format(e.trapId, health.current, e.seconds))
+end
+
+local function updateSnare(dt)
+  if snared <= 0 then return end
+  snared = snared - dt
+  self.controls.movement, self.controls.sideMovement, self.controls.run = 0, 0, false
+  if snared <= 0 then
+    snared = 0
+    I.Controls.overrideMovementControls(false)
+    print('DATUM_TRAP released')
+  end
+end
+
 -- A checkpoint restore (scripts/datum/mission.lua has moved the player and
 -- reset the kit): full health, the weapon stowed, the restored rounds back in
 -- the pistol if it is still equipped.
 local function restored()
   incapacitated = false
+  if snared > 0 then
+    snared = 0
+    I.Controls.overrideMovementControls(false)
+  end
   local health = types.Actor.stats.dynamic.health(self)
   health.current = health.base
   types.Actor.setStance(self, types.Actor.STANCE.Nothing)
@@ -250,6 +330,7 @@ return {
     -- A checkpoint autosave: only a menu script can write it (scripts/datum/menu.lua).
     DatumAutosave = function(e) types.Player.sendMenuEvent(self, 'DatumAutosave', e) end,
     DatumRestored = restored,
+    DatumSnared = snare,
     -- The slice has no rest (specs/controls-and-hud.md): the rest key and a
     -- bed alike close at once, before any hour passes.
     UiModeChanged = function(e)
@@ -269,6 +350,8 @@ return {
       updateDodge(dt)
       footsteps(dt)
       reportSpawnSight(dt)
+      reportTrapSight(dt)
+      updateSnare(dt)
     end,
   },
 }

@@ -29,7 +29,8 @@ local ANT = 'ds_mutant_ant'
 local MARGINS = { sightM = 1, fovDeg = 5, seconds = 0.5, noiseM = 1 }
 local LATE = 1.0          -- seconds behind the plan before searching again
 local SPREAD = 2.0        -- the field of view widens by this many mean wanderings of an ant's facing
-local DRIFT = 3.0         -- metres along its loop an ant may stray from where the plan put it
+local DRIFT = 3.0         -- metres along its learnt track an ant may stray from where the plan put it
+local DRIFT_HOLD = 0.5    -- seconds it must stay that far before the plan is dropped
 local HORIZON = 120       -- seconds a search looks ahead
 local TURN = 8            -- radians per second
 local PURSUE = def.encounter.difficulties[LEVEL].pursueMps or 4
@@ -47,6 +48,7 @@ local BARE = R.context(def, LEVEL)   -- no margins: the last resort in the open
 BARE.ants, BARE.slow = ctx.ants, ctx.slow
 local HIDES = R.hides(G, ctx)
 local DIST = R.distances(G, G.at.beside)
+local DIST_TO = {}   -- mark ID -> path distances from the mark
 local road = def.layout.roadM
 local ARRIVAL = { road[2], road[3], road[4], G.nodes[G.at.atBase] }
 local MARKS = { 'P01', 'P02', 'P03', 'P04', 'P05' }
@@ -57,6 +59,8 @@ local state = 'start'        -- start, arrive, install, plan, exec, escape, subm
 local t, stateStart = 0, 0
 local marksDone, markIndex = {}, 1
 local plan, planT0, act, actIndex, planPhases = nil, 0, nil, 0, nil
+local planMps = {}        -- each ant's pace when the plan was searched
+local driftSince = nil    -- when the drift last went beyond DRIFT
 local cur = nil              -- the node the surveyor stands on, or last left
 local missionEv, modes, patrolOf, tracks = {}, {}, {}, {}
 local counts = { escapes = 0, dodges = 0, incapacitations = 0, lost = 0, waits = 0, searches = 0, failed = 0,
@@ -141,6 +145,7 @@ local function watch(list)
   for i, ant in ipairs(ctx.ants) do
     local a, L = byId[ant.id], learn[i]
     if a and a.mode == 'patrol' then
+      L.X, L.seenT = a.X, t
       local near = L.s and L.t and (L.s + (ant.mps or ctx.mps) * (t - L.t)) or nil
       local s, d = project(ant, a.X, near)
       if d <= 6 then
@@ -149,7 +154,11 @@ local function watch(list)
         table.insert(L.hist, { t = t, total = L.total })
         while #L.hist > 2 and t - L.hist[2].t > 10 do table.remove(L.hist, 1) end
         local h0 = L.hist[1]
-        if t - h0.t >= 4 then ant.mps = math.max(1.0, math.min(3.0, (L.total - h0.total) / (t - h0.t))) end
+        -- The pace over the last 4-10 s, kept near the patrol speed: a phase
+        -- jump at a corner must not make the ant crawl or race.
+        if t - h0.t >= 4 then
+          ant.mps = math.max(0.75 * ctx.mps, math.min(1.1 * ctx.mps, (L.total - h0.total) / (t - h0.t)))
+        end
         local bin = math.floor(s) % math.ceil(ant.loop)
         local old = L.track[bin]
         -- The facing there, and how far it wanders from it (decaying
@@ -173,6 +182,26 @@ local function watch(list)
   end
 end
 
+-- An ant's phase on its learnt track: the point of the track nearest where
+-- it was last seen, within 8 m of phase of its loop projection. The search
+-- foretells the ant along the learnt track (R.antAt), so it starts from a
+-- phase on that track; near a corner, which the ant cuts, the projection
+-- onto the loop's lines can be metres away from it.
+local TRACK_WINDOW = 8
+local function trackPhase(ant, X, guess)
+  local best, bestD = guess % ant.loop, nil
+  for k = -TRACK_WINDOW, TRACK_WINDOW - 1 do
+    local s0 = math.floor(guess) + k
+    local P0, P1 = R.antAt(ant, s0), R.antAt(ant, s0 + 1)
+    local dx, dy = P1[1] - P0[1], P1[2] - P0[2]
+    local l2 = dx * dx + dy * dy
+    local u = l2 > 1e-9 and math.max(0, math.min(1, ((X[1] - P0[1]) * dx + (X[2] - P0[2]) * dy) / l2)) or 0
+    local d = distH(X, { P0[1] + u * dx, P0[2] + u * dy })
+    if not bestD or d < bestD then best, bestD = (s0 + u) % ant.loop, d end
+  end
+  return best
+end
+
 -- The phases for a search: nil when an ant of the level is not on its
 -- patrol, or not seen, so the ants cannot be foretold.
 local function phases()
@@ -180,22 +209,33 @@ local function phases()
   for i, ant in ipairs(ctx.ants) do
     local L = learn[i]
     if not L.s or t - L.t > 0.6 then return nil, ant.id end
-    out[i] = L.s + (ant.mps or ctx.mps) * (t - L.t)
+    out[i] = trackPhase(ant, L.X, L.s) + (ant.mps or ctx.mps) * (t - L.t)
   end
   return out
 end
 
--- How far, along its loop, the farthest ant is from where the plan put it.
+-- How far the farthest ant is from where the plan put it, in metres along
+-- its learnt track: its phase there (the track point nearest its last
+-- position, around the plan's phase) against the plan's phase for that
+-- moment, at the pace the plan used. A phase on the loop's lines jumps at the
+-- corners the ant cuts, and a position strays a few metres from lap to lap.
+-- Huge when an ant has not been seen on its patrol for a second.
 local function drift()
   if not planPhases then return 0 end
-  local worst = 0
+  local worst, why = 0, ''
   for i, ant in ipairs(ctx.ants) do
     local L = learn[i]
-    if not L.s then return math.huge end
-    local want = planPhases[i] + (ant.mps or ctx.mps) * (L.t - planT0)
-    worst = math.max(worst, math.abs(circ(L.s - want, ant.loop)))
+    if not L.X or t - L.seenT > 1.0 then return math.huge, ant.id .. ' unseen' end
+    local want = planPhases[i] + (planMps[i] or ctx.mps) * (L.seenT - planT0)
+    local s = trackPhase(ant, L.X, want)
+    local d = math.abs(circ(s - want, ant.loop))
+    if d > worst then
+      worst = d
+      why = ('%s want=%.1f is=%.1f at=%.1f,%.1f mps=%.2f/%s'):format(ant.id, want % ant.loop, s, L.X[1], L.X[2],
+        planMps[i] or ctx.mps, ant.mps and ('%.2f'):format(ant.mps) or '-')
+    end
   end
-  return worst
+  return worst, why
 end
 
 local function stop() self.controls.movement, self.controls.sideMovement, self.controls.run = 0, 0, false end
@@ -314,6 +354,17 @@ local function search()
   counts.searches = counts.searches + 1
   local clock = core.getRealTime()
   local acts, T = R.search(G, ctx, cur, ph, st, { horizon = HORIZON })
+  local id = MARKS[markIndex]
+  if not acts and id and not marksDone[id] then
+    -- No way to the mark from here yet (an escape may have left the
+    -- surveyor far from it): a hop to a hide nearer the mark, to wait there.
+    DIST_TO[id] = DIST_TO[id] or R.distances(G, G.at[id])
+    local hop = R.approachStages(G, HIDES, DIST_TO[id], cur)
+    if hop then
+      acts, T = R.search(G, ctx, cur, ph, hop, { horizon = HORIZON })
+      if acts then what = what .. '-approach' end
+    end
+  end
   if not acts and not HIDES[cur] then
     -- Caught out in the open (behind the plan, an ant early): into the
     -- nearest hide, with the margins if it can, without them if it must.
@@ -351,6 +402,8 @@ local function planStep(list)
   end
   endWait()
   plan, planT0, planPhases, actIndex, act = found, t, found.phases, 0, nil
+  driftSince = nil
+  for i, ant in ipairs(ctx.ants) do planMps[i] = ant.mps or ctx.mps end
   local summary = {}
   for _, a in ipairs(found.acts) do
     summary[#summary + 1] = ('%s>%.0f,%.0f@%.1f'):format(a.act, G.nodes[a.to][1], G.nodes[a.to][2], a.t1)
@@ -447,10 +500,15 @@ local function execStep(dt, list)
     cur = act.act == 'wait' and act.to or nearestNode(here())
     return replan(('late %.1f s'):format(pt - act.t1))
   end
-  local d = drift()
-  if d > DRIFT then
+  -- A moment's stray (a corner cut, a missed sighting) is not a drift.
+  local d, why = drift()
+  if d <= DRIFT then
+    driftSince = nil
+  elseif not driftSince then
+    driftSince = t
+  elseif t - driftSince >= DRIFT_HOLD then
     cur = act.act == 'wait' and act.to or nearestNode(here())
-    return replan(('ant %.1f m off'):format(d))
+    return replan(('ant %.1f m off (%s)'):format(d, why))
   end
   if act.act == 'wait' then
     stop()
@@ -509,6 +567,12 @@ local function step(dt)
       end
     end
   elseif state == 'install' then
+    -- A run can carry the surveyor past B01 at a low frame rate: walk back
+    -- onto it before pressing again (installRadiusM is 1 m).
+    if not missionEv.BASE_DEPLOYED and distH(here(), ARRIVAL[#ARRIVAL]) > 0.3 then
+      moveTo(ARRIVAL[#ARRIVAL], dt, 0.2, true)
+      return
+    end
     stop()
     if missionEv.BASE_ACTIVE then
       log('active t=%.1f', t)

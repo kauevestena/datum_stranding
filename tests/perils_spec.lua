@@ -26,6 +26,26 @@ describe("perils", function()
     end)
   end)
 
+  describe("view cone", function()
+    it("takes yaw 0 as north and pi/2 as east, within the half angle", function()
+      local eye, half = { 10, 10, 0 }, math.rad(40)
+      assert.is_true(P.inViewCone(eye, 0, half, { 10, 30, 0 }))
+      assert.is_false(P.inViewCone(eye, 0, half, { 10, -5, 0 }))
+      assert.is_true(P.inViewCone(eye, math.pi / 2, half, { 30, 12, 0 }))
+      assert.is_false(P.inViewCone(eye, math.pi / 2, half, { 10, 30, 0 }))
+      -- The edge: 39 deg in, 41 deg out.
+      local function at(deg) return { 10 + 20 * math.sin(math.rad(deg)), 10 + 20 * math.cos(math.rad(deg)), 0 } end
+      assert.is_true(P.inViewCone(eye, 0, half, at(39)))
+      assert.is_true(P.inViewCone(eye, 0, half, at(-39)))
+      assert.is_false(P.inViewCone(eye, 0, half, at(41)))
+    end)
+
+    it("always holds a point within the near distance", function()
+      assert.is_true(P.inViewCone({ 0, 0, 0 }, 0, math.rad(30), { 0, -2, 0 }, 3))
+      assert.is_false(P.inViewCone({ 0, 0, 0 }, 0, math.rad(30), { 0, -4, 0 }, 3))
+    end)
+  end)
+
   describe("trap trigger", function()
     it("fires within the horizontal trigger radius only for armed traps", function()
       assert.are.equal("T01", P.trapTriggered(def, { 49, 68, 5 }, { "T01" }))

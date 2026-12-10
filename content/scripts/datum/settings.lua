@@ -3,7 +3,7 @@
 -- is stored in the save, as the level is game state. A change applies on the
 -- next unpaused update, all at once: the encounter director changes the
 -- population and the stats, and the mission records the level's time.
--- Easy, Medium and Hard (M4b.1); Survival joins with its traps (M4b.2).
+-- Easy, Medium and Hard (M4b.1); Survival, with its traps (M4b.2).
 local async = require('openmw.async')
 local core = require('openmw.core')
 local storage = require('openmw.storage')
@@ -11,7 +11,7 @@ local I = require('openmw.interfaces')
 local def = require('domain.fixtures.relay_01')
 
 local GROUP = 'SettingsDatumDifficulty'
-local LEVELS = { 'easy', 'medium', 'hard' }
+local LEVELS = { 'easy', 'medium', 'hard', 'survival' }
 local PREFIX = 'difficulty.'
 
 I.Settings.registerPage { key = 'DatumStranding', l10n = 'DS', name = 'settings.page', description = 'settings.page.description' }
