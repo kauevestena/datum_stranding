@@ -214,7 +214,7 @@ local function sendHunch(player, events, X)
       local c = TRAP_CENTRE[e.trapId]
       local s = math.sqrt((c[1] - X[1]) ^ 2 + (c[2] - X[2]) ^ 2) - def.encounter.trap.triggerRadiusM
       print(('DATUM_HUNCH fired id=%s s=%.2f at=%.2f,%.2f'):format(e.trapId, s, X[1], X[2]))
-      fired[#fired + 1] = { id = e.trapId, center = c }
+      fired[#fired + 1] = { id = e.trapId, center = c, s = s }
     end
   end
   if id == hunchSent and #fired == 0 then return end

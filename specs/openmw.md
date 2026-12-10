@@ -358,7 +358,7 @@ The third M4b PR. On the screen edge, a segment of a ring points to the closest 
 | Walking | Walking straight at it, the hunch fires at 1.45 m from the trigger edge and the HUD shows it at 1.34 m, one frame later: the arc straight ahead (cell 0), two chevrons, one cue. Stopped 0.5 s after the HUD lit, the player stands 0.41 m short of the trigger; nothing fires (`DATUM_HUNCH walk`). | At the probe's 12 to 20 frames a second the warning lands within a frame of the 1.5 to 1.6 m the domain asks for. |
 | Turned | Turned 90 degrees right where it stopped, the arc points left (cell 18), with three chevrons at 0.41 m (`DATUM_HUNCH left`). | |
 | Re-armed | 12 m back it re-arms and nothing is shown (`DATUM_HUNCH rearmed`). | |
-| Running | Running straight at it, the hunch fires at 4.95 m and shows at 4.73 m: ahead, one chevron, one cue. Stopped 0.5 s later, the player stands 1.75 m short; the trap count is unchanged (`DATUM_HUNCH run`, `DATUM_TRAP hunch-avoided`). | |
+| Running | Running straight at it, the hunch fires at 4.95 m and shows at 4.73 m: ahead, one chevron, one cue. Stopped 0.5 s later, the player stands 1.75 m short; the trap count is unchanged (`DATUM_HUNCH run`, `DATUM_TRAP hunch-avoided`). | The probe checks the distance where the domain fires, allowing one frame of travel inside the warning distance: on CI's slower frames the domain fired at 4.80 m and the HUD showed it at 4.50 m, a frame later. |
 | Muted and monochrome | The probe runs without sound and decides from the cell and chevron count alone; the [captures](evidence/m4/hunch-views.jpg), in grey, show the arc ahead with chevrons, to the left, and ahead again. | N04 holds for the hunch: the arc alone suffices. |
 
 ## Candidate interfaces and required proofs

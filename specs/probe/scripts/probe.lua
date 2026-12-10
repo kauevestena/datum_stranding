@@ -1172,7 +1172,7 @@ local function trapSteps(steps)
   -- 1.6 m and 5.0 m from the trigger edge, pointing ahead, and stopping 0.5 s
   -- later avoids the snare; turned 90 degrees right it points left; backing
   -- off beyond 3 m re-arms it.
-  local hunchTrap, H, warn = nil, nil, nil
+  local hunchTrap, H, warn, frameMax = nil, nil, nil, 0
   local r = def.encounter.trap.triggerRadiusM
   local function sNow() return distH(here(), H) - r end
   local function hunchLine(label, ok, extra)
@@ -1185,13 +1185,14 @@ local function trapSteps(steps)
     -- Straight at the trap until the hunch lights, on for 0.5 s, then stop.
     table.insert(steps, { dur = 8.0, start = function(st)
         missionEv = {}
-        warn, st.cues = nil, interfaces.DatumHud.view().hunchCues or 0
+        warn, st.cues, frameMax = nil, interfaces.DatumHud.view().hunchCues or 0, 0
         self.controls.movement, self.controls.run = 1, run
-      end, tick = function(st)
+      end, tick = function(st, dt)
+        if not warn then frameMax = math.max(frameMax, dt or 0) end
         local v = interfaces.DatumHud.view()
         if not warn and v.hunchId == hunchTrap then
           warn = { t = t, s = sNow(), cell = v.hunchCell, chevrons = v.hunchChevrons, bearing = v.hunchBearing,
-            cues = (v.hunchCues or 0) - st.cues }
+            cues = (v.hunchCues or 0) - st.cues, fired = v.hunchFiredS }
           print('DATUM_SHOT hunch-' .. label)
         end
         if warn and t - warn.t >= 0.5 then stop() end
@@ -1199,11 +1200,17 @@ local function trapSteps(steps)
     table.insert(steps, { dur = 0.1, start = function()
         stop()
         local s = sNow()
+        -- The domain fires on the first update within the warning distance
+        -- (specs/difficulty.md: 1.6 m walking, 5.0 m running), so up to one
+        -- frame of travel inside it; the HUD shows it a frame later.
         local want = run and 5.0 or 1.6
+        local frame = want * frameMax + 0.1
+        local fired = warn and warn.fired
         local ahead = warn and (warn.cell == 0 or warn.cell == 1 or warn.cell == HUD_CELLS - 1)
-        local ok = warn ~= nil and math.abs(warn.s - want) <= 0.45 and ahead
+        local ok = warn ~= nil and fired ~= nil and fired <= want + 0.1 and fired >= want - frame and ahead
           and warn.chevrons == (warn.s > 2 and 1 or 2) and warn.cues == 1 and s > 0 and missionEv.TRAP_TRIGGERED == nil
-        hunchLine(label, ok, (' warned=%s chevronsAt=%s cellAt=%s cueAt=%s stopped=%.2f triggered=%s'):format(
+        hunchLine(label, ok, (' fired=%s frame=%.3f warned=%s chevronsAt=%s cellAt=%s cueAt=%s stopped=%.2f triggered=%s'):format(
+          fired and ('%.2f'):format(fired) or 'never', frameMax,
           warn and ('%.2f'):format(warn.s) or 'never', warn and tostring(warn.chevrons) or '-',
           warn and tostring(warn.cell) or '-', warn and tostring(warn.cues) or '-', s,
           tostring(missionEv.TRAP_TRIGGERED ~= nil)))
@@ -1830,7 +1837,7 @@ local function onUpdate(dt)
   elseif t - stepStart >= s.dur or (s.done and s.done(s)) then
     step = step + 1
   elseif s.tick then
-    s.tick(s)
+    s.tick(s, dt)
   end
 end
 

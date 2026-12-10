@@ -201,7 +201,7 @@ local function hunchCue(fired)
   local file = HUD.hunchSound(HUD.hunchBearing(X, fired.center, cameraYaw()))
   ambient.playSoundFile(file, { volume = 0.8 })
   hunch.cues = hunch.cues + 1
-  hunch.lastCue = file
+  hunch.lastCue, hunch.firedS = file, fired.s
 end
 
 -- What the regions show now, as plain strings: for the probe and the draw.
@@ -223,7 +223,7 @@ local function view()
   if hv then
     v.hunchId, v.hunchCell, v.hunchChevrons, v.hunchBearing, v.hunchS = hv.id, hv.cell, hv.chevrons, hv.bearing, hv.s
   end
-  v.hunchCues, v.hunchLastCue = hunch.cues, hunch.lastCue
+  v.hunchCues, v.hunchLastCue, v.hunchFiredS = hunch.cues, hunch.lastCue, hunch.firedS
   local rtk = panel.rtk
   if rtk then
     v.rtkStatus, v.rtkIcon = rtk.status, rtk.icon
