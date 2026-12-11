@@ -5,7 +5,9 @@ name: Engine probe
 # engine, checks the land against the fixture heights and the new-game spawn,
 # renders the string tables in en and pt-BR, measures the ENU calibration, the
 # walk and run speeds and the disabled jump and, under Xvfb, captures the UI
-# font in both languages and the valley viewpoints.
+# font in both languages and the valley viewpoints. The package job (M6.1)
+# builds the distributable slice and plays the Easy route from its archive
+# with no network.
 on:
   workflow_dispatch:
   pull_request:
@@ -14,6 +16,8 @@ on:
       - "domain/**"
       - "specs/probe/**"
       - "tools/omw_probe.sh"
+      - "tools/package.sh"
+      - "tools/package_texts.py"
       - "tools/gen_valley.py"
       - "tools/esm3.py"
       - ".github/workflows/engine-probe.yml"
@@ -127,6 +131,63 @@ jobs:
           path: |
             route-*/boot.log
             route-*/*.png
+
+  # M6.1 (N01): the distributable slice. Builds the package, unpacks its
+  # archive somewhere else, checks its manifest and plays the Easy route on
+  # the package alone (its engine, template, slice and domain) with no
+  # network.
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Mesa (software OpenGL/EGL) and Git LFS
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri libgl1 libglx-mesa0 git-lfs xvfb imagemagick xdotool
+      - name: Cache engine and template
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/omw
+          key: omw-0.51.0-${{ env.OPENMW_SHA256 }}-${{ env.SUITE_REV }}
+      - name: Fetch the pinned engine and template
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/omw" && cd "$RUNNER_TEMP/omw"
+          if [ ! -x openmw-0.51.0-Linux-64Bit/openmw ]; then
+            curl -fsSL -o openmw.tar.gz "$OPENMW_URL"
+            echo "$OPENMW_SHA256  openmw.tar.gz" | sha256sum -c -
+            tar xzf openmw.tar.gz && rm openmw.tar.gz
+          fi
+          if [ ! -f example-suite/game_template/data/template.omwgame ]; then
+            git clone -q "$SUITE_URL" example-suite
+            git -C example-suite checkout -q "$SUITE_REV"
+            git -C example-suite lfs pull --include "game_template/**"
+          fi
+          echo "$TEMPLATE_SHA256  example-suite/game_template/data/template.omwgame" | sha256sum -c -
+      - name: Build the package
+        run: tools/package.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out dist --tar
+      - name: Unpack the archive and check its manifest
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/play"
+          tar xzf dist/datum-stranding-linux-x86_64.tar.gz -C "$RUNNER_TEMP/play"
+          (cd "$RUNNER_TEMP/play/datum-stranding" && sha256sum --quiet -c MANIFEST.sha256)
+      - name: Easy route on the package, offline
+        run: tools/omw_probe.sh --package "$RUNNER_TEMP/play/datum-stranding" --out route-package --locale en --display xvfb --seconds 600 --route easy --offline
+      - name: Keep the log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: route-package-log
+          path: |
+            route-package/boot.log
+            route-package/*.png
+      - name: Keep the archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: datum-stranding-linux-x86_64
+          path: dist/datum-stranding-linux-x86_64.tar.gz
+          compression-level: 0
+          retention-days: 14
 
   # M4b.4: Hard and Survival, on demand only. A run takes 15 to 50 minutes of
   # game time, with escapes home and fallbacks; whether it completes depends
