@@ -22,6 +22,8 @@ jobs:
         run: python3 tools/gen_valley.py --check
       - name: Check packaged media against the asset ledger
         run: python3 tools/check_assets.py
+      - name: Validate the mission content before play (N07)
+        run: luajit tools/check_content.lua
       - name: Check the string tables (N08)
         run: luajit tools/check_l10n.lua
       - name: Run the headless suite

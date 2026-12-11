@@ -512,6 +512,21 @@ A course correction: the game is third person, as the [controls](controls-and-hu
 | Engine probe, English | `DATUM_PROBE ... thirdPerson=true shoulder=true ...`; every other check passed as before. |
 | Easy route, English | Spawn to debrief and reload in 177 s, `done ok=true` with no harm; the captures show the surveyor with the pack, over the shoulder. [Captures](evidence/m6/third-person.jpg): the spawn before and after, P01 accepted, P01 observed. |
 
+## M6.6 Content checked before play (11 December 2026)
+
+The first M6.6 PR covers N07's last clause: a broken mission definition must fail content validation before play. `domain/validate.lua` already named the failing field for every rule, but only the tests ran it.
+
+- **In CI.** `tools/check_content.lua` loads every mission definition under `domain/fixtures` (or the files named) and runs it through `domain/validate.lua`. It prints each error, field first, and exits 1 if any definition fails. The domain job runs it before the tests. A modder can run it on a changed definition: `luajit tools/check_content.lua my_mission.lua`.
+- **In the engine.** The mission script validates the definition when it loads and prints `DATUM_CONTENT ok=... errors=... first=...`. If the definition fails, no mission starts: there is no mission state, nothing to save and no HUD panels. The player sees the first error in the middle of the screen until they quit, in the language of the moment (`content.invalid`): "This mission's content failed its check: {error}. The mission cannot start." The error itself is the validator's own field and reason, in English, as a developer's diagnostic.
+- **The probe.** `tools/omw_probe.sh --broken-content` stages the definition with the obstructed patch on the point `P09`, which does not exist. It requires the refusal (`DATUM_CONTENT ok=false errors=1 first=obstructedPatch.pointId: unknown point P09`), the reason on the HUD in `--locale`, no mission on the HUD, and a capture. Every other game run of the probe now requires `DATUM_CONTENT ok=true errors=0`. The CI probe job runs `--broken-content` in both languages.
+- **Already covered.** N07's other cases were already tests (`tests/fixture_spec.lua`). A changed correction radius and cover region change only the predicted coverage and quality. An unknown point ID, a non-positive radius and a trap site breaking an exclusion rule each fail validation, with the field named.
+
+| Check | Result |
+| --- | --- |
+| `check_content.lua` | `relay-01 OK`; the same definition with the patch on P09: `obstructedPatch.pointId: unknown point P09`, exit 1. |
+| `--broken-content`, English and pt-BR | `DATUM_CONTENT ok=false errors=1 first=obstructedPatch.pointId: unknown point P09`; `DATUM_CONTENT_HUD shown=true ... mission=none`, the reason in each language. [Captures](evidence/m6/content-invalid.jpg). |
+| Easy route, English | `DATUM_CONTENT ok=true errors=0`; spawn to debrief and reload in 176 s, `done ok=true`. |
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

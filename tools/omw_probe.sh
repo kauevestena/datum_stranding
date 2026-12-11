@@ -28,12 +28,15 @@
 #                     under a directory, such as another run's data/openmw/saves)
 #                     instead of a new game (M6.4): a route's own quick save
 #                     after the delivery reopens the debrief and is checked again
+#   --broken-content  run the content probe instead (M6.6, N07): the mission
+#                     definition with an unknown point ID; no mission starts
+#                     and the player is shown why
 #
 # Writes nothing outside the output directory. Exits 0 only when every
 # DATUM_* marker the probe promises is present and the domain self-test passed.
 set -euo pipefail
 
-usage() { sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,33p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 [ $# -ge 2 ] || usage
 package=""
 if [ "$1" = --package ]; then
@@ -42,7 +45,7 @@ else
   engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd)
 fi
 shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -53,6 +56,7 @@ while [ $# -gt 0 ]; do
     --route) route=$2; shift 2 ;;
     --offline) offline=1; shift ;;
     --menu) menu=1; shift ;;
+    --broken-content) broken=1; shift ;;
     --load) load=$2; shift 2 ;;
     *) usage ;;
   esac
@@ -116,6 +120,17 @@ if [ -n "$route" ]; then
   sed -i 's/^content=probe.omwscripts$/content=route.omwscripts/' "$out/config/openmw/openmw.cfg"
   mkdir -p "$out/stage/scripts"
   echo "return '$route'" > "$out/stage/scripts/route_level.lua"
+fi
+if [ "$broken" = 1 ]; then
+  # The definition the engine requires, with the obstructed patch on a point
+  # that does not exist: content validation must refuse it (N07).
+  src="$out/stage/domain/fixtures/relay_01.lua"
+  [ -n "$package" ] && src="$package/data/core/domain/fixtures/relay_01.lua"
+  mkdir -p "$out/stage/domain/fixtures"
+  sed 's/\["pointId"\] = "P04",/["pointId"] = "P09",/' "$src" > "$out/stage/domain/fixtures/relay_01.lua.new"
+  mv "$out/stage/domain/fixtures/relay_01.lua.new" "$out/stage/domain/fixtures/relay_01.lua"
+  grep -q '"P09"' "$out/stage/domain/fixtures/relay_01.lua" || { echo "COULD NOT BREAK THE DEFINITION"; exit 1; }
+  sed -i 's/^content=probe.omwscripts$/content=content.omwscripts/' "$out/config/openmw/openmw.cfg"
 fi
 if [ "$menu" = 1 ]; then
   [ "$display" = xvfb ] || { echo "--menu needs --display xvfb"; exit 2; }
@@ -217,6 +232,7 @@ echo "profile and log: $out"
 if [ -n "$package" ]; then
   probe_scripts=probe.omwscripts; [ -n "$route" ] && probe_scripts=route.omwscripts
   [ "$menu" = 1 ] && probe_scripts=menu.omwscripts
+  [ "$broken" = 1 ] && probe_scripts=content.omwscripts
   loaded=$(sed -n 's/.*Loading content file \(.*\)$/\1/p' "$log" | tr '\n' ' ')
   want="builtin.omwscripts template.omwgame datum.omwaddon datum.omwscripts $probe_scripts "
   echo "content:         $loaded"
@@ -229,6 +245,22 @@ if [ -n "$package" ]; then
   done
   echo "missing:         $(echo $missing | wc -w) resources, all known template gaps${unknown:+ except:$unknown}"
   [ -z "$unknown" ] || { echo "PACKAGE MISSING RESOURCES:$unknown"; exit 1; }
+fi
+
+if [ "$broken" = 1 ]; then
+  # No mission from content that fails its check, and the reason on screen
+  # in the probe's language.
+  status=0
+  grep -q 'DATUM_CONTENT ok=false errors=1 first=obstructedPatch.pointId: unknown point P09' "$log" \
+    || { echo "BROKEN CONTENT NOT REFUSED: $(grep -o 'DATUM_CONTENT ok.*' "$log")"; status=1; }
+  case "$menulocale" in
+    pt_BR) want="O conteúdo desta missão não passou na verificação: obstructedPatch.pointId: unknown point P09. A missão não pode começar." ;;
+    *) want="This mission's content failed its check: obstructedPatch.pointId: unknown point P09. The mission cannot start." ;;
+  esac
+  grep -qF "DATUM_CONTENT_HUD shown=true text=$want" "$log" || { echo "REASON NOT SHOWN: $(grep -o 'DATUM_CONTENT_HUD.*' "$log")"; status=1; }
+  grep -q 'DATUM_CONTENT_HUD .*mission=none' "$log" || { echo "A MISSION STARTED FROM BROKEN CONTENT"; status=1; }
+  [ "$display" != xvfb ] || [ -s "$out/content-invalid.png" ] || { echo "NO CAPTURE content-invalid"; status=1; }
+  exit $status
 fi
 
 if [ "$menu" = 1 ]; then
@@ -252,6 +284,9 @@ if [ "$menu" = 1 ]; then
   fi
   exit $status
 fi
+
+# A game run: the definition passed its check before play (N07).
+grep -q 'DATUM_CONTENT ok=true errors=0' "$log" || { echo "CONTENT CHECK DID NOT PASS: $(grep -o 'DATUM_CONTENT ok.*' "$log")"; exit 1; }
 
 if [ -n "$route" ]; then
   grep "DATUM_ROUTE done" "$log" || true
