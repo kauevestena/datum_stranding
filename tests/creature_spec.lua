@@ -200,6 +200,33 @@ describe("creature", function()
       assert.are.same(def.layout.retreatNodesM[1], cmd.goal)
     end)
 
+    it("counts a retreat node it stalls short of as reached", function()
+      -- The engine's walk stops 1.4 m from node 3, outside ARRIVE_M.
+      local st = C.new(def, "C3")
+      st.mode, st.retreat, st.timer = "retreat", 3, 0
+      local node = def.layout.retreatNodesM[3]
+      local X = { node[1] - 1, node[2] + 1, 0 }
+      local sense = { X = X, heading = 0, player = { 5, 0, 0 }, clear = false, protected = true }
+      local t = 0
+      while st.mode == "retreat" and t < 10 do
+        C.step(def, "hard", st, sense, 0.05)
+        t = t + 0.05
+      end
+      assert.are.equal("search", st.mode)
+      assert.is_true(t >= C.STALL_SECONDS and t < C.STALL_SECONDS + 0.2)
+    end)
+
+    it("keeps walking while it makes progress", function()
+      local st = C.new(def, "C3")
+      st.mode, st.retreat, st.timer = "retreat", 3, 0
+      local node = def.layout.retreatNodesM[3]
+      for k = 1, 200 do
+        local X = { node[1] - 30 + k * 0.1, node[2], 0 }
+        C.step(def, "hard", st, { X = X, heading = 90, clear = false }, 0.05)
+      end
+      assert.are.equal("retreat", st.mode)
+    end)
+
     it("picks the nearest hidden retreat node, or the nearest when none is hidden", function()
       assert.are.equal(3, C.retreatNode(def, { 50, 20 }, {}))
       assert.are.equal(1, C.retreatNode(def, { 50, 20 }, { [1] = true, [2] = true }))
