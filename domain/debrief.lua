@@ -47,7 +47,8 @@ end
 -- The debrief of a report: { title, left = { lines }, right = { lines } }.
 -- left holds the figures, right the paragraphs (the consequence, the
 -- reference-bias note, the planning comparison and the closing message).
--- gender: the protagonist's, for Portuguese forms ('masc', 'fem' or 'other').
+-- gender: the protagonist's, for Portuguese forms ('masc', 'fem' or 'other');
+-- by default the one the report was delivered by.
 function D.view(report, def, gender)
   local left, right = {}, {}
   local function add(list, key, args, sub, tone)
@@ -94,7 +95,7 @@ function D.view(report, def, gender)
   add(right, "report.planning", { alt = pl.baseId, altGood = pl.goodCount, altLongest = pl.longestBaselineM,
                                   longest = report.longestBaselineM })
   add(right, "report.closing", nil, nil, "heading")
-  add(right, "story.closing", { length = report.fenceLine and report.fenceLine.lengthM or 0, gender = gender or "other" })
+  add(right, "story.closing", { length = report.fenceLine and report.fenceLine.lengthM or 0, gender = gender or report.protagonist or "other" })
   return { title = { key = "report.title" }, left = left, right = right }
 end
 

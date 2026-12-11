@@ -16,10 +16,9 @@ describe("journal", function()
     en, pt = en or strings("en"), pt or strings("pt_BR")
   end)
 
-  it("opens with the briefing alone before any clue", function()
+  it("opens with the briefing and the field note before any clue", function()
     local e = J.entries(def, {})
-    assert.are.equal(1, #e)
-    assert.are.equal(J.BRIEFING, e[1].id)
+    assert.are.same({ J.BRIEFING, J.FIELD_NOTE }, { e[1].id, e[2].id, e[3] })
     local key, args = J.footer(def, e)
     assert.are.same({ n = 0, total = 4 }, args)
     assert.are.equal("journal.clues", key)
@@ -27,7 +26,7 @@ describe("journal", function()
 
   it("lists found clues after the briefing, in fixture order, once each", function()
     local e = J.entries(def, { K04 = true, K01 = true })
-    assert.are.same({ J.BRIEFING, "K01", "K04" }, { e[1].id, e[2].id, e[3].id })
+    assert.are.same({ J.BRIEFING, J.FIELD_NOTE, "K01", "K04" }, { e[1].id, e[2].id, e[3].id, e[4].id })
     assert.are.same(J.entries(def, { "K04", "K01", "K04" }), e)
     assert.are.equal(2, select(2, J.footer(def, e)).n)
   end)
@@ -37,6 +36,19 @@ describe("journal", function()
     assert.are.equal("K02", J.select(e, "K02").id)
     assert.are.equal(J.BRIEFING, J.select(e, "K03").id)
     assert.are.equal(J.BRIEFING, J.select(e, nil).id)
+  end)
+
+  it("labels real practice and game fiction apart in the field note (N09)", function()
+    local note = J.select(J.entries(def, {}), J.FIELD_NOTE)
+    assert.are.equal(J.FIELD_NOTE, note.id)
+    local labels = { { en, "Game fiction: ", "Real practice: " }, { pt, "Ficção do jogo: ", "Prática real: " } }
+    for _, l in ipairs(labels) do
+      local t = l[1]
+      assert.are.equal(1, t["story.fieldNote.fiction"]:find(l[2], 1, true))
+      assert.are.equal(1, t["story.fieldNote.real"]:find(l[3], 1, true))
+      assert.is_truthy(t["story.fieldNote.sources"]:find("Galileo HAS", 1, true))
+      assert.is_truthy(t["story.fieldNote.sources"]:find("NOAA NGS", 1, true))
+    end
   end)
 
   it("has every string in both languages", function()

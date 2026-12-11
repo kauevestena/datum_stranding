@@ -1719,7 +1719,7 @@ local function fieldSteps(steps)
         survey('clues', { label = label, want = want })
         local j = interfaces.DatumJournal.view()
         print(('DATUM_JOURNAL %s ok=%s entries=%s selected=%s'):format(label,
-          tostring(#j.entries == #want + 1 and j.selected == id), table.concat(j.entries, ','), j.selected))
+          tostring(#j.entries == #want + 2 and j.selected == id), table.concat(j.entries, ','), j.selected))
       end })
   end
   local L = def.layout
@@ -1787,8 +1787,11 @@ local function fieldSteps(steps)
   table.insert(steps, { dur = 0.2, start = function()
       survey('restored', { want = { 'K01', 'K02', 'K03' }, loaded = loaded })
       local j = interfaces.DatumJournal.view()
-      print(('DATUM_JOURNAL restored ok=%s entries=%s'):format(tostring(#j.entries == 4 and loaded),
-        table.concat(j.entries, ',')))
+      -- The protagonist came back with the load, and the choice is not offered again (M5.2).
+      local pv = interfaces.DatumProtagonist.view()
+      print(('DATUM_JOURNAL restored ok=%s entries=%s gender=%s offered=%s'):format(
+        tostring(#j.entries == 5 and loaded and pv.gender == 'fem' and not pv.open),
+        table.concat(j.entries, ','), tostring(pv.gender), tostring(pv.open)))
       lockInput(false)
     end })
   -- M4a.2: after the load, C1's blows across the refuge boundary still land
@@ -1876,7 +1879,36 @@ end
 -- each opening (the briefing at the spawn, a clue read with E), takes the
 -- first capture of each entry, and closes the journal 1.5 s later.
 local journalOpen = nil
+-- M5.2: the protagonist choice opens at a new game, before the briefing. The
+-- probe captures it and presses 2 (the second surveyor) in the game window;
+-- with no window to press in (offscreen), it picks through the interface.
+local offered = nil
+local function protagonistFrame()
+  local P = interfaces.DatumProtagonist
+  local v = P and P.view()
+  if not v then return end
+  local now = core.getRealTime()
+  if v.open and not offered then
+    offered = { at = now }
+    print(('DATUM_PROTAGONIST offered ok=%s journal=%s'):format(tostring(not interfaces.DatumJournal.view().open),
+      tostring(interfaces.DatumJournal.view().open)))
+    print('DATUM_SHOT protagonist')
+  elseif v.open and offered and not offered.pressed and now - offered.at > 1.5 then
+    offered.pressed = now
+    print('DATUM_KEY 2')
+  elseif v.open and offered and offered.pressed and not offered.forced and now - offered.pressed > 4 then
+    offered.forced = true
+    P.choose('fem')
+  end
+  if offered and not offered.reported and v.gender then
+    offered.reported = true
+    print(('DATUM_PROTAGONIST chosen ok=%s gender=%s key=%s'):format(tostring(v.gender == 'fem' and not v.open),
+      v.gender, tostring(not offered.forced)))
+  end
+end
+
 local function onFrame()
+  protagonistFrame()
   visitFrame()
   local J = interfaces.DatumJournal
   local v = J and J.view()
@@ -1886,7 +1918,11 @@ local function onFrame()
       print(('DATUM_JOURNAL open selected=%s entries=%s'):format(v.selected, table.concat(v.entries, ',')))
       if v.selected == 'briefing' and not journalShots.briefing then
         journalShots.briefing = true
-        print(('DATUM_JOURNAL briefing ok=%s'):format(tostring(#v.entries == 1)))
+        -- The briefing and the field note; the greeting in the chosen form.
+        local gender = interfaces.DatumProtagonist.gender()
+        print(('DATUM_JOURNAL briefing ok=%s entries=%s gender=%s greeting=%s'):format(
+          tostring(#v.entries == 2 and v.entries[2] == 'note' and gender == 'fem'), table.concat(v.entries, ','),
+          gender, core.l10n('DS')('story.briefing.greeting', { gender = gender })))
         print('DATUM_SHOT journal-briefing')
       elseif v.selected == 'K01' and not journalShots.K01 then
         journalShots.K01 = true

@@ -188,6 +188,9 @@ for check in K01 K01-again K02 K03 K04; do
   grep -q "DATUM_JOURNAL $check ok=true" "$log" || { echo "JOURNAL CHECK FAILED: $check"; status=1; }
 done
 grep -q "DATUM_JOURNAL briefing ok=true" "$log" || { echo "NO BRIEFING AT THE SPAWN"; status=1; }
+# M5.2: the protagonist choice before the briefing.
+grep -q "DATUM_PROTAGONIST offered ok=true" "$log" || { echo "NO PROTAGONIST CHOICE AT THE START"; status=1; }
+grep -q "DATUM_PROTAGONIST chosen ok=true" "$log" || { echo "PROTAGONIST NOT CHOSEN"; status=1; }
 grep -q "DATUM_HUD clue-found ok=true" "$log" || { echo "HUD CHECK FAILED: clue-found"; status=1; }
 # The encounter in the field, with levels from the settings page (M4a.2).
 for check in settings-easy spawn-medium detect cover dodge easy-pursuit easy-harmless easy-gone spawn-hard hard-gone; do
@@ -231,6 +234,8 @@ if [ "$display" = xvfb ]; then
   for check in exposed refuge; do
     grep -q "DATUM_REST $check ok=true" "$log" || { echo "REST CHECK FAILED: $check"; status=1; }
   done
+  # The second surveyor picked with the 2 key (M5.2).
+  grep -q "DATUM_PROTAGONIST chosen ok=true gender=fem key=true" "$log" || { echo "PROTAGONIST KEY CHECK FAILED"; status=1; }
   # A boundary attack repeated after the load (M4a.2).
   grep -q "DATUM_ENC veto-after-load ok=true" "$log" || { echo "ENCOUNTER CHECK FAILED: veto-after-load"; status=1; }
   # After the five points and the load (M4a.1).

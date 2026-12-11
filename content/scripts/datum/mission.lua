@@ -185,6 +185,16 @@ local function sendPlan(player, coverage)
     report = state.report })
 end
 
+-- The protagonist (M5.2): sent on the first frame of a game, after a load
+-- and when it is chosen; nil asks the player script to offer the choice.
+local protagonistSent = nil
+local function sendProtagonist(player)
+  local now = state.protagonist or 'none'
+  if now == protagonistSent then return end
+  protagonistSent = now
+  player:sendEvent('DatumProtagonist', { gender = state.protagonist })
+end
+
 -- The bottom-centre bar: every frame while it shows, once when it goes.
 local function sendProgress(player)
   local bar = HUD.progress(state, def)
@@ -311,6 +321,7 @@ local function onUpdate(dt)
   sendHunch(player, events, X)
   sendJournal(player)
   sendPlan(player, coverage)
+  sendProtagonist(player)
 end
 
 -- A player action: { action = 'INSTALL' | 'OBSERVE' | 'SUBMIT' | ..., targetId }.
@@ -398,6 +409,7 @@ return {
       entrySaved = not data or data.entrySaved ~= false
       autosave = nil
       dodging, damaged, incapacitated, allowed, barShown, panelSent, journalSent = false, false, false, nil, true, nil, nil
+      protagonistSent = nil
       planSent, hunchSent = nil, nil
       seenTraps, lastX = nil, nil
       if state.difficulty == 'survival' then printTraps('load') end
