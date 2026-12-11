@@ -368,6 +368,17 @@ local function encounterSteps(steps)
     table.insert(steps, { dur = 1.0, start = function() enc('level', { level = l[1] }) end })
     table.insert(steps, { dur = 0.1, start = function() enc('population', { expect = l[2] }) end })
   end
+  -- C1 placed at A0 facing the player, and placed again each second until it
+  -- pursues: sent back to patrol, it may turn towards its next node before it
+  -- sees the player (it walks there now; once the engine's Travel limit kept
+  -- it standing, 128 m from the node).
+  local function holdC1(at, towards)
+    return function()
+      if not encMode.pursue and t - stepStart >= 0.5 and (t - stepStart) % 1.0 < 0.1 then
+        enc('place', { id = 'C1', at = at, towards = towards, node = 1 })
+      end
+    end
+  end
   -- Pursuit: the player stands 28 m from the centre, C1 21 m beyond, facing
   -- them (clear of the boulder before retreat node 2, at -38.9, 30.0).
   local P0, A0 = { -22, 18, 0 }, { -35, 34, 0 }
@@ -376,7 +387,7 @@ local function encounterSteps(steps)
       stand(P0, A0, 25)
       encMode, encCount = {}, {}
     end })
-  table.insert(steps, { dur = 10.0, tick = shotAfter('enc-pursuit', 3.2),
+  table.insert(steps, { dur = 10.0, tick = function(st) holdC1(A0, P0)() shotAfter('enc-pursuit', 3.2)(st) end,
     start = function() enc('place', { id = 'C1', at = A0, towards = P0, node = 1 }) end,
     done = function() return health.current < 100 or (encMode.attack and t - encMode.attack > 3.0) end })
   table.insert(steps, { dur = 0.1, start = function()
@@ -404,6 +415,7 @@ local function encounterSteps(steps)
     end })
   local P2 = { -15, 12, 0 }   -- 19.2 m from the centre: the bright ring
   table.insert(steps, { dur = 15.0, tick = function(st)
+      holdC1(A0, P0)()
       -- Into the ring two seconds into the chase, still in the ant's sight.
       if encMode.pursue and t - encMode.pursue > 2.0 and not st.moved then st.moved = true stand(P2, A0, 25) end
       shotAfter('enc-edge', 6.0)(st)
@@ -453,6 +465,7 @@ local function encounterSteps(steps)
   -- still in the ant's sight, and it follows.
   table.insert(steps, { dur = 1.0, start = function() stand(P0, A0, 25) encMode = {} end })
   table.insert(steps, { dur = 15.0, tick = function(st)
+      holdC1(A0, P0)()
       if encMode.pursue and t - encMode.pursue > 2.0 and not st.moved then st.moved = true stand(P2, A0, 25) end
       shotAfter('enc-hard-ring', 5.0)(st)
     end,
