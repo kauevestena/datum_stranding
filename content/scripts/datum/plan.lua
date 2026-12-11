@@ -17,6 +17,7 @@ local util = require('openmw.util')
 local I = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local P = require('domain.plan')
+local D = require('domain.debrief')
 local def = require('domain.fixtures.relay_01')
 
 local L = core.l10n('DS')
@@ -34,6 +35,14 @@ local MAP_W, MAP_H = 516, 380          -- the 570 x 420 relief, scaled down
 local SIDE_W = 240
 local MAP_WIN_W, MAP_WIN_H = PAD * 3 + MAP_W + SIDE_W, MAP_H + 110
 local PACK_W, PACK_H = 760, 490
+-- The debrief (M5.1) is taller than the room between the HUD's rows: it
+-- covers them, in two columns of figures and paragraphs.
+local DEBRIEF_W, DEBRIEF_H = 1220, 680
+local DEBRIEF_COL = (DEBRIEF_W - PAD * 3) / 2
+local DEBRIEF_SIZE, DEBRIEF_LINE = 16, 23
+-- The protagonist's gender for Portuguese forms: neutral until the
+-- protagonist choice (M5.2).
+local GENDER = 'other'
 
 local function tex(path) return ui.texture { path = path } end
 local white = tex('textures/datum/hud_white.png')
@@ -68,9 +77,9 @@ local function image(res, x, y, w, h, color, alpha)
     size = util.vector2(w, h), color = color or WHITE, alpha = alpha or 1 } }
 end
 
-local function frame(w, h, titleKey, closeKey, content)
+local function frame(w, h, titleKey, closeKey, content, alpha)
   local items = {
-    image(white, 0, 0, w, h, PAPER, 0.92),
+    image(white, 0, 0, w, h, PAPER, alpha or 0.92),
     text { text = L(titleKey), textSize = 24, position = util.vector2(PAD, PAD) },
     text { text = L(closeKey), textSize = 18, textColor = MUTED,
       relativePosition = util.vector2(1, 0), anchor = util.vector2(1, 0), position = util.vector2(-PAD, h - PAD - 22) },
@@ -107,6 +116,48 @@ local function packLayout()
     content[#content + 1] = text { text = l[1], textColor = l[2], position = util.vector2(PAD, PAD + 30 + i * 32) }
   end
   return frame(PACK_W, PACK_H, 'plan.pack.title', 'plan.close.pack', content)
+end
+
+-- The debrief of the delivered report, as data (domain/debrief.lua).
+local function debriefView()
+  return plan.report and D.view(plan.report, def, GENDER) or nil
+end
+
+-- One debrief line in the language of the moment: its sub-arguments are
+-- string keys, translated first.
+local function lineText(l)
+  local args = {}
+  for k, v in pairs(l.args or {}) do args[k] = v end
+  for k, key in pairs(l.sub or {}) do args[k] = L(key) end
+  return L(l.key, args)
+end
+
+-- Rows a paragraph takes in a column: a rough average glyph width, rounded
+-- up, so a paragraph never runs into the next.
+local function rows(str, width)
+  local perRow = math.floor(width / (DEBRIEF_SIZE * 0.42))
+  return math.max(1, math.ceil(#str / perRow))
+end
+
+local function debriefLayout()
+  local view = debriefView()
+  local content = {}
+  local function column(lines, x, width)
+    local y = PAD + 50
+    for _, l in ipairs(lines) do
+      local str = lineText(l)
+      local heading = l.tone == 'heading'
+      if heading and y > PAD + 50 then y = y + 8 end
+      local n = rows(str, width)
+      content[#content + 1] = text { text = str, textSize = heading and 18 or DEBRIEF_SIZE,
+        textColor = heading and TITLE or WHITE, multiline = true, wordWrap = true, autoSize = false,
+        size = util.vector2(width, n * DEBRIEF_LINE), position = util.vector2(x, y) }
+      y = y + n * DEBRIEF_LINE + (heading and 2 or (n > 1 and 8 or 0))
+    end
+  end
+  column(view.left, PAD, DEBRIEF_COL)
+  column(view.right, PAD * 2 + DEBRIEF_COL, DEBRIEF_COL)
+  return frame(DEBRIEF_W, DEBRIEF_H, view.title.key, 'report.close', content, 0.97)
 end
 
 local function mapLayout()
@@ -184,7 +235,11 @@ local function refresh()
   if element then element:destroy() element = nil end
   showing = which
   if which == 'map' then element = ui.create(mapLayout())
-  elseif which == 'pack' then element = ui.create(packLayout()) end
+  elseif which == 'pack' then
+    -- After delivery the pack page is the debrief.
+    if plan.report then showing = 'debrief' element = ui.create(debriefLayout())
+    else element = ui.create(packLayout()) end
+  end
 end
 
 I.UI.registerWindow('Map', function() want.map = true refresh() end, function() want.map = false refresh() end)
@@ -199,7 +254,7 @@ local function toggle(window, which)
   if mode == nil then
     I.UI.addMode('Interface', { windows = { window } })
   elseif mode == 'Interface' then
-    if showing == which then
+    if showing == which or (showing == 'debrief' and which == 'pack') then
       I.UI.removeMode('Interface')
     else
       I.UI.setMode('Interface', { windows = { window } })
@@ -245,6 +300,7 @@ local function pollKeys()
   end
 end
 
+local debriefOpened = false
 local bound = false
 local function bindDefaults()
   for id, b in pairs(BINDINGS) do
@@ -264,8 +320,16 @@ return {
       local objectives, marks = {}, {}
       for _, o in ipairs(map.objectives) do objectives[#objectives + 1] = o.status end
       for _, m in ipairs(map.marks) do marks[#marks + 1] = m.id .. '=' .. m.status end
+      local debrief = debriefView()
+      local lines = nil
+      if debrief then
+        lines = {}
+        for _, col in ipairs({ debrief.left, debrief.right }) do
+          for _, l in ipairs(col) do lines[#lines + 1] = { key = l.key, args = l.args, text = lineText(l) } end
+        end
+      end
       return { showing = showing, pack = pack, objectives = objectives, marks = marks,
-               coverageActive = map.coverage.active }
+               coverageActive = map.coverage.active, debrief = lines }
     end,
   },
   engineHandlers = {
@@ -281,6 +345,12 @@ return {
     DatumPlan = function(e)
       plan = e
       if element then refresh() end
+      -- The debrief opens by itself once a script lifetime: on delivery, and
+      -- on loading a save made after it.
+      if plan.report and not debriefOpened then
+        debriefOpened = true
+        if I.UI.getMode() == nil then I.UI.addMode('Interface', { windows = { 'Stats' } }) end
+      end
     end,
   },
 }

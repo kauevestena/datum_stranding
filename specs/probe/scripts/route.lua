@@ -597,18 +597,122 @@ end
 
 local function press() input.activateTrigger('Activate') end
 
+-- M5.1: the delivery. The route's own verdict is kept (over the reload too)
+-- while the checks after the report run, in real time, as the debrief
+-- pauses the game: the debrief opens by itself with the run's figures, Tab
+-- closes it, E at B01 again sends no second submission, and a quick save and
+-- quick load reopen the same report.
+local verdict = nil      -- { ok, line }: the route's result, before the delivery checks
+local delivery = nil     -- { step, at, first, ... }: the check in hand
+local commandResults = 0 -- DatumCommandResult events since the delivery began
+
 local function finish()
-  setState('done')
+  setState('delivery')
   stop()
   local rounds = Actor.inventory(self):countOf('ds_pistol_round')
   local ok = missionEv.REPORT_READY ~= nil and counts.hurt == 0 and counts.incapacitations == 0
     and counts.snared == 0
     and rounds == def.encounter.pistol.rounds
-  log('done ok=%s level=%s seconds=%.0f escapes=%d dodges=%d incapacitations=%d lost=%d waits=%d waited=%.0f searches=%d failed=%d replans=%d kept=%d doubted=%d stuck=%d hurt=%d hunches=%d snared=%d rounds=%d/%d',
-    tostring(ok), LEVEL, t, counts.escapes, counts.dodges, counts.incapacitations, counts.lost, counts.waits, waited,
+  verdict = { ok = ok, line = ('level=%s seconds=%.0f escapes=%d dodges=%d incapacitations=%d lost=%d waits=%d waited=%.0f searches=%d failed=%d replans=%d kept=%d doubted=%d stuck=%d hurt=%d hunches=%d snared=%d rounds=%d/%d'):format(
+    LEVEL, t, counts.escapes, counts.dodges, counts.incapacitations, counts.lost, counts.waits, waited,
     counts.searches, counts.failed, counts.replans, counts.kept, counts.doubted, counts.stuck, counts.hurt, counts.hunches, counts.snared, rounds,
-    def.encounter.pistol.rounds)
+    def.encounter.pistol.rounds) }
+  delivery = { step = 'open', at = core.getRealTime(), ok = true }
+end
+
+local function done()
+  setState('done')
+  local ok = verdict.ok and delivery.ok
+  log('done ok=%s %s delivery=%s', tostring(ok), verdict.line, tostring(delivery.ok))
   print('DATUM_VIEWS done')
+end
+
+-- The debrief's figures, as the plan window shows them now: the fence line,
+-- the planning comparison and the number of lines, or nil while it is shut.
+local function debriefFigures()
+  local v = interfaces.DatumPlan and interfaces.DatumPlan.view()
+  if not v or v.showing ~= 'debrief' or not v.debrief then return nil end
+  local f = { lines = #v.debrief, fence = 0, alt = '-', altGood = 0, altLongest = 0, accepted = 0 }
+  for _, l in ipairs(v.debrief) do
+    if l.key == 'report.fenceLine' then f.fence = l.args.length end
+    if l.key == 'report.planning' then f.alt, f.altGood, f.altLongest = l.args.alt, l.args.altGood, l.args.altLongest end
+    if l.key == 'report.completion' then f.accepted = l.args.accepted end
+  end
+  f.sig = ('%.1f|%s|%d|%.1f|%d|%d'):format(f.fence, f.alt, f.altGood, f.altLongest, f.accepted, f.lines)
+  return f
+end
+
+local function deliveryCheck(name, ok, fmt, ...)
+  if not ok then delivery.ok = false end
+  log('delivery %s ok=%s ' .. fmt, name, tostring(ok), ...)
+end
+
+local function deliveryNext(step)
+  delivery.step, delivery.at = step, core.getRealTime()
+end
+
+local function deliveryStep()
+  local d = delivery
+  if not d or state ~= 'delivery' then return end
+  local wait = core.getRealTime() - d.at
+  local mode = interfaces.UI.getMode()
+  if d.step == 'open' or d.step == 'reopen' then
+    local f = debriefFigures()
+    if f and not d.shot then
+      d.shot, d.at = true, core.getRealTime()
+      print('DATUM_SHOT ' .. (d.step == 'open' and 'debrief' or 'debrief-reload'))
+    elseif f and wait > 1.5 then
+      if d.step == 'open' then
+        -- The fence line P02-P03-P05 and the lost mark A01's five GOOD
+        -- points at 96.2 m (domain/fixtures/relay_01.lua planningCases).
+        local ok = math.abs(f.fence - 110) < 2 and f.alt == 'A01' and f.altGood == 5
+          and math.abs(f.altLongest - 96.2) < 0.1 and f.accepted == #def.points
+        deliveryCheck('open', ok, 'fence=%.1f alt=%s altGood=%d altLongest=%.1f accepted=%d lines=%d',
+          f.fence, f.alt, f.altGood, f.altLongest, f.accepted, f.lines)
+        d.first = f.sig
+        print('DATUM_KEY Tab')
+        deliveryNext('close')
+      else
+        deliveryCheck('reload', f.sig == d.first, 'same=%s sig=%s', tostring(f.sig == d.first), f.sig)
+        interfaces.UI.removeMode('Interface')
+        return done()
+      end
+    elseif not f and wait > 15 then
+      deliveryCheck(d.step, false, 'showing=%s mode=%s', tostring(interfaces.DatumPlan.view().showing), tostring(mode))
+      if d.step == 'reopen' then return done() end
+      deliveryNext('again')
+    end
+  elseif d.step == 'close' then
+    if mode == nil then
+      deliveryCheck('close', true, 'key=Tab waited=%.1f', wait)
+      deliveryNext('again')
+    elseif wait > 10 then
+      deliveryCheck('close', false, 'mode=%s', tostring(mode))
+      interfaces.UI.removeMode('Interface')
+      deliveryNext('again')
+    end
+  elseif d.step == 'again' then
+    -- E at B01 after the report: the native activation, no submission.
+    if not d.pressed then
+      d.pressed, d.results, d.reports = true, commandResults, missionEv.reportCount or 0
+      press()
+    elseif wait > 3 then
+      local m = interfaces.DatumMission
+      local quiet = commandResults == d.results and (missionEv.reportCount or 0) == d.reports and mode == nil
+      deliveryCheck('again', quiet, 'results=%d reports=%d mode=%s', commandResults - d.results,
+        (missionEv.reportCount or 0) - d.reports, tostring(mode))
+      print('DATUM_KEY F5')
+      deliveryNext('save')
+    end
+  elseif d.step == 'save' and wait > 3 then
+    -- The probe's onSave names the step to resume at after the load.
+    deliveryCheck('save', d.saved == true, 'saved=%s', tostring(d.saved))
+    print('DATUM_KEY F9')
+    deliveryNext('load')
+  elseif d.step == 'load' and wait > 20 then
+    deliveryCheck('load', false, 'reloaded=false')
+    return done()
+  end
 end
 
 -- The stages of the part in hand: the next mark not yet observed, then a
@@ -1276,7 +1380,7 @@ local function status()
 end
 
 local function onUpdate(dt)
-  if dt <= 0 or state == 'done' then return end
+  if dt <= 0 or state == 'done' or state == 'delivery' then return end
   t = t + dt
   statusClock = statusClock - dt
   if statusClock <= 0 then statusClock = 20 status() end
@@ -1301,6 +1405,7 @@ end
 -- The briefing opens on the pack at the spawn and pauses the game: read it
 -- for a second and close it, as a player would.
 local function onFrame()
+  deliveryStep()
   local J = interfaces.DatumJournal
   local v = J and J.view()
   if v and v.open then
@@ -1312,11 +1417,31 @@ local function onFrame()
 end
 
 return {
-  engineHandlers = { onUpdate = onUpdate, onFrame = onFrame },
+  engineHandlers = {
+    onUpdate = onUpdate,
+    onFrame = onFrame,
+    -- Saved only during the delivery checks: the load resumes them.
+    onSave = function()
+      if state ~= 'delivery' or not delivery then return nil end
+      delivery.saved = true
+      return { verdict = verdict, first = delivery.first, ok = delivery.ok, t = t }
+    end,
+    onLoad = function(data)
+      if not data or not data.verdict then return end
+      verdict, t = data.verdict, data.t
+      state, stateStart = 'delivery', t
+      delivery = { step = 'reopen', at = core.getRealTime(), first = data.first, ok = data.ok }
+      deliveryCheck('load', true, 'reloaded=true t=%.1f', t)
+    end,
+  },
   eventHandlers = {
     DatumMissionEvents = function(e)
-      for _, ev in ipairs(e.events) do missionEv[ev.type] = missionEv[ev.type] or t end
+      for _, ev in ipairs(e.events) do
+        missionEv[ev.type] = missionEv[ev.type] or t
+        if ev.type == 'REPORT_READY' then missionEv.reportCount = (missionEv.reportCount or 0) + 1 end
+      end
     end,
+    DatumCommandResult = function() commandResults = commandResults + 1 end,
     DatumRouteAnt = function(e) if e.object then modes[e.object.id] = e.mode end end,
     DatumRouteHurt = function() counts.hurt = counts.hurt + 1 end,
     DatumSnared = function(e)
