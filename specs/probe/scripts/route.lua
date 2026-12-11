@@ -82,8 +82,9 @@ local WARY = R.context(def, LEVEL, { noiseM = MARGINS.noiseM, seconds = MARGINS.
 WARY.sight, WARY.ants, WARY.slow = 28, ctx.ants, ctx.slow
 local function bold(from, ph, st, horizon)
   local acts, T = R.search(G, WARY, from, ph, st, { horizon = horizon })
-  if acts then return acts, T end
-  return R.search(G, BOLD, from, ph, st, { horizon = horizon })
+  if acts then return acts, T, WARY end
+  acts, T = R.search(G, BOLD, from, ph, st, { horizon = horizon })
+  return acts, T, BOLD
 end
 local noWaySince = nil   -- when the searches at this spot started finding no way
 local HIDES = R.hides(G, ctx)
@@ -652,21 +653,23 @@ local function search()
   -- escape may have left the surveyor far from it), to wait there.
   local function attempt(c, tag)
     local a, T2 = R.search(G, c, cur, ph, st, { horizon = HORIZON })
-    if a then return a, T2, what .. tag end
+    if a then return a, T2, what .. tag, c end
     if id and not marksDone[id] then
       DIST_TO[id] = DIST_TO[id] or R.distances(G, G.at[id])
       local hop = R.approachStages(G, HIDES, DIST_TO[id], cur)
       if hop then
         a, T2 = R.search(G, c, cur, ph, hop, { horizon = HORIZON })
-        if a then return a, T2, what .. '-approach' .. tag end
+        if a then return a, T2, what .. '-approach' .. tag, c end
       end
     end
   end
   if HIDES[cur] then onward = false end
-  local acts, T, named = attempt(ctx, '')
+  -- The margins a plan was found with: the drift check holds it to the same.
+  local acts, T, named, used = attempt(ctx, '')
   if not acts and HIDES[cur] and noWaySince and t - noWaySince >= RELAX_AFTER then
-    acts, T, named = attempt(HALF, '-half')
+    acts, T, named, used = attempt(HALF, '-half')
   end
+  used = used or ctx
   if not acts and id and not marksDone[id] and HIDES[cur] and noWaySince and t - noWaySince >= BOLD_AFTER then
     local a, T2 = R.search(G, ctx, cur, ph, { st[1], { goal = { [G.at[id]] = true } } }, { horizon = HORIZON })
     if a then acts, T, named = a, T2, what .. '-bold' end
@@ -725,22 +728,29 @@ local function search()
       -- Out at a waypoint: on, even bold, rather than back the way it came;
       -- waiting there unnoticed for a gap as long as a search looks ahead.
       acts, T = R.search(G, ctx, cur, ph, { { goal = on } }, { horizon = HORIZON })
-      if not acts then acts, T = R.search(G, BARE, cur, ph, { { goal = on } }, { horizon = HORIZON }) end
-      if not acts then acts, T = bold(cur, ph, { { goal = on } }, 30) end
+      if not acts then
+        acts, T = R.search(G, BARE, cur, ph, { { goal = on } }, { horizon = HORIZON })
+        used = BARE
+      end
+      if not acts then acts, T, used = bold(cur, ph, { { goal = on } }, 30) end
       if acts then what = what .. '-on-onward' end
     end
     if not acts then acts, T = R.search(G, ctx, cur, ph, st, { horizon = 30 }) end
-    if not acts then acts, T = R.search(G, BARE, cur, ph, st, { horizon = 30 }) end
+    if not acts then
+      acts, T = R.search(G, BARE, cur, ph, st, { horizon = 30 })
+      used = BARE
+    end
     if not acts and on then
-      acts, T = bold(cur, ph, { { goal = on } }, 30)
+      acts, T, used = bold(cur, ph, { { goal = on } }, 30)
       if acts then what = what .. '-on-bold' end
     end
     if not acts then
       acts, T = R.search(G, ctx, cur, ph, { { goal = { [G.at.beside] = true } } }, { horizon = HORIZON, chase = CHASE })
+      used = ctx
       if acts then what, chased = what .. '-home-chased', true end
     end
     if not acts then
-      acts, T = bold(cur, ph, st, 30)
+      acts, T, used = bold(cur, ph, st, 30)
       if acts then what = what .. '-bold' end
     end
   end
@@ -749,7 +759,7 @@ local function search()
     counts.failed = counts.failed + 1
     return nil, ('no way for %s (%.2f s)'):format(what, cpu)
   end
-  return { acts = acts, T = T, what = what, phases = ph, cpu = cpu, chase = chased }
+  return { acts = acts, T = T, what = what, phases = ph, cpu = cpu, chase = chased, ctx = used }
 end
 
 -- Stuck for a minute with no way on: what the search knows of each ant
@@ -941,7 +951,7 @@ local function execStep(dt, list)
     -- time never got through (CI, M4b.3).
     local ph = phases()
     local safe, _, badT = false, nil, nil
-    if ph then safe, _, badT = R.planSafe(G, ctx, plan.acts, ph, pt) end
+    if ph then safe, _, badT = R.planSafe(G, plan.ctx or ctx, plan.acts, ph, pt) end
     if not safe and badT and badT - pt > DOUBT_AHEAD then
       -- The sighting it foretells is still far ahead: an ant rounding a
       -- corner it cuts reads metres off for a few seconds, then settles.
