@@ -65,6 +65,7 @@ local RELAX_AFTER = 45
 -- hide, it takes one seen only from beyond BOLD_SIGHT metres: a pursuer that
 -- far behind does not catch a running surveyor, who escapes (no ant is hurt).
 local BOLD_AFTER = 90
+local BOLDER_AFTER = 180
 local BOLD = R.context(def, LEVEL, { noiseM = MARGINS.noiseM, seconds = MARGINS.seconds, fovDeg = MARGINS.fovDeg })
 BOLD.sight, BOLD.ants, BOLD.slow = 20, ctx.ants, ctx.slow
 local noWaySince = nil   -- when the searches at this spot started finding no way
@@ -625,6 +626,13 @@ local function search()
   if not acts and id and not marksDone[id] and HIDES[cur] and noWaySince and t - noWaySince >= BOLD_AFTER then
     local a, T2 = R.search(G, ctx, cur, ph, { st[1], { goal = { [G.at[id]] = true } } }, { horizon = HORIZON })
     if a then acts, T, named = a, T2, what .. '-bold' end
+  end
+  if not acts and id and not marksDone[id] and HIDES[cur] and noWaySince and t - noWaySince >= BOLDER_AFTER then
+    -- Bolder still: a way seen only from beyond BOLD_SIGHT even on the way
+    -- in and at the mark. An ant that far behind closes to its reach in
+    -- about 4 s, after the 2 s dwell has ended, and the surveyor escapes.
+    local a, T2 = R.search(G, BOLD, cur, ph, { st[1], { goal = { [G.at[id]] = true } } }, { horizon = HORIZON })
+    if a then acts, T, named = a, T2, what .. '-bolder' end
   end
   if acts then what = named end
   if not acts and not HIDES[cur] then
