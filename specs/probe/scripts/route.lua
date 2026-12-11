@@ -207,8 +207,8 @@ local function watch(list)
       if d <= 6 then
         if L.s then L.total = L.total + circ(s - L.s, ant.loop) else L.total = 0 end
         L.s, L.t, L.d = s, t, d
-        -- The pace at each metre, over spans of 2 to 6 m of progress on the
-        -- learnt track (a shorter span is jitter, a longer one a jump), up
+        -- The pace at each metre, over spans of 2 to 20 m of progress on the
+        -- learnt track (a shorter span is jitter, a longer one a misread), up
         -- to 5 s a metre at 2 m/s: C1 lingers about 5 s before the corner at
         -- (130, 118), turning, and a pace capped at 1.25 s a metre foretold
         -- it 5 m past the corner on every lap.
@@ -219,10 +219,16 @@ local function watch(list)
         local span = L.span
         if span then
           local ds = circ(sp - span.s, ant.loop)
-          if ds < 0 or ds >= 6 then
+          if ds < 0 or ds >= 20 then
             L.span = { s = sp, t = t }
           elseif ds >= 2 then
-            local pace = math.max(1 / (1.3 * ctx.mps), math.min(1 / (0.1 * ctx.mps), (t - span.t) / ds))
+            -- A jump of 6 to 20 m is a corner the ant cuts: it lingers, turns
+            -- and goes on along the next leg, and the metres of the corner it
+            -- never walks take no time. Dropped, they kept the plain pace and
+            -- foretold C1 10 m behind after its (130, 118) corner on Hard,
+            -- lap after lap.
+            local lo = ds >= 6 and 0.02 or 1 / (1.3 * ctx.mps)
+            local pace = math.max(lo, math.min(1 / (0.1 * ctx.mps), (t - span.t) / ds))
             ant.pace = ant.pace or {}
             for k = math.floor(span.s), math.floor(span.s + ds) do
               local bin = k % math.ceil(ant.loop)
