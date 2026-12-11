@@ -824,11 +824,14 @@ local function visitStep(steps, v)
 end
 -- M4a.4: the slice has no rest. The rest key opens the engine's rest window,
 -- which the player script closes at once: no hour passes and no rest
--- autosave is written, inside the refuge or out.
+-- autosave is written, inside the refuge or out. The step ends once the
+-- window has opened; it waits up to 10 s for the key, which the wrapper
+-- presses after reading the log (CI: the window opened 2.2 s after the
+-- request, past a 2 s step).
 local restOpened = 0
 local function restStep(steps, label)
   local before
-  table.insert(steps, { dur = 2.0, start = function()
+  table.insert(steps, { dur = 10.0, start = function()
       before = { opened = restOpened, saves = saves, time = core.getGameTime() }
       print('DATUM_KEY t')
     end, done = function() return restOpened > before.opened and t - stepStart > 0.5 end })

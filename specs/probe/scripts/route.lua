@@ -46,10 +46,11 @@ local function here() local p = self.position return ENU.toEnu(ENU.VALLEY_ORIGIN
 local function distH(a, b) return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) end
 local function log(fmt, ...) print(('DATUM_ROUTE ' .. fmt):format(...)) end
 
--- Survival: the weed cut too, shut at BR01 until the facão cuts it, so an
--- escape from by the pump house has a loop back to the road (the paths
--- alone are a tree, and its ends past P05 lie in C4's patrol).
-local WEED = LEVEL == 'survival'
+-- Hard and Survival: the weed cut too, shut at BR01 until the facão cuts
+-- it, so an escape from by the pump house has a loop back to the road (the
+-- paths alone are a tree, and its ends past P05 lie in C4's patrol on
+-- Survival; on Hard an escape from P05 was caught all the same, CI).
+local WEED = LEVEL == 'hard' or LEVEL == 'survival'
 local G = R.graph(def, nil, { weedCut = WEED })
 G.at.BR01 = G.at.cut
 local CUT_S = 4.5          -- seconds at the cut spot: the facão drawn, one swing, the hit
@@ -668,7 +669,11 @@ local function nextEscapeNode(threat, from, X)
 end
 
 -- The facão away, the controls back to the engine's (an escape mid-cut).
+-- A stance set while the swing still plays does not hold (Survival: the
+-- mission refused P03 three times as HANDS_BUSY), so the observe and the
+-- cut's end check it again (stanceClear).
 local cutting = nil
+local brushCut = false  -- BR01 cleared (an escape may cut the cut step short after the hit)
 local function sheathe()
   if not cutting then return end
   self.controls.use = 0
@@ -676,6 +681,14 @@ local function sheathe()
   Actor.setStance(self, Actor.STANCE.Nothing)
   Actor.setEquipment(self, {})
   cutting = nil
+end
+-- Hands free (no weapon drawn, as the mission's observe needs): true, or
+-- false after setting it again.
+local function stanceClear()
+  if Actor.getStance(self) == Actor.STANCE.Nothing then return true end
+  Actor.setStance(self, Actor.STANCE.Nothing)
+  Actor.setEquipment(self, {})
+  return false
 end
 
 local function beginEscape(why, threat)
@@ -1007,6 +1020,7 @@ local function execStep(dt, list)
     -- held a moment), and the brush cleared (DatumBrushCleared); a second
     -- swing if the first missed, then search again.
     local stance = G.nodes[act.to]
+    if not cutting and brushCut then cutting = { sheathing = true, t0 = pt, swings = 0 } end
     if not cutting then
       if distH(here(), stance) > 0.2 then
         moveTo(stance, dt, 0.2, true)
@@ -1035,7 +1049,16 @@ local function execStep(dt, list)
     stop()
     local c = cutting
     if c.cleared then
+      -- Let the swing play out before putting the facão away.
+      c.clearedAt = c.clearedAt or pt
+      if pt - c.clearedAt < 0.8 then return end
       sheathe()
+      cutting = { sheathing = true, t0 = c.t0, swings = c.swings }
+      return
+    end
+    if c.sheathing then
+      if not stanceClear() then return end
+      cutting = nil
       marksDone.BR01 = true
       R.setBrush(G, true)
       HIDES, DIST, DIST_TO = R.hides(G, ctx), R.distances(G, G.at.beside), {}
@@ -1069,6 +1092,7 @@ local function execStep(dt, list)
         return
       end
       stop()
+      if not stanceClear() then return end
       act.pressed, act.pressedAt, missionEv = true, pt, {}
       press()
       return
@@ -1301,7 +1325,11 @@ return {
       log('snared %s at=%.2f,%.2f t=%.1f', tostring(e.trapId), X[1], X[2], t)
     end,
     DatumRouteIds = function(e) patrolOf = e.ids end,
-    DatumBrushCleared = function(e) if cutting and e.id == 'BR01' then cutting.cleared = true end end,
+    DatumBrushCleared = function(e)
+      if e.id ~= 'BR01' then return end
+      brushCut = true
+      if cutting then cutting.cleared = true end
+    end,
     DatumDodge = function(e) dodging = e.phase == 'start' end,
     -- The hunch: a trap ahead. From now on every move steps round it, and
     -- the graph's nodes on it move beside it (the hides and distances with them).
@@ -1336,6 +1364,7 @@ return {
       -- A patch cut after the checkpoint grows back.
       sheathe()
       if WEED then
+        brushCut = false
         R.setBrush(G, false)
         HIDES, DIST, DIST_TO = R.hides(G, ctx), R.distances(G, G.at.beside), {}
       end
