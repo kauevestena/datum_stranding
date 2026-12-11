@@ -577,11 +577,13 @@ end
 -- at each node, from where the ant is then.
 local escapePath = nil
 local function nextEscapeNode(threat, from, X)
-  -- Every hunting ant, not only the nearest: two closing from either side
-  -- (Hard, C1 and C2 by the pump house) left the way to the refuge through one.
+  -- Every ant, not only the nearest hunter: two closing from either side
+  -- (Hard, C1 and C2 by the pump house) left the way to the refuge through
+  -- one, and a way into another's patrol (C4's, the north-east corner) turns
+  -- it into a hunter too.
   local others = {}
   for _, a in ipairs(ants()) do
-    if HUNTING[a.mode] and distH(a.X, threat.X) > 0.5 then others[#others + 1] = a.X end
+    if distH(a.X, threat.X) > 0.5 then others[#others + 1] = a.X end
   end
   -- Off any path past a trap the hunch has shown (Survival: an escape from
   -- P05 ran onto T07 and the snare held the surveyor for the ant); through
