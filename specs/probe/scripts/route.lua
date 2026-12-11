@@ -46,10 +46,11 @@ local function here() local p = self.position return ENU.toEnu(ENU.VALLEY_ORIGIN
 local function distH(a, b) return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) end
 local function log(fmt, ...) print(('DATUM_ROUTE ' .. fmt):format(...)) end
 
--- Survival: the weed cut too, shut at BR01 until the facão cuts it, so an
--- escape from by the pump house has a loop back to the road (the paths
--- alone are a tree, and its ends past P05 lie in C4's patrol).
-local WEED = LEVEL == 'survival'
+-- Hard and Survival: the weed cut too, shut at BR01 until the facão cuts
+-- it, so an escape from by the pump house has a loop back to the road (the
+-- paths alone are a tree, and its ends past P05 lie in C4's patrol on
+-- Survival; on Hard an escape from P05 was caught all the same, CI).
+local WEED = LEVEL == 'hard' or LEVEL == 'survival'
 local G = R.graph(def, nil, { weedCut = WEED })
 G.at.BR01 = G.at.cut
 local CUT_S = 4.5          -- seconds at the cut spot: the facão drawn, one swing, the hit

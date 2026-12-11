@@ -55,8 +55,8 @@ for line in io.lines(logPath) do
 end
 local d = assert(dumps[which], "no dump " .. which .. " in " .. logPath)
 
--- The probe's own graph: on Survival the weed cut, open once BR01 is cut.
-local G = R.graph(def, nil, { weedCut = level == "survival" })
+-- The probe's own graph: on Hard and Survival the weed cut, open once BR01 is cut.
+local G = R.graph(def, nil, { weedCut = level == "hard" or level == "survival" })
 G.at.BR01 = G.at.cut
 R.setBrush(G, d.brushCut)
 local from = os.getenv("FROM")
