@@ -43,6 +43,7 @@ Keys are dotted, lowercase and grouped by area: `hud.*`, `menu.*`, `report.*`, `
 3. `tools/check_l10n.lua` (see [engineering](engineering.md)) fails on missing or extra keys, placeholders that differ between languages, a pt-BR gender string without both forms, an apostrophe before a brace, lines outside the supported YAML subset, and HUD lines over the length budget. The budget check fills placeholders with sample values (`{cause}` with the longest cause in that language). It runs in CI.
 
 The engine ships no pt-BR text for its own contexts (`Interface`, `OMWControls`, ...). The game must supply `l10n/<Context>/pt_BR.yaml` for every engine context the player sees.
+The engine's title screen, menu buttons and credits are images and a video, not strings. Each language has its own set in `content/menu/<locale>/` (`tools/gen_menu.py`), and the launcher loads the one for the language in the settings ([M6.2](openmw.md#m62-title-screen-and-credits-11-december-2026)).
 4. A native pt-BR speaker (the owner) reviews every player-facing string before M6.
 
 ## Terminology

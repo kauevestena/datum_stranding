@@ -135,7 +135,7 @@ jobs:
   # M6.1 (N01): the distributable slice. Builds the package, unpacks its
   # archive somewhere else, checks its manifest and plays the Easy route on
   # the package alone (its engine, template, slice and domain) with no
-  # network.
+  # network; then (M6.2) its title screen and credits in both languages.
   package:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -173,7 +173,24 @@ jobs:
           (cd "$RUNNER_TEMP/play/datum-stranding" && sha256sum --quiet -c MANIFEST.sha256)
       - name: Easy route on the package, offline
         run: tools/omw_probe.sh --package "$RUNNER_TEMP/play/datum-stranding" --out route-package --locale en --display xvfb --seconds 600 --route easy --offline
-      - name: Keep the log
+      - name: Title screen and credits on the package, offline (M6.2)
+        run: |
+          set -euo pipefail
+          for l in en pt_BR; do
+            tools/omw_probe.sh --package "$RUNNER_TEMP/play/datum-stranding" --out "menu-$l" --locale "$l" --display xvfb --seconds 120 --menu --offline
+          done
+      - name: play.sh picks the title screen of the language
+        run: |
+          set -euo pipefail
+          play="$RUNNER_TEMP/play/datum-stranding/play.sh"; p="$RUNNER_TEMP/profile"
+          rm -rf "$p"
+          # A fresh profile starts in English (L01), whatever the system's language.
+          LANG=pt_BR.UTF-8 DATUM_PROFILE="$p" "$play" --version > /dev/null
+          grep -q 'data/datum/menu/en"' "$p/config/openmw/openmw.cfg"
+          printf '\n[General]\npreferred locales = pt_BR,en\n' >> "$p/config/openmw/settings.cfg"
+          DATUM_PROFILE="$p" "$play" --version > /dev/null
+          grep -q 'data/datum/menu/pt_BR"' "$p/config/openmw/openmw.cfg"
+      - name: Keep the logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -181,6 +198,8 @@ jobs:
           path: |
             route-package/boot.log
             route-package/*.png
+            menu-*/boot.log
+            menu-*/*.png
       - name: Keep the archive
         uses: actions/upload-artifact@v4
         with:
