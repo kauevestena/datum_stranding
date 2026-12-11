@@ -1,0 +1,51 @@
+# Post-processing HUD
+
+Abovewater: "Acima da água"
+ActiveShaders: "Shaders ativos"
+Author: "Autoria"
+Description: "Descrição"
+InactiveShaders: "Shaders inativos"
+InExteriors: "Exteriores"
+InInteriors: "Interiores"
+KeyboardControls: |
+    Controles do teclado:
+
+    Shift+Seta para a direita > Ativar o shader
+    Shift+Seta para a esquerda > Desativar o shader
+    Shift+Seta para cima > Subir o shader
+    Shift+Seta para baixo > Descer o shader
+PostProcessHUD: "Painel de pós-processamento"
+ResetShader: "Restaurar o shader ao estado padrão"
+ShaderLocked: "Travado"
+ShaderLockedDescription: "Não pode ser ligado, desligado ou movido: é controlado por um script Lua externo"
+ShaderResetUniform: "r"
+Underwater: "Debaixo da água"
+Version: "Versão"
+
+
+# Built-in post-processing shaders
+
+AdjustmentsDescription: "Ajustes de cor."
+BloomDescription: "Shader de brilho difuso (bloom) que calcula em luz (aproximadamente) linear."
+DebugDescription: "Shader de depuração."
+DebugHeaderDepth: "Buffer de profundidade"
+DebugHeaderNormals: "Normais"
+DisplayDepthFactorName: "Fator de cor da profundidade"
+DisplayDepthFactorDescription: "Define a relação entre a profundidade do pixel e a cor resultante. Valores altos clareiam a imagem."
+DisplayDepthName: "Mostrar o buffer de profundidade"
+DisplayNormalsName: "Mostrar as normais da passada"
+NormalsInWorldSpace: "Mostrar as normais no espaço do mundo"
+ContrastLevelDescription: "Nível de contraste."
+ContrastLevelName: "Contraste"
+GammaLevelDescription: "Nível de gama."
+GammaLevelName: "Gama"
+StrengthLevelName: "Intensidade"
+StrengthLevelDescription: "Intensidade do efeito."
+RadiusLevelName: "Raio"
+RadiusLevelDescription: "Raio do efeito."
+SkyFactorLevelName: "Fator do céu"
+SkyFactorLevelDescription: "Fator multiplicador da luz que vem diretamente do céu."
+BloomClampLevelName: "Nível de corte"
+BloomClampLevelDescription: "Limita os pixels de brilho mais claros que este valor ao misturar o brilho na cena."
+BloomThresholdLevelName: "Limiar"
+BloomThresholdLevelDescription: "Ignora pixels mais escuros que este valor ao calcular o desfoque. Não afeta o céu."

@@ -42,19 +42,28 @@ pkg="$out/datum-stranding"
 rm -rf "$pkg"
 mkdir -p "$pkg/engine" "$pkg/data/template" "$pkg/data/datum" "$pkg/data/core" "$pkg/LICENSES"
 
-# The engine, without the tools a player does not run.
+# The engine, without the tools a player does not run, and without the
+# languages the slice does not have: the settings list every language the
+# engine finds (L01: English and Portuguese only).
 (cd "$engine" && tar cf - --exclude='openmw-cs*' --exclude='openmw-launcher*' --exclude='openmw-wizard*' \
   --exclude='openmw-essimporter*' --exclude='openmw-iniimporter*' --exclude='openmw-navmeshtool*' \
   --exclude='openmw-bulletobjecttool*' --exclude='bsatool*' --exclude='esmtool*' --exclude='niftest*' \
-  --exclude='defaults-cs.bin' --exclude='desktop files' .) | (cd "$pkg/engine" && tar xf - --no-same-owner)
+  --exclude='defaults-cs.bin' --exclude='desktop files' \
+  --exclude='resources/vfs*/l10n/*/de.yaml' --exclude='resources/vfs*/l10n/*/fr.yaml' --exclude='resources/vfs*/l10n/*/pl.yaml' \
+  --exclude='resources/vfs*/l10n/*/ru.yaml' --exclude='resources/vfs*/l10n/*/sv.yaml' .) | (cd "$pkg/engine" && tar xf - --no-same-owner)
 cp -r "$suite/game_template/data/." "$pkg/data/template/"
 cp -r "$repo/content/." "$pkg/data/datum/"
 mkdir -p "$pkg/data/core/domain"
 cp -r "$repo/domain/." "$pkg/data/core/domain/"
 
-# The template's model settings, and the slice's window.
+# The template's model settings, the slice's window, and the engine's own
+# strings from the slice's string tables rather than the template's game
+# settings, which are English only (M6.3).
 cp "$suite/settings.cfg" "$pkg/settings.cfg"
 cat >> "$pkg/settings.cfg" <<'CFG'
+
+[General]
+gmst overrides l10n = false
 
 [Video]
 resolution x = 1280
@@ -75,8 +84,12 @@ settings="$profile/config/openmw/settings.cfg"
 # The title screen and credits in the language the settings name (the
 # engine reads the language at start-up, so a change in Options needs a
 # restart anyway).
+# The engine stores the language it lists in lower case (pt_br).
 lang=$(sed -n 's/^preferred locales *= *\([A-Za-z_]*\).*/\1/p' "$settings" | tail -n 1)
-[ -n "$lang" ] && [ -d "$here/data/datum/menu/$lang" ] || lang=en
+case "$lang" in
+  [Pp][Tt]*) lang=pt_BR ;;
+  *) lang=en ;;
+esac
 cat > "$profile/config/openmw/openmw.cfg" <<CFG
 data="$here/data/template"
 data="$here/data/datum"

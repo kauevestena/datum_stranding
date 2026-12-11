@@ -41,7 +41,7 @@ These were measured headless on Linux x86-64: Ubuntu 24.04, Mesa llvmpipe, offsc
 | String tables | `l10n/DS/en.yaml` and `l10n/DS/pt_BR.yaml` load under `core.l10n('DS')`, chosen by the `preferred locales` setting in `[General]`. A gender `select` gives Agrimensor/Agrimensora. An apostrophe before a letter is literal. A missing key renders as the key itself. | The locale file name is `pt_BR.yaml`. Parity is enforced in CI, so a missing pt-BR key never reaches a build. |
 | Numbers | The locale picks the decimal separator by itself (`13.5` / `13,5`). The skeleton `::.0 group-off` gives 0.1 m and `::precision-integer group-off` whole units: `110,0 m`, `14 mm`. | Adapters pass raw numbers. The format lives in the string (L06). |
 | UI font, pt-BR | The default UI font, MysticCards, has every pt-BR letter, but on capitals the accents are squashed into the letter tops, so É and Ê read like “e” ([capture](evidence/m0a/ui-font-pt_BR.png), top). It has no glyph for “·” (U+00B7), which the HUD strings use, and draws “_” instead. An override `fonts/MysticCards.omwfont` in a later data directory replaced it cleanly (bottom row, with the engine's DejaVu LGC Sans Mono). | L09 fails for the default font. [M0a.2d](#m0a2d-font-and-locomotion-5-december-2026) ships Atkinson Hyperlegible instead and repeats the capture. |
-| Engine UI text | The release has no pt-BR file for its own l10n contexts (`Interface`, `OMWControls`, `OMWCamera`, ...). | Any engine menu the player sees, such as settings, needs `l10n/<Context>/pt_BR.yaml` shipped by the game (N08). M2 lists the visible contexts. |
+| Engine UI text | The release has no pt-BR file for its own l10n contexts (`Interface`, `OMWControls`, `OMWCamera`, ...). | Any engine menu the player sees, such as settings, needs `l10n/<Context>/pt_BR.yaml` shipped by the game (N08). Done in [M6.3](#m63-engine-menus-in-portuguese-11-december-2026). |
 | Third person | The camera switched to third person, and the template character renders ([capture](evidence/m0a/third-person-pt_BR.png)). | As expected. Animation quality is still an asset task. |
 | Missing resources | `textures/hu_male.dds`, the three `menu_small_energy_bar_*.dds`, and the `ashcloud`, `blightcloud`, `snow` and `blizzard` meshes. | The same list as before. The HUD bars need a project texture (already in [controls and HUD](controls-and-hud.md#hud-layout-at-1280720)), and the weather effects must be pointed at our own or no meshes. |
 
@@ -56,7 +56,7 @@ Remeasured on 3 December 2026 on a workstation (Ubuntu 24.04, GTX 1050, driver 5
 | Scale | **69.99125109 units per metre is a project convention, not a measurement.** The API exposes no metre. The earlier "20.0000 m" read-back used the constant in both directions, so it only checks the transform. At this scale the character is 133.4 units, or 1.91 m, and gravity (620 to 642 units/s2) is about 8.9 to 9.2 m/s2. Plausible, not proof. |
 | Template speeds at this scale | Walk 2.14, strafe 1.61, run 4.82 m/s. The [targets](encounter-tuning.md) are 1.6 and 5.0, which [M0a.2d](#m0a2d-font-and-locomotion-5-december-2026) sets. |
 
-NVIDIA driver 535 crashes in `libnvidia-tls` at startup on this machine. `__GL_WRITE_TEXT_SECTION=0` avoids it. Changing the language in the settings menu needs a restart, and the menu says so (L02). Engine menus stay English until we translate them. Portuguese work is deferred until the game is playable.
+NVIDIA driver 535 crashes in `libnvidia-tls` at startup on this machine. `__GL_WRITE_TEXT_SECTION=0` avoids it. Changing the language in the settings menu needs a restart, and the menu says so (L02). Engine menus stayed English until [M6.3](#m63-engine-menus-in-portuguese-11-december-2026) translated them.
 
 ### Still open after M0a.1
 
@@ -190,7 +190,7 @@ The second M2 PR completes the HUD layout. `domain/hud.lua` builds the bottom-ri
 | Weapon line | "Facão" with the facão drawn (`DATUM_HUD weapon-facao`). "Pistol" and "Rounds: 5" after one shot (`DATUM_HUD weapon-pistol`). "stowed" otherwise. The names come from the string tables. The engine's inventory still shows the record names. | |
 | F11 | F11 hides the slice's HUD and shows it again. The engine toggles its own HUD on the same key, and the HUD script hides it again on the next frame (`DATUM_HUD toggle-off`, `toggle-on`, Xvfb only). | |
 | Layout | In both languages at 1280×720, the six regions do not overlap, and every line drawn fits its region. The obstructed and jammed lines were not drawn in the engine. The longer of them, "RTK SOB INTERFERÊNCIA", is about as long as the drawn "FIXA · H 10 mm V 18 mm". | Check the jammed line in the engine with the finale. |
-| The engine's refusal line | The template defines the `sSaveGameDenied` game setting ("You cannot save your game at this time."), and the engine reads its line from it, in every language. A game setting has one value, so it cannot follow the language setting. The slice's localized reason shows on the HUD's message line. | The engine's English line stays beside the slice's. Replacing it needs a copy of the engine's own string mapping. Recorded for the language review in M6. |
+| The engine's refusal line | The template defines the `sSaveGameDenied` game setting ("You cannot save your game at this time."), and the engine reads its line from it, in every language. A game setting has one value, so it cannot follow the language setting. The slice's localized reason shows on the HUD's message line. | Since [M6.3](#m63-engine-menus-in-portuguese-11-december-2026) the engine reads its line from `OMWEngine:SaveGameDenied` in the slice's tables, in the player's language, rather than from the game setting. |
 
 ## M2.3 inventory and checkpoints (5 December 2026)
 
@@ -465,6 +465,23 @@ The second M6 PR replaces the template's title screen, its blackletter buttons a
 | Title screen, package offline (en, pt-BR) | Passed locally: `content: ... datum.omwscripts menu.omwscripts`, `missing: 8 resources, all known template gaps`, `DATUM_MENU credits played=29` (en) and `played=30` (pt-BR). [Captures](evidence/m6/title-views.jpg): the title and the buttons, then the roll 3 s in, in each language. |
 | `play.sh` language | A fresh profile under `LANG=pt_BR.UTF-8` got `menu/en`; with `preferred locales = pt_BR,en` it got `menu/pt_BR`. |
 | Package | 1144 files, 358 MB; ledger 146 rows, every file present with its checksum. |
+
+## M6.3 Engine menus in Portuguese (11 December 2026)
+
+The third M6 PR puts the engine's own text in Portuguese: the options window and its pages, the save and load dialogs, the confirmations, the controls and camera pages, the engine's prompts.
+
+- **The tables.** `content/l10n/<Context>/pt_BR.yaml` for each of the engine's eight contexts (`Interface`, `OMWEngine`, `OMWControls`, `OMWCamera`, `OMWCombat`, `OMWMusic`, `OMWShaders`, `Calendar`): 456 strings, translated from the engine's English with the [glossary](glossary.md)'s terms. `tools/check_engine_l10n.py ENGINE_DIR` fails when a context has no Portuguese file, or when a key is missing or extra, its placeholders differ from the English, or it is empty. It reads every scalar as a string, since PyYAML would otherwise read the keys `Yes`, `No`, `On` and `Off` as booleans and merge them.
+- **Strings over game settings.** The engine first looks a string up in the template's game settings (`gmst.yaml`), which are English only, and only then in the language tables: with the tables alone, most of the options window stayed English. The package's settings, and the probe's, set `gmst overrides l10n = false`. This also gives the engine's save refusal line in the player's language (`OMWEngine:SaveGameDenied`), which [M2.2](#m22-rtk-panel-and-field-hud-5-december-2026) had left English.
+- **The calendar.** The engine's Morrowind layer (`resources/vfs-mw`) replaces the English month and day names with that game's own. The slice ships `Calendar/en.yaml` with the engine's plain months and days over it, so no other world's calendar shows.
+- **Two languages listed.** The options window lists every language the engine finds a file for. The package leaves out the engine's German, French, Polish, Russian and Swedish files, so the list is English and Portuguese, as L01 asks. The engine names them in the current language ("inglês", "português (Brasil)"), not each in its own as L01 says: the list is the engine's. The engine also lists and stores the language in lower case (`pt_br`), from its file names. `play.sh` and the probe take `pt_br` as Portuguese, and CI tests that spelling.
+- **The check.** The title screen probe now also prints `OMWEngine`'s `SettingsWindow` and `SaveGameDenied` strings in its language, and opens Options for a capture. It fails unless they are `Opções` and `Não é possível salvar o jogo agora.` in Portuguese, and `Options` and `The game cannot be saved right now.` in English. The CI package job runs it for `en` and `pt_br` and runs `check_engine_l10n.py`. It also requires that the package offers only `en` and `pt_BR`.
+- **Left.** The Prefs page keeps the engine's own Difficulty slider, which is not the slice's difficulty (that one is in the pause menu, Esc); the engine offers no way to hide it. The native-speaker review of these strings is M6.5's.
+
+| Check | Result |
+| --- | --- |
+| `check_engine_l10n.py` | 456 pt-BR strings match the engine's English keys and placeholders; a removed `Yes`, an extra key and a dropped `{file}` each fail it. |
+| Title screen probe, package offline | `en`: `DATUM_MENU engine options=Options refusal=The game cannot be saved right now.`; `pt_br`: `options=Opções refusal=Não é possível salvar o jogo agora.`; title, roll (30 s) and options captured in both. [Captures](evidence/m6/engine-menus.jpg): Options in each language, and the language list. |
+| Package | 1109 files: the engine's other languages left out; `l10n` files `en.yaml`, `pt_BR.yaml` and the engine's `gmst.yaml` only. `play.sh`: `pt_br` and `pt_BR` give the Portuguese title screen, `en` and `de` the English one. |
 
 ## Candidate interfaces and required proofs
 

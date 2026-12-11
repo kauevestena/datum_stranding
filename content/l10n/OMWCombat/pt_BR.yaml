@@ -1,0 +1,16 @@
+Combat: "Combate do OpenMW"
+combatSettingsPageDescription: "Opções de combate do OpenMW"
+
+combatSettings: "Combate"
+
+unarmedCreatureAttacksDamageArmor: "Ataques desarmados de criaturas danificam a armadura"
+unarmedCreatureAttacksDamageArmorDescription: |
+    Criaturas desarmadas também danificam a armadura.
+
+redistributeShieldHitsWhenNotWearingShield: "Redistribuir golpes no escudo quando não há escudo"
+redistributeShieldHitsWhenNotWearingShieldDescription: |
+    Equivale ao "Shield hit location fix" do Morrowind Code Patch. Sem escudo, os golpes no lugar do escudo vão para a ombreira esquerda ou a couraça.
+    
+spawnBloodEffectsOnPlayer: "Efeitos de sangue no jogador"
+spawnBloodEffectsOnPlayerDescription: |
+    Ligada, o jogador sangra ao ser atingido em combate, como qualquer outra personagem.

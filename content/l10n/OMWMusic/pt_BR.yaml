@@ -1,0 +1,7 @@
+Music: "Música do OpenMW"
+settingsPageDescription: "Opções de música do OpenMW."
+
+musicSettings: "Configuração da música"
+
+CombatMusicEnabled: "Tocar música de combate"
+CombatMusicEnabledDescription: "Ligada, o jogo passa para a música de combate quando há atores em combate."

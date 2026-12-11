@@ -1,0 +1,235 @@
+# Console
+
+ConsoleWindow: "Console"
+
+# Debug window
+
+DebugWindow: "Depuração"
+LogViewer: "Visualizador de registro"
+LuaProfiler: "Perfilador Lua"
+PhysicsProfiler: "Perfilador de física"
+
+
+# Messages
+
+AskLoadLastSave: "O jogo salvo mais recente é ''{save}''. Deseja carregá-lo?"
+BuildingNavigationMesh: "Construindo a malha de navegação"
+InitializingData: "Inicializando dados..."
+LoadingExterior: "Carregando área"
+LoadingFailed: "Falha ao carregar o jogo salvo"
+LoadingInterior: "Carregando área"
+LoadingInProgress: "Carregando jogo salvo"
+LoadingRequiresNewVersionError: |-
+    Este arquivo foi salvo por uma versão mais nova do OpenMW e não é compatível.
+    Atualize o OpenMW para a versão mais recente para carregá-lo.
+LoadingRequiresOldVersionError: |-
+    Este arquivo foi salvo por uma versão mais antiga do OpenMW, num formato que não é mais compatível.
+    Carregue e salve o arquivo com a versão {version} para atualizá-lo.
+NewGameConfirmation: "Deseja começar um novo jogo e perder o atual?"
+QuitGameConfirmation: "Sair do jogo?"
+SaveGameDenied: "Não é possível salvar o jogo agora."
+SavingInProgress: "Salvando..."
+ScreenshotFailed: "Falha ao salvar a captura de tela"
+ScreenshotMade: "{file} foi salvo"
+
+
+# Save game menu
+
+DeleteGame: "Apagar jogo"
+DeleteGameConfirmation: "Tem certeza de que deseja apagar este jogo salvo?"
+EmptySaveNameError: "Não é possível salvar o jogo sem um nome!"
+Health: "Saúde"
+Level: "Nível"
+LoadGameConfirmation: "Deseja carregar um jogo salvo e perder o atual?"
+MissingContentFilesConfirmation: |-
+    Os arquivos de conteúdo selecionados não correspondem aos usados neste jogo salvo.
+    Podem ocorrer erros ao carregar ou durante o jogo.
+    Deseja continuar?
+MissingContentFilesList: |-
+  {files, plural,
+    one{\n\nArquivo ausente encontrado: }
+    other{\n\n{files} arquivos ausentes encontrados:\n}
+  }
+MissingContentFilesListCopy: |-
+  {files, plural,
+    one{\n\nPressione Copiar para colocar o nome dele na área de transferência.}
+    other{\n\nPressione Copiar para colocar os nomes deles na área de transferência.}
+  }
+OverwriteGameConfirmation: "Tem certeza de que deseja sobrescrever este jogo salvo?"
+SelectCharacter: "Selecionar personagem..."
+TimePlayed: "Tempo de jogo"
+
+
+# Settings menu
+
+ActorsProcessingRange: "Alcance de processamento de atores"
+ActorsProcessingRangeValue: "Alcance de processamento de atores ({value, number, :: group-off})"
+Anisotropy: "Anisotropia"
+AnisotropyValue: "Anisotropia ({value})"
+Audio: "Áudio"
+AudioEffects: "Efeitos"
+AudioFootsteps: "Passos"
+AudioMaster: "Geral"
+AudioMusic: "Música"
+AudioVoice: "Voz"
+AutoSaveOnResting: "Salvar automaticamente ao descansar"
+BestAttack: "Sempre usar o melhor ataque"
+CameraSensitivity: "Sensibilidade da câmera"
+CameraZoomIn: "Aproximar a câmera"
+CameraZoomOut: "Afastar a câmera"
+ChangeRequiresRestart: "Esta mudança só vale depois de reiniciar o jogo."
+ClampLighting: "Limitar a iluminação"
+ClampLightingTooltip: |-
+    Limita o brilho da iluminação a (1, 1, 1), como na renderização do Morrowind.
+    Evita cores claras demais ou deslocadas, mas pode deixar a luz mais apagada.
+ClassicFalloff: "Atenuação clássica"
+ClassicFalloffTooltip: |-
+    Padrão: desligado
+    Usa a fórmula tradicional de atenuação de luzes pontuais, sem o esmaecimento antecipado.
+
+    Uma falha da fórmula tradicional é que a influência da luz nunca chega exatamente a zero.
+    Isso é fisicamente correto, mas pode criar emendas de iluminação, porque as luzes não afetam a cena inteira.
+    O esmaecimento antecipado reduz essas emendas, ao custo de escurecer a cena.
+
+    O Morrowind usa a fórmula tradicional; ative-a se as diferenças de brilho incomodarem.
+    Outra opção é mudar o brilho mínimo de interiores.
+ConfirmResetBindings: "Restaurar todos os controles ao padrão?"
+ConfirmResolution: "A nova resolução será aplicada imediatamente. Deseja continuar?"
+Controller: "Controle"
+Controls: "Controles"
+Crosshair: "Mira"
+DelayLow: "Rápido"
+DelayHigh: "Lento"
+DetailLevel: "Nível de detalhe"
+Difficulty: "Dificuldade"
+DifficultyValue: "Dificuldade ({value})"
+DifficultyEasy: "Fácil"
+DifficultyHard: "Difícil"
+DistanceHigh: "Longe"
+DistanceLow: "Perto"
+EnableController: "Ativar o controle"
+FieldOfView: "Campo de visão"
+FieldOfViewValue: "Campo de visão ({value, number, ::.00})"
+FieldOfViewHigh: "Amplo"
+FieldOfViewLow: "Estreito"
+ForcePerPixelLighting: "Iluminação por pixel"
+ForcePerPixelLightingTooltip: |-
+    Força o uso da iluminação por pixel. Por padrão, só objetos com mapa de relevo ou de normais a usam.
+
+    Ativá-la deixa a imagem diferente da do motor original, porque certas luzes do Morrowind dependem da iluminação por vértice para ficar como planejado.
+
+    Os shaders de cobertura do solo e os efeitos de partículas ignoram esta opção.
+FrameRateHint: "Dica: pressione F3 para ver\na taxa de quadros atual."
+GammaCorrection: "Correção de gama"
+GammaCorrectionValue: "Correção de gama ({value, number, ::.00})"
+GammaDark: "Escuro"
+GammaLight: "Claro"
+GmstOverridesL10n: "Textos dos arquivos ESM têm prioridade"
+InvertXAxis: "Inverter o eixo X"
+InvertYAxis: "Inverter o eixo Y"
+Language: "Idioma"
+LanguageNote: "Observação: estas opções não afetam os textos dos arquivos ESM."
+LightingMethod: "Método de iluminação"
+LightingMethodShaders: "Shaders"
+LightingMethodShadersCompatibility: "Shaders (compatibilidade)"
+LightingResetToDefaults: "Os valores voltarão ao padrão. Deseja continuar? Mudar o método de iluminação exige reiniciar o jogo."
+Lights: "Luzes"
+LightsBoundingSphereMultiplier: "Multiplicador da esfera envolvente"
+LightsBoundingSphereMultiplierValue: "Multiplicador da esfera envolvente ({value, number, ::.00})"
+LightsBoundingSphereMultiplierTooltip: "Padrão: 1,65\nMultiplicador da esfera envolvente das luzes.\nValores maiores suavizam a atenuação, mas exigem aumentar o número máximo de luzes.\n\nNão afeta a iluminação nem a intensidade das luzes."
+LightsFadeStartMultiplier: "Multiplicador do início do esmaecimento"
+LightsFadeStartMultiplierValue: "Multiplicador do início do esmaecimento ({value, number, ::.00})"
+LightsFadeStartMultiplierTooltip: "Padrão: 0,85\nFração da distância máxima a partir da qual as luzes começam a esmaecer.\n\nUse um valor baixo para transições mais lentas ou alto para transições mais rápidas."
+LightsLightingMethodTooltip: "Define como o motor trata as fontes de luz.\n\n
+    \"Shaders (compatibilidade)\" é recomendado para hardware mais antigo, com limite de luzes perto de 8.\n\n
+    \"Shaders\" tem todas as vantagens de \"Shaders (compatibilidade)\", mas usa uma abordagem moderna que permite mais luzes com pouco ou nenhum custo de desempenho em hardware atual."
+LightsMaximumDistance: "Distância máxima das luzes"
+LightsMaximumDistanceValue: "Distância máxima das luzes ({value, number, :: group-off})"
+LightsMaximumDistanceTooltip: "Padrão: 8192\nDistância máxima em que as luzes aparecem (em unidades).\n\nUse 0 para distância ilimitada."
+LightsMinimumInteriorBrightness: "Brilho mínimo de interiores"
+LightsMinimumInteriorBrightnessValue: "Brilho mínimo de interiores ({value, number, ::.00})"
+LightsMinimumInteriorBrightnessTooltip: "Padrão: 0,08\nBrilho ambiente mínimo em interiores.\n\nAumente se achar os interiores escuros demais.\n\nNão tem efeito com a atenuação clássica."
+MatchSunlightToSun: "Alinhar a luz do sol ao sol"
+MatchSunlightToSunTooltip: |-
+    No Morrowind, a posição aparente do sol não coincide com a direção da sua luz, por motivos misteriosos.
+    Esse comportamento irreal é mantido por compatibilidade.
+
+    Esta opção faz a fonte de luz do sol coincidir com a posição do sol.
+MaxLights: "Máximo de luzes"
+MaxLightsValue: "Máximo de luzes ({value, number, :: group-off})"
+MaxLightsTooltip: "Padrão: 8\nNúmero máximo de luzes por objeto.\n\nUm número baixo, perto do padrão, faz as luzes surgirem de repente, como no Morrowind."
+MenuHelpDelay: "Atraso da ajuda nos menus"
+MenuTransparency: "Transparência dos menus"
+MouseAndKeyboard: "Mouse/teclado"
+PostProcessing: "Pós-processamento"
+PostProcessingIsNotEnabled: "O pós-processamento não está ativado"
+PostProcessingTooltip: "Ajustado no painel de pós-processamento; veja os controles."
+Preferences: "Prefs."
+PrimaryLanguage: "Idioma principal"
+PrimaryLanguageTooltip: "Os arquivos de tradução deste idioma têm a maior prioridade."
+QualityHigh: "Alta"
+QualityLow: "Baixa"
+QualityMedium: "Média"
+RainRippleDetail: "Detalhe das ondulações da chuva"
+RainRippleDetailDense: "Denso"
+RainRippleDetailSimple: "Simples"
+RainRippleDetailSparse: "Esparso"
+RebindAction: "Pressione uma tecla ou botão para redefinir este controle."
+ReflectionShaderDetail: "Detalhe do shader de reflexo"
+ReflectionShaderDetailActors: "Atores"
+ReflectionShaderDetailGroundcover: "Cobertura do solo"
+ReflectionShaderDetailObjects: "Objetos"
+ReflectionShaderDetailSky: "Céu"
+ReflectionShaderDetailTerrain: "Terreno"
+ReflectionShaderDetailWorld: "Mundo"
+Refraction: "Refração"
+ResetControls: "Restaurar controles"
+Screenshot: "Captura de tela"
+Scripts: "Scripts"
+ScriptsDisabled: "Carregue um jogo para acessar as opções dos scripts."
+SecondaryLanguage: "Idioma secundário"
+SecondaryLanguageTooltip: "Os arquivos de tradução deste idioma podem ser usados quando faltarem textos no idioma principal."
+SensitivityHigh: "Alta"
+SensitivityLow: "Baixa"
+SettingsWindow: "Opções"
+Subtitles: "Legendas"
+SunlightScattering: "Dispersão da luz do sol"
+TestingExteriorCells: "Testando células externas"
+TestingInteriorCells: "Testando células internas"
+TextureFiltering: "Filtragem de texturas"
+TextureFilteringBilinear: "Bilinear"
+TextureFilteringNearest: "Mais próximo"
+TextureFilteringDisabled: "Nenhuma"
+TextureFilteringOther: "Outra"
+TextureFilteringTrilinear: "Trilinear"
+ToggleHUD: "Mostrar/ocultar o HUD"
+TogglePostProcessorHUD: "Mostrar/ocultar o painel de pós-processamento"
+TransparencyFull: "Total"
+TransparencyNone: "Nenhuma"
+Video: "Vídeo"
+ViewDistance: "Distância de visão"
+ViewDistanceValue: "Distância de visão ({value, number, ::.00})"
+ViewDistanceValueCells: "Distância de visão (×{cells, number, ::.00})"
+VSync: "Sincronização vertical"
+VSyncAdaptive: "Adaptativa"
+Water: "Água"
+WaterShader: "Shader da água"
+WaterShaderTextureQuality: "Qualidade da textura"
+WindowBorder: "Borda da janela"
+WindowMode: "Modo de janela"
+WindowModeFullscreen: "Tela cheia"
+WindowModeHint: "Dica: o modo janela em tela cheia\nsempre usa a resolução nativa da tela."
+WindowModeWindowed: "Janela"
+WindowModeWindowedFullscreen: "Janela em tela cheia"
+WobblyShores: "Margens ondulantes"
+
+
+# Controller button names
+
+EnchantType: "Tipo de lançamento"
+InventorySelect: "Colocar"
+JournalQuests: "Missões"
+JournalShowAll: "Mostrar tudo"
+LoadingSelectCharacter: "Trocar personagem"
+RechargeSelect: "Recarregar"
+RepairTool: "Ferramenta"
