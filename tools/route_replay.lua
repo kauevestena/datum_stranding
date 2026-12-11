@@ -64,7 +64,7 @@ if from and from ~= "" then
   end
   d.node = best
 end
-local MARGINS = { sightM = 1, fovDeg = 5, seconds = 0.5, noiseM = 1 }
+local MARGINS = { sightM = 1, fovDeg = 5, seconds = 0.5, noiseM = 1, cornerM = 0.5 }
 local function context(margins)
   local ctx = R.context(def, level, margins)
   local ph = {}

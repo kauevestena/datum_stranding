@@ -26,7 +26,7 @@ local LEVEL = require('scripts.route_level')
 
 local Actor = types.Actor
 local ANT = 'ds_mutant_ant'
-local MARGINS = { sightM = 1, fovDeg = 5, seconds = 0.5, noiseM = 1 }
+local MARGINS = { sightM = 1, fovDeg = 5, seconds = 0.5, noiseM = 1, cornerM = 0.5 }
 local LATE = 1.0          -- seconds behind the plan before searching again
 local SPREAD = 2.0        -- the field of view widens by this many mean wanderings of an ant's facing
 local DRIFT = 3.0         -- metres along its learnt track an ant may stray from where the plan put it
@@ -611,9 +611,18 @@ local function beginEscape(why, threat)
   nextEscapeNode(threat, nearestNode(X), X)
 end
 
+local HIDES_EVERY = 20  -- seconds between re-workings of the hides from the ants as learnt
+local hidesT = 0
 local function search()
   local ph, missing = phases()
   if not ph then return nil, 'ant ' .. tostring(missing) .. ' off its patrol' end
+  if t - hidesT >= HIDES_EVERY then
+    -- The hides from the tracks the ants are seen to walk, not the straight
+    -- legs between their nodes (Hard: just south of the pump house was a
+    -- hide by the legs, and C2 saw the surveyor there from its corner).
+    hidesT = t
+    HIDES = R.hides(G, ctx)
+  end
   local st, what = stages()
   counts.searches = counts.searches + 1
   local clock = core.getRealTime()

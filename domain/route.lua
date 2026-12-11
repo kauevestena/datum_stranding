@@ -153,15 +153,33 @@ end
 -- run or walk so that no ant of the level, kept on its patrol, notices them.
 
 -- The pump house's walls as 2D segments, its doorway left open: they block
--- sight (the walls stand 2.6 m and more), not noise.
-function R.walls(def, widen)
+-- sight (the walls stand 2.6 m and more), not noise. widen opens the doorway
+-- wider on each side; corner shortens every wall at both ends, so a line of
+-- sight that only grazes a corner counts as clear (Hard: an ant 35 m east
+-- saw the surveyor just south of the house past its south-east corner).
+function R.walls(def, widen, corner)
   local c, sz = def.layout.pumpHouse.centerM, def.layout.pumpHouse.sizeM
   local x0, x1, y0, y1 = c[1] - sz[1] / 2, c[1] + sz[1] / 2, c[2] - sz[2] / 2, c[2] + sz[2] / 2
   local door = R.DOOR_HALF_M + (widen or 0)
-  return {
+  local walls = {
     { { x0, y0 }, { c[1] - door, y0 } }, { { c[1] + door, y0 }, { x1, y0 } },
     { { x1, y0 }, { x1, y1 } }, { { x1, y1 }, { x0, y1 } }, { { x0, y1 }, { x0, y0 } },
   }
+  local k = corner or 0
+  if k <= 0 then return walls end
+  local out = {}
+  for _, w in ipairs(walls) do
+    local a, b = w[1], w[2]
+    local dx, dy = b[1] - a[1], b[2] - a[2]
+    local l = math.sqrt(dx * dx + dy * dy)
+    -- The door's jambs stay where they are: only the house's corners move.
+    local ka = (a[2] == y0 and a[1] ~= x0 and a[1] ~= x1) and 0 or k
+    local kb = (b[2] == y0 and b[1] ~= x0 and b[1] ~= x1) and 0 or k
+    if l > ka + kb then
+      out[#out + 1] = { { a[1] + dx / l * ka, a[2] + dy / l * ka }, { b[1] - dx / l * kb, b[2] - dy / l * kb } }
+    end
+  end
+  return out
 end
 
 local function side(a, b, p) return (b[1] - a[1]) * (p[2] - a[2]) - (b[2] - a[2]) * (p[1] - a[1]) end
@@ -249,7 +267,7 @@ function R.context(def, level, margins)
   margins = margins or {}
   local enc = def.encounter
   local ctx = {
-    ants = {}, walls = R.walls(def, margins.doorM or 0),
+    ants = {}, walls = R.walls(def, margins.doorM or 0, margins.cornerM or 0),
     sight = (enc.difficulties[level].sightM or 0) + (margins.sightM or 0),
     half = math.rad(enc.creatureCommon.fieldOfViewDeg / 2 + (margins.fovDeg or 0)),
     cos = math.cos(math.rad(enc.creatureCommon.fieldOfViewDeg / 2 + (margins.fovDeg or 0))),
