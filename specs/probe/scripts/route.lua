@@ -70,6 +70,7 @@ local BOLDER_AFTER = 180
 -- from where it noticed it cannot strike before the dwell ends (R.caught,
 -- with 2 m spare over its reach); the surveyor then escapes, running faster.
 local CHASE = { pursue = PURSUE, reach = REACH + 2, windup = WINDUP }
+local WAYPOINT_M = 60
 local BOLD = R.context(def, LEVEL, { noiseM = MARGINS.noiseM, seconds = MARGINS.seconds, fovDeg = MARGINS.fovDeg })
 BOLD.sight, BOLD.ants, BOLD.slow = 20, ctx.ants, ctx.slow
 local noWaySince = nil   -- when the searches at this spot started finding no way
@@ -646,14 +647,43 @@ local function search()
       { horizon = HORIZON, chase = CHASE })
     if a then acts, T, named, chased = a, T2, what .. '-chased', true end
   end
+  if not acts and id and not marksDone[id] and HIDES[cur] and noWaySince and t - noWaySince >= BOLDER_AFTER then
+    -- Far from the mark after an escape, with no hide nearer it in reach:
+    -- unnoticed to any spot WAYPOINT_M nearer it, hide or not; from there
+    -- the shelter (bold if it must) takes it on (Hard, P05 after an escape
+    -- home: by P03's spot to the pump house, as the tour goes).
+    DIST_TO[id] = DIST_TO[id] or R.distances(G, G.at[id])
+    local goal, any = {}, false
+    for n, dd in pairs(DIST_TO[id]) do
+      if dd < DIST_TO[id][cur] - WAYPOINT_M then goal[n], any = true, true end
+    end
+    if any then
+      local a, T2 = R.search(G, ctx, cur, ph, { { goal = goal } }, { horizon = HORIZON })
+      if a then acts, T, named = a, T2, what .. '-waypoint' end
+    end
+  end
   if acts then what = named end
   if not acts and not HIDES[cur] then
     -- Caught out in the open (behind the plan, an ant early): into the
     -- nearest hide, with the margins if it can, without them if it must;
     -- else home to the refuge, noticed if no ant can catch it on the way.
     st, what = { { goal = HIDES } }, what .. '-shelter'
-    acts, T = R.search(G, ctx, cur, ph, st, { horizon = 30 })
+    -- Hides on towards the mark (the next one's) come first when bold.
+    local on = nil
+    if id and not marksDone[id] and DIST_TO[id] then
+      on = {}
+      for n in pairs(HIDES) do
+        if DIST_TO[id][n] and DIST_TO[id][n] < DIST_TO[id][cur] then on[n] = true end
+      end
+      acts, T = R.search(G, ctx, cur, ph, { { goal = on } }, { horizon = 30 })
+      if acts then what = what .. '-on' end
+    end
+    if not acts then acts, T = R.search(G, ctx, cur, ph, st, { horizon = 30 }) end
     if not acts then acts, T = R.search(G, BARE, cur, ph, st, { horizon = 30 }) end
+    if not acts and on then
+      acts, T = R.search(G, BOLD, cur, ph, { { goal = on } }, { horizon = 30 })
+      if acts then what = what .. '-on-bold' end
+    end
     if not acts then
       acts, T = R.search(G, ctx, cur, ph, { { goal = { [G.at.beside] = true } } }, { horizon = HORIZON, chase = CHASE })
       if acts then what, chased = what .. '-home-chased', true end
