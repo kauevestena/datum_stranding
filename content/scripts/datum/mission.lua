@@ -56,6 +56,9 @@ local contentError = not contentOk and tostring(contentErrors[1]) or nil
 print(('DATUM_CONTENT ok=%s errors=%d%s'):format(tostring(contentOk), contentOk and 0 or #contentErrors,
   contentError and (' first=' .. contentError) or ''))
 local contentShown = false
+-- N06: a save this version cannot continue (another save version, another
+-- mission) starts no mission either; the player is told why.
+local loadRefused = nil
 
 local CAN_SAVE, CANNOT_SAVE = -1, 1
 
@@ -105,7 +108,9 @@ end
 -- Saving is allowed exactly while the player is protected, or while a
 -- checkpoint autosave is being written.
 local function updateSaving(player)
-  local value = (autosave or M.canSave(def, enu(player.position))) and CAN_SAVE or CANNOT_SAVE
+  -- No mission (content that failed its check, a save this version refused):
+  -- no save either, so the refused save is not overwritten by an empty one.
+  local value = state and (autosave or M.canSave(def, enu(player.position))) and CAN_SAVE or CANNOT_SAVE
   if value == allowed then return end
   world.mwscript.getGlobalVariables(player).chargenstate = value
   allowed = value
@@ -278,10 +283,16 @@ end
 
 local function onUpdate(dt)
   local player = world.players[1]
-  if player and contentError and not contentShown then
+  if player and (contentError or loadRefused) and not contentShown then
     contentShown = true
-    player:sendEvent('DatumContentInvalid', { error = contentError })
+    if contentError then
+      player:sendEvent('DatumBlocked', { key = 'content.invalid', args = { error = contentError } })
+    else
+      player:sendEvent('DatumBlocked', { key = loadRefused == 'WRONG_MISSION' and 'save.refused.mission'
+        or 'save.refused.version' })
+    end
   end
+  if player and not state then updateSaving(player) end
   if not player or not state then return end
   if not entrySaved then
     entrySaved = true
@@ -417,6 +428,12 @@ return {
       state, events = M.load(def, data and data.mission)
       if not state then
         print('DATUM_MISSION load refused reason=' .. tostring(events))
+        if data and data.mission then
+          -- The mission in the save cannot be continued: no mission now.
+          loadRefused, contentShown, allowed = tostring(events), false, nil
+          return
+        end
+        -- A save from before the mission had any state: a new mission.
         state, events = M.new(def), {}
       end
       commandId = data and data.commandId or 0
