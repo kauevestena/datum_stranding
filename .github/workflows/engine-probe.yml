@@ -80,7 +80,9 @@ jobs:
   # M4a.3 and M4a.5: the whole survey from the road spawn to the submission at
   # B01 with the ants of the level on patrol, no weapon drawn and no kill
   # (tools/omw_probe.sh --route). Easy in both locales; Medium, about ten
-  # minutes of game time with its waits, in English.
+  # minutes of game time with its waits, in English. M6.4 (N08): each Easy
+  # run's quick save after the delivery is loaded again in the other language
+  # and its debrief checked again.
   route:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -90,9 +92,11 @@ jobs:
         include:
           - level: easy
             locale: en
+            other: pt_BR
             seconds: 600
           - level: easy
             locale: pt_BR
+            other: en
             seconds: 600
           - level: medium
             locale: en
@@ -123,6 +127,9 @@ jobs:
           echo "$TEMPLATE_SHA256  example-suite/game_template/data/template.omwgame" | sha256sum -c -
       - name: Route on ${{ matrix.level }} (${{ matrix.locale }})
         run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out route-${{ matrix.level }} --locale ${{ matrix.locale }} --display xvfb --seconds ${{ matrix.seconds }} --route ${{ matrix.level }}
+      - name: The save loaded in ${{ matrix.other }}
+        if: matrix.other
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out reload-${{ matrix.level }} --locale ${{ matrix.other }} --display xvfb --seconds 120 --route ${{ matrix.level }} --load route-${{ matrix.level }}/data/openmw/saves
       - name: Keep the log
         if: always()
         uses: actions/upload-artifact@v4
@@ -131,6 +138,8 @@ jobs:
           path: |
             route-*/boot.log
             route-*/*.png
+            reload-*/boot.log
+            reload-*/*.png
 
   # M6.1 (N01): the distributable slice. Builds the package, unpacks its
   # archive somewhere else, checks its manifest and plays the Easy route on
@@ -175,6 +184,8 @@ jobs:
           (cd "$RUNNER_TEMP/play/datum-stranding" && sha256sum --quiet -c MANIFEST.sha256)
       - name: Easy route on the package, offline
         run: tools/omw_probe.sh --package "$RUNNER_TEMP/play/datum-stranding" --out route-package --locale en --display xvfb --seconds 600 --route easy --offline
+      - name: Its save loaded in Portuguese, offline (M6.4)
+        run: tools/omw_probe.sh --package "$RUNNER_TEMP/play/datum-stranding" --out reload-package --locale pt_br --display xvfb --seconds 120 --route easy --offline --load route-package/data/openmw/saves
       - name: Title screen, credits and the engine's menus on the package, offline (M6.2, M6.3)
         run: |
           set -euo pipefail
@@ -206,6 +217,8 @@ jobs:
           path: |
             route-package/boot.log
             route-package/*.png
+            reload-package/boot.log
+            reload-package/*.png
             menu-*/boot.log
             menu-*/*.png
       - name: Keep the archive

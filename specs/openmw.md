@@ -442,7 +442,7 @@ The first M6 PR builds the thing a player unpacks, and checks it the way N01 ask
 - **Its own profile.** `play.sh` writes the profile's `openmw.cfg` for wherever the directory is, copies the settings once and runs the engine with `XDG_CONFIG_HOME` and `XDG_DATA_HOME` inside `DATUM_PROFILE` (default `~/.local/share/datum-stranding`). It never reads or writes `~/.config/openmw`, so an OpenMW installation on the same machine is neither needed nor touched.
 - **The check.** `tools/omw_probe.sh --package DIR` runs a probe on the package's engine, template, slice and domain, with nothing from the checkout but the probe scripts. `--offline` runs the engine in a network namespace of its own (`unshare -rn`, or through `sudo` where unprivileged namespaces are off, as on CI's Ubuntu 24.04), and fails rather than run online. On a package the probe also requires the content list exactly as shipped (`template.omwgame`, `datum.omwaddon`, `datum.omwscripts`, then the probe's) and that every resource the engine could not find is one of the template's eight known gaps (its weather meshes, energy-bar textures and `hu_male.dds`), none of the slice's. The probe's own settings now replace the package's resolution, window and locale lines instead of repeating them: the engine refuses a setting given twice (`duplicate setting: [Video] resolution x`), which ended the first packaged run at once.
 - **On CI.** The `package` job builds the package, unpacks its archive in another directory, checks the manifest and plays the Easy route on it offline, the delivery, debrief and reload included; it keeps the captures and, for 14 days, the archive.
-- **Not covered here.** The probes run muted (`--no-sound`), and CI and this container are not a clean desktop: audio in the shipping build and a launch on another machine stay for M6.5's fresh-profile runs. The main menu still showed the template's title and credits until M6.2.
+- **Not covered here.** The probes run muted (`--no-sound`), and CI and this container are not a clean desktop: audio in the shipping build and a launch on another machine stay for M6.6's fresh-profile runs. The main menu still showed the template's title and credits until M6.2.
 
 | Check | Result |
 | --- | --- |
@@ -475,13 +475,29 @@ The third M6 PR puts the engine's own text in Portuguese: the options window and
 - **The calendar.** The engine's Morrowind layer (`resources/vfs-mw`) replaces the English month and day names with that game's own. The slice ships `Calendar/en.yaml` with the engine's plain months and days over it, so no other world's calendar shows.
 - **Two languages listed.** The options window lists every language the engine finds a file for. The package leaves out the engine's German, French, Polish, Russian and Swedish files, so the list is English and Portuguese, as L01 asks. The engine names them in the current language ("inglês", "português (Brasil)"), not each in its own as L01 says: the list is the engine's. The engine also lists and stores the language in lower case (`pt_br`), from its file names. `play.sh` and the probe take `pt_br` as Portuguese, and CI tests that spelling.
 - **The check.** The title screen probe now also prints `OMWEngine`'s `SettingsWindow` and `SaveGameDenied` strings in its language, and opens Options for a capture. It fails unless they are `Opções` and `Não é possível salvar o jogo agora.` in Portuguese, and `Options` and `The game cannot be saved right now.` in English. The CI package job runs it for `en` and `pt_br` and runs `check_engine_l10n.py`. It also requires that the package offers only `en` and `pt_BR`.
-- **Left.** The Prefs page keeps the engine's own Difficulty slider, which is not the slice's difficulty (that one is in the pause menu, Esc); the engine offers no way to hide it. The native-speaker review of these strings is M6.5's.
+- **Left.** The Prefs page keeps the engine's own Difficulty slider, which is not the slice's difficulty (that one is in the pause menu, Esc); the engine offers no way to hide it. The native-speaker review of these strings is M6.6's.
 
 | Check | Result |
 | --- | --- |
 | `check_engine_l10n.py` | 456 pt-BR strings match the engine's English keys and placeholders; a removed `Yes`, an extra key and a dropped `{file}` each fail it. |
 | Title screen probe, package offline | `en`: `DATUM_MENU engine options=Options refusal=The game cannot be saved right now.`; `pt_br`: `options=Opções refusal=Não é possível salvar o jogo agora.`; title, roll (30 s) and options captured in both. [Captures](evidence/m6/engine-menus.jpg): Options in English and in Portuguese, and the language list. The full pt-BR probe passed too (`DATUM_SAVE refused ok=true`). |
 | Package | 1109 files: the engine's other languages left out; `l10n` files `en.yaml`, `pt_BR.yaml` and the engine's `gmst.yaml` only. `play.sh`: `pt_br` and `pt_BR` give the Portuguese title screen, `en` and `de` the English one. |
+
+## M6.4 Languages across saves (11 December 2026)
+
+The fourth M6 PR checks N08's last clause: a save and a frozen report made in one language render fully in the other.
+
+- **The check.** `tools/omw_probe.sh --route LEVEL --load SAVE` starts the engine on a save instead of a new game. SAVE is an `.omwsave` or a directory, such as another run's `data/openmw/saves`, from which the newest save is taken. The engine's save folders have spaces in their names, so the probe loads a copy from its own directory. On a route's own quick save, made after the delivery, `route.lua` resumes at the step after its quick load. It compares the debrief's figures, the protagonist and the journal's entries with the ones it kept from the run, and requires every debrief line to be rendered: text, not its key, and no `{placeholder}` left. The wrapper then requires the debrief title in the language of `--locale` and fails if a new game ran instead.
+- **What it showed.** The frozen report keeps the run's data, not its text (`domain/debrief.lua`). After the load, the debrief, the journal and the HUD are drawn again in the language of the moment, with the protagonist's forms (L07). In Portuguese the English run's closing reads "Agrimensora, os números chegaram." Nothing in the save is in a language.
+- **On CI.** Each Easy route job loads its save in the other language: the English run's in Portuguese and the Portuguese run's in English. The package job loads the offline Easy run's save in `pt_br`, offline. The checks before the load also gained the rendered lines and the debrief title, so every route run checks them in its own language too.
+
+| Check | Result |
+| --- | --- |
+| Easy, English, then its save in Portuguese (repo) | `delivery open ok=true ... gender=fem unrendered=0`, `delivery title Survey report · Relay Valley`; after the load in pt-BR: `delivery reload ok=true same=true sig=110.0\|A01\|5\|96.2\|5\|24\|fem offered=false unrendered=0 journal=true`, `delivery title Relatório do levantamento · Vale da Repetidora`, `done ok=true`. |
+| Easy, Portuguese, then its save in English (repo) | `delivery open ok=true ... gender=fem unrendered=0`, `delivery title Relatório do levantamento · Vale da Repetidora`; after the load in English: `delivery reload ok=true same=true ... unrendered=0 journal=true`, `delivery title Survey report · Relay Valley`, `done ok=true`. |
+| Package, offline: Easy in English, then its save in `pt_br` | The route as in M6.1, then after the load in `pt_br`: the package's content list and its 8 known template gaps only, `delivery reload ok=true same=true ... unrendered=0 journal=true`, `delivery title Relatório do levantamento · Vale da Repetidora`, `done ok=true`. |
+
+[Captures](evidence/m6/save-languages.jpg): the debrief of each run and the same report after the load in the other language.
 
 ## Candidate interfaces and required proofs
 

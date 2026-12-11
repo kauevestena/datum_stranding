@@ -24,12 +24,16 @@
 #                     or fail when this machine cannot make one
 #   --menu            run the title screen probe instead (M6.2): the main menu
 #                     and the credits roll in --locale, captured (needs xvfb)
+#   --load SAVE       with --route: start from SAVE (an .omwsave, or the newest
+#                     under a directory, such as another run's data/openmw/saves)
+#                     instead of a new game (M6.4): a route's own quick save
+#                     after the delivery reopens the debrief and is checked again
 #
 # Writes nothing outside the output directory. Exits 0 only when every
 # DATUM_* marker the probe promises is present and the domain self-test passed.
 set -euo pipefail
 
-usage() { sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 [ $# -ge 2 ] || usage
 package=""
 if [ "$1" = --package ]; then
@@ -38,7 +42,7 @@ else
   engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd)
 fi
 shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -49,6 +53,7 @@ while [ $# -gt 0 ]; do
     --route) route=$2; shift 2 ;;
     --offline) offline=1; shift ;;
     --menu) menu=1; shift ;;
+    --load) load=$2; shift 2 ;;
     *) usage ;;
   esac
 done
@@ -138,6 +143,16 @@ echo "engine version:  $(tr '\n' ' ' < "$engine/resources/version")"
 
 log="$out/boot.log"
 skipmenu=--skip-menu; [ "$menu" = 1 ] && skipmenu=""
+if [ -n "$load" ]; then
+  [ -n "$route" ] || { echo "--load needs --route"; exit 2; }
+  [ -d "$load" ] && load=$(find "$load" -name '*.omwsave' -printf '%T@ %p\n' | sort -n | tail -n 1 | cut -d' ' -f2-)
+  [ -f "$load" ] || { echo "NO SAVE TO LOAD"; exit 1; }
+  # The engine's own save folders have spaces in their names (" - 1"): the
+  # save is loaded from a copy in the run's directory.
+  echo "load:            $load"
+  cp "$load" "$out/load.omwsave"
+  skipmenu="--load-savegame $out/load.omwsave"
+fi
 run_engine() {
   XDG_CONFIG_HOME="$out/config" XDG_DATA_HOME="$out/data" LIBGL_ALWAYS_SOFTWARE=1 \
     timeout -k 5 "$seconds" $netns "$engine/openmw" $skipmenu --no-sound --no-grab > "$log" 2>&1 || true
@@ -241,6 +256,15 @@ fi
 if [ -n "$route" ]; then
   grep "DATUM_ROUTE done" "$log" || true
   grep -q "DATUM_ROUTE done ok=true level=$route " "$log" || { echo "ROUTE NOT COMPLETED: $route"; exit 1; }
+  # M6.4: the debrief in the run's language; after --load, reopened from the
+  # save and checked again (a save from the other language's run included).
+  case "$locale" in [Pp][Tt]*) title="Relatório do levantamento" ;; *) title="Survey report" ;; esac
+  grep -q "DATUM_ROUTE delivery title $title" "$log" || { echo "DEBRIEF NOT IN $locale"; exit 1; }
+  if [ -n "$load" ]; then
+    grep -q "DATUM_ROUTE delivery load ok=true reloaded=true" "$log" || { echo "SAVE NOT LOADED: $load"; exit 1; }
+    grep -q "DATUM_ROUTE delivery reload ok=true" "$log" || { echo "DEBRIEF NOT THE SAME AFTER THE LOAD"; exit 1; }
+    if grep -q "DATUM_ROUTE delivery open " "$log"; then echo "A NEW GAME RAN INSTEAD OF THE LOAD"; exit 1; fi
+  fi
   exit 0
 fi
 
