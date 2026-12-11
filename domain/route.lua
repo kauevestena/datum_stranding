@@ -849,7 +849,10 @@ function R.escape(G, from, X, antX, opts)
   local bestPath, bestLead, bestScore = nil, nil, nil
   for v, d in pairs(dist) do
     local far = nearest(G.nodes[v])
-    if v ~= from and (far >= farM or v == opts.refuge) then
+    -- The end it already runs for stays one 8 m nearer an ant: a patrolling
+    -- ant walking past 30 m from it dropped the pump house mid-escape, and
+    -- the way flipped to the north-east past the hunter (Survival).
+    if v ~= from and (far >= farM or v == opts.refuge or (v == opts.keep and far >= farM - 8)) then
       local lead, m = math.huge, v
       while m and m ~= from do
         lead = math.min(lead, nearest(G.nodes[m]) / antMps - dist[m] / runMps)

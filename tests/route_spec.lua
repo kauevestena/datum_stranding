@@ -381,6 +381,11 @@ describe("route", function()
       assert.are.same({ 3 }, R.escape(H2, 1, { 0, 0 }, { 0, -50 }, { antMps = 4, keep = 3 }))
       -- Unless east is far better (the ant now nearer the west end).
       assert.are.same({ 2 }, R.escape(H2, 1, { 0, 0 }, { -20, -30 }, { antMps = 4, keep = 3 }))
+      -- An ant come 25 m from the west end keeps it an end, only while
+      -- running for it.
+      local others = { { -45, 25 } }
+      assert.are.same({ 2 }, R.escape(H2, 1, { 0, 0 }, { 0, -50 }, { antMps = 4, others = others }))
+      assert.are.same({ 3 }, R.escape(H2, 1, { 0, 0 }, { 0, -50 }, { antMps = 4, others = others, keep = 3, keepS = 20 }))
     end)
 
     it("escapes off a known trap", function()
