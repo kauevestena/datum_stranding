@@ -1326,7 +1326,14 @@ local function persistSteps(steps)
   visitStep(steps, { label = 'pause-exposed', key = 'Escape', which = 'menu', keys = { 'Escape' }, shot = 'menu-exposed',
     check = function(_, mode) return mode == 'MainMenu', 'mode=' .. tostring(mode) end })
   -- Stats changed during a pursuit: Medium to Hard while C1 chases.
+  -- C1 held on its spot, facing the player, until it pursues: sent back to
+  -- patrol it may turn towards its next node first.
   table.insert(steps, { dur = 10.0, start = function() enc('place', { id = 'C1', at = A0, towards = P0, node = 1 }) end,
+    tick = function()
+      if not encMode.pursue and t - stepStart >= 0.5 and (t - stepStart) % 1.0 < 0.1 then
+        enc('place', { id = 'C1', at = A0, towards = P0, node = 1 })
+      end
+    end,
     done = function() return encMode.pursue ~= nil end })
   table.insert(steps, { dur = 1.0, start = function() enc('level', { level = 'hard' }) end })
   table.insert(steps, { dur = 0.1, start = function() persist('live', { id = 'C1' }) end })
