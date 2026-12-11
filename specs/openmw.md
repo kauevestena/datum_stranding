@@ -480,7 +480,7 @@ The third M6 PR puts the engine's own text in Portuguese: the options window and
 | Check | Result |
 | --- | --- |
 | `check_engine_l10n.py` | 456 pt-BR strings match the engine's English keys and placeholders; a removed `Yes`, an extra key and a dropped `{file}` each fail it. |
-| Title screen probe, package offline | `en`: `DATUM_MENU engine options=Options refusal=The game cannot be saved right now.`; `pt_br`: `options=Opções refusal=Não é possível salvar o jogo agora.`; title, roll (30 s) and options captured in both. [Captures](evidence/m6/engine-menus.jpg): Options in each language, and the language list. |
+| Title screen probe, package offline | `en`: `DATUM_MENU engine options=Options refusal=The game cannot be saved right now.`; `pt_br`: `options=Opções refusal=Não é possível salvar o jogo agora.`; title, roll (30 s) and options captured in both. [Captures](evidence/m6/engine-menus.jpg): Options in English and in Portuguese, and the language list. The full pt-BR probe passed too (`DATUM_SAVE refused ok=true`). |
 | Package | 1109 files: the engine's other languages left out; `l10n` files `en.yaml`, `pt_BR.yaml` and the engine's `gmst.yaml` only. `play.sh`: `pt_br` and `pt_BR` give the Portuguese title screen, `en` and `de` the English one. |
 
 ## Candidate interfaces and required proofs
