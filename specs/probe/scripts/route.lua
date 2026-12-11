@@ -659,20 +659,30 @@ local function search()
       { horizon = HORIZON, chase = CHASE })
     if a then acts, T, named, chased = a, T2, what .. '-chased', true end
   end
-  if not acts and id and not marksDone[id] and HIDES[cur] and noWaySince
-      and t - noWaySince >= (waypointFor == id and RELAX_AFTER or BOLDER_AFTER) then
+  -- Home with every mark done (Hard: in the pump house after P05 for half
+  -- an hour): a way home no noticing ant can catch.
+  if not acts and not id and HIDES[cur] and noWaySince and t - noWaySince >= BOLD_AFTER then
+    local a, T2 = R.search(G, ctx, cur, ph, { { goal = { [G.at.beside] = true } } }, { horizon = HORIZON, chase = CHASE })
+    if a then acts, T, named, chased = a, T2, what .. '-chased', true end
+  end
+  -- Towards the mark, or home: the distances to it.
+  local key = id or 'home'
+  if id and not marksDone[id] then DIST_TO[id] = DIST_TO[id] or R.distances(G, G.at[id]) end
+  local toward = (not id and DIST) or (not marksDone[id] and DIST_TO[id]) or nil
+  if not acts and toward and HIDES[cur] and noWaySince
+      and t - noWaySince >= (waypointFor == key and RELAX_AFTER or BOLDER_AFTER) then
     -- Far from the mark after an escape, with no hide nearer it in reach:
     -- unnoticed to any spot WAYPOINT_M nearer it, hide or not; from there
     -- the shelter (bold if it must) takes it on (Hard, P05 after an escape
-    -- home: by P03's spot to the pump house, as the tour goes).
-    DIST_TO[id] = DIST_TO[id] or R.distances(G, G.at[id])
+    -- home: by P03's spot to the pump house, as the tour goes). Home the
+    -- same, the other way.
     local goal, any = {}, false
-    for n, dd in pairs(DIST_TO[id]) do
-      if dd < DIST_TO[id][cur] - WAYPOINT_M then goal[n], any = true, true end
+    for n, dd in pairs(toward) do
+      if dd < toward[cur] - WAYPOINT_M then goal[n], any = true, true end
     end
     if any then
       local a, T2 = R.search(G, ctx, cur, ph, { { goal = goal } }, { horizon = HORIZON })
-      if a then acts, T, named, onward, waypointFor = a, T2, what .. '-waypoint', true, id end
+      if a then acts, T, named, onward, waypointFor = a, T2, what .. '-waypoint', true, key end
     end
   end
   if acts then what = named end
@@ -683,10 +693,10 @@ local function search()
     st, what = { { goal = HIDES } }, what .. '-shelter'
     -- Hides on towards the mark (the next one's) come first when bold.
     local on = nil
-    if id and not marksDone[id] and DIST_TO[id] then
+    if toward then
       on = {}
       for n in pairs(HIDES) do
-        if DIST_TO[id][n] and DIST_TO[id][n] < DIST_TO[id][cur] then on[n] = true end
+        if toward[n] and toward[n] < toward[cur] then on[n] = true end
       end
       acts, T = R.search(G, ctx, cur, ph, { { goal = on } }, { horizon = 30 })
       if acts then what = what .. '-on' end
