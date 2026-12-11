@@ -723,11 +723,21 @@ function R.sidestep(X, goal, traps, clearM)
   return best or goal, best and best ~= goal or nil
 end
 
+-- Distance from P to the segment AB, and the segment's nearest point.
+local function segDist(P, A, B)
+  local dx, dy = B[1] - A[1], B[2] - A[2]
+  local l2 = dx * dx + dy * dy
+  local u = l2 > 1e-12 and math.max(0, math.min(1, ((P[1] - A[1]) * dx + (P[2] - A[2]) * dy) / l2)) or 0
+  local qx, qy = A[1] + dx * u, A[2] + dy * u
+  return math.sqrt((qx - P[1]) ^ 2 + (qy - P[2]) ^ 2), { qx, qy }
+end
+
 -- A known trap on the paths: a node of the graph within clearM of its
 -- centre moves clearM + 0.4 m beside it, square to the path through the node
 -- (its first two neighbours), so no plan waits on the trap or aims into it.
--- The edges keep their ends; their lengths follow the moved node. Returns
--- the moved nodes.
+-- The edges keep their ends; their lengths follow the moved node. An edge
+-- still passing within clearM is split by a node beside the trap. Returns
+-- the moved and added nodes.
 function R.avoidTrap(G, c, clearM)
   clearM = clearM or R.TRAP_CLEAR_M
   local moved = {}
@@ -749,6 +759,35 @@ function R.avoidTrap(G, c, clearM)
       moved[#moved + 1] = i
     end
   end
+  -- An edge that still passes within the clearance (no node of it was near
+  -- the trap: Survival, T03 on the sheltered path between two nodes) gets a
+  -- node beside the trap, on the side the edge passes.
+  local r = clearM + 0.4
+  local split = {}
+  for a = 1, #G.nodes do
+    for b in pairs(G.adj[a]) do
+      if a < b then
+        local d, Q = segDist(c, G.nodes[a], G.nodes[b])
+        if d < clearM then split[#split + 1] = { a, b, Q } end
+      end
+    end
+  end
+  for _, e in ipairs(split) do
+    local a, b, Q = e[1], e[2], e[3]
+    local ox, oy = Q[1] - c[1], Q[2] - c[2]
+    local ol = math.sqrt(ox * ox + oy * oy)
+    if ol < 1e-6 then
+      -- Straight through the centre: to the edge's left.
+      local dx, dy = G.nodes[b][1] - G.nodes[a][1], G.nodes[b][2] - G.nodes[a][2]
+      ox, oy, ol = -dy, dx, math.max(math.sqrt(dx * dx + dy * dy), 1e-9)
+    end
+    G.nodes[#G.nodes + 1] = { c[1] + ox / ol * r, c[2] + oy / ol * r }
+    local k = #G.nodes
+    G.adj[k] = { [a] = true, [b] = true }
+    G.adj[a][b], G.adj[b][a] = nil, nil
+    G.adj[a][k], G.adj[b][k] = true, true
+    moved[#moved + 1] = k
+  end
   return moved
 end
 
@@ -761,14 +800,6 @@ end
 -- lead is over the nearest of them all at every node. opts.avoid: points
 -- (known traps) the way keeps opts.avoidM clear of, edge by edge. Returns
 -- the path's nodes after from, in order, and the lead in seconds.
-local function segDist(P, A, B)
-  local dx, dy = B[1] - A[1], B[2] - A[2]
-  local l2 = dx * dx + dy * dy
-  local u = l2 > 1e-12 and math.max(0, math.min(1, ((P[1] - A[1]) * dx + (P[2] - A[2]) * dy) / l2)) or 0
-  local ex, ey = A[1] + dx * u - P[1], A[2] + dy * u - P[2]
-  return math.sqrt(ex * ex + ey * ey)
-end
-
 function R.escape(G, from, X, antX, opts)
   opts = opts or {}
   local runMps, antMps, farM = opts.runMps or R.RUN_MPS, opts.antMps or 4, opts.farM or 30

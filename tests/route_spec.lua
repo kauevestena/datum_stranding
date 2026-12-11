@@ -191,6 +191,17 @@ describe("route", function()
     end
   end)
 
+  it("splits an edge that passes a trap between its nodes", function()
+    local G = { nodes = { { 0, 0 }, { 10, 0 } }, adj = { { [2] = true }, { [1] = true } } }
+    local moved = R.avoidTrap(G, { 5, 0.3 })
+    assert.are.same({ 3 }, moved)
+    assert.is_nil(G.adj[1][2])
+    assert.is_true(G.adj[1][3] and G.adj[3][2])
+    -- The new node stands beside the trap on the side the edge passed.
+    assert.is_near(5, G.nodes[3][1], 1e-9)
+    assert.is_near(0.3 - R.TRAP_CLEAR_M - 0.4, G.nodes[3][2], 1e-9)
+  end)
+
   describe("timed routes", function()
     local G, ctx, zero, hides
     local MARGINS = { sightM = 1, fovDeg = 5, seconds = 0.5, noiseM = 1 }
