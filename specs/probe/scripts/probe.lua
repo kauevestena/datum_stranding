@@ -1,6 +1,7 @@
 -- Test-only player probe (M0a): third person, localization and ENU
 -- calibration. Prints DATUM_* markers to the log. Never ships.
 local camera = require('openmw.camera')
+local storage = require('openmw.storage')
 local core = require('openmw.core')
 local input = require('openmw.input')
 local interfaces = require('openmw.interfaces')
@@ -105,8 +106,9 @@ local STEPS = {
   -- No vanity camera: after 30 s without input it orbits the player and the
   -- evidence shots would look the wrong way (M0b.1 finding).
   { dur = 1.0, start = function()
+      -- The game, not the probe, puts the camera in third person: checked in
+      -- DATUM_PROBE below.
       types.Player.setControlSwitch(self, types.Player.CONTROL_SWITCH.VanityMode, false)
-      camera.setMode(camera.MODE.ThirdPerson)
     end },
   -- M0a.2: a new game starts at the entry spawn (content/scripts/datum/bootstrap.lua).
   -- Calibration then runs from B01, in the flat clearing.
@@ -122,8 +124,9 @@ local STEPS = {
   { dur = 0.5, start = function()
       origin = pos()
       local weather = core.weather.getCurrent(self.cell)
-      print(('DATUM_PROBE cell=%s thirdPerson=%s controls=%s combat=%s weather=%s hour=%.2f'):format(
+      print(('DATUM_PROBE cell=%s thirdPerson=%s shoulder=%s controls=%s combat=%s weather=%s hour=%.2f'):format(
         tostring(self.cell), tostring(camera.getMode() == camera.MODE.ThirdPerson),
+        tostring(storage.playerSection('SettingsOMWCameraThirdPerson'):get('viewOverShoulder')),
         type(interfaces.Controls), type(interfaces.Combat), weather and weather.recordId or 'none',
         (core.getGameTime() / 3600) % 24))
       l10nReport()
