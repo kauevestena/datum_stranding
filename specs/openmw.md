@@ -402,8 +402,8 @@ The first M5 PR shows the report. The domain already guarded the submission (one
 
 | Check | Result |
 | --- | --- |
-| Easy (en) | Passed locally: `DATUM_ROUTE delivery open ok=true fence=110.0 alt=A01 altGood=5 altLongest=96.2 accepted=5 lines=25`, `close ok=true key=Tab waited=0.3`, `again ok=true results=0 reports=0`, `save ok=true`, `load ok=true reloaded=true`, `reload ok=true same=true`, then `done ok=true level=easy seconds=178 ... delivery=true`. [Capture](evidence/m5/debrief.jpg). |
-| Easy (pt-BR) | PT_RESULT |
+| Easy (en) | Passed locally: `DATUM_ROUTE delivery open ok=true fence=110.0 alt=A01 altGood=5 altLongest=96.2 accepted=5 lines=25`, `close ok=true key=Tab waited=0.3`, `again ok=true results=0 reports=0`, `save ok=true`, `load ok=true reloaded=true`, `reload ok=true same=true`, then `done ok=true level=easy seconds=178 ... delivery=true`. Its capture showed a Medium row of 0 min 0 s, the start's default held for a fraction of a second, now left out, and gaps under the paragraphs, now closed. |
+| Easy (pt-BR) | Passed locally: the same figures (`fence=110.0 alt=A01 altGood=5 altLongest=96.2 accepted=5 lines=24`, no Medium row), every check `ok=true`, `done ok=true level=easy seconds=177 ... delivery=true`. [Capture](evidence/m5/debrief.jpg): the Portuguese paragraphs fit their column. |
 
 ## Candidate interfaces and required proofs
 
