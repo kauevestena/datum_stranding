@@ -431,6 +431,30 @@ end
 
 -- The phases for a search: nil when an ant of the level is not on its
 -- patrol, or not seen, so the ants cannot be foretold.
+-- A clock ant's phase: the seconds since its lap began, unless it was last
+-- seen metres from where its last lap puts it then. Then the point of that
+-- lap within 8 s nearest where it was seen, nearer the clock on a tie: a lap
+-- runs a few seconds slower or faster than the last, and the clock alone
+-- read C2 5.8 m behind it for a quarter of a lap (Survival: it rounded its
+-- corner by the pump house late, looking at P04).
+local function clockPhase(c, L)
+  local p = (t - L.clockT) % c.loop
+  if not L.X or not L.seenT then return p end
+  local ago = t - L.seenT
+  local ps = p - ago
+  local predD = distH((R.antAt(c, ps)), L.X)
+  if predD <= 1.5 then return p end
+  local bestQ, bestD, bestScore = ps, predD, predD
+  for k = -32, 32 do
+    local q = ps + k * 0.25
+    local d = distH((R.antAt(c, q)), L.X)
+    local score = d + 0.1 * math.abs(k * 0.25)
+    if score < bestScore then bestQ, bestD, bestScore = q, d, score end
+  end
+  if bestD < predD - 1.0 then return (bestQ + ago) % c.loop end
+  return p
+end
+
 local function phases()
   local out = {}
   for i, ant in ipairs(ctx.ants) do
@@ -445,7 +469,7 @@ local function phases()
       return nil, ant.id
     elseif CLOCK[i] and L.clockT then
       ctx.ants[i] = CLOCK[i]
-      out[i] = t - L.clockT
+      out[i] = clockPhase(CLOCK[i], L)
     else
       local m = ANTS[i]
       ctx.ants[i] = m
