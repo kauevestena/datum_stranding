@@ -368,8 +368,9 @@ local function encounterSteps(steps)
     table.insert(steps, { dur = 1.0, start = function() enc('level', { level = l[1] }) end })
     table.insert(steps, { dur = 0.1, start = function() enc('population', { expect = l[2] }) end })
   end
-  -- Pursuit: the player stands 28 m from the centre, C1 20 m beyond, facing them.
-  local P0, A0 = { -22, 18, 0 }, { -38, 30, 0 }
+  -- Pursuit: the player stands 28 m from the centre, C1 21 m beyond, facing
+  -- them (clear of the boulder before retreat node 2, at -38.9, 30.0).
+  local P0, A0 = { -22, 18, 0 }, { -35, 34, 0 }
   table.insert(steps, { dur = 1.0, start = function()
       health.base, health.current = 100, 100
       stand(P0, A0, 25)
@@ -1290,7 +1291,7 @@ local function persistSteps(steps)
       if not st.shot and t - stepStart > delay then st.shot = true print('DATUM_SHOT ' .. name) end
     end
   end
-  local P0, A0 = { -22, 18, 0 }, { -38, 30, 0 }
+  local P0, A0 = { -22, 18, 0 }, { -35, 34, 0 }   -- as in the encounter steps, clear of the boulder
   local FAR = { 255, 20, 0 }   -- beyond B01's 250 m range
   local B, OUT = { 0.7, 0, 0 }, { 5, 0, 0 }   -- within B01's 1 m install radius, clear of the station's column, and 5 m away: outside its 3 m setup radius
   local before
