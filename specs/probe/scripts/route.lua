@@ -73,6 +73,8 @@ local CHASE = { pursue = PURSUE, reach = REACH + 2, windup = WINDUP }
 local WAYPOINT_M = 60
 local onward = false -- out at a waypoint: shelter on towards the mark, bold before back
 local waypointFor = nil -- the mark a waypoint was tried for: later tries need only RELAX_AFTER
+local waypointFrom = nil -- the hide a waypoint left from, and for what: { X, key }
+local bouncedFor = nil -- the mark (or 'home') a waypoint led back from to the same hide
 local BOLD = R.context(def, LEVEL, { noiseM = MARGINS.noiseM, seconds = MARGINS.seconds, fovDeg = MARGINS.fovDeg })
 BOLD.sight, BOLD.ants, BOLD.slow = 20, ctx.ants, ctx.slow
 -- Less bold first: Hard and Survival, C1 lingering at its corner by
@@ -690,6 +692,13 @@ local function search()
     end
   end
   if HIDES[cur] then onward = false end
+  -- Back at the hide a waypoint left from: the waypoint only bounced
+  -- (Survival: from the road to a spot on C3's loop and back, for 40
+  -- minutes). Then a wary way to the mark comes before another.
+  if HIDES[cur] and waypointFrom then
+    if distH(G.nodes[cur], waypointFrom.X) < 5 then bouncedFor = waypointFrom.key end
+    waypointFrom = nil
+  end
   -- The margins a plan was found with: the drift check holds it to the same.
   local acts, T, named, used = attempt(ctx, '')
   if not acts and HIDES[cur] and noWaySince and t - noWaySince >= RELAX_AFTER then
@@ -718,7 +727,18 @@ local function search()
   local key = id or 'home'
   if id and not marksDone[id] then DIST_TO[id] = DIST_TO[id] or R.distances(G, G.at[id]) end
   local toward = (not id and DIST) or (not marksDone[id] and DIST_TO[id]) or nil
-  if not acts and toward and HIDES[cur] and noWaySince
+  -- Wary: the mark and the way off it unseen at 28 m and then 20 m sight
+  -- (Survival, P04 from the road: no way at the full margins or chased at
+  -- any phase, one at 20 m at every phase tried in the replay).
+  local function wary()
+    if acts or not id or marksDone[id] or not HIDES[cur] or not noWaySince or t - noWaySince < BOLDER_AFTER then
+      return
+    end
+    local a, T2, c = bold(cur, ph, st, HORIZON)
+    if a then acts, T, named, used, bouncedFor = a, T2, what .. '-wary', c, nil end
+  end
+  if bouncedFor == key then wary() end
+  if not acts and toward and HIDES[cur] and noWaySince and bouncedFor ~= key
       and t - noWaySince >= (waypointFor == key and RELAX_AFTER or BOLDER_AFTER) then
     -- Far from the mark after an escape, with no hide nearer it in reach:
     -- unnoticed to any spot WAYPOINT_M nearer it, hide or not; from there
@@ -731,9 +751,13 @@ local function search()
     end
     if any then
       local a, T2 = R.search(G, ctx, cur, ph, { { goal = goal } }, { horizon = HORIZON })
-      if a then acts, T, named, onward, waypointFor = a, T2, what .. '-waypoint', true, key end
+      if a then
+        acts, T, named, onward, waypointFor = a, T2, what .. '-waypoint', true, key
+        waypointFrom = { X = { G.nodes[cur][1], G.nodes[cur][2] }, key = key }
+      end
     end
   end
+  wary()
   if not acts and not id and HIDES[cur] and noWaySince and t - noWaySince >= BOLDER_AFTER then
     -- Home bold, as a mark: unseen at 28 m and then 20 m sight (Survival: in
     -- the pump house after P05 for half an hour, with no way home at the
