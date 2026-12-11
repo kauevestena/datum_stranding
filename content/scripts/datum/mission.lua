@@ -46,6 +46,16 @@ local V = require('scripts.datum.valley')
 local M = require('domain.mission')
 local HUD = require('domain.hud')
 local def = require('domain.fixtures.relay_01')
+local Content = require('domain.validate')
+
+-- M6.6 (N07): the mission definition is checked before play. Content that
+-- fails starts no mission: no state, no saving, and the player is shown the
+-- first error (scripts/datum/hud.lua) instead.
+local contentOk, contentErrors = Content.validate(def)
+local contentError = not contentOk and tostring(contentErrors[1]) or nil
+print(('DATUM_CONTENT ok=%s errors=%d%s'):format(tostring(contentOk), contentOk and 0 or #contentErrors,
+  contentError and (' first=' .. contentError) or ''))
+local contentShown = false
 
 local CAN_SAVE, CANNOT_SAVE = -1, 1
 
@@ -268,6 +278,10 @@ end
 
 local function onUpdate(dt)
   local player = world.players[1]
+  if player and contentError and not contentShown then
+    contentShown = true
+    player:sendEvent('DatumContentInvalid', { error = contentError })
+  end
   if not player or not state then return end
   if not entrySaved then
     entrySaved = true
@@ -389,14 +403,16 @@ return {
     lastRestore = function() return lastRestore end,
   },
   engineHandlers = {
-    onInit = function() state = M.new(def) end,
+    onInit = function() if contentOk then state = M.new(def) end end,
     onUpdate = onUpdate,
     onPlayerAdded = function(player) allowed = nil updateSaving(player) end,
     onSave = function()
+      if not state then return nil end
       return { mission = M.save(state), commandId = commandId, station = station, lastBase = lastBase,
         entrySaved = entrySaved }
     end,
     onLoad = function(data)
+      if not contentOk then return end
       local events
       state, events = M.load(def, data and data.mission)
       if not state then

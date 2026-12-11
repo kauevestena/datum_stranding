@@ -67,6 +67,8 @@ jobs:
           echo "$TEMPLATE_SHA256  example-suite/game_template/data/template.omwgame" | sha256sum -c -
       - name: Probe (${{ matrix.locale }})
         run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out probe-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 900
+      - name: A mission definition that fails its check starts no mission (N07)
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out content-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 60 --broken-content
       - name: Keep the logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -76,6 +78,8 @@ jobs:
             probe-*/boot.log
             probe-*/markers.txt
             probe-*/*.png
+            content-*/boot.log
+            content-*/*.png
 
   # M4a.3 and M4a.5: the whole survey from the road spawn to the submission at
   # B01 with the ants of the level on patrol, no weapon drawn and no kill
