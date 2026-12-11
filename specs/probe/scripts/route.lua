@@ -31,6 +31,7 @@ local LATE = 1.0          -- seconds behind the plan before searching again
 local SPREAD = 2.0        -- the field of view widens by this many mean wanderings of an ant's facing
 local DRIFT = 3.0         -- metres along its learnt track an ant may stray from where the plan put it
 local DRIFT_HOLD = 0.5    -- seconds it must stay that far before the plan is dropped
+local PACE_FLOOR = 0.05   -- seconds a metre at the least: the metres of a corner an ant cuts
 local DOUBT_AHEAD = 8     -- seconds: a foretold sighting further ahead than this does not drop the plan yet
 local lastDoubtLog = nil
 local HORIZON = 120       -- seconds a search looks ahead
@@ -222,13 +223,13 @@ local function watch(list)
           if ds < 0 or ds >= 20 then
             L.span = { s = sp, t = t }
           elseif ds >= 2 then
-            -- A jump of 6 to 20 m is a corner the ant cuts: it lingers, turns
-            -- and goes on along the next leg, and the metres of the corner it
-            -- never walks take no time. Dropped, they kept the plain pace and
-            -- foretold C1 10 m behind after its (130, 118) corner on Hard,
-            -- lap after lap.
-            local lo = ds >= 6 and 0.02 or 1 / (1.3 * ctx.mps)
-            local pace = math.max(lo, math.min(1 / (0.1 * ctx.mps), (t - span.t) / ds))
+            -- At a corner the ant cuts it lingers, turns and goes on along
+            -- the next leg: its phase catches up over the metres of the corner
+            -- it never walks, in spans of a few metres or a jump of up to
+            -- 20 m, which take next to no time. A floor at 1.3 times the
+            -- patrol speed (or a dropped jump) foretold C1 9 m behind after
+            -- its (130, 118) corner on Hard, lap after lap.
+            local pace = math.max(PACE_FLOOR, math.min(1 / (0.1 * ctx.mps), (t - span.t) / ds))
             ant.pace = ant.pace or {}
             for k = math.floor(span.s), math.floor(span.s + ds) do
               local bin = k % math.ceil(ant.loop)
