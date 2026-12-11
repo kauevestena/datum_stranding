@@ -116,6 +116,17 @@ describe("route", function()
     assert.are.same({ 0, 1 }, dir)
   end)
 
+  it("looks both ways at a corner where an ant snaps round, not all the way round", function()
+    -- Facing north, about to face east: south-west of it, unseen either way.
+    local a = { id = "A", loop = 4, nodes = { { 0, 0 }, { 10, 0 } },
+      track = { [0] = { 0, 0, 0, 1, 0.5, 1, 0 }, [1] = { 0, 0, 1, 0, 0.5 }, [2] = { 1, 0, 1, 0, 0.5 }, [3] = { 2, 0, 1, 0, 0.5 } } }
+    local ctx = { ants = { a }, offsets = { 0 }, noise = { still = 0 }, sight = 30, cos = 0.5, walls = {}, mps = 1 }
+    a.mps = 1
+    assert.is_true(R.noticed(ctx, { 0, 10 }, "still", { 0.2 }, 0))  -- ahead
+    assert.is_true(R.noticed(ctx, { 10, 0.5 }, "still", { 0.2 }, 0)) -- along the next leg
+    assert.is_false(R.noticed(ctx, { -7, -7 }, "still", { 0.2 }, 0)) -- behind both
+  end)
+
   it("fits an ant's timeline to its measured lap, the unlearnt metres sharing what is left", function()
     local a = { loop = 10, pace = {} }
     for k = 0, 5 do a.pace[k] = 0.5 end -- 6 m learnt at 2 m/s: 3 s

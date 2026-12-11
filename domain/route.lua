@@ -275,6 +275,14 @@ end
 -- its heading. An ant may carry the track it was seen to walk (a.track: the
 -- position at each whole metre of phase, as the engine's ants stray from
 -- the straight legs); else the straight legs between its patrol nodes.
+-- A track point's other facing (p[6], p[7]): at a corner an ant snaps
+-- round, and a second early or late it looks along the other leg.
+local function alt(p)
+  if not p[6] then return nil end
+  local l = math.sqrt(p[6] * p[6] + p[7] * p[7])
+  return l > 1e-6 and { p[6] / l, p[7] / l } or nil
+end
+
 function R.antAt(a, s)
   local tr = a.track
   if tr then
@@ -301,13 +309,13 @@ function R.antAt(a, s)
         -- How far its facing was seen to wander there: the cosine of the
         -- widest half field of view to count.
         local lim = p[5] and q[5] and math.min(p[5], q[5]) or nil
-        return { p[1] + dx * u, p[2] + dy * u }, { hx, hy }, lim
+        return { p[1] + dx * u, p[2] + dy * u }, { hx, hy }, lim, alt(p)
       elseif p[3] then
         -- Standing still there (an ant lingering at a corner): where it
         -- stands, looking the way it was seen to look.
         local fx, fy = p[3], p[4]
         local fl = math.sqrt(fx * fx + fy * fy)
-        if fl > 1e-6 then return { p[1], p[2] }, { fx / fl, fy / fl }, p[5] end
+        if fl > 1e-6 then return { p[1], p[2] }, { fx / fl, fy / fl }, p[5], alt(p) end
       end
     end
   end
@@ -381,8 +389,9 @@ function R.antStates(ctx, phases, t)
   local row = {}
   for i, a in ipairs(ctx.ants) do
     for _, dt in ipairs(phases[i] ~= false and ctx.offsets or {}) do
-      local A, dir, lim = R.antAt(a, R.phaseAfter(a, phases[i], t + dt, ctx.mps))
+      local A, dir, lim, other = R.antAt(a, R.phaseAfter(a, phases[i], t + dt, ctx.mps))
       row[#row + 1] = { A, dir, lim }
+      if other then row[#row + 1] = { A, other, lim } end
     end
   end
   return row

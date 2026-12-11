@@ -33,6 +33,7 @@ local DRIFT = 3.0         -- metres along its learnt track an ant may stray from
 local DRIFT_HOLD = 0.5    -- seconds it must stay that far before the plan is dropped
 local PACE_FLOOR = 0.05   -- seconds a metre at the least: the metres of a corner an ant cuts
 local FAR_OFF_PATROL = 60 -- metres: an ant off its patrol farther than this is left out of the search
+local SNAP = math.rad(20) -- a turn within a second past this is a corner snapped round (clockAnt)
 local DOUBT_AHEAD = 8     -- seconds: a foretold sighting further ahead than this does not drop the plan yet
 local lastDoubtLog = nil
 local HORIZON = 120       -- seconds a search looks ahead
@@ -195,11 +196,16 @@ local function clockAnt(ant, rec, lap)
     ang[k] = (math.atan2 or math.atan)(fy, fx)
   end
   for k = 0, n - 1 do
-    local turn = 0
+    local turn, far = 0, nil
     for _, m in ipairs({ (k - 1) % n, (k + 1) % n }) do
-      turn = math.max(turn, math.abs((ang[m] - ang[k] + math.pi) % (2 * math.pi) - math.pi))
+      local d = math.abs((ang[m] - ang[k] + math.pi) % (2 * math.pi) - math.pi)
+      if d > turn then turn, far = d, m end
     end
-    tr[k][5] = math.cos(math.min(math.pi, ctx.half + turn))
+    -- A turn of over 20 degrees within a second is a corner it snaps round:
+    -- it looks along one leg or the other, never all the way round. A
+    -- smaller one widens its field of view by that much.
+    tr[k][5] = math.cos(math.min(math.pi, ctx.half + math.min(turn, SNAP)))
+    if turn > SNAP then tr[k][6], tr[k][7] = tr[far][3], tr[far][4] end
   end
   return { id = ant.id, loop = lap, nodes = ant.nodes, track = tr, mps = 1, clock = true }
 end
@@ -669,7 +675,7 @@ local function dumpAnts()
       local cp = {}
       for k = 0, math.ceil(c.loop) - 1 do
         local e = c.track[k]
-        cp[#cp + 1] = ('%d:%.2f,%.2f,%.3f,%.3f,%.3f'):format(k, e[1], e[2], e[3], e[4], e[5])
+        cp[#cp + 1] = ('%d:%.2f,%.2f,%.3f,%.3f,%.3f,%.3f,%.3f'):format(k, e[1], e[2], e[3], e[4], e[5], e[6] or 0, e[7] or 0)
       end
       log('dump clock=%s phase=%.2f lap=%.2f track=%s', ant.id, t - L.clockT, c.loop, table.concat(cp, ';'))
     end
