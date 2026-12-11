@@ -405,6 +405,22 @@ The first M5 PR shows the report. The domain already guarded the submission (one
 | Easy (en) | Passed locally: `DATUM_ROUTE delivery open ok=true fence=110.0 alt=A01 altGood=5 altLongest=96.2 accepted=5 lines=25`, `close ok=true key=Tab waited=0.3`, `again ok=true results=0 reports=0`, `save ok=true`, `load ok=true reloaded=true`, `reload ok=true same=true`, then `done ok=true level=easy seconds=178 ... delivery=true`. Its capture showed a Medium row of 0 min 0 s, the start's default held for a fraction of a second, now left out, and gaps under the paragraphs, now closed. |
 | Easy (pt-BR) | Passed locally: the same figures (`fence=110.0 alt=A01 altGood=5 altLongest=96.2 accepted=5 lines=24`, no Medium row), every check `ok=true`, `done ok=true level=easy seconds=177 ... delivery=true`. [Capture](evidence/m5/debrief.jpg): the Portuguese paragraphs fit their column. |
 
+## M5.2 Protagonist (11 December 2026)
+
+The second M5 PR adds the protagonist choice ([world and story](world-and-story.md#characters), L07).
+
+- **The choice.** The mission holds it (`state.protagonist`, `masc` or `fem`, nil until chosen): `CHOOSE_PROTAGONIST` takes it once, and a second pick is `ALREADY_CHOSEN`, so only a new game changes it. It survives a checkpoint restore and a load, and the delivered report carries it, so the debrief's closing message keeps the form of the surveyor who delivered it. A save made before the choice existed offers it once on loading.
+- **The window.** `scripts/datum/protagonist.lua` offers it when the mission says none is chosen (`DatumProtagonist`, sent on the first frame of a game, after a load and when it changes): two boxes, picked with the mouse or with 1 and 2, in the engine's Interface mode with none of its own windows, so the game pauses. It comes back after Esc until a surveyor is picked. The English options add the pronoun, the only place English text tells the two apart; the pt-BR ones are O Agrimensor and A Agrimensora. Both share the template's body until the second model exists (A03).
+- **The forms.** The briefing opens after the choice, and its pt-BR greeting and the closing message follow it.
+- **The field note.** A journal entry after the briefing, [survey model](survey-model.md)'s note with each statement labelled real practice or game fiction and its sources (N09).
+
+| Check | Result |
+| --- | --- |
+| Engine probe (pt-BR) | Passed locally. The choice opened before the briefing (`DATUM_PROTAGONIST offered ok=true journal=false`); the 2 key picked the second surveyor (`chosen ok=true gender=fem key=true`); the briefing opened after it with the field note and the greeting in the feminine (`DATUM_JOURNAL briefing ok=true entries=briefing,note gender=fem greeting=Agrimensora,`). After the quick load the choice was kept and not offered again (`DATUM_JOURNAL restored ok=true entries=briefing,note,K01,K02,K03 gender=fem offered=false`). [Captures](evidence/m5/protagonist.jpg). |
+| Easy route (pt-BR) | ROUTE_RESULT |
+
+The route probe picks the second surveyor on Easy and Hard and the first on Medium and Survival, and its debrief check requires the closing message in that form, before and after the reload.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |
