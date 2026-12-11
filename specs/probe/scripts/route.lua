@@ -619,6 +619,11 @@ local function nextEscapeNode(threat, from, X)
   -- escape from by the pump house ran east past C2 into the north-east.
   local opts = { antMps = PURSUE, refuge = G.at.beside, slow = ctx.slow, others = others,
                  avoid = traps, avoidM = R.TRAP_CLEAR_M - 0.05 }
+  -- On for the end it already runs for, unless another is 2 s of lead
+  -- better: re-weighed every step, the way flipped between the pump house,
+  -- the sheltered path and the north-east, back past the ant each time
+  -- (Survival, chased off P05).
+  opts.keep = state == 'escape' and escapePath and escapePath[#escapePath] or nil
   local path, lead = R.escape(G, from, X, threat.X, opts)
   if not path and #traps > 0 then
     opts.avoid = nil
@@ -638,7 +643,7 @@ local function beginEscape(why, threat)
   local X = here()
   escapeSince = t
   lastPos, lastProgress = nil, t
-  plan, act, planPhases = nil, nil, nil
+  plan, act, planPhases, escapePath = nil, nil, nil, nil
   endWait()
   log('escape why=%s at=%.0f,%.0f ant=%.0f,%.0f (%.0fm) mode=%s t=%.1f', why, X[1], X[2], threat.X[1], threat.X[2],
     distH(threat.X, X), tostring(threat.mode), t)

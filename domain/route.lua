@@ -810,7 +810,9 @@ end
 -- refuge's node opts.refuge, that the surveyor reaches with the widest lead
 -- over the ant, at every node on the way (surveyor at runMps along the
 -- edges, slowed by opts.slow; the ant straight at antMps). A dead end the ant
--- walks into scores no lead. opts.others: more hunting ants' positions; the
+-- walks into scores no lead. opts.keep: the node the escape already runs
+-- for, worth opts.keepS (2) seconds of lead more, so that the way does not
+-- flip with every step of the ant. opts.others: more hunting ants' positions; the
 -- lead is over the nearest of them all at every node. opts.avoid: points
 -- (known traps) the way keeps opts.avoidM clear of, edge by edge. Returns
 -- the path's nodes after from, in order, and the lead in seconds.
@@ -853,7 +855,7 @@ function R.escape(G, from, X, antX, opts)
         lead = math.min(lead, nearest(G.nodes[m]) / antMps - dist[m] / runMps)
         m = prev[m]
       end
-      local score = lead + (v == opts.refuge and 3 or 0) + 0.01 * far
+      local score = lead + (v == opts.refuge and 3 or 0) + 0.01 * far + (v == opts.keep and (opts.keepS or 2) or 0)
       if not bestScore or score > bestScore then bestPath, bestLead, bestScore = v, lead, score end
     end
   end

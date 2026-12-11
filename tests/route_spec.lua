@@ -373,6 +373,16 @@ describe("route", function()
       assert.are_not.equal(G.at.beside, path[#path])
     end)
 
+    it("keeps to the end it runs for unless another is clearly better", function()
+      local H2 = { nodes = { { 0, 0 }, { 40, 0 }, { -45, 0 } }, adj = { { [2] = true, [3] = true }, { [1] = true }, { [1] = true } } }
+      -- East is a fifth of a second better than west.
+      assert.are.same({ 2 }, R.escape(H2, 1, { 0, 0 }, { 0, -50 }, { antMps = 4 }))
+      -- Already running west: on west.
+      assert.are.same({ 3 }, R.escape(H2, 1, { 0, 0 }, { 0, -50 }, { antMps = 4, keep = 3 }))
+      -- Unless east is far better (the ant now nearer the west end).
+      assert.are.same({ 2 }, R.escape(H2, 1, { 0, 0 }, { -20, -30 }, { antMps = 4, keep = 3 }))
+    end)
+
     it("escapes off a known trap", function()
       local p1 = G.nodes[G.at.P01]
       local path = R.escape(G, G.at.P01, p1, { 60, 80 }, { antMps = 4, refuge = G.at.beside })
