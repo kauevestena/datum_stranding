@@ -30,7 +30,9 @@ for line in io.lines(logPath) do
       tr[k] = e
       if tonumber(p) > 0 then pace[k] = tonumber(p) end
     end
-    cur.ants[id] = { phase = phase == "false" and false or tonumber(phase), mps = tonumber(mps), track = tr,
+    local ph = false
+    if phase ~= "false" then ph = tonumber(phase) end
+    cur.ants[id] = { phase = ph, mps = tonumber(mps), track = tr,
       pace = next(pace) and pace or nil }
   end
 end

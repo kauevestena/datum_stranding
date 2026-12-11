@@ -31,6 +31,8 @@ local LATE = 1.0          -- seconds behind the plan before searching again
 local SPREAD = 2.0        -- the field of view widens by this many mean wanderings of an ant's facing
 local DRIFT = 3.0         -- metres along its learnt track an ant may stray from where the plan put it
 local DRIFT_HOLD = 0.5    -- seconds it must stay that far before the plan is dropped
+local DOUBT_AHEAD = 8     -- seconds: a foretold sighting further ahead than this does not drop the plan yet
+local lastDoubtLog = nil
 local HORIZON = 120       -- seconds a search looks ahead
 local TURN = 8            -- radians per second
 local PURSUE = def.encounter.difficulties[LEVEL].pursueMps or 4
@@ -52,6 +54,16 @@ local HALF = R.context(def, LEVEL, { sightM = MARGINS.sightM / 2, fovDeg = MARGI
   seconds = MARGINS.seconds / 2, noiseM = MARGINS.noiseM / 2 })
 HALF.ants, HALF.slow = ctx.ants, ctx.slow
 local RELAX_AFTER = 45
+-- Hard: an ant whose loop runs over a mark and round the only hide near it
+-- (C1 over P03, round the pump house) can leave no unseen way off the mark
+-- for many minutes. After BOLD_AFTER seconds at a hide with no way on, the
+-- search takes a way that stays unseen up to the end of the dwell and leaves
+-- the way off it to the next search. Out in the open with no unseen way to a
+-- hide, it takes one seen only from beyond BOLD_SIGHT metres: a pursuer that
+-- far behind does not catch a running surveyor, who escapes (no ant is hurt).
+local BOLD_AFTER = 90
+local BOLD = R.context(def, LEVEL, { noiseM = MARGINS.noiseM, seconds = MARGINS.seconds, fovDeg = MARGINS.fovDeg })
+BOLD.sight, BOLD.ants, BOLD.slow = 20, ctx.ants, ctx.slow
 local noWaySince = nil   -- when the searches at this spot started finding no way
 local HIDES = R.hides(G, ctx)
 local DIST = R.distances(G, G.at.beside)
@@ -73,7 +85,7 @@ local refT0 = 0           -- when the ants were at planPhases (the plan's start,
 local cur = nil              -- the node the surveyor stands on, or last left
 local missionEv, modes, patrolOf, tracks = {}, {}, {}, {}
 local counts = { escapes = 0, dodges = 0, incapacitations = 0, lost = 0, waits = 0, searches = 0, failed = 0,
-  replans = 0, kept = 0, stuck = 0, hurt = 0, hunches = 0, snared = 0 }
+  replans = 0, kept = 0, stuck = 0, hurt = 0, hunches = 0, snared = 0, doubted = 0 }
 -- Survival: the traps the hunch has named (centres), walked round from then on.
 local traps, trapKnown = {}, {}
 local waited, waitFrom = 0, nil
@@ -349,9 +361,9 @@ local function finish()
   local ok = missionEv.REPORT_READY ~= nil and counts.hurt == 0 and counts.incapacitations == 0
     and counts.snared == 0
     and rounds == def.encounter.pistol.rounds
-  log('done ok=%s level=%s seconds=%.0f escapes=%d dodges=%d incapacitations=%d lost=%d waits=%d waited=%.0f searches=%d failed=%d replans=%d kept=%d stuck=%d hurt=%d hunches=%d snared=%d rounds=%d/%d',
+  log('done ok=%s level=%s seconds=%.0f escapes=%d dodges=%d incapacitations=%d lost=%d waits=%d waited=%.0f searches=%d failed=%d replans=%d kept=%d doubted=%d stuck=%d hurt=%d hunches=%d snared=%d rounds=%d/%d',
     tostring(ok), LEVEL, t, counts.escapes, counts.dodges, counts.incapacitations, counts.lost, counts.waits, waited,
-    counts.searches, counts.failed, counts.replans, counts.kept, counts.stuck, counts.hurt, counts.hunches, counts.snared, rounds,
+    counts.searches, counts.failed, counts.replans, counts.kept, counts.doubted, counts.stuck, counts.hurt, counts.hunches, counts.snared, rounds,
     def.encounter.pistol.rounds)
   print('DATUM_VIEWS done')
 end
@@ -443,6 +455,10 @@ local function search()
   if not acts and HIDES[cur] and noWaySince and t - noWaySince >= RELAX_AFTER then
     acts, T, named = attempt(HALF, '-half')
   end
+  if not acts and id and not marksDone[id] and HIDES[cur] and noWaySince and t - noWaySince >= BOLD_AFTER then
+    local a, T2 = R.search(G, ctx, cur, ph, { st[1], { goal = { [G.at[id]] = true } } }, { horizon = HORIZON })
+    if a then acts, T, named = a, T2, what .. '-bold' end
+  end
   if acts then what = named end
   if not acts and not HIDES[cur] then
     -- Caught out in the open (behind the plan, an ant early): into the
@@ -450,6 +466,10 @@ local function search()
     st, what = { { goal = HIDES } }, what .. '-shelter'
     acts, T = R.search(G, ctx, cur, ph, st, { horizon = 30 })
     if not acts then acts, T = R.search(G, BARE, cur, ph, st, { horizon = 30 }) end
+    if not acts then
+      acts, T = R.search(G, BOLD, cur, ph, st, { horizon = 30 })
+      if acts then what = what .. '-bold' end
+    end
   end
   local cpu = core.getRealTime() - clock
   if not acts then
@@ -620,7 +640,20 @@ local function execStep(dt, list)
     -- uncertain by a few metres every lap, and a plan dropped there each
     -- time never got through (CI, M4b.3).
     local ph = phases()
-    if ph and R.planSafe(G, ctx, plan.acts, ph, pt) then
+    local safe, _, badT = false, nil, nil
+    if ph then safe, _, badT = R.planSafe(G, ctx, plan.acts, ph, pt) end
+    if not safe and badT and badT - pt > DOUBT_AHEAD then
+      -- The sighting it foretells is still far ahead: an ant rounding a
+      -- corner it cuts reads metres off for a few seconds, then settles.
+      -- Go on and look again in a second (Hard: long plans with waits were
+      -- dropped at every corner and the window passed).
+      counts.doubted = counts.doubted + 1
+      if t - (lastDoubtLog or -99) > 5 then
+        lastDoubtLog = t
+        log('doubt ant %.1f m off (%s) trouble in %.1f s t=%.1f', d, why, badT - pt, t)
+      end
+      driftSince = t - DRIFT_HOLD + 1.0
+    elseif safe then
       counts.kept = counts.kept + 1
       log('kept ant %.1f m off (%s) still safe t=%.1f', d, why, t)
       planPhases, refT0, driftSince = ph, t, nil
