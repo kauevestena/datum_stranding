@@ -566,7 +566,14 @@ local function toolSteps(steps)
     end })
   table.insert(steps, closeUp('tools-hand-pistol'))
   table.insert(steps, thirdPerson())
-  table.insert(steps, { dur = 1.8, tick = function(st) swing(st) shotAt('tools-pistol', 0.5)(st) end,
+  -- C1 held on its spot until the shot: sent back to patrol, it walks off
+  -- towards its next node (once the engine's Travel limit kept it standing,
+  -- 128 m from it), out of the line of fire.
+  table.insert(steps, { dur = 1.8, tick = function(st)
+      if t - stepStart < 0.6 then enc('place', { id = 'C1', at = ahead(8), towards = ahead(20), node = 1 }) end
+      swing(st)
+      shotAt('tools-pistol', 0.5)(st)
+    end,
     start = function()
       enc('place', { id = 'C1', at = ahead(8), towards = ahead(20), node = 1 })
       tools('arm')
