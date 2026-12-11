@@ -417,7 +417,7 @@ The second M5 PR adds the protagonist choice ([world and story](world-and-story.
 | Check | Result |
 | --- | --- |
 | Engine probe (pt-BR) | Passed locally. The choice opened before the briefing (`DATUM_PROTAGONIST offered ok=true journal=false`); the 2 key picked the second surveyor (`chosen ok=true gender=fem key=true`); the briefing opened after it with the field note and the greeting in the feminine (`DATUM_JOURNAL briefing ok=true entries=briefing,note gender=fem greeting=Agrimensora,`). After the quick load the choice was kept and not offered again (`DATUM_JOURNAL restored ok=true entries=briefing,note,K01,K02,K03 gender=fem offered=false`). [Captures](evidence/m5/protagonist.jpg). |
-| Easy route (pt-BR) | ROUTE_RESULT |
+| Easy route (pt-BR) | Passed locally with the second surveyor: `DATUM_ROUTE delivery open ok=true fence=110.0 alt=A01 altGood=5 altLongest=96.2 accepted=5 lines=24 gender=fem`, after the reload `reload ok=true same=true ... offered=false`, `done ok=true level=easy seconds=176 ... delivery=true`. A first run failed both checks on a fault of the probe's own (it compared against its pick before declaring it), with every figure right. |
 
 The route probe picks the second surveyor on Easy and Hard and the first on Medium and Survival, and its debrief check requires the closing message in that form, before and after the reload.
 
