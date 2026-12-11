@@ -218,13 +218,14 @@ local function watch(list)
         local sp = trackPhase(ant, a.X, guess)
         -- A whole lap seen on patrol: its seconds fit the timeline
         -- (R.timeline), the metres of a corner it cuts included.
-        if L.tp and sp < L.tp - ant.loop / 2 then
+        if L.lapS and sp < L.lapS - ant.loop / 2 then
           if L.lapT then
             local lap = t - L.lapT
             ant.lapSecs = ant.lapSecs and ant.lapSecs * 0.5 + lap * 0.5 or lap
           end
           L.lapT = t
         end
+        L.lapS = sp
         L.tp, L.tpT = sp, t
         local span = L.span
         if span then
@@ -272,10 +273,12 @@ local function watch(list)
         e[5] = math.cos(math.min(math.pi, ctx.half + SPREAD * e[7]))
         L.track[bin] = e
       else
-        L.s, L.hist, L.span, L.tp, L.lapT = nil, {}, nil, nil, nil
+        -- Off its loop for a moment (C1 strays over 6 m at its corner):
+        -- the lap goes on.
+        L.s, L.hist, L.span, L.tp = nil, {}, nil, nil
       end
     else
-      L.s, L.hist, L.span, L.tp, L.lapT = nil, {}, nil, nil, nil
+      L.s, L.hist, L.span, L.tp, L.lapT, L.lapS = nil, {}, nil, nil, nil, nil
     end
   end
 end
