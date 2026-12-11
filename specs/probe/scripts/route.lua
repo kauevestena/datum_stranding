@@ -72,6 +72,7 @@ local BOLDER_AFTER = 180
 local CHASE = { pursue = PURSUE, reach = REACH + 2, windup = WINDUP }
 local WAYPOINT_M = 60
 local onward = false -- out at a waypoint: shelter on towards the mark, bold before back
+local waypointFor = nil -- the mark a waypoint was tried for: later tries need only RELAX_AFTER
 local BOLD = R.context(def, LEVEL, { noiseM = MARGINS.noiseM, seconds = MARGINS.seconds, fovDeg = MARGINS.fovDeg })
 BOLD.sight, BOLD.ants, BOLD.slow = 20, ctx.ants, ctx.slow
 local noWaySince = nil   -- when the searches at this spot started finding no way
@@ -658,7 +659,8 @@ local function search()
       { horizon = HORIZON, chase = CHASE })
     if a then acts, T, named, chased = a, T2, what .. '-chased', true end
   end
-  if not acts and id and not marksDone[id] and HIDES[cur] and noWaySince and t - noWaySince >= BOLDER_AFTER then
+  if not acts and id and not marksDone[id] and HIDES[cur] and noWaySince
+      and t - noWaySince >= (waypointFor == id and RELAX_AFTER or BOLDER_AFTER) then
     -- Far from the mark after an escape, with no hide nearer it in reach:
     -- unnoticed to any spot WAYPOINT_M nearer it, hide or not; from there
     -- the shelter (bold if it must) takes it on (Hard, P05 after an escape
@@ -670,7 +672,7 @@ local function search()
     end
     if any then
       local a, T2 = R.search(G, ctx, cur, ph, { { goal = goal } }, { horizon = HORIZON })
-      if a then acts, T, named, onward = a, T2, what .. '-waypoint', true end
+      if a then acts, T, named, onward, waypointFor = a, T2, what .. '-waypoint', true, id end
     end
   end
   if acts then what = named end
@@ -690,8 +692,10 @@ local function search()
       if acts then what = what .. '-on' end
     end
     if not acts and on and onward then
-      -- Out at a waypoint: on, even bold, rather than back the way it came.
-      acts, T = R.search(G, BARE, cur, ph, { { goal = on } }, { horizon = 30 })
+      -- Out at a waypoint: on, even bold, rather than back the way it came;
+      -- waiting there unnoticed for a gap as long as a search looks ahead.
+      acts, T = R.search(G, ctx, cur, ph, { { goal = on } }, { horizon = HORIZON })
+      if not acts then acts, T = R.search(G, BARE, cur, ph, { { goal = on } }, { horizon = HORIZON }) end
       if not acts then acts, T = R.search(G, BOLD, cur, ph, { { goal = on } }, { horizon = 30 }) end
       if acts then what = what .. '-on-onward' end
     end
