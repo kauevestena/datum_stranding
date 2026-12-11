@@ -71,6 +71,7 @@ local BOLDER_AFTER = 180
 -- with 2 m spare over its reach); the surveyor then escapes, running faster.
 local CHASE = { pursue = PURSUE, reach = REACH + 2, windup = WINDUP }
 local WAYPOINT_M = 60
+local onward = false -- out at a waypoint: shelter on towards the mark, bold before back
 local BOLD = R.context(def, LEVEL, { noiseM = MARGINS.noiseM, seconds = MARGINS.seconds, fovDeg = MARGINS.fovDeg })
 BOLD.sight, BOLD.ants, BOLD.slow = 20, ctx.ants, ctx.slow
 local noWaySince = nil   -- when the searches at this spot started finding no way
@@ -631,6 +632,7 @@ local function search()
       end
     end
   end
+  if HIDES[cur] then onward = false end
   local acts, T, named = attempt(ctx, '')
   if not acts and HIDES[cur] and noWaySince and t - noWaySince >= RELAX_AFTER then
     acts, T, named = attempt(HALF, '-half')
@@ -659,7 +661,7 @@ local function search()
     end
     if any then
       local a, T2 = R.search(G, ctx, cur, ph, { { goal = goal } }, { horizon = HORIZON })
-      if a then acts, T, named = a, T2, what .. '-waypoint' end
+      if a then acts, T, named, onward = a, T2, what .. '-waypoint', true end
     end
   end
   if acts then what = named end
@@ -677,6 +679,12 @@ local function search()
       end
       acts, T = R.search(G, ctx, cur, ph, { { goal = on } }, { horizon = 30 })
       if acts then what = what .. '-on' end
+    end
+    if not acts and on and onward then
+      -- Out at a waypoint: on, even bold, rather than back the way it came.
+      acts, T = R.search(G, BARE, cur, ph, { { goal = on } }, { horizon = 30 })
+      if not acts then acts, T = R.search(G, BOLD, cur, ph, { { goal = on } }, { horizon = 30 }) end
+      if acts then what = what .. '-on-onward' end
     end
     if not acts then acts, T = R.search(G, ctx, cur, ph, st, { horizon = 30 }) end
     if not acts then acts, T = R.search(G, BARE, cur, ph, st, { horizon = 30 }) end
