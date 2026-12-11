@@ -4,11 +4,13 @@
 README.txt: how to start the game, where its profile lives, and the default
 controls, read from specs/controls-and-hud.md. CREDITS.txt: every license and
 attribution the asset ledger (assets/ledger.csv) records, grouped, then the
-engine and the game template with their versions and sources.
+engine and the game template with their versions and sources. Then checks
+the ledger's copy in LICENSES/ against the packaged files.
 """
 import argparse
 import collections
 import csv
+import hashlib
 import os
 import subprocess
 
@@ -100,8 +102,9 @@ def credits(engine, suite):
     lines += [
         "",
         "Licenses: LICENSES/CC-BY-4.0.txt, LICENSES/OFL-1.1-AtkinsonHyperlegible.txt,",
-        "LICENSES/MIT-code.txt. The per-file record is assets/ledger.csv in the",
-        "source repository.",
+        "LICENSES/MIT-code.txt. The per-file record (source, license, attribution,",
+        "changes and checksum of every file under data/datum) is",
+        "LICENSES/asset-ledger.csv; its content/ is data/datum here.",
         "",
         "Engine",
         "------",
@@ -119,6 +122,24 @@ def credits(engine, suite):
     return "\n".join(lines)
 
 
+def check_ledger(out):
+    """Every ledger row's file is in the package with the recorded checksum."""
+    bad = []
+    with open(os.path.join(out, "LICENSES", "asset-ledger.csv"), newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    for row in rows:
+        path = os.path.join(out, "data", "datum", row["path"][len("content/"):])
+        if not os.path.isfile(path):
+            bad.append("missing " + row["path"])
+            continue
+        with open(path, "rb") as g:
+            if hashlib.sha256(g.read()).hexdigest() != row["sha256"]:
+                bad.append("checksum " + row["path"])
+    if bad:
+        raise SystemExit("asset ledger does not match the package: " + ", ".join(bad))
+    print("ledger: %d rows, every file present with its checksum" % len(rows))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--engine", required=True)
@@ -129,6 +150,7 @@ def main():
         f.write(readme())
     with open(os.path.join(args.out, "CREDITS.txt"), "w", encoding="utf-8") as f:
         f.write(credits(args.engine, args.suite))
+    check_ledger(args.out)
 
 
 if __name__ == "__main__":

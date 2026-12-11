@@ -63,6 +63,7 @@ tools/
   check_assets.py       compares content/ with the asset ledger
   check_l10n.lua        key parity, placeholders, gender forms, length budgets
   omw_probe.sh          clean-profile engine probe (headless or Xvfb)
+  package.sh            the distributable package (M6.1), with package_texts.py
   route_replay.lua      replays a stuck route search headless from the route probe's log
 assets/ledger.csv       provenance for every shipped file
 specs/                  this specification
@@ -78,7 +79,7 @@ The engine probe in `specs/probe` stays a test-only profile and never ships. `ro
 - `tools/gen_fixture.lua` uses the pure-Lua `dkjson` library at build time only. A test loads both the JSON and the generated table and asserts they are deeply equal, so the generated file can't drift.
 - CI (`.github/workflows/domain.yml`, GitHub Actions on Ubuntu) installs LuaJIT, busted and dkjson from apt. It regenerates the fixture, fails if it differs from the committed file and runs the suite. It also runs `tools/check_l10n.lua`, `python3 tools/gen_valley.py --check` (the land and textures must match a fresh generation; textures are compared by pixels, because zlib builds compress differently) and `python3 tools/check_assets.py`.
 - After changing the fixture's layout or the generator, run `python3 tools/gen_valley.py`, then `python3 tools/check_assets.py --update` once you have looked at the result in the engine, and commit the addon, textures and ledger together.
-- `.github/workflows/engine-probe.yml` downloads the pinned engine and template, verifies their SHA-256 and runs `tools/omw_probe.sh` in English and pt-BR, one job per locale, under Xvfb (Mesa llvmpipe) and keeps the captures. Its route job runs `--route easy` in both locales and `--route medium` in English, and fails unless the survey reaches the submission without harm or an incapacitation. Its `route-long` job runs `--route hard` and `--route survival` for up to 50 minutes of game time each, only when the workflow is started by hand: the engine's frame timing makes those runs differ, and one may fail where the next passes. It runs when `content/`, `domain/` or the probe changes, and on demand. Visual review of the captures and layout is still manual.
+- `.github/workflows/engine-probe.yml` downloads the pinned engine and template, verifies their SHA-256 and runs `tools/omw_probe.sh` in English and pt-BR, one job per locale, under Xvfb (Mesa llvmpipe) and keeps the captures. Its route job runs `--route easy` in both locales and `--route medium` in English, and fails unless the survey reaches the submission without harm or an incapacitation. Its `route-long` job runs `--route hard` and `--route survival` for up to 50 minutes of game time each, only when the workflow is started by hand: the engine's frame timing makes those runs differ, and one may fail where the next passes. Its `package` job builds the package with `tools/package.sh`, unpacks the archive, checks its manifest and runs `--package --offline --route easy` on it (M6.1). It runs when `content/`, `domain/` or the probe changes, and on demand. Visual review of the captures and layout is still manual.
 - Numeric comparisons in tests use 0.001 m and 0.01 mm (N02). Threshold decisions use unrounded values.
 
 ## Wiki synchronization

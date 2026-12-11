@@ -88,6 +88,7 @@ cp "$repo/LICENSES/CC-BY-4.0.txt" "$pkg/LICENSES/CC-BY-4.0.txt"
 cp "$repo/content/fonts/AtkinsonHyperlegible-OFL.txt" "$pkg/LICENSES/OFL-1.1-AtkinsonHyperlegible.txt"
 cp "$engine/LICENSE.txt" "$pkg/LICENSES/GPL-3.0-OpenMW.txt"
 cp "$suite/LICENSE" "$pkg/LICENSES/example-suite.txt"
+cp "$repo/assets/ledger.csv" "$pkg/LICENSES/asset-ledger.csv"
 python3 "$repo/tools/package_texts.py" --engine "$engine" --suite "$suite" --out "$pkg"
 
 # Readable by everyone, and executable where the release made it so for
