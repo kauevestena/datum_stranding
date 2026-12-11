@@ -21,6 +21,15 @@ for line in io.lines(logPath) do
   end
   local id, phase, mps, track = line:match("DATUM_ROUTE dump ant=(%S+) phase=(%S+) mps=(%S+) [^t]*track=(.*)$")
   local lap = line:match(" lap=([%d%.]+) ")
+  local cid, cph, clap, ctrack = line:match("DATUM_ROUTE dump clock=(%S+) phase=(%S+) lap=(%S+) track=(.*)$")
+  if cid and cur then
+    local tr = {}
+    for k, x, y, fx, fy, lim in ctrack:gmatch("(%d+):([%-%d%.]+),([%-%d%.]+),([%-%d%.]+),([%-%d%.]+),([%-%d%.]+)") do
+      tr[tonumber(k)] = { tonumber(x), tonumber(y), tonumber(fx), tonumber(fy), tonumber(lim) }
+    end
+    cur.clocks = cur.clocks or {}
+    cur.clocks[cid] = { phase = tonumber(cph), loop = tonumber(clap), track = tr }
+  end
   if id and cur then
     local tr, pace = {}, {}
     for k, x, y, fx, fy, lim, p in track:gmatch("(%d+):([%-%d%.]+),([%-%d%.]+),([%-%d%.]+),([%-%d%.]+),([%-%d%.]+),([%-%d%.]+)") do
@@ -46,7 +55,14 @@ local function context(margins)
   local ph = {}
   for i, a in ipairs(ctx.ants) do
     local got = d.ants[a.id]
-    if got then
+    local clock = os.getenv("CLOCK") and d.clocks and d.clocks[a.id]
+    if clock then
+      -- The ant's last whole lap by the clock (the probe's clockAnt).
+      local id, nodes = a.id, a.nodes
+      for k in pairs(a) do a[k] = nil end
+      a.id, a.loop, a.nodes, a.track, a.mps, a.clock = id, clock.loop, nodes, clock.track, 1, true
+      ph[i] = clock.phase
+    elseif got then
       a.track, a.omni, a.pace, a.mps, a.lapSecs = got.track, true, got.pace, got.mps, got.lapSecs
       a.timeline = R.timeline(a, a.mps or ctx.mps)
       ph[i] = got.phase

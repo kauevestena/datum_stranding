@@ -108,6 +108,14 @@ describe("route", function()
     assert.is_true(N[2] > -0.2 + R.TRAP_CLEAR_M)
   end)
 
+  it("foretells an ant standing still on its learnt track where it stands, looking as it looked", function()
+    local a = { loop = 4, nodes = { { 0, 0 }, { 10, 0 } },
+      track = { [0] = { 5, 5, 0, 1 }, [1] = { 5, 5, 0, 1 }, [2] = { 6, 5, 1, 0 }, [3] = { 7, 5, 1, 0 } } }
+    local P, dir = R.antAt(a, 0.5)
+    assert.are.same({ 5, 5 }, P)
+    assert.are.same({ 0, 1 }, dir)
+  end)
+
   it("fits an ant's timeline to its measured lap, the unlearnt metres sharing what is left", function()
     local a = { loop = 10, pace = {} }
     for k = 0, 5 do a.pace[k] = 0.5 end -- 6 m learnt at 2 m/s: 3 s

@@ -302,6 +302,12 @@ function R.antAt(a, s)
         -- widest half field of view to count.
         local lim = p[5] and q[5] and math.min(p[5], q[5]) or nil
         return { p[1] + dx * u, p[2] + dy * u }, { hx, hy }, lim
+      elseif p[3] then
+        -- Standing still there (an ant lingering at a corner): where it
+        -- stands, looking the way it was seen to look.
+        local fx, fy = p[3], p[4]
+        local fl = math.sqrt(fx * fx + fy * fy)
+        if fl > 1e-6 then return { p[1], p[2] }, { fx / fl, fy / fl }, p[5] end
       end
     end
   end
