@@ -2,6 +2,7 @@
 lua_modules/
 .luarocks/
 luacov.*.out
+luac.out
 *.rock
 
 # Local OpenMW runs: logs, throwaway profiles and saves
