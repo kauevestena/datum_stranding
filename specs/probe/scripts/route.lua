@@ -588,9 +588,11 @@ local function nextEscapeNode(threat, from, X)
   end
   -- Off any path past a trap the hunch has shown (Survival: an escape from
   -- P05 ran onto T07 and the snare held the surveyor for the ant); through
-  -- it only if there is no other way.
+  -- it only if there is no other way. The clearance is the graph's own
+  -- (R.avoidTrap): a wider one shut the sheltered path past T03, and the
+  -- escape from by the pump house ran east past C2 into the north-east.
   local opts = { antMps = PURSUE, refuge = G.at.beside, slow = ctx.slow, others = others,
-                 avoid = traps, avoidM = R.TRAP_CLEAR_M + 1 }
+                 avoid = traps, avoidM = R.TRAP_CLEAR_M - 0.05 }
   local path, lead = R.escape(G, from, X, threat.X, opts)
   if not path and #traps > 0 then
     opts.avoid = nil

@@ -200,6 +200,11 @@ describe("route", function()
     -- The new node stands beside the trap on the side the edge passed.
     assert.is_near(5, G.nodes[3][1], 1e-9)
     assert.is_near(0.3 - R.TRAP_CLEAR_M - 0.4, G.nodes[3][2], 1e-9)
+    -- An escape that keeps the clearance off the trap still runs that way
+    -- (Survival: a wider berth shut the way west past T03, and the escape
+    -- ran east past the hunting ant).
+    local path = R.escape(G, 1, G.nodes[1], { -20, 0 }, { antMps = 4, avoid = { { 5, 0.3 } }, avoidM = R.TRAP_CLEAR_M })
+    assert.are.same({ 3, 2 }, path)
   end)
 
   describe("timed routes", function()
