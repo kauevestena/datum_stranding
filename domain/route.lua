@@ -404,11 +404,11 @@ function R.noticedBy(ctx, row, X, mode)
     local A, dir = e[1], e[2]
     local dx, dy = X[1] - A[1], X[2] - A[2]
     local d = math.sqrt(dx * dx + dy * dy)
-    if d < noise then return true end
+    if d < noise then return true, A end
     if d <= sight
       and (d < 1e-9 or not dir or (dx * dir[1] + dy * dir[2]) / d >= (e[3] or ctx.cos))
       and not R.blocked(ctx.walls, A, X) then
-      return true
+      return true, A
     end
   end
   return false
@@ -462,25 +462,76 @@ function R.hides(G, ctx, samples)
   return out
 end
 
+-- Can an ant that noticed the surveyor from A at time t0 strike them at X
+-- at time t? Wherever it ran since, at chase.pursue m/s, it is no farther
+-- from A than chase.pursue * (t - t0); it needs chase.reach and its windup.
+function R.caught(chase, A, t0, X, t)
+  return S.distH(A, X) <= chase.reach + chase.pursue * (t - t0 + chase.windup)
+end
+
+-- Is the rest of a plan out of reach of an ant at A at plan time tNow
+-- (R.caught at every step of the remaining actions)?
+function R.outruns(G, chase, acts, tNow, A, step)
+  step = step or 0.25
+  for _, a in ipairs(acts) do
+    if a.t1 >= tNow then
+      local P, Q = G.nodes[a.from], G.nodes[a.to]
+      local t = math.max(a.t0, tNow)
+      while true do
+        local u = a.t1 > a.t0 and (t - a.t0) / (a.t1 - a.t0) or 1
+        if R.caught(chase, A, tNow, { P[1] + (Q[1] - P[1]) * u, P[2] + (Q[2] - P[2]) * u }, t) then return false end
+        if t >= a.t1 then break end
+        t = math.min(a.t1, t + step)
+      end
+    end
+  end
+  return true
+end
+
 -- Search from node start, the ants at phases, through stages in order: an
 -- observation ({ observe = node }: stand there for the dwell) or a goal
 -- ({ goal = set of nodes }). Time moves in steps of dt seconds up to horizon.
 -- Returns the actions in order, { act = wait | run | walk | observe, from, to,
 -- t0, t1 }, and the end time; nil when no unnoticed way exists in time.
+-- opts.chase ({ pursue, reach, windup }) lets the way be noticed: an ant that
+-- notices it chases from where it stood, and the rest of the way must stay
+-- out of its reach (R.caught) to the end.
 function R.search(G, ctx, start, phases, stages, opts)
   opts = opts or {}
   local dt, H = opts.dt or 0.25, math.floor((opts.horizon or 120) / (opts.dt or 0.25))
   local D = math.ceil(ctx.dwell / dt)
+  local chase = opts.chase
   local seen, layers = {}, { [0] = { { s = 1, n = start, k = 0 } } }
   -- The ants at each step, worked out once: every state and edge of the
   -- search checks against the same few hundred moments.
   local rows = {}
-  local function noticed(X, mode, k)
+  local function noticedAt(X, mode, k)
     local row = rows[k]
     if not row then row = R.antStates(ctx, phases, k * dt) rows[k] = row end
     return R.noticedBy(ctx, row, X, mode)
   end
-  local function key(s, n, k) return (s * 4096 + n) * 65536 + k end
+  -- Without chase: whether X is noticed at step k. With chase: whether the
+  -- surveyor there is lost (struck by a chaser), and the chasers after it.
+  local chasers -- the chasers of the state being expanded, then of the move
+  local function noticed(X, mode, k)
+    if not chase then return (noticedAt(X, mode, k)) end
+    for _, c in ipairs(chasers) do
+      if R.caught(chase, c[1], c[2] * dt, X, k * dt) then return true end
+    end
+    local hit, A = noticedAt(X, mode, k)
+    if hit then
+      for _, c in ipairs(chasers) do
+        -- Within an earlier chaser's reach already: nothing new.
+        if S.distH(A, c[1]) <= chase.pursue * (k - c[2]) * dt then return false end
+      end
+      local list = { { { A[1], A[2] }, k } }
+      for _, c in ipairs(chasers) do list[#list + 1] = c end
+      chasers = list -- a new list: the state's own stays as it was
+      if R.caught(chase, A, k * dt, X, k * dt) then return true end
+    end
+    return false
+  end
+  local function key(s, n, k, c) return ((s * 4096 + n) * 65536 + k) * 2 + ((c and #c > 0) and 1 or 0) end
   seen[key(1, start, 0)] = true
   local found
   for k = 0, H do
@@ -492,13 +543,14 @@ function R.search(G, ctx, start, phases, stages, opts)
           if st.s == #stages then found = st break end
         end
         local function push(s, n, kk, act)
-          local id = key(s, n, kk)
+          local id = key(s, n, kk, chasers)
           if kk <= H and not seen[id] then
             seen[id] = true
             layers[kk] = layers[kk] or {}
-            table.insert(layers[kk], { s = s, n = n, k = kk, prev = st, act = act })
+            table.insert(layers[kk], { s = s, n = n, k = kk, prev = st, act = act, chasers = chasers })
           end
         end
+        chasers = st.chasers or {}
         if stg.goal and stg.goal[st.n] then push(st.s + 1, st.n, k, "next") end
         if stg.observe == st.n then
           local ok = true
@@ -506,11 +558,14 @@ function R.search(G, ctx, start, phases, stages, opts)
             if noticed(G.nodes[st.n], "still", k + j) then ok = false break end
           end
           if ok then push(st.s + 1, st.n, k + D, "observe") end
+          chasers = st.chasers or {}
         end
         if not noticed(G.nodes[st.n], "still", k + 1) then push(st.s, st.n, k + 1, "wait") end
+        chasers = st.chasers or {}
         for m in pairs(G.adj[st.n]) do
           local a, b = G.nodes[st.n], G.nodes[m]
           for _, mode in ipairs({ "run", "walk" }) do
+            chasers = st.chasers or {}
             local slow = ctx.slow and ctx.slow[st.n .. ">" .. m] or 1
             local steps = math.max(1, math.ceil(S.distH(a, b) * slow / ctx.speed[mode] / dt))
             local ok = true

@@ -66,6 +66,10 @@ local RELAX_AFTER = 45
 -- far behind does not catch a running surveyor, who escapes (no ant is hurt).
 local BOLD_AFTER = 90
 local BOLDER_AFTER = 180
+-- Chased, after BOLDER_AFTER: a way an ant may notice, if wherever it runs
+-- from where it noticed it cannot strike before the dwell ends (R.caught,
+-- with 2 m spare over its reach); the surveyor then escapes, running faster.
+local CHASE = { pursue = PURSUE, reach = REACH + 2, windup = WINDUP }
 local BOLD = R.context(def, LEVEL, { noiseM = MARGINS.noiseM, seconds = MARGINS.seconds, fovDeg = MARGINS.fovDeg })
 BOLD.sight, BOLD.ants, BOLD.slow = 20, ctx.ants, ctx.slow
 local noWaySince = nil   -- when the searches at this spot started finding no way
@@ -627,12 +631,13 @@ local function search()
     local a, T2 = R.search(G, ctx, cur, ph, { st[1], { goal = { [G.at[id]] = true } } }, { horizon = HORIZON })
     if a then acts, T, named = a, T2, what .. '-bold' end
   end
+  local chased = false
   if not acts and id and not marksDone[id] and HIDES[cur] and noWaySince and t - noWaySince >= BOLDER_AFTER then
-    -- Bolder still: a way seen only from beyond BOLD_SIGHT even on the way
-    -- in and at the mark. An ant that far behind closes to its reach in
-    -- about 4 s, after the 2 s dwell has ended, and the surveyor escapes.
-    local a, T2 = R.search(G, BOLD, cur, ph, { st[1], { goal = { [G.at[id]] = true } } }, { horizon = HORIZON })
-    if a then acts, T, named = a, T2, what .. '-bolder' end
+    -- Bolder still: a way an ant may notice on the way in and at the mark,
+    -- if it cannot reach the surveyor before the dwell ends (CHASE).
+    local a, T2 = R.search(G, ctx, cur, ph, { st[1], { goal = { [G.at[id]] = true } } },
+      { horizon = HORIZON, chase = CHASE })
+    if a then acts, T, named, chased = a, T2, what .. '-chased', true end
   end
   if acts then what = named end
   if not acts and not HIDES[cur] then
@@ -651,7 +656,7 @@ local function search()
     counts.failed = counts.failed + 1
     return nil, ('no way for %s (%.2f s)'):format(what, cpu)
   end
-  return { acts = acts, T = T, what = what, phases = ph, cpu = cpu }
+  return { acts = acts, T = T, what = what, phases = ph, cpu = cpu, chase = chased }
 end
 
 -- Stuck for a minute with no way on: what the search knows of each ant
@@ -761,9 +766,19 @@ local function learnSlow(a, took)
   end
 end
 
+-- Chased on a plan that allows it: it goes on while no hunting ant can
+-- reach the rest of it from where it is now.
+local function chaseOutlasts(list)
+  if not plan.chase then return false end
+  for _, a in ipairs(list) do
+    if HUNTING[a.mode] and not R.outruns(G, CHASE, plan.acts, t - planT0, a.X) then return false end
+  end
+  return true
+end
+
 local function execStep(dt, list)
   local h = hunter(list)
-  if h and not dwellOutlasts(h) then return beginEscape('pursued', h) end
+  if h and not dwellOutlasts(h) and not chaseOutlasts(list) then return beginEscape('pursued', h) end
   local pt = t - planT0
   if not act then
     actIndex = actIndex + 1
@@ -818,6 +833,9 @@ local function execStep(dt, list)
   end
   -- A moment's stray (a corner cut, a missed sighting) is not a drift.
   local d, why = drift()
+  -- Chased on a plan that allows it, the chaser is off its patrol: the plan
+  -- goes on (chaseOutlasts above keeps it out of reach).
+  if h and plan.chase then d = 0 end
   if d <= DRIFT then
     driftSince = nil
   elseif not driftSince then

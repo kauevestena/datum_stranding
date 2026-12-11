@@ -84,9 +84,11 @@ local st = R.markStages(G, hides, dist, markId)
 print(("dump %d: node %d at %.1f,%.1f, hide=%s"):format(which, d.node, G.nodes[d.node][1], G.nodes[d.node][2],
   tostring(hides[d.node])))
 
-local function try(name, c, phases)
+local function try(name, c, phases, stages, opts)
   local clock = os.clock()
-  local acts, T = R.search(G, c, d.node, phases, st, { horizon = 120 })
+  opts = opts or {}
+  opts.horizon = 120
+  local acts, T = R.search(G, c, d.node, phases, stages or st, opts)
   print(("%-24s %s (%.2f s)"):format(name, acts and ("way in %.1f s, %d acts"):format(T, #acts) or "no way",
     os.clock() - clock))
   return acts
@@ -102,6 +104,18 @@ for i, a in ipairs(ctx.ants) do
     p2[i] = false
     try("without " .. a.id, ctx, p2)
   end
+end
+-- Chased (the probe after BOLDER_AFTER): approach and observe, an ant may
+-- notice if it cannot strike before the dwell ends.
+local enc = def.encounter
+local chase = { pursue = enc.difficulties[level].pursueMps, reach = enc.creatureCommon.attackReachM + 2,
+                windup = enc.difficulties[level].windupSeconds }
+local obs = { st[1], { goal = { [G.at[markId]] = true } } }
+try("chased", ctx, ph, obs, { chase = chase })
+for _, later in ipairs({ 15, 30, 45, 60 }) do
+  local p2 = {}
+  for i, a in ipairs(ctx.ants) do p2[i] = ph[i] ~= false and R.phaseAfter(a, ph[i], later, ctx.mps) or false end
+  try(("chased %d s later"):format(later), ctx, p2, obs, { chase = chase })
 end
 -- The same ants later: does a way open within a few laps?
 for _, later in ipairs({ 15, 30, 45, 60, 90 }) do

@@ -45,6 +45,37 @@ describe("route", function()
     assert.is_false(R.notices(def, "medium", A, north, { 0, -16 }, true))
   end)
 
+  describe("a chase it outruns", function()
+    -- A line of three nodes, the mark at the far end, one ant walking west
+    -- towards it along the line from farther or nearer.
+    local G = { nodes = { { 0, 0 }, { 10, 0 }, { 20, 0 } },
+                adj = { { [2] = true }, { [1] = true, [3] = true }, { [2] = true } } }
+    local CHASE = { pursue = 4.5, reach = 4, windup = 0.6 }
+    local function hard(from)
+      local ctx = R.context(def, "hard")
+      ctx.walls = {}
+      ctx.ants = { { id = "X", nodes = { { from, 0 }, { from - 30, 0 } }, loop = 60 } }
+      return ctx
+    end
+    local stages = { { observe = 3 }, { goal = { [3] = true } } }
+
+    it("observes a mark an ant far off notices, out of its reach to the end", function()
+      local ctx = hard(60)
+      assert.is_nil(R.search(G, ctx, 1, { 0 }, stages, { horizon = 10 }))
+      local acts, T = R.search(G, ctx, 1, { 0 }, stages, { horizon = 10, chase = CHASE })
+      assert.is_not_nil(acts)
+      assert.are.equal("observe", acts[#acts].act)
+      assert.is_true(T <= 10)
+      -- From where the ant stands when the run starts, it cannot reach the plan.
+      assert.is_true(R.outruns(G, CHASE, acts, 0, { 60, 0 }))
+    end)
+
+    it("does not when the ant is near enough to catch the dwell", function()
+      assert.is_nil(R.search(G, hard(40), 1, { 0 }, stages, { horizon = 10, chase = CHASE }))
+      assert.is_false(R.outruns(G, CHASE, { { act = "observe", from = 3, to = 3, t0 = 0, t1 = 2 } }, 0, { 30, 0 }))
+    end)
+  end)
+
   it("leaves out an absent ant (phase false) and counts the others", function()
     local ctx = R.context(def, "hard")
     local C4 = ctx.ants[4]
