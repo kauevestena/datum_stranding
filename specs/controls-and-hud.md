@@ -9,7 +9,7 @@ Default bindings, input arbitration, the feedback states and message text in bot
 | Move / Mover | W A S D | Walk by default. |
 | Run / Correr | Hold Left Shift | Aborts a dwell. |
 | Dodge / Esquivar | Space | Jump is disabled. Aborts a dwell. |
-| Look / Olhar | Mouse | Third person only. |
+| Look / Olhar | Mouse | Third person only, over the shoulder by default: the game holds the camera behind the surveyor from the first frame of a new game or a load, and there is no first-person view (the engine's view switch is off; Tab is the pack status). The crosshair shows in the over-the-shoulder view for the pistol. Options › Camera can centre the view behind the surveyor instead; the game keeps that choice. |
 | Survey action / Ação de levantamento | E | Install, Observe, cancel Observe or Submit, depending on context (see below). Near a spotted trap it starts or cancels Disarm. Elsewhere it performs the native activation, including reading a clue. |
 | Use weapon / Usar arma | Left mouse | Facão strike or pistol shot when a weapon is drawn. Does nothing when stowed. A pistol hit on a spotted trap disarms it. |
 | Draw facão / Sacar facão | 1 | Drawing a weapon aborts a dwell. |

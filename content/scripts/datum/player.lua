@@ -21,6 +21,7 @@ local camera = require('openmw.camera')
 local core = require('openmw.core')
 local input = require('openmw.input')
 local nearby = require('openmw.nearby')
+local storage = require('openmw.storage')
 local util = require('openmw.util')
 local self = require('openmw.self')
 local types = require('openmw.types')
@@ -50,11 +51,41 @@ local function wearPack()
   packFirstPerson = camera.getMode() == camera.MODE.FirstPerson
 end
 
+-- Third person only (controls-and-hud.md): the engine starts every game in
+-- first person and its view switch is off here, so the game puts the camera
+-- behind the surveyor itself, on every update it finds it in first person.
+-- Other modes (the engine's preview, a probe's static camera) are left alone.
+-- The engine rebuilds the player's model a little after the switch, so the
+-- pack is worn again only once it has settled.
+local PACK_SETTLE = 0.5   -- seconds after a switch
+local packWait = 0
+local function keepThirdPerson()
+  if camera.getMode() == camera.MODE.FirstPerson then
+    camera.setMode(camera.MODE.ThirdPerson)
+    packWorn, packWait = false, PACK_SETTLE
+  end
+end
+
+-- The engine's over-the-shoulder view is the slice's default: the surveyor
+-- off-centre, the way ahead clear and the crosshair shown for the pistol. Set
+-- once per profile, so a player who turns it off in Options (Camera) keeps
+-- their choice.
+local function shoulderDefault()
+  local own = storage.playerSection('DatumCamera')
+  if own:get('shoulderDefault') then return end
+  storage.playerSection('SettingsOMWCameraThirdPerson'):set('viewOverShoulder', true)
+  own:set('shoulderDefault', true)
+end
+
 local function applyControlRules()
+  shoulderDefault()
   types.Player.setControlSwitch(self, types.Player.CONTROL_SWITCH.Jumping,
     def.encounter.player.jumpEnabled == true)
   -- Third person only: Tab is the pack status (scripts/datum/plan.lua), not the view switch.
   types.Player.setControlSwitch(self, types.Player.CONTROL_SWITCH.ViewMode, false)
+  -- No vanity orbit after 30 s without input: a surveyor waiting in cover
+  -- keeps the view they chose.
+  types.Player.setControlSwitch(self, types.Player.CONTROL_SWITCH.VanityMode, false)
   types.Actor.stats.attributes.speed(self).base = 0
   -- M4a.1: the surveyor's health is the fixture's (encounter tuning), not the
   -- template character's: on Medium four hits incapacitate.
@@ -356,7 +387,12 @@ return {
     onLoad = applyControlRules,
     onActive = applyControlRules,
     onUpdate = function(dt)
-      if not packWorn or packFirstPerson ~= (camera.getMode() == camera.MODE.FirstPerson) then wearPack() end
+      keepThirdPerson()
+      if packWait > 0 then
+        packWait = packWait - dt
+      elseif not packWorn or packFirstPerson ~= (camera.getMode() == camera.MODE.FirstPerson) then
+        wearPack()
+      end
       if dt <= 0 then return end
       updateDodge(dt)
       footsteps(dt)
