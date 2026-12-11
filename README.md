@@ -47,6 +47,8 @@ python3 tools/check_assets.py   # content/ against the asset ledger
 
 To boot the engine with the probe, see [reproduce the probe](specs/openmw.md#reproduce-the-probe).
 
+To build the playable Linux package from the pinned engine and template, run `tools/package.sh ENGINE_DIR SUITE_DIR --tar`, then start `dist/datum-stranding/play.sh` (see [M6.1](specs/openmw.md#m61-package-and-standalone-check-11-december-2026)).
+
 ## License
 
 - Source code and machine-read data (Lua, JSON fixtures, `.omwscripts`, tools, tests and configuration): [MIT](LICENSE).

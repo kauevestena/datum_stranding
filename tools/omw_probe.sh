@@ -3,9 +3,12 @@
 # generated Relay Valley (content/datum.omwaddon) loaded over the template.
 #
 #   tools/omw_probe.sh ENGINE_DIR SUITE_DIR [options]
+#   tools/omw_probe.sh --package PACKAGE_DIR [options]
 #
 #   ENGINE_DIR  extracted openmw-0.51.0-Linux-64Bit release
 #   SUITE_DIR   example-suite checkout at the pinned revision, LFS objects pulled
+#   PACKAGE_DIR a package from tools/package.sh (M6.1): its engine, template,
+#               slice and domain, nothing from this checkout but the probes
 #
 # Options:
 #   --locale L        preferred locale: en (default) or pt_BR
@@ -16,15 +19,23 @@
 #   --extra-data DIR  add one more data directory last (e.g. a font override)
 #   --route LEVEL     run the route probe instead (M4a.3): the whole survey on
 #                     LEVEL (easy, medium, hard or survival) from the spawn to the submission
+#   --offline         run the engine with no network (a new network namespace),
+#                     or fail when this machine cannot make one
 #
 # Writes nothing outside the output directory. Exits 0 only when every
 # DATUM_* marker the probe promises is present and the domain self-test passed.
 set -euo pipefail
 
-usage() { sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 [ $# -ge 2 ] || usage
-engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd); shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""
+package=""
+if [ "$1" = --package ]; then
+  package=$(cd "$2" && pwd); engine="$package/engine"; suite=""
+else
+  engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd)
+fi
+shift 2
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -33,6 +44,7 @@ while [ $# -gt 0 ]; do
     --out) out=$2; shift 2 ;;
     --extra-data) extra=$(cd "$2" && pwd); shift 2 ;;
     --route) route=$2; shift 2 ;;
+    --offline) offline=1; shift ;;
     *) usage ;;
   esac
 done
@@ -43,9 +55,21 @@ out=$(cd "$out" && pwd)
 
 # The pure domain is staged into its own data directory so the engine's
 # require('domain.survey') resolves exactly the files the tests run.
-rm -rf "$out/stage/domain" && cp -r "$repo/domain" "$out/stage/domain"
-
-cp "$suite/settings.cfg" "$out/config/openmw/settings.cfg"
+rm -rf "$out/stage/domain"
+if [ -n "$package" ]; then
+  # The package's own domain, template and slice; the settings it ships.
+  cp "$package/settings.cfg" "$out/config/openmw/settings.cfg"
+  datadirs="data=\"$package/data/template\"
+data=\"$package/data/datum\"
+data=\"$package/data/core\""
+else
+  cp -r "$repo/domain" "$out/stage/domain"
+  cp "$suite/settings.cfg" "$out/config/openmw/settings.cfg"
+  datadirs="data=\"$suite/game_template/data\"
+data=\"$repo/content\""
+fi
+# The probe sets these itself: the engine refuses a setting given twice.
+sed -i '/^resolution [xy] = /d; /^window mode = /d; /^preferred locales = /d' "$out/config/openmw/settings.cfg"
 cat >> "$out/config/openmw/settings.cfg" <<CFG
 
 [General]
@@ -57,8 +81,7 @@ resolution y = 720
 window mode = 2
 CFG
 cat > "$out/config/openmw/openmw.cfg" <<CFG
-data="$suite/game_template/data"
-data="$repo/content"
+$datadirs
 data="$out/stage"
 data="$repo/specs/probe"
 fallback=Fonts_Font_0,DatumSans
@@ -75,13 +98,29 @@ if [ -n "$route" ]; then
 fi
 [ -z "$extra" ] || sed -i "4a data=\"$extra\"" "$out/config/openmw/openmw.cfg"
 
-echo "template sha256: $(sha256sum "$suite/game_template/data/template.omwgame" | cut -d' ' -f1)"
+template="${suite:+$suite/game_template/data}"; template="${template:-$package/data/template}"
+echo "template sha256: $(sha256sum "$template/template.omwgame" | cut -d' ' -f1)"
+[ -z "$package" ] || echo "package:         $package"
+
+# --offline: the engine in a network namespace of its own, with only the
+# loopback; unprivileged where the kernel allows it, else through sudo.
+netns=""
+if [ "$offline" = 1 ]; then
+  if unshare -rn true 2>/dev/null; then
+    netns="unshare -rn"
+  elif sudo -n unshare -n true 2>/dev/null; then
+    netns="sudo -E unshare -n -- setpriv --reuid=$(id -u) --regid=$(id -g) --init-groups --"
+  else
+    echo "OFFLINE NOT POSSIBLE: no network namespace on this machine"; exit 1
+  fi
+  echo "offline:         $netns"
+fi
 echo "engine version:  $(tr '\n' ' ' < "$engine/resources/version")"
 
 log="$out/boot.log"
 run_engine() {
   XDG_CONFIG_HOME="$out/config" XDG_DATA_HOME="$out/data" LIBGL_ALWAYS_SOFTWARE=1 \
-    timeout -k 5 "$seconds" "$engine/openmw" --skip-menu --no-sound --no-grab > "$log" 2>&1 || true
+    timeout -k 5 "$seconds" $netns "$engine/openmw" --skip-menu --no-sound --no-grab > "$log" 2>&1 || true
 }
 
 if [ "$display" = xvfb ]; then
@@ -118,7 +157,7 @@ if [ "$display" = xvfb ]; then
       sleep 0.3
     done
     kill $pid 2>/dev/null || true; wait $pid 2>/dev/null || true
-  ' _ "$log" "$out" bash -c "$(declare -f run_engine); out='$out' engine='$engine' seconds='$seconds' log='$log' run_engine"
+  ' _ "$log" "$out" bash -c "$(declare -f run_engine); out='$out' engine='$engine' seconds='$seconds' log='$log' netns='$netns' run_engine"
 else
   SDL_VIDEODRIVER=offscreen run_engine
 fi
@@ -126,6 +165,25 @@ fi
 grep -E 'Loading content file|Loading cell|DATUM_|Failed to load|Failed to open image|Lua error|\[E\]' "$log" | sort -u > "$out/markers.txt" || true
 cat "$out/markers.txt"
 echo "profile and log: $out"
+
+# M6.1 (N01): on a package, the engine loads exactly the slice's content
+# list (and the probe's scripts), and every resource it cannot find is one
+# of the template's own known gaps, none of the slice's.
+if [ -n "$package" ]; then
+  probe_scripts=probe.omwscripts; [ -n "$route" ] && probe_scripts=route.omwscripts
+  loaded=$(sed -n 's/.*Loading content file \(.*\)$/\1/p' "$log" | tr '\n' ' ')
+  want="builtin.omwscripts template.omwgame datum.omwaddon datum.omwscripts $probe_scripts "
+  echo "content:         $loaded"
+  [ "$loaded" = "$want" ] || { echo "PACKAGE CONTENT LIST: expected $want"; exit 1; }
+  known=" textures/menu_small_energy_bar_top.dds textures/menu_small_energy_bar_bottom.dds textures/menu_small_energy_bar_vert.dds textures/hu_male.dds meshes/snow.nif meshes/blizzard.nif meshes/blightcloud.nif meshes/ashcloud.nif "
+  missing=$(sed -n "s/.*Resource '\([^']*\)' not found.*/\1/p" "$log" | sort -u)
+  unknown=""
+  for res in $missing; do
+    case "$known" in *" $res "*) ;; *) unknown="$unknown $res" ;; esac
+  done
+  echo "missing:         $(echo $missing | wc -w) resources, all known template gaps${unknown:+ except:$unknown}"
+  [ -z "$unknown" ] || { echo "PACKAGE MISSING RESOURCES:$unknown"; exit 1; }
+fi
 
 if [ -n "$route" ]; then
   grep "DATUM_ROUTE done" "$log" || true

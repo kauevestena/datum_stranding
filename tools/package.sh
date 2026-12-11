@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# Build the distributable slice (M6.1, specs/roadmap.md N01): one directory
+# that runs the game with nothing else installed, no Morrowind, no OpenMW
+# profile and no network.
+#
+#   tools/package.sh ENGINE_DIR SUITE_DIR [--out DIR] [--tar]
+#
+#   ENGINE_DIR  extracted openmw-0.51.0-Linux-64Bit release (GPL-3.0)
+#   SUITE_DIR   example-suite checkout at the pinned revision, LFS objects pulled
+#               (its game template: CC0 assets)
+#
+# Writes DIR/datum-stranding (default DIR: dist):
+#   play.sh        starts the game in its own profile (DATUM_PROFILE, default
+#                  ~/.local/share/datum-stranding): an openmw.cfg written for
+#                  this directory on every start, the settings once, the saves
+#                  there. It never reads or writes ~/.config/openmw.
+#   engine/        the OpenMW release, without its editor, launcher, wizard
+#                  and importers
+#   data/template  the example-suite game template the slice runs on
+#   data/datum     the slice: content/ as the repository has it
+#   data/core      the pure domain (domain/*.lua) the scripts require
+#   settings.cfg   the template's model settings and the slice's defaults
+#   README.txt, CREDITS.txt, LICENSES/, MANIFEST.sha256
+# --tar also writes DIR/datum-stranding-linux-x86_64.tar.gz.
+set -euo pipefail
+
+usage() { sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+[ $# -ge 2 ] || usage
+engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd); shift 2
+out=dist; tar=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --out) out=$2; shift 2 ;;
+    --tar) tar=1; shift ;;
+    *) usage ;;
+  esac
+done
+repo=$(cd "$(dirname "$0")/.." && pwd)
+mkdir -p "$out"
+out=$(cd "$out" && pwd)
+pkg="$out/datum-stranding"
+rm -rf "$pkg"
+mkdir -p "$pkg/engine" "$pkg/data/template" "$pkg/data/datum" "$pkg/data/core" "$pkg/LICENSES"
+
+# The engine, without the tools a player does not run.
+(cd "$engine" && tar cf - --exclude='openmw-cs*' --exclude='openmw-launcher*' --exclude='openmw-wizard*' \
+  --exclude='openmw-essimporter*' --exclude='openmw-iniimporter*' --exclude='openmw-navmeshtool*' \
+  --exclude='openmw-bulletobjecttool*' --exclude='bsatool*' --exclude='esmtool*' --exclude='niftest*' \
+  --exclude='defaults-cs.bin' --exclude='desktop files' .) | (cd "$pkg/engine" && tar xf - --no-same-owner)
+cp -r "$suite/game_template/data/." "$pkg/data/template/"
+cp -r "$repo/content/." "$pkg/data/datum/"
+mkdir -p "$pkg/data/core/domain"
+cp -r "$repo/domain/." "$pkg/data/core/domain/"
+
+# The template's model settings, and the slice's window.
+cp "$suite/settings.cfg" "$pkg/settings.cfg"
+cat >> "$pkg/settings.cfg" <<'CFG'
+
+[Video]
+resolution x = 1280
+resolution y = 720
+CFG
+
+cat > "$pkg/play.sh" <<'SH'
+#!/usr/bin/env bash
+# DS: Twilight of Surveying. Starts the game in its own profile; any
+# arguments go to the engine.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+profile=${DATUM_PROFILE:-${XDG_DATA_HOME:-$HOME/.local/share}/datum-stranding}
+mkdir -p "$profile/config/openmw" "$profile/data"
+cat > "$profile/config/openmw/openmw.cfg" <<CFG
+data="$here/data/template"
+data="$here/data/datum"
+data="$here/data/core"
+fallback=Fonts_Font_0,DatumSans
+content=template.omwgame
+content=datum.omwaddon
+content=datum.omwscripts
+CFG
+[ -f "$profile/config/openmw/settings.cfg" ] || cp "$here/settings.cfg" "$profile/config/openmw/settings.cfg"
+XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" exec "$here/engine/openmw" "$@"
+SH
+chmod +x "$pkg/play.sh"
+
+cp "$repo/LICENSE" "$pkg/LICENSES/MIT-code.txt"
+cp "$repo/LICENSES/CC-BY-4.0.txt" "$pkg/LICENSES/CC-BY-4.0.txt"
+cp "$repo/content/fonts/AtkinsonHyperlegible-OFL.txt" "$pkg/LICENSES/OFL-1.1-AtkinsonHyperlegible.txt"
+cp "$engine/LICENSE.txt" "$pkg/LICENSES/GPL-3.0-OpenMW.txt"
+cp "$suite/LICENSE" "$pkg/LICENSES/example-suite.txt"
+cp "$repo/assets/ledger.csv" "$pkg/LICENSES/asset-ledger.csv"
+python3 "$repo/tools/package_texts.py" --engine "$engine" --suite "$suite" --out "$pkg"
+
+# Readable by everyone, and executable where the release made it so for
+# its owner: the release's own modes (rwxr--r--) would not run for another
+# user.
+chmod -R u+rwX,go+rX,go-w "$pkg"
+(cd "$pkg" && find . -type f ! -name MANIFEST.sha256 -print0 | sort -z | xargs -0 sha256sum > MANIFEST.sha256)
+echo "package: $pkg ($(du -sh "$pkg" | cut -f1), $(wc -l < "$pkg/MANIFEST.sha256") files)"
+if [ "$tar" = 1 ]; then
+  tar czf "$out/datum-stranding-linux-x86_64.tar.gz" --owner=0 --group=0 --numeric-owner -C "$out" datum-stranding
+  echo "archive: $out/datum-stranding-linux-x86_64.tar.gz ($(du -sh "$out/datum-stranding-linux-x86_64.tar.gz" | cut -f1))"
+fi
