@@ -7,15 +7,17 @@ keeps them:
 
 - ds_base_station, origin on the B01 mark: socket_mark (0, 0, 0) and
   socket_arp, the antenna reference point, rover.antennaHeightM above the mark.
-- ds_rover_pack, in the wearer's space (origin between the feet, facing +Y),
-  attached to the player's root bone Bip01 so the pack levels its antenna as
-  the fiction says (survey model): socket_wearer (0, 0, 0) and socket_arp at
-  rover.antennaHeightM, behind the left shoulder.
+- ds_rover_pack, in the template Chest bone's space: socket_wearer marks the
+  feet in bind pose and socket_arp is the gimbal on the centered mast.
+  ds_rover_head shares that pivot and levels its ground plane in world space.
 - ds_controller, the handheld field controller: socket_grip at its handle.
 
 The base and rover antenna heights are equal, as the survey model assumes, and
 verify() checks both sockets against the fixture. Called by tools/gen_valley.py.
 """
+from pathlib import Path
+from string import Template
+
 import meshkit as mk
 from procnoise import fbm, smoothstep, value_noise
 
@@ -122,23 +124,94 @@ def base_station(h):
     return m, [("mark", (0.0, 0.0, 0.0)), ("arp", (0.0, 0.0, h))]
 
 
-ROVER_ARP_XY = (-0.28, -0.22)
+# Template Chest has wearer-aligned axes in bind pose. Its origin in metres
+# is (0, 3.4321, 78.9981) engine units divided by the project's scale.
+CHEST_Y = 0.04904
+CHEST_Z = 1.12869
+PACK_REAR, PACK_FRONT = -0.305, -0.145  # chest-local metres
+
+
+def rover_arp(h):
+    return (0.0, (PACK_REAR + PACK_FRONT) / 2, h - CHEST_Z)
+
+
+def shoulder_strap(mesh, side):
+    # Outer surface in Chest space, fitted over the animated shoulder. The
+    # padded crown narrows into webbing where the strap wraps under the arm.
+    # Each station gives lateral distance, depth, height, half width and padding.
+    path = [
+        (0.116, -0.190, 0.355, 0.022, 0.014),
+        (0.116, -0.177, 0.437, 0.023, 0.020),
+        (0.116, -0.130, 0.490, 0.026, 0.025),
+        (0.116, -0.075, 0.514, 0.027, 0.026),
+        (0.116, -0.022, 0.522, 0.027, 0.026),
+        (0.116,  0.032, 0.516, 0.027, 0.026),
+        (0.116,  0.093, 0.477, 0.027, 0.025),
+        (0.116,  0.138, 0.417, 0.026, 0.024),
+        (0.116,  0.159, 0.351, 0.024, 0.023),
+        (0.125,  0.148, 0.285, 0.022, 0.023),
+        (0.138,  0.120, 0.211, 0.020, 0.018),
+        (0.153,  0.093, 0.147, 0.018, 0.015),
+        (0.178,  0.040, 0.075, 0.016, 0.012),
+        (0.181, -0.055, 0.002, 0.016, 0.012),
+        (0.153, -0.168, -0.084, 0.016, 0.012),
+    ]
+    rings = []
+    for i, (x, y, z, width, depth) in enumerate(path):
+        # Face the padding away from the wearer all the way around the loop.
+        previous = path[max(0, i - 1)]
+        following = path[min(i + 1, len(path) - 1)]
+        _, ny, nz = mk.normalize((0, previous[2] - following[2], following[1] - previous[1]))
+        bevel = 0.004
+        section = [(-width + bevel, 0), (width - bevel, 0),
+                   (width, bevel), (width, depth), (-width, depth), (-width, bevel)]
+        rings.append([(side * x + dx, y - inset * ny, z - inset * nz) for dx, inset in section])
+    # Both ends terminate inside the hard case and can stay open.
+    for start, end in zip(rings, rings[1:]):
+        for i in range(len(start)):
+            j = (i + 1) % len(start)
+            mesh.quad("dark", start[i], start[j], end[j], end[i], collide=False)
 
 
 def rover_pack(h):
-    """Worn on the back of the template character (back at y = -0.11 m at chest height)."""
     m = mk.Mesh()
-    m.box("dark", (-0.17, -0.30, 1.02), (0.17, -0.14, 1.52), tile=0.3, collide=False)     # frame and pack
-    m.box("yellow", (-0.14, -0.33, 1.12), (0.14, -0.29, 1.44), tile=0.3, collide=False)   # receiver lid
-    m.box("screen", (-0.08, -0.335, 1.36), (0.02, -0.33, 1.41), tile=0.1, collide=False)  # status window
-    m.box("dark", (-0.15, -0.31, 0.98), (0.15, -0.16, 1.04), collide=False)              # battery
-    for x in (-0.12, 0.12):                                                              # shoulder straps
-        m.box("dark", (x - 0.025, -0.15, 1.50), (x + 0.025, 0.02, 1.56), collide=False)
-    x, y = ROVER_ARP_XY
-    strut(m, "alu", (x + 0.04, y + 0.03, 1.50), (x, y, h), 0.014)                         # levelling mast
-    m.cylinder("dark", 0.03, 1.46, 1.54, tf=mk.Transform((x + 0.04, y + 0.03, 0.0)), segments=8, collide=False)
-    antenna(m, (x, y, h))
-    return m, [("wearer", (0.0, 0.0, 0.0)), ("arp", (x, y, h))]
+    m.box("dark", (-0.17, PACK_REAR, -0.11), (0.17, PACK_FRONT, 0.39), tile=0.3, collide=False)
+    m.box("yellow", (-0.14, PACK_REAR - 0.03, -0.01), (0.14, PACK_REAR, 0.31), tile=0.3, collide=False)
+    m.box("screen", (-0.08, PACK_REAR - 0.035, 0.23), (0.02, PACK_REAR - 0.03, 0.28), collide=False)
+    m.box("dark", (-0.15, PACK_REAR - 0.01, -0.15), (0.15, PACK_FRONT, -0.09), collide=False)
+    # Two back pads fill the curve between the rigid case and the spine.
+    for x in (-0.082, 0.082):
+        m.box("dark", (x - 0.043, PACK_FRONT - 0.005, -0.065),
+              (x + 0.043, PACK_FRONT + 0.048, 0.30), collide=False)
+    for side in (-1, 1):
+        shoulder_strap(m, side)
+    x, y, z = rover_arp(h)
+    mast = mk.Transform((x, y, 0))
+    m.cylinder("dark", 0.042, 0.38, 0.42, tf=mast, collide=False)
+    m.cylinder("alu", 0.014, 0.41, z, tf=mast, collide=False)
+    m.cylinder("dark", 0.026, z - 0.028, z, tf=mast, radius_top=0.019, collide=False)
+    return m, [("wearer", (0, -CHEST_Y, -CHEST_Z)), ("arp", (x, y, z))]
+
+
+def rover_head(units, h):
+    """Write the antenna as an OSG drawable with a model-local leveling shader."""
+    mesh = mk.Mesh()
+    pivot = rover_arp(h)
+    antenna(mesh, pivot)
+    positions, normals, colors = [], [], []
+    for mat, tris in mesh.groups.items():
+        for points, normal, uvs in tris:
+            for point, (u, v) in zip(points, uvs):
+                positions.append(mk._floats(coord * units for coord in point))
+                normals.append(mk._floats(normal))
+                colors.append(mk._floats((*material_rgb(mat, u, v), 1.0)))
+    # A separate drawable StateSet receives OpenMW's generated object shader.
+    # The parent program can then override it for the head alone.
+    template = Path(__file__).with_name("rover_head.osgt.in").read_text(encoding="utf-8")
+    return Template(template).substitute(
+        pivot=", ".join(f"{v * units:.5f}" for v in pivot), count=len(positions),
+        positions="\n".join(positions), normals="\n".join(normals), colors="\n".join(colors),
+    ).encode("utf-8")
 
 
 def controller(_h):
@@ -164,6 +237,7 @@ def meshes(units_per_metre, fx):
     for mid, build in MODELS.items():
         mesh, sockets = build(antenna_height(fx))
         out[f"meshes/{model_path(mid)}"] = mk.collada(mesh, mats, units_per_metre, mid, sockets)
+    out["meshes/datum/ds_rover_head.osgt"] = rover_head(units_per_metre, antenna_height(fx))
     return out
 
 
@@ -174,6 +248,7 @@ def verify(fx):
     for mid in ("ds_base_station", "ds_rover_pack"):
         _, sockets = MODELS[mid](h)
         arp = dict(sockets)["arp"]
-        if abs(arp[2] - h) > 1e-9:
+        origin = dict(sockets).get("wearer", (0, 0, 0))
+        if arp[0] != 0 or abs(arp[2] - origin[2] - h) > 1e-9:
             bad.append(mid)
     return bad

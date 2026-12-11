@@ -33,20 +33,19 @@ local F = require('domain.field')
 local P = require('domain.perils')
 local def = require('domain.fixtures.relay_01')
 
--- Speed stays 0, so the addon's walk and run speeds are the fixture's; only
--- a dodge raises it.
--- M2.3: the surveyor wears the rover pack, attached to the root bone so its
--- antenna stays level (M0a.2e). It is attached on the first update after a
--- start, a load or a cell change, and again when the view changes between
--- first person and the others: the engine rebuilds the player's model then
--- and drops its effects.
+-- The case, mast and antenna pivot all ride the animated chest. The head
+-- levels itself around that pivot as the wearer leans, turns and crouches.
 local PACK_VFX = 'datum_rover_pack'
+local HEAD_VFX = 'datum_rover_head'
 local packWorn = false
 local packFirstPerson = nil
 local function wearPack()
   anim.removeVfx(self, PACK_VFX)
+  anim.removeVfx(self, HEAD_VFX)
   anim.addVfx(self, types.Static.records['ds_rover_pack'].model,
-    { boneName = 'Bip01', loop = true, vfxId = PACK_VFX, useAmbientLight = false })
+    { boneName = 'Chest', loop = true, vfxId = PACK_VFX, useAmbientLight = false })
+  anim.addVfx(self, 'meshes/datum/ds_rover_head.osgt',
+    { boneName = 'Chest', loop = true, vfxId = HEAD_VFX, useAmbientLight = false })
   packWorn = true
   packFirstPerson = camera.getMode() == camera.MODE.FirstPerson
 end

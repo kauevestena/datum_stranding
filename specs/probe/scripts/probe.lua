@@ -1827,7 +1827,7 @@ local function fieldSteps(steps)
     at = { def.repeaterM[1] - 4, def.repeaterM[2] - 4, def.repeaterM[3] }, brush = true, shot = 'recovery-clearing' })
 end
 -- M0a.2e: the survey kit. The base station stands on B01 and the player wears
--- the rover pack, attached to the root bone so the pack keeps its antenna level.
+-- the chest-mounted rover pack with its self-leveling antenna.
 local function kitSteps(steps)
   local b = V.toEngine(def.base.markM)
   local m = def.base.markM

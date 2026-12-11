@@ -124,7 +124,7 @@ The clue props are static for now. M3 makes them activatable.
 | --- | --- | --- |
 | `ds_mutant_ant` | Not placed. Encounter scripts spawn patrols at runtime (M0b, M4a). | Creature record. Root bone `Bip01`. Groups idle, walkforward, runforward, attack1 (with a hit key), hit1, death1. About 2 m tall, facing +Y. |
 | `ds_base_station` | Installed over B01 at runtime (M2). | Tripod, tribrach and smart antenna, with a battery case and cable. `socket_mark` on the mark, `socket_arp` at `rover.antennaHeightM`. A slim central collision column keeps the mark reachable. |
-| `ds_rover_pack` | Worn by the player, attached to the root bone `Bip01`. | Drawn in the wearer's space (origin between the feet). `socket_wearer` at the origin, `socket_arp` at `rover.antennaHeightM` behind the left shoulder. |
+| `ds_rover_pack` | Worn on the animated `Chest` bone. | In bind pose, `socket_wearer` marks the feet and `socket_arp` sits at `rover.antennaHeightM` on the centered mast. The `ds_rover_head.osgt` antenna levels around this moving pivot. [Standing, running and crouching in OpenMW](evidence/m6/rover-pack.jpg). |
 | `ds_controller` | Not placed yet. | Handheld controller. `socket_grip` at its handle. |
 
 ## Vegetation and light

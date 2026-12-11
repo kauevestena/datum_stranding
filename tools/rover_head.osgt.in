@@ -1,0 +1,83 @@
+#Ascii Scene
+#Version 92
+#Generator Datum Stranding
+osg::Group {
+  UniqueID 1
+  Name "Rover leveling gimbal"
+  DataVariance DYNAMIC
+  StateSet TRUE {
+    osg::StateSet {
+      UniqueID 2
+      AttributeList 1 {
+        osg::Program {
+          UniqueID 3
+          Shaders 2 {
+            osg::Shader {
+              UniqueID 4
+              Type VERTEX
+              ShaderSource 18 {
+                "#version 120"
+                "uniform mat4 osg_ViewMatrix;"
+                "uniform mat4 projectionMatrix;"
+                "void main() {"
+                "    vec3 pivot = vec3($pivot);"
+                "    vec4 center = gl_ModelViewMatrix * vec4(pivot, 1.0);"
+                "    vec3 up = normalize(osg_ViewMatrix[2].xyz);"
+                "    vec3 right = gl_ModelViewMatrix[0].xyz;"
+                "    right -= up * dot(up, right);"
+                "    right = length(right) > 0.0001 ? normalize(right) : normalize(osg_ViewMatrix[0].xyz);"
+                "    mat3 level = mat3(right, cross(up, right), up);"
+                "    vec3 offset = level * (gl_Vertex.xyz - pivot) * length(gl_ModelViewMatrix[0].xyz);"
+                "    gl_Position = projectionMatrix * (center + vec4(offset, 0.0));"
+                "    vec3 normal = level * gl_Normal;"
+                "    vec3 daylight = mat3(osg_ViewMatrix) * normalize(vec3(-0.45, -0.3, 0.85));"
+                "    float skyLight = 0.20 + 0.48 * max(dot(normal, daylight), 0.0);"
+                "    gl_FrontColor = vec4(gl_Color.rgb * (gl_LightModel.ambient.rgb + skyLight), 1.0);"
+                "}"
+              }
+            }
+            osg::Shader {
+              UniqueID 5
+              Type FRAGMENT
+              ShaderSource 2 {
+                "#version 120"
+                "void main() { gl_FragColor = gl_Color; }"
+              }
+            }
+          }
+        }
+        Value OVERRIDE
+      }
+    }
+  }
+  Children 1 {
+    osg::Geode {
+      UniqueID 6
+      Drawables 1 {
+        osg::Geometry {
+          UniqueID 7
+          StateSet TRUE { osg::StateSet { UniqueID 8 } }
+          PrimitiveSetList 1 { DrawArrays GL_TRIANGLES 0 $count }
+          VertexData {
+            Array TRUE ArrayID 1 Vec3fArray $count {
+$positions
+            }
+            Indices FALSE Binding BIND_PER_VERTEX Normalize 0
+          }
+          NormalData {
+            Array TRUE ArrayID 2 Vec3fArray $count {
+$normals
+            }
+            Indices FALSE Binding BIND_PER_VERTEX Normalize 0
+          }
+          ColorData {
+            Array TRUE ArrayID 3 Vec4fArray $count {
+$colors
+            }
+            Indices FALSE Binding BIND_PER_VERTEX Normalize 0
+          }
+        }
+      }
+    }
+  }
+}
