@@ -644,12 +644,26 @@ local function debriefFigures()
     if l.key == 'story.closing' then f.gender = l.args.gender end
   end
   f.sig = ('%.1f|%s|%d|%.1f|%d|%d|%s'):format(f.fence, f.alt, f.altGood, f.altLongest, f.accepted, f.lines, f.gender)
+  -- M6.4: every line rendered in the language of the moment: text, not its
+  -- key, and no placeholder left unfilled.
+  f.unrendered = 0
+  for _, l in ipairs(v.debrief) do
+    if type(l.text) ~= 'string' or l.text == '' or l.text == l.key or l.text:find('{', 1, true) then
+      f.unrendered = f.unrendered + 1
+    end
+  end
+  f.title = v.debriefTitle or '-'
   return f
 end
 
 local function deliveryCheck(name, ok, fmt, ...)
   if not ok then delivery.ok = false end
   log('delivery %s ok=%s ' .. fmt, name, tostring(ok), ...)
+end
+
+-- The journal's entries, by ID, as one string.
+local function journalIds()
+  return table.concat(interfaces.DatumJournal.view().entries, ',')
 end
 
 local function deliveryNext(step)
@@ -672,16 +686,24 @@ local function deliveryStep()
         -- points at 96.2 m (domain/fixtures/relay_01.lua planningCases).
         local ok = math.abs(f.fence - 110) < 2 and f.alt == 'A01' and f.altGood == 5
           and math.abs(f.altLongest - 96.2) < 0.1 and f.accepted == #def.points and f.gender == CHOSEN
-        deliveryCheck('open', ok, 'fence=%.1f alt=%s altGood=%d altLongest=%.1f accepted=%d lines=%d gender=%s',
-          f.fence, f.alt, f.altGood, f.altLongest, f.accepted, f.lines, f.gender)
-        d.first = f.sig
+        deliveryCheck('open', ok and f.unrendered == 0,
+          'fence=%.1f alt=%s altGood=%d altLongest=%.1f accepted=%d lines=%d gender=%s unrendered=%d',
+          f.fence, f.alt, f.altGood, f.altLongest, f.accepted, f.lines, f.gender, f.unrendered)
+        log('delivery title %s', f.title)
+        d.first, d.journal = f.sig, journalIds()
         print('DATUM_KEY Tab')
         deliveryNext('close')
       else
         -- The choice came back with the load and is not offered again.
         local pv = interfaces.DatumProtagonist.view()
-        local same = f.sig == d.first and pv.gender == CHOSEN and not pv.open
-        deliveryCheck('reload', same, 'same=%s sig=%s offered=%s', tostring(f.sig == d.first), f.sig, tostring(pv.open))
+        -- M6.4: in whichever language the load runs, every line rendered
+        -- and the same journal entries.
+        local journal = journalIds()
+        local same = f.sig == d.first and pv.gender == CHOSEN and not pv.open and f.unrendered == 0
+          and journal == d.journal
+        deliveryCheck('reload', same, 'same=%s sig=%s offered=%s unrendered=%d journal=%s',
+          tostring(f.sig == d.first), f.sig, tostring(pv.open), f.unrendered, tostring(journal == d.journal))
+        log('delivery title %s', f.title)
         interfaces.UI.removeMode('Interface')
         return done()
       end
@@ -1466,13 +1488,13 @@ return {
     onSave = function()
       if state ~= 'delivery' or not delivery then return nil end
       delivery.saved = true
-      return { verdict = verdict, first = delivery.first, ok = delivery.ok, t = t, shots = shots }
+      return { verdict = verdict, first = delivery.first, journal = delivery.journal, ok = delivery.ok, t = t, shots = shots }
     end,
     onLoad = function(data)
       if not data or not data.verdict then return end
       verdict, t = data.verdict, data.t
       state, stateStart = 'delivery', t
-      delivery = { step = 'reopen', at = core.getRealTime(), first = data.first, ok = data.ok }
+      delivery = { step = 'reopen', at = core.getRealTime(), first = data.first, journal = data.journal, ok = data.ok }
       spawnShot, shots = true, data.shots or 0
       deliveryCheck('load', true, 'reloaded=true t=%.1f', t)
     end,

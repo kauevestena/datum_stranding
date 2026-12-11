@@ -327,7 +327,8 @@ return {
         end
       end
       return { showing = showing, pack = pack, objectives = objectives, marks = marks,
-               coverageActive = map.coverage.active, debrief = lines }
+               coverageActive = map.coverage.active, debrief = lines,
+               debriefTitle = debrief and L(debrief.title.key) or nil }
     end,
   },
   engineHandlers = {
