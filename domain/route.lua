@@ -195,9 +195,14 @@ end
 -- The graph: the road from the base, P01, the sheltered path, the final leg
 -- and the repeater path, cut into steps of at most stepM; P04 from the west
 -- and from the pump house's doorway; the pump house's inside.
+-- With opts.weedCut, the weed cut too (P02, past the brush patch BR01, to
+-- the rejoin by the pump house): its edges through the patch are listed in
+-- G.brush and closed until R.setBrush opens them; G.at.cut is the spot a
+-- facão cuts the patch from, 1 m short of its edge along the cut.
 -- Returns { nodes = { {e, n} }, adj = { [i] = { [j] = true } }, at = { name = i } }.
-function R.graph(def, stepM)
+function R.graph(def, stepM, opts)
   stepM = stepM or 4
+  opts = opts or {}
   local L, B = def.layout, def.base.markM
   local road, sh, fin, rep = L.roadM, L.shelteredPathM, L.finalLegM, L.repeaterPathM
   local G = { nodes = {}, adj = {}, at = {} }
@@ -238,9 +243,37 @@ function R.graph(def, stepM)
   line({ spots.turn, spots.door }, 2)
   line({ spots.door, spots.P04 }, 2)
   line({ spots.door, spots.threshold, spots.inside }, 1.5)
+  if opts.weedCut then
+    local w, b = L.weedCutPathM, L.brushPatches[1]
+    local dx, dy = b.centerM[1] - w[2][1], b.centerM[2] - w[2][2]
+    local dn = math.sqrt(dx * dx + dy * dy)
+    spots.cut = { b.centerM[1] - dx / dn * (b.radiusM + 1), b.centerM[2] - dy / dn * (b.radiusM + 1) }
+    line({ w[1], w[2], spots.cut, w[3], w[4], w[5] })
+    G.brush = { center = { b.centerM[1], b.centerM[2] }, edges = {} }
+    for i, nb in pairs(G.adj) do
+      for j in pairs(nb) do
+        if i < j then
+          local A, B = G.nodes[i], G.nodes[j]
+          local ex, ey = B[1] - A[1], B[2] - A[2]
+          local u = math.max(0, math.min(1, ((b.centerM[1] - A[1]) * ex + (b.centerM[2] - A[2]) * ey) / (ex * ex + ey * ey)))
+          if S.distH({ A[1] + ex * u, A[2] + ey * u }, b.centerM) < b.radiusM then
+            G.brush.edges[#G.brush.edges + 1] = { i, j }
+          end
+        end
+      end
+    end
+    R.setBrush(G, false)
+  end
   for name, v in pairs(spots) do G.at[name] = node(v) end
   for _, id in ipairs({ "P01", "P02", "P03", "P05" }) do G.at[id] = node(mark(def, id)) end
   return G
+end
+
+-- Open (cut) or close the weed cut's way through the brush patch.
+function R.setBrush(G, open)
+  for _, e in ipairs(G.brush and G.brush.edges or {}) do
+    G.adj[e[1]][e[2]], G.adj[e[2]][e[1]] = open or nil, open or nil
+  end
 end
 
 -- Graph distances from node i along the edges.
@@ -272,7 +305,7 @@ function R.context(def, level, margins)
     half = math.rad(enc.creatureCommon.fieldOfViewDeg / 2 + (margins.fovDeg or 0)),
     cos = math.cos(math.rad(enc.creatureCommon.fieldOfViewDeg / 2 + (margins.fovDeg or 0))),
     noise = { run = enc.noiseRadiusM.run + (margins.noiseM or 0), walk = enc.noiseRadiusM.walk + (margins.noiseM or 0),
-              still = 0 },
+              cut = enc.noiseRadiusM.facaoCut + (margins.noiseM or 0), still = 0 },
     mps = enc.creatureCommon.patrolMps, dwell = def.rover.dwellSeconds + (margins.dwellS or 0),
     offsets = (margins.seconds or 0) > 0 and { -margins.seconds, 0, margins.seconds } or { 0 },
     speed = { run = R.RUN_MPS, walk = def.player and def.player.walkMps or 1.6 },
@@ -446,7 +479,7 @@ function R.planSafe(G, ctx, acts, phases, tNow, step)
   for _, a in ipairs(acts) do
     if a.t1 >= tNow then
       local A, B = G.nodes[a.from], G.nodes[a.to]
-      local mode = (a.act == "run" or a.act == "walk") and a.act or "still"
+      local mode = (a.act == "run" or a.act == "walk" or a.act == "cut") and a.act or "still"
       local t = math.max(a.t0, tNow)
       while true do
         local u = a.t1 > a.t0 and (t - a.t0) / (a.t1 - a.t0) or 1
@@ -507,9 +540,10 @@ function R.outruns(G, chase, acts, tNow, A, step)
 end
 
 -- Search from node start, the ants at phases, through stages in order: an
--- observation ({ observe = node }: stand there for the dwell) or a goal
+-- observation ({ observe = node }: stand there for the dwell; with dwell
+-- and mode = "cut", that long making the facão's noise, act "cut") or a goal
 -- ({ goal = set of nodes }). Time moves in steps of dt seconds up to horizon.
--- Returns the actions in order, { act = wait | run | walk | observe, from, to,
+-- Returns the actions in order, { act = wait | run | walk | observe | cut, from, to,
 -- t0, t1 }, and the end time; nil when no unnoticed way exists in time.
 -- opts.chase ({ pursue, reach, windup }) lets the way be noticed: an ant that
 -- notices it chases from where it stood, and the rest of the way must stay
@@ -571,11 +605,11 @@ function R.search(G, ctx, start, phases, stages, opts)
         chasers = st.chasers or {}
         if stg.goal and stg.goal[st.n] then push(st.s + 1, st.n, k, "next") end
         if stg.observe == st.n then
-          local ok = true
-          for j = 1, D do
-            if noticed(G.nodes[st.n], "still", k + j) then ok = false break end
+          local ok, Ds, mode = true, stg.dwell and math.ceil(stg.dwell / dt) or D, stg.mode or "still"
+          for j = 1, Ds do
+            if noticed(G.nodes[st.n], mode, k + j) then ok = false break end
           end
-          if ok then push(st.s + 1, st.n, k + D, "observe") end
+          if ok then push(st.s + 1, st.n, k + Ds, mode == "cut" and "cut" or "observe") end
           chasers = st.chasers or {}
         end
         if not noticed(G.nodes[st.n], "still", k + 1) then push(st.s, st.n, k + 1, "wait") end

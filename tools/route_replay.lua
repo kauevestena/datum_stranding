@@ -13,11 +13,13 @@ local def = require("domain.fixtures.relay_01")
 local level, markId, logPath, which = arg[1], arg[2], arg[3], tonumber(arg[4] or 1)
 assert(level and markId and logPath, "usage: lua tools/route_replay.lua LEVEL MARK openmw.log [dump index]")
 
-local dumps, cur = {}, nil
+local dumps, cur, brushCut = {}, nil, false
 for line in io.lines(logPath) do
+  if line:match("DATUM_ROUTE cut BR01 ") then brushCut = true end
+  if line:match("DATUM_ROUTE restored ") then brushCut = false end
   local c = line:match("DATUM_ROUTE dump cur=(%d+)")
   if c then
-    cur = { node = tonumber(c), ants = {} }
+    cur = { node = tonumber(c), ants = {}, brushCut = brushCut }
     dumps[#dumps + 1] = cur
   end
   local id, phase, mps, track = line:match("DATUM_ROUTE dump ant=(%S+) phase=(%S+) mps=(%S+) [^t]*track=(.*)$")
@@ -53,7 +55,10 @@ for line in io.lines(logPath) do
 end
 local d = assert(dumps[which], "no dump " .. which .. " in " .. logPath)
 
-local G = R.graph(def)
+-- The probe's own graph: on Survival the weed cut, open once BR01 is cut.
+local G = R.graph(def, nil, { weedCut = level == "survival" })
+G.at.BR01 = G.at.cut
+R.setBrush(G, d.brushCut)
 local from = os.getenv("FROM")
 if from and from ~= "" then
   local x, y = from:match("^(-?[%d.]+),(-?[%d.]+)$")
@@ -95,6 +100,7 @@ local dist = R.distances(G, G.at.beside)
 -- mark is done.
 local home = markId == "home"
 local st = home and { { goal = { [G.at.beside] = true } } } or R.markStages(G, hides, dist, markId)
+if markId == "BR01" then st[1].dwell, st[1].mode = 4.5, "cut" end
 print(("dump %d: node %d at %.1f,%.1f, hide=%s"):format(which, d.node, G.nodes[d.node][1], G.nodes[d.node][2],
   tostring(hides[d.node])))
 

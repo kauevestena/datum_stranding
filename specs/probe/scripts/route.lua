@@ -46,7 +46,14 @@ local function here() local p = self.position return ENU.toEnu(ENU.VALLEY_ORIGIN
 local function distH(a, b) return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) end
 local function log(fmt, ...) print(('DATUM_ROUTE ' .. fmt):format(...)) end
 
-local G = R.graph(def)
+-- Survival: the weed cut too, shut at BR01 until the facão cuts it, so an
+-- escape from by the pump house has a loop back to the road (the paths
+-- alone are a tree, and its ends past P05 lie in C4's patrol).
+local WEED = LEVEL == 'survival'
+local G = R.graph(def, nil, { weedCut = WEED })
+G.at.BR01 = G.at.cut
+local CUT_S = 4.5          -- seconds at the cut spot: the facão drawn, one swing, the hit
+local FACAO = 'ds_facao'
 local ctx = R.context(def, LEVEL, MARGINS)
 ctx.slow = {}
 local BARE = R.context(def, LEVEL)   -- no margins: the last resort in the open
@@ -94,7 +101,7 @@ local DIST = R.distances(G, G.at.beside)
 local DIST_TO = {}   -- mark ID -> path distances from the mark
 local road = def.layout.roadM
 local ARRIVAL = { road[2], road[3], road[4], G.nodes[G.at.atBase] }
-local MARKS = { 'P01', 'P02', 'P03', 'P04', 'P05' }
+local MARKS = WEED and { 'P01', 'P02', 'BR01', 'P03', 'P04', 'P05' } or { 'P01', 'P02', 'P03', 'P04', 'P05' }
 local MARK_NODE = {}
 for _, id in ipairs(MARKS) do MARK_NODE[G.at[id]] = id end
 
@@ -609,6 +616,7 @@ local function stages()
   local id = MARKS[markIndex]
   if id then
     local st = R.markStages(G, HIDES, DIST, id)
+    if id == 'BR01' then st[1].dwell, st[1].mode = CUT_S, 'cut' end
     if marksDone[id] then return { st[2] }, id .. '-exit' end
     return st, id
   end
@@ -659,7 +667,19 @@ local function nextEscapeNode(threat, from, X)
     G.nodes[escapeNode][1], G.nodes[escapeNode][2], lead or 0, threat.X[1], threat.X[2], tostring(threat.mode), t)
 end
 
+-- The facão away, the controls back to the engine's (an escape mid-cut).
+local cutting = nil
+local function sheathe()
+  if not cutting then return end
+  self.controls.use = 0
+  interfaces.Controls.overrideCombatControls(false)
+  Actor.setStance(self, Actor.STANCE.Nothing)
+  Actor.setEquipment(self, {})
+  cutting = nil
+end
+
 local function beginEscape(why, threat)
+  sheathe()
   counts.escapes = counts.escapes + 1
   noWaySince = nil
   local foretold = planPhases
@@ -982,6 +1002,63 @@ local function execStep(dt, list)
     end
     lastPos, lastProgress, actStart = nil, t, pt
   end
+  if act.act == 'cut' then
+    -- At the cut spot, facing the patch: the facão drawn, one swing (Use
+    -- held a moment), and the brush cleared (DatumBrushCleared); a second
+    -- swing if the first missed, then search again.
+    local stance = G.nodes[act.to]
+    if not cutting then
+      if distH(here(), stance) > 0.2 then
+        moveTo(stance, dt, 0.2, true)
+        return
+      end
+      stop()
+      local want = V.yawTowards(here(), G.brush.center)
+      local d = (want - self.rotation:getYaw() + math.pi) % (2 * math.pi) - math.pi
+      if math.abs(d) > 0.15 then
+        self.controls.yawChange = math.max(-TURN * dt, math.min(TURN * dt, d))
+        return
+      end
+      self.controls.yawChange = 0
+      local facao = Actor.inventory(self):find(FACAO)
+      if not facao then
+        log('cut no facão t=%.1f', t)
+        cur = act.to
+        return replan('no facão')
+      end
+      interfaces.Controls.overrideCombatControls(true)
+      Actor.setEquipment(self, { [Actor.EQUIPMENT_SLOT.CarriedRight] = facao })
+      Actor.setStance(self, Actor.STANCE.Weapon)
+      cutting = { t0 = pt, swings = 0 }
+      return
+    end
+    stop()
+    local c = cutting
+    if c.cleared then
+      sheathe()
+      marksDone.BR01 = true
+      R.setBrush(G, true)
+      HIDES, DIST, DIST_TO = R.hides(G, ctx), R.distances(G, G.at.beside), {}
+      log('cut BR01 swings=%d took=%.1f t=%.1f', c.swings, pt - c.t0, t)
+      cur, act = act.to, nil
+      return
+    end
+    -- Drawn after 1.2 s; Use held 0.35 s; the hit lands within a second.
+    local since = pt - c.t0 - 1.2 - c.swings * 1.6
+    if since >= 0 then
+      self.controls.use = since < 0.35 and 1 or 0
+      if since >= 1.6 then
+        c.swings = c.swings + 1
+        if c.swings >= 2 then
+          sheathe()
+          log('cut missed BR01 t=%.1f', t)
+          cur = act.to
+          return replan('cut missed')
+        end
+      end
+    end
+    return
+  end
   if act.act == 'observe' then
     -- Onto the stance at a walk first: a run arrives up to a frame past it
     -- (P04's stance is west of its mark, clear of the obstructed patch).
@@ -1224,6 +1301,7 @@ return {
       log('snared %s at=%.2f,%.2f t=%.1f', tostring(e.trapId), X[1], X[2], t)
     end,
     DatumRouteIds = function(e) patrolOf = e.ids end,
+    DatumBrushCleared = function(e) if cutting and e.id == 'BR01' then cutting.cleared = true end end,
     DatumDodge = function(e) dodging = e.phase == 'start' end,
     -- The hunch: a trap ahead. From now on every move steps round it, and
     -- the graph's nodes on it move beside it (the hides and distances with them).
@@ -1255,6 +1333,12 @@ return {
       counts.lost = counts.lost + (e.lost or 0)
       log('restored checkpoint=%s lost=%s t=%.1f', e.checkpoint, tostring(e.lost), t)
       marksDone, markIndex, plan, act, planPhases = {}, 1, nil, nil, nil
+      -- A patch cut after the checkpoint grows back.
+      sheathe()
+      if WEED then
+        R.setBrush(G, false)
+        HIDES, DIST, DIST_TO = R.hides(G, ctx), R.distances(G, G.at.beside), {}
+      end
       endWait()
       if e.checkpoint == 'ENTRY' then
         arrivalVertex = 2

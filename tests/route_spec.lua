@@ -361,6 +361,61 @@ describe("route", function()
       assert.are.equal(G.at.beside, path[#path])
     end)
 
+    it("adds the weed cut, shut at the brush patch until it is cut", function()
+      local W = R.graph(def, nil, { weedCut = true })
+      local b = def.layout.brushPatches[1]
+      local cut = W.nodes[W.at.cut]
+      H.near(R.length({ cut, b.centerM }), b.radiusM + 1, 1e-6, "the cut spot is 1 m short of the patch")
+      assert.is_true(#W.brush.edges >= 1)
+      -- Shut: from the cut spot to the rejoin only back by P02 and the
+      -- sheltered path; open: straight through the patch.
+      local rejoin
+      for i, n in ipairs(W.nodes) do
+        if R.length({ n, def.layout.rejoinM }) < 0.3 then rejoin = i end
+      end
+      local shut = R.distances(W, W.at.cut)[rejoin]
+      R.setBrush(W, true)
+      local open = R.distances(W, W.at.cut)[rejoin]
+      H.near(open, R.length({ cut, b.centerM, def.layout.weedCutPathM[4], def.layout.rejoinM }), 1e-6)
+      assert.is_true(shut > open + 30, ("shut %.1f open %.1f"):format(shut, open))
+      R.setBrush(W, false)
+      H.near(R.distances(W, W.at.cut)[rejoin], shut, 1e-6)
+      -- The graph without it is as it was.
+      assert.is_nil(G.brush)
+      assert.is_nil(G.at.cut)
+    end)
+
+    it("cuts the brush for its dwell, heard as far as the facão's noise", function()
+      local W = R.graph(def, nil, { weedCut = true })
+      local cut = W.nodes[W.at.cut]
+      -- An ant standing 8 m off, looking away: it does not see the surveyor,
+      -- but it hears the cut (12 m) and not a walk (5 m).
+      local away = { cut[1] + 8, cut[2] }
+      local c = { ants = { { id = "X", nodes = { away, { away[1] + 0.01, away[2] } }, loop = 0.02 } },
+                  walls = {}, sight = 30, half = math.rad(45), cos = math.cos(math.rad(45)),
+                  noise = { run = 15, walk = 5, cut = 12, still = 0 }, mps = 0, dwell = 2, offsets = { 0 },
+                  speed = ctx.speed }
+      assert.is_false(R.noticed(c, cut, "walk", { 0 }, 0))
+      assert.is_true(R.noticed(c, cut, "cut", { 0 }, 0))
+      local still = R.search(W, c, W.at.cut, { 0 }, { { observe = W.at.cut }, { goal = { [W.at.cut] = true } } })
+      assert.is_not_nil(still)
+      assert.is_nil(R.search(W, c, W.at.cut, { 0 },
+        { { observe = W.at.cut, dwell = 3, mode = "cut" }, { goal = { [W.at.cut] = true } } }))
+      -- Out of earshot: the cut takes its own dwell, act "cut".
+      c.ants[1].nodes = { { cut[1] + 14, cut[2] }, { cut[1] + 14.01, cut[2] } }
+      local acts = R.search(W, c, W.at.cut, { 0 },
+        { { observe = W.at.cut, dwell = 3, mode = "cut" }, { goal = { [W.at.cut] = true } } })
+      assert.is_not_nil(acts)
+      assert.are.equal("cut", acts[1].act)
+      H.near(acts[1].t1 - acts[1].t0, 3, 1e-9)
+      assert.is_true(R.planSafe(W, c, acts, { 0 }, 0))
+      c.ants[1].nodes = { away, { away[1] + 0.01, away[2] } }
+      assert.is_false(R.planSafe(W, c, acts, { 0 }, 0))
+      -- The context gives the facão's radius, with the margin.
+      local m = R.context(def, "survival", { noiseM = 1 })
+      assert.are.equal(def.encounter.noiseRadiusM.facaoCut + 1, m.noise.cut)
+    end)
+
     it("escapes from every hunting ant, not only the nearest", function()
       -- Near the refuge with one ant up the road: into the refuge. A second
       -- ant between the surveyor and the refuge closes that way.
