@@ -25,6 +25,7 @@ local EYE_M = 0.6           -- the ant's eye height
 local PLAYER_EYE_M = 1.6
 local SIGHT_PERIOD = 0.1    -- seconds between line-of-sight rays
 local REPATH_M = 1.0        -- re-issue a walk when its goal moved this far
+local MAX_LEG_M = 60.0      -- the farthest a single Travel package is sent (see walkTo)
 
 local st, level, patrolId = nil, nil, nil
 local hurt = false
@@ -71,6 +72,16 @@ end
 
 local function walkTo(goal, mps)
   setSpeed(mps)
+  -- The engine's Travel does not move an actor towards a destination more
+  -- than 7168 units (about 102 m) away: a Hard ant led off far from its
+  -- patrol stood still for good. Walk at most MAX_LEG_M of the way at once.
+  local X = enu(self.position)
+  local dx, dy = goal[1] - X[1], goal[2] - X[2]
+  local d = math.sqrt(dx * dx + dy * dy)
+  if d > MAX_LEG_M then
+    local k = MAX_LEG_M / d
+    goal = { X[1] + dx * k, X[2] + dy * k, (X[3] or 0) + ((goal[3] or 0) - (X[3] or 0)) * k }
+  end
   if issued and math.abs(issued[1] - goal[1]) + math.abs(issued[2] - goal[2]) < REPATH_M then return end
   issued = goal
   I.AI.startPackage({ type = 'Travel', destPosition = engine(goal) })
