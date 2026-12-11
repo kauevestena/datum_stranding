@@ -177,6 +177,32 @@ end
 -- the last one at the learnt pace.
 local TRACK_WINDOW = 8
 local TRACK_PULL = 0.5
+-- A lap seen whole: arr[k] is the second of the lap the ant first reached
+-- metre k. Each metre's pace is the time to the next; metres never reached
+-- (none recorded) share the time of the next one reached. From the first
+-- whole lap on, the pace is learnt only from laps (EMA 0.5).
+local function learnLap(ant, arr, lap)
+  local n = math.ceil(ant.loop)
+  local have = 0
+  for k = 0, n - 1 do if arr[k] then have = have + 1 end end
+  if have < 0.8 * n or lap < 0.5 * ant.loop / ctx.mps or lap > 2 * ant.loop / ctx.mps then return end
+  local at = {}
+  local nextT = lap
+  for k = n - 1, 0, -1 do
+    if arr[k] then nextT = arr[k] end
+    at[k] = nextT
+  end
+  ant.pace = ant.pace or {}
+  for k = 0, n - 1 do
+    local len = math.min(1, ant.loop - k)
+    local secs = math.max(0, ((k + 1 < n) and at[k + 1] or lap) - at[k])
+    local pace = secs / len
+    ant.pace[k] = ant.lapPace and ant.pace[k] and ant.pace[k] * 0.5 + pace * 0.5 or pace
+  end
+  ant.lapPace = true
+  ant.lapSecs = ant.lapSecs and ant.lapSecs * 0.5 + lap * 0.5 or lap
+end
+
 local function trackPhase(ant, X, guess)
   local best, bestScore = guess % ant.loop, nil
   for k = -TRACK_WINDOW, TRACK_WINDOW - 1 do
@@ -218,21 +244,30 @@ local function watch(list)
         local sp = trackPhase(ant, a.X, guess)
         -- A whole lap seen on patrol: its seconds fit the timeline
         -- (R.timeline), the metres of a corner it cuts included.
-        if L.lapS and sp < L.lapS - ant.loop / 2 then
-          if L.lapT then
-            local lap = t - L.lapT
-            ant.lapSecs = ant.lapSecs and ant.lapSecs * 0.5 + lap * 0.5 or lap
+        -- The lap: when the ant first reached each metre of it. A lap
+        -- seen whole on patrol becomes its pace (learnLap), the metres of a
+        -- corner it cuts (reached at once) included. A phase that jumps back
+        -- or ahead over 25 m is a misreading at a corner and waits.
+        local top = L.lapMax
+        if top and sp < top - ant.loop / 2 and top > ant.loop - 25 then
+          if L.lapT and L.arr then learnLap(ant, L.arr, t - L.lapT) end
+          L.lapT, L.arr, L.lapMax = t, {}, sp
+          for k = 0, math.floor(sp) do L.arr[k] = 0 end
+        elseif top and sp > top and sp - top < 25 then
+          if L.arr then
+            for k = math.floor(top) + 1, math.floor(sp) do L.arr[k] = t - L.lapT end
           end
-          L.lapT = t
+          L.lapMax = sp
+        elseif not top then
+          L.lapMax = sp
         end
-        L.lapS = sp
         L.tp, L.tpT = sp, t
         local span = L.span
         if span then
           local ds = circ(sp - span.s, ant.loop)
           if ds < 0 or ds >= 20 then
             L.span = { s = sp, t = t }
-          elseif ds >= 2 then
+          elseif ds >= 2 and not ant.lapPace then
             -- At a corner the ant cuts it lingers, turns and goes on along
             -- the next leg: its phase catches up over the metres of the corner
             -- it never walks, in spans of a few metres or a jump of up to
@@ -278,7 +313,7 @@ local function watch(list)
         L.s, L.hist, L.span, L.tp = nil, {}, nil, nil
       end
     else
-      L.s, L.hist, L.span, L.tp, L.lapT, L.lapS = nil, {}, nil, nil, nil, nil
+      L.s, L.hist, L.span, L.tp, L.lapT, L.lapMax, L.arr = nil, {}, nil, nil, nil, nil, nil
     end
   end
 end
@@ -320,9 +355,16 @@ local function drift()
     else
       if not L.X or t - L.seenT > 1.0 then return math.huge, ant.id .. ' unseen' end
       want = R.phaseAfter(planAnts[i], planPhases[i], L.seenT - refT0, ctx.mps)
-      if not L.tp then return math.huge, ant.id .. ' unseen' end
-      s = R.phaseAfter(ant, L.tp, L.seenT - L.tpT, ctx.mps) % ant.loop
-      d = math.abs(circ(s - want, ant.loop))
+      -- Metres from where the plan put it, along its loop or on the ground,
+      -- whichever is less: at a corner the phase can read metres off while
+      -- the ant stands where it was foretold (or strays off its loop).
+      local dGround = distH(L.X, (R.antAt(ant, want)))
+      if L.tp then
+        s = R.phaseAfter(ant, L.tp, L.seenT - L.tpT, ctx.mps) % ant.loop
+        d = math.min(math.abs(circ(s - want, ant.loop)), dGround)
+      else
+        s, d = -1, dGround
+      end
     end
     if d > worst then
       worst = d
