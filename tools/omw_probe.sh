@@ -11,7 +11,8 @@
 #               slice and domain, nothing from this checkout but the probes
 #
 # Options:
-#   --locale L        preferred locale: en (default) or pt_BR
+#   --locale L        preferred locale: en (default) or pt_BR (pt_br as the
+#                     engine stores it after a choice in Options)
 #   --display MODE    offscreen (default, no capture) or xvfb (screenshots, and
 #                     the save and load checks, which need xdotool)
 #   --seconds N       wall-clock limit for the engine (default 90)
@@ -28,7 +29,7 @@
 # DATUM_* marker the probe promises is present and the domain self-test passed.
 set -euo pipefail
 
-usage() { sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 [ $# -ge 2 ] || usage
 package=""
 if [ "$1" = --package ]; then
@@ -56,6 +57,10 @@ repo=$(cd "$(dirname "$0")/.." && pwd)
 mkdir -p "$out/config/openmw" "$out/data" "$out/stage"
 out=$(cd "$out" && pwd)
 
+# The title screen's language, as play.sh picks it: the engine itself
+# stores the language it lists in lower case (pt_br).
+case "$locale" in [Pp][Tt]*) menulocale=pt_BR ;; *) menulocale=en ;; esac
+
 # The pure domain is staged into its own data directory so the engine's
 # require('domain.survey') resolves exactly the files the tests run.
 rm -rf "$out/stage/domain"
@@ -65,13 +70,13 @@ if [ -n "$package" ]; then
   datadirs="data=\"$package/data/template\"
 data=\"$package/data/datum\"
 data=\"$package/data/core\"
-data=\"$package/data/datum/menu/$locale\""
+data=\"$package/data/datum/menu/$menulocale\""
 else
   cp -r "$repo/domain" "$out/stage/domain"
   cp "$suite/settings.cfg" "$out/config/openmw/settings.cfg"
   datadirs="data=\"$suite/game_template/data\"
 data=\"$repo/content\"
-data=\"$repo/content/menu/$locale\""
+data=\"$repo/content/menu/$menulocale\""
 fi
 # Last among the game's data: content/menu/<locale>, the title screen and
 # credits in the probe's language (M6.2), as play.sh chooses them, then
@@ -79,11 +84,12 @@ fi
 [ -z "$extra" ] || datadirs="$datadirs
 data=\"$extra\""
 # The probe sets these itself: the engine refuses a setting given twice.
-sed -i '/^resolution [xy] = /d; /^window mode = /d; /^preferred locales = /d' "$out/config/openmw/settings.cfg"
+sed -i '/^resolution [xy] = /d; /^window mode = /d; /^preferred locales = /d; /^gmst overrides l10n = /d' "$out/config/openmw/settings.cfg"
 cat >> "$out/config/openmw/settings.cfg" <<CFG
 
 [General]
 preferred locales = $locale
+gmst overrides l10n = false
 
 [Video]
 resolution x = 1280
@@ -216,7 +222,13 @@ if [ "$menu" = 1 ]; then
   for marker in "DATUM_MENU title" "DATUM_MENU credits"; do
     grep -q "$marker" "$log" || { echo "MISSING $marker"; status=1; }
   done
-  for f in menu-title menu-credits; do [ -s "$out/$f.png" ] || { echo "NO CAPTURE $f"; status=1; }; done
+  for f in menu-title menu-credits menu-options; do [ -s "$out/$f.png" ] || { echo "NO CAPTURE $f"; status=1; }; done
+  # The engine's own strings in the probe's language (M6.3).
+  case "$menulocale" in
+    pt_BR) want="options=Opções refusal=Não é possível salvar o jogo agora." ;;
+    *) want="options=Options refusal=The game cannot be saved right now." ;;
+  esac
+  grep -q "DATUM_MENU engine $want" "$log" || { echo "ENGINE STRINGS NOT IN $locale: $(grep -o 'DATUM_MENU engine.*' "$log")"; status=1; }
   # No script runs while a video plays: the probe's clock jumps by the roll.
   played=$(sed -n 's/.*DATUM_MENU credits played=\([0-9]*\).*/\1/p' "$log" | head -n 1)
   [ "${played:-0}" -ge 10 ] || { echo "CREDITS ROLL DID NOT PLAY (played=${played:-none})"; status=1; }

@@ -1,0 +1,130 @@
+ControlsPage: "Controles do OpenMW"
+ControlsPageDescription: "Outras opções dos controles do jogador."
+
+MovementSettings: "Movimento"
+
+alwaysRun: "Sempre correr"
+alwaysRunDescription: |
+    Ligada, a personagem corre por padrão; desligada, anda por padrão.
+    A tecla Shift inverte esta opção enquanto pressionada, e o Caps Lock a inverte enquanto estiver "travado".
+
+toggleSneak: "Alternar furtividade"
+toggleSneakDescription: |
+    Faz a tecla de furtividade (Ctrl por padrão) ligar e desligar a furtividade, em vez de precisar ser mantida pressionada.
+    Quem passa muito tempo se esgueirando pode achar a personagem mais fácil de controlar com esta opção ligada.
+
+smoothControllerMovement: "Movimento suave no controle"
+smoothControllerMovementDescription: |
+   Suaviza o movimento pela alavanca do controle, tornando menos brusca a passagem de andar para correr.
+
+TogglePOV_name: "Alternar a visão"
+TogglePOV_description: "Alterna entre primeira e terceira pessoa. Mantenha pressionado para o modo de pré-visualização."
+
+Zoom3rdPerson_name: "Aproximar/afastar"
+Zoom3rdPerson_description: "Aproxima ou afasta a câmera em terceira pessoa."
+
+MoveForward_name: "Mover para a frente"
+MoveForward_description: "Anula-se com Mover para trás."
+
+MoveBackward_name: "Mover para trás"
+MoveBackward_description: "Anula-se com Mover para a frente."
+
+MoveLeft_name: "Mover para a esquerda"
+MoveLeft_description: "Anula-se com Mover para a direita."
+
+MoveRight_name: "Mover para a direita"
+MoveRight_description: "Anula-se com Mover para a esquerda."
+
+Use_name: "Usar"
+Use_description: "Ataca com a arma ou lança um feitiço, conforme a postura atual."
+
+Run_name: "Correr"
+Run_description: "Mantenha pressionado para correr ou andar, conforme a opção Sempre correr."
+
+AlwaysRun_name: "Sempre correr"
+AlwaysRun_description: "Liga e desliga a opção Sempre correr."
+
+Jump_name: "Pular"
+Jump_description: "Pula quando você está no chão."
+
+AutoMove_name: "Correr sem parar"
+AutoMove_description: "Liga e desliga o movimento contínuo para a frente."
+
+Sneak_name: "Esgueirar-se"
+Sneak_description: "Mantenha pressionado para se esgueirar, se Alternar furtividade estiver desligada."
+
+ToggleSneak_name: "Alternar furtividade"
+ToggleSneak_description: "Liga e desliga a furtividade, se Alternar furtividade estiver ligada."
+
+ToggleWeapon_name: "Preparar arma"
+ToggleWeapon_description: "Entra ou sai da postura com arma."
+
+ToggleSpell_name: "Preparar magia"
+ToggleSpell_description: "Entra ou sai da postura de magia."
+
+Inventory_name: "Inventário"
+Inventory_description: "Abre o inventário."
+
+Journal_name: "Diário"
+Journal_description: "Abre o diário."
+
+QuickKeysMenu_name: "Menu rápido"
+QuickKeysMenu_description: "Abre o menu de atalhos."
+
+SmoothMoveForward_name: "Mover suave para a frente"
+SmoothMoveForward_description: "Movimento para a frente ajustado para passar suavemente de andar a correr."
+
+SmoothMoveBackward_name: "Mover suave para trás"
+SmoothMoveBackward_description: "Movimento para trás ajustado para passar suavemente de andar a correr."
+
+SmoothMoveLeft_name: "Mover suave para a esquerda"
+SmoothMoveLeft_description: "Movimento para a esquerda ajustado para passar suavemente de andar a correr."
+
+SmoothMoveRight_name: "Mover suave para a direita"
+SmoothMoveRight_description: "Movimento para a direita ajustado para passar suavemente de andar a correr."
+
+#  Non-dehardcoded actions
+Activate_name: "Ativar"
+Activate_description: "Reserva para input.ACTIONS.Activate; esta associação ainda não faz nada"
+Console_name: "Console"
+Console_description: "Reserva para input.ACTIONS.Console; esta associação ainda não faz nada"
+CycleSpellLeft_name: "CycleSpellLeft"
+CycleSpellLeft_description: "Reserva para input.ACTIONS.CycleSpellLeft; esta associação ainda não faz nada"
+CycleSpellRight_name: "CycleSpellRight"
+CycleSpellRight_description: "Reserva para input.ACTIONS.CycleSpellRight; esta associação ainda não faz nada"
+CycleWeaponLeft_name: "CycleWeaponLeft"
+CycleWeaponLeft_description: "Reserva para input.ACTIONS.CycleWeaponLeft; esta associação ainda não faz nada"
+CycleWeaponRight_name: "CycleWeaponRight"
+CycleWeaponRight_description: "Reserva para input.ACTIONS.CycleWeaponRight; esta associação ainda não faz nada"
+GameMenu_name: "GameMenu"
+GameMenu_description: "Reserva para input.ACTIONS.GameMenu; esta associação ainda não faz nada"
+QuickLoad_name: "QuickLoad"
+QuickLoad_description: "Reserva para input.ACTIONS.QuickLoad; esta associação ainda não faz nada"
+QuickSave_name: "QuickSave"
+QuickSave_description: "Reserva para input.ACTIONS.QuickSave; esta associação ainda não faz nada"
+Screenshot_name: "Captura de tela"
+Screenshot_description: "Reserva para input.ACTIONS.Screenshot; esta associação ainda não faz nada"
+ToggleDebug_name: "ToggleDebug"
+ToggleDebug_description: "Reserva para input.ACTIONS.ToggleDebug; esta associação ainda não faz nada"
+ToggleHUD_name: "ToggleHUD"
+ToggleHUD_description: "Reserva para input.ACTIONS.ToggleHUD; esta associação ainda não faz nada"
+TogglePostProcessorHUD_name: "TogglePostProcessorHUD"
+TogglePostProcessorHUD_description: "Reserva para input.ACTIONS.TogglePostProcessorHUD; esta associação ainda não faz nada"
+QuickKey1_name: "QuickKey1"
+QuickKey1_description: "Reserva para input.ACTIONS.QuickKey1; esta associação ainda não faz nada"
+QuickKey2_name: "QuickKey2"
+QuickKey2_description: "Reserva para input.ACTIONS.QuickKey2; esta associação ainda não faz nada"
+QuickKey3_name: "QuickKey3"
+QuickKey3_description: "Reserva para input.ACTIONS.QuickKey3; esta associação ainda não faz nada"
+QuickKey4_name: "QuickKey4"
+QuickKey4_description: "Reserva para input.ACTIONS.QuickKey4; esta associação ainda não faz nada"
+QuickKey5_name: "QuickKey5"
+QuickKey5_description: "Reserva para input.ACTIONS.QuickKey5; esta associação ainda não faz nada"
+QuickKey6_name: "QuickKey6"
+QuickKey6_description: "Reserva para input.ACTIONS.QuickKey6; esta associação ainda não faz nada"
+QuickKey7_name: "QuickKey7"
+QuickKey7_description: "Reserva para input.ACTIONS.QuickKey7; esta associação ainda não faz nada"
+QuickKey8_name: "QuickKey8"
+QuickKey8_description: "Reserva para input.ACTIONS.QuickKey8; esta associação ainda não faz nada"
+QuickKey9_name: "QuickKey9"
+QuickKey9_description: "Reserva para input.ACTIONS.QuickKey9; esta associação ainda não faz nada"

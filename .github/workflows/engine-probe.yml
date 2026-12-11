@@ -142,7 +142,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install Mesa (software OpenGL/EGL) and Git LFS
-        run: sudo apt-get update && sudo apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri libgl1 libglx-mesa0 git-lfs xvfb imagemagick xdotool
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri libgl1 libglx-mesa0 git-lfs xvfb imagemagick xdotool python3-yaml
       - name: Cache engine and template
         uses: actions/cache@v4
         with:
@@ -163,6 +163,8 @@ jobs:
             git -C example-suite lfs pull --include "game_template/**"
           fi
           echo "$TEMPLATE_SHA256  example-suite/game_template/data/template.omwgame" | sha256sum -c -
+      - name: The engine's own strings in Portuguese (M6.3)
+        run: python3 tools/check_engine_l10n.py "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit"
       - name: Build the package
         run: tools/package.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out dist --tar
       - name: Unpack the archive and check its manifest
@@ -173,10 +175,11 @@ jobs:
           (cd "$RUNNER_TEMP/play/datum-stranding" && sha256sum --quiet -c MANIFEST.sha256)
       - name: Easy route on the package, offline
         run: tools/omw_probe.sh --package "$RUNNER_TEMP/play/datum-stranding" --out route-package --locale en --display xvfb --seconds 600 --route easy --offline
-      - name: Title screen and credits on the package, offline (M6.2)
+      - name: Title screen, credits and the engine's menus on the package, offline (M6.2, M6.3)
         run: |
           set -euo pipefail
-          for l in en pt_BR; do
+          # pt_br: the language as the engine stores it after a choice in Options.
+          for l in en pt_br; do
             tools/omw_probe.sh --package "$RUNNER_TEMP/play/datum-stranding" --out "menu-$l" --locale "$l" --display xvfb --seconds 120 --menu --offline
           done
       - name: play.sh picks the title screen of the language
@@ -187,9 +190,14 @@ jobs:
           # A fresh profile starts in English (L01), whatever the system's language.
           LANG=pt_BR.UTF-8 DATUM_PROFILE="$p" "$play" --version > /dev/null
           grep -q 'data/datum/menu/en"' "$p/config/openmw/openmw.cfg"
-          printf '\n[General]\npreferred locales = pt_BR,en\n' >> "$p/config/openmw/settings.cfg"
+          # As the engine stores a choice in Options: lower case.
+          printf '\n[General]\npreferred locales = pt_br,en\n' >> "$p/config/openmw/settings.cfg"
           DATUM_PROFILE="$p" "$play" --version > /dev/null
           grep -q 'data/datum/menu/pt_BR"' "$p/config/openmw/openmw.cfg"
+          # Only the slice's languages are offered (L01).
+          langs=$(find "$RUNNER_TEMP/play/datum-stranding" -path '*l10n*' -name '*.yaml' ! -name gmst.yaml -printf '%f\n' | sort -u | tr '\n' ' ')
+          echo "languages: $langs"
+          [ "$langs" = "en.yaml pt_BR.yaml " ]
       - name: Keep the logs
         if: always()
         uses: actions/upload-artifact@v4
