@@ -125,7 +125,7 @@ Mutant insect zombies: dead insects grown to human size, walking upright, driven
 
 ## Characters
 
-**The Surveyor.** The protagonist keeps their personal name private and is known to the player as the Surveyor until the final confrontation. At a new game the player chooses one of two surveyor models, which share one skeleton and animation set. The choice also sets the grammatical gender of Portuguese text (o Agrimensor / a Agrimensora). It is stored in the save and can be changed only by starting a new game. Before the finale, English text addresses the player as “you” and “Surveyor” regardless of model choice.
+**The Surveyor.** The protagonist keeps their personal name private and is known to the player as the Surveyor until the final confrontation. At a new game the player chooses one of two surveyor models, which share one skeleton and animation set. The choice also sets the grammatical gender of Portuguese text (o Agrimensor / a Agrimensora). It is stored in the save and can be changed only by starting a new game. The choice is in the game (M5.2); until the second model exists (A03), both share one body. Before the finale, English text addresses the player as “you” and “Surveyor” regardless of model choice.
 
 **The White Dovers** / **Pombas Brancas**. The small community that sent the Surveyor to Relay Valley. They have wire for one fence and no more. They are only heard through messages in the slice. Their claim to be the “stewards of peace” shapes how they present themselves to the Surveyor.
 
