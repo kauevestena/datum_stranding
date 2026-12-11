@@ -75,6 +75,16 @@ local onward = false -- out at a waypoint: shelter on towards the mark, bold bef
 local waypointFor = nil -- the mark a waypoint was tried for: later tries need only RELAX_AFTER
 local BOLD = R.context(def, LEVEL, { noiseM = MARGINS.noiseM, seconds = MARGINS.seconds, fovDeg = MARGINS.fovDeg })
 BOLD.sight, BOLD.ants, BOLD.slow = 20, ctx.ants, ctx.slow
+-- Less bold first: Hard and Survival, C1 lingering at its corner by
+-- (130, 118) saw the surveyor from 24-27 m on the way down to the pump
+-- house, on ways the search had taken as unseen beyond 20 m.
+local WARY = R.context(def, LEVEL, { noiseM = MARGINS.noiseM, seconds = MARGINS.seconds, fovDeg = MARGINS.fovDeg })
+WARY.sight, WARY.ants, WARY.slow = 28, ctx.ants, ctx.slow
+local function bold(from, ph, st, horizon)
+  local acts, T = R.search(G, WARY, from, ph, st, { horizon = horizon })
+  if acts then return acts, T end
+  return R.search(G, BOLD, from, ph, st, { horizon = horizon })
+end
 local noWaySince = nil   -- when the searches at this spot started finding no way
 local HIDES = R.hides(G, ctx)
 local DIST = R.distances(G, G.at.beside)
@@ -706,13 +716,13 @@ local function search()
       -- waiting there unnoticed for a gap as long as a search looks ahead.
       acts, T = R.search(G, ctx, cur, ph, { { goal = on } }, { horizon = HORIZON })
       if not acts then acts, T = R.search(G, BARE, cur, ph, { { goal = on } }, { horizon = HORIZON }) end
-      if not acts then acts, T = R.search(G, BOLD, cur, ph, { { goal = on } }, { horizon = 30 }) end
+      if not acts then acts, T = bold(cur, ph, { { goal = on } }, 30) end
       if acts then what = what .. '-on-onward' end
     end
     if not acts then acts, T = R.search(G, ctx, cur, ph, st, { horizon = 30 }) end
     if not acts then acts, T = R.search(G, BARE, cur, ph, st, { horizon = 30 }) end
     if not acts and on then
-      acts, T = R.search(G, BOLD, cur, ph, { { goal = on } }, { horizon = 30 })
+      acts, T = bold(cur, ph, { { goal = on } }, 30)
       if acts then what = what .. '-on-bold' end
     end
     if not acts then
@@ -720,7 +730,7 @@ local function search()
       if acts then what, chased = what .. '-home-chased', true end
     end
     if not acts then
-      acts, T = R.search(G, BOLD, cur, ph, st, { horizon = 30 })
+      acts, T = bold(cur, ph, st, 30)
       if acts then what = what .. '-bold' end
     end
   end
