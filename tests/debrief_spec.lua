@@ -116,6 +116,10 @@ describe("debrief", function()
     H.near(c.length, 110, H.M_TOL, "wire")
     assert.are.equal("fem", c.gender)
     assert.are.equal("other", find(D.view(finish(), def).right, "story.closing").args.gender)
+    -- By default, the protagonist who delivered the report.
+    local signed = finish()
+    signed.protagonist = "masc"
+    assert.are.equal("masc", find(D.view(signed, def).right, "story.closing").args.gender)
   end)
 
   it("uses only keys both string tables have", function()

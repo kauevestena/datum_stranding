@@ -23,6 +23,9 @@ local V = require('scripts.datum.valley')
 local def = require('domain.fixtures.relay_01')
 local R = require('domain.route')
 local LEVEL = require('scripts.route_level')
+-- M5.2: the protagonist is picked at the start, a different one by level,
+-- so both close the debrief across the CI routes.
+local CHOSEN = (LEVEL == 'easy' or LEVEL == 'hard') and 'fem' or 'masc'
 
 local Actor = types.Actor
 local ANT = 'ds_mutant_ant'
@@ -632,13 +635,14 @@ end
 local function debriefFigures()
   local v = interfaces.DatumPlan and interfaces.DatumPlan.view()
   if not v or v.showing ~= 'debrief' or not v.debrief then return nil end
-  local f = { lines = #v.debrief, fence = 0, alt = '-', altGood = 0, altLongest = 0, accepted = 0 }
+  local f = { lines = #v.debrief, fence = 0, alt = '-', altGood = 0, altLongest = 0, accepted = 0, gender = '-' }
   for _, l in ipairs(v.debrief) do
     if l.key == 'report.fenceLine' then f.fence = l.args.length end
     if l.key == 'report.planning' then f.alt, f.altGood, f.altLongest = l.args.alt, l.args.altGood, l.args.altLongest end
     if l.key == 'report.completion' then f.accepted = l.args.accepted end
+    if l.key == 'story.closing' then f.gender = l.args.gender end
   end
-  f.sig = ('%.1f|%s|%d|%.1f|%d|%d'):format(f.fence, f.alt, f.altGood, f.altLongest, f.accepted, f.lines)
+  f.sig = ('%.1f|%s|%d|%.1f|%d|%d|%s'):format(f.fence, f.alt, f.altGood, f.altLongest, f.accepted, f.lines, f.gender)
   return f
 end
 
@@ -666,14 +670,17 @@ local function deliveryStep()
         -- The fence line P02-P03-P05 and the lost mark A01's five GOOD
         -- points at 96.2 m (domain/fixtures/relay_01.lua planningCases).
         local ok = math.abs(f.fence - 110) < 2 and f.alt == 'A01' and f.altGood == 5
-          and math.abs(f.altLongest - 96.2) < 0.1 and f.accepted == #def.points
-        deliveryCheck('open', ok, 'fence=%.1f alt=%s altGood=%d altLongest=%.1f accepted=%d lines=%d',
-          f.fence, f.alt, f.altGood, f.altLongest, f.accepted, f.lines)
+          and math.abs(f.altLongest - 96.2) < 0.1 and f.accepted == #def.points and f.gender == CHOSEN
+        deliveryCheck('open', ok, 'fence=%.1f alt=%s altGood=%d altLongest=%.1f accepted=%d lines=%d gender=%s',
+          f.fence, f.alt, f.altGood, f.altLongest, f.accepted, f.lines, f.gender)
         d.first = f.sig
         print('DATUM_KEY Tab')
         deliveryNext('close')
       else
-        deliveryCheck('reload', f.sig == d.first, 'same=%s sig=%s', tostring(f.sig == d.first), f.sig)
+        -- The choice came back with the load and is not offered again.
+        local pv = interfaces.DatumProtagonist.view()
+        local same = f.sig == d.first and pv.gender == CHOSEN and not pv.open
+        deliveryCheck('reload', same, 'same=%s sig=%s offered=%s', tostring(f.sig == d.first), f.sig, tostring(pv.open))
         interfaces.UI.removeMode('Interface')
         return done()
       end
@@ -1404,7 +1411,14 @@ end
 
 -- The briefing opens on the pack at the spawn and pauses the game: read it
 -- for a second and close it, as a player would.
+local function protagonistFrame()
+  local P = interfaces.DatumProtagonist
+  local v = P and P.view()
+  if v and v.open and P.choose(CHOSEN) then log('protagonist %s t=%.1f', CHOSEN, t) end
+end
+
 local function onFrame()
+  protagonistFrame()
   deliveryStep()
   local J = interfaces.DatumJournal
   local v = J and J.view()

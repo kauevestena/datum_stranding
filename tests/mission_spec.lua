@@ -525,6 +525,38 @@ describe("mission", function()
     end)
   end)
 
+  describe("protagonist (L07)", function()
+    it("is chosen once, kept through a restore and a load, and signs the report", function()
+      local state = M.new(def)
+      assert.is_nil(state.protagonist)
+      assert.are.equal("NO_TARGET", M.command(state, def, H.cmd(state, "CHOOSE_PROTAGONIST", "other"), { X = B() }).reason)
+      local r = M.command(state, def, H.cmd(state, "CHOOSE_PROTAGONIST", "fem"), { X = B() })
+      assert.is_true(r.ok)
+      assert.are.equal("fem", H.hasEvent(r.events, "PROTAGONIST_CHOSEN").protagonist)
+      assert.are.equal("ALREADY_CHOSEN", M.command(state, def, H.cmd(state, "CHOOSE_PROTAGONIST", "masc"), { X = B() }).reason)
+      assert.are.equal("fem", state.protagonist)
+      M.command(state, def, H.cmd(state, "INSTALL"), { X = B() })
+      H.run(state, def, def.base.setupSeconds, 30, { X = B() })
+      H.observe(state, def, "P01")
+      M.update(state, def, { dt = 1 / 30, X = B(), incapacitated = true })
+      assert.are.equal("fem", state.protagonist)
+      state = assert(M.load(def, M.save(state)))
+      assert.are.equal("fem", state.protagonist)
+      for _, id in ipairs(ORDER) do H.observe(state, def, id) end
+      local report = M.command(state, def, H.cmd(state, "SUBMIT"), { X = B() }).report
+      assert.are.equal("fem", report.protagonist)
+    end)
+
+    it("can be chosen on a save from before the choice, once", function()
+      local state = M.new(def)
+      local data = M.save(state)
+      data.protagonist = nil
+      state = assert(M.load(def, data))
+      assert.is_true(M.command(state, def, H.cmd(state, "CHOOSE_PROTAGONIST", "masc"), { X = B() }).ok)
+      assert.are.equal("ALREADY_CHOSEN", M.command(state, def, H.cmd(state, "CHOOSE_PROTAGONIST", "fem"), { X = B() }).reason)
+    end)
+  end)
+
   describe("network extension (F12)", function()
     local function withB02(active)
       local tb = def.twoBaseCases.secondBase

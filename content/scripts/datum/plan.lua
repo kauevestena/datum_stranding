@@ -40,9 +40,6 @@ local PACK_W, PACK_H = 760, 490
 local DEBRIEF_W, DEBRIEF_H = 1220, 680
 local DEBRIEF_COL = (DEBRIEF_W - PAD * 3) / 2
 local DEBRIEF_SIZE, DEBRIEF_LINE = 16, 23
--- The protagonist's gender for Portuguese forms: neutral until the
--- protagonist choice (M5.2).
-local GENDER = 'other'
 
 local function tex(path) return ui.texture { path = path } end
 local white = tex('textures/datum/hud_white.png')
@@ -120,7 +117,8 @@ end
 
 -- The debrief of the delivered report, as data (domain/debrief.lua).
 local function debriefView()
-  return plan.report and D.view(plan.report, def, GENDER) or nil
+  -- The closing message takes the form of the protagonist who delivered it.
+  return plan.report and D.view(plan.report, def) or nil
 end
 
 -- One debrief line in the language of the moment: its sub-arguments are

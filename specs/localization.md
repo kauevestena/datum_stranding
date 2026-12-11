@@ -86,6 +86,14 @@ Translations of the English drafts in [world and story](world-and-story.md#draft
 **Comparação de planejamento.**
 > Planejamento: a partir do marco perdido {alt}, os {altGood} pontos teriam sido BONS e sua maior linha de base seria {altLongest} m em vez de {longest} m. Mas o monumento de {alt} não existe mais, e a inicialização teria sido na floresta aberta, fora do refúgio. Escolher a base é trocar precisão por segurança.
 
+**Nota de campo** (M5.2, pending the native-speaker review in M6).
+> Prática real: uma estação base sobre um marco conhecido ancora o levantamento, e cada ponto é medido a partir dela. A copa real das árvores pode bloquear ou refletir os sinais dos satélites. O Galileo HAS fornece correções para o posicionamento por ponto preciso (PPP) pelo sinal E6-B ou pela internet.
+> Ficção do jogo: esta mochila nivela a antena sozinha e consegue manter uma solução corrigida sob as árvores. Os alcances curtos, as faixas de precisão e as ocupações rápidas são regras do jogo.
+> Nesta missão, nossa estação base local fornece o enlace RTK.
+
+**Escolha do protagonista** (M5.2). The two options name the Surveyor in each form; the English ones add the pronoun, the only place English text tells the two apart.
+> Quem vai medir o Vale da Repetidora? · 1 · O Agrimensor · 2 · A Agrimensora
+
 **Mensagem final.**
 > [Agrimensor|Agrimensora], os números chegaram. As Pombas Brancas podem encomendar {length} m de arame para a linha do vale, na medida certa. As famílias começam a construir ao amanhecer. Obrigado. Mais uma vez.
 

@@ -3,7 +3,9 @@
 -- briefing and each found clue (domain/journal.lua); the selected entry's text
 -- shows beside the list. The mission script sends the found clue IDs
 -- (DatumJournal) and opens the journal at a clue read with E
--- (DatumJournalOpen). The briefing opens by itself at the start of a new game.
+-- (DatumJournalOpen). The briefing opens by itself at the start of a new game,
+-- once the protagonist is chosen (M5.2): its pt-BR greeting follows the
+-- choice (DatumProtagonist).
 local async = require('openmw.async')
 local core = require('openmw.core')
 local ui = require('openmw.ui')
@@ -20,8 +22,10 @@ local WHITE = util.color.rgb(1, 1, 1)
 local MUTED = util.color.rgb(0.78, 0.80, 0.76)
 local PAPER = util.color.rgb(0.08, 0.09, 0.08)
 local SELECTED = util.color.rgb(0.93, 0.85, 0.45)
--- The protagonist choice is M5; until then the masculine form, as ICU's other.
+-- The protagonist's gender for pt-BR forms; ICU's other (the masculine
+-- form) until the mission says.
 local GENDER = 'other'
+local chosen = false
 
 local clues = {}
 local selected = J.BRIEFING
@@ -106,8 +110,9 @@ return {
   },
   engineHandlers = {
     onUpdate = function()
-      -- The briefing appears on the pack at the spawn of a new game.
-      if not briefingShown then
+      -- The briefing appears on the pack at the spawn of a new game, after
+      -- the protagonist choice.
+      if not briefingShown and chosen then
         briefingShown = true
         open(J.BRIEFING)
       end
@@ -124,5 +129,9 @@ return {
       if element then element.layout = layout() element:update() end
     end,
     DatumJournalOpen = function(e) open(e.entry) end,
+    DatumProtagonist = function(e)
+      chosen, GENDER = e.gender ~= nil, e.gender or 'other'
+      if element then element.layout = layout() element:update() end
+    end,
   },
 }

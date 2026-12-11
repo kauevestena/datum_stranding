@@ -9,6 +9,8 @@ local U = require("domain.util")
 local M = {}
 
 M.SAVE_VERSION = 1
+-- The two protagonists, by the grammatical gender of Portuguese text (L07).
+M.PROTAGONISTS = { masc = true, fem = true }
 
 local ACCEPTED_PHASES = { SURVEY = true, RETURN = true }
 
@@ -86,6 +88,9 @@ function M.new(def, opts)
     history = { patchRejection = false, outOfRange = false },
     progression = false,
     report = nil,
+    -- The protagonist ('masc' or 'fem'), chosen once at a new game
+    -- (specs/world-and-story.md#characters, L07); nil until then.
+    protagonist = nil,
   }
   if def.base.permanent then
     state.base.state = "ACTIVE"
@@ -494,6 +499,7 @@ local function buildReport(state, def)
     fenceLine = S.fenceLine(def, state.observations),
     planning = S.planning(def, def.planningAlternative, ids),
     consequences = { primary, "REFERENCE_BIAS" },
+    protagonist = state.protagonist,
   }
 end
 
@@ -599,6 +605,14 @@ function M.command(state, def, cmd, ctx)
     return { ok = true, events = events }
   end
 
+  if cmd.action == "CHOOSE_PROTAGONIST" then
+    -- Once per game: a new game is the only way to change it.
+    if state.protagonist then return { ok = false, reason = "ALREADY_CHOSEN", events = events } end
+    if not M.PROTAGONISTS[cmd.targetId] then return { ok = false, reason = "NO_TARGET", events = events } end
+    state.protagonist = cmd.targetId
+    event(events, { type = "PROTAGONIST_CHOSEN", protagonist = cmd.targetId })
+    return { ok = true, events = events }
+  end
   return { ok = false, reason = "UNKNOWN_ACTION", events = events }
 end
 
