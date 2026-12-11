@@ -23,6 +23,9 @@ local V = require('scripts.datum.valley')
 local def = require('domain.fixtures.relay_01')
 local R = require('domain.route')
 local LEVEL = require('scripts.route_level')
+-- M5.2: the protagonist is picked at the start, a different one by level,
+-- so both close the debrief across the CI routes.
+local CHOSEN = (LEVEL == 'easy' or LEVEL == 'hard') and 'fem' or 'masc'
 
 local Actor = types.Actor
 local ANT = 'ds_mutant_ant'
@@ -1408,9 +1411,6 @@ end
 
 -- The briefing opens on the pack at the spawn and pauses the game: read it
 -- for a second and close it, as a player would.
--- M5.2: the protagonist is picked at the start, a different one by level,
--- so both close the debrief across the CI routes.
-local CHOSEN = (LEVEL == 'easy' or LEVEL == 'hard') and 'fem' or 'masc'
 local function protagonistFrame()
   local P = interfaces.DatumProtagonist
   local v = P and P.view()
