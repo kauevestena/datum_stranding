@@ -4,7 +4,8 @@
 -- Usage: lua tools/route_replay.lua LEVEL MARK openmw.log [dump index]
 -- Prints whether a way exists with the probe's margins, without them, and
 -- with each ant left out in turn: the ant whose absence opens a way is the
--- one that shuts it.
+-- one that shuts it. FROM=x,y starts the searches at the node nearest
+-- there instead of where the probe stood.
 package.path = "./?.lua;" .. package.path
 local R = require("domain.route")
 local def = require("domain.fixtures.relay_01")
@@ -53,6 +54,16 @@ end
 local d = assert(dumps[which], "no dump " .. which .. " in " .. logPath)
 
 local G = R.graph(def)
+local from = os.getenv("FROM")
+if from and from ~= "" then
+  local x, y = from:match("^(-?[%d.]+),(-?[%d.]+)$")
+  local best, bestD = nil, nil
+  for n, X in ipairs(G.nodes) do
+    local dd = (X[1] - x) ^ 2 + (X[2] - y) ^ 2
+    if not bestD or dd < bestD then best, bestD = n, dd end
+  end
+  d.node = best
+end
 local MARGINS = { sightM = 1, fovDeg = 5, seconds = 0.5, noiseM = 1 }
 local function context(margins)
   local ctx = R.context(def, level, margins)
