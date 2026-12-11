@@ -556,6 +556,19 @@ local function moveTo(goal, dt, tol, walk)
     end
   end
   if not lastPos or distH(X, lastPos) > 0.4 then lastPos, lastProgress = X, t end
+  -- A node moved beside a trap that cannot be reached (Survival: T07's, in
+  -- the north-east, against something solid; the surveyor stood there until
+  -- the ant came): to the trap's other side, once.
+  if t - lastProgress > 1.5 and not goal.flipped then
+    for _, c in ipairs(traps) do
+      if distH(goal, c) < R.TRAP_CLEAR_M + 0.6 then
+        goal[1], goal[2], goal.flipped = 2 * c[1] - goal[1], 2 * c[2] - goal[2], true
+        log('flip node by trap to=%.2f,%.2f t=%.1f', goal[1], goal[2], t)
+        lastProgress = t
+        break
+      end
+    end
+  end
   if t - lastProgress > 3 then
     counts.stuck = counts.stuck + 1
     log('stuck at=%.1f,%.1f goal=%.1f,%.1f t=%.1f', X[1], X[2], goal[1], goal[2], t)
