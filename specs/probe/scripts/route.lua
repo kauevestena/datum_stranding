@@ -540,11 +540,21 @@ local function head(goal, dt, walk)
 end
 
 -- Toward goal; true on arrival. A sidestep after 2 s without progress.
+local lastTrapLog = nil
 local function moveTo(goal, dt, tol, walk)
   local X = here()
   if distH(X, goal) < tol then return true end
   -- Round a trap the hunch has named, then on to the goal.
-  head(#traps > 0 and R.sidestep(X, goal, traps) or goal, dt, walk)
+  local aim = #traps > 0 and R.sidestep(X, goal, traps) or goal
+  head(aim, dt, walk)
+  -- Near a known trap: where the surveyor is and heads, for the log.
+  for _, c in ipairs(traps) do
+    if distH(X, c) < 4 and t - (lastTrapLog or -1) >= 0.2 then
+      lastTrapLog = t
+      log('by trap at=%.2f,%.2f d=%.2f aim=%.2f,%.2f goal=%.2f,%.2f t=%.2f', X[1], X[2], distH(X, c), aim[1], aim[2],
+        goal[1], goal[2], t)
+    end
+  end
   if not lastPos or distH(X, lastPos) > 0.4 then lastPos, lastProgress = X, t end
   if t - lastProgress > 3 then
     counts.stuck = counts.stuck + 1
@@ -1197,7 +1207,8 @@ return {
     DatumRouteHurt = function() counts.hurt = counts.hurt + 1 end,
     DatumSnared = function(e)
       counts.snared = counts.snared + 1
-      log('snared %s t=%.1f', tostring(e.trapId), t)
+      local X = here()
+      log('snared %s at=%.2f,%.2f t=%.1f', tostring(e.trapId), X[1], X[2], t)
     end,
     DatumRouteIds = function(e) patrolOf = e.ids end,
     DatumDodge = function(e) dodging = e.phase == 'start' end,
