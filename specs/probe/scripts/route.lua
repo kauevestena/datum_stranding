@@ -708,6 +708,13 @@ local function search()
       if a then acts, T, named, onward, waypointFor = a, T2, what .. '-waypoint', true, key end
     end
   end
+  if not acts and not id and HIDES[cur] and noWaySince and t - noWaySince >= BOLDER_AFTER then
+    -- Home bold, as a mark: unseen at 28 m and then 20 m sight (Survival: in
+    -- the pump house after P05 for half an hour, with no way home at the
+    -- full margins at any phase of C1 and C3, and one at 28 m in most).
+    local a, T2, c = bold(cur, ph, { { goal = { [G.at.beside] = true } } }, HORIZON)
+    if a then acts, T, named, used = a, T2, what .. '-bold', c end
+  end
   if acts then what = named end
   if not acts and not HIDES[cur] then
     -- Caught out in the open (behind the plan, an ant early): into the

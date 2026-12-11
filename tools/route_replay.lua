@@ -1,7 +1,7 @@
 -- Replay a stuck route search headless from the route probe's dump
 -- (specs/probe/scripts/route.lua dumpAnts): the learnt tracks, facings,
 -- fields of view, paces and phases of the ants when the probe found no way.
--- Usage: lua tools/route_replay.lua LEVEL MARK openmw.log [dump index]
+-- Usage: lua tools/route_replay.lua LEVEL MARK openmw.log [dump index] (MARK home: the way home)
 -- Prints whether a way exists with the probe's margins, without them, and
 -- with each ant left out in turn: the ant whose absence opens a way is the
 -- one that shuts it. FROM=x,y starts the searches at the node nearest
@@ -91,7 +91,10 @@ end
 local ctx, ph = context(MARGINS)
 local hides = R.hides(G, ctx)
 local dist = R.distances(G, G.at.beside)
-local st = R.markStages(G, hides, dist, markId)
+-- MARK home: the way home to the refuge, as the probe searches it once every
+-- mark is done.
+local home = markId == "home"
+local st = home and { { goal = { [G.at.beside] = true } } } or R.markStages(G, hides, dist, markId)
 print(("dump %d: node %d at %.1f,%.1f, hide=%s"):format(which, d.node, G.nodes[d.node][1], G.nodes[d.node][2],
   tostring(hides[d.node])))
 
@@ -121,7 +124,7 @@ end
 local enc = def.encounter
 local chase = { pursue = enc.difficulties[level].pursueMps, reach = enc.creatureCommon.attackReachM + 2,
                 windup = enc.difficulties[level].windupSeconds }
-local obs = { st[1], { goal = { [G.at[markId]] = true } } }
+local obs = home and st or { st[1], { goal = { [G.at[markId]] = true } } }
 try("chased", ctx, ph, obs, { chase = chase })
 for _, later in ipairs({ 15, 30, 45, 60 }) do
   local p2 = {}
