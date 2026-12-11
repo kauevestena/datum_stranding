@@ -392,6 +392,19 @@ Four faults in the game and its probe showed up on the way, three of them leavin
 
 Runs differ: the engine's frame timing shifts the ants' laps, so the same code observed all five marks by 437 s in one Hard run and never reached P03 in the next. Hard and Survival run in CI only on demand (`route-long`, up to 120 minutes); Easy and Medium still gate pull requests.
 
+## M5.1 Delivery and debrief (11 December 2026)
+
+The first M5 PR shows the report. The domain already guarded the submission (one report; a second Submit is `ALREADY_SUBMITTED`, and after delivery E at B01 is the native activation again) and froze the report into the save. This PR draws it.
+
+- **The view.** `domain/debrief.lua` (`D.view`) turns a report into the debrief's lines, as string keys of `content/l10n/DS` with their arguments, so the frozen report, codes and numbers only (L04), reads in the language of the moment. On the left the figures: points accepted and the share, each point's class, precision and baseline, the worst accepted values, the longest baseline and its base, the fence line P02–P03–P05 with its worst horizontal precision, then the field apart from precision: active time, times brought down, the time at each level (a level held under half a second, the start's default, is left out), the lowest level, the snares, the kit and the clues. On the right the paragraphs: the run's consequence by [field mission](field-mission.md)'s order, the reference-bias note, the planning comparison from A01 and the White Dovers' closing message.
+- **The window.** It is the pack page after delivery: the mission script sends the report with the plan (`DatumPlan`'s `report`), and the plan window draws the debrief in place of the pack, 1220 × 680 over the HUD, in two columns. It opens by itself once in a script's life: on delivery, and on loading a save made after it. Tab and Esc close it, and Tab opens it again.
+- **The checks.** After the submission the route probe no longer stops: the debrief must open with all five points, the 110 m fence line and A01's five GOOD points at 96.2 m; Tab must close it; E at B01 again must send no command and no second report; then a quick save and a quick load, after which the debrief must open again with the same figures. A route passes only with these (`delivery=true` on its `done` line), so every CI route checks them.
+
+| Check | Result |
+| --- | --- |
+| Easy (en) | Passed locally: `DATUM_ROUTE delivery open ok=true fence=110.0 alt=A01 altGood=5 altLongest=96.2 accepted=5 lines=25`, `close ok=true key=Tab waited=0.3`, `again ok=true results=0 reports=0`, `save ok=true`, `load ok=true reloaded=true`, `reload ok=true same=true`, then `done ok=true level=easy seconds=178 ... delivery=true`. [Capture](evidence/m5/debrief.jpg). |
+| Easy (pt-BR) | PT_RESULT |
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

@@ -135,7 +135,7 @@ end
 -- Rows a paragraph takes in a column: a rough average glyph width, rounded
 -- up, so a paragraph never runs into the next.
 local function rows(str, width)
-  local perRow = math.floor(width / (DEBRIEF_SIZE * 0.52))
+  local perRow = math.floor(width / (DEBRIEF_SIZE * 0.42))
   return math.max(1, math.ceil(#str / perRow))
 end
 

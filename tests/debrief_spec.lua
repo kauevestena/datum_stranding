@@ -60,7 +60,7 @@ describe("debrief", function()
   it("keeps time, difficulty and survival apart from precision", function()
     local report = finish({ difficulty = "hard" })
     report.activeSeconds, report.incapacitations = 754.6, 2
-    report.difficultySeconds = { easy = 0, medium = 61, hard = 693.6, survival = 0 }
+    report.difficultySeconds = { easy = 0.3, medium = 61, hard = 693.6, survival = 0 }
     report.lowestDifficulty = "medium"
     report.traps = { triggered = 1, disarmedByHand = 2, disarmedByShot = 3 }
     local v = D.view(report, def)

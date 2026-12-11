@@ -71,8 +71,10 @@ function D.view(report, def, gender)
   add(left, "report.time", { min = min, sec = sec })
   add(left, "report.incapacitations", { n = report.incapacitations })
   for _, level in ipairs(P.LEVELS) do
+    -- A level held under half a second (the start's default, switched at
+    -- once) would read 0 min 0 s: it is left out.
     local s = report.difficultySeconds[level] or 0
-    if s > 0 then
+    if math.floor(s + 0.5) > 0 then
       local m, ss = minSec(s)
       add(left, "report.difficulty.row", { min = m, sec = ss }, { level = "difficulty." .. level })
     end
