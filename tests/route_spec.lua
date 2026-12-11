@@ -108,6 +108,24 @@ describe("route", function()
     assert.is_true(N[2] > -0.2 + R.TRAP_CLEAR_M)
   end)
 
+  it("fits an ant's timeline to its measured lap, the unlearnt metres sharing what is left", function()
+    local a = { loop = 10, pace = {} }
+    for k = 0, 5 do a.pace[k] = 0.5 end -- 6 m learnt at 2 m/s: 3 s
+    a.lapSecs = 4 -- the other 4 m took 1 s in all (a corner cut)
+    local tl = R.timeline(a, 2)
+    assert.is_near(4, tl.lap, 1e-9)
+    assert.is_near(0.5, tl.secs[0], 1e-9)
+    assert.is_near(0.25, tl.secs[7], 1e-9)
+    -- Every metre learnt: the whole timeline is scaled to the lap.
+    for k = 6, 9 do a.pace[k] = 0.5 end
+    tl = R.timeline(a, 2)
+    assert.is_near(4, tl.lap, 1e-9)
+    assert.is_near(0.4, tl.secs[3], 1e-9)
+    -- A lap far from the patrol speed is a misreading: ignored.
+    a.lapSecs = 40
+    assert.is_near(5, R.timeline(a, 2).lap, 1e-9)
+  end)
+
   it("moves a graph node off a trap the hunch has named, beside the path", function()
     local G = { nodes = { { 0, 0 }, { 4, 0 }, { 8, 0 } }, adj = { { [2] = true }, { [1] = true, [3] = true }, { [2] = true } } }
     local moved = R.avoidTrap(G, { 4.2, 0.1 })

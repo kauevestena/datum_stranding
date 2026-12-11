@@ -216,6 +216,15 @@ local function watch(list)
         -- The phase on the learnt track, kept from the last one.
         local guess = L.tp and R.phaseAfter(ant, L.tp, t - L.tpT, ctx.mps) or s
         local sp = trackPhase(ant, a.X, guess)
+        -- A whole lap seen on patrol: its seconds fit the timeline
+        -- (R.timeline), the metres of a corner it cuts included.
+        if L.tp and sp < L.tp - ant.loop / 2 then
+          if L.lapT then
+            local lap = t - L.lapT
+            ant.lapSecs = ant.lapSecs and ant.lapSecs * 0.5 + lap * 0.5 or lap
+          end
+          L.lapT = t
+        end
         L.tp, L.tpT = sp, t
         local span = L.span
         if span then
@@ -263,10 +272,10 @@ local function watch(list)
         e[5] = math.cos(math.min(math.pi, ctx.half + SPREAD * e[7]))
         L.track[bin] = e
       else
-        L.s, L.hist, L.span, L.tp = nil, {}, nil, nil
+        L.s, L.hist, L.span, L.tp, L.lapT = nil, {}, nil, nil, nil
       end
     else
-      L.s, L.hist, L.span, L.tp = nil, {}, nil, nil
+      L.s, L.hist, L.span, L.tp, L.lapT = nil, {}, nil, nil, nil
     end
   end
 end
@@ -504,7 +513,8 @@ local function dumpAnts()
           ant.pace and ant.pace[k] or 0)
       end
     end
-    log('dump ant=%s phase=%s mps=%.3f track=%s', ant.id, tostring(ph[i]), ant.mps or ctx.mps, table.concat(parts, ';'))
+    log('dump ant=%s phase=%s mps=%.3f lap=%s track=%s', ant.id, tostring(ph[i]), ant.mps or ctx.mps,
+      ant.lapSecs and ('%.2f'):format(ant.lapSecs) or '-', table.concat(parts, ';'))
   end
 end
 

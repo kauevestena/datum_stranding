@@ -311,13 +311,32 @@ end
 -- An ant's pace along its loop as a timeline: tl[k + 1] is the seconds from
 -- phase 0 to phase k (k = 0..n, n = ceil(loop)), with each metre at its learnt
 -- pace (a.pace[k], seconds per metre) or at mps. a.timeline = R.timeline(a, mps).
+-- With a measured lap (a.lapSecs, seconds a whole loop took), the metres with
+-- no learnt pace share the time the learnt ones leave (at least 0.02 s a
+-- metre), and the whole timeline is then scaled to that lap: at a corner an
+-- ant cuts it never walks some metres, and they take no time.
 function R.timeline(a, mps)
   local n = math.ceil(a.loop)
   local tl, secs = { 0 }, {}
+  local lap = a.lapSecs
+  if lap and not (lap > 0.5 * a.loop / mps and lap < 2 * a.loop / mps) then lap = nil end
+  local fill = 1 / mps
+  if lap then
+    local learnt, open = 0, 0
+    for k = 0, n - 1 do
+      local len = math.min(1, a.loop - k)
+      if a.pace and a.pace[k] then learnt = learnt + len * a.pace[k] else open = open + len end
+    end
+    if open > 0 then fill = math.max(0.02, (lap - learnt) / open) end
+  end
   for k = 0, n - 1 do
     local len = math.min(1, a.loop - k)
-    secs[k] = len * ((a.pace and a.pace[k]) or 1 / mps)
+    secs[k] = len * ((a.pace and a.pace[k]) or fill)
     tl[k + 2] = tl[k + 1] + secs[k]
+  end
+  if lap then
+    local f = lap / tl[n + 1]
+    for k = 0, n - 1 do secs[k] = secs[k] * f tl[k + 2] = tl[k + 1] + secs[k] end
   end
   return { cum = tl, secs = secs, n = n, lap = tl[n + 1] }
 end

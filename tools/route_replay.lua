@@ -19,7 +19,8 @@ for line in io.lines(logPath) do
     cur = { node = tonumber(c), ants = {} }
     dumps[#dumps + 1] = cur
   end
-  local id, phase, mps, track = line:match("DATUM_ROUTE dump ant=(%S+) phase=(%S+) mps=(%S+) track=(.*)$")
+  local id, phase, mps, track = line:match("DATUM_ROUTE dump ant=(%S+) phase=(%S+) mps=(%S+) [^t]*track=(.*)$")
+  local lap = line:match(" lap=([%d%.]+) ")
   if id and cur then
     local tr, pace = {}, {}
     for k, x, y, fx, fy, lim, p in track:gmatch("(%d+):([%-%d%.]+),([%-%d%.]+),([%-%d%.]+),([%-%d%.]+),([%-%d%.]+),([%-%d%.]+)") do
@@ -32,7 +33,7 @@ for line in io.lines(logPath) do
     end
     local ph = false
     if phase ~= "false" then ph = tonumber(phase) end
-    cur.ants[id] = { phase = ph, mps = tonumber(mps), track = tr,
+    cur.ants[id] = { phase = ph, mps = tonumber(mps), track = tr, lapSecs = lap and tonumber(lap),
       pace = next(pace) and pace or nil }
   end
 end
@@ -46,7 +47,7 @@ local function context(margins)
   for i, a in ipairs(ctx.ants) do
     local got = d.ants[a.id]
     if got then
-      a.track, a.omni, a.pace, a.mps = got.track, true, got.pace, got.mps
+      a.track, a.omni, a.pace, a.mps, a.lapSecs = got.track, true, got.pace, got.mps, got.lapSecs
       a.timeline = R.timeline(a, a.mps or ctx.mps)
       ph[i] = got.phase
     else
