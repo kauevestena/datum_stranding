@@ -29,6 +29,12 @@ C.MODES = { "patrol", "investigate", "pursue", "attack", "retreat", "search" }
 C.ARRIVE_M = 1.0
 C.EDGE_MARGIN_M = 0.5
 
+-- A creature that walks towards a goal but stays within STALL_MOVE_M of one
+-- spot for STALL_SECONDS has reached it as near as it can: the engine's walk
+-- may stop short of a goal by its own tolerance, or against an obstacle.
+C.STALL_MOVE_M = 0.25
+C.STALL_SECONDS = 3.0
+
 local function patrol(def, id)
   for _, p in ipairs(def.layout.patrols) do
     if p.id == id then return p end
@@ -133,6 +139,24 @@ end
 
 local function enter(st, mode)
   st.mode, st.timer, st.phase = mode, 0, nil
+  st.stallAt, st.stallT = nil, 0
+end
+
+-- Whether a creature at X walking to goal has reached it: within ARRIVE_M,
+-- or stalled (C.STALL_SECONDS without moving C.STALL_MOVE_M).
+local function reached(st, X, goal, dt)
+  if S.distH(X, goal) <= C.ARRIVE_M then
+    st.stallAt, st.stallT = nil, 0
+    return true
+  end
+  if st.stallAt == nil or S.distH(X, st.stallAt) > C.STALL_MOVE_M then
+    st.stallAt, st.stallT = copy3(X), 0
+    return false
+  end
+  st.stallT = (st.stallT or 0) + dt
+  if st.stallT < C.STALL_SECONDS then return false end
+  st.stallAt, st.stallT = nil, 0
+  return true
 end
 
 local function startPursuit(st, Pl)
@@ -304,7 +328,7 @@ function C.step(def, level, st, sense, dt)
 
   if st.mode == "retreat" then
     local node = def.layout.retreatNodesM[st.retreat]
-    if S.distH(X, node) <= C.ARRIVE_M then
+    if reached(st, X, node, dt) then
       startSearch(st, nil)
     else
       cmd.goal = C.waypoint(def, level, X, node)
@@ -313,7 +337,7 @@ function C.step(def, level, st, sense, dt)
   end
 
   if st.mode == "investigate" then
-    if S.distH(X, st.noiseAt) <= C.ARRIVE_M then
+    if reached(st, X, st.noiseAt, dt) then
       startSearch(st, nil)
     else
       cmd.goal = C.waypoint(def, level, X, st.noiseAt)
@@ -322,7 +346,7 @@ function C.step(def, level, st, sense, dt)
   end
 
   if st.mode == "search" then
-    if st.searchAt and S.distH(X, st.searchAt) > C.ARRIVE_M then
+    if st.searchAt and not reached(st, X, st.searchAt, dt) then
       cmd.goal = C.waypoint(def, level, X, st.searchAt)
       st.timer = 0 -- the search time starts on arrival
       return cmd
@@ -335,7 +359,7 @@ function C.step(def, level, st, sense, dt)
 
   if st.mode == "patrol" then
     local nodes = patrol(def, st.patrolId).nodesM
-    if S.distH(X, nodes[st.node]) <= C.ARRIVE_M then st.node = st.node % #nodes + 1 end
+    if reached(st, X, nodes[st.node], dt) then st.node = st.node % #nodes + 1 end
     cmd.goal = C.waypoint(def, level, X, nodes[st.node])
   end
   -- Otherwise a mode entered this step (a pursuit after recovery) stands

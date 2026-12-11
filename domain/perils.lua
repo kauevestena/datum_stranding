@@ -45,19 +45,25 @@ function P.populationChange(def, from, to)
 end
 
 -- Where a creature added by a level change appears (specs/difficulty.md):
--- the first spawn node at least spawnMinDistanceM from the player at X and
--- out of the player's line of sight (visible[i] true when node i is seen),
--- and not taken by another creature added in the same change (taken[i]).
+-- a spawn node at least spawnMinDistanceM from the player at X and out of
+-- the player's line of sight (visible[i] true when node i is seen), and not
+-- taken by another creature added in the same change (taken[i]). Of those,
+-- the one nearest the creature's patrol (patrolNodes, its nodesM), so it
+-- joins its patrol after a short walk; without patrolNodes, the first.
 -- nil when none qualifies: the caller retries each second.
-function P.spawnNode(def, X, visible, taken)
+function P.spawnNode(def, X, visible, taken, patrolNodes)
   local minD = def.encounter.creatureCommon.spawnMinDistanceM
+  local best, bestD = nil, nil
   for i, n in ipairs(def.layout.spawnNodesM) do
     local dx, dy = n[1] - X[1], n[2] - X[2]
     if math.sqrt(dx * dx + dy * dy) >= minD and not (visible and visible[i]) and not (taken and taken[i]) then
-      return i
+      if not patrolNodes then return i end
+      local d = math.huge
+      for _, q in ipairs(patrolNodes) do d = math.min(d, S.distH(n, q)) end
+      if not bestD or d < bestD then best, bestD = i, d end
     end
   end
-  return nil
+  return best
 end
 
 -- Trap selection: Park-Miller generator driving a partial Fisher-Yates

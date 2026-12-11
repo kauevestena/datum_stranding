@@ -23,7 +23,7 @@ The player changes level from the pause menu or settings at any time before the 
 
 - Existing creatures take the new stats immediately. Current health keeps the same fraction of maximum.
 - If the new level has fewer creatures, the surplus ones (highest patrol ID first) become non-hostile at once, walk away, and are removed when out of the player's line of sight. Easy makes every creature non-hostile at once. A non-hostile creature cannot damage the player, so a pending attack is cancelled.
-- If the new level has more creatures, each added creature spawns at the first spawn node that is out of line of sight and at least 40 m from the player, then joins its patrol. If no node qualifies, it waits and retries each second.
+- If the new level has more creatures, each added creature spawns at a spawn node that is out of line of sight (beyond the view distance, or with the line to it blocked) and at least 40 m from the player, the one nearest its patrol, then joins its patrol. If no node qualifies, it waits and retries each second.
 - Leaving Survival disarms every trap at once and hides the hunch. Entering Survival selects traps by the rule below and arms each selected site only while the player cannot see it. A site the player can see is armed as soon as it leaves view, and stays armed after that. The player sees a site when it is within the camera's horizontal view (widened by 10° each side) or within 4 m, nearer than the view distance, with a clear line from the camera to 0.3 m above its centre. The engine checks this four times a second. Until a selected site is armed it cannot trigger, the hunch ignores it and it can't be spotted.
 - A dwell or setup in progress continues. Only damage or the player's own actions interrupt it, as usual.
 

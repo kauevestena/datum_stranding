@@ -153,15 +153,33 @@ end
 -- run or walk so that no ant of the level, kept on its patrol, notices them.
 
 -- The pump house's walls as 2D segments, its doorway left open: they block
--- sight (the walls stand 2.6 m and more), not noise.
-function R.walls(def, widen)
+-- sight (the walls stand 2.6 m and more), not noise. widen opens the doorway
+-- wider on each side; corner shortens every wall at both ends, so a line of
+-- sight that only grazes a corner counts as clear (Hard: an ant 35 m east
+-- saw the surveyor just south of the house past its south-east corner).
+function R.walls(def, widen, corner)
   local c, sz = def.layout.pumpHouse.centerM, def.layout.pumpHouse.sizeM
   local x0, x1, y0, y1 = c[1] - sz[1] / 2, c[1] + sz[1] / 2, c[2] - sz[2] / 2, c[2] + sz[2] / 2
   local door = R.DOOR_HALF_M + (widen or 0)
-  return {
+  local walls = {
     { { x0, y0 }, { c[1] - door, y0 } }, { { c[1] + door, y0 }, { x1, y0 } },
     { { x1, y0 }, { x1, y1 } }, { { x1, y1 }, { x0, y1 } }, { { x0, y1 }, { x0, y0 } },
   }
+  local k = corner or 0
+  if k <= 0 then return walls end
+  local out = {}
+  for _, w in ipairs(walls) do
+    local a, b = w[1], w[2]
+    local dx, dy = b[1] - a[1], b[2] - a[2]
+    local l = math.sqrt(dx * dx + dy * dy)
+    -- The door's jambs stay where they are: only the house's corners move.
+    local ka = (a[2] == y0 and a[1] ~= x0 and a[1] ~= x1) and 0 or k
+    local kb = (b[2] == y0 and b[1] ~= x0 and b[1] ~= x1) and 0 or k
+    if l > ka + kb then
+      out[#out + 1] = { { a[1] + dx / l * ka, a[2] + dy / l * ka }, { b[1] - dx / l * kb, b[2] - dy / l * kb } }
+    end
+  end
+  return out
 end
 
 local function side(a, b, p) return (b[1] - a[1]) * (p[2] - a[2]) - (b[2] - a[2]) * (p[1] - a[1]) end
@@ -177,9 +195,14 @@ end
 -- The graph: the road from the base, P01, the sheltered path, the final leg
 -- and the repeater path, cut into steps of at most stepM; P04 from the west
 -- and from the pump house's doorway; the pump house's inside.
+-- With opts.weedCut, the weed cut too (P02, past the brush patch BR01, to
+-- the rejoin by the pump house): its edges through the patch are listed in
+-- G.brush and closed until R.setBrush opens them; G.at.cut is the spot a
+-- facão cuts the patch from, 1 m short of its edge along the cut.
 -- Returns { nodes = { {e, n} }, adj = { [i] = { [j] = true } }, at = { name = i } }.
-function R.graph(def, stepM)
+function R.graph(def, stepM, opts)
   stepM = stepM or 4
+  opts = opts or {}
   local L, B = def.layout, def.base.markM
   local road, sh, fin, rep = L.roadM, L.shelteredPathM, L.finalLegM, L.repeaterPathM
   local G = { nodes = {}, adj = {}, at = {} }
@@ -220,9 +243,37 @@ function R.graph(def, stepM)
   line({ spots.turn, spots.door }, 2)
   line({ spots.door, spots.P04 }, 2)
   line({ spots.door, spots.threshold, spots.inside }, 1.5)
+  if opts.weedCut then
+    local w, b = L.weedCutPathM, L.brushPatches[1]
+    local dx, dy = b.centerM[1] - w[2][1], b.centerM[2] - w[2][2]
+    local dn = math.sqrt(dx * dx + dy * dy)
+    spots.cut = { b.centerM[1] - dx / dn * (b.radiusM + 1), b.centerM[2] - dy / dn * (b.radiusM + 1) }
+    line({ w[1], w[2], spots.cut, w[3], w[4], w[5] })
+    G.brush = { center = { b.centerM[1], b.centerM[2] }, edges = {} }
+    for i, nb in pairs(G.adj) do
+      for j in pairs(nb) do
+        if i < j then
+          local A, B = G.nodes[i], G.nodes[j]
+          local ex, ey = B[1] - A[1], B[2] - A[2]
+          local u = math.max(0, math.min(1, ((b.centerM[1] - A[1]) * ex + (b.centerM[2] - A[2]) * ey) / (ex * ex + ey * ey)))
+          if S.distH({ A[1] + ex * u, A[2] + ey * u }, b.centerM) < b.radiusM then
+            G.brush.edges[#G.brush.edges + 1] = { i, j }
+          end
+        end
+      end
+    end
+    R.setBrush(G, false)
+  end
   for name, v in pairs(spots) do G.at[name] = node(v) end
   for _, id in ipairs({ "P01", "P02", "P03", "P05" }) do G.at[id] = node(mark(def, id)) end
   return G
+end
+
+-- Open (cut) or close the weed cut's way through the brush patch.
+function R.setBrush(G, open)
+  for _, e in ipairs(G.brush and G.brush.edges or {}) do
+    G.adj[e[1]][e[2]], G.adj[e[2]][e[1]] = open or nil, open or nil
+  end
 end
 
 -- Graph distances from node i along the edges.
@@ -249,12 +300,12 @@ function R.context(def, level, margins)
   margins = margins or {}
   local enc = def.encounter
   local ctx = {
-    ants = {}, walls = R.walls(def, margins.doorM or 0),
+    ants = {}, walls = R.walls(def, margins.doorM or 0, margins.cornerM or 0),
     sight = (enc.difficulties[level].sightM or 0) + (margins.sightM or 0),
     half = math.rad(enc.creatureCommon.fieldOfViewDeg / 2 + (margins.fovDeg or 0)),
     cos = math.cos(math.rad(enc.creatureCommon.fieldOfViewDeg / 2 + (margins.fovDeg or 0))),
     noise = { run = enc.noiseRadiusM.run + (margins.noiseM or 0), walk = enc.noiseRadiusM.walk + (margins.noiseM or 0),
-              still = 0 },
+              cut = enc.noiseRadiusM.facaoCut + (margins.noiseM or 0), still = 0 },
     mps = enc.creatureCommon.patrolMps, dwell = def.rover.dwellSeconds + (margins.dwellS or 0),
     offsets = (margins.seconds or 0) > 0 and { -margins.seconds, 0, margins.seconds } or { 0 },
     speed = { run = R.RUN_MPS, walk = def.player and def.player.walkMps or 1.6 },
@@ -275,6 +326,14 @@ end
 -- its heading. An ant may carry the track it was seen to walk (a.track: the
 -- position at each whole metre of phase, as the engine's ants stray from
 -- the straight legs); else the straight legs between its patrol nodes.
+-- A track point's other facing (p[6], p[7]): at a corner an ant snaps
+-- round, and a second early or late it looks along the other leg.
+local function alt(p)
+  if not p[6] then return nil end
+  local l = math.sqrt(p[6] * p[6] + p[7] * p[7])
+  return l > 1e-6 and { p[6] / l, p[7] / l } or nil
+end
+
 function R.antAt(a, s)
   local tr = a.track
   if tr then
@@ -301,7 +360,13 @@ function R.antAt(a, s)
         -- How far its facing was seen to wander there: the cosine of the
         -- widest half field of view to count.
         local lim = p[5] and q[5] and math.min(p[5], q[5]) or nil
-        return { p[1] + dx * u, p[2] + dy * u }, { hx, hy }, lim
+        return { p[1] + dx * u, p[2] + dy * u }, { hx, hy }, lim, alt(p)
+      elseif p[3] then
+        -- Standing still there (an ant lingering at a corner): where it
+        -- stands, looking the way it was seen to look.
+        local fx, fy = p[3], p[4]
+        local fl = math.sqrt(fx * fx + fy * fy)
+        if fl > 1e-6 then return { p[1], p[2] }, { fx / fl, fy / fl }, p[5], alt(p) end
       end
     end
   end
@@ -311,13 +376,32 @@ end
 -- An ant's pace along its loop as a timeline: tl[k + 1] is the seconds from
 -- phase 0 to phase k (k = 0..n, n = ceil(loop)), with each metre at its learnt
 -- pace (a.pace[k], seconds per metre) or at mps. a.timeline = R.timeline(a, mps).
+-- With a measured lap (a.lapSecs, seconds a whole loop took), the metres with
+-- no learnt pace share the time the learnt ones leave (at least 0.02 s a
+-- metre), and the whole timeline is then scaled to that lap: at a corner an
+-- ant cuts it never walks some metres, and they take no time.
 function R.timeline(a, mps)
   local n = math.ceil(a.loop)
   local tl, secs = { 0 }, {}
+  local lap = a.lapSecs
+  if lap and not (lap > 0.5 * a.loop / mps and lap < 2 * a.loop / mps) then lap = nil end
+  local fill = 1 / mps
+  if lap then
+    local learnt, open = 0, 0
+    for k = 0, n - 1 do
+      local len = math.min(1, a.loop - k)
+      if a.pace and a.pace[k] then learnt = learnt + len * a.pace[k] else open = open + len end
+    end
+    if open > 0 then fill = math.max(0.02, (lap - learnt) / open) end
+  end
   for k = 0, n - 1 do
     local len = math.min(1, a.loop - k)
-    secs[k] = len * ((a.pace and a.pace[k]) or 1 / mps)
+    secs[k] = len * ((a.pace and a.pace[k]) or fill)
     tl[k + 2] = tl[k + 1] + secs[k]
+  end
+  if lap then
+    local f = lap / tl[n + 1]
+    for k = 0, n - 1 do secs[k] = secs[k] * f tl[k + 2] = tl[k + 1] + secs[k] end
   end
   return { cum = tl, secs = secs, n = n, lap = tl[n + 1] }
 end
@@ -347,21 +431,42 @@ end
 
 -- Is the surveyor at X, moving in mode (run, walk or still), noticed t
 -- seconds after the ants stood at phases (metres along their loops)? An ant
--- moves at its learnt pace (R.phaseAfter) when it has one.
-function R.noticed(ctx, X, mode, phases, t)
+-- moves at its learnt pace (R.phaseAfter) when it has one. An ant whose
+-- phase is false is absent: the engine holds it still in a cell far from
+-- the surveyor, and the caller searches again once it is near.
+-- Where each present ant stands and looks t seconds after phases, at each
+-- of the context's offsets: { { A, dir, lim }, ... }.
+function R.antStates(ctx, phases, t)
+  local row = {}
   for i, a in ipairs(ctx.ants) do
-    for _, dt in ipairs(ctx.offsets) do
-      local A, dir, lim = R.antAt(a, R.phaseAfter(a, phases[i], t + dt, ctx.mps))
-      local d = S.distH(A, X)
-      if d < ctx.noise[mode] then return true end
-      if d <= ctx.sight
-        and (d < 1e-9 or not dir or ((X[1] - A[1]) * dir[1] + (X[2] - A[2]) * dir[2]) / d >= (lim or ctx.cos))
-        and not R.blocked(ctx.walls, A, X) then
-        return true
-      end
+    for _, dt in ipairs(phases[i] ~= false and ctx.offsets or {}) do
+      local A, dir, lim, other = R.antAt(a, R.phaseAfter(a, phases[i], t + dt, ctx.mps))
+      row[#row + 1] = { A, dir, lim }
+      if other then row[#row + 1] = { A, other, lim } end
+    end
+  end
+  return row
+end
+
+-- Does any of the ant states (R.antStates) notice the surveyor at X?
+function R.noticedBy(ctx, row, X, mode)
+  local noise, sight = ctx.noise[mode], ctx.sight
+  for _, e in ipairs(row) do
+    local A, dir = e[1], e[2]
+    local dx, dy = X[1] - A[1], X[2] - A[2]
+    local d = math.sqrt(dx * dx + dy * dy)
+    if d < noise then return true, A end
+    if d <= sight
+      and (d < 1e-9 or not dir or (dx * dir[1] + dy * dir[2]) / d >= (e[3] or ctx.cos))
+      and not R.blocked(ctx.walls, A, X) then
+      return true, A
     end
   end
   return false
+end
+
+function R.noticed(ctx, X, mode, phases, t)
+  return R.noticedBy(ctx, R.antStates(ctx, phases, t), X, mode)
 end
 
 -- Is the rest of a plan still unnoticed, from tNow seconds after its start,
@@ -374,7 +479,7 @@ function R.planSafe(G, ctx, acts, phases, tNow, step)
   for _, a in ipairs(acts) do
     if a.t1 >= tNow then
       local A, B = G.nodes[a.from], G.nodes[a.to]
-      local mode = (a.act == "run" or a.act == "walk") and a.act or "still"
+      local mode = (a.act == "run" or a.act == "walk" or a.act == "cut") and a.act or "still"
       local t = math.max(a.t0, tNow)
       while true do
         local u = a.t1 > a.t0 and (t - a.t0) / (a.t1 - a.t0) or 1
@@ -408,17 +513,77 @@ function R.hides(G, ctx, samples)
   return out
 end
 
+-- Can an ant that noticed the surveyor from A at time t0 strike them at X
+-- at time t? Wherever it ran since, at chase.pursue m/s, it is no farther
+-- from A than chase.pursue * (t - t0); it needs chase.reach and its windup.
+function R.caught(chase, A, t0, X, t)
+  return S.distH(A, X) <= chase.reach + chase.pursue * (t - t0 + chase.windup)
+end
+
+-- Is the rest of a plan out of reach of an ant at A at plan time tNow
+-- (R.caught at every step of the remaining actions)?
+function R.outruns(G, chase, acts, tNow, A, step)
+  step = step or 0.25
+  for _, a in ipairs(acts) do
+    if a.t1 >= tNow then
+      local P, Q = G.nodes[a.from], G.nodes[a.to]
+      local t = math.max(a.t0, tNow)
+      while true do
+        local u = a.t1 > a.t0 and (t - a.t0) / (a.t1 - a.t0) or 1
+        if R.caught(chase, A, tNow, { P[1] + (Q[1] - P[1]) * u, P[2] + (Q[2] - P[2]) * u }, t) then return false end
+        if t >= a.t1 then break end
+        t = math.min(a.t1, t + step)
+      end
+    end
+  end
+  return true
+end
+
 -- Search from node start, the ants at phases, through stages in order: an
--- observation ({ observe = node }: stand there for the dwell) or a goal
+-- observation ({ observe = node }: stand there for the dwell; with dwell
+-- and mode = "cut", that long making the facão's noise, act "cut") or a goal
 -- ({ goal = set of nodes }). Time moves in steps of dt seconds up to horizon.
--- Returns the actions in order, { act = wait | run | walk | observe, from, to,
+-- Returns the actions in order, { act = wait | run | walk | observe | cut, from, to,
 -- t0, t1 }, and the end time; nil when no unnoticed way exists in time.
+-- opts.chase ({ pursue, reach, windup }) lets the way be noticed: an ant that
+-- notices it chases from where it stood, and the rest of the way must stay
+-- out of its reach (R.caught) to the end.
 function R.search(G, ctx, start, phases, stages, opts)
   opts = opts or {}
   local dt, H = opts.dt or 0.25, math.floor((opts.horizon or 120) / (opts.dt or 0.25))
   local D = math.ceil(ctx.dwell / dt)
+  local chase = opts.chase
   local seen, layers = {}, { [0] = { { s = 1, n = start, k = 0 } } }
-  local function key(s, n, k) return (s * 4096 + n) * 65536 + k end
+  -- The ants at each step, worked out once: every state and edge of the
+  -- search checks against the same few hundred moments.
+  local rows = {}
+  local function noticedAt(X, mode, k)
+    local row = rows[k]
+    if not row then row = R.antStates(ctx, phases, k * dt) rows[k] = row end
+    return R.noticedBy(ctx, row, X, mode)
+  end
+  -- Without chase: whether X is noticed at step k. With chase: whether the
+  -- surveyor there is lost (struck by a chaser), and the chasers after it.
+  local chasers -- the chasers of the state being expanded, then of the move
+  local function noticed(X, mode, k)
+    if not chase then return (noticedAt(X, mode, k)) end
+    for _, c in ipairs(chasers) do
+      if R.caught(chase, c[1], c[2] * dt, X, k * dt) then return true end
+    end
+    local hit, A = noticedAt(X, mode, k)
+    if hit then
+      for _, c in ipairs(chasers) do
+        -- Within an earlier chaser's reach already: nothing new.
+        if S.distH(A, c[1]) <= chase.pursue * (k - c[2]) * dt then return false end
+      end
+      local list = { { { A[1], A[2] }, k } }
+      for _, c in ipairs(chasers) do list[#list + 1] = c end
+      chasers = list -- a new list: the state's own stays as it was
+      if R.caught(chase, A, k * dt, X, k * dt) then return true end
+    end
+    return false
+  end
+  local function key(s, n, k, c) return ((s * 4096 + n) * 65536 + k) * 2 + ((c and #c > 0) and 1 or 0) end
   seen[key(1, start, 0)] = true
   local found
   for k = 0, H do
@@ -430,31 +595,35 @@ function R.search(G, ctx, start, phases, stages, opts)
           if st.s == #stages then found = st break end
         end
         local function push(s, n, kk, act)
-          local id = key(s, n, kk)
+          local id = key(s, n, kk, chasers)
           if kk <= H and not seen[id] then
             seen[id] = true
             layers[kk] = layers[kk] or {}
-            table.insert(layers[kk], { s = s, n = n, k = kk, prev = st, act = act })
+            table.insert(layers[kk], { s = s, n = n, k = kk, prev = st, act = act, chasers = chasers })
           end
         end
+        chasers = st.chasers or {}
         if stg.goal and stg.goal[st.n] then push(st.s + 1, st.n, k, "next") end
         if stg.observe == st.n then
-          local ok = true
-          for j = 1, D do
-            if R.noticed(ctx, G.nodes[st.n], "still", phases, (k + j) * dt) then ok = false break end
+          local ok, Ds, mode = true, stg.dwell and math.ceil(stg.dwell / dt) or D, stg.mode or "still"
+          for j = 1, Ds do
+            if noticed(G.nodes[st.n], mode, k + j) then ok = false break end
           end
-          if ok then push(st.s + 1, st.n, k + D, "observe") end
+          if ok then push(st.s + 1, st.n, k + Ds, mode == "cut" and "cut" or "observe") end
+          chasers = st.chasers or {}
         end
-        if not R.noticed(ctx, G.nodes[st.n], "still", phases, (k + 1) * dt) then push(st.s, st.n, k + 1, "wait") end
+        if not noticed(G.nodes[st.n], "still", k + 1) then push(st.s, st.n, k + 1, "wait") end
+        chasers = st.chasers or {}
         for m in pairs(G.adj[st.n]) do
           local a, b = G.nodes[st.n], G.nodes[m]
           for _, mode in ipairs({ "run", "walk" }) do
+            chasers = st.chasers or {}
             local slow = ctx.slow and ctx.slow[st.n .. ">" .. m] or 1
             local steps = math.max(1, math.ceil(S.distH(a, b) * slow / ctx.speed[mode] / dt))
             local ok = true
             for j = 1, steps do
               local u = j / steps
-              if R.noticed(ctx, { a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u }, mode, phases, (k + j) * dt) then
+              if noticed({ a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u }, mode, k + j) then
                 ok = false
                 break
               end
@@ -560,13 +729,127 @@ function R.tour(def, level, phases, opts)
   return { ok = cur == G.at.beside, seconds = t, retries = retries, parts = parts }
 end
 
+-- Around a known trap (Survival, once the hunch has named it): the point to
+-- head for on the way from X to goal. When the straight line passes within
+-- clearM of a trap's centre ahead, a point clearM + 0.4 m beside the centre,
+-- on the side the line already passes (from beside the trap, 2 m on along
+-- the tangent round it); else the goal itself. Asked again every frame, it
+-- leads round the trap and then straight on.
+R.TRAP_CLEAR_M = 1.8
+function R.sidestep(X, goal, traps, clearM)
+  clearM = clearM or R.TRAP_CLEAR_M
+  local dx, dy = goal[1] - X[1], goal[2] - X[2]
+  local len = math.sqrt(dx * dx + dy * dy)
+  if len < 1e-6 then return goal, nil end
+  dx, dy = dx / len, dy / len
+  local best, bestU
+  for _, c in ipairs(traps) do
+    local wx, wy = c[1] - X[1], c[2] - X[2]
+    local u = wx * dx + wy * dy
+    local off = wx * dy - wy * dx -- > 0: the centre is right of the line
+    if u > -clearM and u < len + clearM and math.abs(off) < clearM and (not bestU or u < bestU) then
+      local side = off > 0 and 1 or -1 -- left of the line is (-dy, dx): pass on the side the line is
+      local r = clearM + 0.4
+      best, bestU = { c[1] - dy * r * side, c[2] + dx * r * side }, u
+      local rho = math.sqrt(wx * wx + wy * wy)
+      if rho < r + 0.5 then
+        -- Already beside it: round it along the tangent, out to the ring if
+        -- inside it. A straight line to a point beside it across the ring
+        -- passed 1.1 m from the centre (Survival: snared at T03 a second
+        -- after the hunch named it).
+        local ex, ey = -wx / math.max(rho, 1e-9), -wy / math.max(rho, 1e-9)
+        if rho < 1e-6 then ex, ey = -dy * side, dx * side end
+        local tx, ty = -ey, ex
+        if tx * dx + ty * dy < 0 or (tx * dx + ty * dy == 0 and side < 0) then tx, ty = -tx, -ty end
+        local push = math.max(0, r - rho)
+        best = { X[1] + 2 * tx + ex * push, X[2] + 2 * ty + ey * push }
+      end
+      -- A goal inside the clearance itself is left to the caller.
+      if math.sqrt((goal[1] - c[1]) ^ 2 + (goal[2] - c[2]) ^ 2) < clearM then best = goal end
+    end
+  end
+  return best or goal, best and best ~= goal or nil
+end
+
+-- Distance from P to the segment AB, and the segment's nearest point.
+local function segDist(P, A, B)
+  local dx, dy = B[1] - A[1], B[2] - A[2]
+  local l2 = dx * dx + dy * dy
+  local u = l2 > 1e-12 and math.max(0, math.min(1, ((P[1] - A[1]) * dx + (P[2] - A[2]) * dy) / l2)) or 0
+  local qx, qy = A[1] + dx * u, A[2] + dy * u
+  return math.sqrt((qx - P[1]) ^ 2 + (qy - P[2]) ^ 2), { qx, qy }
+end
+
+-- A known trap on the paths: a node of the graph within clearM of its
+-- centre moves clearM + 0.4 m beside it, square to the path through the node
+-- (its first two neighbours), so no plan waits on the trap or aims into it.
+-- The edges keep their ends; their lengths follow the moved node. An edge
+-- still passing within clearM is split by a node beside the trap. Returns
+-- the moved and added nodes.
+function R.avoidTrap(G, c, clearM)
+  clearM = clearM or R.TRAP_CLEAR_M
+  local moved = {}
+  for i, X in ipairs(G.nodes) do
+    local d = S.distH(X, c)
+    if d < clearM then
+      local nb = {}
+      for m in pairs(G.adj[i]) do nb[#nb + 1] = m end
+      table.sort(nb)
+      local dx, dy = 1, 0
+      if #nb >= 2 then
+        dx, dy = G.nodes[nb[2]][1] - G.nodes[nb[1]][1], G.nodes[nb[2]][2] - G.nodes[nb[1]][2]
+      elseif #nb == 1 then
+        dx, dy = X[1] - G.nodes[nb[1]][1], X[2] - G.nodes[nb[1]][2]
+      end
+      local l = math.max(math.sqrt(dx * dx + dy * dy), 1e-9)
+      local r = clearM + 0.4
+      X[1], X[2] = c[1] - dy / l * r, c[2] + dx / l * r
+      moved[#moved + 1] = i
+    end
+  end
+  -- An edge that still passes within the clearance (no node of it was near
+  -- the trap: Survival, T03 on the sheltered path between two nodes) gets a
+  -- node beside the trap, on the side the edge passes.
+  local r = clearM + 0.4
+  local split = {}
+  for a = 1, #G.nodes do
+    for b in pairs(G.adj[a]) do
+      if a < b then
+        local d, Q = segDist(c, G.nodes[a], G.nodes[b])
+        if d < clearM then split[#split + 1] = { a, b, Q } end
+      end
+    end
+  end
+  for _, e in ipairs(split) do
+    local a, b, Q = e[1], e[2], e[3]
+    local ox, oy = Q[1] - c[1], Q[2] - c[2]
+    local ol = math.sqrt(ox * ox + oy * oy)
+    if ol < 1e-6 then
+      -- Straight through the centre: to the edge's left.
+      local dx, dy = G.nodes[b][1] - G.nodes[a][1], G.nodes[b][2] - G.nodes[a][2]
+      ox, oy, ol = -dy, dx, math.max(math.sqrt(dx * dx + dy * dy), 1e-9)
+    end
+    G.nodes[#G.nodes + 1] = { c[1] + ox / ol * r, c[2] + oy / ol * r }
+    local k = #G.nodes
+    G.adj[k] = { [a] = true, [b] = true }
+    G.adj[a][b], G.adj[b][a] = nil, nil
+    G.adj[a][k], G.adj[b][k] = true, true
+    moved[#moved + 1] = k
+  end
+  return moved
+end
+
 -- Where to run from an ant hunting the surveyor at X, standing near node
 -- from: the path to a node at least opts.farM (30) from the ant, or the
 -- refuge's node opts.refuge, that the surveyor reaches with the widest lead
 -- over the ant, at every node on the way (surveyor at runMps along the
 -- edges, slowed by opts.slow; the ant straight at antMps). A dead end the ant
--- walks into scores no lead. Returns the path's nodes after from, in order,
--- and the lead in seconds.
+-- walks into scores no lead. opts.keep: the node the escape already runs
+-- for, worth opts.keepS (2) seconds of lead more, so that the way does not
+-- flip with every step of the ant. opts.others: more hunting ants' positions; the
+-- lead is over the nearest of them all at every node. opts.avoid: points
+-- (known traps) the way keeps opts.avoidM clear of, edge by edge. Returns
+-- the path's nodes after from, in order, and the lead in seconds.
 function R.escape(G, from, X, antX, opts)
   opts = opts or {}
   local runMps, antMps, farM = opts.runMps or R.RUN_MPS, opts.antMps or 4, opts.farM or 30
@@ -582,20 +865,34 @@ function R.escape(G, from, X, antX, opts)
     if not u then break end
     done[u] = true
     for v in pairs(G.adj[u]) do
+      local clear = true
+      for _, P in ipairs(opts.avoid or {}) do
+        if segDist(P, G.nodes[u], G.nodes[v]) < (opts.avoidM or 0) then clear = false break end
+      end
       local w = S.distH(G.nodes[u], G.nodes[v]) * (slow[u .. ">" .. v] or 1)
-      if not dist[v] or best + w < dist[v] then dist[v], prev[v] = best + w, u end
+      if clear and (not dist[v] or best + w < dist[v]) then dist[v], prev[v] = best + w, u end
     end
+  end
+  local hunters = { antX }
+  for _, o in ipairs(opts.others or {}) do hunters[#hunters + 1] = o end
+  local function nearest(P)
+    local best = math.huge
+    for _, A in ipairs(hunters) do best = math.min(best, S.distH(P, A)) end
+    return best
   end
   local bestPath, bestLead, bestScore = nil, nil, nil
   for v, d in pairs(dist) do
-    local far = S.distH(G.nodes[v], antX)
-    if v ~= from and (far >= farM or v == opts.refuge) then
+    local far = nearest(G.nodes[v])
+    -- The end it already runs for stays one 8 m nearer an ant: a patrolling
+    -- ant walking past 30 m from it dropped the pump house mid-escape, and
+    -- the way flipped to the north-east past the hunter (Survival).
+    if v ~= from and (far >= farM or v == opts.refuge or (v == opts.keep and far >= farM - 8)) then
       local lead, m = math.huge, v
       while m and m ~= from do
-        lead = math.min(lead, S.distH(G.nodes[m], antX) / antMps - dist[m] / runMps)
+        lead = math.min(lead, nearest(G.nodes[m]) / antMps - dist[m] / runMps)
         m = prev[m]
       end
-      local score = lead + (v == opts.refuge and 3 or 0) + 0.01 * far
+      local score = lead + (v == opts.refuge and 3 or 0) + 0.01 * far + (v == opts.keep and (opts.keepS or 2) or 0)
       if not bestScore or score > bestScore then bestPath, bestLead, bestScore = v, lead, score end
     end
   end

@@ -25,6 +25,7 @@ local EYE_M = 0.6           -- the ant's eye height
 local PLAYER_EYE_M = 1.6
 local SIGHT_PERIOD = 0.1    -- seconds between line-of-sight rays
 local REPATH_M = 1.0        -- re-issue a walk when its goal moved this far
+local MAX_LEG_M = 60.0      -- the farthest a single Travel package is sent (see walkTo)
 
 local st, level, patrolId = nil, nil, nil
 local hurt = false
@@ -32,7 +33,7 @@ local heard = nil           -- a noise to consider on the next step (ENU)
 local sightClock, clear = 0, false
 local issued = nil          -- the goal of the active Travel package (ENU)
 local retreatHidden = nil   -- whether the chosen retreat node was hidden from the player
-local reportPending = false -- report the mode once after a load
+local reportPending = false -- report the mode once after a load or a spawn
 local goneSent = false      -- a dismissed ant told the director it is out of sight
 
 local function enu(p) return ENU.toEnu(ENU.VALLEY_ORIGIN, { p.x, p.y, p.z }) end
@@ -71,6 +72,16 @@ end
 
 local function walkTo(goal, mps)
   setSpeed(mps)
+  -- The engine's Travel does not move an actor towards a destination more
+  -- than 7168 units (about 102 m) away: a Hard ant led off far from its
+  -- patrol stood still for good. Walk at most MAX_LEG_M of the way at once.
+  local X = enu(self.position)
+  local dx, dy = goal[1] - X[1], goal[2] - X[2]
+  local d = math.sqrt(dx * dx + dy * dy)
+  if d > MAX_LEG_M then
+    local k = MAX_LEG_M / d
+    goal = { X[1] + dx * k, X[2] + dy * k, (X[3] or 0) + ((goal[3] or 0) - (X[3] or 0)) * k }
+  end
   if issued and math.abs(issued[1] - goal[1]) + math.abs(issued[2] - goal[2]) < REPATH_M then return end
   issued = goal
   I.AI.startPackage({ type = 'Travel', destPosition = engine(goal) })
@@ -196,6 +207,10 @@ return {
       st = C.new(def, patrolId, data.node)
       applyLevel(data.level)
       setSpeed(def.encounter.creatureCommon.patrolMps)
+      -- An ant added by a level change tells the director and the probes it
+      -- is on patrol, as a loaded one does (M4b.4: the route probe plans only
+      -- with every ant's mode known).
+      reportPending = true
     end,
     onUpdate = onUpdate,
     onSave = function() return { st = st, level = level, patrolId = patrolId } end,

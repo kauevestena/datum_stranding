@@ -103,7 +103,7 @@ B01's mark, the ENU origin, is at engine position (4096, 4096, 2048): the middle
 
 | Asset ID | Placed at | Notes |
 | --- | --- | --- |
-| `ds_rock` | the rock, and 4 m from each retreat node towards the clearing | About 6 m across and 3.5 m high, collidable. The retreat rocks hide the nodes from the clearing. |
+| `ds_rock` | the rock, and 6.5 m from each retreat node towards the clearing | About 6 m across and 3.5 m high, collidable. The retreat rocks hide the nodes from the clearing. At 4 m an ant reaching its node walked against the rock and stuck there for the rest of the run (M4b.4). |
 | `ds_mast`, `ds_notice` | the broken mast and K03 | Pole snapped at 6.5 m. The notice faces the spawn. |
 | `ds_pump_house`, `ds_field_book` | the pump house and K01 | Roofless ruin, 6 × 4 m, walls 2.6–4 m. Doorway 1.2 m wide in the south wall, facing the yard. K01 lies on a crate inside. |
 | `ds_pipe_rack` | the P04 obstruction patch | Pipes at 2.3 m overhang the east side of P04, posts 1.6 m east of the patch. Overhead pipes have no collision. |

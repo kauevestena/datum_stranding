@@ -74,6 +74,9 @@ def textures(png, size=128):
 
 # ---------------------------------------------------------------- props (metres, origin on the ground)
 
+RETREAT_ROCK_M = 6.5
+
+
 def rock(seed=0):
     """Boulder about 6 m across and 3.5 m high, sunk into the ground."""
     m = mk.Mesh()
@@ -313,10 +316,12 @@ def placements(fx, ground):
         a = 2 * mk.PI * k / 24
         e, n = centre[0] + r * mk.dsin(a), centre[1] + r * mk.dcos(a)
         out.append(("ds_stake", [e, n, centre[2]], (360.0 * k / 24 + 90.0) % 360.0))
-    # A boulder between each retreat node and the clearing hides it (world layout).
+    # A boulder between each retreat node and the clearing hides it (world
+    # layout), RETREAT_ROCK_M from the node: the boulder is up to about 4 m in
+    # radius, and an ant that walked against one nearer stuck there for good.
     for node in lay["retreatNodesM"]:
         dx, dy = centre[0] - node[0], centre[1] - node[1]
         d = mk.sqrt(dx * dx + dy * dy)
-        e, n = node[0] + dx / d * 4.0, node[1] + dy / d * 4.0
+        e, n = node[0] + dx / d * RETREAT_ROCK_M, node[1] + dy / d * RETREAT_ROCK_M
         out.append(("ds_rock", [e, n, ground(e, n) - 0.3], bearing_deg(node, centre)))
     return [(pid, (float(p[0]), float(p[1]), float(p[2])), yaw) for pid, p, yaw in out]

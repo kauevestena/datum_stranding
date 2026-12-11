@@ -45,6 +45,52 @@ describe("route", function()
     assert.is_false(R.notices(def, "medium", A, north, { 0, -16 }, true))
   end)
 
+  describe("a chase it outruns", function()
+    -- A line of three nodes, the mark at the far end, one ant walking west
+    -- towards it along the line from farther or nearer.
+    local G = { nodes = { { 0, 0 }, { 10, 0 }, { 20, 0 } },
+                adj = { { [2] = true }, { [1] = true, [3] = true }, { [2] = true } } }
+    local CHASE = { pursue = 4.5, reach = 4, windup = 0.6 }
+    local function hard(from)
+      local ctx = R.context(def, "hard")
+      ctx.walls = {}
+      ctx.ants = { { id = "X", nodes = { { from, 0 }, { from - 30, 0 } }, loop = 60 } }
+      return ctx
+    end
+    local stages = { { observe = 3 }, { goal = { [3] = true } } }
+
+    it("observes a mark an ant far off notices, out of its reach to the end", function()
+      local ctx = hard(60)
+      assert.is_nil(R.search(G, ctx, 1, { 0 }, stages, { horizon = 10 }))
+      local acts, T = R.search(G, ctx, 1, { 0 }, stages, { horizon = 10, chase = CHASE })
+      assert.is_not_nil(acts)
+      assert.are.equal("observe", acts[#acts].act)
+      assert.is_true(T <= 10)
+      -- From where the ant stands when the run starts, it cannot reach the plan.
+      assert.is_true(R.outruns(G, CHASE, acts, 0, { 60, 0 }))
+    end)
+
+    it("does not when the ant is near enough to catch the dwell", function()
+      assert.is_nil(R.search(G, hard(40), 1, { 0 }, stages, { horizon = 10, chase = CHASE }))
+      assert.is_false(R.outruns(G, CHASE, { { act = "observe", from = 3, to = 3, t0 = 0, t1 = 2 } }, 0, { 30, 0 }))
+    end)
+  end)
+
+  it("leaves out an absent ant (phase false) and counts the others", function()
+    local ctx = R.context(def, "hard")
+    local C4 = ctx.ants[4]
+    assert.are.equal("C4", C4.id)
+    local at = R.onLoop(C4.nodes, 0)
+    local phases = { 0, 0, 0, 0 }
+    -- Standing on C4's loop where it stands, running: heard.
+    assert.is_true(R.noticed(ctx, at, "run", phases, 0))
+    -- C4 absent (its cell not loaded): nothing there notices.
+    phases[4] = false
+    assert.is_false(R.noticed(ctx, at, "run", phases, 0))
+    -- C1 on its loop still does.
+    assert.is_true(R.noticed(ctx, R.onLoop(ctx.ants[1].nodes, 0), "run", phases, 0))
+  end)
+
   it("walks a patrol loop at its nodes and between them", function()
     local nodes = { { 0, 0 }, { 10, 0 }, { 10, 10 } }
     local X, dir = R.onLoop(nodes, 5)
@@ -68,6 +114,127 @@ describe("route", function()
     end
     assert.is_true(thinnest >= 0.05, ("medium %.3f"):format(thinnest))
     for _, r in ipairs(R.windows(def, "hard")) do assert.is_true(r.all > 0, "hard leg " .. r.leg) end
+  end)
+
+  it("steps round a trap the hunch has named, on the side the line passes, then goes straight on", function()
+    local c = { 5, 0.5 }
+    local G = { 10, 0 }
+    local P, around = R.sidestep({ 0, 0 }, G, { c })
+    assert.is_true(around)
+    -- The centre is left of the line: pass right of it, clear of the trigger.
+    assert.is_true(P[2] < c[2] - R.TRAP_CLEAR_M)
+    assert.is_near(5, P[1], 1e-9)
+    -- From beside the trap the way on is straight, and the line keeps clear.
+    local Q, again = R.sidestep(P, G, { c })
+    assert.are.same(G, Q)
+    assert.is_nil(again)
+    -- A trap well off the line, or behind, changes nothing.
+    assert.are.same(G, (R.sidestep({ 0, 0 }, G, { { 5, 3 } })))
+    assert.are.same(G, (R.sidestep({ 0, 0 }, G, { { -4, 0 } })))
+    -- A goal inside the clearance is left as it is.
+    assert.are.same({ 5, 1 }, (R.sidestep({ 0, 0 }, { 5, 1 }, { c })))
+    -- The nearer of two traps ahead first.
+    local N = R.sidestep({ 0, 0 }, { 20, 0 }, { { 15, 0 }, { 5, -0.2 } })
+    assert.is_near(5, N[1], 1e-9)
+    assert.is_true(N[2] > -0.2 + R.TRAP_CLEAR_M)
+  end)
+
+  it("rounds a trap along the tangent from beside it, never across the ring", function()
+    local c = { 0, 0 }
+    local r = R.TRAP_CLEAR_M + 0.4
+    -- Beside it with the goal straight through it, and just inside the ring.
+    for _, X in ipairs({ { -r, 0 }, { -1.5, 0.2 }, { -0.3, -1.4 } }) do
+      local P, around = R.sidestep(X, { 6, 0 }, { c })
+      assert.is_true(around)
+      -- Every point of the step to P keeps at least as far out as the
+      -- surveyor stands, or out to the ring.
+      for k = 0, 10 do
+        local u = k / 10
+        local Q = { X[1] + (P[1] - X[1]) * u, X[2] + (P[2] - X[2]) * u }
+        local d = math.sqrt(Q[1] ^ 2 + Q[2] ^ 2)
+        assert.is_true(d >= math.min(r, math.sqrt(X[1] ^ 2 + X[2] ^ 2)) - 1e-9, ("%.2f,%.2f"):format(X[1], X[2]))
+      end
+    end
+    -- Stepped round, frame by frame, it passes and goes on, never within the trigger.
+    local X, closest = { -r, 0.01 }, math.huge
+    for _ = 1, 200 do
+      local P = R.sidestep(X, { 6, 0 }, { c })
+      local dx, dy = P[1] - X[1], P[2] - X[2]
+      local l = math.sqrt(dx * dx + dy * dy)
+      if l < 0.05 then break end
+      X = { X[1] + dx / l * 0.1, X[2] + dy / l * 0.1 }
+      closest = math.min(closest, math.sqrt(X[1] ^ 2 + X[2] ^ 2))
+    end
+    assert.is_true(closest > R.TRAP_CLEAR_M, ("closest %.2f"):format(closest))
+    assert.is_true(X[1] > 5.9, ("reached %.2f,%.2f"):format(X[1], X[2]))
+  end)
+
+  it("foretells an ant standing still on its learnt track where it stands, looking as it looked", function()
+    local a = { loop = 4, nodes = { { 0, 0 }, { 10, 0 } },
+      track = { [0] = { 5, 5, 0, 1 }, [1] = { 5, 5, 0, 1 }, [2] = { 6, 5, 1, 0 }, [3] = { 7, 5, 1, 0 } } }
+    local P, dir = R.antAt(a, 0.5)
+    assert.are.same({ 5, 5 }, P)
+    assert.are.same({ 0, 1 }, dir)
+  end)
+
+  it("looks both ways at a corner where an ant snaps round, not all the way round", function()
+    -- Facing north, about to face east: south-west of it, unseen either way.
+    local a = { id = "A", loop = 4, nodes = { { 0, 0 }, { 10, 0 } },
+      track = { [0] = { 0, 0, 0, 1, 0.5, 1, 0 }, [1] = { 0, 0, 1, 0, 0.5 }, [2] = { 1, 0, 1, 0, 0.5 }, [3] = { 2, 0, 1, 0, 0.5 } } }
+    local ctx = { ants = { a }, offsets = { 0 }, noise = { still = 0 }, sight = 30, cos = 0.5, walls = {}, mps = 1 }
+    a.mps = 1
+    assert.is_true(R.noticed(ctx, { 0, 10 }, "still", { 0.2 }, 0))  -- ahead
+    assert.is_true(R.noticed(ctx, { 10, 0.5 }, "still", { 0.2 }, 0)) -- along the next leg
+    assert.is_false(R.noticed(ctx, { -7, -7 }, "still", { 0.2 }, 0)) -- behind both
+  end)
+
+  it("fits an ant's timeline to its measured lap, the unlearnt metres sharing what is left", function()
+    local a = { loop = 10, pace = {} }
+    for k = 0, 5 do a.pace[k] = 0.5 end -- 6 m learnt at 2 m/s: 3 s
+    a.lapSecs = 4 -- the other 4 m took 1 s in all (a corner cut)
+    local tl = R.timeline(a, 2)
+    assert.is_near(4, tl.lap, 1e-9)
+    assert.is_near(0.5, tl.secs[0], 1e-9)
+    assert.is_near(0.25, tl.secs[7], 1e-9)
+    -- Every metre learnt: the whole timeline is scaled to the lap.
+    for k = 6, 9 do a.pace[k] = 0.5 end
+    tl = R.timeline(a, 2)
+    assert.is_near(4, tl.lap, 1e-9)
+    assert.is_near(0.4, tl.secs[3], 1e-9)
+    -- A lap far from the patrol speed is a misreading: ignored.
+    a.lapSecs = 40
+    assert.is_near(5, R.timeline(a, 2).lap, 1e-9)
+  end)
+
+  it("moves a graph node off a trap the hunch has named, beside the path", function()
+    local G = { nodes = { { 0, 0 }, { 4, 0 }, { 8, 0 } }, adj = { { [2] = true }, { [1] = true, [3] = true }, { [2] = true } } }
+    local moved = R.avoidTrap(G, { 4.2, 0.1 })
+    assert.are.same({ 2 }, moved)
+    assert.is_near(4.2, G.nodes[2][1], 1e-9)
+    assert.is_near(0.1 + R.TRAP_CLEAR_M + 0.4, G.nodes[2][2], 1e-9)
+    assert.are.same({ 0, 0 }, G.nodes[1])
+    -- The edges either side now pass clear of the trigger (1 m).
+    for _, e in ipairs({ { 1, 2 }, { 2, 3 } }) do
+      local a, b = G.nodes[e[1]], G.nodes[e[2]]
+      local P = R.sidestep(a, b, { { 4.2, 0.1 } }, 1.0)
+      assert.are.same(b, P)
+    end
+  end)
+
+  it("splits an edge that passes a trap between its nodes", function()
+    local G = { nodes = { { 0, 0 }, { 10, 0 } }, adj = { { [2] = true }, { [1] = true } } }
+    local moved = R.avoidTrap(G, { 5, 0.3 })
+    assert.are.same({ 3 }, moved)
+    assert.is_nil(G.adj[1][2])
+    assert.is_true(G.adj[1][3] and G.adj[3][2])
+    -- The new node stands beside the trap on the side the edge passed.
+    assert.is_near(5, G.nodes[3][1], 1e-9)
+    assert.is_near(0.3 - R.TRAP_CLEAR_M - 0.4, G.nodes[3][2], 1e-9)
+    -- An escape that keeps the clearance off the trap still runs that way
+    -- (Survival: a wider berth shut the way west past T03, and the escape
+    -- ran east past the hunting ant).
+    local path = R.escape(G, 1, G.nodes[1], { -20, 0 }, { antMps = 4, avoid = { { 5, 0.3 } }, avoidM = R.TRAP_CLEAR_M })
+    assert.are.same({ 3, 2 }, path)
   end)
 
   describe("timed routes", function()
@@ -192,6 +359,99 @@ describe("route", function()
       local p1 = G.nodes[G.at.P01]
       path = R.escape(G, G.at.P01, p1, { 60, 80 }, { antMps = 4, refuge = G.at.beside })
       assert.are.equal(G.at.beside, path[#path])
+    end)
+
+    it("adds the weed cut, shut at the brush patch until it is cut", function()
+      local W = R.graph(def, nil, { weedCut = true })
+      local b = def.layout.brushPatches[1]
+      local cut = W.nodes[W.at.cut]
+      H.near(R.length({ cut, b.centerM }), b.radiusM + 1, 1e-6, "the cut spot is 1 m short of the patch")
+      assert.is_true(#W.brush.edges >= 1)
+      -- Shut: from the cut spot to the rejoin only back by P02 and the
+      -- sheltered path; open: straight through the patch.
+      local rejoin
+      for i, n in ipairs(W.nodes) do
+        if R.length({ n, def.layout.rejoinM }) < 0.3 then rejoin = i end
+      end
+      local shut = R.distances(W, W.at.cut)[rejoin]
+      R.setBrush(W, true)
+      local open = R.distances(W, W.at.cut)[rejoin]
+      H.near(open, R.length({ cut, b.centerM, def.layout.weedCutPathM[4], def.layout.rejoinM }), 1e-6)
+      assert.is_true(shut > open + 30, ("shut %.1f open %.1f"):format(shut, open))
+      R.setBrush(W, false)
+      H.near(R.distances(W, W.at.cut)[rejoin], shut, 1e-6)
+      -- The graph without it is as it was.
+      assert.is_nil(G.brush)
+      assert.is_nil(G.at.cut)
+    end)
+
+    it("cuts the brush for its dwell, heard as far as the facão's noise", function()
+      local W = R.graph(def, nil, { weedCut = true })
+      local cut = W.nodes[W.at.cut]
+      -- An ant standing 8 m off, looking away: it does not see the surveyor,
+      -- but it hears the cut (12 m) and not a walk (5 m).
+      local away = { cut[1] + 8, cut[2] }
+      local c = { ants = { { id = "X", nodes = { away, { away[1] + 0.01, away[2] } }, loop = 0.02 } },
+                  walls = {}, sight = 30, half = math.rad(45), cos = math.cos(math.rad(45)),
+                  noise = { run = 15, walk = 5, cut = 12, still = 0 }, mps = 0, dwell = 2, offsets = { 0 },
+                  speed = ctx.speed }
+      assert.is_false(R.noticed(c, cut, "walk", { 0 }, 0))
+      assert.is_true(R.noticed(c, cut, "cut", { 0 }, 0))
+      local still = R.search(W, c, W.at.cut, { 0 }, { { observe = W.at.cut }, { goal = { [W.at.cut] = true } } })
+      assert.is_not_nil(still)
+      assert.is_nil(R.search(W, c, W.at.cut, { 0 },
+        { { observe = W.at.cut, dwell = 3, mode = "cut" }, { goal = { [W.at.cut] = true } } }))
+      -- Out of earshot: the cut takes its own dwell, act "cut".
+      c.ants[1].nodes = { { cut[1] + 14, cut[2] }, { cut[1] + 14.01, cut[2] } }
+      local acts = R.search(W, c, W.at.cut, { 0 },
+        { { observe = W.at.cut, dwell = 3, mode = "cut" }, { goal = { [W.at.cut] = true } } })
+      assert.is_not_nil(acts)
+      assert.are.equal("cut", acts[1].act)
+      H.near(acts[1].t1 - acts[1].t0, 3, 1e-9)
+      assert.is_true(R.planSafe(W, c, acts, { 0 }, 0))
+      c.ants[1].nodes = { away, { away[1] + 0.01, away[2] } }
+      assert.is_false(R.planSafe(W, c, acts, { 0 }, 0))
+      -- The context gives the facão's radius, with the margin.
+      local m = R.context(def, "survival", { noiseM = 1 })
+      assert.are.equal(def.encounter.noiseRadiusM.facaoCut + 1, m.noise.cut)
+    end)
+
+    it("escapes from every hunting ant, not only the nearest", function()
+      -- Near the refuge with one ant up the road: into the refuge. A second
+      -- ant between the surveyor and the refuge closes that way.
+      local p1 = G.nodes[G.at.P01]
+      local path = R.escape(G, G.at.P01, p1, { 60, 80 }, { antMps = 4, refuge = G.at.beside })
+      assert.are.equal(G.at.beside, path[#path])
+      local between = { (p1[1] + G.nodes[G.at.beside][1]) / 2, (p1[2] + G.nodes[G.at.beside][2]) / 2 }
+      path = R.escape(G, G.at.P01, p1, { 60, 80 }, { antMps = 4, refuge = G.at.beside, others = { between } })
+      assert.is_not_nil(path)
+      assert.are_not.equal(G.at.beside, path[#path])
+    end)
+
+    it("keeps to the end it runs for unless another is clearly better", function()
+      local H2 = { nodes = { { 0, 0 }, { 40, 0 }, { -45, 0 } }, adj = { { [2] = true, [3] = true }, { [1] = true }, { [1] = true } } }
+      -- East is a fifth of a second better than west.
+      assert.are.same({ 2 }, R.escape(H2, 1, { 0, 0 }, { 0, -50 }, { antMps = 4 }))
+      -- Already running west: on west.
+      assert.are.same({ 3 }, R.escape(H2, 1, { 0, 0 }, { 0, -50 }, { antMps = 4, keep = 3 }))
+      -- Unless east is far better (the ant now nearer the west end).
+      assert.are.same({ 2 }, R.escape(H2, 1, { 0, 0 }, { -20, -30 }, { antMps = 4, keep = 3 }))
+      -- An ant come 25 m from the west end keeps it an end, only while
+      -- running for it.
+      local others = { { -45, 25 } }
+      assert.are.same({ 2 }, R.escape(H2, 1, { 0, 0 }, { 0, -50 }, { antMps = 4, others = others }))
+      assert.are.same({ 3 }, R.escape(H2, 1, { 0, 0 }, { 0, -50 }, { antMps = 4, others = others, keep = 3, keepS = 20 }))
+    end)
+
+    it("escapes off a known trap", function()
+      local p1 = G.nodes[G.at.P01]
+      local path = R.escape(G, G.at.P01, p1, { 60, 80 }, { antMps = 4, refuge = G.at.beside })
+      -- A trap on the first leg of the way to the refuge closes it.
+      local first = G.nodes[path[1]]
+      local trap = { (p1[1] + first[1]) / 2, (p1[2] + first[2]) / 2 }
+      local other = R.escape(G, G.at.P01, p1, { 60, 80 }, { antMps = 4, refuge = G.at.beside,
+        avoid = { trap }, avoidM = 2.8 })
+      if other then assert.are_not.equal(path[1], other[1]) end
     end)
 
     it("foretells an ant along its learnt pace", function()

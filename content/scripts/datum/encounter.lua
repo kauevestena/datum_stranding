@@ -115,7 +115,7 @@ local function trySpawns(dt)
   local taken = {}
   for _, id in ipairs(P.population(def, level)) do
     if pending[id] then
-      local i = sight and P.spawnNode(def, X, sight, taken) or nil
+      local i = sight and P.spawnNode(def, X, sight, taken, patrol(id).nodesM) or nil
       if i then
         taken[i] = true
         pending[id] = nil
