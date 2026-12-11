@@ -69,16 +69,24 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 profile=${DATUM_PROFILE:-${XDG_DATA_HOME:-$HOME/.local/share}/datum-stranding}
 mkdir -p "$profile/config/openmw" "$profile/data"
+settings="$profile/config/openmw/settings.cfg"
+# A fresh profile starts in English (L01).
+[ -f "$settings" ] || cp "$here/settings.cfg" "$settings"
+# The title screen and credits in the language the settings name (the
+# engine reads the language at start-up, so a change in Options needs a
+# restart anyway).
+lang=$(sed -n 's/^preferred locales *= *\([A-Za-z_]*\).*/\1/p' "$settings" | tail -n 1)
+[ -n "$lang" ] && [ -d "$here/data/datum/menu/$lang" ] || lang=en
 cat > "$profile/config/openmw/openmw.cfg" <<CFG
 data="$here/data/template"
 data="$here/data/datum"
 data="$here/data/core"
+data="$here/data/datum/menu/$lang"
 fallback=Fonts_Font_0,DatumSans
 content=template.omwgame
 content=datum.omwaddon
 content=datum.omwscripts
 CFG
-[ -f "$profile/config/openmw/settings.cfg" ] || cp "$here/settings.cfg" "$profile/config/openmw/settings.cfg"
 XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" exec "$here/engine/openmw" "$@"
 SH
 chmod +x "$pkg/play.sh"

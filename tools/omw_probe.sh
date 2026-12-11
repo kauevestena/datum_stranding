@@ -21,12 +21,14 @@
 #                     LEVEL (easy, medium, hard or survival) from the spawn to the submission
 #   --offline         run the engine with no network (a new network namespace),
 #                     or fail when this machine cannot make one
+#   --menu            run the title screen probe instead (M6.2): the main menu
+#                     and the credits roll in --locale, captured (needs xvfb)
 #
 # Writes nothing outside the output directory. Exits 0 only when every
 # DATUM_* marker the probe promises is present and the domain self-test passed.
 set -euo pipefail
 
-usage() { sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 [ $# -ge 2 ] || usage
 package=""
 if [ "$1" = --package ]; then
@@ -35,7 +37,7 @@ else
   engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd)
 fi
 shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -45,6 +47,7 @@ while [ $# -gt 0 ]; do
     --extra-data) extra=$(cd "$2" && pwd); shift 2 ;;
     --route) route=$2; shift 2 ;;
     --offline) offline=1; shift ;;
+    --menu) menu=1; shift ;;
     *) usage ;;
   esac
 done
@@ -61,13 +64,20 @@ if [ -n "$package" ]; then
   cp "$package/settings.cfg" "$out/config/openmw/settings.cfg"
   datadirs="data=\"$package/data/template\"
 data=\"$package/data/datum\"
-data=\"$package/data/core\""
+data=\"$package/data/core\"
+data=\"$package/data/datum/menu/$locale\""
 else
   cp -r "$repo/domain" "$out/stage/domain"
   cp "$suite/settings.cfg" "$out/config/openmw/settings.cfg"
   datadirs="data=\"$suite/game_template/data\"
-data=\"$repo/content\""
+data=\"$repo/content\"
+data=\"$repo/content/menu/$locale\""
 fi
+# Last among the game's data: content/menu/<locale>, the title screen and
+# credits in the probe's language (M6.2), as play.sh chooses them, then
+# --extra-data.
+[ -z "$extra" ] || datadirs="$datadirs
+data=\"$extra\""
 # The probe sets these itself: the engine refuses a setting given twice.
 sed -i '/^resolution [xy] = /d; /^window mode = /d; /^preferred locales = /d' "$out/config/openmw/settings.cfg"
 cat >> "$out/config/openmw/settings.cfg" <<CFG
@@ -96,7 +106,10 @@ if [ -n "$route" ]; then
   mkdir -p "$out/stage/scripts"
   echo "return '$route'" > "$out/stage/scripts/route_level.lua"
 fi
-[ -z "$extra" ] || sed -i "4a data=\"$extra\"" "$out/config/openmw/openmw.cfg"
+if [ "$menu" = 1 ]; then
+  [ "$display" = xvfb ] || { echo "--menu needs --display xvfb"; exit 2; }
+  sed -i 's/^content=probe.omwscripts$/content=menu.omwscripts/' "$out/config/openmw/openmw.cfg"
+fi
 
 template="${suite:+$suite/game_template/data}"; template="${template:-$package/data/template}"
 echo "template sha256: $(sha256sum "$template/template.omwgame" | cut -d' ' -f1)"
@@ -118,9 +131,10 @@ fi
 echo "engine version:  $(tr '\n' ' ' < "$engine/resources/version")"
 
 log="$out/boot.log"
+skipmenu=--skip-menu; [ "$menu" = 1 ] && skipmenu=""
 run_engine() {
   XDG_CONFIG_HOME="$out/config" XDG_DATA_HOME="$out/data" LIBGL_ALWAYS_SOFTWARE=1 \
-    timeout -k 5 "$seconds" $netns "$engine/openmw" --skip-menu --no-sound --no-grab > "$log" 2>&1 || true
+    timeout -k 5 "$seconds" $netns "$engine/openmw" $skipmenu --no-sound --no-grab > "$log" 2>&1 || true
 }
 
 if [ "$display" = xvfb ]; then
@@ -153,11 +167,21 @@ if [ "$display" = xvfb ]; then
         { xdotool mousemove 640 360 keydown "$key" && sleep 0.2 && xdotool keyup "$key"; } \
           || echo "DATUM_KEYFAIL $key" >> "$out/keys.log"
       done
+      # DATUM_CLICK <x> <y> [<name>]: a left click there (the title screen
+      # buttons), and a capture <name> 3 s later: scripts stand still while
+      # the engine plays a video, so the probe cannot ask for it then.
+      c=$(grep -c "DATUM_CLICK " "$log" 2>/dev/null || true)
+      while [ "${c:-0}" -gt "${clicks:-0}" ]; do
+        clicks=$((${clicks:-0} + 1))
+        set -- $(grep "DATUM_CLICK " "$log" | sed -n "${clicks}p" | sed "s/.*DATUM_CLICK //" | tr -cd "a-z0-9 -")
+        xdotool mousemove "$1" "$2" click 1 || echo "DATUM_CLICKFAIL $1 $2" >> "$out/keys.log"
+        if [ -n "${3:-}" ]; then sleep 3; import -window root "$out/$3.png" || true; fi
+      done
       grep -q "DATUM_VIEWS done" "$log" 2>/dev/null && break
       sleep 0.3
     done
     kill $pid 2>/dev/null || true; wait $pid 2>/dev/null || true
-  ' _ "$log" "$out" bash -c "$(declare -f run_engine); out='$out' engine='$engine' seconds='$seconds' log='$log' netns='$netns' run_engine"
+  ' _ "$log" "$out" bash -c "$(declare -f run_engine); out='$out' engine='$engine' seconds='$seconds' log='$log' netns='$netns' skipmenu='$skipmenu' run_engine"
 else
   SDL_VIDEODRIVER=offscreen run_engine
 fi
@@ -171,6 +195,7 @@ echo "profile and log: $out"
 # of the template's own known gaps, none of the slice's.
 if [ -n "$package" ]; then
   probe_scripts=probe.omwscripts; [ -n "$route" ] && probe_scripts=route.omwscripts
+  [ "$menu" = 1 ] && probe_scripts=menu.omwscripts
   loaded=$(sed -n 's/.*Loading content file \(.*\)$/\1/p' "$log" | tr '\n' ' ')
   want="builtin.omwscripts template.omwgame datum.omwaddon datum.omwscripts $probe_scripts "
   echo "content:         $loaded"
@@ -183,6 +208,22 @@ if [ -n "$package" ]; then
   done
   echo "missing:         $(echo $missing | wc -w) resources, all known template gaps${unknown:+ except:$unknown}"
   [ -z "$unknown" ] || { echo "PACKAGE MISSING RESOURCES:$unknown"; exit 1; }
+fi
+
+if [ "$menu" = 1 ]; then
+  # The slice's own title, buttons and roll, all found, and both captured.
+  status=0
+  for marker in "DATUM_MENU title" "DATUM_MENU credits"; do
+    grep -q "$marker" "$log" || { echo "MISSING $marker"; status=1; }
+  done
+  for f in menu-title menu-credits; do [ -s "$out/$f.png" ] || { echo "NO CAPTURE $f"; status=1; }; done
+  # No script runs while a video plays: the probe's clock jumps by the roll.
+  played=$(sed -n 's/.*DATUM_MENU credits played=\([0-9]*\).*/\1/p' "$log" | head -n 1)
+  [ "${played:-0}" -ge 10 ] || { echo "CREDITS ROLL DID NOT PLAY (played=${played:-none})"; status=1; }
+  if grep -E "Resource '(textures/menu_(morrowind|newgame|loadgame|options|credits|exitgame)[a-z_]*\.dds|video/mw_credits\.bik)' not found|Failed to open video" "$log"; then
+    echo "TITLE SCREEN RESOURCES MISSING"; status=1
+  fi
+  exit $status
 fi
 
 if [ -n "$route" ]; then
