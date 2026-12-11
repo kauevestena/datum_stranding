@@ -698,8 +698,9 @@ end
 -- Around a known trap (Survival, once the hunch has named it): the point to
 -- head for on the way from X to goal. When the straight line passes within
 -- clearM of a trap's centre ahead, a point clearM + 0.4 m beside the centre,
--- on the side the line already passes; else the goal itself. Asked again
--- every frame, it leads round the trap and then straight on.
+-- on the side the line already passes (from beside the trap, 2 m on along
+-- the tangent round it); else the goal itself. Asked again every frame, it
+-- leads round the trap and then straight on.
 R.TRAP_CLEAR_M = 1.8
 function R.sidestep(X, goal, traps, clearM)
   clearM = clearM or R.TRAP_CLEAR_M
@@ -716,6 +717,19 @@ function R.sidestep(X, goal, traps, clearM)
       local side = off > 0 and 1 or -1 -- left of the line is (-dy, dx): pass on the side the line is
       local r = clearM + 0.4
       best, bestU = { c[1] - dy * r * side, c[2] + dx * r * side }, u
+      local rho = math.sqrt(wx * wx + wy * wy)
+      if rho < r + 0.5 then
+        -- Already beside it: round it along the tangent, out to the ring if
+        -- inside it. A straight line to a point beside it across the ring
+        -- passed 1.1 m from the centre (Survival: snared at T03 a second
+        -- after the hunch named it).
+        local ex, ey = -wx / math.max(rho, 1e-9), -wy / math.max(rho, 1e-9)
+        if rho < 1e-6 then ex, ey = -dy * side, dx * side end
+        local tx, ty = -ey, ex
+        if tx * dx + ty * dy < 0 or (tx * dx + ty * dy == 0 and side < 0) then tx, ty = -tx, -ty end
+        local push = math.max(0, r - rho)
+        best = { X[1] + 2 * tx + ex * push, X[2] + 2 * ty + ey * push }
+      end
       -- A goal inside the clearance itself is left to the caller.
       if math.sqrt((goal[1] - c[1]) ^ 2 + (goal[2] - c[2]) ^ 2) < clearM then best = goal end
     end

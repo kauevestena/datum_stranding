@@ -139,6 +139,36 @@ describe("route", function()
     assert.is_true(N[2] > -0.2 + R.TRAP_CLEAR_M)
   end)
 
+  it("rounds a trap along the tangent from beside it, never across the ring", function()
+    local c = { 0, 0 }
+    local r = R.TRAP_CLEAR_M + 0.4
+    -- Beside it with the goal straight through it, and just inside the ring.
+    for _, X in ipairs({ { -r, 0 }, { -1.5, 0.2 }, { -0.3, -1.4 } }) do
+      local P, around = R.sidestep(X, { 6, 0 }, { c })
+      assert.is_true(around)
+      -- Every point of the step to P keeps at least as far out as the
+      -- surveyor stands, or out to the ring.
+      for k = 0, 10 do
+        local u = k / 10
+        local Q = { X[1] + (P[1] - X[1]) * u, X[2] + (P[2] - X[2]) * u }
+        local d = math.sqrt(Q[1] ^ 2 + Q[2] ^ 2)
+        assert.is_true(d >= math.min(r, math.sqrt(X[1] ^ 2 + X[2] ^ 2)) - 1e-9, ("%.2f,%.2f"):format(X[1], X[2]))
+      end
+    end
+    -- Stepped round, frame by frame, it passes and goes on, never within the trigger.
+    local X, closest = { -r, 0.01 }, math.huge
+    for _ = 1, 200 do
+      local P = R.sidestep(X, { 6, 0 }, { c })
+      local dx, dy = P[1] - X[1], P[2] - X[2]
+      local l = math.sqrt(dx * dx + dy * dy)
+      if l < 0.05 then break end
+      X = { X[1] + dx / l * 0.1, X[2] + dy / l * 0.1 }
+      closest = math.min(closest, math.sqrt(X[1] ^ 2 + X[2] ^ 2))
+    end
+    assert.is_true(closest > R.TRAP_CLEAR_M, ("closest %.2f"):format(closest))
+    assert.is_true(X[1] > 5.9, ("reached %.2f,%.2f"):format(X[1], X[2]))
+  end)
+
   it("foretells an ant standing still on its learnt track where it stands, looking as it looked", function()
     local a = { loop = 4, nodes = { { 0, 0 }, { 10, 0 } },
       track = { [0] = { 5, 5, 0, 1 }, [1] = { 5, 5, 0, 1 }, [2] = { 6, 5, 1, 0 }, [3] = { 7, 5, 1, 0 } } }
