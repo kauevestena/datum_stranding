@@ -421,6 +421,19 @@ The second M5 PR adds the protagonist choice ([world and story](world-and-story.
 
 The route probe picks the second surveyor on Easy and Hard and the first on Medium and Survival, and its debrief check requires the closing message in that form, before and after the reload.
 
+## M5.3 Reference shift and the whole run (11 December 2026)
+
+The third M5 PR closes M5's checks.
+
+- **Reference shift.** `tests/reference_shift_spec.lua` runs the same survey twice: once on the fixture, once with B01 registered 2 m out to the east. Every reported coordinate moves 2 m east: P01, the [survey model](survey-model.md)'s worked example, from [1030, 2040, 100] to [1032, 2040, 100]. Every baseline, precision and class stays the same, and so do the worst values, the 110 m fence line, the planning comparison from A01, the consequences and the whole debrief, which shows no coordinate. This is what the debrief's reference-bias note tells the player.
+- **The whole run, recorded.** The route probe logs and captures each milestone in order: the spawn, the base installed and active, each mark accepted, a clue found and a checkpoint restored when they happen, the delivery (logged; the debrief's capture shows it), then the debrief, before and after the reload. Every CI route uploads the captures.
+- **The unlock.** The report sets the mission's `progression` flag on delivery, and the save keeps it: a reload after completion has the flag, the same report and no second submission (`tests/mission_spec.lua`, and the route probe's delivery checks). Whether the unlock should live in the player's profile instead is [Q02](open-questions.md), the owner's to settle; until then it stays per save, the working default.
+
+| Check | Result |
+| --- | --- |
+| Reference shift | `busted`: 4 tests, all pass. |
+| Easy route (en), recorded | Passed locally: `DATUM_ROUTE milestone 1 spawn t=1.0`, `2 install t=23.0`, `3 active t=53.0`, `4 mark-P01 t=67.7`, `5 mark-P02 t=80.4`, `6 mark-P03 t=94.9`, `7 mark-P04 t=109.3`, `8 mark-P05 t=123.7`, `9 delivery t=175.6`, then `done ok=true level=easy seconds=176 ... delivery=true`. [Contact sheet](evidence/m5/run-easy.jpg). A first run captured the spawn again after the quick load, over the first capture: the probe now keeps its record over the load. |
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

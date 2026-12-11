@@ -26,6 +26,7 @@ local LEVEL = require('scripts.route_level')
 -- M5.2: the protagonist is picked at the start, a different one by level,
 -- so both close the debrief across the CI routes.
 local CHOSEN = (LEVEL == 'easy' or LEVEL == 'hard') and 'fem' or 'masc'
+local milestone   -- the run's record (M5.3), defined by onFrame
 
 local Actor = types.Actor
 local ANT = 'ds_mutant_ant'
@@ -1417,8 +1418,35 @@ local function protagonistFrame()
   if v and v.open and P.choose(CHOSEN) then log('protagonist %s t=%.1f', CHOSEN, t) end
 end
 
+-- M5.3: the run recorded from start to report. Each milestone is logged
+-- with its time and captured (tools/omw_probe.sh --display xvfb), numbered
+-- in order: the spawn, the base installed and active, each mark accepted, a
+-- clue found, and the delivery, logged only: the debrief's capture shows it.
+local MILESTONES = { BASE_DEPLOYED = 'install', BASE_ACTIVE = 'active', OBSERVATION_ACCEPTED = 'mark',
+                     CLUE_FOUND = 'clue', REPORT_READY = 'delivery', CHECKPOINT_RESTORED = 'restored' }
+local shots = 0
+local function capture(label, logOnly)
+  shots = shots + 1
+  log('milestone %d %s t=%.1f', shots, label, t)
+  if not logOnly then print(('DATUM_SHOT run-%02d-%s'):format(shots, label:lower())) end
+end
+milestone = function(ev)
+  local name = MILESTONES[ev.type]
+  if not name then return end
+  if ev.pointId then name = name .. '-' .. ev.pointId end
+  if ev.clueId then name = name .. '-' .. ev.clueId end
+  -- The delivery opens the debrief at once: its own capture shows it.
+  capture(name, ev.type == 'REPORT_READY')
+end
+
+local spawnShot = false
 local function onFrame()
   protagonistFrame()
+  -- The spawn, once the briefing is read and the game runs.
+  if not spawnShot and t > 1.0 and interfaces.UI.getMode() == nil then
+    spawnShot = true
+    capture('spawn')
+  end
   deliveryStep()
   local J = interfaces.DatumJournal
   local v = J and J.view()
@@ -1438,19 +1466,21 @@ return {
     onSave = function()
       if state ~= 'delivery' or not delivery then return nil end
       delivery.saved = true
-      return { verdict = verdict, first = delivery.first, ok = delivery.ok, t = t }
+      return { verdict = verdict, first = delivery.first, ok = delivery.ok, t = t, shots = shots }
     end,
     onLoad = function(data)
       if not data or not data.verdict then return end
       verdict, t = data.verdict, data.t
       state, stateStart = 'delivery', t
       delivery = { step = 'reopen', at = core.getRealTime(), first = data.first, ok = data.ok }
+      spawnShot, shots = true, data.shots or 0
       deliveryCheck('load', true, 'reloaded=true t=%.1f', t)
     end,
   },
   eventHandlers = {
     DatumMissionEvents = function(e)
       for _, ev in ipairs(e.events) do
+        milestone(ev)
         missionEv[ev.type] = missionEv[ev.type] or t
         if ev.type == 'REPORT_READY' then missionEv.reportCount = (missionEv.reportCount or 0) + 1 end
       end
