@@ -315,6 +315,18 @@ describe("route", function()
       assert.are.equal(G.at.beside, path[#path])
     end)
 
+    it("escapes from every hunting ant, not only the nearest", function()
+      -- Near the refuge with one ant up the road: into the refuge. A second
+      -- ant between the surveyor and the refuge closes that way.
+      local p1 = G.nodes[G.at.P01]
+      local path = R.escape(G, G.at.P01, p1, { 60, 80 }, { antMps = 4, refuge = G.at.beside })
+      assert.are.equal(G.at.beside, path[#path])
+      local between = { (p1[1] + G.nodes[G.at.beside][1]) / 2, (p1[2] + G.nodes[G.at.beside][2]) / 2 }
+      path = R.escape(G, G.at.P01, p1, { 60, 80 }, { antMps = 4, refuge = G.at.beside, others = { between } })
+      assert.is_not_nil(path)
+      assert.are_not.equal(G.at.beside, path[#path])
+    end)
+
     it("foretells an ant along its learnt pace", function()
       local a = { loop = 30.5, nodes = ctx.ants[1].nodes }
       -- No timeline: the measured pace, else the patrol speed.

@@ -564,7 +564,14 @@ end
 -- at each node, from where the ant is then.
 local escapePath = nil
 local function nextEscapeNode(threat, from, X)
-  local path, lead = R.escape(G, from, X, threat.X, { antMps = PURSUE, refuge = G.at.beside, slow = ctx.slow })
+  -- Every hunting ant, not only the nearest: two closing from either side
+  -- (Hard, C1 and C2 by the pump house) left the way to the refuge through one.
+  local others = {}
+  for _, a in ipairs(ants()) do
+    if HUNTING[a.mode] and distH(a.X, threat.X) > 0.5 then others[#others + 1] = a.X end
+  end
+  local path, lead = R.escape(G, from, X, threat.X,
+    { antMps = PURSUE, refuge = G.at.beside, slow = ctx.slow, others = others })
   if not path then path = { from } end
   escapePath, escapeNode = path, path[1]
   local last = G.nodes[path[#path]]
@@ -642,10 +649,15 @@ local function search()
   if acts then what = named end
   if not acts and not HIDES[cur] then
     -- Caught out in the open (behind the plan, an ant early): into the
-    -- nearest hide, with the margins if it can, without them if it must.
+    -- nearest hide, with the margins if it can, without them if it must;
+    -- else home to the refuge, noticed if no ant can catch it on the way.
     st, what = { { goal = HIDES } }, what .. '-shelter'
     acts, T = R.search(G, ctx, cur, ph, st, { horizon = 30 })
     if not acts then acts, T = R.search(G, BARE, cur, ph, st, { horizon = 30 }) end
+    if not acts then
+      acts, T = R.search(G, ctx, cur, ph, { { goal = { [G.at.beside] = true } } }, { horizon = HORIZON, chase = CHASE })
+      if acts then what, chased = what .. '-home-chased', true end
+    end
     if not acts then
       acts, T = R.search(G, BOLD, cur, ph, st, { horizon = 30 })
       if acts then what = what .. '-bold' end

@@ -739,8 +739,9 @@ end
 -- refuge's node opts.refuge, that the surveyor reaches with the widest lead
 -- over the ant, at every node on the way (surveyor at runMps along the
 -- edges, slowed by opts.slow; the ant straight at antMps). A dead end the ant
--- walks into scores no lead. Returns the path's nodes after from, in order,
--- and the lead in seconds.
+-- walks into scores no lead. opts.others: more hunting ants' positions; the
+-- lead is over the nearest of them all at every node. Returns the path's
+-- nodes after from, in order, and the lead in seconds.
 function R.escape(G, from, X, antX, opts)
   opts = opts or {}
   local runMps, antMps, farM = opts.runMps or R.RUN_MPS, opts.antMps or 4, opts.farM or 30
@@ -760,13 +761,20 @@ function R.escape(G, from, X, antX, opts)
       if not dist[v] or best + w < dist[v] then dist[v], prev[v] = best + w, u end
     end
   end
+  local hunters = { antX }
+  for _, o in ipairs(opts.others or {}) do hunters[#hunters + 1] = o end
+  local function nearest(P)
+    local best = math.huge
+    for _, A in ipairs(hunters) do best = math.min(best, S.distH(P, A)) end
+    return best
+  end
   local bestPath, bestLead, bestScore = nil, nil, nil
   for v, d in pairs(dist) do
-    local far = S.distH(G.nodes[v], antX)
+    local far = nearest(G.nodes[v])
     if v ~= from and (far >= farM or v == opts.refuge) then
       local lead, m = math.huge, v
       while m and m ~= from do
-        lead = math.min(lead, S.distH(G.nodes[m], antX) / antMps - dist[m] / runMps)
+        lead = math.min(lead, nearest(G.nodes[m]) / antMps - dist[m] / runMps)
         m = prev[m]
       end
       local score = lead + (v == opts.refuge and 3 or 0) + 0.01 * far
