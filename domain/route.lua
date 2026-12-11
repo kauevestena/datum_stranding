@@ -758,8 +758,17 @@ end
 -- over the ant, at every node on the way (surveyor at runMps along the
 -- edges, slowed by opts.slow; the ant straight at antMps). A dead end the ant
 -- walks into scores no lead. opts.others: more hunting ants' positions; the
--- lead is over the nearest of them all at every node. Returns the path's
--- nodes after from, in order, and the lead in seconds.
+-- lead is over the nearest of them all at every node. opts.avoid: points
+-- (known traps) the way keeps opts.avoidM clear of, edge by edge. Returns
+-- the path's nodes after from, in order, and the lead in seconds.
+local function segDist(P, A, B)
+  local dx, dy = B[1] - A[1], B[2] - A[2]
+  local l2 = dx * dx + dy * dy
+  local u = l2 > 1e-12 and math.max(0, math.min(1, ((P[1] - A[1]) * dx + (P[2] - A[2]) * dy) / l2)) or 0
+  local ex, ey = A[1] + dx * u - P[1], A[2] + dy * u - P[2]
+  return math.sqrt(ex * ex + ey * ey)
+end
+
 function R.escape(G, from, X, antX, opts)
   opts = opts or {}
   local runMps, antMps, farM = opts.runMps or R.RUN_MPS, opts.antMps or 4, opts.farM or 30
@@ -775,8 +784,12 @@ function R.escape(G, from, X, antX, opts)
     if not u then break end
     done[u] = true
     for v in pairs(G.adj[u]) do
+      local clear = true
+      for _, P in ipairs(opts.avoid or {}) do
+        if segDist(P, G.nodes[u], G.nodes[v]) < (opts.avoidM or 0) then clear = false break end
+      end
       local w = S.distH(G.nodes[u], G.nodes[v]) * (slow[u .. ">" .. v] or 1)
-      if not dist[v] or best + w < dist[v] then dist[v], prev[v] = best + w, u end
+      if clear and (not dist[v] or best + w < dist[v]) then dist[v], prev[v] = best + w, u end
     end
   end
   local hunters = { antX }

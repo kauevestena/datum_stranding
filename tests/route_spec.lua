@@ -327,6 +327,17 @@ describe("route", function()
       assert.are_not.equal(G.at.beside, path[#path])
     end)
 
+    it("escapes off a known trap", function()
+      local p1 = G.nodes[G.at.P01]
+      local path = R.escape(G, G.at.P01, p1, { 60, 80 }, { antMps = 4, refuge = G.at.beside })
+      -- A trap on the first leg of the way to the refuge closes it.
+      local first = G.nodes[path[1]]
+      local trap = { (p1[1] + first[1]) / 2, (p1[2] + first[2]) / 2 }
+      local other = R.escape(G, G.at.P01, p1, { 60, 80 }, { antMps = 4, refuge = G.at.beside,
+        avoid = { trap }, avoidM = 2.8 })
+      if other then assert.are_not.equal(path[1], other[1]) end
+    end)
+
     it("foretells an ant along its learnt pace", function()
       local a = { loop = 30.5, nodes = ctx.ants[1].nodes }
       -- No timeline: the measured pace, else the patrol speed.

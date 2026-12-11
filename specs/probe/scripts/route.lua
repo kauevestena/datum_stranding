@@ -583,8 +583,16 @@ local function nextEscapeNode(threat, from, X)
   for _, a in ipairs(ants()) do
     if HUNTING[a.mode] and distH(a.X, threat.X) > 0.5 then others[#others + 1] = a.X end
   end
-  local path, lead = R.escape(G, from, X, threat.X,
-    { antMps = PURSUE, refuge = G.at.beside, slow = ctx.slow, others = others })
+  -- Off any path past a trap the hunch has shown (Survival: an escape from
+  -- P05 ran onto T07 and the snare held the surveyor for the ant); through
+  -- it only if there is no other way.
+  local opts = { antMps = PURSUE, refuge = G.at.beside, slow = ctx.slow, others = others,
+                 avoid = traps, avoidM = R.TRAP_CLEAR_M + 1 }
+  local path, lead = R.escape(G, from, X, threat.X, opts)
+  if not path and #traps > 0 then
+    opts.avoid = nil
+    path, lead = R.escape(G, from, X, threat.X, opts)
+  end
   if not path then path = { from } end
   escapePath, escapeNode = path, path[1]
   local last = G.nodes[path[#path]]
@@ -1134,6 +1142,11 @@ return {
           local X = here()
           log('hunch %s at=%.1f,%.1f s=%.2f from=%.1f,%.1f moved=%d t=%.1f', f.id, f.center[1], f.center[2], f.s or -1,
             X[1], X[2], #moved, t)
+          -- Escaping: another way, off the trap.
+          if state == 'escape' then
+            local h = hunter(ants())
+            if h then nextEscapeNode(h, nearestNode(X), X) end
+          end
         end
       end
     end,
