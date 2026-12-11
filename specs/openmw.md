@@ -447,7 +447,7 @@ The first M6 PR builds the thing a player unpacks, and checks it the way N01 ask
 | Check | Result |
 | --- | --- |
 | Build | 1098 files, 352 MB unpacked, a 100 MB archive; ledger: 100 rows, every file present with its checksum; the unpacked archive matches `MANIFEST.sha256`. |
-| `play.sh` | Under Xvfb with no network and a fresh profile it reached the main menu; the profile held only its `openmw.cfg`, settings and logs. |
+| `play.sh` | From the unpacked archive, under Xvfb with no network and a fresh `DATUM_PROFILE`, it reached the main menu (still the template's, M6.2). Everything the engine wrote went into the profile (`openmw.cfg`, settings, shader settings, logs, console history, the navmesh cache); outside it only Mesa's shader cache in `~/.cache`, the graphics driver's, not the game's. |
 | Easy route on the package, offline (en) | Passed locally (`offline: unshare -rn`): `content: builtin.omwscripts template.omwgame datum.omwaddon datum.omwscripts route.omwscripts`, `missing: 8 resources, all known template gaps`, `DATUM_ROUTE delivery open ok=true fence=110.0 alt=A01 altGood=5 altLongest=96.2 accepted=5 lines=24 gender=fem`, `reload ok=true same=true`, `done ok=true level=easy seconds=176 ... delivery=true`. [Capture](evidence/m6/package-debrief.jpg). |
 
 ## Candidate interfaces and required proofs
