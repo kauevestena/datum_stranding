@@ -67,6 +67,8 @@ local autosave = nil      -- { checkpoint, left } while a checkpoint autosave is
 local seenTraps = nil     -- the trap sites in view, from the player script
 local lastX = nil         -- the player's position last update (ENU), for the velocity
 local MAX_MPS = 10        -- a faster step is a teleport, not a velocity
+local VEL_TAU = 0.25      -- seconds the velocity is smoothed over: one frame's step read a 1.6 m/s walk as up to 1.75
+local smoothV = { 0, 0 }
 
 -- Until the player script has reported, every site counts as in view.
 local ALL_SEEN = {}
@@ -266,12 +268,17 @@ local function onUpdate(dt)
   if dt <= 0 then return end
   if I.DatumField then M.syncKit(state, I.DatumField.rounds(player), I.DatumField.clearedSet()) end
   local X = enu(player.position)
-  local v = { 0, 0 }
   if lastX then
-    v = { (X[1] - lastX[1]) / dt, (X[2] - lastX[2]) / dt }
-    if v[1] * v[1] + v[2] * v[2] > MAX_MPS * MAX_MPS then v = { 0, 0 } end
+    local step = { (X[1] - lastX[1]) / dt, (X[2] - lastX[2]) / dt }
+    if step[1] * step[1] + step[2] * step[2] > MAX_MPS * MAX_MPS then
+      smoothV = { 0, 0 }
+    else
+      local k = math.min(1, dt / VEL_TAU)
+      smoothV = { smoothV[1] + (step[1] - smoothV[1]) * k, smoothV[2] + (step[2] - smoothV[2]) * k }
+    end
   end
   lastX = X
+  local v = { smoothV[1], smoothV[2] }
   local events, coverage = M.update(state, def, {
     dt = dt, X = X, running = isRunning(player), dodging = dodging,
     weaponDrawn = weaponDrawn(player), damaged = damaged, incapacitated = incapacitated,
