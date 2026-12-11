@@ -168,7 +168,8 @@ end
 
 -- What the pack status and the map need (M3.3, domain/plan.lua), sent when it
 -- changes: the phase, the base, the ledger and whether corrections reach the
--- player. The player script reads its own position for the baseline.
+-- player. The player script reads its own position for the baseline. After
+-- delivery it carries the frozen report, for the debrief (M5.1).
 local planSent = nil
 local function sendPlan(player, coverage)
   local status = coverage and coverage.status or 'NO_BASE'
@@ -180,7 +181,8 @@ local function sendPlan(player, coverage)
     obs[id] = { class = o.class, H = o.H, V = o.V, baselineM = o.baselineM }
   end
   player:sendEvent('DatumPlan', { phase = state.phase, base = { state = state.base.state },
-    observations = obs, observationCount = state.observationCount, coverage = { status = status } })
+    observations = obs, observationCount = state.observationCount, coverage = { status = status },
+    report = state.report })
 end
 
 -- The bottom-centre bar: every frame while it shows, once when it goes.
