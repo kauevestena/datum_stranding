@@ -378,6 +378,10 @@ done
 for id in P01 P02 P03 P04 P05; do
   grep -q "DATUM_OBS $id ok=true" "$log" || { echo "OBSERVATION CHECK FAILED: $id"; status=1; }
 done
+# Each accepted point but the last (the order varies) is named on the HUD and leaves the pending list.
+n=$(grep -o 'DATUM_HUD accepted-P0[1-5] ok=true' "$log" | sort -u | wc -l)
+[ "$n" -ge 4 ] || { echo "SURVEY HUD CHECK FAILED: accepted ($n of 4 points)"; status=1; }
+if grep 'DATUM_HUD accepted-.* ok=false' "$log"; then echo "SURVEY HUD CHECK FAILED: accepted"; status=1; fi
 grep -q "DATUM_SURVEY .*ok=true" "$log" || { echo "SURVEY DID NOT REACH THE RETURN"; status=1; }
 for check in hands-busy outside-tolerance observing cancelled interrupted obstructed return already-recorded; do
   grep -q "DATUM_HUD $check ok=true" "$log" || { echo "SURVEY HUD CHECK FAILED: $check"; status=1; }
