@@ -127,8 +127,9 @@ local root = ui.create {
       position = util.vector2(16, -44) },
     text { name = 'rounds', relativePosition = util.vector2(0, 1), anchor = util.vector2(0, 1),
       position = util.vector2(16, -16), textSize = 18, textColor = MUTED },
-    -- Centre: content that failed its check before play (N07), for good.
-    text { name = 'contentInvalid', relativePosition = util.vector2(0.5, 0.4), anchor = util.vector2(0.5, 0.5),
+    -- Centre: why no mission runs, for good: content that failed its check
+    -- before play (N07), or a save this version cannot continue (N06).
+    text { name = 'blocked', relativePosition = util.vector2(0.5, 0.4), anchor = util.vector2(0.5, 0.5),
       textColor = STATE_COLOR.EXPOSED, visible = false },
     -- Top centre: the message line.
     text { name = 'message', relativePosition = util.vector2(0.5, 0), anchor = util.vector2(0.5, 0),
@@ -163,7 +164,7 @@ local progress = nil
 local panel = { rtk = nil, pendingKey = nil, pendingArgs = nil }
 local hunch = { shown = nil, radius = 1, cues = 0 }   -- the lit trap the mission shows (DatumHudHunch)
 local shown = true   -- F11 hides and shows the slice's HUD
-local contentError = nil   -- the first content error (DatumContentInvalid), or nil
+local blocked = nil   -- why no mission runs (DatumBlocked): { key, args }, or nil
 local dirty = true
 
 local function show(key, args)
@@ -222,7 +223,7 @@ local function view()
     messageKey = message.left > 0 and message.key or nil,
     pending = panel.pendingKey and L(panel.pendingKey, panel.pendingArgs) or '',
     weapon = L(weaponKey, weaponArgs), weaponKey = weaponKey, rounds = L(roundsKey, roundsArgs),
-    contentInvalid = contentError and L('content.invalid', { error = contentError }) or nil,
+    blocked = blocked and L(blocked.key, blocked.args or {}) or nil,
   }
   local hv = hunchView()
   if hv then
@@ -262,9 +263,9 @@ local function draw()
     find(l, 'healthText').props.text = ('%d / %d'):format(shownHealth, v.healthBase)
     dirty = true
   end
-  if v.contentInvalid ~= last.contentInvalid then
-    find(l, 'contentInvalid').props.text = v.contentInvalid or ''
-    find(l, 'contentInvalid').props.visible = v.contentInvalid ~= nil
+  if v.blocked ~= last.blocked then
+    find(l, 'blocked').props.text = v.blocked or ''
+    find(l, 'blocked').props.visible = v.blocked ~= nil
     dirty = true
   end
   if v.message ~= last.message then
@@ -366,7 +367,7 @@ return {
     DatumHudProgress = function(e) progress = e.bar end,
     DatumHudPanel = function(e) panel = e end,
     DatumHudMessage = function(e) show(e.key, e.args or {}) end,
-    DatumContentInvalid = function(e) contentError = e.error end,
+    DatumBlocked = function(e) blocked = { key = e.key, args = e.args } end,
     DatumHudHunch = function(e)
       hunch.shown, hunch.radius = e.shown, e.radius or hunch.radius
       for _, f in ipairs(e.fired or {}) do hunchCue(f) end

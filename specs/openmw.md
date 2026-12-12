@@ -527,6 +527,22 @@ The first M6.6 PR covers N07's last clause: a broken mission definition must fai
 | `--broken-content`, English and pt-BR | `DATUM_CONTENT ok=false errors=1 first=obstructedPatch.pointId: unknown point P09`; `DATUM_CONTENT_HUD shown=true ... mission=none`, the reason in each language. [Captures](evidence/m6/content-invalid.jpg). |
 | Easy route, English | `DATUM_CONTENT ok=true errors=0`; spawn to debrief and reload in 176 s, `done ok=true`. |
 
+## M6.6 Repeatability and save integrity (11 December 2026)
+
+The second M6.6 PR collects N02 and N06 as checks, and closes the one N06 case the engine did not meet.
+
+- **N02, one trace twice.** `tests/repeatability_spec.lua` writes one input trace as data. It covers the installation and setup, Survival entered (its traps drawn and set), two observations, an incapacitation (the checkpoint restored, a new attempt epoch, the traps drawn again), Hard, the obstructed patch refused, the five observations, Medium and the submission. The trace plays twice on a new mission. Every step's events, command result, phase, epoch, base, difficulty timeline, ledger, armed, waiting and spotted traps and trap counts must match, and so must the report. Numbers are compared to 0.001 (the finer of N02's 0.001 m and 0.01 mm), everything else exactly. A test checks that the trace really reaches each of those states, and that the comparison catches a 0.002 m drift and another trap draw.
+- **N06, one matrix.** `tests/save_integrity_spec.lua` plays one run with a save and a load at each of N06's moments: in the refuge before activation, at 29 s of setup, after activation, in Survival with its traps set, with a partial ledger (P01, P02) and after delivery. Each save point is in the refuge. Each load keeps the mission but its epoch, which moves on by one. Setup resumes from 29 s. The run ends as the same run without saves: each point once, the same rounds and trap counts, one report (a second Submit after the last load gives none), no trap twice. A load starts a new attempt epoch and the trap draw follows the epoch ([difficulty](difficulty.md)), so the run with saves may draw other sites than the run without them; each load still restores its own armed traps exactly. The single cases stay in `tests/mission_spec.lua` and `tests/traps_spec.lua`: a save refused outside the refuge, an in-flight occupation discarded on a load, another version or mission refused.
+- **A save of another version, in the engine.** Until now the mission script logged the refusal and then started a new mission over the loaded world, silently. Now a save whose mission this version refuses starts no mission. The player is shown why, in the language of the moment: another save version (`save.refused.version`) or another mission (`save.refused.mission`). With no mission the game refuses saves as well, so the refused save is not replaced by an empty one. A save with no mission data at all (from before the mission had any) still starts a new mission. The content refusal of the first M6.6 PR and this one share the HUD's centre line.
+- **The probe.** `tools/omw_probe.sh --load SAVE --bump-save-version` stages the domain with its save version raised by one, so a route's own save is from another version, and loads it. It loads the route's scripts too: the engine stops to ask about a save whose content is missing. It requires the refusal (`DATUM_MISSION load refused reason=UNSUPPORTED_SAVE`), the reason on the HUD in `--locale`, no mission and a capture. Each Easy route job in CI runs it on its save, in the other language.
+
+| Check | Result |
+| --- | --- |
+| Full engine probe, English | exit 0, with the load handling changed. |
+| `busted` | 226 tests, with `repeatability_spec.lua` (4) and `save_integrity_spec.lua` (3). |
+| `--load --bump-save-version`, English and pt-BR | `DATUM_MISSION load refused reason=UNSUPPORTED_SAVE`; `DATUM_CONTENT_HUD shown=true text=This save is from another version of the game and cannot be continued. Start a new game. mission=none`, and in pt-BR `Este jogo salvo é de outra versão do jogo e não pode ser continuado. Comece um novo jogo.` [Captures](evidence/m6/save-refused-version.jpg). |
+| `--broken-content`, pt-BR | Still refused with its reason after the HUD's centre line was shared. |
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

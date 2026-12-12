@@ -31,12 +31,15 @@
 #   --broken-content  run the content probe instead (M6.6, N07): the mission
 #                     definition with an unknown point ID; no mission starts
 #                     and the player is shown why
+#   --bump-save-version with --load: the domain's save version raised by one,
+#                     so SAVE is from another version (M6.6, N06): the load
+#                     is refused, no mission runs and the player is told why
 #
 # Writes nothing outside the output directory. Exits 0 only when every
 # DATUM_* marker the probe promises is present and the domain self-test passed.
 set -euo pipefail
 
-usage() { sed -n '2,33p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,36p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 [ $# -ge 2 ] || usage
 package=""
 if [ "$1" = --package ]; then
@@ -45,7 +48,7 @@ else
   engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd)
 fi
 shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -57,6 +60,7 @@ while [ $# -gt 0 ]; do
     --offline) offline=1; shift ;;
     --menu) menu=1; shift ;;
     --broken-content) broken=1; shift ;;
+    --bump-save-version) bump=1; shift ;;
     --load) load=$2; shift 2 ;;
     *) usage ;;
   esac
@@ -132,6 +136,20 @@ if [ "$broken" = 1 ]; then
   grep -q '"P09"' "$out/stage/domain/fixtures/relay_01.lua" || { echo "COULD NOT BREAK THE DEFINITION"; exit 1; }
   sed -i 's/^content=probe.omwscripts$/content=content.omwscripts/' "$out/config/openmw/openmw.cfg"
 fi
+if [ "$bump" = 1 ]; then
+  [ -n "$load" ] || { echo "--bump-save-version needs --load"; exit 2; }
+  src="$out/stage/domain/mission.lua"
+  [ -n "$package" ] && src="$package/data/core/domain/mission.lua"
+  v=$(sed -n 's/^M.SAVE_VERSION = \([0-9]*\)$/\1/p' "$src")
+  [ -n "$v" ] || { echo "NO SAVE VERSION IN $src"; exit 1; }
+  sed "s/^M.SAVE_VERSION = $v$/M.SAVE_VERSION = $((v + 1))/" "$src" > "$out/stage/mission.lua.new"
+  mkdir -p "$out/stage/domain" && mv "$out/stage/mission.lua.new" "$out/stage/domain/mission.lua"
+  # A route run's save lists the route's scripts: the engine stops to ask
+  # about a save whose content is missing, so they are loaded too (its
+  # route.lua resumes, finds no debrief and ends the run).
+  sed -i 's/^content=probe.omwscripts$/content=content.omwscripts\ncontent=route.omwscripts/' "$out/config/openmw/openmw.cfg"
+  mkdir -p "$out/stage/scripts" && echo "return 'easy'" > "$out/stage/scripts/route_level.lua"
+fi
 if [ "$menu" = 1 ]; then
   [ "$display" = xvfb ] || { echo "--menu needs --display xvfb"; exit 2; }
   sed -i 's/^content=probe.omwscripts$/content=menu.omwscripts/' "$out/config/openmw/openmw.cfg"
@@ -159,7 +177,7 @@ echo "engine version:  $(tr '\n' ' ' < "$engine/resources/version")"
 log="$out/boot.log"
 skipmenu=--skip-menu; [ "$menu" = 1 ] && skipmenu=""
 if [ -n "$load" ]; then
-  [ -n "$route" ] || { echo "--load needs --route"; exit 2; }
+  [ -n "$route" ] || [ "$bump" = 1 ] || { echo "--load needs --route or --bump-save-version"; exit 2; }
   [ -d "$load" ] && load=$(find "$load" -name '*.omwsave' -printf '%T@ %p\n' | sort -n | tail -n 1 | cut -d' ' -f2-)
   [ -f "$load" ] || { echo "NO SAVE TO LOAD"; exit 1; }
   # The engine's own save folders have spaces in their names (" - 1"): the
@@ -233,6 +251,7 @@ if [ -n "$package" ]; then
   probe_scripts=probe.omwscripts; [ -n "$route" ] && probe_scripts=route.omwscripts
   [ "$menu" = 1 ] && probe_scripts=menu.omwscripts
   [ "$broken" = 1 ] && probe_scripts=content.omwscripts
+  [ "$bump" = 1 ] && probe_scripts="content.omwscripts route.omwscripts"
   loaded=$(sed -n 's/.*Loading content file \(.*\)$/\1/p' "$log" | tr '\n' ' ')
   want="builtin.omwscripts template.omwgame datum.omwaddon datum.omwscripts $probe_scripts "
   echo "content:         $loaded"
@@ -282,6 +301,19 @@ if [ "$menu" = 1 ]; then
   if grep -E "Resource '(textures/menu_(morrowind|newgame|loadgame|options|credits|exitgame)[a-z_]*\.dds|video/mw_credits\.bik)' not found|Failed to open video" "$log"; then
     echo "TITLE SCREEN RESOURCES MISSING"; status=1
   fi
+  exit $status
+fi
+
+if [ "$bump" = 1 ]; then
+  # A save from another version: refused, no mission, the reason on screen.
+  status=0
+  grep -q 'DATUM_MISSION load refused reason=UNSUPPORTED_SAVE' "$log" || { echo "SAVE OF ANOTHER VERSION NOT REFUSED"; status=1; }
+  case "$menulocale" in
+    pt_BR) want="Este jogo salvo é de outra versão do jogo e não pode ser continuado. Comece um novo jogo." ;;
+    *) want="This save is from another version of the game and cannot be continued. Start a new game." ;;
+  esac
+  grep -qF "DATUM_CONTENT_HUD shown=true text=$want mission=none" "$log" || { echo "REASON NOT SHOWN: $(grep -o 'DATUM_CONTENT_HUD.*' "$log")"; status=1; }
+  [ "$display" != xvfb ] || [ -s "$out/content-invalid.png" ] || { echo "NO CAPTURE content-invalid"; status=1; }
   exit $status
 fi
 

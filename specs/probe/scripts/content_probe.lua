@@ -16,8 +16,8 @@ return {
       if step == 0 and wait > 5 then
         step = 1
         local v = I.DatumHud.view()
-        print(('DATUM_CONTENT_HUD shown=%s text=%s mission=%s'):format(tostring(v.contentInvalid ~= nil),
-          tostring(v.contentInvalid), v.pending ~= '' and 'started' or 'none'))
+        print(('DATUM_CONTENT_HUD shown=%s text=%s mission=%s'):format(tostring(v.blocked ~= nil),
+          tostring(v.blocked), v.pending ~= '' and 'started' or 'none'))
         print('DATUM_SHOT content-invalid')
       elseif step == 1 and wait > 9 then
         step = 2

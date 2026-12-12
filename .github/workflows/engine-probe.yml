@@ -134,6 +134,9 @@ jobs:
       - name: The save loaded in ${{ matrix.other }}
         if: matrix.other
         run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out reload-${{ matrix.level }} --locale ${{ matrix.other }} --display xvfb --seconds 120 --route ${{ matrix.level }} --load route-${{ matrix.level }}/data/openmw/saves
+      - name: The save refused by a newer save version, in ${{ matrix.other }} (N06)
+        if: matrix.other
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out version-${{ matrix.level }} --locale ${{ matrix.other }} --display xvfb --seconds 60 --load route-${{ matrix.level }}/data/openmw/saves --bump-save-version
       - name: Keep the log
         if: always()
         uses: actions/upload-artifact@v4
@@ -144,6 +147,8 @@ jobs:
             route-*/*.png
             reload-*/boot.log
             reload-*/*.png
+            version-*/boot.log
+            version-*/*.png
 
   # M6.1 (N01): the distributable slice. Builds the package, unpacks its
   # archive somewhere else, checks its manifest and plays the Easy route on
