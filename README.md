@@ -26,6 +26,7 @@ Set **Settings → Pages → Build and deployment → Source** to **GitHub Actio
 | [OpenMW feasibility](specs/openmw.md) | Reproduce the engine probe and decide whether the standalone adapter can support the slice. |
 | [Asset acquisition and production](specs/asset-pipeline.md) | Acquire open assets directly, use functional substitutes for bespoke assets, and replace them independently of gameplay. |
 | [Engineering conventions](specs/engineering.md) | Follow the repository layout, Lua runtime, test, CI, save and asset-ledger rules. |
+| [Slice acceptance matrix](specs/acceptance.md) | See where each feature and nonfunctional check is verified, and what is left for the sign-off runs. |
 | [Delivery roadmap](specs/roadmap.md) | Pick the next scoped PR, its prerequisites and the evidence required to finish it. |
 | [Open questions](specs/open-questions.md) | See owner decisions still pending and their working defaults. |
 | [Glossary](specs/glossary.md) | Use one term for each concept. |
