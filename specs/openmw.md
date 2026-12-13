@@ -427,7 +427,7 @@ The third M5 PR closes M5's checks.
 
 - **Reference shift.** `tests/reference_shift_spec.lua` runs the same survey twice: once on the fixture, once with B01 registered 2 m out to the east. Every reported coordinate moves 2 m east: P01, the [survey model](survey-model.md)'s worked example, from [1030, 2040, 100] to [1032, 2040, 100]. Every baseline, precision and class stays the same, and so do the worst values, the 110 m fence line, the planning comparison from A01, the consequences and the whole debrief, which shows no coordinate. This is what the debrief's reference-bias note tells the player.
 - **The whole run, recorded.** The route probe logs and captures each milestone in order: the spawn, the base installed and active, each mark accepted, a clue found and a checkpoint restored when they happen, the delivery (logged; the debrief's capture shows it), then the debrief, before and after the reload. Every CI route uploads the captures.
-- **The unlock.** The report sets the mission's `progression` flag on delivery, and the save keeps it: a reload after completion has the flag, the same report and no second submission (`tests/mission_spec.lua`, and the route probe's delivery checks). Whether the unlock should live in the player's profile instead is [Q02](open-questions.md), the owner's to settle; until then it stays per save, the working default.
+- **The unlock.** The report sets the mission's `progression` flag on delivery, and the save keeps it: a reload after completion has the flag, the same report and no second submission (`tests/mission_spec.lua`, and the route probe's delivery checks). The owner kept it per save ([Q02](open-questions.md), decided 13 December 2026): a new game starts without it.
 
 | Check | Result |
 | --- | --- |

@@ -50,7 +50,7 @@ All intermediate values are below 2⁴⁷, so Lua doubles compute them exactly. 
 
 ## The hunch
 
-The player has an uncanny sense for snares: the hunch *(working name, original to this game)*. In the story it is an expert tracker's instinct, earned by a lifetime of reading land, and perhaps the Earth speaking a little to those who read it carefully (see [world and story](world-and-story.md#canon-writers-only)). It warns of a trap's direction and proximity just in time to react, never early enough to make traps trivial.
+The player has an uncanny sense for snares: the hunch (*pressentimento* in Portuguese; the name is original to this game, [Q10](open-questions.md)). In the story it is an expert tracker's instinct, earned by a lifetime of reading land, and perhaps the Earth speaking a little to those who read it carefully (see [world and story](world-and-story.md#canon-writers-only)). It warns of a trap's direction and proximity just in time to react, never early enough to make traps trivial.
 
 **When it fires.** For each armed trap let s be the horizontal distance from the player to the trigger radius edge (distance to center − 1.0 m), and v the player's horizontal speed toward the trap center (zero or negative when moving away or standing still). The hunch fires for that trap on the first update where s ≤ max(`minWarnDistanceM`, v × `warnSecondsAhead`), that is s ≤ max(1.5 m, v × 1.0 s). That is 1.6 m when walking and 5.0 m when running, leaving 1.0 s at the current speed either way. A slower player is warned at 1.5 m.
 
