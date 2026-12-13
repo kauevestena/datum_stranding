@@ -889,7 +889,7 @@
   "the-waking": {
     "title": "The Waking",
     "category": "History",
-    "intro": "<p>The Waking, provisionally called <span lang='pt-BR'>o Despertar</span> in Brazilian Portuguese, is the catastrophe that ended most of civilisation. Insects already dead across the world rose together and attacked people.</p>",
+    "intro": "<p>The Waking, called <span lang='pt-BR'>o Despertar</span> in Brazilian Portuguese, is the catastrophe that ended most of civilisation. Insects already dead across the world rose together and attacked people.</p>",
     "sections": [
       [
         "collapse",
@@ -915,7 +915,7 @@
     "facts": [
       [
         "Also called",
-        "o Despertar (provisional)"
+        "o Despertar"
       ],
       [
         "Aftermath",

@@ -4,7 +4,7 @@ The setting, backstory and mystery of *DS: Twilight of Surveying*, and how they 
 
 ## The world
 
-Most of civilisation ended in a single catastrophe that survivors call **the Waking** / **o Despertar** *(provisional names)*. In one moment, insects that had died across the world rose again as mutant, man-sized, zombie-like creatures and attacked people everywhere. Nobody alive knows why. Cities are empty, networks are dark and the survivors live in small, scattered communities behind fences.
+Most of civilisation ended in a single catastrophe that survivors call **the Waking** / **o Despertar** ([Q17](open-questions.md)). In one moment, insects that had died across the world rose again as mutant, man-sized, zombie-like creatures and attacked people everywhere. Nobody alive knows why. Cities are empty, networks are dark and the survivors live in small, scattered communities behind fences.
 
 Since the Waking the Earth also gives less. Harvests are thin, mines and factories are silent, and materials that were once cheap are now precious.
 
