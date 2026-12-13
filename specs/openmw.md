@@ -558,6 +558,19 @@ N03 asks for a median of at least 30 frames per second and a 95th-percentile fra
 | `--perf`, offscreen, this container (llvmpipe, 4 threads) | Exit 3, as expected in software. Warm-up 39.8 s. Traversal 1: 1424 frames in 80.9 s, median 18.2 fps, 95th percentile 74.6 ms, slowest 200.0 ms, 3 stalls, 397 m. Traversal 2: 1421 frames in 80.3 s, median 18.3 fps, 95th percentile 73.6 ms, slowest 94.6 ms, no stall, 394 m. No sidestep was needed. Not an N03 measurement. |
 | `--perf --display native` with no desktop session | Refused with its reason, exit 2. |
 
+## M6.8 The remaining checks in the engine (13 December 2026)
+
+M6.8 takes the sign-off leftovers of the [acceptance matrix](acceptance.md) that a machine can judge and adds them to the full probe, which requires both.
+
+- **F13, every level during a dwell.** At P05 the probe sets Easy, starts the dwell, then switches to Medium, Hard, Survival, Hard, Medium and Easy, a quarter of a second apart. The probe's global side records each level the mission takes while the dwell runs, and the seconds the mission's difficulty timeline gives each. `DATUM_FIELD dwell-levels` requires the whole sequence, a share of the timeline for every level, and the point accepted with no interruption or cancel. P05's `DATUM_OBS` still matches its golden case, so the survey result is the same through the switches (N05). The pt-BR probe surveys the marks in reverse, so P05 is its first mark and the English probe's last.
+- **F02, the boundary on Hard.** After the Hard retreat the probe stands the surveyor at 17.98 m from the refuge centre, the boundary itself, and 0.6 m outside the 18 m edge (one step), on the south side and the north-east side. C1 lands a 5-point blow at each place. `DATUM_ENC boundary-hard` requires the two blows inside to do nothing and the two outside to land (health 90). The refuge stakes are not collidable, so the surveyor stands exactly where placed. The valley is foggy at every moment of the probe.
+- **Left for a person.** Leading an ant to the boundary from a second direction by hand, on Hard. Also whether repeated input spends a second pistol round: one shot spends one round and an empty pistol spends none (M0b.2), but how soon a second press is a second action is the engine's attack cycle, judged in play. The rest of the matrix's leftovers are feel, sound, reading and review.
+
+| Check | Result |
+| --- | --- |
+| Full engine probe, English | Exit 0. `DATUM_FIELD dwell-levels ok=true levels=easy,medium,hard,survival,hard,medium,easy gained=easy:0.95,medium:0.59,hard:0.36,survival:0.30 accepted=true interrupted=false`; `DATUM_ENC boundary-hard ok=true health=90.0 expected=90.0`. |
+| Full engine probe, pt-BR | Exit 0 on a clean run, P05 its first mark: `dwell-levels ok=true` (easy 0.91, medium 0.57, hard 0.47, survival 0.22 s), `boundary-hard ok=true health=90.0`. The first pt-BR run failed `DATUM_HUNCH run`, a check these changes do not touch: the hunch fired 0.81 m inside the 5.0 m warning distance with 0.086 s frames, about two frames of running, where the check allows one. Its other checks, the new ones included, passed. The check is unchanged, and the cause is not yet found: at software frame rates it has little margin (4.56 m and 4.62 m in the passing runs). |
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |
