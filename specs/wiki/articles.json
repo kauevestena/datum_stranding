@@ -1628,7 +1628,7 @@
       [
         "bindings",
         "Default keyboard and mouse bindings",
-        "<table><caption>Common field controls</caption><thead><tr><th scope='col'>Input</th><th scope='col'>Action</th></tr></thead><tbody><tr><th scope='row'>W A S D, mouse</th><td>Move and look</td></tr><tr><th scope='row'>Left Shift, Space</th><td>Run and dodge</td></tr><tr><th scope='row'>E</th><td>Survey or interact with the active target</td></tr><tr><th scope='row'>1, 2, X</th><td>Draw facão, draw pistol, toggle stow</td></tr><tr><th scope='row'>Left mouse</th><td>Use the drawn tool</td></tr><tr><th scope='row'>Tab, J, M</th><td>Pack, journal and map</td></tr><tr><th scope='row'>Esc, F5</th><td>Pause and quick save while protected</td></tr></tbody></table>"
+        "<table><caption>Common field controls</caption><thead><tr><th scope='col'>Input</th><th scope='col'>Action</th></tr></thead><tbody><tr><th scope='row'>W A S D, mouse</th><td>Move and look</td></tr><tr><th scope='row'>Left Shift, Space</th><td>Run and dodge</td></tr><tr><th scope='row'>E</th><td>Survey or interact with the active target</td></tr><tr><th scope='row'>1, 2, X</th><td>Draw facão, draw pistol, toggle stow</td></tr><tr><th scope='row'>Left mouse</th><td>Use the drawn tool</td></tr><tr><th scope='row'>Tab, J, M</th><td>Pack, journal and map</td></tr><tr><th scope='row'>Right mouse</th><td>Map, as M opens it</td></tr><tr><th scope='row'>Esc, F5</th><td>Pause and quick save while protected</td></tr></tbody></table>"
       ],
       [
         "context",

@@ -1,6 +1,6 @@
 {
   ".github/workflows/engine-probe.yml": "14afa1e020a414136b5fe699ef94c4c61c3aff8644aa302f6f4aaa36c846d232",
-  "specs/controls-and-hud.md": "a202fafc1eae6798f79352219ed764de7b1ab805bd14b7bc6eaf1f4409f10fc9",
+  "specs/controls-and-hud.md": "dd2eebd08dcbc2f6f1581ff4c0545a65f5ecf7034222dea31be575b77c41211b",
   "specs/difficulty.md": "2243268f7ffcaaca1f87eeee742a743ca6c25d8af6b8b7978984595bfdf9e605",
   "specs/encounter-tuning.md": "17fe79d827f461561fb0c86090411ac9b756a24a10dfd3d6c2aec0a115a88297",
   "specs/field-mission.md": "2b4ad2119f5964ed7e798991e7e818bf3af9ff7e9cfd6159980a76ca154621d3",
