@@ -235,8 +235,14 @@ if [ "$display" = xvfb ]; then
         key=$(grep "DATUM_KEY " "$log" | sed -n "${keys}p" | sed "s/.*DATUM_KEY //" | tr -cd "A-Za-z0-9_")
         # Held 0.2 s, as a player presses it: a script that watches a key
         # (the plan windows, M3.3) sees it down even at a low frame rate.
-        { xdotool mousemove 640 360 keydown "$key" && sleep 0.2 && xdotool keyup "$key"; } \
-          || echo "DATUM_KEYFAIL $key" >> "$out/keys.log"
+        # Button3 is the right mouse button, pressed the same way.
+        if [ "$key" = Button3 ]; then
+          { xdotool mousemove 640 360 mousedown 3 && sleep 0.2 && xdotool mouseup 3; } \
+            || echo "DATUM_KEYFAIL $key" >> "$out/keys.log"
+        else
+          { xdotool mousemove 640 360 keydown "$key" && sleep 0.2 && xdotool keyup "$key"; } \
+            || echo "DATUM_KEYFAIL $key" >> "$out/keys.log"
+        fi
       done
       # DATUM_CLICK <x> <y> [<name>]: a left click there (the title screen
       # buttons), and a capture <name> 3 s later: scripts stand still while
@@ -493,7 +499,7 @@ if [ "$display" = xvfb ]; then
     grep -q "DATUM_$check ok=true" "$log" || { echo "PERSISTENCE CHECK FAILED: $check"; status=1; }
   done
   # The pack status, the map and the pause menu open and close with their keys (M3.3).
-  for check in pack-survey map-survey pause pack-range map-return pause-exposed pause-refuge; do
+  for check in pack-survey map-survey map-rclick pause pack-range map-return pause-exposed pause-refuge; do
     grep -q "DATUM_MENU $check ok=true" "$log" || { echo "MENU CHECK FAILED: $check"; status=1; }
     grep -q "DATUM_MENU $check-closed ok=true" "$log" || { echo "MENU CHECK FAILED: $check-closed"; status=1; }
   done

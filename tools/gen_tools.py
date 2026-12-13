@@ -178,10 +178,11 @@ def records(fx, esm3):
     lo, hi = int(facao_dmg), int(-(-facao_dmg // 1))
     return [
         esm3.weap(PISTOL, model_path(PISTOL), "Pistol", TYPE_CROSSBOW, weight=1.0,
-                  chop=(pistol_dmg, pistol_dmg), reach=1.0),
-        esm3.weap(ROUND, model_path(ROUND), "Pistol round", TYPE_BOLT, weight=0.01, chop=(0, 0), reach=1.0),
+                  chop=(pistol_dmg, pistol_dmg), reach=1.0, icon=gen_hud.icon_ref("pistol")),
+        esm3.weap(ROUND, model_path(ROUND), "Pistol round", TYPE_BOLT, weight=0.01, chop=(0, 0), reach=1.0,
+                  icon=gen_hud.icon_ref("pistol_round")),
         esm3.weap(FACAO, model_path(FACAO), "Facão", TYPE_SHORT_BLADE, weight=0.8,
-                  chop=(lo, hi), slash=(lo, hi), thrust=(lo, hi), reach=1.0),
+                  chop=(lo, hi), slash=(lo, hi), thrust=(lo, hi), reach=1.0, icon=gen_hud.icon_ref("facao")),
         esm3.stat(BRUSH_CUT, model_path(BRUSH_CUT)),
         # M2.3: the base receiver in the pack, the deployed station's model when dropped.
         esm3.misc(BASE_ITEM, gen_kit.model_path("ds_base_station"), "Base receiver",

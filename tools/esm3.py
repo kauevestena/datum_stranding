@@ -88,15 +88,18 @@ def ligh(record_id, radius_units, rgb, flags=0):
 
 
 def weap(record_id, model, name, weapon_type, weight=1.0, value=0, health=60000, speed=1.0, reach=1.0,
-         chop=(0, 0), slash=(0, 0), thrust=(0, 0), flags=0):
+         chop=(0, 0), slash=(0, 0), thrust=(0, 0), flags=0, icon=None):
     """Weapon (and ammunition). WPDT: weight, value, type, health, speed, reach,
     enchantment, chop, slash and thrust (min, max), flags. Health is the
-    condition, high so a field tool never breaks in the slice."""
+    condition, high so a field tool never breaks in the slice. icon: path
+    under icons/ for the inventory (ITEX)."""
     wpdt = struct.pack("<fiHHffH6Bi", weight, value, weapon_type, health, speed, reach, 0,
                        *chop, *slash, *thrust, flags)
     assert len(wpdt) == 32
-    return record("WEAP", [sub("NAME", zstr(record_id)), sub("MODL", zstr(model)), sub("FNAM", zstr(name)),
-                           sub("WPDT", wpdt)])
+    subs = [sub("NAME", zstr(record_id)), sub("MODL", zstr(model)), sub("FNAM", zstr(name)), sub("WPDT", wpdt)]
+    if icon:
+        subs.append(sub("ITEX", zstr(icon)))
+    return record("WEAP", subs)
 
 
 def misc(record_id, model, name, icon, weight=1.0, value=0):
@@ -119,12 +122,14 @@ def bodypart(record_id, model, part, part_type=BODY_TYPE_CLOTHING):
                            sub("BYDT", bytes((part, 0, 0, part_type)))])
 
 
-def clot(record_id, model, name, clothing_type, parts, weight=0.0, value=0):
+def clot(record_id, model, name, clothing_type, parts, weight=0.0, value=0, icon=None):
     """Clothing. CTDT: type, weight, value, enchantment points. parts: the
     (INDX slot, male body part id) pairs it shows; a female wearer falls back
     to the male part. An empty name keeps it out of the engine's item lists."""
     subs = [sub("NAME", zstr(record_id)), sub("MODL", zstr(model)), sub("FNAM", zstr(name)),
             sub("CTDT", struct.pack("<ifHH", clothing_type, weight, value, 0))]
+    if icon:
+        subs.append(sub("ITEX", zstr(icon)))
     for index, body in parts:
         subs += [sub("INDX", bytes((index,))), sub("BNAM", zstr(body))]
     return record("CLOT", subs)

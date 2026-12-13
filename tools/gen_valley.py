@@ -497,7 +497,8 @@ def build_addon(fx):
         model = f"datum/ds_surveyor_{key}.dae"
         records.append(esm3.bodypart(f"ds_surveyor_{key}_body", model, esm3.BODY_GROIN))
         records.append(esm3.clot(f"ds_surveyor_{key}", model, "", esm3.CLOTHING_PANTS,
-                                 [(esm3.PART_GROIN, f"ds_surveyor_{key}_body")]))
+                                 [(esm3.PART_GROIN, f"ds_surveyor_{key}_body")],
+                                 icon=gen_hud.icon_ref("field_clothes")))
     records.append(esm3.scpt("EnableMenus", ENABLE_MENUS))
     records.append(esm3.ligh(REFUGE_LIGHT, int(REFUGE_LIGHT_RADIUS_M * UNITS_PER_METRE), (255, 236, 196)))
     refs = cell_refs(fx, heights)

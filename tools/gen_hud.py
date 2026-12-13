@@ -125,6 +125,23 @@ ITEM_ICONS = {
                                    polyline([(0.0, 0.55), (0.0, 0.3)]),
                                    polyline([(0.0, 0.3), (-0.7, -0.85)]), polyline([(0.0, 0.3), (0.7, -0.85)]),
                                    polyline([(0.0, 0.3), (0.0, -0.85)])),
+    # The pistol, side on, muzzle left: slide, grip and trigger guard.
+    "pistol": lambda: union(inside([(-0.85, 0.6), (0.7, 0.6), (0.7, 0.22), (-0.85, 0.22)]),
+                            inside([(0.22, 0.24), (0.7, 0.24), (0.85, -0.8), (0.38, -0.8)]),
+                            polyline([(-0.05, 0.22), (-0.05, -0.22), (0.26, -0.22)])),
+    # Three rounds standing side by side.
+    "pistol_round": lambda: union(*[union(inside([(cx - 0.17, 0.25), (cx + 0.17, 0.25), (cx + 0.17, -0.8),
+                                                  (cx - 0.17, -0.8)]),
+                                          inside([(cx - 0.17, 0.25), (cx + 0.17, 0.25), (cx, 0.75)]))
+                                    for cx in (-0.5, 0.0, 0.5)]),
+    # The facão: a long blade with a curved tip and a wrapped handle, diagonal.
+    "facao": lambda: union(inside([(-0.9, 0.55), (-0.55, 0.9), (0.32, 0.05), (0.08, -0.22)]),
+                           polyline([(0.0, -0.3), (0.4, 0.12)]),
+                           polyline([(0.24, -0.06), (0.8, -0.72)])),
+    # Field clothes (A03): a shirt.
+    "field_clothes": lambda: inside([(-0.3, 0.8), (-0.85, 0.45), (-0.65, 0.1), (-0.45, 0.25), (-0.45, -0.8),
+                                     (0.45, -0.8), (0.45, 0.25), (0.65, 0.1), (0.85, 0.45), (0.3, 0.8),
+                                     (0.0, 0.6)]),
 }
 
 

@@ -242,6 +242,12 @@ end
 
 I.UI.registerWindow('Map', function() want.map = true refresh() end, function() want.map = false refresh() end)
 I.UI.registerWindow('Stats', function() want.pack = true refresh() end, function() want.pack = false refresh() end)
+-- The engine's own inventory and spell windows carry English labels from the
+-- template's settings and would open over the map on a right click (L03). The
+-- pack page above lists what the surveyor carries, so they never show.
+local function never() end
+I.UI.registerWindow('Inventory', never, never)
+I.UI.registerWindow('Magic', never, never)
 
 -- Tab and M: open the window alone, switch from the other one, or close it.
 -- Out of a menu the engine's bindings fire the triggers below. In a menu the
