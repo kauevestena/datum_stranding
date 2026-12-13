@@ -69,6 +69,12 @@ jobs:
         run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out probe-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 900
       - name: A mission definition that fails its check starts no mission (N07)
         run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out content-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 60 --broken-content
+      # M6.7 (N03): the frame-time probe completes and reports. Software
+      # rendering here: exit 3 (the target missed) is expected and accepted;
+      # the measurement itself is the reference desktop's (M6.9).
+      - name: The frame-time probe runs (N03 harness, not a measurement)
+        if: matrix.locale == 'en'
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out perf-en --seconds 600 --perf || [ $? -eq 3 ]
       - name: Keep the logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -77,6 +83,8 @@ jobs:
           path: |
             probe-*/boot.log
             probe-*/markers.txt
+            perf-*/boot.log
+            perf-*/perf-report.txt
             probe-*/*.png
             content-*/boot.log
             content-*/*.png

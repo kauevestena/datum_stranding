@@ -442,7 +442,7 @@ The first M6 PR builds the thing a player unpacks, and checks it the way N01 ask
 - **Its own profile.** `play.sh` writes the profile's `openmw.cfg` for wherever the directory is, copies the settings once and runs the engine with `XDG_CONFIG_HOME` and `XDG_DATA_HOME` inside `DATUM_PROFILE` (default `~/.local/share/datum-stranding`). It never reads or writes `~/.config/openmw`, so an OpenMW installation on the same machine is neither needed nor touched.
 - **The check.** `tools/omw_probe.sh --package DIR` runs a probe on the package's engine, template, slice and domain, with nothing from the checkout but the probe scripts. `--offline` runs the engine in a network namespace of its own (`unshare -rn`, or through `sudo` where unprivileged namespaces are off, as on CI's Ubuntu 24.04), and fails rather than run online. On a package the probe also requires the content list exactly as shipped (`template.omwgame`, `datum.omwaddon`, `datum.omwscripts`, then the probe's) and that every resource the engine could not find is one of the template's eight known gaps (its weather meshes, energy-bar textures and `hu_male.dds`), none of the slice's. The probe's own settings now replace the package's resolution, window and locale lines instead of repeating them: the engine refuses a setting given twice (`duplicate setting: [Video] resolution x`), which ended the first packaged run at once.
 - **On CI.** The `package` job builds the package, unpacks its archive in another directory, checks the manifest and plays the Easy route on it offline, the delivery, debrief and reload included; it keeps the captures and, for 14 days, the archive.
-- **Not covered here.** The probes run muted (`--no-sound`), and CI and this container are not a clean desktop: audio in the shipping build and a launch on another machine stay for M6.7's fresh-profile runs. The main menu still showed the template's title and credits until M6.2.
+- **Not covered here.** The probes run muted (`--no-sound`), and CI and this container are not a clean desktop: audio in the shipping build and a launch on another machine stay for M6.9's fresh-profile runs. The main menu still showed the template's title and credits until M6.2.
 
 | Check | Result |
 | --- | --- |
@@ -475,7 +475,7 @@ The third M6 PR puts the engine's own text in Portuguese: the options window and
 - **The calendar.** The engine's Morrowind layer (`resources/vfs-mw`) replaces the English month and day names with that game's own. The slice ships `Calendar/en.yaml` with the engine's plain months and days over it, so no other world's calendar shows.
 - **Two languages listed.** The options window lists every language the engine finds a file for. The package leaves out the engine's German, French, Polish, Russian and Swedish files, so the list is English and Portuguese, as L01 asks. The engine names them in the current language ("inglês", "português (Brasil)"), not each in its own as L01 says: the list is the engine's. The engine also lists and stores the language in lower case (`pt_br`), from its file names. `play.sh` and the probe take `pt_br` as Portuguese, and CI tests that spelling.
 - **The check.** The title screen probe now also prints `OMWEngine`'s `SettingsWindow` and `SaveGameDenied` strings in its language, and opens Options for a capture. It fails unless they are `Opções` and `Não é possível salvar o jogo agora.` in Portuguese, and `Options` and `The game cannot be saved right now.` in English. The CI package job runs it for `en` and `pt_br` and runs `check_engine_l10n.py`. It also requires that the package offers only `en` and `pt_BR`.
-- **Left.** The Prefs page keeps the engine's own Difficulty slider, which is not the slice's difficulty (that one is in the pause menu, Esc); the engine offers no way to hide it. The native-speaker review of these strings is M6.7's.
+- **Left.** The Prefs page keeps the engine's own Difficulty slider, which is not the slice's difficulty (that one is in the pause menu, Esc); the engine offers no way to hide it. The native-speaker review of these strings is M6.9's.
 
 | Check | Result |
 | --- | --- |
@@ -542,6 +542,21 @@ The second M6.6 PR collects N02 and N06 as checks, and closes the one N06 case t
 | `busted` | 226 tests, with `repeatability_spec.lua` (4) and `save_integrity_spec.lua` (3). |
 | `--load --bump-save-version`, English and pt-BR | `DATUM_MISSION load refused reason=UNSUPPORTED_SAVE`; `DATUM_CONTENT_HUD shown=true text=This save is from another version of the game and cannot be continued. Start a new game. mission=none`, and in pt-BR `Este jogo salvo é de outra versão do jogo e não pode ser continuado. Comece um novo jogo.` [Captures](evidence/m6/save-refused-version.jpg). |
 | `--broken-content`, pt-BR | Still refused with its reason after the HUD's centre line was shared. |
+
+## M6.7 Frame-time measurement (13 December 2026)
+
+N03 asks for a median of at least 30 frames per second and a 95th-percentile frame time of at most 50 ms at 1280×720, over one forest traversal on Hard after a warm-up, on the reference desktop. M6.7 makes that measurement a probe the owner runs there. The number itself is M6.9's: this container and CI render in software.
+
+- **The run.** `tools/omw_probe.sh … --perf` starts a new game on Hard and picks the protagonist, then walks the road from the spawn to the forest edge as the warm-up. It then runs one traversal twice: the sheltered path, the final leg and the repeater path out to the broken repeater, and back the same way to the forest edge, about 395 m each time. The four ants of Hard patrol, see, pursue and strike as in play, so their cost is in the measurement. The surveyor's health is topped up after each hit, so no incapacitation moves the run off its path, and the two traversals stay the same.
+- **What it records.** While the world runs during a traversal, every frame's real duration (`core.getRealFrameDuration`). Each traversal prints its samples, seconds, median frame rate, 95th-percentile and slowest frame times, mean frame rate, stalls (frames over 100 ms) and distance (`DATUM_PERF traversal=N ok=…`). The run ends with `DATUM_PERF done ok=… worse_stalls=…`, which is true when the second traversal stalls more often than the first.
+- **The report.** `perf-report.txt` in the output directory adds what N03 asks to record: the date, the display mode, the OS and kernel, the CPU and its threads, the memory, the OpenGL vendor, renderer and version from the engine's log, the engine version, the video settings, the level and the warm-up time. A run that is not on `--display native` is marked as not an N03 measurement.
+- **The reference desktop.** `--display native` runs the engine on the machine's own display, graphics driver and sound, as a player has them. Offscreen and Xvfb runs force software OpenGL and no sound. On the package: `tools/omw_probe.sh --package DIR --perf --display native`.
+- **Exit codes.** 0 when the measurement completed and met the target, 3 when it completed and missed it, 1 when it did not complete. CI runs it on the English probe job and accepts 3.
+
+| Check | Result |
+| --- | --- |
+| `--perf`, offscreen, this container (llvmpipe, 4 threads) | Exit 3, as expected in software. Warm-up 39.8 s. Traversal 1: 1424 frames in 80.9 s, median 18.2 fps, 95th percentile 74.6 ms, slowest 200.0 ms, 3 stalls, 397 m. Traversal 2: 1421 frames in 80.3 s, median 18.3 fps, 95th percentile 73.6 ms, slowest 94.6 ms, no stall, 394 m. No sidestep was needed. Not an N03 measurement. |
+| `--perf --display native` with no desktop session | Refused with its reason, exit 2. |
 
 ## Candidate interfaces and required proofs
 

@@ -13,8 +13,10 @@
 # Options:
 #   --locale L        preferred locale: en (default) or pt_BR (pt_br as the
 #                     engine stores it after a choice in Options)
-#   --display MODE    offscreen (default, no capture) or xvfb (screenshots, and
-#                     the save and load checks, which need xdotool)
+#   --display MODE    offscreen (default, no capture), xvfb (screenshots, and
+#                     the save and load checks, which need xdotool) or native
+#                     (this machine's own display, graphics card and sound:
+#                     for --perf on the reference desktop)
 #   --seconds N       wall-clock limit for the engine (default 90)
 #   --out DIR         keep the profile, log and screenshots here (default: mktemp)
 #   --extra-data DIR  add one more data directory last (e.g. a font override)
@@ -34,12 +36,17 @@
 #   --bump-save-version with --load: the domain's save version raised by one,
 #                     so SAVE is from another version (M6.6, N06): the load
 #                     is refused, no mission runs and the player is told why
+#   --perf            run the frame-time probe instead (M6.7, N03): a new game
+#                     on Hard, a warm-up on the road, then one forest
+#                     traversal recorded twice; writes perf-report.txt with
+#                     this machine's OS, CPU, graphics and settings. Exits 3
+#                     when the measurement completed but missed N03's target
 #
 # Writes nothing outside the output directory. Exits 0 only when every
 # DATUM_* marker the probe promises is present and the domain self-test passed.
 set -euo pipefail
 
-usage() { sed -n '2,36p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,44p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 [ $# -ge 2 ] || usage
 package=""
 if [ "$1" = --package ]; then
@@ -48,7 +55,7 @@ else
   engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd)
 fi
 shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -61,6 +68,7 @@ while [ $# -gt 0 ]; do
     --menu) menu=1; shift ;;
     --broken-content) broken=1; shift ;;
     --bump-save-version) bump=1; shift ;;
+    --perf) perf=1; shift ;;
     --load) load=$2; shift 2 ;;
     *) usage ;;
   esac
@@ -150,6 +158,10 @@ if [ "$bump" = 1 ]; then
   sed -i 's/^content=probe.omwscripts$/content=content.omwscripts\ncontent=route.omwscripts/' "$out/config/openmw/openmw.cfg"
   mkdir -p "$out/stage/scripts" && echo "return 'easy'" > "$out/stage/scripts/route_level.lua"
 fi
+if [ "$perf" = 1 ]; then
+  sed -i 's/^content=probe.omwscripts$/content=perf.omwscripts/' "$out/config/openmw/openmw.cfg"
+fi
+case "$display" in offscreen|xvfb|native) ;; *) usage ;; esac
 if [ "$menu" = 1 ]; then
   [ "$display" = xvfb ] || { echo "--menu needs --display xvfb"; exit 2; }
   sed -i 's/^content=probe.omwscripts$/content=menu.omwscripts/' "$out/config/openmw/openmw.cfg"
@@ -189,6 +201,11 @@ fi
 run_engine() {
   XDG_CONFIG_HOME="$out/config" XDG_DATA_HOME="$out/data" LIBGL_ALWAYS_SOFTWARE=1 \
     timeout -k 5 "$seconds" $netns "$engine/openmw" $skipmenu --no-sound --no-grab > "$log" 2>&1 || true
+}
+# The reference desktop: its own graphics driver and its sound, as a player has them.
+run_native() {
+  XDG_CONFIG_HOME="$out/config" XDG_DATA_HOME="$out/data" \
+    timeout -k 5 "$seconds" $netns "$engine/openmw" $skipmenu --no-grab > "$log" 2>&1 || true
 }
 
 if [ "$display" = xvfb ]; then
@@ -236,6 +253,9 @@ if [ "$display" = xvfb ]; then
     done
     kill $pid 2>/dev/null || true; wait $pid 2>/dev/null || true
   ' _ "$log" "$out" bash -c "$(declare -f run_engine); out='$out' engine='$engine' seconds='$seconds' log='$log' netns='$netns' skipmenu='$skipmenu' run_engine"
+elif [ "$display" = native ]; then
+  [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] || { echo "--display native needs a desktop session (DISPLAY or WAYLAND_DISPLAY)"; exit 2; }
+  run_native
 else
   SDL_VIDEODRIVER=offscreen run_engine
 fi
@@ -252,6 +272,7 @@ if [ -n "$package" ]; then
   [ "$menu" = 1 ] && probe_scripts=menu.omwscripts
   [ "$broken" = 1 ] && probe_scripts=content.omwscripts
   [ "$bump" = 1 ] && probe_scripts="content.omwscripts route.omwscripts"
+  [ "$perf" = 1 ] && probe_scripts=perf.omwscripts
   loaded=$(sed -n 's/.*Loading content file \(.*\)$/\1/p' "$log" | tr '\n' ' ')
   want="builtin.omwscripts template.omwgame datum.omwaddon datum.omwscripts $probe_scripts "
   echo "content:         $loaded"
@@ -302,6 +323,40 @@ if [ "$menu" = 1 ]; then
     echo "TITLE SCREEN RESOURCES MISSING"; status=1
   fi
   exit $status
+fi
+
+if [ "$perf" = 1 ]; then
+  # N03: the measurement, with what it was measured on (roadmap, nonfunctional
+  # acceptance). Only a run on the reference desktop counts: offscreen and
+  # Xvfb runs use software rendering and check the probe, not the game.
+  report="$out/perf-report.txt"
+  {
+    echo "Datum Stranding frame-time measurement (N03)"
+    echo "date:        $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    echo "display:     $display$( [ "$display" = native ] || echo ' (software rendering: not an N03 measurement)')"
+    echo "os:          $(. /etc/os-release 2>/dev/null && echo "${PRETTY_NAME:-unknown}"), kernel $(uname -r)"
+    echo "cpu:         $(sed -n 's/^model name[[:space:]]*: //p' /proc/cpuinfo | head -n 1), $(nproc) threads"
+    echo "memory:      $(awk '/^MemTotal/ {printf "%.1f GiB", $2 / 1048576}' /proc/meminfo)"
+    for k in Vendor Renderer Version; do
+      printf '%-13s%s\n' "gl ${k,,}:" "$(sed -n "s/.*OpenGL $k: //p" "$log" | head -n 1)"
+    done
+    echo "engine:      $(tr '\n' ' ' < "$engine/resources/version")"
+    echo "settings:    $(grep -E '^(resolution [xy]|window mode|vsync mode|framerate limit|viewing distance|antialiasing) = ' "$out/config/openmw/settings.cfg" | tr '\n' ';' | sed 's/;$//; s/;/; /g')"
+    echo "level:       $(sed -n 's/.*DATUM_PERF start level=\([a-z]*\).*/\1/p' "$log" | head -n 1)"
+    echo "warm-up:     $(sed -n 's/.*DATUM_PERF warmup done seconds=\([0-9.]*\).*/\1 s/p' "$log" | head -n 1)"
+    sed -n 's/.*DATUM_PERF \(traversal=[0-9] ok=.*\)$/\1/p' "$log"
+    sed -n 's/.*DATUM_PERF \(done .*\)$/\1/p' "$log"
+  } > "$report"
+  cat "$report"
+  status=0
+  for n in 1 2; do
+    grep -q "DATUM_PERF traversal=$n ok=" "$log" || { echo "TRAVERSAL $n NOT RECORDED"; status=1; }
+  done
+  grep -q 'DATUM_PERF done ok=\(true\|false\) target=' "$log" || { echo "MEASUREMENT DID NOT COMPLETE: $(grep -o 'DATUM_PERF done.*' "$log")"; status=1; }
+  if grep -q 'DATUM_PERF done .*worse_stalls=true' "$log"; then echo "STALLS WORSE ON THE SECOND TRAVERSAL"; fi
+  [ "$status" = 0 ] || exit $status
+  if grep -q 'DATUM_PERF done ok=true' "$log"; then echo "N03 TARGET MET ($display)"; exit 0; fi
+  echo "N03 TARGET MISSED ($display)"; exit 3
 fi
 
 if [ "$bump" = 1 ]; then
