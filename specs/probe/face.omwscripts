@@ -1,0 +1,3 @@
+PLAYER: scripts/face_probe.lua
+GLOBAL: scripts/face_global.lua
+CUSTOM: scripts/face_actor.lua
