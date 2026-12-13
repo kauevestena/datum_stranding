@@ -29,6 +29,8 @@ The numbers and layout in [the mission fixture](fixtures/relay-01.json) are prot
 
 **Debrief consequence.** The debrief explains the first of these that happened in the run: (1) a LOW_QUALITY rejection at the P04 patch, then a success one step away: obstruction matters, not distance alone; (2) an OUT_OF_RANGE reading: corrections have a footprint separate from the refuge; (3) otherwise, the longest baseline produced the poorest precision; (4) always appended: the reference-bias note from the [survey model](survey-model.md#geometry-and-decision-rules).
 
+**Checkpoints in later missions.** Most missions keep F08's rule: a surveyor brought down starts the mission over from its checkpoint ([Q07](open-questions.md)). Special missions, the final one among them, add a few checkpoints between their stages, each restored like the active-base checkpoint.
+
 **Report fields in this slice.** Delivery needs all five points, so completion is always 100 % here. The rover and weapons cannot be dropped and the base stays installed, so both returned-equipment flags are true. Both fields stay in the report for later missions.
 
 ## Space, art and sound
