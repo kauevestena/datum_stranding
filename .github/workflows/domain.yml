@@ -22,6 +22,8 @@ jobs:
         run: python3 tools/gen_valley.py --check
       - name: Check packaged media against the asset ledger
         run: python3 tools/check_assets.py
+      - name: Check the swap models keep the base station's sockets (asset swap)
+        run: python3 tools/gen_swap.py --check
       - name: Validate the mission content before play (N07)
         run: luajit tools/check_content.lua
       - name: Check the string tables (N08)

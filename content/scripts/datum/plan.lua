@@ -329,7 +329,7 @@ return {
       if debrief then
         lines = {}
         for _, col in ipairs({ debrief.left, debrief.right }) do
-          for _, l in ipairs(col) do lines[#lines + 1] = { key = l.key, args = l.args, text = lineText(l) } end
+          for _, l in ipairs(col) do lines[#lines + 1] = { key = l.key, args = l.args, sub = l.sub, text = lineText(l) } end
         end
       end
       return { showing = showing, pack = pack, objectives = objectives, marks = marks,

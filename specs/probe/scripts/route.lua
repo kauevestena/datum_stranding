@@ -638,12 +638,19 @@ end
 local function debriefFigures()
   local v = interfaces.DatumPlan and interfaces.DatumPlan.view()
   if not v or v.showing ~= 'debrief' or not v.debrief then return nil end
-  local f = { lines = #v.debrief, fence = 0, alt = '-', altGood = 0, altLongest = 0, accepted = 0, gender = '-' }
+  local f = { lines = #v.debrief, fence = 0, alt = '-', altGood = 0, altLongest = 0, accepted = 0, gender = '-',
+    points = {} }
   for _, l in ipairs(v.debrief) do
     if l.key == 'report.fenceLine' then f.fence = l.args.length end
     if l.key == 'report.planning' then f.alt, f.altGood, f.altLongest = l.args.alt, l.args.altGood, l.args.altLongest end
     if l.key == 'report.completion' then f.accepted = l.args.accepted end
     if l.key == 'story.closing' then f.gender = l.args.gender end
+    -- Each accepted point's precision, baseline and class: the survey
+    -- results a run on other models must repeat (asset swap check).
+    if l.key:find('^report%.point%.') then
+      f.points[#f.points + 1] = ('%s:%.1f/%.1f/%.2f/%s'):format(l.args.point, l.args.h, l.args.v, l.args.d,
+        tostring(l.sub and l.sub.class))
+    end
   end
   f.sig = ('%.1f|%s|%d|%.1f|%d|%d|%s'):format(f.fence, f.alt, f.altGood, f.altLongest, f.accepted, f.lines, f.gender)
   -- M6.4: every line rendered in the language of the moment: text, not its
@@ -692,6 +699,7 @@ local function deliveryStep()
           'fence=%.1f alt=%s altGood=%d altLongest=%.1f accepted=%d lines=%d gender=%s unrendered=%d',
           f.fence, f.alt, f.altGood, f.altLongest, f.accepted, f.lines, f.gender, f.unrendered)
         log('delivery title %s', f.title)
+        log('delivery points %s', table.concat(f.points, ','))
         d.first, d.journal = f.sig, journalIds()
         print('DATUM_KEY Tab')
         deliveryNext('close')
