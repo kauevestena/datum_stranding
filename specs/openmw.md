@@ -626,6 +626,34 @@ The asset pipeline's acceptance asks for a generic head and one equipment model 
 
 [Captures](evidence/m6/asset-swap.jpg): the installation on the game's own models (left) and on the replacements (right).
 
+## A02 Facial feasibility (13 December 2026)
+
+The asset pipeline asks for a generic head to be tested on the pinned engine before any facial work: import, body attachment, head movement, blink, jaw and at least one expression, with unsupported operations logged ([facial pipeline](asset-pipeline.md#facial-pipeline-and-feasibility-experiment)). Nothing from this test ships.
+
+- **The test head.** `tools/gen_face_test.py OUT` writes the test files and a test addon `face_test.omwaddon`, over the template:
+  - `ds_face_test` is a generic bust rigged through `tools/rigkit.py`, like the mutant ant. It has bones for the skull, the chin, both upper eyelids, both brows and both mouth corners.
+  - Its groups are `idle`, `blink`, `turn`, `talk` and `smile`. The smile is the expression: mouth corners up and out, brows up, a slight squint.
+  - `ds_face_morph` is a skull with one COLLADA morph target, 1.4 times as tall, and an animation of the target's weight. The addon carries it as a static and as a creature.
+- **The probe.** `tools/omw_probe.sh --face OUT` (Xvfb) spawns the heads in front of a fixed camera.
+  - It plays each group from Lua (`openmw.animation`), freezes it at its peak and captures it.
+  - It plays `talk` live and logs its time advancing.
+  - It captures the morph heads at four moments.
+  - It requires every group to be found and played. The captures are judged by eye.
+
+| Operation | Result in OpenMW 0.51.0 |
+| --- | --- |
+| Import | The rigged COLLADA bust loads as a creature with its text keys, like the ant. The engine warns that the bust lacks the default creature animations' clavicle and spine bones, as it does for the ant, and nothing else. |
+| Body attachment | Shown by A03, not by this bust: each surveyor's head is part of a skinned body bound to the template skeleton by bone name. Facial bones would have to be in the actor's own skeleton and keyed in its clips. The template's player skeleton has none. |
+| Head movement | Works. `turn` turns the head 35° each way. |
+| Blink | Works with eyelid bones. The lids close most of the way over the eyes. |
+| Jaw | Works. `talk` opens and closes the jaw, and the live run advanced through the group (`DATUM_FACE time group=talk t=8.03 playing=true`). |
+| Expression | Works. `smile` raises the mouth corners and the brows and narrows the eyes. |
+| Bone names | First named `Head` and `Jaw`, neither bone took its keys: the head did not turn and the jaw did not open, while the lids and brows parented to them moved. Renamed `Skull` and `Chin`, both did. The engine looks up a node named `Head` itself; this test did not trace which use overrode the keys. A facial rig for this engine avoids those two names. |
+| `idle` | The engine plays a creature's `idle` itself, so a script that freezes `idle` does not hold it. The checks freeze `blink` instead. |
+| Morph targets | Unsupported. The COLLADA morph model loads and shows its base shape, as a static and as an actor with a group over its weight animation. The weight never moved in four captures over several seconds. Facial animation in this engine is skeletal. |
+
+**Conclusion.** Skeletal facial animation of a generic head works in the pinned engine: head turn, blink, jaw and an expression, played from Lua. Morph-target faces do not. The surveyors keep their neutral generic heads, as the asset pipeline allows for M6. A facial rig would mean facial bones in the actor's skeleton and every clip keyed for them, and the over-the-shoulder camera rarely shows the face. [Captures](evidence/a02/face-test.jpg).
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

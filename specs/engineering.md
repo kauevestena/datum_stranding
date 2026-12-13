@@ -57,6 +57,7 @@ tools/
   gen_tools.py          generated field tools (pistol, rounds, facão) and the cut brush: meshes, textures, WEAP records
   gen_body.py           the two surveyors' bodies from the template's CC0 body: clothes, hair, reshaping (needs the suite; A03)
   gen_swap.py           replacement head and base station for the asset swap check, as extra data (asset pipeline acceptance)
+  gen_face_test.py      a rigged generic test head and a morph-target head for the facial feasibility probe (A02; not shipped)
   gen_audio.py          generated sound cues: the hunch hiss, pre-panned in 8 directions (stdlib Python)
   gen_hud.py            generated HUD icons, bars and the hunch atlas (arc and chevron in 24 directions)
   meshkit.py            procedural mesh primitives and the COLLADA writer

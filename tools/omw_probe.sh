@@ -41,12 +41,17 @@
 #                     traversal recorded twice; writes perf-report.txt with
 #                     this machine's OS, CPU, graphics and settings. Exits 3
 #                     when the measurement completed but missed N03's target
+#   --face DIR        run the facial feasibility probe instead (asset pipeline
+#                     A02; needs xvfb): DIR from tools/gen_face_test.py holds a
+#                     generic rigged head and a morph-target head, loaded with
+#                     their test addon; each facial group is played, frozen
+#                     and captured. Not part of the game or of CI
 #
 # Writes nothing outside the output directory. Exits 0 only when every
 # DATUM_* marker the probe promises is present and the domain self-test passed.
 set -euo pipefail
 
-usage() { sed -n '2,44p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,49p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 [ $# -ge 2 ] || usage
 package=""
 if [ "$1" = --package ]; then
@@ -55,7 +60,7 @@ else
   engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd)
 fi
 shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -69,11 +74,18 @@ while [ $# -gt 0 ]; do
     --broken-content) broken=1; shift ;;
     --bump-save-version) bump=1; shift ;;
     --perf) perf=1; shift ;;
+    --face) face=$(cd "$2" && pwd); shift 2 ;;
     --load) load=$2; shift 2 ;;
     *) usage ;;
   esac
 done
 repo=$(cd "$(dirname "$0")/.." && pwd)
+if [ -n "$face" ]; then
+  # The test head's models, textures and addon are the run's extra data.
+  [ "$display" = xvfb ] && [ -z "$extra" ] && [ -z "$package" ] || { echo "--face needs --display xvfb, a source tree and no --extra-data"; exit 2; }
+  [ -f "$face/face_test.omwaddon" ] || { echo "NO face_test.omwaddon IN $face (run tools/gen_face_test.py)"; exit 2; }
+  extra=$face
+fi
 [ -n "$out" ] || out=$(mktemp -d)
 mkdir -p "$out/config/openmw" "$out/data" "$out/stage"
 out=$(cd "$out" && pwd)
@@ -160,6 +172,10 @@ if [ "$bump" = 1 ]; then
 fi
 if [ "$perf" = 1 ]; then
   sed -i 's/^content=probe.omwscripts$/content=perf.omwscripts/' "$out/config/openmw/openmw.cfg"
+fi
+if [ -n "$face" ]; then
+  sed -i 's/^content=probe.omwscripts$/content=face.omwscripts/' "$out/config/openmw/openmw.cfg"
+  sed -i 's/^content=datum.omwaddon$/content=datum.omwaddon\ncontent=face_test.omwaddon/' "$out/config/openmw/openmw.cfg"
 fi
 case "$display" in offscreen|xvfb|native) ;; *) usage ;; esac
 if [ "$menu" = 1 ]; then
@@ -363,6 +379,21 @@ if [ "$perf" = 1 ]; then
   [ "$status" = 0 ] || exit $status
   if grep -q 'DATUM_PERF done ok=true' "$log"; then echo "N03 TARGET MET ($display)"; exit 0; fi
   echo "N03 TARGET MISSED ($display)"; exit 3
+fi
+
+if [ -n "$face" ]; then
+  # Every facial group was found on the test head and played; the captures
+  # are judged by eye (asset pipeline: visual checks recorded separately).
+  status=0
+  for g in blink turn talk smile; do
+    grep -q "DATUM_FACE play $g has=true" "$log" || { echo "FACE GROUP NOT PLAYED: $g"; status=1; }
+  done
+  grep -q 'DATUM_FACE time group=talk t=[0-9.]* playing=true' "$log" || { echo "FACE TALK DID NOT RUN"; status=1; }
+  for shot in face-open face-blink face-turn face-turn-b face-talk face-smile face-morph-a face-morph-b face-morph-c face-morph-d; do
+    [ -s "$out/$shot.png" ] || { echo "NO CAPTURE: $shot"; status=1; }
+  done
+  [ "$status" = 0 ] && echo "FACE PROBE DONE: compare $out/face-*.png"
+  exit $status
 fi
 
 if [ "$bump" = 1 ]; then
