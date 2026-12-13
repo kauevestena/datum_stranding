@@ -40,6 +40,8 @@ local pending = nil      -- the pick sent to the mission, until it answers
 local element = nil
 local BODY = { masc = 'ds_surveyor_a', fem = 'ds_surveyor_b' }   -- the body each surveyor wears
 local worn = nil         -- the body last put on, for the log
+local off = 0            -- seconds the chosen body has been off
+local SETTLE = 0.25      -- off this long before it goes back on
 
 local function text(props)
   props.textColor = props.textColor or WHITE
@@ -102,13 +104,18 @@ local function onFrame()
 end
 
 -- Wear the chosen surveyor's body whenever it is in the pack and not on
--- (after the choice, a load, or the engine's inventory taking it off).
-local function onUpdate()
+-- (after the choice, a load, or the engine's inventory taking it off). A
+-- script that sets the whole equipment drops it; it goes back on once it has
+-- been off for SETTLE, so the equipment it is added to has taken that change.
+local function onUpdate(dt)
   local id = gender and BODY[gender]
   if not id then return end
   local SLOT = types.Actor.EQUIPMENT_SLOT
   local on = types.Actor.getEquipment(self, SLOT.Pants)
-  if on and on.recordId == id then return end
+  if on and on.recordId == id then off = 0 return end
+  off = off + dt
+  if worn and off < SETTLE then return end
+  off = 0
   local item = types.Actor.inventory(self):find(id)
   if not item then return end
   local eq = types.Actor.getEquipment(self)
