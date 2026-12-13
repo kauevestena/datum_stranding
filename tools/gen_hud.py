@@ -194,8 +194,45 @@ def hunch_atlas():
     return png_rgba(SIZE * HUNCH_CELLS, SIZE * 2, rows)
 
 
+# The engine's inventory frames a worn item with this texture; the template
+# has none, and each surveyor wears their body from the start (A03).
+EQUIP_FRAME = "textures/menu_icon_equip.dds"
+
+
+def dds_rgba(width, height, rows):
+    """Uncompressed 32-bit DDS (BGRA, no mipmaps) from RGBA rows, top row first."""
+    import struct
+    pf = struct.pack("<II4sIIIII", 32, 0x41, b"\0\0\0\0", 32, 0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000)
+    head = struct.pack("<IIIIIII", 124, 0x100F, height, width, width * 4, 0, 0) + b"\0" * 44 + pf
+    head += struct.pack("<IIIII", 0x1000, 0, 0, 0, 0)
+    data = bytearray()
+    for row in rows:
+        for x in range(width):
+            r, g, b, a = row[4 * x:4 * x + 4]
+            data += bytes((b, g, r, a))
+    return b"DDS " + head + bytes(data)
+
+
+def equip_frame():
+    """A thin amber border over a faint dark fill, the HUD's palette."""
+    rows = []
+    for y in range(SIZE):
+        row = bytearray()
+        for x in range(SIZE):
+            edge = min(x, y, SIZE - 1 - x, SIZE - 1 - y)
+            if edge < 2:
+                row += bytes((222, 186, 92, 255))
+            elif edge < 3:
+                row += bytes((120, 98, 48, 200))
+            else:
+                row += bytes((222, 186, 92, 40))
+        rows.append(bytes(row))
+    return dds_rgba(SIZE, SIZE, rows)
+
+
 def textures():
     out = {tex_path(name): icon(test) for name, test in shapes().items()}
+    out[EQUIP_FRAME] = equip_frame()
     out[tex_path("hunch")] = hunch_atlas()
     # A solid white square for bars and panels, tinted by the HUD.
     out[tex_path("white")] = png_rgba(4, 4, [bytes((255, 255, 255, 255)) * 4] * 4)
