@@ -46,7 +46,7 @@ The report shows active seconds at each level and the lowest level used. The ter
 
 All intermediate values are below 2⁴⁷, so Lua doubles compute them exactly. `trapSelectionCases` in the fixture give the expected IDs for epochs 0–2.
 
-**Effect.** A trap triggers when the player's horizontal distance to its center is ≤ 1.0 m. It deals 40 damage, immobilises the player for 2 s (no movement and no dodge, though the camera still turns), makes a 30 m noise that draws creatures, shows SNARED and is then spent until the next selection. Damage that would take the last health incapacitates, as a creature's blow does. Damage interrupts any timed action. A trap never fires while the player is protected (traps are never inside the refuge).
+**Effect.** A trap triggers when the player's horizontal distance to its center is ≤ 1.0 m. It deals 40 damage, immobilises the player for 5 s (no movement and no dodge, though the camera still turns), makes a 30 m noise that draws creatures, shows SNARED and is then spent until the next selection. Damage that would take the last health incapacitates, as a creature's blow does. Damage interrupts any timed action. A trap never fires while the player is protected (traps are never inside the refuge).
 
 ## The hunch
 

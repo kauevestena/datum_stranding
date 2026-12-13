@@ -155,7 +155,7 @@ return {
         ["minFromClearingCenterM"] = 23,
         ["minFromMarkM"] = 6,
       },
-      ["immobiliseSeconds"] = 2,
+      ["immobiliseSeconds"] = 5,
       ["seedSalt"] = 1009,
       ["triggerRadiusM"] = 1,
     },

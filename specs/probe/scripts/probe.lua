@@ -1150,7 +1150,7 @@ local function trapSteps(steps)
       health.current = health.base
       self.controls.movement = 1
     end, done = function() return missionEv.TRAP_TRIGGERED ~= nil end })
-  table.insert(steps, { dur = 3.0, start = function()
+  table.insert(steps, { dur = def.encounter.trap.immobiliseSeconds + 1.0, start = function()
       snare.t0, snare.at0 = missionEv.TRAP_TRIGGERED or t, here()
       dodges = {}
       input.activateTrigger('Jump')
