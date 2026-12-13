@@ -162,7 +162,7 @@ The last M0b PR. `content/scripts/datum/mission.lua`, a global script, owns the 
 
 | Item | Owner and milestone |
 | --- | --- |
-| The workstation capture, the reference hardware (Q06) and the L02 result | Project owner, before M6. |
+| The workstation capture, the reference hardware (Q06, decided: the owner's desktop) and the L02 result | Project owner, before M6. |
 | Saves after delivery (saves after the acceptances passed in [M3.2](#m32-paths-and-clues-5-december-2026)). Every mark is outside the refuge, so no manual save falls during an occupation; a load discards one (domain tests). | M5. |
 | The engine's generic refusal line beside the slice's ([M2.2](#m22-rtk-panel-and-field-hud-5-december-2026)), and record names (the tools in the inventory, the creature's tooltip, the clue props) that are not localized | M6, with the language review. |
 | Traps and the hunch arc | M4b. |

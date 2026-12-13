@@ -50,7 +50,7 @@ python3 tools/check_assets.py   # content/ against the asset ledger
 
 To boot the engine with the probe, see [reproduce the probe](specs/openmw.md#reproduce-the-probe).
 
-To build the playable Linux package from the pinned engine and template, run `tools/package.sh ENGINE_DIR SUITE_DIR --tar`, then start `dist/datum-stranding/play.sh` (see [M6.1](specs/openmw.md#m61-package-and-standalone-check-11-december-2026)).
+To build the playable Linux package from the pinned engine and template, run `tools/package.sh ENGINE_DIR SUITE_DIR --tar`, then start `dist/datum-stranding/play.sh` (see [M6.1](specs/openmw.md#m61-package-and-standalone-check-11-december-2026)). The target minimum is a low-end modern Linux x86_64 machine: a 4-core CPU from about 2018 on, integrated graphics of the Intel Iris Xe or AMD Radeon 680M class with current drivers, and 8 GB of RAM ([Q06](specs/open-questions.md)).
 
 ## License
 
