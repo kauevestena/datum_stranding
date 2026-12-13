@@ -6,7 +6,6 @@ Decisions that belong to the project owner. Each pending question has a working 
 
 | ID | Question | Working default | Decide by |
 | --- | --- | --- | --- |
-| Q08 | Should creatures later set traps live, in view of the player, rather than only at the start of an attempt? | No in the slice. Traps are selected at attempt start or restore. | After the M4b playtest |
 | Q09 | Are trap damage (40), immobilisation (2 s), the hunch timing (1.0 s ahead, 1.5 m minimum) and disarming (5 s by hand within 2.0 m, one pistol hit) right? | Values in [encounter tuning](encounter-tuning.md). | After the M4b playtest |
 
 ## Decided
@@ -21,6 +20,7 @@ Decisions that belong to the project owner. Each pending question has a working 
 | Q10 | What should the hunch be called in game? | **The hunch** / **pressentimento** (decided 13 December 2026). The name stays original to this game. |
 | Q06 | Which machine is the reference hardware for N03? | The owner's own desktop runs the N03 measurement and the sign-off runs; `perf-report.txt` records what it is. The stated minimum is a low-end modern Linux machine: x86_64, a 4-core CPU from about 2018 on, integrated graphics of the Intel Iris Xe or AMD Radeon 680M class with current drivers, and 8 GB of RAM. The owner's desktop is well above it, so a pass there does not prove the minimum (decided 13 December 2026). |
 | Q07 | Should incapacitation after activation keep losing every observation (the active-base checkpoint is never updated)? | Yes. In most missions a surveyor brought down mid-mission starts it over from its checkpoint, and every point recorded since is lost (F08). Relay Valley is such a mission and keeps its two checkpoints: the road entry and the active base. Special missions, the final one among them, get a few more checkpoints between their stages, placed when each is designed (decided 13 December 2026). |
+| Q08 | Should creatures later set traps live, in view of the player, rather than only at the start of an attempt? | No. Creatures always set traps out of the player's sight, in every mission. Nobody ever sees a snare being made, so how such seemingly mindless creatures manage it is part of [the mystery](world-and-story.md#the-mystery) (decided 13 December 2026). |
 | Q11 | What caused the catastrophe? | Mankind's abuse of the Earth. Nature grew tired, the planet severed the head of the cornucopia, and insects killed by pollution rose at once as mutant zombie creatures. Full text and theme in the [canon](world-and-story.md#canon-writers-only), revealed to players only through clues. |
 | Q12 | What is the first community called? | **The White Dovers** / **Pombas Brancas**. The name is ironic: they protect mankind, and most people are innocent, but mankind as a whole is the villain. |
 | Q13 | What is the pt-BR title? | **DS: Crepúsculo da Agrimensura.** |
