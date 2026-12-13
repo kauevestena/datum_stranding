@@ -606,6 +606,26 @@ In play, the right mouse button opens the engine's interface mode with every win
 | Full engine probe, English | Exit 0. `DATUM_MENU map-rclick ok=true mode=Interface objectives=DONE,CURRENT,PENDING` 0.3 s after the M visit closed, and `map-rclick-closed ok=true keys=Button3,Escape` with nothing fired. The map showed alone, [capture](evidence/m6/right-click.jpg). Every other check passed. |
 | Assets | `check_assets` matches 156 files; `gen_valley --check` matches 103. [Icon sheet](evidence/m6/inventory-icons.png). |
 
+## Asset swap: a head and the base station (13 December 2026)
+
+The asset pipeline's acceptance asks for a generic head and one equipment model to be swapped without changing the mission or domain logic or the saved IDs, with socket alignment, collision and survey results unchanged ([asset pipeline](asset-pipeline.md#milestone-integration-and-acceptance)).
+
+- **The replacements.** `tools/gen_swap.py OUT` writes two files into a data directory the engine loads after the game's own (`omw_probe.sh --extra-data OUT`). The game's files and records stay as they are.
+  - The second surveyor's body, head and hair included, is replaced by the first surveyor's mesh. The record and the item the mission equips are still `ds_surveyor_b`.
+  - The base station's tripod is replaced by a pole on a bipod, with no battery case. It keeps `tools/gen_kit.py`'s asset interface: `socket_mark` at the origin, on the B01 mark, and `socket_arp` at the fixture's antenna height above it. It also keeps the same slim collision column at the centre.
+- **Checks.**
+  - `gen_swap.py --check` compares the replacement's sockets with the game's base station, and CI runs it.
+  - The route probe now logs each accepted point's horizontal and vertical precision, baseline and class from the debrief (`DATUM_ROUTE delivery points`), so runs can be compared.
+  - The plan view passes each debrief line's class key through to read that.
+
+| Check | Result |
+| --- | --- |
+| Easy route, game's own models, twice | Exit 0 both times. `P01:13.0/23.1/50.58/GOOD, P02:28.0/48.0/100.39/USABLE, P03:31.0/53.0/149.94/USABLE, P04:19.0/33.0/150.13/GOOD, P05:33.6/57.3/192.55/USABLE`, then `P01:13.0/23.0/50.36/GOOD`, `P02 … 100.07`, `P03 … 150.38`, `P04 … 150.14`, `P05 … 192.78`. |
+| Easy route, swapped models | Exit 0 in 177 s, against 178 s. `DATUM_ROUTE body ok=true body=ds_surveyor_b`, the same before and after the reload, and `delivery reload ok=true same=true`. The debrief figures are the same: `fence=110.0 alt=A01 altGood=5 altLongest=96.2 accepted=5`. The points: `P01:13.0/23.0/50.26/GOOD, P02:28.0/48.0/100.19/USABLE, P03:31.0/53.0/150.29/USABLE, P04:19.0/33.0/150.20/GOOD, P05:33.6/57.3/192.66/USABLE`. |
+| What that shows | Every class is the same. Every precision matches to within 0.1 mm. The baselines differ by up to 0.35 m, as they do between two runs on the game's own models: the route stands at a slightly different spot within each mark's dwell tolerance each run. The route installed the base at B01, walked around and past the replacement, observed all five points and delivered without getting stuck. The capture shows the pole's antenna at the tripod's height over the mark. |
+
+[Captures](evidence/m6/asset-swap.jpg): the installation on the game's own models (left) and on the replacements (right).
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |
