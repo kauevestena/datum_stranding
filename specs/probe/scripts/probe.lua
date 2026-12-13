@@ -1657,6 +1657,14 @@ local function surveySteps(steps)
           return table.concat(v.objectives, ',') == 'DONE,CURRENT,PENDING' and v.coverageActive
             and allMarks(v, 'PENDING'), mapDetail(v)
         end })
+      -- A right click opens every window the interface mode allows: the
+      -- engine's inventory and spell windows are replaced (L03), so the map
+      -- shows alone, as M opens it. The capture shows nothing over it.
+      visitStep(steps, { label = 'map-rclick', key = 'Button3', which = 'map', keys = { 'Escape' }, shot = 'plan-rclick',
+        check = function(v, mode)
+          return mode == 'Interface' and table.concat(v.objectives, ',') == 'DONE,CURRENT,PENDING',
+            'mode=' .. tostring(mode) .. ' ' .. mapDetail(v)
+        end })
       visitStep(steps, { label = 'pause', key = 'Escape', which = 'menu', keys = { 'Escape' },
         check = function(_, mode) return mode == 'MainMenu', 'mode=' .. tostring(mode) end })
     end

@@ -592,6 +592,20 @@ Until now both surveyors had the template's player body, a bare blue mannequin. 
 
 [Captures](evidence/a03/surveyors.jpg) and [model sheet](evidence/a03/surveyors-sheet.png).
 
+## L03 The right click shows the game's map alone (13 December 2026)
+
+In play, the right mouse button opens the engine's interface mode with every window it allows. Until now that meant the engine's inventory and spell windows, both with English labels from the template's game settings even in Portuguese, under the game's own map. Item names would have shown there in English too. The map's own key opens it alone.
+
+- **The change.** `scripts/datum/plan.lua` already replaces the engine's `Map` and `Stats` windows with the map and the pack status. It now also registers the engine's `Inventory` and `Magic` windows with handlers that show nothing. A right click shows the map alone, as M does, in either language. The pack page lists what the surveyor carries, so nothing is lost. The bodies' re-equip and drop-return logic (A03) stays, in case an engine path still reaches the inventory.
+- **Icons.** Every item the player carries now has an icon of its own, in case an engine window shows one: the pistol, the rounds, the facão and the field clothes (the two bodies). They are white silhouettes in the style of the existing tool icons, written by `tools/gen_hud.py`, and the records carry them as `ITEX` (`tools/esm3.py`).
+- **Checks.** The full probe presses the right mouse button on the first mark (key `Button3` in the wrapper's key list), requires `DATUM_MENU map-rclick` (interface mode, the map showing with the same objectives as after M), and captures `plan-rclick`. Escape closes it, and `map-rclick-closed` requires that nothing fired meanwhile.
+
+| Check | Result |
+| --- | --- |
+| Scratch probe, before the change, Portuguese | The right click opened the interface mode. The engine's inventory (All, Weapon, Apparel, Magic, Misc, `Armor: 0`) and its spell window (Delete) showed beside and under the game's map. |
+| Full engine probe, English | Exit 0. `DATUM_MENU map-rclick ok=true mode=Interface objectives=DONE,CURRENT,PENDING` 0.3 s after the M visit closed, and `map-rclick-closed ok=true keys=Button3,Escape` with nothing fired. The map showed alone, [capture](evidence/m6/right-click.jpg). Every other check passed. |
+| Assets | `check_assets` matches 156 files; `gen_valley --check` matches 103. [Icon sheet](evidence/m6/inventory-icons.png). |
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |
