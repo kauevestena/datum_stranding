@@ -4,6 +4,8 @@ A modern, third-person survival surveying game set in a dark post-apocalyptic wo
 
 Civilisation ended the day dead insects rose as mutant, man-sized creatures, and nobody knows why. The Earth gives less since then. The satellites and their unmanned control centres still work, for now. Fence material is so scarce that every community boundary must be surveyed and optimised, so surveyors are the heroes humanity depends on, and you are one of the last. Along the way you learn real GNSS surveying and find clues about what happened. The game is bilingual, English (default) and Brazilian Portuguese, and is aimed at players aged 16 and over.
 
+The game is played in third person only. From the first frame of a new game, a load or a checkpoint restore, the camera stays behind the surveyor, over the shoulder by default. There is no first-person view: the engine's view switch is off, and Tab opens the pack status. The over-the-shoulder view keeps the way ahead clear and shows the crosshair for the pistol. **Options › Camera** can centre the view behind the surveyor instead, and the game keeps that choice. See [controls and HUD](specs/controls-and-hud.md) and [third person in play](specs/openmw.md#m65-third-person-in-play-11-december-2026).
+
 ## Game wiki
 
 Open [the wiki home page](docs/index.html) from a checkout, or browse [all articles](docs/articles.html) by subject. The wiki includes campaign spoilers. Update the specifications first and rebuild the HTML with `python3 tools/build_wiki.py`. See the [wiki synchronization rules](specs/engineering.md#wiki-synchronization) for the source review and CI checks.
