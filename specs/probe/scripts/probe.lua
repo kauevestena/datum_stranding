@@ -1836,6 +1836,8 @@ local function fieldSteps(steps)
       print(('DATUM_JOURNAL restored ok=%s entries=%s gender=%s offered=%s'):format(
         tostring(#j.entries == 5 and loaded and pv.gender == 'fem' and not pv.open),
         table.concat(j.entries, ','), tostring(pv.gender), tostring(pv.open)))
+      print(('DATUM_PROTAGONIST body-after-load ok=%s body=%s'):format(tostring(pv.body == 'ds_surveyor_b'),
+        tostring(pv.body)))
       lockInput(false)
     end })
   -- M4a.2: after the load, C1's blows across the refuge boundary still land
@@ -1948,6 +1950,21 @@ local function protagonistFrame()
     offered.reported = true
     print(('DATUM_PROTAGONIST chosen ok=%s gender=%s key=%s'):format(tostring(v.gender == 'fem' and not v.open),
       v.gender, tostring(not offered.forced)))
+  end
+  -- A03: she wears her own body; captured from behind once the briefing is closed.
+  if offered and offered.reported and not offered.body then
+    offered.bodyWait = offered.bodyWait or now
+    if v.body or now - offered.bodyWait > 30 then
+      offered.body = now
+      print(('DATUM_PROTAGONIST body ok=%s body=%s'):format(tostring(v.body == 'ds_surveyor_b'), tostring(v.body)))
+    end
+  elseif offered and offered.body and not offered.bodyShot then
+    if interfaces.DatumJournal.view().open then
+      offered.body = now
+    elseif now - offered.body > 1.0 then
+      offered.bodyShot = true
+      print('DATUM_SHOT protagonist-body')
+    end
   end
 end
 

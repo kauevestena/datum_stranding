@@ -202,11 +202,19 @@ end
 
 -- The protagonist (M5.2): sent on the first frame of a game, after a load
 -- and when it is chosen; nil asks the player script to offer the choice.
+-- Each surveyor wears their body (A03) as clothing the player script keeps
+-- on (scripts/datum/protagonist.lua); it comes with the choice and stays in
+-- the save.
 local protagonistSent = nil
+local BODY = { masc = 'ds_surveyor_a', fem = 'ds_surveyor_b' }
 local function sendProtagonist(player)
   local now = state.protagonist or 'none'
   if now == protagonistSent then return end
   protagonistSent = now
+  local inv = types.Actor.inventory(player)
+  if BODY[now] and inv:countOf(BODY[now]) == 0 then
+    world.createObject(BODY[now]):moveInto(inv)
+  end
   player:sendEvent('DatumProtagonist', { gender = state.protagonist })
 end
 
@@ -417,6 +425,14 @@ return {
     onInit = function() if contentOk then state = M.new(def) end end,
     onUpdate = onUpdate,
     onPlayerAdded = function(player) allowed = nil updateSaving(player) end,
+    -- A body dropped from the engine's inventory goes back in the pack, where
+    -- the player script puts it on again.
+    onObjectActive = function(object)
+      if (object.recordId == BODY.masc or object.recordId == BODY.fem) and world.players[1] then
+        print('DATUM_PROTAGONIST body returned ' .. object.recordId)
+        object:moveInto(types.Actor.inventory(world.players[1]))
+      end
+    end,
     onSave = function()
       if not state then return nil end
       return { mission = M.save(state), commandId = commandId, station = station, lastBase = lastBase,
