@@ -585,7 +585,10 @@ Until now both surveyors had the template's player body, a bare blue mannequin. 
 
 | Check | Result |
 | --- | --- |
-RESULTS
+| Full engine probe, English | Exit 0. `DATUM_PROTAGONIST body ok=true body=ds_surveyor_b` as soon as the 2 key picked her; after the quick load `body-after-load ok=true body=ds_surveyor_b`, with `DATUM_JOURNAL restored ok=true`. Every other check passed, the hunch's `run` among them (fired 4.91 m). |
+| Medium route, English | Exit 0 with the first surveyor: `DATUM_ROUTE body ok=true body=ds_surveyor_a want=ds_surveyor_a`, `done ok=true level=medium seconds=429 ... delivery=true`. |
+| Engine inventory, by hand in a scratch probe | The nameless item shows in the engine's inventory, worn. Taken off, it is worn again on the next update. Dropped into the world, it is back in the pack and worn within a quarter of a second (`DATUM_PROTAGONIST body returned ds_surveyor_b`). |
+| Assets | `check_assets` matches 151 files; `gen_valley --check` matches. In the engine the bodies render with their clothes, hair and the pack in place; the left capture is the first surveyor on Medium, the right the second in the full probe. |
 
 [Captures](evidence/a03/surveyors.jpg) and [model sheet](evidence/a03/surveyors-sheet.png).
 
