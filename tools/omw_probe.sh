@@ -407,7 +407,7 @@ done
 grep -q 'DATUM_KIT base ok=true' "$log" || { echo "BASE STATION NOT ON B01"; status=1; }
 n=$(grep -c 'DATUM_ENC population .*ok=true' "$log" || true)
 [ "$n" -ge 7 ] || { echo "RUNTIME POPULATION CHECK FAILED ($n/7)"; status=1; }
-for check in pursue strike retreat edge veto seen ring; do
+for check in pursue strike retreat edge veto seen ring boundary-hard; do
   grep -q "DATUM_ENC $check ok=true" "$log" || { echo "ENCOUNTER CHECK FAILED: $check"; status=1; }
 done
 # M4b.1: Medium's and Hard's runs of a check both pass.
@@ -455,7 +455,7 @@ grep -q "DATUM_PROTAGONIST offered ok=true" "$log" || { echo "NO PROTAGONIST CHO
 grep -q "DATUM_PROTAGONIST chosen ok=true" "$log" || { echo "PROTAGONIST NOT CHOSEN"; status=1; }
 grep -q "DATUM_HUD clue-found ok=true" "$log" || { echo "HUD CHECK FAILED: clue-found"; status=1; }
 # The encounter in the field, with levels from the settings page (M4a.2).
-for check in settings-easy spawn-medium detect cover dodge easy-pursuit easy-harmless easy-gone spawn-hard hard-gone; do
+for check in settings-easy spawn-medium detect cover dodge easy-pursuit easy-harmless easy-gone spawn-hard hard-gone dwell-levels; do
   grep -q "DATUM_FIELD $check ok=true" "$log" || { echo "FIELD CHECK FAILED: $check"; status=1; }
 done
 # Survival traps (M4b.2): set only out of sight, the snare, a spent trap, a

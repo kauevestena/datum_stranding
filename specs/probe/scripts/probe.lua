@@ -480,6 +480,20 @@ local function encounterSteps(steps)
   table.insert(steps, { dur = 0.1, start = function()
       enc('retreat', { health = 100 - 2 * hard.hitDamage, attacks = 2 })
     end })
+  -- M6.8 (F02): on Hard, at the boundary itself and one step outside it,
+  -- on two sides of the refuge: blows at 17.98 m (the boundary included)
+  -- land nothing, blows 0.6 m beyond the 18 m edge land.
+  local R = def.clearing.radiusM
+  table.insert(steps, { dur = 0.5, start = function() health.current = 100 end })
+  for _, b in ipairs({ { 0, -1 }, { math.sqrt(0.5), math.sqrt(0.5) } }) do
+    local at = { c[1] + b[1] * (R - 0.02), c[2] + b[2] * (R - 0.02), 0 }
+    local out = { c[1] + b[1] * (R + 0.6), c[2] + b[2] * (R + 0.6), 0 }
+    table.insert(steps, { dur = 0.4, start = function() stand(at, c) end })
+    table.insert(steps, { dur = 0.3, start = function() enc('hit', { id = 'C1', damage = 5 }) end })
+    table.insert(steps, { dur = 0.4, start = function() stand(out, c) end })
+    table.insert(steps, { dur = 0.3, start = function() enc('hit', { id = 'C1', damage = 5 }) end })
+  end
+  table.insert(steps, { dur = 0.1, start = function() enc('health', { label = 'boundary-hard', expect = 90 }) end })
   -- Easy to Hard and back: the four ants spawn out of sight, then all leave.
   table.insert(steps, { dur = 1.0, start = function() health.current = 100 enc('level', { level = 'easy' }) end })
   table.insert(steps, { dur = 0.5, start = function() enc('population', { expect = '' }) end })
@@ -1514,12 +1528,39 @@ local function surveySteps(steps)
   end
   -- Press E and wait for the dwell to start, then for its end.
   -- After the last point the return objective replaces the accepted line.
-  local function observe(id, shot, last)
-    table.insert(steps, { dur = 1.0, start = function() missionEv = {} press() end,
+  -- M6.8 (F13): the levels a dwell is switched through, both ways, a
+  -- quarter of a second apart; the dwell must run on and accept the point
+  -- (its figures are DATUM_OBS's, the same at every level).
+  local CYCLE = { 'medium', 'hard', 'survival', 'hard', 'medium', 'easy' }
+  local function observe(id, shot, last, cycle)
+    if cycle then
+      table.insert(steps, { dur = 1.0, start = function() interfaces.DatumSettings.setLevel('easy') end })
+    end
+    table.insert(steps, { dur = 1.0, start = function()
+        missionEv = {}
+        press()
+        if cycle then core.sendGlobalEvent('DatumDwellLevels', { cmd = 'start' }) end
+      end,
       done = function() return missionEv.DWELL_STARTED ~= nil end })
-    table.insert(steps, { dur = 4.0, tick = shot and shotAfter(shot, 0.8) or nil, start = function() end,
-      done = function() return missionEv.OBSERVATION_ACCEPTED ~= nil end })
+    table.insert(steps, { dur = 4.0, start = function() end,
+      tick = function(st)
+        if shot then shotAfter(shot, 0.8)(st) end
+        if cycle then
+          local k = math.floor((t - stepStart) / 0.25)
+          if k >= 1 and k <= #CYCLE and (st.switched or 0) < k then
+            st.switched = k
+            interfaces.DatumSettings.setLevel(CYCLE[k])
+          end
+        end
+      end,
+      done = function() return missionEv.OBSERVATION_ACCEPTED ~= nil or missionEv.DWELL_INTERRUPTED ~= nil
+        or missionEv.DWELL_CANCELLED ~= nil end })
     table.insert(steps, { dur = 0.6, start = function()
+        if cycle then
+          core.sendGlobalEvent('DatumDwellLevels', { cmd = 'check', label = 'dwell-levels',
+            want = 'easy,' .. table.concat(CYCLE, ','), accepted = missionEv.OBSERVATION_ACCEPTED ~= nil,
+            interrupted = missionEv.DWELL_INTERRUPTED ~= nil or missionEv.DWELL_CANCELLED ~= nil })
+        end
         survey('obs', { id = id })
         if last then
           hud('return', function(v)
@@ -1620,7 +1661,7 @@ local function surveySteps(steps)
         check = function(_, mode) return mode == 'MainMenu', 'mode=' .. tostring(mode) end })
     end
     if special[p.id] then special[p.id](p) end
-    observe(p.id, i == 1 and 'survey-observing' or nil, i == #order)
+    observe(p.id, i == 1 and 'survey-observing' or nil, i == #order, p.id == 'P05')
     if i == 2 then
       -- M4a.1: incapacitated after two points, the player is back in the
       -- clearing with none: the active-base checkpoint's ledger is empty. Its
