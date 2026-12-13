@@ -1,8 +1,8 @@
 """Minimal TES3 (ESM3) writer for the generated game content.
 
 Only the records the generated valley needs: the file header, game
-settings, land textures, regions, creatures, weapons, exterior cells (with object references), land and
-statics. Pure standard-library Python, so CI regenerates the addon and
+settings, land textures, regions, creatures, weapons, clothing and its body
+parts, exterior cells (with object references), land and statics. Pure standard-library Python, so CI regenerates the addon and
 checks it byte for byte.
 
 Layout as read by OpenMW 0.51.0 (components/esm3). Every record is
@@ -103,6 +103,31 @@ def misc(record_id, model, name, icon, weight=1.0, value=0):
     """Miscellaneous item. MCDT: weight, value, flags. icon: path under icons/."""
     return record("MISC", [sub("NAME", zstr(record_id)), sub("MODL", zstr(model)), sub("FNAM", zstr(name)),
                            sub("MCDT", struct.pack("<fii", weight, value, 0)), sub("ITEX", zstr(icon))])
+
+
+# Body part slots (BYDT part) and the clothing slots that cover them (INDX).
+BODY_GROIN = 4
+PART_GROIN = 4
+BODY_TYPE_CLOTHING = 1
+CLOTHING_PANTS = 0
+
+
+def bodypart(record_id, model, part, part_type=BODY_TYPE_CLOTHING):
+    """Body part: a mesh skinned to the actor's skeleton, worn in one slot.
+    BYDT: part, vampire, flags, type; a clothing part names no race."""
+    return record("BODY", [sub("NAME", zstr(record_id)), sub("MODL", zstr(model)), sub("FNAM", zstr("")),
+                           sub("BYDT", bytes((part, 0, 0, part_type)))])
+
+
+def clot(record_id, model, name, clothing_type, parts, weight=0.0, value=0):
+    """Clothing. CTDT: type, weight, value, enchantment points. parts: the
+    (INDX slot, male body part id) pairs it shows; a female wearer falls back
+    to the male part. An empty name keeps it out of the engine's item lists."""
+    subs = [sub("NAME", zstr(record_id)), sub("MODL", zstr(model)), sub("FNAM", zstr(name)),
+            sub("CTDT", struct.pack("<ifHH", clothing_type, weight, value, 0))]
+    for index, body in parts:
+        subs += [sub("INDX", bytes((index,))), sub("BNAM", zstr(body))]
+    return record("CLOT", subs)
 
 
 CREATURE_WALKS = 0x40

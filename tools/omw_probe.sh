@@ -386,6 +386,9 @@ if [ -n "$route" ]; then
     grep -q "DATUM_ROUTE delivery load ok=true reloaded=true" "$log" || { echo "SAVE NOT LOADED: $load"; exit 1; }
     grep -q "DATUM_ROUTE delivery reload ok=true" "$log" || { echo "DEBRIEF NOT THE SAME AFTER THE LOAD"; exit 1; }
     if grep -q "DATUM_ROUTE delivery open " "$log"; then echo "A NEW GAME RAN INSTEAD OF THE LOAD"; exit 1; fi
+  else
+    # A03: the chosen surveyor wears their own body (after a load: the reload check).
+    grep -q "DATUM_ROUTE body ok=true" "$log" || { echo "SURVEYOR BODY NOT WORN"; exit 1; }
   fi
   exit 0
 fi
@@ -453,6 +456,8 @@ grep -q "DATUM_JOURNAL briefing ok=true" "$log" || { echo "NO BRIEFING AT THE SP
 # M5.2: the protagonist choice before the briefing.
 grep -q "DATUM_PROTAGONIST offered ok=true" "$log" || { echo "NO PROTAGONIST CHOICE AT THE START"; status=1; }
 grep -q "DATUM_PROTAGONIST chosen ok=true" "$log" || { echo "PROTAGONIST NOT CHOSEN"; status=1; }
+# A03: the second surveyor wears her own body (after the load: Xvfb, below).
+grep -q "DATUM_PROTAGONIST body ok=true" "$log" || { echo "PROTAGONIST BODY CHECK FAILED: body"; status=1; }
 grep -q "DATUM_HUD clue-found ok=true" "$log" || { echo "HUD CHECK FAILED: clue-found"; status=1; }
 # The encounter in the field, with levels from the settings page (M4a.2).
 for check in settings-easy spawn-medium detect cover dodge easy-pursuit easy-harmless easy-gone spawn-hard hard-gone dwell-levels; do
@@ -484,7 +489,7 @@ done
 # The save checks press F5 and F9 in the game window: Xvfb only.
 if [ "$display" = xvfb ]; then
   for check in "SAVE refused" "SAVE refuge" "LOAD restored" "TIMER activated" "HUD refused" "HUD toggle-off" "HUD toggle-on" \
-      "SAVE after-survey" "LOAD after-survey" "JOURNAL restored"; do
+      "SAVE after-survey" "LOAD after-survey" "JOURNAL restored" "PROTAGONIST body-after-load"; do
     grep -q "DATUM_$check ok=true" "$log" || { echo "PERSISTENCE CHECK FAILED: $check"; status=1; }
   done
   # The pack status, the map and the pause menu open and close with their keys (M3.3).

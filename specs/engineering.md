@@ -55,6 +55,7 @@ tools/
   gen_creature.py       generated mutant ant: rig, animations, textures, creature record
   gen_kit.py            generated survey kit meshes with sockets
   gen_tools.py          generated field tools (pistol, rounds, facão) and the cut brush: meshes, textures, WEAP records
+  gen_body.py           the two surveyors' bodies from the template's CC0 body: clothes, hair, reshaping (needs the suite; A03)
   gen_audio.py          generated sound cues: the hunch hiss, pre-panned in 8 directions (stdlib Python)
   gen_hud.py            generated HUD icons, bars and the hunch atlas (arc and chevron in 24 directions)
   meshkit.py            procedural mesh primitives and the COLLADA writer

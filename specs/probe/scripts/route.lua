@@ -26,6 +26,8 @@ local LEVEL = require('scripts.route_level')
 -- M5.2: the protagonist is picked at the start, a different one by level,
 -- so both close the debrief across the CI routes.
 local CHOSEN = (LEVEL == 'easy' or LEVEL == 'hard') and 'fem' or 'masc'
+-- A03: the body each surveyor wears.
+local BODY = CHOSEN == 'fem' and 'ds_surveyor_b' or 'ds_surveyor_a'
 local milestone   -- the run's record (M5.3), defined by onFrame
 
 local Actor = types.Actor
@@ -700,9 +702,10 @@ local function deliveryStep()
         -- and the same journal entries.
         local journal = journalIds()
         local same = f.sig == d.first and pv.gender == CHOSEN and not pv.open and f.unrendered == 0
-          and journal == d.journal
-        deliveryCheck('reload', same, 'same=%s sig=%s offered=%s unrendered=%d journal=%s',
-          tostring(f.sig == d.first), f.sig, tostring(pv.open), f.unrendered, tostring(journal == d.journal))
+          and journal == d.journal and pv.body == BODY
+        deliveryCheck('reload', same, 'same=%s sig=%s offered=%s unrendered=%d journal=%s body=%s',
+          tostring(f.sig == d.first), f.sig, tostring(pv.open), f.unrendered, tostring(journal == d.journal),
+          tostring(pv.body))
         log('delivery title %s', f.title)
         interfaces.UI.removeMode('Interface')
         return done()
@@ -1434,10 +1437,16 @@ end
 
 -- The briefing opens on the pack at the spawn and pauses the game: read it
 -- for a second and close it, as a player would.
+local bodyReported = false
 local function protagonistFrame()
   local P = interfaces.DatumProtagonist
   local v = P and P.view()
   if v and v.open and P.choose(CHOSEN) then log('protagonist %s t=%.1f', CHOSEN, t) end
+  -- A03: once chosen, the surveyor wears their own body.
+  if v and v.gender and v.body and not bodyReported then
+    bodyReported = true
+    log('body ok=%s body=%s want=%s', tostring(v.body == BODY), v.body, BODY)
+  end
 end
 
 -- M5.3: the run recorded from start to report. Each milestone is logged

@@ -37,6 +37,7 @@ REFUGE_LIGHT_RADIUS_M = 34.0
 REFUGE_LIGHT_HEIGHT_M = 9.0
 MASTER = "template.omwgame"
 REGION = "relay_valley"
+SURVEYORS = ("a", "b")   # A03: each surveyor's body (tools/gen_body.py), worn as clothing
 
 
 
@@ -490,6 +491,13 @@ def build_addon(fx):
     records += [esm3.stat(kid, gen_kit.model_path(kid)) for kid in gen_kit.MODELS]
     records.append(gen_creature.record(fx, UNITS_PER_METRE, esm3))
     records += gen_tools.records(fx, esm3)
+    # A03: the surveyors' bodies (tools/gen_body.py), each worn as clothing
+    # over the template's skin once chosen (scripts/datum/protagonist.lua).
+    for key in SURVEYORS:
+        model = f"datum/ds_surveyor_{key}.dae"
+        records.append(esm3.bodypart(f"ds_surveyor_{key}_body", model, esm3.BODY_GROIN))
+        records.append(esm3.clot(f"ds_surveyor_{key}", model, "", esm3.CLOTHING_PANTS,
+                                 [(esm3.PART_GROIN, f"ds_surveyor_{key}_body")]))
     records.append(esm3.scpt("EnableMenus", ENABLE_MENUS))
     records.append(esm3.ligh(REFUGE_LIGHT, int(REFUGE_LIGHT_RADIUS_M * UNITS_PER_METRE), (255, 236, 196)))
     refs = cell_refs(fx, heights)

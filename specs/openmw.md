@@ -410,7 +410,7 @@ The first M5 PR shows the report. The domain already guarded the submission (one
 The second M5 PR adds the protagonist choice ([world and story](world-and-story.md#characters), L07).
 
 - **The choice.** The mission holds it (`state.protagonist`, `masc` or `fem`, nil until chosen): `CHOOSE_PROTAGONIST` takes it once, and a second pick is `ALREADY_CHOSEN`, so only a new game changes it. It survives a checkpoint restore and a load, and the delivered report carries it, so the debrief's closing message keeps the form of the surveyor who delivered it. A save made before the choice existed offers it once on loading.
-- **The window.** `scripts/datum/protagonist.lua` offers it when the mission says none is chosen (`DatumProtagonist`, sent on the first frame of a game, after a load and when it changes): two boxes, picked with the mouse or with 1 and 2, in the engine's Interface mode with none of its own windows, so the game pauses. It comes back after Esc until a surveyor is picked. The English options add the pronoun, the only place English text tells the two apart; the pt-BR ones are O Agrimensor and A Agrimensora. Both share the template's body until the second model exists (A03).
+- **The window.** `scripts/datum/protagonist.lua` offers it when the mission says none is chosen (`DatumProtagonist`, sent on the first frame of a game, after a load and when it changes): two boxes, picked with the mouse or with 1 and 2, in the engine's Interface mode with none of its own windows, so the game pauses. It comes back after Esc until a surveyor is picked. The English options add the pronoun, the only place English text tells the two apart; the pt-BR ones are O Agrimensor and A Agrimensora. Both shared the template's body until each had their own (A03, [below](#a03-the-surveyors-bodies-13-december-2026)).
 - **The forms.** The briefing opens after the choice, and its pt-BR greeting and the closing message follow it.
 - **The field note.** A journal entry after the briefing, [survey model](survey-model.md)'s note with each statement labelled real practice or game fiction and its sources (N09).
 
@@ -570,6 +570,27 @@ M6.8 takes the sign-off leftovers of the [acceptance matrix](acceptance.md) that
 | --- | --- |
 | Full engine probe, English | Exit 0. `DATUM_FIELD dwell-levels ok=true levels=easy,medium,hard,survival,hard,medium,easy gained=easy:0.95,medium:0.59,hard:0.36,survival:0.30 accepted=true interrupted=false`; `DATUM_ENC boundary-hard ok=true health=90.0 expected=90.0`. |
 | Full engine probe, pt-BR | Exit 0 on a clean run, P05 its first mark: `dwell-levels ok=true` (easy 0.91, medium 0.57, hard 0.47, survival 0.22 s), `boundary-hard ok=true health=90.0`. The first pt-BR run failed `DATUM_HUNCH run`, a check these changes do not touch: the hunch fired 0.81 m inside the 5.0 m warning distance with 0.086 s frames, about two frames of running, where the check allows one. Its other checks, the new ones included, passed. The check is unchanged, and the cause is not yet found: at software frame rates it has little margin (4.56 m and 4.62 m in the passing runs). |
+
+## A03 The surveyors' bodies (13 December 2026)
+
+Until now both surveyors had the template's player body, a bare blue mannequin. This change gives each surveyor a body of their own, on the same skeleton and animations ([world and story](world-and-story.md#characters)). These are the usable substitutes for [asset A03](asset-pipeline.md#workstreams), not the acquired bodies.
+
+- **The meshes.** `tools/gen_body.py` derives both from the template's `BasicPlayerBody.dae` (CC0 1.0). That file is one skinned mesh on the template skeleton. Joints, inverse bind matrices, skin weights and the body's triangles stay the template's. What changes:
+  - The atlas is repainted by body region: skin on the head, neck and hands, a shirt over the torso and arms, trousers, boots. Each triangle's region comes from its vertices' bone weights. The template's shading is kept within each region.
+  - Hair is a shell over the scalp on the scalp's own weights. It is short for the first surveyor and longer with a bun at the nape for the second, and it takes its colour from a patch of the atlas the body does not use.
+  - The second surveyor's torso is narrower at the shoulders and waist and wider at the hips. Her arms and legs move with the band they hang from.
+  - The engine reads a PNG's rows in the opposite order to the template's DDS, so the texture is stored flipped. The generator needs the suite, so CI checks the files against the ledger and does not regenerate them.
+- **In the game.** The template's race and player records stay as they are. Each body is a clothing body part (`BODY`, Groin, the slot the template's whole body uses) worn by a nameless pair of trousers (`CLOT` `ds_surveyor_a` or `ds_surveyor_b`), written by `tools/gen_valley.py`. The engine draws a worn clothing part in place of the skin in that slot. The mission puts the chosen surveyor's item in the pack when the choice is made and after a load. `scripts/datum/protagonist.lua` puts it on whenever it is in the pack and not worn. After it has been taken off, it waits a quarter of a second first, so that a script which set the whole equipment has had that change applied. If it is dropped from the engine's inventory, the mission puts it back in the pack. A worn item makes the engine's inventory ask for its frame, `textures/menu_icon_equip.dds`, which the template lacks. The package check caught the request on the first CI run. `tools/gen_hud.py` now writes the frame as an uncompressed DDS, so the package still misses only the template's known gaps.
+- **Checks.** The full probe requires `DATUM_PROTAGONIST body` once the second surveyor is chosen and `body-after-load` after the quick load, and captures her from behind. The route probe requires `DATUM_ROUTE body` with each level's surveyor (the second on Easy and Hard, the first on Medium and Survival), and its reload check requires the same body after a load.
+
+| Check | Result |
+| --- | --- |
+| Full engine probe, English | Exit 0. `DATUM_PROTAGONIST body ok=true body=ds_surveyor_b` as soon as the 2 key picked her; after the quick load `body-after-load ok=true body=ds_surveyor_b`, with `DATUM_JOURNAL restored ok=true`. Every other check passed, the hunch's `run` among them (fired 4.91 m). |
+| Medium route, English | Exit 0 with the first surveyor: `DATUM_ROUTE body ok=true body=ds_surveyor_a want=ds_surveyor_a`, `done ok=true level=medium seconds=429 ... delivery=true`. |
+| Engine inventory, by hand in a scratch probe | The nameless item shows in the engine's inventory, worn. Taken off, it is worn again within a quarter of a second. Dropped into the world, it is back in the pack at once and worn again 0.3 s later (`DATUM_PROTAGONIST body returned ds_surveyor_b`). |
+| Assets | `check_assets` matches 151 files; `gen_valley --check` matches. In the engine the bodies render with their clothes, hair and the pack in place; the left capture is the first surveyor on Medium, the right the second in the full probe. |
+
+[Captures](evidence/a03/surveyors.jpg) and [model sheet](evidence/a03/surveyors-sheet.png).
 
 ## Candidate interfaces and required proofs
 
