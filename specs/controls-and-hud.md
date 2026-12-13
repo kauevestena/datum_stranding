@@ -17,11 +17,11 @@ Default bindings, input arbitration, the feedback states and message text in bot
 | Stow / Guardar | X | Toggles the last weapon. |
 | Pack status / Painel da mochila | Tab | The base and its state, the baseline to it, whether corrections reach the player, accepted points with their class and precision, pending IDs and the worst values. Pauses. Tab or Esc closes it. |
 | Journal / Diário | J | Briefing, clues found and field notes. Pauses. |
-| Map / Mapa | M | The valley's relief with the refuge, the coverage boundary, B01, the marks with their status, the repeater and the player, and the objectives with their status. Pauses. M or Esc closes it; Tab and M switch between the map and the pack status. |
+| Map / Mapa | M or right mouse | The valley's relief with the refuge, the coverage boundary, B01, the marks with their status, the repeater and the player, and the objectives with their status. Pauses. M or Esc closes it; Tab and M switch between the map and the pack status. |
 | Pause, settings / Pausa, configurações | Esc | Pauses. Includes language, difficulty, bindings and save. |
 | Quick save / Salvamento rápido | F5 | Accepted only while protected. |
 
-The slice has no rest. The engine's rest key (T) and its rest window do nothing: the window closes as it opens, so no time passes and nothing is saved.
+The slice has no rest. The engine's rest key (T) and its rest window do nothing: the window closes as it opens, so no time passes and nothing is saved. The right mouse button opens the engine's interface mode, which shows the map alone: the engine's own inventory and spell windows never open (the pack status lists what the surveyor carries).
 
 ## Input arbitration
 
