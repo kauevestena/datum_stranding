@@ -6,21 +6,21 @@ Decisions that belong to the project owner. Each pending question has a working 
 
 | ID | Question | Working default | Decide by |
 | --- | --- | --- | --- |
-| Q02 | Does the territory unlock live in the save or in the player profile across new games? | Per save, as a progression flag in the runtime save. | Before M5 |
 | Q06 | Which machine is the reference hardware for N03? | Declare it in M0a.2. The headless probe runs on CI and cloud machines, which are not representative. | M0a.2 |
 | Q07 | Should incapacitation after activation keep losing every observation (the active-base checkpoint is never updated)? | Yes for the first playtests, as in F08. Revisit if most playtime becomes repetition. | After the M4a playtest |
 | Q08 | Should creatures later set traps live, in view of the player, rather than only at the start of an attempt? | No in the slice. Traps are selected at attempt start or restore. | After the M4b playtest |
 | Q09 | Are trap damage (40), immobilisation (2 s), the hunch timing (1.0 s ahead, 1.5 m minimum) and disarming (5 s by hand within 2.0 m, one pistol hit) right? | Values in [encounter tuning](encounter-tuning.md). | After the M4b playtest |
-| Q10 | What should the hunch be called in game? | “The hunch” / “pressentimento”, a working name. It must stay original. | Before M6 |
 
 ## Decided
 
 | ID | Question | Decision |
 | --- | --- | --- |
 | Q01 | What is the “planning comparison” in M5? | A debrief panel showing the run's points as measured from A01, a lost mark in the register, with its trade-off: better precision but a setup outside the refuge. From the second mission the player chooses between candidate base marks before setting out. |
+| Q02 | Does the territory unlock live in the save or in the player profile across new games? | In the save, as the mission's `progression` flag, kept over a reload. A new game starts without it (decided 13 December 2026). |
 | Q03 | Should finishing on Easy grant the territory unlock? | Yes. This is an educational game, so completing the survey on Easy counts. The report still records the lowest level used. |
 | Q04 | Under what licence is the project released? | MIT for code and machine-read data ([LICENSE](../LICENSE)). CC BY 4.0 for documentation and original media ([LICENSES/CC-BY-4.0.txt](../LICENSES/CC-BY-4.0.txt)). Third-party assets keep their own licences, per the asset ledger. |
 | Q05 | What is the official title? | **DS: Twilight of Surveying.** The pt-BR version is localized (Q13). |
+| Q10 | What should the hunch be called in game? | **The hunch** / **pressentimento** (decided 13 December 2026). The name stays original to this game. |
 | Q11 | What caused the catastrophe? | Mankind's abuse of the Earth. Nature grew tired, the planet severed the head of the cornucopia, and insects killed by pollution rose at once as mutant zombie creatures. Full text and theme in the [canon](world-and-story.md#canon-writers-only), revealed to players only through clues. |
 | Q12 | What is the first community called? | **The White Dovers** / **Pombas Brancas**. The name is ironic: they protect mankind, and most people are innocent, but mankind as a whole is the villain. |
 | Q13 | What is the pt-BR title? | **DS: Crepúsculo da Agrimensura.** |
