@@ -79,8 +79,39 @@ local function terrainCheck()
 end
 
 local encWatch
+-- M6.8 (F13): every level, both ways, during one dwell. The player probe
+-- switches the level; this side records each level the mission takes and
+-- the seconds the mission's timeline gives each while the dwell runs.
+local LEVELS = { 'easy', 'medium', 'hard', 'survival' }
+local dwell = nil
+local function dwellSample()
+  local Mi = dwell and I.DatumMission.state()
+  if Mi and dwell.levels[#dwell.levels] ~= Mi.difficulty then dwell.levels[#dwell.levels + 1] = Mi.difficulty end
+end
+local function dwellLevels(e)
+  local Mi = I.DatumMission.state()
+  if e.cmd == 'start' then
+    dwell = { levels = { Mi.difficulty }, timeline = U.deepcopy(Mi.difficultyTimeline) }
+    return
+  end
+  if not dwell then return end
+  dwellSample()
+  local gained, all = {}, true
+  for _, l in ipairs(LEVELS) do
+    local g = Mi.difficultyTimeline[l] - (dwell.timeline[l] or 0)
+    gained[#gained + 1] = ('%s:%.2f'):format(l, g)
+    if g <= 0 then all = false end
+  end
+  local seen = table.concat(dwell.levels, ',')
+  local ok = seen == e.want and all and e.accepted == true and e.interrupted ~= true
+  print(('DATUM_FIELD %s ok=%s levels=%s want=%s gained=%s accepted=%s interrupted=%s'):format(e.label, tostring(ok),
+    seen, e.want, table.concat(gained, ','), tostring(e.accepted), tostring(e.interrupted == true)))
+  dwell = nil
+end
+
 local function onUpdate(dt)
   encWatch(dt)
+  dwellSample()
   if ran then return end
   ran = true
   -- No ambient ants: the encounter steps set the levels they test.
@@ -642,5 +673,5 @@ return {
     DatumEnc = encReport, DatumCreatureMode = encMode, DatumTools = toolsCommand,
     DatumCreatureHurt = creatureHurt, DatumPersist = persistCommand, DatumSurvey = surveyCommand,
     DatumRecovery = recoveryCommand, DatumEncField = fieldCommand, DatumTrap = trapCommand,
-    DatumNoise = trapNoise },
+    DatumNoise = trapNoise, DatumDwellLevels = dwellLevels },
 }
