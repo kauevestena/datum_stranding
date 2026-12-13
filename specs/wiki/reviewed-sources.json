@@ -1,14 +1,14 @@
 {
-  ".github/workflows/engine-probe.yml": "7bfd8634767200c12fa7ac47e46028dc2f48fe9e8594e6d3f253f3e537a2634d",
+  ".github/workflows/engine-probe.yml": "14afa1e020a414136b5fe699ef94c4c61c3aff8644aa302f6f4aaa36c846d232",
   "specs/controls-and-hud.md": "a202fafc1eae6798f79352219ed764de7b1ab805bd14b7bc6eaf1f4409f10fc9",
   "specs/difficulty.md": "2243268f7ffcaaca1f87eeee742a743ca6c25d8af6b8b7978984595bfdf9e605",
   "specs/encounter-tuning.md": "17fe79d827f461561fb0c86090411ac9b756a24a10dfd3d6c2aec0a115a88297",
   "specs/field-mission.md": "2b4ad2119f5964ed7e798991e7e818bf3af9ff7e9cfd6159980a76ca154621d3",
   "specs/localization.md": "093d5bd9d09a51618dbf190e23e14975f98fdccfd02606f7b9c287e46f3e9ae3",
-  "specs/openmw.md": "b7bbb76aac192e64cc25cbb3688afc8c6d531dccc1d1e7944aee6a1320a5be6c",
-  "specs/roadmap.md": "f237fe03ba9005c235afee816ca6641cf0d2c5968928fdf0de3a68d1cd6e61da",
+  "specs/openmw.md": "644845be515f5a567e76b250b6be9c17d01efbb514b373eb1120719fcd5d5847",
+  "specs/roadmap.md": "b9c250c275db4c2baa042b6b3cb76d09b36c34bb6a5483ad8cc35765c9c1a75b",
   "specs/survey-model.md": "ed7a687519aad1b5d3ac51103a2620737f8f2dbbb238ed37b1c1a4940d8d2721",
   "specs/world-and-story.md": "1b079de829c39011a885fe1aff6d9f8460ef509b9105f3b3783cc82dac03102f",
   "specs/world-layout.md": "a376761f1147a08b8efeeb7ab1c1d934d61c057be3c2a3a89539e8db9278e83c",
-  "tools/omw_probe.sh": "f7b713d7bde5d6d86c16bbe70c40667dfd9f006f9a0845c917366082f6ed4392"
+  "tools/omw_probe.sh": "aa3602ac6fafc5e933248a4a6291c12d509ad9bd82eb238faf0334dbaf20e3c9"
 }

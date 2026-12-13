@@ -1,13 +1,13 @@
 # Slice acceptance matrix
 
-Where each feature check (F01–F16) and each nonfunctional target (N01–N09) of the slice is verified, as of M6.6. M6 asks for every F check before sign-off, F12 in the domain only. This page lists each check's automated evidence and what is left for the sign-off runs (M6.7). The checks themselves are defined in [the field mission](field-mission.md#walkthrough-and-feature-acceptance), [difficulty](difficulty.md#acceptance), [localization](localization.md#acceptance) and [the roadmap](roadmap.md#nonfunctional-acceptance); this page adds none.
+Where each feature check (F01–F16) and each nonfunctional target (N01–N09) of the slice is verified, as of M6.6. M6 asks for every F check before sign-off, F12 in the domain only. This page lists each check's automated evidence and what is left for the sign-off runs (M6.9). The checks themselves are defined in [the field mission](field-mission.md#walkthrough-and-feature-acceptance), [difficulty](difficulty.md#acceptance), [localization](localization.md#acceptance) and [the roadmap](roadmap.md#nonfunctional-acceptance); this page adds none.
 
 **Where checks run.**
 - **Tests:** `busted` (`tests/*_spec.lua`), headless, in the domain CI job.
 - **Probe:** `tools/omw_probe.sh` in the engine, in English and pt-BR on every pull request. The probe prints each check as `DATUM_<AREA> <check> ok=...`, and the wrapper fails the run if a check it lists is missing or false.
 - **Route:** the scripted no-kill route `--route LEVEL`. Easy runs in both languages and Medium in English on every pull request. Hard and Survival run only when the workflow is started by hand.
 - **Package:** the CI package job on the built archive, offline.
-- **Sign-off:** the two fresh-profile runs with audio on a named desktop, done by a person ([roadmap](roadmap.md), M6.7).
+- **Sign-off:** the two fresh-profile runs with audio on a named desktop, done by a person ([roadmap](roadmap.md), M6.9).
 
 ## Feature checks
 
@@ -28,7 +28,7 @@ Where each feature check (F01–F16) and each nonfunctional target (N01–N09) o
 | F13 · Difficulty | Tests: `perils_spec` (per-level seconds at 30 and 120 Hz with a pause, populations, spawn nodes), `mission_spec` (the report unchanged by difficulty), `repeatability_spec`. Probe: `DATUM_FIELD settings-easy spawn-medium easy-pursuit easy-harmless easy-gone spawn-hard hard-gone`. | Switching through every level both ways during a dwell by hand. |
 | F14 · Traps and hunch | Tests: `perils_spec` (selection by epoch, the trigger, the hunch at walking and running pace and at a standstill, re-arming), `traps_spec` (disarming by hand at 5 s and by one shot, the interruption at 4.9 s, unspotted traps, loads and restores, leaving Survival, the counts). Probe: `DATUM_TRAP` (waiting in view, set out of sight, snared, spent, reselected, left and re-entered, `hunch-set`, `hunch-avoided`), `DATUM_HUNCH dark walk left rearmed run`, `DATUM_HUD trap-snared`. Route: Survival on demand. | The hunch's hiss, heard with audio, and a muted, monochrome avoidance. |
 | F15 · Story and clues | Tests: `journal_spec`, `mission_spec` (clues collected once). Probe: `DATUM_JOURNAL briefing`, `DATUM_CLUE` and `DATUM_JOURNAL K01 K01-again K02 K03 K04`, `DATUM_HUD clue-found`, `DATUM_PROTAGONIST offered chosen`. Route: every run finds no clue (0/4) and nothing is blocked. | The clue texts against the clue-writing rule, in the native-speaker and content reviews. |
-| F16 · Language | Tests: `l10n_spec` and `tools/check_l10n.lua` (keys, placeholders, gender forms, length budgets), `tools/check_engine_l10n.py`. Probe and route: both languages on every pull request; the title screen and the engine's menus in each (M6.2, M6.3); a save loaded in the other language (M6.4). | A whole run in pt-BR with each protagonist, by a person (M6.7), and the native-speaker review. |
+| F16 · Language | Tests: `l10n_spec` and `tools/check_l10n.lua` (keys, placeholders, gender forms, length budgets), `tools/check_engine_l10n.py`. Probe and route: both languages on every pull request; the title screen and the engine's menus in each (M6.2, M6.3); a save loaded in the other language (M6.4). | A whole run in pt-BR with each protagonist, by a person (M6.9), and the native-speaker review. |
 
 ## Nonfunctional targets
 
@@ -36,7 +36,7 @@ Where each feature check (F01–F16) and each nonfunctional target (N01–N09) o
 | --- | --- | --- |
 | N01 · Standalone | Package job: the archive unpacked elsewhere, its manifest checked, the Easy route offline to the report and a reload, the content list as shipped, no missing resource (M6.1). | A clean machine other than CI, with audio. |
 | N02 · Repeatability | Tests: `repeatability_spec`, one input trace played twice to the same steps and report (M6.6). | None. |
-| N03 · Responsiveness | None: the offscreen and Xvfb probes cannot measure frame times. | The forest traversal on Hard on the named desktop. |
+| N03 · Responsiveness | Probe: `--perf` records the forest traversal on Hard twice with what it ran on (M6.7). CI runs it to check the harness: software rendering is not a measurement. | The measurement on the reference desktop: `--perf --display native`. |
 | N04 · Usability | Probe and route: every action from third person with keyboard input; `hud_spec` layout at 1280×720. | Muted and monochrome play by a person, with the mouse. |
 | N05 · Scientific separation | Tests: `purity_spec` (no engine in the domain), `mission_spec` (the report unchanged by difficulty). | The playtest questions. |
 | N06 · Save integrity | Tests: `save_integrity_spec` (a save and a load at each moment), `mission_spec` (saves only in the refuge, unknown versions and other missions rejected, an in-flight occupation discarded), `traps_spec`. Probe: `DATUM_SAVE refused` (outside the refuge, with its reason) and `refuge`, `DATUM_HUD refused`, and `--bump-save-version`: another version refused with its reason (M6.6). | None. |
