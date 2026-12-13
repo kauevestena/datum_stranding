@@ -62,7 +62,7 @@ The player has an uncanny sense for snares: the hunch (*pressentimento* in Portu
 
 ## Disarming traps
 
-A spotted trap can be disarmed by hand or with the pistol. Doing it by hand is silent but slow and leaves the player exposed. The pistol is instant but loud, and it spends a scarce round. All values are *(provisional)* (Q09).
+A spotted trap can be disarmed by hand or with the pistol. Doing it by hand is silent but slow and leaves the player exposed. The pistol is instant but loud, and it spends a scarce round. All values are kept for the first playtests ([Q09](open-questions.md)), which may tune them.
 
 **Spotting.** When the hunch fires for a trap, that trap is spotted: a faint glint of its woven line shows at the site for the rest of the attempt, even after the hunch re-arms. An unspotted trap stays invisible and can't be targeted by hand or by pistol. A checkpoint restore reselects traps, so nothing is spotted afterwards. Loading a save restores both the armed and the spotted sets.
 

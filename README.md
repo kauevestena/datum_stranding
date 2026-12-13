@@ -30,7 +30,7 @@ Set **Settings → Pages → Build and deployment → Source** to **GitHub Actio
 | [Engineering conventions](specs/engineering.md) | Follow the repository layout, Lua runtime, test, CI, save and asset-ledger rules. |
 | [Slice acceptance matrix](specs/acceptance.md) | See where each feature and nonfunctional check is verified, and what is left for the sign-off runs. |
 | [Delivery roadmap](specs/roadmap.md) | Pick the next scoped PR, its prerequisites and the evidence required to finish it. |
-| [Open questions](specs/open-questions.md) | See owner decisions still pending and their working defaults. |
+| [Open questions](specs/open-questions.md) | See the owner's decisions, and any still pending with their working defaults. |
 | [Glossary](specs/glossary.md) | Use one term for each concept. |
 
 The target is one complete, original mission. OpenMW is the preferred engine. Its production adoption depends on the runtime checks in the feasibility document. Values marked *(provisional)* are working defaults to be confirmed by the milestone that first exercises them.
