@@ -4,13 +4,16 @@ Decisions that belong to the project owner. Each pending question has a working 
 
 ## Pending
 
-None. Every owner question so far is decided. A new one goes here with a working default and a point by which to settle it.
+| ID | Question | Working default | Decide by |
+| --- | --- | --- | --- |
+| Q19 | Where is mission 1, the measurement tutorial, what perils does it have, and what is it called? | Daytime, sunlit open ground near the White Dovers' settlement, no creatures on any level. The title is still to be named. | Before C1 starts |
+| Q20 | Which territories do missions 3 to 8 survey, and which truths does each of 6, 7 and 8 reveal? | Missions 3 and 4 are survey jobs with clues only. Mission 6 reveals the outsiders, 7 the cause of the Waking and the reason sunlight works, 8 the White Dovers' contradictions ([campaign](world-and-story.md#campaign)). | Before C2 starts |
 
 ## Decided
 
 | ID | Question | Decision |
 | --- | --- | --- |
-| Q01 | What is the “planning comparison” in M5? | A debrief panel showing the run's points as measured from A01, a lost mark in the register, with its trade-off: better precision but a setup outside the refuge. From the second mission the player chooses between candidate base marks before setting out. |
+| Q01 | What is the “planning comparison” in M5? | A debrief panel showing the run's points as measured from A01, a lost mark in the register, with its trade-off: better precision but a setup outside the refuge. From mission 3 the player chooses between candidate base marks before setting out. |
 | Q02 | Does the territory unlock live in the save or in the player profile across new games? | In the save, as the mission's `progression` flag, kept over a reload. A new game starts without it (decided 13 December 2026). |
 | Q03 | Should finishing on Easy grant the territory unlock? | Yes. This is an educational game, so completing the survey on Easy counts. The report still records the lowest level used. |
 | Q04 | Under what licence is the project released? | MIT for code and machine-read data ([LICENSE](../LICENSE)). CC BY 4.0 for documentation and original media ([LICENSES/CC-BY-4.0.txt](../LICENSES/CC-BY-4.0.txt)). Third-party assets keep their own licences, per the asset ledger. |
@@ -27,5 +30,6 @@ None. Every owner question so far is decided. A new one goes here with a working
 | Q15 | What age rating is targeted? | 16+ (PEGI 16, ClassInd 16). Most students are adults, and all-ages surveying games already exist, so this one can be more violent. See [tone and rating](world-and-story.md#characters). |
 | Q16 | Why do refuges protect people, and what is the hunch? | The mutants cannot stand plentiful direct sunlight, though nobody knows why. Weak creatures endure up to sunlight level 5, strong ones 6 or 6K, and nothing endures a refuge's level 7. A bright ring (18–22 m) keeps weak ants out. The hunch is an expert tracker's instinct from a lifetime of reading land, and perhaps the Earth speaking a little to surveyors. See the [canon](world-and-story.md#canon-writers-only). |
 | Q17 | What is the catastrophe called in game? | **The Waking** / **o Despertar** (decided 13 December 2026). |
+| Q18 | How is the campaign shaped? | Ten missions (decided 14 December 2026). Mission 1 is a measurement tutorial in the field, with GNSS theory and technical reports. After it the Surveyor goes to the White Dovers' basement, where the lore known so far is introduced, and the basement is the hub between missions. Relay Valley is mission 2. Missions 5 (the dead White Dovers and the flash drive), 9 (the breach) and 10 (the final confrontation) are story missions. In missions 6, 7 and 8 parts of the truth appear. See the [campaign](world-and-story.md#campaign). |
 
 Relay Valley has mutant ants only. Groundbound mutants descended from winged insects, including ladybugs, come in later missions ([creatures](world-and-story.md#creatures)).
