@@ -16,7 +16,7 @@ Set **Settings → Pages → Build and deployment → Source** to **GitHub Actio
 
 | Read | Use it to |
 | --- | --- |
-| [First field mission](specs/field-mission.md) | Build the world, field kit, encounters, mission flow and report. Includes feature acceptance criteria. |
+| [Relay Valley field mission](specs/field-mission.md) | Build the world, field kit, encounters, mission flow and report. Includes feature acceptance criteria. |
 | [Survey model and data contracts](specs/survey-model.md) | Implement and test the base, coverage and rover independently of the engine. |
 | [Difficulty, traps and the hunch](specs/difficulty.md) | Implement the four difficulty levels, switching during play, Survival traps and their warning. |
 | [Encounter tuning](specs/encounter-tuning.md) | Look up player, tool and creature starting values by level. |

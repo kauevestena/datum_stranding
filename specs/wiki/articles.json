@@ -7,7 +7,7 @@
       [
         "history-summary",
         "History in brief",
-        "<p>The Waking emptied cities and broke the local communications and correction networks. Navigation satellites and their automated control centres kept working. The campaign starts in a White Dover community, where one of the last surveyors learns the terms of the job before leaving to restore a reference station and measure the marks for the next fence. The job leads into the mystery of the Waking and a conflict over who gets to live behind a protected boundary.</p><p>Read the <a href=\"history.html\">full history</a> for the campaign chronology or the <a href=\"canon.html\">story canon</a> for the answers behind its mysteries. Both contain ending spoilers.</p>"
+        "<p>The Waking emptied cities and broke the local communications and correction networks. Navigation satellites and their automated control centres kept working. The campaign starts in the field, where one of the last surveyors makes a first measurement, and then goes down to the White Dovers’ basement, from which each later job sets out to restore a reference station and measure the marks for the next fence. The job leads into the mystery of the Waking and a conflict over who gets to live behind a protected boundary.</p><p>Read the <a href=\"history.html\">full history</a> for the campaign chronology, <a href=\"campaign.html\">the campaign</a> for its ten missions or the <a href=\"canon.html\">story canon</a> for the answers behind its mysteries. All three contain ending spoilers.</p>"
       ],
       [
         "browse",
@@ -22,7 +22,7 @@
       [
         "world",
         "World and fieldwork",
-        "<ul class=\"directory\" aria-label=\"World and fieldwork\"><li><a href=\"monsters.html\">Mutant insects</a><p>The risen insects, sunlight and the known creature types.</p></li><li><a href=\"carbolife.html\">Carbolife</a><p>The material that keeps a fence line safe.</p></li><li><a href=\"relay-valley.html\">Relay Valley</a><p>The first field mission, its landmarks and clues.</p></li><li><a href=\"surveying.html\">Surveying and GNSS</a><p>Reference stations, RTK and why precision matters.</p></li></ul>"
+        "<ul class=\"directory\" aria-label=\"World and fieldwork\"><li><a href=\"monsters.html\">Mutant insects</a><p>The risen insects, sunlight and the known creature types.</p></li><li><a href=\"carbolife.html\">Carbolife</a><p>The material that keeps a fence line safe.</p></li><li><a href=\"relay-valley.html\">Relay Valley</a><p>The second mission, its landmarks and clues.</p></li><li><a href=\"surveying.html\">Surveying and GNSS</a><p>Reference stations, RTK and why precision matters.</p></li></ul>"
       ],
       [
         "play",
@@ -37,7 +37,7 @@
       ],
       [
         "First mission",
-        "<a href=\"relay-valley.html\">Relay Valley</a>"
+        "<a href=\"campaign-opening.html\">Measurement tutorial</a>"
       ],
       [
         "Game languages",
@@ -79,18 +79,23 @@
       ],
       [
         "opening",
-        "The White Dover tutorial",
-        "<p>The Surveyor begins in a White Dover community and states the mission before departure. The player practises the controls and learns what the base and rover do, what observations are required, and what survivors know about the world. White Dovers address the protagonist by title, following the rule “No names, no weaknesses.”</p>"
+        "Mission 1 and the basement",
+        "<p>The Surveyor begins in the field with a measurement tutorial: a first survey job, GNSS theory and technical reports. Afterwards the Surveyor goes down to the White Dovers’ basement, where the knowledge survivors share is introduced and where every later commission is given. White Dovers address the protagonist by title, following the rule “No names, no weaknesses.”</p>"
       ],
       [
         "relay-valley",
-        "Relay Valley",
+        "Relay Valley, mission 2",
         "<p>The White Dovers have material for one fence. They commission the Surveyor to reoccupy B01, measure five marks and bring the observations home. The previous crew vanished, leaving a register and traces of its work. An old field book and other clues introduce the mystery while the Surveyor completes the field commission.</p>"
       ],
       [
         "midpoint",
         "Midpoint and the flash drive",
-        "<p>At roughly the midpoint, the Surveyor finds four or five dead White Dovers, each with multiple gunshot wounds. The Surveyor concludes that a human killed them and finds a flash drive in a pocket. Inscribed “Death to the White Dovers” (<span lang=\"pt-BR\">Morte às Pombas Brancas</span>), it holds a video showing people the White Dovers killed. After the footage ends, Kauê shows his face on camera and says, “I’m going to stop the White Dovers.” The discovery undermines the Surveyor’s trust in the self-proclaimed stewards of peace and leads to hearing Kauê’s name for the first time. The shooter and the source of the recording are unconfirmed at this point.</p>"
+        "<p>In mission 5, halfway through the campaign, the Surveyor finds four or five dead White Dovers, each with multiple gunshot wounds. The Surveyor concludes that a human killed them and finds a flash drive in a pocket. Inscribed “Death to the White Dovers” (<span lang=\"pt-BR\">Morte às Pombas Brancas</span>), it holds a video showing people the White Dovers killed. After the footage ends, Kauê shows his face on camera and says, “I’m going to stop the White Dovers.” The discovery undermines the Surveyor’s trust in the self-proclaimed stewards of peace and leads to hearing Kauê’s name for the first time. The shooter and the source of the recording are unconfirmed at this point.</p>"
+      ],
+      [
+        "truths",
+        "Parts of the truth",
+        "<p>In missions 6, 7 and 8 the Surveyor learns more on ordinary survey jobs: how the <a href='outsiders.html'>outsiders</a> live and what Kauê protects, what caused the Waking and why sunlight drives the creatures off, and how the White Dovers draw lines that leave people outside. The Surveyor’s own family history stays hidden until the end.</p>"
       ],
       [
         "morning-raid",
@@ -100,12 +105,12 @@
       [
         "night-breach",
         "The night breach",
-        "<p>That same night, around 90% of the way through the main story, Kauê brings down 10 metres of a Carbolife fence. Groundbound mutants cross an eight-metre bridge, pass through the opening and reach inhabited parts of the settlement. The Surveyor must fight off enough mutants to save most of the people caught inside. The attack turns the Surveyor’s exhaustion with the conflict into rage at Kauê.</p>"
+        "<p>That same night, in mission 9, Kauê brings down 10 metres of a Carbolife fence. Groundbound mutants cross an eight-metre bridge, pass through the opening and reach inhabited parts of the settlement. The Surveyor must fight off enough mutants to save most of the people caught inside. The attack turns the Surveyor’s exhaustion with the conflict into rage at Kauê.</p>"
       ],
       [
         "finale",
         "Final confrontation",
-        "<p>Kauê’s shield jams the Surveyor’s RTK during fieldwork. He approaches to tell Luan the truth and ask for help. Luan, enraged by the breach, attacks him. Kauê calls the Surveyor Luan before the story is over, revealing the name to the player. Once Luan breaks the shield and mortally wounds Kauê, Kauê explains the old friendship, the genocide, and the later raid. Luan ends the game kneeling with Kauê’s body in his arms.</p><p>The <a href='final-confrontation.html'>final mission</a> article follows the reveal, testimony and ending in order.</p>"
+        "<p>In mission 10, Kauê’s shield jams the Surveyor’s RTK during fieldwork. He approaches to tell Luan the truth and ask for help. Luan, enraged by the breach, attacks him. Kauê calls the Surveyor Luan before the story is over, revealing the name to the player. Once Luan breaks the shield and mortally wounds Kauê, Kauê explains the old friendship, the genocide, and the later raid. Luan ends the game kneeling with Kauê’s body in his arms.</p><p>The <a href='final-confrontation.html'>final mission</a> article follows the reveal, testimony and ending in order.</p>"
       ]
     ],
     "facts": [],
@@ -228,7 +233,7 @@
       [
         "fieldwork",
         "The Relay Valley commission",
-        "<p>The campaign opens inside a White Dover community, where the Surveyor states the mission before leaving for Relay Valley with a GNSS base and rover. The task is to reoccupy B01, measure five points and return the observations. The Surveyor’s ability to read the land also helps them sense danger.</p>"
+        "<p>The campaign opens in the field with a measurement tutorial. In the White Dovers’ basement the Surveyor then receives the Relay Valley commission and leaves with a GNSS base and rover. The task is to reoccupy B01, measure five points and return the observations. The Surveyor’s ability to read the land also helps them sense danger.</p>"
       ],
       [
         "field-defense",
@@ -242,7 +247,7 @@
       [
         "investigation",
         "Investigation",
-        "<p>Across the campaign, the Surveyor pieces together what caused the Waking and why the mutants fear sunlight. At the midpoint, a recording found on a dead White Dover makes them question the community’s motives. Kauê enters the story through that discovery.</p>"
+        "<p>Across the campaign, the Surveyor pieces together what caused the Waking and why the mutants fear sunlight. In mission 5, a recording found on a dead White Dover makes them question the community’s motives. Kauê enters the story through that discovery.</p>"
       ],
       [
         "ending",
@@ -266,7 +271,7 @@
       ],
       [
         "First mission",
-        "<a href=\"relay-valley.html\">Relay Valley</a>"
+        "<a href=\"campaign-opening.html\">Measurement tutorial</a>"
       ]
     ],
     "sources": [
@@ -309,7 +314,7 @@
       [
         "flash-drive",
         "The flash-drive recording",
-        "<p>At the campaign midpoint, the Surveyor finds a drive containing footage of people killed by the White Dovers. After the footage ends, Kauê shows his face on camera and says, “I’m going to stop the White Dovers.”</p>"
+        "<p>In mission 5, the campaign midpoint, the Surveyor finds a drive containing footage of people killed by the White Dovers. After the footage ends, Kauê shows his face on camera and says, “I’m going to stop the White Dovers.”</p>"
       ],
       [
         "breach",
@@ -324,7 +329,7 @@
       [
         "purpose",
         "Why he seeks out the Surveyor",
-        "<p>Kauê’s appearance at the end of the recording is his first direct statement of intent. By the final mission he has sought out Luan to explain the White Dovers’ actions and ask him to help stop them. Luan meets him in the aftermath of the breach and responds with violence.</p><p>His shield serves two functions in the encounter. It shields him from bullets and causes the scripted loss of Luan’s RTK. When Kauê is mortally wounded, his remaining role is that of a witness to the events Luan never knew about.</p>"
+        "<p>Kauê’s appearance at the end of the recording is his first direct statement of intent. By mission 10, the final mission, he has sought out Luan to explain the White Dovers’ actions and ask him to help stop them. Luan meets him in the aftermath of the breach and responds with violence.</p><p>His shield serves two functions in the encounter. It shields him from bullets and causes the scripted loss of Luan’s RTK. When Kauê is mortally wounded, his remaining role is that of a witness to the events Luan never knew about.</p>"
       ]
     ],
     "facts": [
@@ -334,7 +339,7 @@
       ],
       [
         "First known to Luan",
-        "Around the story midpoint"
+        "Mission 5"
       ]
     ],
     "sources": [
@@ -378,12 +383,12 @@
       [
         "relay-valley",
         "Relay Valley",
-        "<p>The White Dovers have wire for one fence and depend on a survey to place it. The full campaign opens in one of their communities, where everyone addresses the protagonist as the Surveyor. In the Relay Valley field mission itself, they communicate by messages. Their closing message explains what the fence means for the families who will build it.</p>"
+        "<p>The White Dovers have wire for one fence and depend on a survey to place it. In the campaign the Surveyor meets them in their basement between missions, where everyone addresses the protagonist as the Surveyor. In the Relay Valley field mission itself, they communicate by messages. Their closing message explains what the fence means for the families who will build it.</p>"
       ],
       [
         "conflict",
         "Conflict beyond the fence",
-        "<p>A recording found midway through the campaign shows the bodies of people the White Dovers killed. In the final confrontation, Kauê tells Luan about an earlier White Dover genocide against the outsiders. Luan’s father took part as a soldier. Kauê says refusal would have meant expulsion for him, his wife and their child. A later raid on Kauê’s settlement kills about 200 people and leads to Kauê’s retaliation.</p>"
+        "<p>A recording found in mission 5 shows the bodies of people the White Dovers killed. In the final confrontation, Kauê tells Luan about an earlier White Dover genocide against the outsiders. Luan’s father took part as a soldier. Kauê says refusal would have meant expulsion for him, his wife and their child. A later raid on Kauê’s settlement kills about 200 people and leads to Kauê’s retaliation.</p>"
       ],
       [
         "settlement",
@@ -577,7 +582,7 @@
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/encounter-tuning.md"
       ],
       [
-        "First field mission",
+        "Relay Valley field mission",
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/field-mission.md"
       ]
     ],
@@ -613,7 +618,7 @@
       [
         "campaign",
         "Where they appear",
-        "<p>The ants populate Relay Valley. Descendants of formerly flying insects are reserved for later missions and may appear from the second mission onward. The mutant ladybug is the named example in the current creature spec.</p>"
+        "<p>The ants populate Relay Valley. Descendants of formerly flying insects are reserved for later missions and appear from mission 3 onward. The mutant ladybug is the named example in the current creature spec.</p>"
       ]
     ],
     "facts": [],
@@ -752,12 +757,12 @@
   "relay-valley": {
     "title": "Relay Valley",
     "category": "Location",
-    "intro": "<p><strong>Relay Valley</strong> is the site of the first field mission. The valley takes its name from a failed correction relay. The last survey crew disappeared, leaving the register that anchors the new survey.</p>",
+    "intro": "<p><strong>Relay Valley</strong> is the site of mission 2, the first survey commission after the measurement tutorial. The valley takes its name from a failed correction relay. The last survey crew disappeared, leaving the register that anchors the new survey.</p>",
     "sections": [
       [
         "commission",
         "Commission",
-        "<p>In the full campaign, a tutorial inside a White Dover community introduces this commission. The field mission begins at the road entry.</p><p>Reoccupy B01 with a GNSS base in the sunlit refuge. Use the rover to observe P01 to P05, then return with the observations. P01 and P04 are control points. P02, P03 and P05 define the fence line. The lost mark A01 appears in the debrief as a planning comparison.</p>"
+        "<p>In the full campaign, the Surveyor receives this commission in the White Dovers’ basement after the <a href='campaign-opening.html'>measurement tutorial</a>. The field mission begins at the road entry.</p><p>Reoccupy B01 with a GNSS base in the sunlit refuge. Use the rover to observe P01 to P05, then return with the observations. P01 and P04 are control points. P02, P03 and P05 define the fence line. The lost mark A01 appears in the debrief as a planning comparison.</p>"
       ],
       [
         "landmarks",
@@ -787,7 +792,7 @@
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
       ],
       [
-        "First field mission",
+        "Relay Valley field mission",
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/field-mission.md"
       ],
       [
@@ -909,7 +914,7 @@
       [
         "survivor-knowledge",
         "What survivors know",
-        "<p>By the time of the tutorial, survivors know that plentiful direct sunlight drives the creatures away, although living insects once thrived in it. The Surveyor builds a fuller picture over the campaign, beginning with small clues in Relay Valley. The cause never becomes common knowledge.</p><p>The revived insects remain groundbound. Wings twisted in the transformation may still rattle or buzz when a mutant tries to take off. This is why a continuous <a href='carbolife.html'>Carbolife perimeter</a> can protect the land inside.</p>"
+        "<p>By the first mission, survivors know that plentiful direct sunlight drives the creatures away, although living insects once thrived in it. The Surveyor builds a fuller picture over the campaign, beginning with small clues in Relay Valley. The cause never becomes common knowledge.</p><p>The revived insects remain groundbound. Wings twisted in the transformation may still rattle or buzz when a mutant tries to take off. This is why a continuous <a href='carbolife.html'>Carbolife perimeter</a> can protect the land inside.</p>"
       ]
     ],
     "facts": [
@@ -939,22 +944,27 @@
   "campaign-opening": {
     "title": "Campaign opening",
     "category": "Missions",
-    "intro": "<p>The full campaign starts inside a White Dover community. The opening is a playable tutorial that leads directly into the Relay Valley commission.</p>",
+    "intro": "<p>The game starts in the field. Mission 1 is a measurement tutorial that teaches the survey with some GNSS theory and technical reports. Afterwards the Surveyor goes down to the White Dovers’ basement, which is the hub between every later mission.</p>",
     "sections": [
       [
-        "commission",
-        "The commission",
-        "<p>The Surveyor states the job before departure. Reoccupy the registered benchmark in Relay Valley, record the five survey points and return the observations so the White Dovers can position their fence. The community has enough material for one fence.</p><p>The community addresses the protagonist by profession, following the rule <a href='white-dovers.html#names'>“No names, no weaknesses.”</a> The name remains private through the opening and the field mission.</p>"
+        "tutorial",
+        "Mission 1: the measurement tutorial",
+        "<p>The Surveyor starts with the kit and the job, on open ground near the White Dovers’ settlement. The player practises movement, interaction and handling the survey kit: setting up the base on a known mark, letting it initialise and occupying points with the rover. The mission is more teaching than danger.</p><p>Short GNSS theory panels explain the satellites and the ground control segment, the base, the rover and RTK corrections, how precision falls with distance from the base, and why canopy and obstruction matter. Each one separates real surveying practice from the game’s fiction.</p>"
       ],
       [
-        "tutorial",
-        "What the tutorial teaches",
-        "<p>The player practises movement, interaction and handling the survey kit. The briefing establishes the difference between the stationary reference receiver and the rover, what qualifies as a completed job, and why an accepted boundary matters.</p><p>The settlement introduces the knowledge people already share: the Waking happened, travel outside the perimeter is dangerous, and sunlight and Carbolife deter creatures. The campaign investigation reveals the deeper explanation later.</p>"
+        "reports",
+        "Technical reports",
+        "<p>Before setting out, the player reads a sample survey report from the register. The mission ends with the player filing a report of their own, laid out as surveyors present their results.</p>"
+      ],
+      [
+        "basement",
+        "The White Dovers’ basement",
+        "<p>After the first measurement the Surveyor goes down to the White Dovers’ basement. There the knowledge people already share is introduced: the Waking happened, travel beyond the fence is dangerous, sunlight and Carbolife keep creatures back, every metre of wire matters, and surveyors are needed. Everyone addresses the protagonist by profession, following the rule <a href='white-dovers.html#names'>“No names, no weaknesses.”</a></p><p>The basement is where the Surveyor returns between missions to deliver a job, receive the next commission and reread what has been learned. The deeper explanations come later in the campaign.</p>"
       ],
       [
         "road-entry",
-        "From the community to Relay Valley",
-        "<p>The standalone Relay Valley slice starts on the exposed service road. In the full campaign, this road is the handoff from the tutorial. The pack displays the field briefing at entry and the journal keeps it available.</p>"
+        "On to Relay Valley",
+        "<p>The basement hands over to <a href='relay-valley.html'>Relay Valley</a>, the second mission. The standalone Relay Valley slice starts on its exposed service road. The pack displays the field briefing at entry and the journal keeps it available.</p>"
       ]
     ],
     "facts": [],
@@ -964,15 +974,72 @@
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
       ],
       [
-        "First field mission",
+        "Relay Valley field mission",
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/field-mission.md"
       ]
     ],
     "spoiler": false,
     "related": [
+      "campaign",
       "relay-valley",
       "rtk-field-kit",
+      "surveying",
       "white-dovers"
+    ]
+  },
+  "campaign": {
+    "title": "The campaign",
+    "category": "Missions",
+    "intro": "<p>The campaign has ten missions. It starts with a measurement tutorial in the field and returns to the White Dovers’ basement between missions. Three missions are tied directly to the story, and three others reveal parts of the truth.</p>",
+    "sections": [
+      [
+        "missions",
+        "The ten missions",
+        "<table><caption>Campaign missions</caption><thead><tr><th scope=\"col\">Mission</th><th scope=\"col\">Kind</th><th scope=\"col\">What happens</th></tr></thead><tbody><tr><th scope=\"row\">1 · Measurement tutorial</th><td>Teaching</td><td>A first measurement in the field with GNSS theory and technical reports, then the first visit to the basement (<a href='campaign-opening.html'>campaign opening</a>).</td></tr><tr><th scope=\"row\">2 · Relay Valley</th><td>Survey</td><td>Reoccupy B01 and measure five marks for the valley fence (<a href='relay-valley.html'>Relay Valley</a>).</td></tr><tr><th scope=\"row\">3</th><td>Survey</td><td>A new territory, a choice between candidate base marks and the first crooked-winged mutants.</td></tr><tr><th scope=\"row\">4</th><td>Survey</td><td>A survey job in a new territory.</td></tr><tr><th scope=\"row\">5 · The dead White Dovers</th><td>Story</td><td>The bodies of shot White Dovers and <a href='flash-drive.html'>the flash-drive recording</a>.</td></tr><tr><th scope=\"row\">6, 7 and 8</th><td>Truth</td><td>Survey jobs in which parts of the truth appear: the <a href='outsiders.html'>outsiders</a> and what Kauê protects, the cause of <a href='the-waking.html'>the Waking</a> and why sunlight works, and the White Dovers’ contradictions.</td></tr><tr><th scope=\"row\">9 · The breach</th><td>Story</td><td><a href='perimeter-breach.html'>The night breach</a> and the rescue inside the settlement.</td></tr><tr><th scope=\"row\">10 · The final confrontation</th><td>Story</td><td><a href='final-confrontation.html'>The confrontation with Kauê</a> and his last account.</td></tr></tbody></table>"
+      ],
+      [
+        "basement",
+        "The basement between missions",
+        "<p>After mission 1 the Surveyor returns to the White Dovers’ basement between missions. It is a protected place without combat where a finished job is delivered, the next commission is given and the journal keeps what has been learned so far.</p>"
+      ],
+      [
+        "revelations",
+        "What is revealed when",
+        "<p>The Surveyor’s name, the friendship between Kauê and Luan’s father, the father’s part in the genocide and the morning raid are revealed only in mission 10. How the creatures set their snares is never explained.</p>"
+      ]
+    ],
+    "facts": [
+      [
+        "Missions",
+        "10"
+      ],
+      [
+        "Story missions",
+        "5, 9 and 10"
+      ],
+      [
+        "Truth missions",
+        "6, 7 and 8"
+      ]
+    ],
+    "sources": [
+      [
+        "World and story",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ],
+      [
+        "Implementation order",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/roadmap.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "campaign-opening",
+      "history",
+      "relay-valley",
+      "flash-drive",
+      "perimeter-breach",
+      "final-confrontation"
     ]
   },
   "luans-father": {
@@ -1133,7 +1200,7 @@
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-layout.md"
       ],
       [
-        "First field mission",
+        "Relay Valley field mission",
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/field-mission.md"
       ]
     ],
@@ -1148,7 +1215,7 @@
   "flash-drive": {
     "title": "The flash-drive recording",
     "category": "Campaign events",
-    "intro": "<p>Near the halfway point of the campaign, the Surveyor finds a recording that undermines the White Dovers’ account of their conduct.</p>",
+    "intro": "<p>In mission 5, halfway through the campaign, the Surveyor finds a recording that undermines the White Dovers’ account of their conduct.</p>",
     "sections": [
       [
         "discovery",
@@ -1231,7 +1298,7 @@
   "perimeter-breach": {
     "title": "The night breach",
     "category": "Campaign events",
-    "intro": "<p>The breach is the late-campaign rescue mission, placed around 90% of the way through the main story. Kauê sabotages the perimeter on the night of the White Dovers’ morning raid.</p>",
+    "intro": "<p>The breach is the late-campaign rescue mission, mission 9 of the ten-mission campaign. Kauê sabotages the perimeter on the night of the White Dovers’ morning raid.</p>",
     "sections": [
       [
         "opening",
@@ -1246,7 +1313,7 @@
       [
         "knowledge",
         "What the two sides know",
-        "<p>Kauê is retaliating for that morning and for the longer history of harm to his people. Luan sees the breach and its consequences without knowing about the raid. This is the state in which he encounters Kauê in the final mission.</p>"
+        "<p>Kauê is retaliating for that morning and for the longer history of harm to his people. Luan sees the breach and its consequences without knowing about the raid. This is the state in which he encounters Kauê in mission 10, the final mission.</p>"
       ]
     ],
     "facts": [
@@ -1260,7 +1327,7 @@
       ],
       [
         "Campaign placement",
-        "Around 90%"
+        "Mission 9 of 10"
       ]
     ],
     "sources": [
@@ -1280,7 +1347,7 @@
   "final-confrontation": {
     "title": "Final confrontation",
     "category": "Campaign events",
-    "intro": "<p>The final mission starts while the Surveyor is working. It ends the conflict between Luan and Kauê and reveals both Luan’s given name and his father’s role in the genocide.</p>",
+    "intro": "<p>Mission 10, the final mission, starts while the Surveyor is working. It ends the conflict between Luan and Kauê and reveals both Luan’s given name and his father’s role in the genocide.</p>",
     "sections": [
       [
         "signal",
@@ -1399,7 +1466,7 @@
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/survey-model.md"
       ],
       [
-        "First field mission",
+        "Relay Valley field mission",
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/field-mission.md"
       ],
       [
@@ -1444,7 +1511,7 @@
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
       ],
       [
-        "First field mission",
+        "Relay Valley field mission",
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/field-mission.md"
       ],
       [
@@ -1506,7 +1573,7 @@
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
       ],
       [
-        "First field mission",
+        "Relay Valley field mission",
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/field-mission.md"
       ],
       [
@@ -1554,7 +1621,7 @@
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/difficulty.md"
       ],
       [
-        "First field mission",
+        "Relay Valley field mission",
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/field-mission.md"
       ],
       [
@@ -1653,7 +1720,7 @@
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/controls-and-hud.md"
       ],
       [
-        "First field mission",
+        "Relay Valley field mission",
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/field-mission.md"
       ],
       [
@@ -1691,7 +1758,7 @@
       [
         "campaign",
         "Beyond the first build",
-        "<p>The community tutorial and the late-campaign chapters are specified separately. Later content includes the narrative confrontation, additional creature types, possible reference network expansion and later settlement surveys. The lore pages describe the campaign as specified. The installation guide follows releases and contains the documented Linux probe.</p>"
+        "<p>The built slice is Relay Valley, mission 2 of the ten-mission <a href='campaign.html'>campaign</a>. The measurement tutorial, the White Dovers’ basement and the later missions are specified separately. Later content includes the story missions, additional creature types, possible reference network expansion and later settlement surveys. The lore pages describe the campaign as specified. The installation guide follows releases and contains the documented Linux probe.</p>"
       ]
     ],
     "facts": [],
