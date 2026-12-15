@@ -3,12 +3,15 @@
 -- patch: the tangle is disabled and the cut stubble placed in its stead.
 -- M4a.1: a checkpoint restore hands back the brush and the rounds it stored:
 -- a patch cut since grows back, and the pack holds the stored rounds again.
+-- C1.3b: the brush patches are the current mission's; a new mission keeps
+-- the kit and starts with none of its patches cut.
 local world = require('openmw.world')
 local types = require('openmw.types')
 local util = require('openmw.util')
 local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
-local def = require('domain.fixtures.relay_01')
+local Current = require('scripts.datum.current')
+local def = Current.default()
 
 local TOOLS = { facao = 'ds_facao', pistol = 'ds_pistol', round = 'ds_pistol_round' }
 local BASE_ITEM = 'ds_base_receiver'   -- M2.3: the base, carried until installed (scripts/datum/mission.lua)
@@ -33,7 +36,7 @@ end
 
 -- The placed tangle of a patch: the brush static nearest its centre.
 local function tangle(p)
-  local e = V.toEngine(p.centerM)
+  local e = V.toEngine(p.centerM, def)
   local cx, cy = ENU.cellOf(e)
   local best, bestD = nil, nil
   for _, o in ipairs(world.getExteriorCell(cx, cy):getAll(types.Static)) do
@@ -117,12 +120,21 @@ return {
         giveTools(player)
       end
     end,
-    onSave = function() return { equipped = equipped, cleared = cleared, stubble = stubble, tangles = tangles } end,
+    onSave = function()
+      return { equipped = equipped, cleared = cleared, stubble = stubble, tangles = tangles, missionId = def.missionId }
+    end,
     onLoad = function(data)
       if not data then return end
+      def = Current.fromSave(data)
       equipped, cleared = data.equipped == true, data.cleared or {}
       stubble, tangles = data.stubble or {}, data.tangles or {}
     end,
   },
-  eventHandlers = { DatumCutBrush = cutBrush },
+  eventHandlers = {
+    DatumCutBrush = cutBrush,
+    DatumMissionSet = function(e)
+      local nextDef = Current.load(e.missionId)
+      if nextDef and nextDef ~= def then def, cleared = nextDef, {} end
+    end,
+  },
 }

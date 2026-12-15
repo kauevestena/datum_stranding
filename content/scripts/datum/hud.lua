@@ -30,7 +30,10 @@ local util = require('openmw.util')
 local I = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local HUD = require('domain.hud')
-local def = require('domain.fixtures.relay_01')
+local V = require('scripts.datum.valley')
+local Current = require('scripts.datum.current')
+-- The current mission (C1.3b): DatumMissionSet moves it, the save keeps it.
+local def = Current.default()
 
 local L = core.l10n('DS')
 local LAYER = 'DatumHUD'
@@ -176,7 +179,7 @@ end
 
 local function enu()
   local p = self.position
-  return ENU.toEnu(ENU.VALLEY_ORIGIN, { p.x, p.y, p.z })
+  return V.toEnu({ p.x, p.y, p.z }, def)
 end
 
 -- The tool in hand, if a weapon is drawn: 'facao', 'pistol' or nil.
@@ -352,7 +355,11 @@ return {
   },
   engineHandlers = {
     onInit = hideEngineHud,
-    onLoad = hideEngineHud,
+    onSave = function() return { missionId = def.missionId } end,
+    onLoad = function(data)
+      def = Current.fromSave(data)
+      hideEngineHud()
+    end,
     onFrame = function(dt)
       if I.UI.isHudVisible() then hideEngineHud() end
       if message.left > 0 then message.left = message.left - dt end
@@ -360,6 +367,7 @@ return {
     end,
   },
   eventHandlers = {
+    DatumMissionSet = function(e) def = Current.load(e.missionId) or def end,
     DatumMissionEvents = function(e)
       for _, ev in ipairs(e.events) do show(HUD.eventMessage(ev)) end
     end,

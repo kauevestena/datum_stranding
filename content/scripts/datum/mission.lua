@@ -37,6 +37,14 @@
 -- cannot see its site (the player script reports which sites are in view),
 -- and a trap the player steps into snares them: its damage, the hold and its
 -- noise are the player script's to apply (DatumSnared).
+--
+-- C1.3b: the mission is the current one (scripts/datum/current.lua), Relay
+-- Valley on a new game. DatumStartMission { missionId } starts another: a
+-- fresh mission state at the same level with the same surveyor, the base
+-- back in the pack, and DatumMissionSet sent to the global scripts and the
+-- player so each moves to it. A load restores the saved mission's
+-- definition before its state.
+local core = require('openmw.core')
 local I = require('openmw.interfaces')
 local types = require('openmw.types')
 local util = require('openmw.util')
@@ -45,16 +53,21 @@ local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
 local M = require('domain.mission')
 local HUD = require('domain.hud')
-local def = require('domain.fixtures.relay_01')
+local Current = require('scripts.datum.current')
 local Content = require('domain.validate')
+local def = Current.default()
 
 -- M6.6 (N07): the mission definition is checked before play. Content that
 -- fails starts no mission: no state, no saving, and the player is shown the
 -- first error (scripts/datum/hud.lua) instead.
-local contentOk, contentErrors = Content.validate(def)
-local contentError = not contentOk and tostring(contentErrors[1]) or nil
-print(('DATUM_CONTENT ok=%s errors=%d%s'):format(tostring(contentOk), contentOk and 0 or #contentErrors,
-  contentError and (' first=' .. contentError) or ''))
+local contentOk, contentError
+local function checkContent()
+  local ok, errors = Content.validate(def)
+  contentOk, contentError = ok, not ok and tostring(errors[1]) or nil
+  print(('DATUM_CONTENT ok=%s errors=%d%s mission=%s'):format(tostring(ok), ok and 0 or #errors,
+    contentError and (' first=' .. contentError) or '', tostring(def.missionId)))
+end
+checkContent()
 local contentShown = false
 -- N06: a save this version cannot continue (another save version, another
 -- mission) starts no mission either; the player is told why.
@@ -84,10 +97,10 @@ local VEL_TAU = 0.25      -- seconds the velocity is smoothed over: one frame's 
 local smoothV = { 0, 0 }
 
 -- Until the player script has reported, every site counts as in view.
-local ALL_SEEN = {}
-for _, site in ipairs(def.layout.trapSites) do ALL_SEEN[site.id] = true end
+-- These tables follow the definition (useDefinition, below).
+local ALL_SEEN, TRAP_CENTRE, FACING = {}, {}, {}
 
-local function enu(p) return ENU.toEnu(ENU.VALLEY_ORIGIN, { p.x, p.y, p.z }) end
+local function enu(p) return V.toEnu({ p.x, p.y, p.z }, def) end
 
 -- Running: faster than halfway between the fixture's walk and run speeds.
 local function isRunning(player)
@@ -123,7 +136,7 @@ local function syncStation()
   if station and not station:isValid() then station = nil end
   if out and not station then
     station = world.createObject(STATION)
-    local p = V.toEngine(def.base.markM)
+    local p = V.toEngine(def.base.markM, def)
     local cx, cy = ENU.cellOf(p)
     station:teleport(world.getExteriorCell(cx, cy), util.vector3(p[1], p[2], p[3]))
   elseif station and not out then
@@ -241,8 +254,6 @@ end
 -- The hunch (M4b.3): the trap it shows, when that changes, and each trap it
 -- fires for. The HUD reads its own position and the camera for the arc's
 -- direction and the chevrons, and plays the hiss when it fires.
-local TRAP_CENTRE = {}
-for _, s in ipairs(def.layout.trapSites) do TRAP_CENTRE[s.id] = s.centerM end
 local function sendHunch(player, events, X)
   local id = state.traps and state.traps.shownId or nil
   local fired = {}
@@ -261,13 +272,25 @@ local function sendHunch(player, events, X)
 end
 
 -- Where a restore puts the player, facing the way they will go: from the
--- road towards the clearing, from the clearing towards the first point.
-local FACING = { ENTRY = def.clearing.centerM, ACTIVE_BASE = def.points[1].markM }
+-- road towards the clearing, from the clearing towards the first point
+-- (FACING, set by useDefinition).
+
+-- The tables that follow the definition.
+local function useDefinition(d)
+  def = d
+  ALL_SEEN, TRAP_CENTRE = {}, {}
+  for _, site in ipairs(def.layout.trapSites) do
+    ALL_SEEN[site.id] = true
+    TRAP_CENTRE[site.id] = site.centerM
+  end
+  FACING = { ENTRY = def.clearing.centerM, ACTIVE_BASE = def.points[1].markM }
+end
+useDefinition(def)
 
 local lastRestore = nil   -- the last CHECKPOINT_RESTORED event, for probes
 local function restoreWorld(player, e)
   lastRestore = e
-  local p = V.toEngine(e.spawnM)
+  local p = V.toEngine(e.spawnM, def)
   local cx, cy = ENU.cellOf(p)
   player:teleport(world.getExteriorCell(cx, cy), util.vector3(p[1], p[2], p[3] + 100), {
     onGround = true,
@@ -411,6 +434,43 @@ local function surveyAction()
   if action then command({ action = action, targetId = targetId }) end
 end
 
+-- Every per-mission sync starts again: the HUD, pack, journal and plan are
+-- sent afresh and the next update writes the save gate.
+local function resetSync()
+  autosave = nil
+  dodging, damaged, incapacitated, allowed, barShown, panelSent, journalSent = false, false, false, nil, true, nil, nil
+  protagonistSent = nil
+  planSent, hunchSent = nil, nil
+  seenTraps, lastX = nil, nil
+end
+
+-- A new mission (C1.3b): its definition, checked before play, and a fresh
+-- state at the current level with the same surveyor. The base goes back in
+-- the pack and the entry checkpoint is written once the player is there.
+local function startMission(e)
+  local nextDef = Current.load(e.missionId)
+  if not nextDef then
+    print('DATUM_MISSION start refused mission=' .. tostring(e.missionId))
+    return
+  end
+  local level = state and state.difficulty or nil
+  local protagonist = state and state.protagonist or nil
+  if station and station:isValid() then station:remove() end
+  station = nil
+  useDefinition(nextDef)
+  checkContent()
+  state = contentOk and M.new(def, { difficulty = level }) or nil
+  if state then state.protagonist = protagonist end
+  -- syncPack puts the receiver back in the pack when the base was out.
+  lastBase = lastBase or 'CARRIED'
+  commandId, entrySaved, lastRestore = 0, false, nil
+  resetSync()
+  contentShown = false
+  print(('DATUM_MISSION started mission=%s level=%s'):format(def.missionId, state and state.difficulty or '-'))
+  core.sendGlobalEvent('DatumMissionSet', { missionId = def.missionId })
+  for _, player in ipairs(world.players) do player:sendEvent('DatumMissionSet', { missionId = def.missionId }) end
+end
+
 return {
   interfaceName = 'DatumMission',
   interface = {
@@ -420,6 +480,8 @@ return {
     station = function() return station end,
     -- The last checkpoint restore's event (checkpoint, lost, ammo, brush), or nil.
     lastRestore = function() return lastRestore end,
+    -- The current mission's definition (C1.3b).
+    definition = function() return def end,
   },
   engineHandlers = {
     onInit = function() if contentOk then state = M.new(def) end end,
@@ -439,6 +501,13 @@ return {
         entrySaved = entrySaved }
     end,
     onLoad = function(data)
+      -- The saved mission's definition first (C1.3b); a save of a mission
+      -- this version does not know is refused below.
+      local saved = data and data.mission and data.mission.missionId
+      if saved and Current.load(saved) and Current.load(saved) ~= def then
+        useDefinition(Current.load(saved))
+        checkContent()
+      end
       if not contentOk then return end
       local events
       state, events = M.load(def, data and data.mission)
@@ -456,11 +525,7 @@ return {
       station = data and data.station or nil
       lastBase = data and data.lastBase or state.base.state
       entrySaved = not data or data.entrySaved ~= false
-      autosave = nil
-      dodging, damaged, incapacitated, allowed, barShown, panelSent, journalSent = false, false, false, nil, true, nil, nil
-      protagonistSent = nil
-      planSent, hunchSent = nil, nil
-      seenTraps, lastX = nil, nil
+      resetSync()
       if state.difficulty == 'survival' then printTraps('load') end
       -- The player may not be in the world yet: tell them next frame.
       for _, e in ipairs(events) do print('DATUM_MISSION event=' .. e.type .. ' cause=' .. tostring(e.cause)) end
@@ -468,6 +533,7 @@ return {
   },
   eventHandlers = {
     DatumCommand = command,
+    DatumStartMission = startMission,
     DatumSurveyAction = surveyAction,
     DatumAutosaved = function(e)
       print(('DATUM_CHECKPOINT autosave checkpoint=%s ok=%s'):format(tostring(e.checkpoint), tostring(e.ok)))

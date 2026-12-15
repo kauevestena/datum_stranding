@@ -5,7 +5,8 @@ name: Engine probe
 # engine, checks the land against the fixture heights and the new-game spawn,
 # renders the string tables in en and pt-BR, measures the ENU calibration, the
 # walk and run speeds and the disabled jump and, under Xvfb, captures the UI
-# font in both languages and the valley viewpoints. The package job (M6.1)
+# font in both languages and the valley viewpoints, and plays mission 1 on
+# the home field (C1.3b). The package job (M6.1)
 # builds the distributable slice and plays the Easy route from its archive
 # with no network.
 on:
@@ -69,6 +70,13 @@ jobs:
         run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out probe-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 900
       - name: A mission definition that fails its check starts no mission (N07)
         run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out content-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 60 --broken-content
+      # C1.3b: mission 1 started from Relay Valley's new game by the campaign's
+      # mission switch, surveyed on Easy and reported; its checkpoint save is
+      # then loaded again and must still hold mission 1.
+      - name: Mission 1 played through (C1.3b)
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out mission1-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 600 --mission1
+      - name: Its save loaded again (C1.3b)
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out mission1-load-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 300 --mission1 --load mission1-${{ matrix.locale }}/data/openmw/saves
       # M6.7 (N03): the frame-time probe completes and reports. Software
       # rendering here: exit 3 (the target missed) is expected and accepted;
       # the measurement itself is the reference desktop's (M6.9).
@@ -88,6 +96,8 @@ jobs:
             probe-*/*.png
             content-*/boot.log
             content-*/*.png
+            mission1-*/boot.log
+            mission1-*/*.png
 
   # M4a.3 and M4a.5: the whole survey from the road spawn to the submission at
   # B01 with the ants of the level on patrol, no weapon drawn and no kill

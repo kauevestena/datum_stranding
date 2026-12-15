@@ -34,8 +34,9 @@ content/                OpenMW data directory for the game (domain/ is staged in
   datum.omwscripts      script registration
   scripts/datum/        global coordinator, player adapter, creature adapter
     enu.lua             ENU metres <-> engine units and the valley origin (pure, calibrated in M0a)
-    valley.lua          fixture anchors and viewpoints in engine terms (pure)
-    bootstrap.lua       new-game spawn, the fixed foggy late afternoon and the weather palette (global)
+    valley.lua          fixture anchors and viewpoints in engine terms, per mission frame (pure)
+    current.lua         the mission definition the engine runs: the default, the one a save names, the one a switch starts (pure)
+    bootstrap.lua       new-game spawn, each mission's own hour and weather, and the weather palette (global)
     encounter.lua       one ant per active patrol of the level, spawned and removed at runtime; level changes (global)
     creature.lua        creature adapter: sight rays, AI travel, Speed, attack and hit (custom, per ant)
     field.lua           the field tools given once, brush clearing (global)
@@ -52,6 +53,7 @@ content/                OpenMW data directory for the game (domain/ is staged in
 tools/
   gen_fixture.lua       JSON → Lua table
   gen_valley.py         seeded land, ground textures and the map's relief from the fixture (stdlib Python)
+  gen_home.py           mission 1's home field, written into the same addon by gen_valley.py
   esm3.py               minimal ESM3 record writer used by gen_valley.py
   gen_props.py          generated landmark and prop meshes, textures and placements
   gen_flora.py          generated vegetation meshes, textures and placements
@@ -78,7 +80,7 @@ assets/ledger.csv       provenance for every shipped file
 specs/                  this specification
 ```
 
-The engine probe in `specs/probe` stays a test-only profile and never ships. `route.omwscripts` replaces its scripts with the route autopilot (`scripts/route.lua`, `scripts/route_global.lua`) for `omw_probe.sh --route LEVEL`. `perf.omwscripts` replaces them with the frame-time probe (`scripts/perf.lua`) for `omw_probe.sh --perf`. Its own strings use a separate `DSProbe` l10n context. `specs/evidence/` keeps milestone captures, which show CC0 template assets.
+The engine probe in `specs/probe` stays a test-only profile and never ships. `route.omwscripts` replaces its scripts with the route autopilot (`scripts/route.lua`, `scripts/route_global.lua`) for `omw_probe.sh --route LEVEL`. `perf.omwscripts` replaces them with the frame-time probe (`scripts/perf.lua`) for `omw_probe.sh --perf`. `mission1.omwscripts` replaces them with the mission 1 autopilot (`scripts/mission1.lua`, `scripts/mission1_global.lua`) for `omw_probe.sh --mission1`. Its own strings use a separate `DSProbe` l10n context. `specs/evidence/` keeps milestone captures, which show CC0 template assets.
 
 ## Tests and CI
 
@@ -88,7 +90,7 @@ The engine probe in `specs/probe` stays a test-only profile and never ships. `ro
 - `tools/gen_fixture.lua` uses the pure-Lua `dkjson` library at build time only. A test loads both the JSON and the generated table and asserts they are deeply equal, so the generated file can't drift.
 - CI (`.github/workflows/domain.yml`, GitHub Actions on Ubuntu) installs LuaJIT, busted and dkjson from apt. It regenerates the fixture, fails if it differs from the committed file and runs the suite. It also runs `tools/check_content.lua` (every mission definition through `domain/validate.lua`), `tools/check_l10n.lua`, `python3 tools/gen_valley.py --check` (the land and textures must match a fresh generation; textures are compared by pixels, because zlib builds compress differently) `python3 tools/check_assets.py` and `python3 tools/gen_swap.py --check` (the swap check's base station keeps the asset interface's sockets).
 - After changing the fixture's layout or the generator, run `python3 tools/gen_valley.py`, then `python3 tools/check_assets.py --update` once you have looked at the result in the engine, and commit the addon, textures and ledger together.
-- `.github/workflows/engine-probe.yml` downloads the pinned engine and template, verifies their SHA-256 and runs `tools/omw_probe.sh` in English and pt-BR, one job per locale, under Xvfb (Mesa llvmpipe) and keeps the captures. Its route job runs `--route easy` in both locales and `--route medium` in English, and fails unless the survey reaches the submission without harm or an incapacitation. Its `route-long` job runs `--route hard` and `--route survival` for up to 50 minutes of game time each, only when the workflow is started by hand: the engine's frame timing makes those runs differ, and one may fail where the next passes. Its `package` job builds the package with `tools/package.sh`, unpacks the archive, checks its manifest and runs `--package --offline --route easy` on it (M6.1), then `--menu` in both languages and a check of `play.sh`'s language choice (M6.2), and `check_engine_l10n.py` against the pinned engine (M6.3). Each Easy route's quick save, and the package's, is loaded again with `--load` in the other language and its debrief checked (M6.4). The probe job also runs `--broken-content`, and each Easy route job loads its save with `--bump-save-version`, in the other language (M6.6). The English probe job runs `--perf` to check the frame-time probe; in software rendering it misses N03's target, which is accepted there (M6.7). It runs when `content/`, `domain/` or the probe changes, and on demand. Visual review of the captures and layout is still manual.
+- `.github/workflows/engine-probe.yml` downloads the pinned engine and template, verifies their SHA-256 and runs `tools/omw_probe.sh` in English and pt-BR, one job per locale, under Xvfb (Mesa llvmpipe) and keeps the captures. Its route job runs `--route easy` in both locales and `--route medium` in English, and fails unless the survey reaches the submission without harm or an incapacitation. Its `route-long` job runs `--route hard` and `--route survival` for up to 50 minutes of game time each, only when the workflow is started by hand: the engine's frame timing makes those runs differ, and one may fail where the next passes. Its `package` job builds the package with `tools/package.sh`, unpacks the archive, checks its manifest and runs `--package --offline --route easy` on it (M6.1), then `--menu` in both languages and a check of `play.sh`'s language choice (M6.2), and `check_engine_l10n.py` against the pinned engine (M6.3). Each Easy route's quick save, and the package's, is loaded again with `--load` in the other language and its debrief checked (M6.4). The probe job also runs `--broken-content`, and each Easy route job loads its save with `--bump-save-version`, in the other language (M6.6). Each probe job also plays mission 1 with `--mission1` and loads its save again (C1.3b). The English probe job runs `--perf` to check the frame-time probe; in software rendering it misses N03's target, which is accepted there (M6.7). It runs when `content/`, `domain/` or the probe changes, and on demand. Visual review of the captures and layout is still manual.
 - Numeric comparisons in tests use 0.001 m and 0.01 mm (N02). Threshold decisions use unrounded values.
 
 ## Wiki synchronization
@@ -104,6 +106,8 @@ Use `python3 tools/build_wiki.py --check` to run the same check locally. The gen
 ## Saves
 
 OpenMW `onSave` returns a plain Lua table with `saveVersion = 1` and the fields of the runtime save record in the [survey model](survey-model.md#data-and-integration-contract). `onLoad` restores plain domain data first, then reconnects scene objects when they become active. A save with an unknown `saveVersion` is refused with the unsupported-save message and left untouched.
+
+Each engine script also saves the id of the mission it runs (`missionId`) and, on loading, takes that mission's definition before it restores anything else; a save without one is Relay Valley's. The scripts do not share the id through global storage, because a load does not restore it ([C1.3b](openmw.md#c13b-mission-loading-15-december-2026)).
 
 In the campaign the save also keeps the campaign record (`domain/campaign.lua`, its own `saveVersion = 1`) beside the mission state: the index of the current mission and where the campaign started, the stage (`MISSION` or `BASEMENT`), the basement visits, each delivered mission's report, level and incapacitations, the lore revealed, the theory panels seen, the protagonist and the level carried into the next mission. A record with an unknown version, stage or mission is refused the same way. A delivery is recorded once: a repeat after a reload or a second input is refused with `ALREADY_DELIVERED`.
 
