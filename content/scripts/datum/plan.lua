@@ -133,8 +133,10 @@ end
 
 -- The debrief of the delivered report, as data (domain/debrief.lua).
 local function debriefView()
-  -- The closing message takes the form of the protagonist who delivered it.
-  return plan.report and D.view(plan.report, def) or nil
+  -- The closing message takes the form of the protagonist who delivered it,
+  -- and the report the mission's own words (C1.4).
+  local m = Current.entry(def.missionId)
+  return plan.report and D.view(plan.report, def, nil, m and m.texts) or nil
 end
 
 -- One debrief line in the language of the moment: its sub-arguments are
@@ -323,6 +325,9 @@ local function pollKeys()
 end
 
 local debriefOpened = false
+-- The debrief is due but another window is open (a theory panel): it opens
+-- once that closes.
+local debriefDue = false
 local bound = false
 local function bindDefaults()
   for id, b in pairs(BINDINGS) do
@@ -352,7 +357,7 @@ return {
       end
       return { showing = showing, pack = pack, objectives = objectives, marks = marks,
                coverageActive = map.coverage.active, debrief = lines,
-               debriefTitle = debrief and L(debrief.title.key) or nil }
+               debriefTitle = debrief and L(debrief.title.key) or nil, debriefTitleKey = debrief and debrief.title.key or nil }
     end,
   },
   engineHandlers = {
@@ -364,12 +369,16 @@ return {
         bindDefaults()
       end
       pollKeys()
+      if debriefDue and I.UI.getMode() == nil then
+        debriefDue = false
+        I.UI.addMode('Interface', { windows = { 'Stats' } })
+      end
     end,
   },
   eventHandlers = {
     DatumMissionSet = function(e)
       local nextDef = Current.load(e.missionId)
-      if nextDef and nextDef ~= def then useDefinition(nextDef) debriefOpened = false end
+      if nextDef and nextDef ~= def then useDefinition(nextDef) debriefOpened, debriefDue = false, false end
     end,
     DatumPlan = function(e)
       plan = e
@@ -378,7 +387,7 @@ return {
       -- on loading a save made after it.
       if plan.report and not debriefOpened then
         debriefOpened = true
-        if I.UI.getMode() == nil then I.UI.addMode('Interface', { windows = { 'Stats' } }) end
+        debriefDue = true
       end
     end,
   },

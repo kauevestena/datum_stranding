@@ -6,8 +6,16 @@
 -- (DatumJournalOpen). The briefing opens by itself at the start of a new game,
 -- once the protagonist is chosen (M5.2): its pt-BR greeting follows the
 -- choice (DatumProtagonist).
+--
+-- C1.4: the briefing is the current mission's, and the journal holds its
+-- sample report and the theory panels shown so far under Theory. A panel
+-- falls due in the mission script (domain/teaching.lua), which sends
+-- DatumTheory { due, shown }; each due panel opens in this window on its own
+-- (title and its labelled parts) once nothing else is open, pausing play
+-- until Space or Esc, and is then selected for J to read again.
 local async = require('openmw.async')
 local core = require('openmw.core')
+local input = require('openmw.input')
 local ui = require('openmw.ui')
 local util = require('openmw.util')
 local I = require('openmw.interfaces')
@@ -30,6 +38,10 @@ local GENDER = 'other'
 local chosen = false
 
 local clues = {}
+local theory = {}     -- the panel IDs shown so far, in definition order
+local queue = {}      -- panels due and not yet shown, in order
+local panel = nil     -- the panel this window shows, or nil for the journal
+local spaceHeld = false
 local selected = J.BRIEFING
 local element = nil
 local briefingShown = false
@@ -41,24 +53,77 @@ local function text(props)
   return { type = ui.TYPE.Text, props = props }
 end
 
+local function entries()
+  local m = Current.entry(def.missionId)
+  return J.entries(def, clues, { briefingKeys = m and m.briefingKeys, theory = theory })
+end
+
+-- An entry's text: its parts, each under its label when it has labels.
+local function bodyText(entry)
+  local body = {}
+  for i, k in ipairs(entry.textKeys) do
+    local t = L(k, { gender = GENDER })
+    if entry.labelKeys then t = L(entry.labelKeys[i]) .. '\n' .. t end
+    body[#body + 1] = t
+  end
+  return table.concat(body, entry.labelKeys and '\n\n' or '\n')
+end
+
+-- A theory panel on its own (specs/measurement-tutorial.md): its title, then
+-- each labelled part.
+local function panelLayout()
+  local entry = J.panel(panel)
+  local parts = {}
+  local partH = (H - 150) / #entry.textKeys
+  for i, k in ipairs(entry.textKeys) do
+    local y = PAD + 80 + (i - 1) * partH
+    parts[#parts + 1] = text { text = L(entry.labelKeys[i]), textSize = 20, textColor = SELECTED,
+      position = util.vector2(PAD, y) }
+    parts[#parts + 1] = text { text = L(k, { gender = GENDER }), textSize = 19, multiline = true, wordWrap = true,
+      autoSize = false, position = util.vector2(PAD, y + 28), size = util.vector2(W - PAD * 2, partH - 32) }
+  end
+  local content = {
+    { type = ui.TYPE.Image, props = { resource = white, size = util.vector2(W, H), color = PAPER, alpha = 0.94 } },
+    text { text = L('journal.theory'), textSize = 18, textColor = MUTED, position = util.vector2(PAD, PAD) },
+    text { text = L(entry.titleKey), textSize = 26, position = util.vector2(PAD, PAD + 30) },
+    text { text = L('theory.close'), textSize = 18, textColor = MUTED,
+      relativePosition = util.vector2(1, 0), anchor = util.vector2(1, 0), position = util.vector2(-PAD, H - PAD - 22) },
+  }
+  for _, p in ipairs(parts) do content[#content + 1] = p end
+  return {
+    layer = 'Windows',
+    props = { relativePosition = util.vector2(0.5, 0.5), anchor = util.vector2(0.5, 0.5), size = util.vector2(W, H) },
+    content = ui.content(content),
+  }
+end
+
 local function layout()
-  local entries = J.entries(def, clues)
+  if panel then return panelLayout() end
+  local entries = entries()
   local entry = J.select(entries, selected)
   local list = {}
-  for i, e in ipairs(entries) do
+  local row = 0
+  for _, e in ipairs(entries) do
     local id = e.id
+    -- The theory group's heading, before its first entry.
+    if e.group == 'theory' and not list.theoryHeading then
+      list.theoryHeading = true
+      list[#list + 1] = text { text = L('journal.theory'), textSize = 18, textColor = MUTED,
+        position = util.vector2(0, row * 34 + 6) }
+      row = row + 1
+    end
     list[#list + 1] = {
       type = ui.TYPE.Text,
-      props = { text = L(e.titleKey), textSize = 20, position = util.vector2(0, (i - 1) * 34),
+      props = { text = L(e.titleKey), textSize = 20, position = util.vector2(e.group and 14 or 0, row * 34),
         textColor = id == entry.id and SELECTED or WHITE },
       events = { mouseClick = async:callback(function()
         selected = id
         if element then element.layout = layout() element:update() end
       end) },
     }
+    row = row + 1
   end
-  local body = {}
-  for _, k in ipairs(entry.textKeys) do body[#body + 1] = L(k, { gender = GENDER }) end
+  list.theoryHeading = nil
   local footerKey, footerArgs = J.footer(def, entries)
   return {
     layer = 'Windows',
@@ -70,10 +135,10 @@ local function layout()
         content = ui.content(list) },
       text { text = L(entry.titleKey), textSize = 22, textColor = SELECTED,
         position = util.vector2(PAD * 2 + LIST_W, PAD + 50) },
-      text { text = table.concat(body, '\n'), multiline = true, wordWrap = true, autoSize = false,
+      text { text = bodyText(entry), multiline = true, wordWrap = true, autoSize = false,
         position = util.vector2(PAD * 2 + LIST_W, PAD + 90),
         size = util.vector2(W - LIST_W - PAD * 3, H - 160) },
-      text { text = L(footerKey, footerArgs), textSize = 18, textColor = MUTED,
+      text { text = footerKey and L(footerKey, footerArgs) or '', textSize = 18, textColor = MUTED,
         position = util.vector2(PAD, H - PAD - 22) },
       text { text = L('journal.close'), textSize = 18, textColor = MUTED,
         relativePosition = util.vector2(1, 0), anchor = util.vector2(1, 0), position = util.vector2(-PAD, H - PAD - 22) },
@@ -88,11 +153,17 @@ end
 local function hide()
   if element then element:destroy() end
   element = nil
+  -- A panel read is kept in the journal, selected for J.
+  if panel then
+    print('DATUM_THEORY closed id=' .. panel)
+    selected, panel = 'theory.' .. panel, nil
+  end
 end
 I.UI.registerWindow('Journal', show, hide)
 
 local function open(entry)
   selected = entry or selected
+  panel = nil
   if I.UI.getMode() == 'Journal' then
     if element then element.layout = layout() element:update() end
   else
@@ -103,11 +174,13 @@ end
 return {
   interfaceName = 'DatumJournal',
   interface = {
-    -- What the journal shows, for probes: { open, entries (IDs), selected }.
+    -- What the journal shows, for probes: { open, entries (IDs), selected,
+    -- panel (the theory panel open, or nil), queued (panels waiting) }.
     view = function()
       local ids = {}
-      for _, e in ipairs(J.entries(def, clues)) do ids[#ids + 1] = e.id end
-      return { open = element ~= nil, entries = ids, selected = J.select(J.entries(def, clues), selected).id }
+      for _, e in ipairs(entries()) do ids[#ids + 1] = e.id end
+      return { open = element ~= nil, entries = ids, selected = J.select(entries(), selected).id,
+        panel = element ~= nil and panel or nil, queued = #queue }
     end,
   },
   engineHandlers = {
@@ -117,13 +190,35 @@ return {
       if not briefingShown and chosen then
         briefingShown = true
         open(J.BRIEFING)
+      elseif briefingShown and chosen and #queue > 0 and I.UI.getMode() == nil then
+        -- The next panel due, once nothing else is open.
+        panel = table.remove(queue, 1)
+        print('DATUM_THEORY shown id=' .. panel)
+        I.UI.addMode('Journal')
       end
     end,
-    onSave = function() return { clues = clues, briefingShown = briefingShown, missionId = def.missionId } end,
+    -- Space closes a panel (Esc closes it as it closes the journal).
+    onFrame = function()
+      local down = input.isKeyPressed(input.KEY.Space)
+      if down and not spaceHeld and panel and element and I.UI.getMode() == 'Journal' then
+        I.UI.removeMode('Journal')
+      end
+      spaceHeld = down
+    end,
+    onSave = function()
+      -- A panel due and not yet read is still due after a load.
+      local due = {}
+      for _, id in ipairs(queue) do due[#due + 1] = id end
+      if panel then table.insert(due, 1, panel) end
+      return { clues = clues, briefingShown = briefingShown, missionId = def.missionId, theory = theory, due = due }
+    end,
     onLoad = function(data)
       def = Current.fromSave(data)
       clues = data and data.clues or {}
       briefingShown = data == nil or data.briefingShown ~= false
+      theory = data and data.theory or {}
+      queue = data and data.due or {}
+      panel = nil
     end,
   },
   eventHandlers = {
@@ -132,6 +227,12 @@ return {
       local nextDef = Current.load(e.missionId)
       if not nextDef or nextDef == def then return end
       def, clues, briefingShown = nextDef, {}, false
+      theory, queue, panel, selected = {}, {}, nil, J.BRIEFING
+    end,
+    DatumTheory = function(e)
+      theory = e.shown or theory
+      for _, id in ipairs(e.due or {}) do queue[#queue + 1] = id end
+      if element and not panel then element.layout = layout() element:update() end
     end,
     DatumJournal = function(e)
       clues = e.clues

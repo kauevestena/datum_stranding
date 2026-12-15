@@ -692,7 +692,30 @@ The engine scripts run the current mission's definition, no longer Relay Valley'
   - **The load:** the save is still in mission 1, at `REPORT`, with three observations, the player at B00, and the debrief open again.
 
   The regular probe and the Easy route are unchanged. [Captures](evidence/c1/mission1.jpg): the spawn, the base on B00, the obstructed stance and the debrief.
-- **Still Relay Valley's** (C1.4): the journal's briefing, and in the debrief the title, the fence line's point names, the lessons, and the rows for snares and clues, which mission 1 does not have.
+- **Still Relay Valley's** (C1.4): the journal's briefing, and in the debrief the title, the fence line's point names, the lessons, and the rows for snares and clues, which mission 1 does not have. [C1.4](#c14-theory-panels-and-reports-15-december-2026) makes them the mission's own.
+
+## C1.4 Theory panels and reports (15 December 2026)
+
+Mission 1's teaching runs in the engine ([theory panels](measurement-tutorial.md#theory-panels), [reports](measurement-tutorial.md#reports)).
+
+- **Panels.**
+  - `mission.lua` steps `domain/teaching.lua` with the player's position, the update's events, the events of the commands since the last update, and the Observe rejections. Its state is saved beside the mission state but is no part of it, so a checkpoint restore shows no panel again.
+  - A panel due goes to the journal (`DatumTheory { due, shown }`). It opens in the journal's window on its own once nothing else is open, pauses play, and closes with Space or Esc. It is then selected, so J reads it again.
+  - A panel due and not yet read when the game is saved is still due after a load.
+- **Journal.** The briefing is the mission's own (the campaign's `briefingKeys`). Under **Theory** it lists the sample report from the start, then each panel read, with its labelled parts. A mission without clues shows no clue count.
+- **Debrief.**
+  - `domain/debrief.lua` takes the mission's `texts` from `domain/campaign.lua`: the report's title, the closing message and any lesson worded for its ground.
+  - The fence line names its own points (the string's `{line}`, so Relay Valley's reads P02–P03–P05 as before).
+  - A mission without trap sites or clues has no snare or clue rows.
+  - The debrief no longer gives way to another open window: it waits for it to close.
+- **Probe.** `--mission1` now also checks the teaching. Both runs pass in English and pt-BR:
+  - The six panels open once each, in order: SATELLITES at the start, BASE_ROVER beside B00, INITIALIZATION at the install, BASELINE after E01, CANOPY at the obstructed stance, and REPORT at the submit.
+  - The first panel is closed by Space pressed in the game window (`DATUM_KEY space`).
+  - The journal then lists the briefing, the field note, the sample report and all six panels, and J reopens the canopy panel.
+  - The debrief is titled `report.tutorial.title`, with the fence line E02–E03, the canopy lesson and the basement closing, and no snare, clue or planning rows.
+  - After the load, no panel opens again and the journal still holds all six.
+
+  [Captures](evidence/c1/panels-reports.jpg) (pt-BR): the first panel, the journal at the canopy panel, the filed report, and the canopy panel at the obstructed stance.
 
 ## Candidate interfaces and required proofs
 

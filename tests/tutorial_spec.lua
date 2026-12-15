@@ -6,6 +6,8 @@ local M = require("domain.mission")
 local T = require("domain.teaching")
 local V = require("domain.validate")
 local D = require("domain.debrief")
+local J = require("domain.journal")
+local C = require("domain.campaign")
 local U = require("domain.util")
 local L = dofile("tools/check_l10n.lua")
 local H = require("tests.helpers")
@@ -196,6 +198,51 @@ describe("mission 1 teaching panels", function()
     for _, line in ipairs(view.right) do
       assert.are_not.equal("report.planning", line.key)
     end
+
+    -- Filed in the mission's own words (C1.4): its title, its fence, the
+    -- canopy lesson and its closing; no snare or clue rows.
+    local filed = D.view(report, def, "fem", C.MISSIONS[1].texts)
+    assert.are.equal("report.tutorial.title", filed.title.key)
+    local lines = {}
+    for _, side in ipairs({ filed.left, filed.right }) do
+      for _, line in ipairs(side) do lines[line.key] = line end
+    end
+    assert.are.equal("E02–E03", lines["report.fenceLine"].args.line)
+    assert.is_nil(lines["report.traps"])
+    assert.is_nil(lines["report.clues"])
+    assert.is_nil(lines["report.consequence.PATCH_OBSTRUCTION"])
+    assert.are.equal("E03", lines["report.tutorial.consequence.PATCH_OBSTRUCTION"].args.point)
+    assert.is_truthy(lines["report.consequence.REFERENCE_BIAS"])
+    assert.are.equal("fem", lines["story.tutorial.closing"].args.gender)
+    for _, lang in ipairs({ "en", "pt_BR" }) do
+      local t = strings(lang)
+      assert.is_truthy(t[filed.title.key], lang .. " " .. filed.title.key)
+      for key in pairs(lines) do assert.is_truthy(t[key], lang .. " " .. key) end
+    end
+  end)
+
+  it("keeps the briefing, the sample report and the panels shown in the journal", function()
+    local entry = C.MISSIONS[1]
+    local e = J.entries(def, {}, { briefingKeys = entry.briefingKeys })
+    local ids = {}
+    for i, x in ipairs(e) do ids[i] = x.id end
+    assert.are.same({ J.BRIEFING, J.FIELD_NOTE, J.SAMPLE }, ids, "the sample report from the start")
+    assert.are.same(entry.briefingKeys, e[1].textKeys)
+    assert.are.same({ "report.sample.SAMPLE_EAST_WELL.title", "report.sample.SAMPLE_EAST_WELL.body" }, e[3].textKeys)
+    assert.is_nil(J.footer(def, e), "no clue count without clues")
+
+    e = J.entries(def, {}, { briefingKeys = entry.briefingKeys, theory = { "SATELLITES", "BASE_ROVER" } })
+    assert.are.equal("theory.SATELLITES", e[4].id)
+    assert.are.equal("theory.BASE_ROVER", e[5].id)
+    assert.are.same({ "theory.SATELLITES.real", "theory.SATELLITES.fiction", "theory.SATELLITES.sources" }, e[4].textKeys)
+    assert.are.same({ "theory.label.real", "theory.label.fiction", "theory.label.sources" }, e[4].labelKeys)
+    assert.are.same(J.panel("SATELLITES"), e[4])
+    for _, lang in ipairs({ "en", "pt_BR" }) do
+      local t = strings(lang)
+      for _, k in ipairs({ "journal.theory", "journal.sampleReport", "theory.close" }) do
+        assert.is_truthy(t[k], lang .. " " .. k)
+      end
+    end
   end)
 
   it("fires a REJECTED trigger only for its reason", function()
@@ -225,7 +272,8 @@ describe("mission 1 teaching panels", function()
       assert.is_truthy(t["story.tutorial.briefing.body"], lang .. " briefing")
       -- No early spoilers (world-and-story.md, opening acceptance).
       for key, value in pairs(t) do
-        if key:match("^theory%.") or key:match("^report%.sample%.") or key:match("^story%.tutorial%.") then
+        if key:match("^theory%.") or key:match("^report%.sample%.") or key:match("^story%.tutorial%.")
+          or key:match("^report%.tutorial%.") then
           assert.is_falsy(value:find("Luan", 1, true), lang .. " " .. key .. " names the Surveyor")
           assert.is_falsy(value:find("Kauê", 1, true), lang .. " " .. key .. " names Kauê")
         end

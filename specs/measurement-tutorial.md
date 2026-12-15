@@ -43,7 +43,7 @@ Every anchor is at height 0: the spawn and checkpoint spawn, B00, the three mark
 - the woodlot, seeded conifers and dead trees on a 7 m jittered grid inside `layout.woodlotEN`, clear of the pads, the patrol loops and the obstructed patch;
 - a few shrubs in the meadow, and the refuge light over B00.
 
-The ground textures are those of the valley: the sunlit refuge, the trodden path, meadow weeds and woodlot litter. The vertex tint is daylight, bright in the meadow and shaded in the woodlot. The map backdrop is `textures/datum/map_home.png`. The generator fails if any anchor is more than 0.1 m off its height. The engine probe checks the same anchors on the engine's land (`DATUM_TERRAIN_HOME`) and captures four views of the home field. The time of day, weather and mission loading in the engine are C1.3b's.
+The ground textures are those of the valley: the sunlit refuge, the trodden path, meadow weeds and woodlot litter. The vertex tint is daylight, bright in the meadow and shaded in the woodlot. The map backdrop is `textures/datum/map_home.png`. The generator fails if any anchor is more than 0.1 m off its height. The engine probe checks the same anchors on the engine's land (`DATUM_TERRAIN_HOME`) and captures four views of the home field. The engine's mission loading, with its own time and weather, is [C1.3b](openmw.md#c13b-mission-loading-15-december-2026).
 
 ## Theory panels
 
@@ -64,7 +64,7 @@ The triggers the domain knows are START, NEAR_BASE, BASE_DEPLOYED, BASE_ACTIVE, 
 
 **Sample report.** From the start the journal holds a sample report from the register, *East well plot* (`report.sample.SAMPLE_EAST_WELL`). It shows the layout the player's own report will follow: the reference used and antenna height, the method, each point with class, H, V and baseline (one of them under canopy), the fence line, and remarks on what H and V mean and on the reference the coordinates depend on.
 
-**The filed report.** Submit at B00 files the player's report, the [debrief](field-mission.md#walkthrough-and-feature-acceptance) laid out as a survey report: points, precisions and baselines, the fence line with its worst horizontal precision, time and difficulty kept separate from precision, and the reference-bias note. The tutorial has no lost mark, so it has no planning comparison, and the report omits that line.
+**The filed report.** Submit at B00 files the player's report, the [debrief](field-mission.md#walkthrough-and-feature-acceptance) laid out as a survey report: points, precisions and baselines, the fence line with its worst horizontal precision, time and difficulty kept separate from precision, and the reference-bias note. The tutorial has no lost mark, so it has no planning comparison, and the report omits that line. It has no snares or clues either, so those rows are left out too. The report is the mission's own: titled *Survey report · Home field*, it names the fence line E02–E03, words the obstruction lesson for the woodlot's canopy, and closes with the White Dovers calling the Surveyor down to the basement (the campaign's `texts` for the mission, `domain/campaign.lua`).
 
 ## Walkthrough and feature acceptance
 

@@ -161,7 +161,7 @@ story.clue.K04.text: "Aos agrimensores e às agrimensoras do vale. Mediram para 
 story.closing: "{gender, select, masc {Agrimensor} fem {Agrimensora} other {Agrimensor}}, os números chegaram. As Pombas Brancas podem encomendar {length, number, ::.0 group-off} m de arame para a linha do vale, na medida certa. As famílias começam a construir ao amanhecer. Obrigado. Mais uma vez."
 
 # Relatório
-report.fenceLine: "Linha de cerca P02–P03–P05: {length, number, ::.0 group-off} m · pior precisão horizontal {worstH, number, ::precision-integer group-off} mm"
+report.fenceLine: "Linha de cerca {line}: {length, number, ::.0 group-off} m · pior precisão horizontal {worstH, number, ::precision-integer group-off} mm"
 report.planning: "Planejamento: a partir do marco perdido {alt}, os {altGood} pontos teriam sido BONS e sua maior linha de base seria {altLongest, number, ::.0 group-off} m em vez de {longest, number, ::.0 group-off} m. Mas o monumento de {alt} não existe mais, e a inicialização teria sido na floresta aberta, fora do refúgio. Escolher a base é trocar precisão por segurança."
 report.title: "Relatório do levantamento · Vale da Repetidora"
 report.close: "Tab ou Esc para fechar"
@@ -232,6 +232,9 @@ theory.REPORT.fiction: "O seu relatório aqui é montado a partir das suas próp
 theory.REPORT.sources: "NOAA NGS, diretrizes para levantamento em tempo real com base única."
 report.sample.SAMPLE_EAST_WELL.title: "Relatório de levantamento · Lote do poço leste"
 report.sample.SAMPLE_EAST_WELL.body: "Referência: base no W00, coordenadas do registro. Altura da antena 1,80 m.\nMétodo: RTK a partir de uma única base. Cada ponto observado por 2 s após a inicialização da base.\nW01 controle · FIXA · H 13 mm V 24 mm · 58,2 m do W00\nW02 divisa · UTILIZÁVEL · H 30 mm V 52 mm · 140,6 m do W00, sob a copa\nW03 divisa · FIXA · H 17 mm V 30 mm · 120,0 m do W00\nLinha de cerca W02–W03: 48,7 m.\nObservações: H e V são a dispersão esperada de cada leitura, não um erro medido. Toda coordenada depende do valor registrado do W00.\n— Agrimensor das Pombas Brancas"
+report.tutorial.title: "Relatório do levantamento · Campo de casa"
+report.tutorial.consequence.PATCH_OBSTRUCTION: "Em {point} a copa do bosque escondia parte do céu e a leitura foi rejeitada; a meio passo, sobre o mesmo marco, foi aceita. O que bloqueia o céu importa, não só a distância."
+story.tutorial.closing: "{gender, select, masc {Agrimensor} fem {Agrimensora} other {Agrimensor}}, o seu relatório chegou. Cortamos {length, number, ::.0 group-off} m de arame para a cerca da horta, na medida certa, e ela sobe hoje. Desça ao porão quando estiver {gender, select, masc {pronto} fem {pronta} other {pronto}}: há coisas que você precisa saber antes de ir mais longe."
 
 # O porão das Pombas Brancas: o que os sobreviventes sabem (domain/campaign.lua C.LORE)
 journal.lore: "O que sabemos"

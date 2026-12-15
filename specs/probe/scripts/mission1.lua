@@ -5,6 +5,10 @@
 -- accepted, E03's obstructed stance rejected and its mark accepted, the
 -- report filed at B00, and a save. With --load it loads that save and checks
 -- the game is still in mission 1, after the report.
+-- C1.4: each theory panel opens once, at its trigger and in order, and is
+-- closed after a second; the journal then holds the sample report and all
+-- six; the debrief is mission 1's own (its title, fence, lesson, no snare or
+-- clue rows). After the load no panel opens again.
 local core = require('openmw.core')
 local self = require('openmw.self')
 local types = require('openmw.types')
@@ -21,6 +25,10 @@ local report = nil      -- the last DatumM1Report
 local missionSet = nil  -- the mission id DatumMissionSet named
 local submitted = false -- the report filed: the next Interface mode is the debrief
 local debriefSeen = false
+local panels = {}       -- the theory panels seen, in order
+local spaceSent, spaceFailed, spaceClosed = false, false, nil -- the first panel closed with Space
+local PANEL_ORDER = {}
+for i, p in ipairs(home.teaching.panels) do PANEL_ORDER[i] = p.id end
 local fails = {}
 
 local function log(fmt, ...) print(('DATUM_M1 ' .. fmt):format(...)) end
@@ -100,8 +108,31 @@ local function newGameSteps()
       and r.planning == false and r.observations == 3,
       ('completion=%s fence=%s planning=%s'):format(tostring(r.completionPct), tostring(r.fenceM), tostring(r.planning)))
     check('debrief', debriefSeen)
+    check('space', spaceClosed == true and not spaceFailed, ('sent=%s'):format(tostring(spaceSent)))
+    check('panels', table.concat(panels, ',') == table.concat(PANEL_ORDER, ','), 'shown=' .. table.concat(panels, ','))
+    local jv = interfaces.DatumJournal.view()
+    local want = { 'briefing', 'note', 'sample' }
+    for _, id in ipairs(PANEL_ORDER) do want[#want + 1] = 'theory.' .. id end
+    check('journal', table.concat(jv.entries, ',') == table.concat(want, ','), 'entries=' .. table.concat(jv.entries, ','))
+    local pv = interfaces.DatumPlan.view()
+    local keys, fence = {}, nil
+    for _, l in ipairs(pv.debrief or {}) do
+      keys[l.key] = true
+      if l.key == 'report.fenceLine' then fence = l.args.line end
+    end
+    check('filed', pv.debriefTitleKey == 'report.tutorial.title' and fence == 'E02–E03' and not keys['report.traps']
+      and not keys['report.clues'] and keys['report.tutorial.consequence.PATCH_OBSTRUCTION']
+      and keys['story.tutorial.closing'] and not keys['report.planning'],
+      ('title=%s fence=%s'):format(tostring(pv.debriefTitleKey), tostring(fence)))
     -- A save in mission 1, for the --load run (the menu writes it).
     types.Player.sendMenuEvent(self, 'DatumAutosave', { checkpoint = 'M1' })
+  end)
+  -- J reads a panel again: the journal at the canopy panel.
+  add(2.0, function()
+    self:sendEvent('DatumJournalOpen', { entry = 'theory.CANOPY' })
+    shot('journal')
+  end, function()
+    check('reread', interfaces.DatumJournal.view().selected == 'theory.CANOPY')
   end)
   add(3.0)
 end
@@ -115,6 +146,9 @@ local function loadSteps()
       ('mission=%s encounter=%s phase=%s observations=%s'):format(tostring(r.missionId), tostring(r.encounter),
         tostring(r.phase), tostring(r.observations)))
     check('debrief-loaded', debriefSeen)
+    check('panels-loaded', #panels == 0, 'shown=' .. table.concat(panels, ','))
+    local jv = interfaces.DatumJournal.view()
+    check('journal-loaded', #jv.entries == 3 + #PANEL_ORDER and jv.queued == 0, 'entries=' .. table.concat(jv.entries, ','))
     shot('loaded')
   end)
 end
@@ -145,10 +179,24 @@ local function onFrame()
   if v and v.open then P.choose('masc') end
   local J = interfaces.DatumJournal
   local jv = J and J.view()
+  if jv and jv.panel and panels[#panels] ~= jv.panel then
+    panels[#panels + 1] = jv.panel
+    log('panel %d %s', #panels, jv.panel)
+    if #panels == 1 then shot('panel-' .. jv.panel:lower()) end
+  end
   if jv and jv.open then
     journalOpen = journalOpen or core.getRealTime()
-    if core.getRealTime() - journalOpen > 1.0 then interfaces.UI.removeMode('Journal') end
+    local open = core.getRealTime() - journalOpen
+    if jv.panel and #panels == 1 and not loadedRun then
+      -- The first panel is closed with Space, pressed in the game window;
+      -- the probe closes it itself after 4 s if Space did not.
+      if open > 1.5 and not spaceSent then spaceSent = true print('DATUM_KEY space') end
+      if open > 4.0 then spaceFailed = true interfaces.UI.removeMode('Journal') end
+    elseif open > 1.0 then
+      interfaces.UI.removeMode('Journal')
+    end
   else
+    if journalOpen and spaceSent and not spaceFailed and spaceClosed == nil then spaceClosed = true end
     journalOpen = nil
   end
 end

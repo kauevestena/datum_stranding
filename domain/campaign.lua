@@ -12,12 +12,17 @@ C.SAVE_VERSION = 1
 C.TOTAL_MISSIONS = 10
 
 -- The built missions in campaign order. `fixture` names the module under
--- domain.fixtures; the briefing keys are the pack's opening message.
+-- domain.fixtures; the briefing keys are the pack's opening message; `texts`
+-- are the debrief's own (domain/debrief.lua): the report's title, the
+-- closing message and any lesson worded for this mission's ground.
 C.MISSIONS = {
   { id = "tutorial-01", number = 1, fixture = "tutorial_01", nameKey = "mission.tutorial.name",
-    briefingKeys = { "story.briefing.greeting", "story.tutorial.briefing.body" } },
+    briefingKeys = { "story.briefing.greeting", "story.tutorial.briefing.body" },
+    texts = { reportTitleKey = "report.tutorial.title", closingKey = "story.tutorial.closing",
+              consequenceKeys = { PATCH_OBSTRUCTION = "report.tutorial.consequence.PATCH_OBSTRUCTION" } } },
   { id = "relay-01", number = 2, fixture = "relay_01", nameKey = "mission.name",
-    briefingKeys = { "story.briefing.greeting", "story.briefing.body" } },
+    briefingKeys = { "story.briefing.greeting", "story.briefing.body" },
+    texts = { reportTitleKey = "report.title", closingKey = "story.closing" } },
 }
 
 -- What the basement visit after each mission reveals, in journal order

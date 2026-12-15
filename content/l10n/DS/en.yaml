@@ -162,7 +162,7 @@ story.clue.K04.text: "To the surveyors of the valley. They measured so that we c
 story.closing: "Surveyor, the numbers are in. The White Dovers can order {length, number, ::.0 group-off} m of wire for the valley line, cut to the mark. The families start building at first light. Thank you. Again."
 
 # Debrief (specs/field-mission.md#acceptance F10)
-report.fenceLine: "Fence line P02–P03–P05: {length, number, ::.0 group-off} m · worst horizontal precision {worstH, number, ::precision-integer group-off} mm"
+report.fenceLine: "Fence line {line}: {length, number, ::.0 group-off} m · worst horizontal precision {worstH, number, ::precision-integer group-off} mm"
 report.planning: "Planning: from the lost mark {alt}, all {altGood} points would have been GOOD and your longest baseline {altLongest, number, ::.0 group-off} m instead of {longest, number, ::.0 group-off} m. But {alt}'s monument is gone, and its setup would have been in the open forest, outside the refuge. Choosing a base trades precision against safety."
 report.title: "Survey report · Relay Valley"
 report.close: "Tab or Esc to close"
@@ -233,6 +233,9 @@ theory.REPORT.fiction: "Your report here is drawn up from your own observations.
 theory.REPORT.sources: "NOAA NGS, single-base real-time guidelines."
 report.sample.SAMPLE_EAST_WELL.title: "Survey report · East well plot"
 report.sample.SAMPLE_EAST_WELL.body: "Reference: base on W00, coordinates from the register. Antenna height 1.80 m.\nMethod: RTK from a single base. Each point observed for 2 s once the base was initialized.\nW01 control · FIX · H 13 mm V 24 mm · 58.2 m from W00\nW02 boundary · USABLE · H 30 mm V 52 mm · 140.6 m from W00, under canopy\nW03 boundary · FIX · H 17 mm V 30 mm · 120.0 m from W00\nFence line W02–W03: 48.7 m.\nRemarks: H and V are the expected spread of each reading, not a measured error. Every coordinate depends on the registered value of W00.\n— Surveyor of the White Dovers"
+report.tutorial.title: "Survey report · Home field"
+report.tutorial.consequence.PATCH_OBSTRUCTION: "At {point} the woodlot's canopy hid part of the sky and the reading was rejected; half a step away, over the same mark, it was accepted. What blocks the sky matters, not distance alone."
+story.tutorial.closing: "Surveyor, your report is in. We cut {length, number, ::.0 group-off} m of wire for the garden fence, to the mark, and it goes up today. Come down to the basement when you are ready: there are things you should know before you go farther afield."
 
 # The White Dovers' basement: what survivors share (domain/campaign.lua C.LORE)
 journal.lore: "What we know"
