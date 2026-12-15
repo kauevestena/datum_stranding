@@ -15,6 +15,17 @@ E.UNITS_PER_METRE = 69.99125109
 -- generated land (tools/gen_valley.py reads this line) never dips into it.
 E.VALLEY_ORIGIN = { 4096, 4096, 2048 }
 
+-- Engine position of the home field's ENU origin (B00's mark, mission 1,
+-- specs/measurement-tutorial.md): the middle of exterior cell (20, 0), far
+-- east of the valley's cells, at the same height above the water plane.
+E.HOME_ORIGIN = { 167936, 4096, 2048 }
+
+-- The origin of each mission frame (a definition's frameId).
+E.ORIGINS = {
+  ['relay-valley-enu'] = E.VALLEY_ORIGIN,
+  ['home-field-enu'] = E.HOME_ORIGIN,
+}
+
 -- Engine exterior cell size in units.
 E.CELL_UNITS = 8192
 

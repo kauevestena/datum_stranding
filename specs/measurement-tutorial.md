@@ -32,6 +32,19 @@ Daytime and open ground keep the danger small ([Q19](open-questions.md)). The cr
 
 The Surveyor runs at 5.0 m/s. Pursuit is never faster than 3.0 m/s, so the run stays at least 2 m/s ahead. The mission has no snares and no clues. The checkpoints are those of [F08](field-mission.md#walkthrough-and-feature-acceptance): the entry checkpoint at the spawn, then the active-base checkpoint.
 
+## Ground and engine placement
+
+`tools/gen_home.py` generates the home field (seed 2611) and `tools/gen_valley.py` writes it into `content/datum.omwaddon`, beside Relay Valley. It has its own block of exterior cells, x 18 to 23 and y −2 to 3, far east of the valley's cells (x and y −2 to 3), in the region `home_field`, mostly clear and sometimes cloudy. B00's mark, the ENU origin, is at `E.HOME_ORIGIN` (167936, 4096, 2048) in `content/scripts/datum/enu.lua`, the middle of cell (20, 0). `E.ORIGINS` maps each definition's `frameId` to its origin, and `V.toEngine(enu, def)` places a definition's positions in its own frame.
+
+Every anchor is at height 0: the spawn and checkpoint spawn, B00, the three marks, the patrol, spawn and retreat nodes, and the path's vertices. Each stands on a flat pad. Between the pads the meadow undulates gently (about ±1.6 m), and past the map bounds the land rises into hills about 55 m high that close the view. On the ground:
+
+- the gate benchmark on B00 and a survey mark on each point, with the refuge's ring of 24 stakes;
+- the settlement fence, a stake every 3 m along `layout.settlementFenceM`, and two sheds behind it;
+- the woodlot, seeded conifers and dead trees on a 7 m jittered grid inside `layout.woodlotEN`, clear of the pads, the patrol loops and the obstructed patch;
+- a few shrubs in the meadow, and the refuge light over B00.
+
+The ground textures are those of the valley: the sunlit refuge, the trodden path, meadow weeds and woodlot litter. The vertex tint is daylight, bright in the meadow and shaded in the woodlot. The map backdrop is `textures/datum/map_home.png`. The generator fails if any anchor is more than 0.1 m off its height. The engine probe checks the same anchors on the engine's land (`DATUM_TERRAIN_HOME`) and captures four views of the home field. The time of day, weather and mission loading in the engine are C1.3b's.
+
 ## Theory panels
 
 A panel opens once, at its trigger, and pauses play until closed (Space or Esc). The journal keeps every panel shown so far under **Theory**, together with the **Sample report**. Each panel has a title and three labelled parts: **Real practice**, **Game fiction** and **Sources**, following the [real-versus-fiction rule](world-and-story.md#real-versus-fictional) (N09). The texts are in the string tables under `theory.<ID>`.
@@ -75,6 +88,7 @@ The tutorial is built in milestone C1 of the [roadmap](roadmap.md#campaign-after
 
 - **C1.1 (this spec):** the definition, shade regions, teaching triggers, the texts in both languages, and domain tests for TU03, TU04, the perils table, the panel order and the report.
 - **C1.2:** campaign progression in the domain: the mission order, basement visits, the handover and the save fields.
-- **C1.3:** the home-field ground in the engine, and the engine scripts loading the current mission's definition instead of Relay Valley's.
+- **C1.3a:** the home-field ground in the engine (above).
+- **C1.3b:** the engine scripts loading the current mission's definition instead of Relay Valley's, with its own time and weather.
 - **C1.4:** the theory panels, the sample report and the filed report in the engine, with mission-specific debrief consequences.
 - **C1.5:** the basement and hub, a new game starting in mission 1, the handover to Relay Valley, and probes for TU01–TU09.

@@ -32,8 +32,14 @@ end
 local function viewSteps(steps)
   local tour = {}
   table.insert(steps, { dur = 0.1, start = function() tour.t, tour.frames = t, frames end })
-  for _, v in ipairs(V.views(def)) do
-    local at = V.toEngine(v.at)
+  -- C1.3a: then the home field of mission 1, in its own cells.
+  local home = require('domain.fixtures.tutorial_01')
+  local views = {}
+  for _, v in ipairs(V.views(def)) do views[#views + 1] = { v = v, def = def } end
+  for _, v in ipairs(V.views(home)) do views[#views + 1] = { v = v, def = home } end
+  for _, item in ipairs(views) do
+    local v = item.v
+    local at = V.toEngine(v.at, item.def)
     table.insert(steps, { dur = 3.0, shot = false,
       start = function() teleportTo({ at[1], at[2], at[3] + 100 }, true, V.yawTowards(v.at, v.towards)) end,
       tick = function(s) if not s.shot and t - stepStart > 1.5 then s.shot = true print('DATUM_SHOT ' .. v.id)

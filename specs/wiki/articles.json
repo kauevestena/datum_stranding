@@ -1758,7 +1758,7 @@
       [
         "campaign",
         "Beyond the first build",
-        "<p>The built slice is Relay Valley, mission 2 of the ten-mission <a href='campaign.html'>campaign</a>. The measurement tutorial, the White Dovers’ basement and the later missions are specified separately. Later content includes the story missions, additional creature types, possible reference network expansion and later settlement surveys. The lore pages describe the campaign as specified. The installation guide follows releases and contains the documented Linux probe.</p>"
+        "<p>The built slice is Relay Valley, mission 2 of the ten-mission <a href='campaign.html'>campaign</a>. The measurement tutorial, the White Dovers’ basement and the later missions are specified separately. Work on the tutorial has begun: its home field, a sunlit meadow beside the White Dovers’ settlement with a shaded woodlot, now exists in the engine, though it is not yet playable. Later content includes the story missions, additional creature types, possible reference network expansion and later settlement surveys. The lore pages describe the campaign as specified. The installation guide follows releases and contains the documented Linux probe.</p>"
       ]
     ],
     "facts": [],
