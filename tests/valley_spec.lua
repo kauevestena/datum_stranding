@@ -42,3 +42,34 @@ describe("Relay Valley placement", function()
     assert.is_true(math.abs(math.deg(yaw) - E.bearing(90, 40)) < 1e-9)
   end)
 end)
+
+describe("home field placement (mission 1)", function()
+  local home = require("domain.fixtures.tutorial_01")
+
+  it("puts B00 at the home origin, in exterior cell (20, 0), far from the valley's cells", function()
+    local b = V.toEngine(home.base.markM, home)
+    assert.are.same(E.HOME_ORIGIN, b)
+    assert.are.same({ 20, 0 }, { E.cellOf(b) })
+    assert.are.same(E.VALLEY_ORIGIN, V.origin(def))
+    assert.are.same(E.VALLEY_ORIGIN, V.origin(nil))
+    local back = V.toEnu(V.toEngine({ 30, -20, 0 }, home), home)
+    for k = 1, 3 do assert.is_true(math.abs(back[k] - ({ 30, -20, 0 })[k]) < 1e-9) end
+  end)
+
+  it("lists the mission 1 anchors the generator pads (tools/gen_home.py), within its cells", function()
+    local seen, n = {}, 0
+    for _, a in ipairs(V.anchors(home)) do
+      assert.is_nil(seen[a.id], a.id)
+      seen[a.id] = true
+      n = n + 1
+      local cx, cy = E.cellOf(V.toEngine(a.enu, home))
+      assert.is_true(cx >= 18 and cx <= 23 and cy >= -2 and cy <= 3, a.id)
+      assert.are.equal(0, a.enu[3], a.id .. " is at height 0")
+    end
+    for _, id in ipairs({ 'spawn', 'checkpointSpawn', 'B00', 'E01', 'E02', 'E03', 'W1.1', 'W2.3',
+      'spawnNode2', 'retreat2', 'pathM.3' }) do
+      assert.is_true(seen[id], id)
+    end
+    assert.are.equal(20, n)
+  end)
+end)

@@ -62,20 +62,23 @@ end
 
 -- M0a.2: the generated land honours every fixture anchor (world layout content checks).
 local TERRAIN_TOLERANCE_M = 0.1
+-- C1.3a: the home field of mission 1 too, in its own cells (DATUM_TERRAIN_HOME).
 local function terrainCheck()
-  local def = require('domain.fixtures.relay_01')
-  local worst, worstId, bad, n = 0, '-', {}, 0
-  for _, a in ipairs(V.anchors(def)) do
-    local p = V.toEngine(a.enu)
-    local cx, cy = ENU.cellOf(p)
-    local h = core.land.getHeightAt(util.vector3(p[1], p[2], p[3]), world.getExteriorCell(cx, cy))
-    local err = math.abs((h - p[3]) / ENU.UNITS_PER_METRE)
-    n = n + 1
-    if err > worst then worst, worstId = err, a.id end
-    if err > TERRAIN_TOLERANCE_M then bad[#bad + 1] = a.id end
+  for _, item in ipairs({ { 'DATUM_TERRAIN', 'relay_01' }, { 'DATUM_TERRAIN_HOME', 'tutorial_01' } }) do
+    local def = require('domain.fixtures.' .. item[2])
+    local worst, worstId, bad, n = 0, '-', {}, 0
+    for _, a in ipairs(V.anchors(def)) do
+      local p = V.toEngine(a.enu, def)
+      local cx, cy = ENU.cellOf(p)
+      local h = core.land.getHeightAt(util.vector3(p[1], p[2], p[3]), world.getExteriorCell(cx, cy))
+      local err = math.abs((h - p[3]) / ENU.UNITS_PER_METRE)
+      n = n + 1
+      if err > worst then worst, worstId = err, a.id end
+      if err > TERRAIN_TOLERANCE_M then bad[#bad + 1] = a.id end
+    end
+    print(('%s ok=%s anchors=%d worst=%.3f m at %s %s'):format(
+      item[1], tostring(#bad == 0), n, worst, worstId, table.concat(bad, ',')))
   end
-  print(('DATUM_TERRAIN ok=%s anchors=%d worst=%.3f m at %s %s'):format(
-    tostring(#bad == 0), n, worst, worstId, table.concat(bad, ',')))
 end
 
 local encWatch
