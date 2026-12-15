@@ -949,7 +949,7 @@
       [
         "tutorial",
         "Mission 1: the measurement tutorial",
-        "<p>The Surveyor starts with the kit and the job, on open ground near the White Dovers’ settlement. The player practises movement, interaction and handling the survey kit: setting up the base on a known mark, letting it initialise and occupying points with the rover. The mission is more teaching than danger.</p><p>Short GNSS theory panels explain the satellites and the ground control segment, the base, the rover and RTK corrections, how precision falls with distance from the base, and why canopy and obstruction matter. Each one separates real surveying practice from the game’s fiction.</p>"
+        "<p>The Surveyor starts with the kit and the job, on open ground near the White Dovers’ settlement. The player practises movement, interaction and handling the survey kit: setting up the base on a known mark, letting it initialise and occupying points with the rover. The mission is more teaching than danger: in daylight on sunlit ground, with only a few slow creatures that the Surveyor can easily outrun.</p><p>Short GNSS theory panels explain the satellites and the ground control segment, the base, the rover and RTK corrections, how precision falls with distance from the base, and why canopy and obstruction matter. Each one separates real surveying practice from the game’s fiction.</p>"
       ],
       [
         "reports",
