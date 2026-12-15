@@ -1,0 +1,202 @@
+-- Campaign progression (specs/world-and-story.md#campaign, domain/campaign.lua):
+-- mission order, basement visits, the handover and the campaign save record.
+local C = require("domain.campaign")
+local M = require("domain.mission")
+local V = require("domain.validate")
+local U = require("domain.util")
+local L = dofile("tools/check_l10n.lua")
+local H = require("tests.helpers")
+
+local function strings(lang)
+  local f = assert(io.open("content/l10n/DS/" .. lang .. ".yaml", "rb"))
+  local entries = L.parse(f:read("*a"), lang)
+  f:close()
+  return entries
+end
+
+-- Play a mission state through to its filed report: base, every point, submit.
+local function complete(state, def)
+  local B = def.base.markM
+  if state.base.state ~= "ACTIVE" then
+    assert(M.command(state, def, H.cmd(state, "INSTALL"), { X = B }).ok)
+    H.run(state, def, def.base.setupSeconds, 30, { X = B })
+  end
+  for _, p in ipairs(def.points) do
+    local r = H.observe(state, def, p.id)
+    assert(r.ok, p.id .. " " .. tostring(r.reason))
+  end
+  local s = M.command(state, def, H.cmd(state, "SUBMIT"), { X = B })
+  assert(s.ok, s.reason)
+  return state
+end
+
+describe("campaign", function()
+  it("lists built missions in order, each a valid definition with its briefing in both languages", function()
+    assert.is_true(#C.MISSIONS <= C.TOTAL_MISSIONS)
+    local en, pt = strings("en"), strings("pt_BR")
+    for i, m in ipairs(C.MISSIONS) do
+      assert.are.equal(i, m.number)
+      local def = require("domain.fixtures." .. m.fixture)
+      assert.are.equal(m.id, def.missionId)
+      local ok, errs = V.validate(def)
+      assert.is_true(ok, errs and table.concat(errs, "\n"))
+      for _, key in ipairs({ m.nameKey, m.briefingKeys[1], m.briefingKeys[2] }) do
+        assert.is_truthy(en[key], "en " .. key)
+        assert.is_truthy(pt[key], "pt_BR " .. key)
+      end
+      assert.is_table(C.LORE[m.id], m.id .. " has a lore list")
+    end
+    assert.are.equal("tutorial-01", C.MISSIONS[1].id)
+    assert.are.equal("relay-01", C.MISSIONS[2].id)
+  end)
+
+  it("starts a new game in mission 1 with the chosen surveyor and level", function()
+    local camp = C.new({ protagonist = "fem", difficulty = "hard" })
+    assert.are.equal("MISSION", camp.stage)
+    assert.are.equal("tutorial-01", C.current(camp).id)
+    local state, def = C.startMission(camp)
+    assert.are.equal("tutorial-01", def.missionId)
+    assert.are.equal("tutorial-01", state.missionId)
+    assert.are.equal("fem", state.protagonist)
+    assert.are.equal("hard", state.difficulty)
+    assert.are.same({}, camp.lore)
+  end)
+
+  it("goes from mission 1 to the basement, reveals the survivors' knowledge and hands over Relay Valley", function()
+    local camp = C.new({ protagonist = "masc", difficulty = "medium" })
+    local state, def = C.startMission(camp)
+
+    -- Not yet complete: delivery is refused.
+    local early = C.deliver(camp, state)
+    assert.is_false(early.ok)
+    assert.are.equal("NOT_COMPLETE", early.reason)
+    assert.is_nil(C.basement(camp))
+    local stay = C.leaveBasement(camp)
+    assert.are.equal("WRONG_STAGE", stay.reason)
+
+    complete(state, def)
+    assert.are.same({ "SATELLITES" }, C.noteTheory(camp, { "SATELLITES" }))
+    assert.are.same({ "BASE_ROVER" }, C.noteTheory(camp, { "SATELLITES", "BASE_ROVER" }))
+
+    local r = C.deliver(camp, state)
+    assert.is_true(r.ok, r.reason)
+    assert.is_truthy(H.hasEvent(r.events, "BASEMENT_ENTERED", "visit", 1))
+    assert.are.equal("BASEMENT", camp.stage)
+    assert.are.same(C.LORE["tutorial-01"], r.events[2].ids)
+    assert.are.same(C.LORE["tutorial-01"], camp.lore)
+
+    -- A second delivery, from a repeated input or a reload, changes nothing.
+    local again = C.deliver(camp, state)
+    assert.is_false(again.ok)
+    assert.are.equal("ALREADY_DELIVERED", again.reason)
+    assert.are.equal(1, #camp.completed)
+    assert.are.equal(1, camp.visits)
+
+    local view = C.basement(camp)
+    assert.are.equal(1, view.visit)
+    assert.are.equal("tutorial-01", view.delivered)
+    assert.are.equal(state.report.completionPct, view.report.completionPct)
+    H.near(view.report.fenceLine.lengthM, def.boundaryLine.expectedLengthM, H.M_TOL, "delivered fence line")
+    assert.are.equal("relay-01", view.nextMission)
+    assert.are.equal("mission.name", view.nextNameKey)
+    assert.are.same({ "story.briefing.greeting", "story.briefing.body" }, view.nextBriefingKeys)
+
+    -- The journal: lore first, then the panels seen, then the sample report.
+    local ids = {}
+    for _, e in ipairs(C.journal(camp)) do ids[#ids + 1] = e.id end
+    assert.are.same({ "lore.WAKING", "lore.SUNLIGHT", "lore.CARBOLIFE", "lore.WIRE", "lore.NO_NAMES",
+                      "lore.SURVEYORS", "lore.TWILIGHT", "theory.SATELLITES", "theory.BASE_ROVER",
+                      "report.sample.SAMPLE_EAST_WELL" }, ids)
+
+    local leave = C.leaveBasement(camp)
+    assert.is_true(leave.ok, leave.reason)
+    assert.is_truthy(H.hasEvent(leave.events, "MISSION_STARTED", "missionId", "relay-01"))
+    local relay, rdef = C.startMission(camp)
+    assert.are.equal("relay-01", rdef.missionId)
+    assert.are.equal("masc", relay.protagonist)
+    assert.are.equal("medium", relay.difficulty)
+    assert.are.equal("APPROACH", relay.phase)
+    assert.is_false(relay.progression)
+    -- The tutorial's state is not Relay Valley's.
+    assert.are.equal("WRONG_MISSION", C.deliver(camp, state).reason)
+  end)
+
+  it("keeps the level the player ended a mission on", function()
+    local camp = C.new({ difficulty = "medium" })
+    local state, def = C.startMission(camp)
+    complete(state, def)
+    state.difficulty = "easy"
+    assert.is_true(C.deliver(camp, state).ok)
+    assert.are.equal("easy", camp.completed[1].difficulty)
+    assert.is_true(C.leaveBasement(camp).ok)
+    assert.are.equal("easy", (C.startMission(camp)).difficulty)
+  end)
+
+  it("stops in the basement after Relay Valley until the next mission is built", function()
+    local camp = C.new({ startMissionId = "relay-01", difficulty = "hard" })
+    assert.are.same({}, C.journal(camp), "the standalone slice reveals nothing earlier")
+    local state, def = C.startMission(camp)
+    complete(state, def)
+    local r = C.deliver(camp, state)
+    assert.is_true(r.ok, r.reason)
+    assert.are.same({}, r.events[2].ids)
+    local view = C.basement(camp)
+    assert.is_nil(view.nextMission)
+    assert.are.equal("NOT_BUILT", view.reason)
+    local leave = C.leaveBasement(camp)
+    assert.is_false(leave.ok)
+    assert.are.equal("NOT_BUILT", leave.reason)
+    assert.are.equal("BASEMENT", camp.stage)
+    assert.is_nil(C.startMission(camp))
+  end)
+
+  it("saves and loads the campaign record, refusing unknown records untouched", function()
+    local camp = C.new({ protagonist = "fem" })
+    local state, def = C.startMission(camp)
+    complete(state, def)
+    C.noteTheory(camp, { "SATELLITES" })
+    assert.is_true(C.deliver(camp, state).ok)
+    local data = C.save(camp)
+    local loaded = assert(C.load(U.deepcopy(data)))
+    local ok, why = H.deepEqual(camp, loaded)
+    assert.is_true(ok, why)
+    assert.are.equal("relay-01", C.basement(loaded).nextMission)
+
+    local function refused(mutate)
+      local d = U.deepcopy(data)
+      mutate(d)
+      local before = U.deepcopy(d)
+      local c, reason = C.load(d)
+      assert.is_nil(c)
+      assert.are.equal("UNSUPPORTED_SAVE", reason)
+      assert.are.same(before, d)
+    end
+    refused(function(d) d.saveVersion = 2 end)
+    refused(function(d) d.stage = "HUB" end)
+    refused(function(d) d.missionIndex = 7 end)
+    refused(function(d) d.completed[1].missionId = "valley-09" end)
+    assert.is_nil((C.load("not a table")))
+  end)
+
+  it("has every basement lore entry in both languages, without early spoilers", function()
+    local banned = { "Luan", "Kauê", "Kaue", "pollut", "poison", "polui", "venen", "envenen", "why sunlight", "por que o sol" }
+    for _, lang in ipairs({ "en", "pt_BR" }) do
+      local t = strings(lang)
+      assert.is_truthy(t["journal.lore"], lang .. " journal.lore")
+      for _, ids in pairs(C.LORE) do
+        for _, id in ipairs(ids) do
+          for _, part in ipairs({ "title", "text" }) do
+            local key = "lore." .. id .. "." .. part
+            assert.is_truthy(t[key], lang .. " " .. key)
+          end
+        end
+      end
+      for _, id in ipairs(C.LORE["tutorial-01"]) do
+        local text = (t["lore." .. id .. ".title"] .. " " .. t["lore." .. id .. ".text"]):lower()
+        for _, word in ipairs(banned) do
+          assert.is_falsy(text:find(word:lower(), 1, true), lang .. " lore." .. id .. " mentions " .. word)
+        end
+      end
+    end
+  end)
+end)
