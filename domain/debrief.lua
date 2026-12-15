@@ -92,8 +92,10 @@ function D.view(report, def, gender)
   add(right, c.key, c.args)
   add(right, "report.consequence.REFERENCE_BIAS", { base = def.base.id })
   local pl = report.planning
-  add(right, "report.planning", { alt = pl.baseId, altGood = pl.goodCount, altLongest = pl.longestBaselineM,
-                                  longest = report.longestBaselineM })
+  if pl then
+    add(right, "report.planning", { alt = pl.baseId, altGood = pl.goodCount, altLongest = pl.longestBaselineM,
+                                    longest = report.longestBaselineM })
+  end
   add(right, "report.closing", nil, nil, "heading")
   add(right, "story.closing", { length = report.fenceLine and report.fenceLine.lengthM or 0, gender = gender or report.protagonist or "other" })
   return { title = { key = "report.title" }, left = left, right = right }

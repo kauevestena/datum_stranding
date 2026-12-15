@@ -148,7 +148,9 @@ function P.hunchUpdate(def, lit, X, velocityEN, armedIds)
 end
 
 -- Sunlight: refuge (horizontal) is the clearing's level, the bright ring
--- its penumbra level, everything else the valley default.
+-- its penumbra level. Elsewhere the last listed shade region containing X
+-- gives its level (a woodlot in a sunlit field), and the rest of the ground
+-- has the definition's default.
 local function sunRank(def, level)
   for i, l in ipairs(def.sunLevels) do
     if l == level then return i end
@@ -161,7 +163,11 @@ function P.sunLevelAt(def, X)
   local d = S.distH(X, c.centerM)
   if d <= c.radiusM then return c.sunLevel end
   if d <= c.penumbraRadiusM then return c.penumbraSunLevel end
-  return def.defaultSunLevel
+  local level = def.defaultSunLevel
+  for _, r in ipairs(def.shadeRegions or {}) do
+    if S.inPolygon(X[1], X[2], r.polygonEN) then level = r.sunLevel end
+  end
+  return level
 end
 
 -- Whether a creature of this difficulty level may stand at X.
