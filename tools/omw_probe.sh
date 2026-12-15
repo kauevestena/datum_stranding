@@ -41,6 +41,10 @@
 #                     traversal recorded twice; writes perf-report.txt with
 #                     this machine's OS, CPU, graphics and settings. Exits 3
 #                     when the measurement completed but missed N03's target
+#   --mission1        run the mission 1 probe instead (C1.3b): a new game,
+#                     then mission 1 started and run on Easy from its spawn
+#                     to its report, and saved; with --load SAVE, that save
+#                     loaded and checked to still be mission 1
 #   --face DIR        run the facial feasibility probe instead (asset pipeline
 #                     A02; needs xvfb): DIR from tools/gen_face_test.py holds a
 #                     generic rigged head and a morph-target head, loaded with
@@ -51,7 +55,7 @@
 # DATUM_* marker the probe promises is present and the domain self-test passed.
 set -euo pipefail
 
-usage() { sed -n '2,49p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,53p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 [ $# -ge 2 ] || usage
 package=""
 if [ "$1" = --package ]; then
@@ -60,7 +64,7 @@ else
   engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd)
 fi
 shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; mission1=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -74,6 +78,7 @@ while [ $# -gt 0 ]; do
     --broken-content) broken=1; shift ;;
     --bump-save-version) bump=1; shift ;;
     --perf) perf=1; shift ;;
+    --mission1) mission1=1; shift ;;
     --face) face=$(cd "$2" && pwd); shift 2 ;;
     --load) load=$2; shift 2 ;;
     *) usage ;;
@@ -173,6 +178,9 @@ fi
 if [ "$perf" = 1 ]; then
   sed -i 's/^content=probe.omwscripts$/content=perf.omwscripts/' "$out/config/openmw/openmw.cfg"
 fi
+if [ "$mission1" = 1 ]; then
+  sed -i 's/^content=probe.omwscripts$/content=mission1.omwscripts/' "$out/config/openmw/openmw.cfg"
+fi
 if [ -n "$face" ]; then
   sed -i 's/^content=probe.omwscripts$/content=face.omwscripts/' "$out/config/openmw/openmw.cfg"
   sed -i 's/^content=datum.omwaddon$/content=datum.omwaddon\ncontent=face_test.omwaddon/' "$out/config/openmw/openmw.cfg"
@@ -205,7 +213,7 @@ echo "engine version:  $(tr '\n' ' ' < "$engine/resources/version")"
 log="$out/boot.log"
 skipmenu=--skip-menu; [ "$menu" = 1 ] && skipmenu=""
 if [ -n "$load" ]; then
-  [ -n "$route" ] || [ "$bump" = 1 ] || { echo "--load needs --route or --bump-save-version"; exit 2; }
+  [ -n "$route" ] || [ "$bump" = 1 ] || [ "$mission1" = 1 ] || { echo "--load needs --route, --mission1 or --bump-save-version"; exit 2; }
   [ -d "$load" ] && load=$(find "$load" -name '*.omwsave' -printf '%T@ %p\n' | sort -n | tail -n 1 | cut -d' ' -f2-)
   [ -f "$load" ] || { echo "NO SAVE TO LOAD"; exit 1; }
   # The engine's own save folders have spaces in their names (" - 1"): the
@@ -295,6 +303,7 @@ if [ -n "$package" ]; then
   [ "$broken" = 1 ] && probe_scripts=content.omwscripts
   [ "$bump" = 1 ] && probe_scripts="content.omwscripts route.omwscripts"
   [ "$perf" = 1 ] && probe_scripts=perf.omwscripts
+  [ "$mission1" = 1 ] && probe_scripts=mission1.omwscripts
   loaded=$(sed -n 's/.*Loading content file \(.*\)$/\1/p' "$log" | tr '\n' ' ')
   want="builtin.omwscripts template.omwgame datum.omwaddon datum.omwscripts $probe_scripts "
   echo "content:         $loaded"
@@ -411,6 +420,19 @@ fi
 
 # A game run: the definition passed its check before play (N07).
 grep -q 'DATUM_CONTENT ok=true errors=0' "$log" || { echo "CONTENT CHECK DID NOT PASS: $(grep -o 'DATUM_CONTENT ok.*' "$log")"; exit 1; }
+
+if [ "$mission1" = 1 ]; then
+  # C1.3b: mission 1 in every script, from its spawn to its report and save;
+  # after --load, the save is still mission 1.
+  grep "DATUM_M1 " "$log" || true
+  if [ -n "$load" ]; then
+    grep -q "DATUM_M1 done ok=true load=true " "$log" || { echo "MISSION 1 NOT RESTORED FROM THE SAVE"; exit 1; }
+  else
+    grep -q "DATUM_M1 done ok=true load=false " "$log" || { echo "MISSION 1 NOT COMPLETED"; exit 1; }
+    grep -q "DATUM_CHECKPOINT autosave checkpoint=M1 ok=true" "$log" || { echo "MISSION 1 NOT SAVED"; exit 1; }
+  fi
+  exit 0
+fi
 
 if [ -n "$route" ]; then
   grep "DATUM_ROUTE done" "$log" || true

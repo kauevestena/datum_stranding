@@ -31,7 +31,10 @@ local ENU = require('scripts.datum.enu')
 local M = require('domain.mission')
 local F = require('domain.field')
 local P = require('domain.perils')
-local def = require('domain.fixtures.relay_01')
+local V = require('scripts.datum.valley')
+local Current = require('scripts.datum.current')
+-- The current mission (C1.3b): DatumMissionSet moves it, the save keeps it.
+local def = Current.default()
 
 -- The case, mast and antenna pivot all ride the animated chest. The head
 -- levels itself around that pivot as the wearer leans, turns and crouches.
@@ -99,7 +102,7 @@ end
 
 local function enu()
   local p = self.position
-  return ENU.toEnu(ENU.VALLEY_ORIGIN, { p.x, p.y, p.z })
+  return V.toEnu({ p.x, p.y, p.z }, def)
 end
 
 local function protected()
@@ -257,7 +260,7 @@ local function reportSpawnSight(dt)
   if sightClock > 0 then return end
   sightClock = SIGHT_PERIOD
   local eye = self.position + util.vector3(0, 0, 1.6 * ENU.UNITS_PER_METRE)
-  local X = ENU.toEnu(ENU.VALLEY_ORIGIN, { eye.x, eye.y, eye.z })
+  local X = V.toEnu({ eye.x, eye.y, eye.z }, def)
   -- Beyond the view distance nothing is seen: a ray there finds no land
   -- (its cells are not loaded), and C4's nodes 300 m off counted as seen
   -- (M4b.4).
@@ -268,7 +271,7 @@ local function reportSpawnSight(dt)
     if dx * dx + dy * dy > farM * farM then
       visible[i] = false
     else
-      local p = ENU.toEngine(ENU.VALLEY_ORIGIN, { n[1], n[2], n[3] + 1 })
+      local p = V.toEngine({ n[1], n[2], n[3] + 1 }, def)
       local r = nearby.castRay(eye, util.vector3(p[1], p[2], p[3]), { collisionType = SIGHT_RAY, ignore = self })
       visible[i] = not r.hit
     end
@@ -291,7 +294,7 @@ local function reportTrapSight(dt)
   if trapSightClock > 0 then return end
   trapSightClock = TRAP_SIGHT_PERIOD
   local cam = camera.getPosition()
-  local eye = ENU.toEnu(ENU.VALLEY_ORIGIN, { cam.x, cam.y, cam.z })
+  local eye = V.toEnu({ cam.x, cam.y, cam.z }, def)
   local size = ui.screenSize()
   local aspect = size.y > 0 and size.x / size.y or 16 / 9
   local half = math.atan(math.tan(camera.getFieldOfView() / 2) * aspect) + TRAP_SIGHT_MARGIN
@@ -303,7 +306,7 @@ local function reportTrapSight(dt)
     local X = { c[1], c[2], c[3] + TRAP_SIGHT_HEIGHT_M }
     local dx, dy = X[1] - eye[1], X[2] - eye[2]
     if dx * dx + dy * dy <= farM * farM and P.inViewCone(eye, yaw, half, X, TRAP_SIGHT_NEAR_M) then
-      local p = ENU.toEngine(ENU.VALLEY_ORIGIN, X)
+      local p = V.toEngine(X, def)
       local r = nearby.castRay(cam, util.vector3(p[1], p[2], p[3]), { collisionType = SIGHT_RAY, ignore = self })
       if not r.hit then seen[site.id] = true end
     end
@@ -368,6 +371,7 @@ end
 
 return {
   eventHandlers = {
+    DatumMissionSet = function(e) def = Current.load(e.missionId) or def end,
     -- A checkpoint autosave: only a menu script can write it (scripts/datum/menu.lua).
     DatumAutosave = function(e) types.Player.sendMenuEvent(self, 'DatumAutosave', e) end,
     DatumRestored = restored,
@@ -383,7 +387,11 @@ return {
   },
   engineHandlers = {
     onInit = applyControlRules,
-    onLoad = applyControlRules,
+    onSave = function() return { missionId = def.missionId } end,
+    onLoad = function(data)
+      def = Current.fromSave(data)
+      applyControlRules()
+    end,
     onActive = applyControlRules,
     onUpdate = function(dt)
       keepThirdPerson()

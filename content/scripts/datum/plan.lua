@@ -18,7 +18,10 @@ local I = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local P = require('domain.plan')
 local D = require('domain.debrief')
-local def = require('domain.fixtures.relay_01')
+local V = require('scripts.datum.valley')
+local Current = require('scripts.datum.current')
+-- The current mission (C1.3b): DatumMissionSet moves it, the save keeps it.
+local def = Current.default()
 
 local L = core.l10n('DS')
 local PAD = 20
@@ -31,9 +34,10 @@ local REFUGE = util.color.rgb(1.0, 0.82, 0.42)
 local RANGE_ON = util.color.rgb(0.62, 0.90, 1.0)
 local RANGE_OFF = util.color.rgb(0.62, 0.62, 0.62)
 -- Both windows fit between the HUD's top and bottom rows at 1280 x 720.
-local MAP_W, MAP_H = 516, 380          -- the 570 x 420 relief, scaled down
+local MAP_BOX_W, MAP_BOX_H = 516, 380  -- the room for the relief (Relay Valley's 570 x 420, scaled down)
+local MAP_W, MAP_H = MAP_BOX_W, MAP_BOX_H -- the relief drawn, fitted to the mission's map bounds
 local SIDE_W = 240
-local MAP_WIN_W, MAP_WIN_H = PAD * 3 + MAP_W + SIDE_W, MAP_H + 110
+local MAP_WIN_W, MAP_WIN_H = PAD * 3 + MAP_BOX_W + SIDE_W, MAP_BOX_H + 110
 local PACK_W, PACK_H = 760, 490
 -- The debrief (M5.1) is taller than the room between the HUD's rows: it
 -- covers them, in two columns of figures and paragraphs.
@@ -43,7 +47,19 @@ local DEBRIEF_SIZE, DEBRIEF_LINE = 16, 23
 
 local function tex(path) return ui.texture { path = path } end
 local white = tex('textures/datum/hud_white.png')
-local relief = tex('textures/datum/map_relay.png')
+-- Each mission's relief (tools/gen_valley.py, tools/gen_home.py), by frame.
+local RELIEF = { ['relay-valley-enu'] = 'textures/datum/map_relay.png', ['home-field-enu'] = 'textures/datum/map_home.png' }
+local relief
+local function useDefinition(d)
+  def = d
+  relief = tex(RELIEF[def.frameId] or RELIEF['relay-valley-enu'])
+  local b = def.layout.mapBoundsEN
+  local aspect = (b[2][1] - b[1][1]) / (b[2][2] - b[1][2])
+  MAP_W, MAP_H = MAP_BOX_W, MAP_BOX_H
+  if aspect < MAP_BOX_W / MAP_BOX_H then MAP_W = math.floor(MAP_BOX_H * aspect + 0.5)
+  else MAP_H = math.floor(MAP_BOX_W / aspect + 0.5) end
+end
+useDefinition(def)
 local ICON = {}
 for _, n in ipairs({ 'map_pending', 'map_accepted', 'map_base', 'map_base_off', 'map_you', 'map_repeater' }) do
   ICON[n] = tex('textures/datum/hud_' .. n .. '.png')
@@ -58,7 +74,7 @@ local showing = nil                          -- 'map', 'pack' or nil
 
 local function enu()
   local p = self.position
-  return ENU.toEnu(ENU.VALLEY_ORIGIN, { p.x, p.y, p.z })
+  return V.toEnu({ p.x, p.y, p.z }, def)
 end
 
 local function text(props)
@@ -161,7 +177,7 @@ end
 local function mapLayout()
   local map = P.map(plan, def)
   local b = map.bounds
-  local ox, oy = PAD, PAD + 50
+  local ox, oy = PAD + (MAP_BOX_W - MAP_W) / 2, PAD + 50 + (MAP_BOX_H - MAP_H) / 2
   local function at(e, n)
     local x, y = P.project(b, MAP_W, MAP_H, e, n)
     return ox + x, oy + y
@@ -207,8 +223,10 @@ local function mapLayout()
     symbol(m.status == 'ACCEPTED' and 'map_accepted' or 'map_pending', m.markM[1], m.markM[2], 16, m.id)
   end
   -- The repeater stands near the map's east edge: its label goes left.
-  symbol('map_repeater', map.repeaterM[1], map.repeaterM[2], 22, L('plan.map.repeater'), nil,
-    function(x, y) return util.vector2(x - 14, y - 11), util.vector2(1, 0) end)
+  if map.repeaterM then
+    symbol('map_repeater', map.repeaterM[1], map.repeaterM[2], 22, L('plan.map.repeater'), nil,
+      function(x, y) return util.vector2(x - 14, y - 11), util.vector2(1, 0) end)
+  end
   local X = enu()
   local px, py = at(X[1], X[2])
   if px >= ox and px <= ox + MAP_W and py >= oy and py <= oy + MAP_H then
@@ -217,7 +235,7 @@ local function mapLayout()
       function(x, y) return util.vector2(x, y + 12), util.vector2(0.5, 0) end)
   end
   -- The objectives beside the map.
-  local sx = ox + MAP_W + PAD
+  local sx = PAD + MAP_BOX_W + PAD
   content[#content + 1] = text { text = L('plan.objectives'), textColor = TITLE, position = util.vector2(sx, oy) }
   for i, o in ipairs(map.objectives) do
     content[#content + 1] = text { text = L('plan.objective.' .. o.status) .. ' ' .. L(o.key, o.args),
@@ -338,6 +356,8 @@ return {
     end,
   },
   engineHandlers = {
+    onSave = function() return { missionId = def.missionId } end,
+    onLoad = function(data) useDefinition(Current.fromSave(data)) end,
     onFrame = function()
       if not bound then
         bound = true
@@ -347,6 +367,10 @@ return {
     end,
   },
   eventHandlers = {
+    DatumMissionSet = function(e)
+      local nextDef = Current.load(e.missionId)
+      if nextDef and nextDef ~= def then useDefinition(nextDef) debriefOpened = false end
+    end,
     DatumPlan = function(e)
       plan = e
       if element then refresh() end

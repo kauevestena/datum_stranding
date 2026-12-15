@@ -34,7 +34,7 @@ The Surveyor runs at 5.0 m/s. Pursuit is never faster than 3.0 m/s, so the run s
 
 ## Ground and engine placement
 
-`tools/gen_home.py` generates the home field (seed 2611) and `tools/gen_valley.py` writes it into `content/datum.omwaddon`, beside Relay Valley. It has its own block of exterior cells, x 18 to 23 and y −2 to 3, far east of the valley's cells (x and y −2 to 3), in the region `home_field`, mostly clear and sometimes cloudy. B00's mark, the ENU origin, is at `E.HOME_ORIGIN` (167936, 4096, 2048) in `content/scripts/datum/enu.lua`, the middle of cell (20, 0). `E.ORIGINS` maps each definition's `frameId` to its origin, and `V.toEngine(enu, def)` places a definition's positions in its own frame.
+`tools/gen_home.py` generates the home field (seed 2611) and `tools/gen_valley.py` writes it into `content/datum.omwaddon`, beside Relay Valley. It has its own block of exterior cells, x 18 to 23 and y −2 to 3, far east of the valley's cells (x and y −2 to 3), in the region `home_field`, always clear. The mission runs at 10:30 in clear weather (`bootstrap.lua`). B00's mark, the ENU origin, is at `E.HOME_ORIGIN` (167936, 4096, 2048) in `content/scripts/datum/enu.lua`, the middle of cell (20, 0). `E.ORIGINS` maps each definition's `frameId` to its origin, and `V.toEngine(enu, def)` places a definition's positions in its own frame.
 
 Every anchor is at height 0: the spawn and checkpoint spawn, B00, the three marks, the patrol, spawn and retreat nodes, and the path's vertices. Each stands on a flat pad. Between the pads the meadow undulates gently (about ±1.6 m), and past the map bounds the land rises into hills about 55 m high that close the view. On the ground:
 

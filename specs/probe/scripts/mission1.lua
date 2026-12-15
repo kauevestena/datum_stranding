@@ -1,0 +1,200 @@
+-- C1.3b mission 1 probe (tools/omw_probe.sh --mission1): a new game starts
+-- in Relay Valley, then mission 1 is started (DatumStartMission) and run on
+-- Easy, its ground and its definition in every script: the spawn in the home
+-- field at its hour and weather, the base installed on B00, E01 and E02
+-- accepted, E03's obstructed stance rejected and its mark accepted, the
+-- report filed at B00, and a save. With --load it loads that save and checks
+-- the game is still in mission 1, after the report.
+local core = require('openmw.core')
+local self = require('openmw.self')
+local types = require('openmw.types')
+local interfaces = require('openmw.interfaces')
+local home = require('domain.fixtures.tutorial_01')
+
+local t = 0
+local steps, current, stepStart = {}, 0, 0
+local loadedRun = false
+local events = {}       -- mission events seen, by type
+local accepted = {}     -- point id -> true
+local lastResult = nil  -- the last command result
+local report = nil      -- the last DatumM1Report
+local missionSet = nil  -- the mission id DatumMissionSet named
+local submitted = false -- the report filed: the next Interface mode is the debrief
+local debriefSeen = false
+local fails = {}
+
+local function log(fmt, ...) print(('DATUM_M1 ' .. fmt):format(...)) end
+local function check(label, ok, detail)
+  log('check %s ok=%s %s', label, tostring(ok), detail or '')
+  if not ok then fails[#fails + 1] = label end
+end
+local function point(id)
+  for _, p in ipairs(home.points) do if p.id == id then return p.markM end end
+end
+local function ask(label) report = nil core.sendGlobalEvent('DatumM1Ask', { label = label }) end
+local function go(at, towards) core.sendGlobalEvent('DatumM1Teleport', { at = at, towards = towards }) end
+local function act() lastResult = nil core.sendGlobalEvent('DatumSurveyAction', {}) end
+local function shot(name) print('DATUM_SHOT m1-' .. name) end
+local function near(a, b, tol) return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) <= tol end
+
+local function add(dur, start, finish) steps[#steps + 1] = { dur = dur, start = start, finish = finish } end
+
+local function newGameSteps()
+  add(1.5, function() interfaces.DatumSettings.setLevel('easy') end)
+  add(4.0, function() core.sendGlobalEvent('DatumStartMission', { missionId = home.missionId }) end)
+  add(1.5, function() ask('start') end, function()
+    local r = report or {}
+    check('mission', r.missionId == home.missionId and missionSet == home.missionId,
+      ('mission=%s set=%s frame=%s'):format(tostring(r.missionId), tostring(missionSet), tostring(r.frameId)))
+    check('spawn', r.here and near(r.here, home.spawnM, 3.0) and r.cellX >= 18 and r.cellX <= 23,
+      ('cell=%s,%s'):format(tostring(r.cellX), tostring(r.cellY)))
+    check('hour', r.hour and math.abs(r.hour - 10.5) < 0.05, ('hour=%.2f'):format(r.hour or -1))
+    local w = core.weather.getCurrent(self.cell)
+    check('weather', w and w.recordId == 'clear', 'weather=' .. tostring(w and w.recordId))
+    check('encounter', r.encounter == home.missionId and r.ants == 0 and r.level == 'easy',
+      ('encounter=%s ants=%s level=%s'):format(tostring(r.encounter), tostring(r.ants), tostring(r.level)))
+    check('phase', r.phase == 'APPROACH' and r.base == 'CARRIED', ('phase=%s base=%s'):format(tostring(r.phase), tostring(r.base)))
+    shot('spawn')
+  end)
+  local B = home.base.markM
+  add(2.0, function() go(B, point('E01')) end)
+  add(2.0, function() act() end, function()
+    check('install', events.BASE_DEPLOYED ~= nil, 'result=' .. tostring(lastResult and lastResult.reason))
+  end)
+  add(home.base.setupSeconds + 2.0, nil, function()
+    check('active', events.BASE_ACTIVE ~= nil)
+    ask('base')
+  end)
+  add(1.0, nil, function()
+    local r = report or {}
+    check('station', r.stationOffsetM and r.stationOffsetM < 0.5, ('offset=%s'):format(tostring(r.stationOffsetM)))
+    shot('base')
+  end)
+  local order = { 'E01', 'E02' }
+  for _, id in ipairs(order) do
+    add(2.0, function() go(point(id), B) end)
+    add(home.rover.dwellSeconds + 2.0, function() act() end, function()
+      check('observe-' .. id, accepted[id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
+      shot(id:lower())
+    end)
+  end
+  -- TU04: the obstructed stance is rejected, one step aside is accepted.
+  add(2.0, function() go(home.obstructedPatch.centerM, point('E02')) end)
+  add(2.0, function() act() end, function()
+    check('obstructed', lastResult and lastResult.ok == false and lastResult.reason == 'LOW_QUALITY',
+      'result=' .. tostring(lastResult and lastResult.reason))
+  end)
+  add(2.0, function() go(point('E03'), point('E02')) end)
+  add(home.rover.dwellSeconds + 2.0, function() act() end, function()
+    check('observe-E03', accepted.E03 == true, 'result=' .. tostring(lastResult and lastResult.reason))
+    shot('e03')
+  end)
+  add(2.0, function() go(B, point('E02')) end)
+  add(3.0, function() submitted = true act() end, function()
+    check('submit', events.REPORT_READY ~= nil, 'result=' .. tostring(lastResult and lastResult.reason))
+    ask('report')
+  end)
+  add(2.0, nil, function()
+    local r = report or {}
+    check('report', r.completionPct == 100 and r.fenceM and math.abs(r.fenceM - home.boundaryLine.expectedLengthM) < 0.001
+      and r.planning == false and r.observations == 3,
+      ('completion=%s fence=%s planning=%s'):format(tostring(r.completionPct), tostring(r.fenceM), tostring(r.planning)))
+    check('debrief', debriefSeen)
+    -- A save in mission 1, for the --load run (the menu writes it).
+    types.Player.sendMenuEvent(self, 'DatumAutosave', { checkpoint = 'M1' })
+  end)
+  add(3.0)
+end
+
+local function loadSteps()
+  add(3.0, nil, function() ask('loaded') end)
+  add(1.5, nil, function()
+    local r = report or {}
+    check('loaded', r.missionId == home.missionId and r.encounter == home.missionId and r.phase == 'REPORT'
+      and r.observations == 3 and r.here and near(r.here, home.base.markM, 3.0),
+      ('mission=%s encounter=%s phase=%s observations=%s'):format(tostring(r.missionId), tostring(r.encounter),
+        tostring(r.phase), tostring(r.observations)))
+    check('debrief-loaded', debriefSeen)
+    shot('loaded')
+  end)
+end
+
+local built = false
+local function build()
+  built = true
+  if loadedRun then loadSteps() else newGameSteps() end
+end
+
+local journalOpen = nil
+local debriefAt = nil
+local function onFrame()
+  -- The debrief opens by itself and pauses the game: captured, then closed.
+  -- At a new game the protagonist window is an Interface mode too: only one
+  -- after the report counts (or, loading, the one the save reopens).
+  if interfaces.UI.getMode() == 'Interface' and (submitted or loadedRun) then
+    if not debriefAt then
+      debriefAt = core.getRealTime()
+      debriefSeen = true
+      shot(loadedRun and 'debrief-loaded' or 'debrief')
+    elseif core.getRealTime() - debriefAt > 2.0 then
+      interfaces.UI.removeMode('Interface')
+    end
+  end
+  local P = interfaces.DatumProtagonist
+  local v = P and P.view()
+  if v and v.open then P.choose('masc') end
+  local J = interfaces.DatumJournal
+  local jv = J and J.view()
+  if jv and jv.open then
+    journalOpen = journalOpen or core.getRealTime()
+    if core.getRealTime() - journalOpen > 1.0 then interfaces.UI.removeMode('Journal') end
+  else
+    journalOpen = nil
+  end
+end
+
+local function onUpdate(dt)
+  if dt <= 0 then return end
+  t = t + dt
+  if not built then
+    if t < 1.0 or interfaces.UI.getMode() ~= nil then return end
+    build()
+    current, stepStart = 1, t
+    if steps[1].start then steps[1].start() end
+    return
+  end
+  local s = steps[current]
+  if not s then return end
+  if t - stepStart >= (s.dur or 0) then
+    if s.finish then s.finish() end
+    current, stepStart = current + 1, t
+    local n = steps[current]
+    if n then
+      if n.start then n.start() end
+    else
+      log('done ok=%s load=%s fails=%s', tostring(#fails == 0), tostring(loadedRun), table.concat(fails, ','))
+      print('DATUM_VIEWS done')
+      core.quit()
+    end
+  end
+end
+
+return {
+  engineHandlers = {
+    onFrame = onFrame,
+    onUpdate = onUpdate,
+    onSave = function() return { probed = true } end,
+    onLoad = function(data) loadedRun = data ~= nil and data.probed == true end,
+  },
+  eventHandlers = {
+    DatumMissionEvents = function(e)
+      for _, ev in ipairs(e.events) do
+        events[ev.type] = ev
+        if ev.type == 'OBSERVATION_ACCEPTED' then accepted[ev.pointId] = true end
+      end
+    end,
+    DatumCommandResult = function(r) lastResult = r end,
+    DatumMissionSet = function(e) missionSet = e.missionId end,
+    DatumM1Report = function(r) report = r end,
+  },
+}

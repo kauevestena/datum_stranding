@@ -93,7 +93,8 @@ end
 
 -- The map (M): its ENU bounds, the refuge, the coverage boundary (the base's
 -- range, live only while the base is active), the base and each mark with its
--- status, the repeater, the paths and the objectives.
+-- status, the repeater (nil in a mission without one), the paths and the
+-- objectives.
 function P.map(state, def)
   local lay = def.layout
   local marks = {}
@@ -103,8 +104,9 @@ function P.map(state, def)
                           class = o and o.class or nil }
   end
   local paths = {}
-  for _, k in ipairs({ "roadM", "shelteredPathM", "weedCutPathM", "finalLegM", "repeaterPathM" }) do
-    paths[#paths + 1] = lay[k]
+  -- Relay Valley's road and paths, mission 1's path; a mission has only some.
+  for _, k in ipairs({ "roadM", "shelteredPathM", "weedCutPathM", "finalLegM", "repeaterPathM", "pathM" }) do
+    if lay[k] then paths[#paths + 1] = lay[k] end
   end
   return {
     bounds = lay.mapBoundsEN,

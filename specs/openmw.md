@@ -668,6 +668,32 @@ Mission 1's ground ([measurement tutorial](measurement-tutorial.md#ground-and-en
 
   The engine loads the cells after each teleport, and the mission's ant, HUD and pack run as before. They are still Relay Valley's: the pack shows B01 out of range. Loading the current mission's definition, and each mission's own time and weather, are C1.3b's. The home field's region is usually clear; one run drew it in the valley's fog.
 
+## C1.3b Mission loading (15 December 2026)
+
+The engine scripts run the current mission's definition, no longer Relay Valley's alone. `scripts/datum/current.lua` names the definitions (from `domain/campaign.lua`'s mission list) and the default, `relay-01`, so a new game still starts in Relay Valley until C1.5.
+
+- **What a load restores.** A spike in the pinned engine settled the design:
+  - Loading a save in the same session runs every script's top-level code again with fresh module state.
+  - Global storage is not restored by a load: a value set after the save survives it. A menu script cannot write it at all.
+
+  So no script reads the mission from shared storage. Each one keeps its own definition in a module variable and saves its `missionId`; `onLoad` takes that mission's definition first, and a save without the field is Relay Valley's. The ants get the id in their `initData`.
+- **The switch.** The global event `DatumStartMission { missionId }` is handled by `mission.lua`:
+  - It keeps the level and the protagonist, removes a deployed base, and starts a fresh mission state on the new definition.
+  - It broadcasts `DatumMissionSet { missionId }` to the global scripts and the player.
+  - `encounter.lua` removes every ant of the old mission and populates the new one's patrols (none in mission 1). `field.lua` restores its brush. `bootstrap.lua` moves the player to the spawn and sets the mission's hour and weather. The HUD, journal and plan take the new definition, and the map fits the new frame in the same box.
+- **Hour and weather.**
+  - Relay Valley keeps its foggy 17:30.
+  - Mission 1 runs at 10:30 in clear weather, and the home field's region is now always clear.
+- **Content check.** `DATUM_CONTENT` names the mission it checked.
+- **Probe.** `omw_probe.sh --mission1` starts a new game, sets Easy and switches to mission 1. It then runs the tutorial's survey through the global events the HUD uses, files the report, and saves. With `--load` it loads that save. Both pass in English and pt-BR (the captures are in pt-BR):
+  - **The switch:** the definition and frame are `home-field-enu`; the spawn is in cell 20, −1; the hour is 10.50, the weather clear, no ants on Easy; the phase is `APPROACH`.
+  - **Base and rovers:** the base is installed on B00, active after its setup, and the station is 0 m from the mark. E01 and E02 are accepted; the stance in the obstructed patch is rejected with `LOW_QUALITY`, and E03 is accepted.
+  - **The report:** it is filed at B00 with 100 % completion, the 66.212 m fence line, no planning line and three observations. The debrief opens.
+  - **The load:** the save is still in mission 1, at `REPORT`, with three observations, the player at B00, and the debrief open again.
+
+  The regular probe and the Easy route are unchanged. [Captures](evidence/c1/mission1.jpg): the spawn, the base on B00, the obstructed stance and the debrief.
+- **Still Relay Valley's** (C1.4): the journal's briefing, and in the debrief the title, the fence line's point names, the lessons, and the rows for snares and clues, which mission 1 does not have.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

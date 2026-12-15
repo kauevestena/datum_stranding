@@ -8,7 +8,8 @@ local async = require('openmw.async')
 local core = require('openmw.core')
 local storage = require('openmw.storage')
 local I = require('openmw.interfaces')
-local def = require('domain.fixtures.relay_01')
+-- Every mission has the same default level: the new game's mission gives it.
+local def = require('scripts.datum.current').default()
 
 local GROUP = 'SettingsDatumDifficulty'
 local LEVELS = { 'easy', 'medium', 'hard', 'survival' }

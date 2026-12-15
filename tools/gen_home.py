@@ -270,7 +270,7 @@ class Home:
 
     def records(self, textures, refnum0, light_id, light_height_m):
         """The region, cells and land records, and the number of references used."""
-        recs = [esm3.regn(REGION, [70, 30, 0, 0, 0, 0, 0, 0, 0, 0], (96, 128, 72))]
+        recs = [esm3.regn(REGION, [100, 0, 0, 0, 0, 0, 0, 0, 0, 0], (96, 128, 72))]
         refs, used = self.cell_refs(refnum0, light_id, light_height_m)
         for cy in CELLS_Y:
             for cx in CELLS_X:

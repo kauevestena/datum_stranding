@@ -8,6 +8,8 @@
 -- cannot see them; a level with more spawns each added ant at the first spawn
 -- node out of the player's sight and at least 40 m away, retrying each second
 -- (the player script reports which spawn nodes it can see).
+-- C1.3b: the ants walk the current mission's patrols; a new mission removes
+-- them all and populates its own (DatumMissionSet).
 local types = require('openmw.types')
 local world = require('openmw.world')
 local util = require('openmw.util')
@@ -17,7 +19,8 @@ local P = require('domain.perils')
 local S = require('domain.survey')
 local F = require('domain.field')
 local C = require('domain.creature')
-local def = require('domain.fixtures.relay_01')
+local Current = require('scripts.datum.current')
+local def = Current.default()
 
 local RECORD = 'ds_mutant_ant'
 local SCRIPT = 'scripts/datum/creature.lua'
@@ -40,7 +43,7 @@ local function playerEnu()
   local pl = world.players[1]
   if not pl then return def.spawnM end
   local p = pl.position
-  return ENU.toEnu(ENU.VALLEY_ORIGIN, { p.x, p.y, p.z })
+  return V.toEnu({ p.x, p.y, p.z }, def)
 end
 
 -- The first node of the patrol at least spawnMinDistanceM from the player,
@@ -58,7 +61,7 @@ local function spawnNode(id, from)
 end
 
 local function place(ant, at, towards)
-  local p = V.toEngine(at)
+  local p = V.toEngine(at, def)
   local cx, cy = ENU.cellOf(p)
   ant:teleport(world.getExteriorCell(cx, cy), util.vector3(p[1], p[2], p[3] + 50),
     { onGround = true, rotation = util.transform.rotateZ(V.yawTowards(at, towards)) })
@@ -68,7 +71,7 @@ local function spawn(id, at)
   local nodes = patrol(id).nodesM
   local i = at or spawnNode(id, playerEnu())
   local ant = world.createObject(RECORD)
-  ant:addScript(SCRIPT, { patrolId = id, level = level, node = i % #nodes + 1 })
+  ant:addScript(SCRIPT, { patrolId = id, level = level, node = i % #nodes + 1, missionId = def.missionId })
   place(ant, nodes[i], nodes[i % #nodes + 1])
   ants[id], modes[id] = ant, 'patrol'
 end
@@ -100,7 +103,7 @@ local function spawnAtNode(id, i)
   local nodes = patrol(id).nodesM
   local join = C.nearestNode(def, id, at)
   local ant = world.createObject(RECORD)
-  ant:addScript(SCRIPT, { patrolId = id, level = level, node = join })
+  ant:addScript(SCRIPT, { patrolId = id, level = level, node = join, missionId = def.missionId })
   place(ant, at, nodes[join])
   ants[id], modes[id] = ant, 'patrol'
   print(('DATUM_ENC spawned id=%s node=%d'):format(id, i))
@@ -199,6 +202,20 @@ local function resetPatrols()
   end
 end
 
+-- A new mission (C1.3b): every ant of the old one goes, the new mission's
+-- patrols are populated on the next update at the same level.
+local function setMission(id)
+  local nextDef = Current.load(id)
+  if not nextDef or nextDef == def then return end
+  for pid in pairs(ants) do despawn(pid) end
+  for _, ant in ipairs(dismissed) do leaving[#leaving + 1] = ant end
+  dismissed, pending, sight, modes = {}, {}, nil, {}
+  def = nextDef
+  populated = false
+  removeWhenPlaced()
+  print(('DATUM_ENC mission=%s level=%s ants=%d'):format(def.missionId, level, #P.population(def, level)))
+end
+
 local function setLevel(newLevel)
   assert(P.isLevel(newLevel), 'unknown difficulty ' .. tostring(newLevel))
   local change = P.populationChange(def, level, newLevel)
@@ -219,6 +236,7 @@ return {
   interfaceName = 'DatumEncounter',
   interface = {
     level = function() return level end,
+    missionId = function() return def.missionId end,
     resetPatrols = resetPatrols,
     setLevel = setLevel,
     ants = function() return ants end,
@@ -244,10 +262,12 @@ return {
       end
     end,
     onSave = function()
-      return { level = level, ants = ants, populated = populated, dismissed = dismissed, pending = pending }
+      return { level = level, ants = ants, populated = populated, dismissed = dismissed, pending = pending,
+        missionId = def.missionId }
     end,
     onLoad = function(data)
       if not data then return end
+      def = Current.fromSave(data)
       level, ants, populated = data.level or level, data.ants or {}, data.populated == true
       dismissed, pending = data.dismissed or {}, data.pending or {}
       for id in pairs(ants) do modes[id] = 'patrol' end
@@ -255,6 +275,7 @@ return {
   },
   eventHandlers = {
     DatumSetDifficulty = function(e) setLevel(e.level) end,
+    DatumMissionSet = function(e) setMission(e.missionId) end,
     DatumCreatureGone = gone,
     DatumSpawnSight = function(e) sight = e.visible end,
     DatumCreatureMode = function(e) modes[e.id] = e.mode end,
@@ -263,7 +284,7 @@ return {
       for _, ant in pairs(ants) do
         if ant:isValid() and ant.count > 0 then
           local p = ant.position
-          if F.hears(def, ENU.toEnu(ENU.VALLEY_ORIGIN, { p.x, p.y, p.z }), e.kind, e.at) then
+          if F.hears(def, V.toEnu({ p.x, p.y, p.z }, def), e.kind, e.at) then
             ant:sendEvent('DatumNoise', { at = e.at, kind = e.kind })
           end
         end

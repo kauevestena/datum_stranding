@@ -12,7 +12,9 @@ local ui = require('openmw.ui')
 local util = require('openmw.util')
 local I = require('openmw.interfaces')
 local J = require('domain.journal')
-local def = require('domain.fixtures.relay_01')
+local Current = require('scripts.datum.current')
+-- The current mission (C1.3b): DatumMissionSet moves it, the save keeps it.
+local def = Current.default()
 
 local L = core.l10n('DS')
 local W, H = 900, 540
@@ -117,13 +119,20 @@ return {
         open(J.BRIEFING)
       end
     end,
-    onSave = function() return { clues = clues, briefingShown = briefingShown } end,
+    onSave = function() return { clues = clues, briefingShown = briefingShown, missionId = def.missionId } end,
     onLoad = function(data)
+      def = Current.fromSave(data)
       clues = data and data.clues or {}
       briefingShown = data == nil or data.briefingShown ~= false
     end,
   },
   eventHandlers = {
+    -- A new mission: its own journal, and its briefing opens at its spawn.
+    DatumMissionSet = function(e)
+      local nextDef = Current.load(e.missionId)
+      if not nextDef or nextDef == def then return end
+      def, clues, briefingShown = nextDef, {}, false
+    end,
     DatumJournal = function(e)
       clues = e.clues
       if element then element.layout = layout() element:update() end

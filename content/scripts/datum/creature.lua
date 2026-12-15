@@ -1,5 +1,6 @@
 -- Engine adapter for one mutant ant (M0b.1). Attached at runtime by
--- encounter.lua with { patrolId, level, node }. It senses (positions, line of
+-- encounter.lua with { patrolId, level, node, missionId } (C1.3b: the
+-- mission whose patrol it walks, kept in its save). It senses (positions, line of
 -- sight, damage), asks the pure domain (domain/creature.lua) what to do and
 -- carries the answer out: walks with AI Travel packages, raises its Speed
 -- while it pursues, plays the attack and sends the Hit.
@@ -17,7 +18,9 @@ local I = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local C = require('domain.creature')
 local M = require('domain.mission')
-local def = require('domain.fixtures.relay_01')
+local V = require('scripts.datum.valley')
+local Current = require('scripts.datum.current')
+local def = Current.default()
 
 local Actor = types.Actor
 local U = ENU.UNITS_PER_METRE
@@ -36,8 +39,8 @@ local retreatHidden = nil   -- whether the chosen retreat node was hidden from t
 local reportPending = false -- report the mode once after a load or a spawn
 local goneSent = false      -- a dismissed ant told the director it is out of sight
 
-local function enu(p) return ENU.toEnu(ENU.VALLEY_ORIGIN, { p.x, p.y, p.z }) end
-local function engine(x) local p = ENU.toEngine(ENU.VALLEY_ORIGIN, x) return util.vector3(p[1], p[2], p[3]) end
+local function enu(p) return V.toEnu({ p.x, p.y, p.z }, def) end
+local function engine(x) local p = V.toEngine(x, def) return util.vector3(p[1], p[2], p[3]) end
 
 local RAY = nearby.COLLISION_TYPE.World + nearby.COLLISION_TYPE.HeightMap + nearby.COLLISION_TYPE.Door
 
@@ -203,6 +206,7 @@ end)
 return {
   engineHandlers = {
     onInit = function(data)
+      def = Current.fromSave(data)
       patrolId = data.patrolId
       st = C.new(def, patrolId, data.node)
       applyLevel(data.level)
@@ -213,9 +217,10 @@ return {
       reportPending = true
     end,
     onUpdate = onUpdate,
-    onSave = function() return { st = st, level = level, patrolId = patrolId } end,
+    onSave = function() return { st = st, level = level, patrolId = patrolId, missionId = def.missionId } end,
     onLoad = function(data)
       if not data then return end
+      def = Current.fromSave(data)
       st, level, patrolId = data.st, data.level, data.patrolId
       reportPending = true   -- the director restarts with every ant on patrol
     end,
