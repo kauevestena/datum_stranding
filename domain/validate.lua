@@ -1,6 +1,7 @@
 -- Mission definition validation. Fails before play, naming the field.
 local S = require("domain.survey")
 local P = require("domain.perils")
+local T = require("domain.teaching")
 
 local V = {}
 
@@ -71,6 +72,30 @@ function V.validate(def)
     end
   end
   for i, r in ipairs(def.coverRegions or {}) do coverClass(errs, "coverRegions[" .. i .. "].coverClass", r.coverClass) end
+  local sun = {}
+  for _, l in ipairs(def.sunLevels or {}) do sun[l] = true end
+  need(sun[def.defaultSunLevel], "defaultSunLevel: unknown sun level " .. tostring(def.defaultSunLevel))
+  for i, r in ipairs(def.shadeRegions or {}) do
+    local f = "shadeRegions[" .. i .. "]"
+    need(sun[r.sunLevel], f .. ".sunLevel: unknown sun level " .. tostring(r.sunLevel))
+    need(type(r.polygonEN) == "table" and #r.polygonEN >= 3, f .. ".polygonEN: expected at least three corners")
+  end
+  if def.teaching then
+    local seen = {}
+    for i, panel in ipairs(T.panels(def)) do
+      local f = "teaching.panels[" .. i .. "]"
+      need(type(panel.id) == "string" and panel.id:match("^[A-Z][A-Z_]*$") and not seen[panel.id],
+           f .. ".id: missing, duplicate or not UPPER_CASE")
+      seen[panel.id or ""] = true
+      need(T.TRIGGERS[panel.trigger], f .. ".trigger: unknown trigger " .. tostring(panel.trigger))
+      if panel.trigger == "NEAR_POINT" then
+        need(ids[panel.pointId], f .. ".pointId: unknown point " .. tostring(panel.pointId))
+      elseif panel.pointId ~= nil then
+        need(ids[panel.pointId], f .. ".pointId: unknown point " .. tostring(panel.pointId))
+      end
+    end
+    if T.panels(def)[1] then positive(errs, "teaching.nearBaseM", def.teaching.nearBaseM) end
+  end
   for i, id in ipairs(def.boundaryLine.pointIds) do
     need(ids[id], "boundaryLine.pointIds[" .. i .. "]: unknown point " .. tostring(id))
   end

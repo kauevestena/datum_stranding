@@ -33,7 +33,7 @@ function S.isAccepted(class)
   return class == "GOOD" or class == "USABLE"
 end
 
-local function inPolygon(x, y, poly)
+function S.inPolygon(x, y, poly)
   local inside = false
   local n = #poly
   local j = n
@@ -53,7 +53,7 @@ end
 function S.regionCover(def, X)
   local c = 0
   for _, r in ipairs(def.coverRegions or {}) do
-    if r.polygonEN and inPolygon(X[1], X[2], r.polygonEN) then c = r.coverClass end
+    if r.polygonEN and S.inPolygon(X[1], X[2], r.polygonEN) then c = r.coverClass end
     if r.circleEN and S.distH(X, r.circleEN.center) <= r.circleEN.radiusM then c = r.coverClass end
   end
   return c

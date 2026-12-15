@@ -16,6 +16,7 @@ Set **Settings → Pages → Build and deployment → Source** to **GitHub Actio
 
 | Read | Use it to |
 | --- | --- |
+| [Measurement tutorial](specs/measurement-tutorial.md) | Build mission 1: the home field, its theory panels, the sample and filed reports. Includes feature acceptance criteria. |
 | [Relay Valley field mission](specs/field-mission.md) | Build the world, field kit, encounters, mission flow and report. Includes feature acceptance criteria. |
 | [Survey model and data contracts](specs/survey-model.md) | Implement and test the base, coverage and rover independently of the engine. |
 | [Difficulty, traps and the hunch](specs/difficulty.md) | Implement the four difficulty levels, switching during play, Survival traps and their warning. |
@@ -24,7 +25,7 @@ Set **Settings → Pages → Build and deployment → Source** to **GitHub Actio
 | [Controls and HUD](specs/controls-and-hud.md) | Bind input, arbitrate survey and weapon actions, and show states and messages. |
 | [World and story](specs/world-and-story.md) | Write the setting, the mystery and its clues, the briefing and the debrief, keeping real practice and fiction apart. |
 | [Localization](specs/localization.md) | Ship every string in English and Brazilian Portuguese, including gendered forms, number formats and fonts. |
-| [First mission fixture](specs/fixtures/relay-01.json) | Load the reference layout and exercise its known survey, trap and reduction cases. |
+| [Relay Valley fixture](specs/fixtures/relay-01.json) | Load the reference layout and exercise its known survey, trap and reduction cases. |
 | [OpenMW feasibility](specs/openmw.md) | Reproduce the engine probe and decide whether the standalone adapter can support the slice. |
 | [Asset acquisition and production](specs/asset-pipeline.md) | Acquire open assets directly, use functional substitutes for bespoke assets, and replace them independently of gameplay. |
 | [Engineering conventions](specs/engineering.md) | Follow the repository layout, Lua runtime, test, CI, save and asset-ledger rules. |

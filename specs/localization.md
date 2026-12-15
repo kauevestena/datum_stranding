@@ -58,6 +58,8 @@ Status labels that describe the player avoid gendered adjectives. For example �
 
 Translations of the English drafts in [world and story](world-and-story.md#draft-texts-english-source). Forms in `[masc|fem]` become a `select` on the protagonist's gender. Approved (Q14), with the K01 Day 4 entry later revised to hint at the canon.
 
+The [mission 1](measurement-tutorial.md) texts (its briefing, the six theory panels and the sample report) live only in the string tables, under `story.tutorial.*`, `theory.*` and `report.sample.*`. Their pt-BR forms are drafts awaiting the owner's native-speaker review, with the rest of the pt-BR text (M6.9).
+
 **Briefing.**
 > [Agrimensor|Agrimensora],
 > As Pombas Brancas têm arame para uma única cerca no Vale da Repetidora, e nem um metro a mais. O registro da antiga equipe lista cinco marcos lá. Coloque a base de novo em operação no B01, meça os cinco e traga os números para casa. Sem eles, cercamos às cegas, e uma cerca no lugar errado é pior que nenhuma.

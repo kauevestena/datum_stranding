@@ -497,7 +497,7 @@ local function buildReport(state, def)
     cluesFound = U.count(state.clues), cluesTotal = #def.clues,
     traps = U.deepcopy(state.trapStats),
     fenceLine = S.fenceLine(def, state.observations),
-    planning = S.planning(def, def.planningAlternative, ids),
+    planning = def.planningAlternative and S.planning(def, def.planningAlternative, ids) or nil,
     consequences = { primary, "REFERENCE_BIAS" },
     protagonist = state.protagonist,
   }
