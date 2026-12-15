@@ -171,7 +171,10 @@ end
 local function requestAutosave(player, checkpoint)
   autosave = { checkpoint = checkpoint, left = AUTOSAVE_WAIT }
   updateSaving(player)
-  player:sendEvent('DatumAutosave', { checkpoint = checkpoint })
+  -- The mission's own name for the checkpoint, if it has one (domain/campaign.lua).
+  local entry = Current.entry(def.missionId)
+  local keys = entry and entry.texts and entry.texts.checkpointKeys
+  player:sendEvent('DatumAutosave', { checkpoint = checkpoint, labelKey = keys and keys[checkpoint] })
   print('DATUM_CHECKPOINT request checkpoint=' .. checkpoint)
 end
 

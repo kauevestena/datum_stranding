@@ -762,6 +762,7 @@ The last tutorial checks in the engine: TU05, the woodlot's slow ant, and TU07's
   - **The track.** In some 3,000 samples the ant never stood on ground brighter than level 5; it came no nearer B00 than 175 m.
   - **The end.** The mission ends with all six rounds.
 - **CI.** The English probe job runs it.
+- **Checkpoint names.** Mission 1's autosaves are named for its own ground, *Checkpoint: home field, settlement path* and *Checkpoint: home field, base active*, no longer Relay Valley's road and clearing. They come from the campaign's `texts.checkpointKeys` (`domain/campaign.lua`), which `mission.lua` passes to the menu script with each autosave.
 
   [Captures](evidence/c1/medium-perils.jpg) (pt-BR): back beside B00 after the knockout, and the meadow after the chase, the ant searching at the woodlot's edge.
 
