@@ -83,7 +83,7 @@ The game starts in the field. Mission 1 is a measurement tutorial: a first, shor
 
 Have the player practise the controls they need to move, interact and handle the survey kit. Teach the base and rover, initialization on a known mark, occupation, precision and what counts as a completed job. Between the steps, short **GNSS theory** panels explain the satellites and the ground control segment, the base, the rover and RTK corrections, initialization, how precision falls as the baseline grows, and why canopy and obstruction matter. Each panel labels its statements as [real practice or game fiction](#real-versus-fictional) and cites its sources (N09). **Technical reports** frame the job: before setting out, the player reads a sample survey report from the register, and the mission ends with the player filing their own, the debrief laid out as a survey report.
 
-The setting, the perils and the title of mission 1 are working defaults ([Q19](open-questions.md)): daytime, sunlit open ground near the settlement and no creatures on any level, so nothing can harm the player.
+Mission 1 takes place in daytime, on sunlit open ground near the settlement ([Q19](open-questions.md)). Its perils are very few creatures, all slow enough to outrun easily: they patrol and pursue well below the Surveyor's run, so running away always works (a working value for C1: pursuit no faster than 3.0 m/s, against the 5.0 m/s run). Easy has none, as on every mission. Its title is still to be named ([Q21](open-questions.md)).
 
 ### The White Dovers' basement
 

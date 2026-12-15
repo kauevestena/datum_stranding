@@ -56,7 +56,7 @@ The [campaign](world-and-story.md#campaign) is delivered after M6 in these miles
 
 | Order | Deliverable |
 | --- | --- |
-| C1 · Mission 1 and the basement | The measurement tutorial in the field: its GNSS theory panels with citations (N09), the sample survey report and the player's own filed report. The first basement visit with the survivors' knowledge, and the basement as the hub that hands over to Relay Valley. A new game starts in mission 1. |
+| C1 · Mission 1 and the basement | The measurement tutorial in the field, with a few slow creatures the Surveyor can easily outrun (Q19): its GNSS theory panels with citations (N09), the sample survey report and the player's own filed report. The first basement visit with the survivors' knowledge, and the basement as the hub that hands over to Relay Valley. A new game starts in mission 1. |
 | C2 · Missions 3 and 4 | Two survey jobs in new territories, the choice between candidate base marks and the winged mutants. The basement between missions. |
 | C3 · Mission 5 | The dead White Dovers and the flash-drive video, with the extra checkpoints of a special mission (Q07). |
 | C4 · Missions 6, 7 and 8 | The three survey jobs that reveal parts of the truth ([Q20](open-questions.md)). |
