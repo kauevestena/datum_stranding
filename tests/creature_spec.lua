@@ -322,3 +322,53 @@ describe("creature", function()
     end)
   end)
 end)
+
+-- C1.6 (TU05): mission 1's ants keep to the woodlot shade. The meadow
+-- around it (sun level 6) is as closed to them as the refuge.
+describe("creature in mission 1's woodlot", function()
+  local P = require("domain.perils")
+  local home = require("domain.fixtures.tutorial_01")
+
+  local function allOnShade(log)
+    for _, e in ipairs(log) do
+      if not P.creatureMayEnter(home, "medium", e.X) then return false, e.X end
+    end
+    return true
+  end
+
+  it("counts the meadow beyond its reach and the woodlot within it", function()
+    assert.is_true(C.beyondEdge(home, "medium", { 100, 110, 0 }))
+    assert.is_false(C.beyondEdge(home, "medium", { 100, 130, 0 }))
+    assert.is_true(C.beyondEdge(home, "medium", home.spawnM))
+    local g = C.clampToEdge(home, "medium", { 100, 100, 0 })
+    H.near(g[1], 100, 1e-9, "x")
+    H.near(g[2], 120 + C.EDGE_MARGIN_M, 1e-9, "y")
+    assert.are.same({ 100, 130, 0 }, C.clampToEdge(home, "medium", { 100, 130, 0 }))
+    -- A creature-free level keeps the old rule: only the clearing counts.
+    assert.is_false(C.groundAllowed(home, "medium", home.spawnM))
+    assert.is_true(C.groundAllowed(home, "easy", home.spawnM))
+  end)
+
+  it("loses a player who runs out into the meadow, and stays in the shade", function()
+    for _, level in ipairs({ "medium", "hard" }) do
+      local st = C.new(home, "W1")
+      -- Seen 8 m away inside the woodlot, the player runs south at 5 m/s
+      -- out into the meadow and waits there in plain view.
+      local log = run(home, level, st, { 100, 136 }, { heading = 180, player = function(t)
+        return { 100, math.max(95, 128 - 5 * t), 0 }
+      end }, 30)
+      local m = modes(log)
+      assert.are.same({ "pursue", "search", "patrol" }, m, level)
+      local ok, at = allOnShade(log)
+      assert.is_true(ok, level .. " left the shade at " .. (at and (at[1] .. "," .. at[2]) or ""))
+      for _, e in ipairs(log) do assert.is_falsy(e.cmd.strike, level .. " struck") end
+    end
+  end)
+
+  it("never chases a player seen in the meadow", function()
+    local st = C.new(home, "W1")
+    local log = run(home, "medium", st, { 100, 125 }, { heading = 180, player = function() return { 100, 112, 0 } end }, 10)
+    assert.are.same({ "patrol" }, modes(log))
+    assert.is_true((allOnShade(log)))
+  end)
+end)

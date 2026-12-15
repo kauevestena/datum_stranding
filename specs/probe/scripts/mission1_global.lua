@@ -2,13 +2,62 @@
 -- the surveyor for the player side, and reports what only the global
 -- scripts know: the mission's definition, the deployed base, the report,
 -- and (C1.5, --campaign) the campaign record and the player's cell.
+-- C1.6 (--level medium): where the ants have stood all along (TU05: never on
+-- ground brighter than their tolerance), their modes, the lure that puts the
+-- surveyor in front of the woodlot's ant, and hits for the knockout.
+local types = require('openmw.types')
 local world = require('openmw.world')
 local util = require('openmw.util')
 local I = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
+local P = require('domain.perils')
 
 local function player() return world.players[1] end
+
+-- Every ant's track since the mission was set: samples, those on ground its
+-- level forbids, the brightest sunlight stood in, the nearest it came to B00.
+local modes = {}
+local track = { samples = 0, bright = 0, maxSun = nil, minBaseM = nil, def = nil }
+local function trackAnts()
+  if not (I.DatumEncounter and I.DatumMission) then return end
+  local def = I.DatumMission.definition()
+  if track.def ~= def.missionId then
+    track = { samples = 0, bright = 0, maxSun = nil, minBaseM = nil, def = def.missionId }
+  end
+  -- Only the ants of the mission running: at the switch from the new game's
+  -- Relay Valley, its ants are still out for a moment.
+  if I.DatumEncounter.missionId() ~= def.missionId then return end
+  local level = I.DatumEncounter.level()
+  for id, ant in pairs(I.DatumEncounter.ants()) do
+    if ant:isValid() and ant.cell and ant.cell.isExterior then
+      local X = V.toEnu({ ant.position.x, ant.position.y, ant.position.z }, def)
+      local sun = P.sunLevelAt(def, X)
+      track.samples = track.samples + 1
+      if not P.creatureMayEnter(def, level, X) then
+        track.bright = track.bright + 1
+        print(('DATUM_M1 bright id=%s at=%.2f,%.2f sun=%s mode=%s'):format(tostring(id), X[1], X[2], P.sunLevelAt(def, X),
+          tostring(modes[id])))
+      end
+      if not track.maxSun or P.sunRank(def, sun) > P.sunRank(def, track.maxSun) then track.maxSun = sun end
+      local d = math.sqrt((X[1] - def.base.markM[1]) ^ 2 + (X[2] - def.base.markM[2]) ^ 2)
+      if not track.minBaseM or d < track.minBaseM then track.minBaseM = d end
+    end
+  end
+end
+
+local function antView(def)
+  local out = {}
+  for id, ant in pairs(I.DatumEncounter and I.DatumEncounter.ants() or {}) do
+    if ant:isValid() then
+      local X = V.toEnu({ ant.position.x, ant.position.y, ant.position.z }, def)
+      local yaw = ant.rotation:getYaw()
+      out[#out + 1] = { id = id, at = X, mode = modes[id] or 'patrol', front = { math.sin(yaw), math.cos(yaw) } }
+    end
+  end
+  table.sort(out, function(a, b) return a.id < b.id end)
+  return out
+end
 
 -- Stand at an ENU position of the current mission, facing a point.
 local function teleport(e)
@@ -51,9 +100,51 @@ local function report(e)
     out.campaign = { stage = c.stage, missionIndex = c.missionIndex, visits = c.visits, lore = #c.lore,
                      theory = #c.theory, delivered = #c.completed }
   end
+  -- C1.6: the ants now and their track, the player's health and rounds.
+  out.antList = antView(def)
+  out.track = { samples = track.samples, bright = track.bright, maxSun = track.maxSun, minBaseM = track.minBaseM }
+  if pl then
+    out.health = types.Actor.stats.dynamic.health(pl).current
+    out.rounds = types.Actor.inventory(pl):countOf('ds_pistol_round')
+  end
   pl:sendEvent('DatumM1Report', out)
 end
 
+-- TU05: stand the surveyor in the woodlot 8 m in front of an ant, facing it,
+-- when that spot is ground the ant may enter; reports whether it could.
+local function lure(e)
+  local def = I.DatumMission.definition()
+  local level = I.DatumEncounter.level()
+  local placed = false
+  for _, a in ipairs(antView(def)) do
+    if not e.id or a.id == e.id then
+      local at = { a.at[1] + a.front[1] * 8, a.at[2] + a.front[2] * 8, 0 }
+      if P.creatureMayEnter(def, level, at) then
+        teleport({ at = at, towards = a.at })
+        placed = true
+        break
+      end
+    end
+  end
+  player():sendEvent('DatumM1Lured', { placed = placed })
+end
+
+-- TU07: a creature's hit on the surveyor, from the first ant.
+local function hit(e)
+  local pl = player()
+  for _, ant in pairs(I.DatumEncounter.ants()) do
+    if ant:isValid() then
+      pl:sendEvent('Hit', { attacker = ant, successful = true, strength = 1, sourceType = 'melee',
+        damage = { health = e.damage } })
+      return
+    end
+  end
+end
+
 return {
-  eventHandlers = { DatumM1Teleport = teleport, DatumM1Ask = report },
+  engineHandlers = { onUpdate = trackAnts },
+  eventHandlers = {
+    DatumM1Teleport = teleport, DatumM1Ask = report, DatumM1Lure = lure, DatumM1Hit = hit,
+    DatumCreatureMode = function(e) modes[e.id] = e.mode end,
+  },
 }

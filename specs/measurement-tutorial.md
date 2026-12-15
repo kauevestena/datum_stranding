@@ -92,4 +92,4 @@ The tutorial is built in milestone C1 of the [roadmap](roadmap.md#campaign-after
 - **C1.3b:** the engine scripts loading the current mission's definition instead of Relay Valley's, with its own time and weather.
 - **C1.4:** the theory panels, the sample report and the filed report in the engine, with mission-specific debrief consequences.
 - **C1.5:** [the basement](basement.md) and hub, a new game starting in mission 1, the handover to Relay Valley, and the engine probe for TU01 and TU08 (`omw_probe.sh --campaign`). TU02–TU04, TU06 and TU07's panels are probed by `--mission1` since C1.4; TU09 is checked by the domain tests.
-- **C1.6:** the remaining engine probes: TU05's slow ant on Medium, and TU07's panel not shown again after a knockout's restore.
+- **C1.6:** the remaining engine probes, `omw_probe.sh --mission1 --level medium`: TU05's slow ant on Medium, and TU07's panel not shown again after a knockout's restore. The creature rules first had to keep ants off all bright ground, not only the refuge ([results](openmw.md#c16-mission-1-on-medium-15-december-2026)).

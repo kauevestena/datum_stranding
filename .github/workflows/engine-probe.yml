@@ -77,6 +77,12 @@ jobs:
         run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out mission1-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 600 --mission1
       - name: Its save loaded again (C1.3b)
         run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out mission1-load-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 300 --mission1 --load mission1-${{ matrix.locale }}/data/openmw/saves
+      # C1.6: mission 1 on Medium: the woodlot's ant gives chase and loses
+      # the surveyor in the meadow, never leaving the shade (TU05), and a
+      # knockout's restore shows no theory panel again (TU07).
+      - name: Mission 1 on Medium (C1.6)
+        if: matrix.locale == 'en'
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out mission1-medium-en --locale en --display xvfb --seconds 700 --mission1 --level medium
       # C1.5: a new game starts the campaign at mission 1; after its report the
       # Surveyor goes down the hatch to the basement (lore, journal, register,
       # the BASEMENT autosave) and up the stairs to Relay Valley. The basement
