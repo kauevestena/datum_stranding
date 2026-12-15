@@ -102,6 +102,8 @@ hud.message.unsupportedSave: "Este jogo salvo é de uma versão não suportada (
 save.checkpoint.ENTRY: "Ponto de controle: entrada pela estrada"
 save.checkpoint.ACTIVE_BASE: "Ponto de controle: clareira, base ativa"
 save.checkpoint.BASEMENT: "Ponto de controle: o porão"
+save.checkpoint.tutorial.ENTRY: "Ponto de controle: campo de casa, caminho do povoado"
+save.checkpoint.tutorial.ACTIVE_BASE: "Ponto de controle: campo de casa, base ativa"
 hud.message.disarmHandsBusy: "Guarde a arma para desarmar."
 hud.message.disarmRunning: "Pare ou caminhe para desarmar."
 hud.message.disarmInterrupted: "Desarme interrompido: {cause}. Tente de novo."

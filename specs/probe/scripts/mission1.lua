@@ -9,11 +9,21 @@
 -- closed after a second; the journal then holds the sample report and all
 -- six; the debrief is mission 1's own (its title, fence, lesson, no snare or
 -- clue rows). After the load no panel opens again.
+-- C1.6 (--level medium, scripts/mission1_level.lua): the woodlot's ant is
+-- out. TU07: after E01 and its panel the surveyor is knocked out, and after
+-- the active-base restore no panel opens again, E01 included. TU05: the
+-- surveyor stands in front of the ant in the woodlot until it gives chase,
+-- then out in the meadow, where the chase ends; E03 is taken once the ant is
+-- away from it. The ant never stands on the meadow or in the refuge, and the
+-- mission ends with every round.
 local core = require('openmw.core')
 local self = require('openmw.self')
 local types = require('openmw.types')
 local interfaces = require('openmw.interfaces')
 local home = require('domain.fixtures.tutorial_01')
+local okLevel, LEVEL = pcall(require, 'scripts.mission1_level')
+if not okLevel then LEVEL = 'easy' end
+local MEDIUM = LEVEL == 'medium'
 
 local t = 0
 local steps, current, stepStart = {}, 0, 0
@@ -30,6 +40,7 @@ local spaceSent, spaceFailed, spaceClosed = false, false, nil -- the first panel
 local PANEL_ORDER = {}
 for i, p in ipairs(home.teaching.panels) do PANEL_ORDER[i] = p.id end
 local fails = {}
+local lured = nil       -- the lure's answer: whether the surveyor stood in front of the ant
 
 local function log(fmt, ...) print(('DATUM_M1 ' .. fmt):format(...)) end
 local function check(label, ok, detail)
@@ -45,10 +56,29 @@ local function act() lastResult = nil core.sendGlobalEvent('DatumSurveyAction', 
 local function shot(name) print('DATUM_SHOT m1-' .. name) end
 local function near(a, b, tol) return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) <= tol end
 
-local function add(dur, start, finish) steps[#steps + 1] = { dur = dur, start = start, finish = finish } end
+-- A step lasts dur seconds, or ends sooner once its until() holds.
+local function add(dur, start, finish, until_)
+  steps[#steps + 1] = { dur = dur, start = start, finish = finish, until_ = until_ }
+end
+local function antMode()
+  local a = report and report.antList and report.antList[1]
+  return a and a.mode
+end
+local function antDistance(at)
+  local a = report and report.antList and report.antList[1]
+  return a and math.sqrt((a.at[1] - at[1]) ^ 2 + (a.at[2] - at[2]) ^ 2)
+end
+-- Asks the global side every half second while a step waits on the ants.
+local polled = 0
+local function poll(label)
+  return function()
+    if t - polled >= 0.5 then polled = t ask(label) end
+    return false
+  end
+end
 
 local function newGameSteps()
-  add(1.5, function() interfaces.DatumSettings.setLevel('easy') end)
+  add(1.5, function() interfaces.DatumSettings.setLevel(LEVEL) end)
   add(4.0, function() core.sendGlobalEvent('DatumStartMission', { missionId = home.missionId }) end)
   add(1.5, function() ask('start') end, function()
     local r = report or {}
@@ -59,7 +89,8 @@ local function newGameSteps()
     check('hour', r.hour and math.abs(r.hour - 10.5) < 0.05, ('hour=%.2f'):format(r.hour or -1))
     local w = core.weather.getCurrent(self.cell)
     check('weather', w and w.recordId == 'clear', 'weather=' .. tostring(w and w.recordId))
-    check('encounter', r.encounter == home.missionId and r.ants == 0 and r.level == 'easy',
+    local wantAnts = home.encounter.difficulties[LEVEL].creatures
+    check('encounter', r.encounter == home.missionId and r.ants == wantAnts and r.level == LEVEL,
       ('encounter=%s ants=%s level=%s'):format(tostring(r.encounter), tostring(r.ants), tostring(r.level)))
     check('phase', r.phase == 'APPROACH' and r.base == 'CARRIED', ('phase=%s base=%s'):format(tostring(r.phase), tostring(r.base)))
     shot('spawn')
@@ -78,13 +109,73 @@ local function newGameSteps()
     check('station', r.stationOffsetM and r.stationOffsetM < 0.5, ('offset=%s'):format(tostring(r.stationOffsetM)))
     shot('base')
   end)
-  local order = { 'E01', 'E02' }
-  for _, id in ipairs(order) do
+  local function observe(id, label)
     add(2.0, function() go(point(id), B) end)
     add(home.rover.dwellSeconds + 2.0, function() act() end, function()
-      check('observe-' .. id, accepted[id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
-      shot(id:lower())
+      check(label or ('observe-' .. id), accepted[id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
+      shot((label or id):lower())
     end)
+  end
+  observe('E01')
+  if MEDIUM then
+    -- TU07: knocked out at E01 after its panel; the restore shows no panel again.
+    local before, health = nil, types.Actor.stats.dynamic.health(self)
+    local hitDamage = home.encounter.difficulties.medium.hitDamage
+    local hits = math.ceil(health.base / hitDamage)
+    add(1.0, function() before = #panels events.CHECKPOINT_RESTORED = nil end)
+    for i = 1, hits do add(0.4, function() core.sendGlobalEvent('DatumM1Hit', { damage = hitDamage }) end) end
+    add(6.0, nil, function()
+      local r = events.CHECKPOINT_RESTORED
+      check('knockout', r ~= nil and r.checkpoint == 'ACTIVE_BASE', 'checkpoint=' .. tostring(r and r.checkpoint))
+      accepted.E01 = nil
+    end, function() return events.CHECKPOINT_RESTORED ~= nil end)
+    add(3.0, nil, function()
+      check('restore-panels', #panels == before, ('shown=%s'):format(table.concat(panels, ',')))
+      shot('restored')
+    end)
+    observe('E01', 'observe-E01-again')
+    add(3.0, nil, function()
+      check('again-panels', #panels == before, ('shown=%s'):format(table.concat(panels, ',')))
+    end)
+  end
+  observe('E02')
+  if MEDIUM then
+    -- TU05: in front of the ant in the woodlot until it gives chase...
+    add(20.0, function() lured = nil core.sendGlobalEvent('DatumM1Lure', {}) end, function()
+      check('lure', lured == true, 'placed=' .. tostring(lured))
+    end, function()
+      if lured == false and t - polled >= 0.5 then polled = t core.sendGlobalEvent('DatumM1Lure', {}) end
+      if lured then ask('lure') end
+      return lured == true
+    end)
+    local healthAtChase
+    add(10.0, nil, function()
+      check('pursued', antMode() == 'pursue' or antMode() == 'attack', 'mode=' .. tostring(antMode()))
+      healthAtChase = report and report.health
+      shot('pursued')
+    end, function() poll('chase')() return antMode() == 'pursue' end)
+    -- ...then out in the meadow, 15 m beyond the woodlot's edge, in plain view.
+    local meadow
+    add(1.0, function()
+      local a = report.antList[1]
+      meadow = { a.at[1], 120 - 15, 0 }
+      go(meadow, a.at)
+    end)
+    add(20.0, nil, function()
+      local r = report or {}
+      local m = antMode()
+      check('lost', m ~= 'pursue' and m ~= 'attack' and r.health == healthAtChase,
+        ('mode=%s health=%s/%s'):format(tostring(m), tostring(r.health), tostring(healthAtChase)))
+      shot('lost')
+    end, function()
+      poll('meadow')()
+      local m = antMode()
+      return m ~= nil and m ~= 'pursue' and m ~= 'attack'
+    end)
+    -- E03 lies in the woodlot: taken once the ant is 30 m away from it.
+    add(60.0, nil, function()
+      check('ant-away', (antDistance(point('E03')) or 0) >= 30, ('distance=%s'):format(tostring(antDistance(point('E03')))))
+    end, function() poll('away')() return (antDistance(point('E03')) or 0) >= 30 end)
   end
   -- TU04: the obstructed stance is rejected, one step aside is accepted.
   add(2.0, function() go(home.obstructedPatch.centerM, point('E02')) end)
@@ -108,6 +199,13 @@ local function newGameSteps()
       and r.planning == false and r.observations == 3,
       ('completion=%s fence=%s planning=%s'):format(tostring(r.completionPct), tostring(r.fenceM), tostring(r.planning)))
     check('debrief', debriefSeen)
+    if MEDIUM then
+      local tr = r.track or {}
+      check('shade', (tr.samples or 0) > 0 and tr.bright == 0 and (tr.minBaseM or 0) > home.clearing.penumbraRadiusM,
+        ('samples=%s bright=%s maxSun=%s minB00=%s'):format(tostring(tr.samples), tostring(tr.bright),
+          tostring(tr.maxSun), tostring(tr.minBaseM)))
+      check('rounds', r.rounds == home.encounter.pistol.rounds, 'rounds=' .. tostring(r.rounds))
+    end
     check('space', spaceClosed == true and not spaceFailed, ('sent=%s'):format(tostring(spaceSent)))
     check('panels', table.concat(panels, ',') == table.concat(PANEL_ORDER, ','), 'shown=' .. table.concat(panels, ','))
     local jv = interfaces.DatumJournal.view()
@@ -213,7 +311,7 @@ local function onUpdate(dt)
   end
   local s = steps[current]
   if not s then return end
-  if t - stepStart >= (s.dur or 0) then
+  if t - stepStart >= (s.dur or 0) or (s.until_ and t - stepStart >= 0.2 and s.until_()) then
     if s.finish then s.finish() end
     current, stepStart = current + 1, t
     local n = steps[current]
@@ -244,5 +342,6 @@ return {
     DatumCommandResult = function(r) lastResult = r end,
     DatumMissionSet = function(e) missionSet = e.missionId end,
     DatumM1Report = function(r) report = r end,
+    DatumM1Lured = function(e) lured = e.placed end,
   },
 }

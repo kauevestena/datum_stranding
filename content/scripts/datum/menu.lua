@@ -12,7 +12,9 @@ return {
   eventHandlers = {
     DatumAutosave = function(e)
       if menu.getState() ~= menu.STATE.Running then return end
-      local ok, err = pcall(menu.saveGame, L('save.checkpoint.' .. e.checkpoint), 'datum-checkpoint-' .. e.checkpoint)
+      -- The save's name is the mission's own when it has one (labelKey).
+      local name = L(e.labelKey or ('save.checkpoint.' .. e.checkpoint))
+      local ok, err = pcall(menu.saveGame, name, 'datum-checkpoint-' .. e.checkpoint)
       if not ok then print('DATUM_CHECKPOINT menu error=' .. tostring(err)) end
       core.sendGlobalEvent('DatumAutosaved', { checkpoint = e.checkpoint, ok = ok })
     end,

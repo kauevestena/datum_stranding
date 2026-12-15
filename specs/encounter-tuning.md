@@ -51,7 +51,7 @@ A design scale for light, used for tuning and never shown to players. It borrows
 | 6 | Strong sun: the bright ring around a refuge | Strong creatures |
 | 0–5 | Haze, fog, canopy, dusk, night | Every creature |
 
-In Relay Valley the refuge (≤ 18 m) is level 7, the bright ring (18–22 m) is level 6 and the rest of the valley is level 5 or below. A creature never enters ground brighter than its tolerance. It stops at that edge and treats a target beyond it as unreachable, then searches and returns to patrol.
+In Relay Valley the refuge (≤ 18 m) is level 7, the bright ring (18–22 m) is level 6 and the rest of the valley is level 5 or below. A creature never enters ground brighter than its tolerance. It stops at that edge and treats a target beyond it as unreachable, then searches and returns to patrol. The rule holds for every bright ground, not only the refuge: in [mission 1](measurement-tutorial.md#perils) the open meadow is level 6 and only the woodlot's shade is level 5, so its weak ants stop at the woodlot's edge, 0.5 m inside it (`domain/creature.lua`, C1.6).
 
 ## Creature behavior near the refuge
 

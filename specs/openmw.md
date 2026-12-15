@@ -745,6 +745,27 @@ A new game starts the campaign at mission 1. After its report the Surveyor goes 
 
   [Captures](evidence/c1/basement.jpg) (English): a theory panel on the home field, the journal at the next commission in the basement, and the room.
 
+## C1.6 Mission 1 on Medium (15 December 2026)
+
+The last tutorial checks in the engine: TU05, the woodlot's slow ant, and TU07's panels after a knockout ([acceptance](measurement-tutorial.md#walkthrough-and-feature-acceptance)).
+
+- **A gap in the creature rules.** `domain/creature.lua` kept ants out of the refuge's circle and its bright ring only. In Relay Valley that is all the bright ground there is. In mission 1, the meadow around the woodlot is level 6 too, so its weak ants (tolerance 5) would have chased the Surveyor out into it.
+  - A creature now also treats ground beyond its tolerance as out of reach (`C.groundAllowed`, from `P.groundSunLevel`: the default level and the shade regions, without the clearing).
+  - Its goals are moved 0.5 m inside the nearest shade dark enough for it (`C.clampToEdge`).
+  - Relay Valley has no shade regions, and its default level of 5 is within every tolerance, so nothing changes there.
+  - New `creature_spec` cases: the meadow is out of reach and the woodlot within it; a chase that runs out into the meadow ends at the woodlot's edge with no strike, on Medium and Hard, the ant never leaving the shade; a player seen in the meadow is never chased. They fail against the old rules.
+- **Probe.** `omw_probe.sh --mission1 --level medium` plays mission 1 on Medium (`scripts/mission1_level.lua`). It passes in English and pt-BR:
+  - **The ant.** One ant, W1, is out.
+  - **TU07.** After E01 and its panel, five creature hits knock the Surveyor out. The active-base checkpoint is restored. No panel opens again, BASE_ROVER beside B00 included, and E01 observed again shows no BASELINE.
+  - **TU05, the chase.** The Surveyor is placed in the woodlot 8 m in front of the ant, which gives chase. The Surveyor then stands in the meadow 15 m beyond the woodlot's edge, in plain view, and the ant gives up within 4 s (search) without a hit.
+  - **E03.** It is taken once the ant is 30 m away.
+  - **The track.** In some 3,000 samples the ant never stood on ground brighter than level 5; it came no nearer B00 than 175 m.
+  - **The end.** The mission ends with all six rounds.
+- **CI.** The English probe job runs it.
+- **Checkpoint names.** Mission 1's autosaves are named for its own ground, *Checkpoint: home field, settlement path* and *Checkpoint: home field, base active*, no longer Relay Valley's road and clearing. They come from the campaign's `texts.checkpointKeys` (`domain/campaign.lua`), which `mission.lua` passes to the menu script with each autosave.
+
+  [Captures](evidence/c1/medium-perils.jpg) (pt-BR): back beside B00 after the knockout, and the meadow after the chase, the ant searching at the woodlot's edge.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

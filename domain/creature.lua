@@ -54,21 +54,66 @@ function C.edgeRadius(def, level)
   return c.penumbraRadiusM
 end
 
--- Whether X lies beyond the creature's reach (inside its tolerance edge).
+-- Whether the ground at X, apart from the clearing, is dark enough for the
+-- level's creatures (C1.6): mission 1's meadow is too bright for them, its
+-- woodlot shade is not. A level without creatures counts every ground as
+-- dark enough, as before.
+function C.groundAllowed(def, level, X)
+  local tolerance = def.encounter.difficulties[level].sunTolerance
+  if tolerance == nil then return true end
+  return P.sunRank(def, P.groundSunLevel(def, X)) <= P.sunRank(def, tolerance)
+end
+
+-- Whether X lies beyond the creature's reach: inside its tolerance edge
+-- around the clearing, or on ground too bright for it.
 function C.beyondEdge(def, level, X)
-  return S.distH(X, def.clearing.centerM) < C.edgeRadius(def, level)
+  return S.distH(X, def.clearing.centerM) < C.edgeRadius(def, level) or not C.groundAllowed(def, level, X)
+end
+
+-- The point of a polygon's boundary nearest (x, y).
+local function nearestOnPolygon(poly, x, y)
+  local bx, by, bd = nil, nil, nil
+  for i = 1, #poly do
+    local a, b = poly[i], poly[i % #poly + 1]
+    local ex, ey = b[1] - a[1], b[2] - a[2]
+    local len2 = ex * ex + ey * ey
+    local t = len2 > 0 and math.max(0, math.min(1, ((x - a[1]) * ex + (y - a[2]) * ey) / len2)) or 0
+    local px, py = a[1] + t * ex, a[2] + t * ey
+    local d = (px - x) ^ 2 + (py - y) ^ 2
+    if bd == nil or d < bd then bx, by, bd = px, py, d end
+  end
+  return bx, by, math.sqrt(bd)
+end
+
+-- X moved onto the nearest ground dark enough for the level, the margin
+-- inside a shade region's boundary; X when no shade region is dark enough.
+local function clampToGround(def, level, X)
+  if C.groundAllowed(def, level, X) then return X end
+  local best, bestD = nil, nil
+  for _, r in ipairs(def.shadeRegions or {}) do
+    local tolerance = def.encounter.difficulties[level].sunTolerance
+    if P.sunRank(def, r.sunLevel) <= P.sunRank(def, tolerance) then
+      local qx, qy, d = nearestOnPolygon(r.polygonEN, X[1], X[2])
+      if bestD == nil or d < bestD then
+        local k = d > 1e-9 and C.EDGE_MARGIN_M / d or 0
+        best, bestD = { qx + (qx - X[1]) * k, qy + (qy - X[2]) * k, X[3] or 0 }, d
+      end
+    end
+  end
+  return best or X
 end
 
 -- X pushed radially out to the tolerance edge plus the margin when it lies
--- inside it; otherwise X unchanged.
+-- inside it, then onto ground dark enough for the level (C1.6) when it is
+-- too bright; otherwise X unchanged.
 function C.clampToEdge(def, level, X)
   local c = def.clearing.centerM
   local r = C.edgeRadius(def, level) + C.EDGE_MARGIN_M
   local dx, dy = X[1] - c[1], X[2] - c[2]
   local d = math.sqrt(dx * dx + dy * dy)
-  if d >= r then return copy3(X) end
+  if d >= r then return copy3(clampToGround(def, level, X)) end
   if d < 1e-9 then dx, dy, d = 0, -1, 1 end -- straight south, arbitrary but fixed
-  return { c[1] + dx / d * r, c[2] + dy / d * r, X[3] or 0 }
+  return clampToGround(def, level, { c[1] + dx / d * r, c[2] + dy / d * r, X[3] or 0 })
 end
 
 -- Next waypoint from X towards goal that keeps the straight leg outside the

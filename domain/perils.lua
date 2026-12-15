@@ -158,16 +158,22 @@ local function sunRank(def, level)
   error("unknown sun level " .. tostring(level))
 end
 
-function P.sunLevelAt(def, X)
-  local c = def.clearing
-  local d = S.distH(X, c.centerM)
-  if d <= c.radiusM then return c.sunLevel end
-  if d <= c.penumbraRadiusM then return c.penumbraSunLevel end
+-- The sunlight of the ground at X apart from the clearing: the default level,
+-- or that of the last shade region holding X.
+function P.groundSunLevel(def, X)
   local level = def.defaultSunLevel
   for _, r in ipairs(def.shadeRegions or {}) do
     if S.inPolygon(X[1], X[2], r.polygonEN) then level = r.sunLevel end
   end
   return level
+end
+
+function P.sunLevelAt(def, X)
+  local c = def.clearing
+  local d = S.distH(X, c.centerM)
+  if d <= c.radiusM then return c.sunLevel end
+  if d <= c.penumbraRadiusM then return c.penumbraSunLevel end
+  return P.groundSunLevel(def, X)
 end
 
 -- Whether a creature of this difficulty level may stand at X.

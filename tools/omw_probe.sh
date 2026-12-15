@@ -45,6 +45,10 @@
 #                     then mission 1 started and run on Easy from its spawn
 #                     to its report, and saved; with --load SAVE, that save
 #                     loaded and checked to still be mission 1
+#   --level LEVEL     with --mission1: run it on LEVEL (easy or medium; C1.6):
+#                     on Medium the woodlot's ant gives chase and loses the
+#                     surveyor in the meadow (TU05), and a knockout's restore
+#                     shows no panel again (TU07)
 #   --campaign        run the campaign probe instead (C1.5): a new game as the
 #                     game starts it, in mission 1, run to its report; the
 #                     hatch down to the basement, its lore and commission,
@@ -62,7 +66,7 @@
 # DATUM_* marker the probe promises is present and the domain self-test passed.
 set -euo pipefail
 
-usage() { sed -n '2,60p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,66p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 [ $# -ge 2 ] || usage
 package=""
 if [ "$1" = --package ]; then
@@ -71,7 +75,7 @@ else
   engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd)
 fi
 shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; mission1=0; campaign=0
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; mission1=0; m1level=""; campaign=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -86,6 +90,7 @@ while [ $# -gt 0 ]; do
     --bump-save-version) bump=1; shift ;;
     --perf) perf=1; shift ;;
     --mission1) mission1=1; shift ;;
+    --level) m1level=$2; shift 2 ;;
     --campaign) campaign=1; shift ;;
     --face) face=$(cd "$2" && pwd); shift 2 ;;
     --load) load=$2; shift 2 ;;
@@ -186,8 +191,14 @@ fi
 if [ "$perf" = 1 ]; then
   sed -i 's/^content=probe.omwscripts$/content=perf.omwscripts/' "$out/config/openmw/openmw.cfg"
 fi
+[ -z "$m1level" ] || [ "$mission1" = 1 ] || { echo "--level needs --mission1"; exit 2; }
 if [ "$mission1" = 1 ]; then
   sed -i 's/^content=probe.omwscripts$/content=mission1.omwscripts/' "$out/config/openmw/openmw.cfg"
+  if [ -n "$m1level" ]; then
+    case "$m1level" in easy|medium) ;; *) usage ;; esac
+    mkdir -p "$out/stage/scripts"
+    echo "return '$m1level'" > "$out/stage/scripts/mission1_level.lua"
+  fi
 fi
 if [ "$campaign" = 1 ]; then
   sed -i 's/^content=probe.omwscripts$/content=campaign.omwscripts/' "$out/config/openmw/openmw.cfg"

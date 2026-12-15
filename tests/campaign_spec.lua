@@ -45,7 +45,14 @@ describe("campaign", function()
         assert.is_truthy(pt[key], "pt_BR " .. key)
       end
       assert.is_table(C.LORE[m.id], m.id .. " has a lore list")
+      -- Its own checkpoint names, when it has them: one per checkpoint it makes.
+      for cp, key in pairs(m.texts.checkpointKeys or {}) do
+        assert.is_true(cp == "ENTRY" or cp == "ACTIVE_BASE", m.id .. " checkpoint " .. cp)
+        assert.is_truthy(en[key], "en " .. key)
+        assert.is_truthy(pt[key], "pt_BR " .. key)
+      end
     end
+    assert.is_table(C.MISSIONS[1].texts.checkpointKeys, "mission 1 names its own checkpoints")
     assert.are.equal("tutorial-01", C.MISSIONS[1].id)
     assert.are.equal("relay-01", C.MISSIONS[2].id)
   end)
