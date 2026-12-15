@@ -23,15 +23,22 @@ local function kindOf(def, id)
   return "control"
 end
 
+-- A mission's own texts (the campaign's `texts`, domain/campaign.lua):
+-- reportTitleKey, closingKey and consequenceKeys by code. Relay Valley's
+-- by default.
+local function consequenceKey(texts, code)
+  return (texts.consequenceKeys and texts.consequenceKeys[code]) or ("report.consequence." .. code)
+end
+
 -- The run's own consequence (field-mission.md "Debrief consequence"): its
 -- line, with the numbers it names.
-local function consequence(report, def)
+local function consequence(report, def, texts)
   local code = report.consequences[1]
   local base = def.base.id
   if code == "PATCH_OBSTRUCTION" then
-    return { key = "report.consequence.PATCH_OBSTRUCTION", args = { point = def.obstructedPatch.pointId } }
+    return { key = consequenceKey(texts, code), args = { point = def.obstructedPatch.pointId } }
   elseif code == "OUT_OF_RANGE_FOOTPRINT" then
-    return { key = "report.consequence.OUT_OF_RANGE_FOOTPRINT", args = { base = base, range = def.base.rangeM } }
+    return { key = consequenceKey(texts, code), args = { base = base, range = def.base.rangeM } }
   end
   -- The longest baseline against the shortest: the precision each gave.
   local far, near
@@ -39,7 +46,7 @@ local function consequence(report, def)
     if not far or o.baselineM > far.baselineM then far = o end
     if not near or o.baselineM < near.baselineM then near = o end
   end
-  return { key = "report.consequence.LONGEST_BASELINE", args = {
+  return { key = consequenceKey(texts, "LONGEST_BASELINE"), args = {
     base = base, point = far.pointId, d = far.baselineM, h = far.H,
     near = near.pointId, dNear = near.baselineM, hNear = near.H } }
 end
@@ -48,8 +55,11 @@ end
 -- left holds the figures, right the paragraphs (the consequence, the
 -- reference-bias note, the planning comparison and the closing message).
 -- gender: the protagonist's, for Portuguese forms ('masc', 'fem' or 'other');
--- by default the one the report was delivered by.
-function D.view(report, def, gender)
+-- by default the one the report was delivered by. texts: the mission's own
+-- texts (above); Relay Valley's when nil. The snare and clue rows are left
+-- out of a mission that has no trap sites or no clues.
+function D.view(report, def, gender, texts)
+  texts = texts or {}
   local left, right = {}, {}
   local function add(list, key, args, sub, tone)
     list[#list + 1] = { key = key, args = args or {}, sub = sub, tone = tone }
@@ -65,7 +75,8 @@ function D.view(report, def, gender)
   add(left, "report.worst", { h = report.worstHMm, v = report.worstVMm })
   add(left, "report.longest", { d = report.longestBaselineM, base = report.longestBaselineBaseId })
   if report.fenceLine then
-    add(left, "report.fenceLine", { length = report.fenceLine.lengthM, worstH = report.fenceLine.worstHMm })
+    add(left, "report.fenceLine", { line = table.concat(def.boundaryLine.pointIds, "–"),
+                                    length = report.fenceLine.lengthM, worstH = report.fenceLine.worstHMm })
   end
   add(left, "report.field", nil, nil, "heading")
   local min, sec = minSec(report.activeSeconds)
@@ -82,23 +93,28 @@ function D.view(report, def, gender)
   end
   add(left, "report.difficulty.lowest", nil, { level = "difficulty." .. report.lowestDifficulty })
   local t = report.traps
-  add(left, "report.traps", { triggered = t.triggered, hand = t.disarmedByHand, shot = t.disarmedByShot })
+  if #def.layout.trapSites > 0 then
+    add(left, "report.traps", { triggered = t.triggered, hand = t.disarmedByHand, shot = t.disarmedByShot })
+  end
   add(left, "report.kit", nil, { rover = report.kit.roverReturned and "report.yes" or "report.no",
                                  base = report.kit.baseOperational and "report.yes" or "report.no" })
-  add(left, "report.clues", { found = report.cluesFound, total = report.cluesTotal })
+  if #def.clues > 0 then
+    add(left, "report.clues", { found = report.cluesFound, total = report.cluesTotal })
+  end
 
   add(right, "report.lesson", nil, nil, "heading")
-  local c = consequence(report, def)
+  local c = consequence(report, def, texts)
   add(right, c.key, c.args)
-  add(right, "report.consequence.REFERENCE_BIAS", { base = def.base.id })
+  add(right, consequenceKey(texts, "REFERENCE_BIAS"), { base = def.base.id })
   local pl = report.planning
   if pl then
     add(right, "report.planning", { alt = pl.baseId, altGood = pl.goodCount, altLongest = pl.longestBaselineM,
                                     longest = report.longestBaselineM })
   end
   add(right, "report.closing", nil, nil, "heading")
-  add(right, "story.closing", { length = report.fenceLine and report.fenceLine.lengthM or 0, gender = gender or report.protagonist or "other" })
-  return { title = { key = "report.title" }, left = left, right = right }
+  add(right, texts.closingKey or "story.closing",
+    { length = report.fenceLine and report.fenceLine.lengthM or 0, gender = gender or report.protagonist or "other" })
+  return { title = { key = texts.reportTitleKey or "report.title" }, left = left, right = right }
 end
 
 return D

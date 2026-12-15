@@ -44,6 +44,12 @@
 -- back in the pack, and DatumMissionSet sent to the global scripts and the
 -- player so each moves to it. A load restores the saved mission's
 -- definition before its state.
+--
+-- C1.4: the mission's theory panels (domain/teaching.lua) are stepped here
+-- with the player's position, the events of the update and of the commands
+-- since, and the Observe rejections; the panels due go to the journal
+-- (DatumTheory). Their state is saved beside the mission's but is no part of
+-- it, so a checkpoint restore shows no panel again.
 local core = require('openmw.core')
 local I = require('openmw.interfaces')
 local types = require('openmw.types')
@@ -53,6 +59,7 @@ local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
 local M = require('domain.mission')
 local HUD = require('domain.hud')
+local T = require('domain.teaching')
 local Current = require('scripts.datum.current')
 local Content = require('domain.validate')
 local def = Current.default()
@@ -185,6 +192,28 @@ local function foundClues()
   end
   return ids
 end
+-- The theory panels: their state, and what the commands added since the
+-- last update.
+local teach = T.new()
+local teachEvents, teachRejections = {}, {}
+local theorySent = nil
+local function noteTeaching(action, result)
+  for _, e in ipairs(result.events or {}) do teachEvents[#teachEvents + 1] = e end
+  if action == 'OBSERVE' and not result.ok and not result.ignored and result.reason then
+    teachRejections[#teachRejections + 1] = result.reason
+  end
+end
+local function stepTeaching(player, X, events)
+  for _, e in ipairs(events) do teachEvents[#teachEvents + 1] = e end
+  local due = T.step(teach, def, { X = X, events = teachEvents, rejections = teachRejections })
+  teachEvents, teachRejections = {}, {}
+  for _, id in ipairs(due) do print('DATUM_THEORY due id=' .. id) end
+  if #due > 0 or not theorySent then
+    theorySent = true
+    player:sendEvent('DatumTheory', { due = due, shown = T.shownIds(teach, def) })
+  end
+end
+
 local journalSent = nil
 local function sendJournal(player)
   local ids = foundClues()
@@ -375,6 +404,7 @@ local function onUpdate(dt)
   sendProgress(player)
   sendPanel(player, coverage)
   sendHunch(player, events, X)
+  stepTeaching(player, X, events)
   sendJournal(player)
   sendPlan(player, coverage)
   sendProtagonist(player)
@@ -390,6 +420,7 @@ local function command(e)
     { X = enu(player.position), weaponDrawn = weaponDrawn(player), running = isRunning(player), dodging = dodging })
   print(('DATUM_MISSION command=%s ok=%s reason=%s'):format(e.action, tostring(result.ok), tostring(result.reason)))
   publish(player, result.events)
+  noteTeaching(e.action, result)
   syncStation()
   player:sendEvent('DatumCommandResult', { action = e.action, ok = result.ok, reason = result.reason,
     ignored = result.ignored, pointId = result.pointId, missing = result.missing })
@@ -442,6 +473,7 @@ local function resetSync()
   protagonistSent = nil
   planSent, hunchSent = nil, nil
   seenTraps, lastX = nil, nil
+  teachEvents, teachRejections, theorySent = {}, {}, nil
 end
 
 -- A new mission (C1.3b): its definition, checked before play, and a fresh
@@ -461,6 +493,7 @@ local function startMission(e)
   checkContent()
   state = contentOk and M.new(def, { difficulty = level }) or nil
   if state then state.protagonist = protagonist end
+  teach = T.new()
   -- syncPack puts the receiver back in the pack when the base was out.
   lastBase = lastBase or 'CARRIED'
   commandId, entrySaved, lastRestore = 0, false, nil
@@ -498,7 +531,7 @@ return {
     onSave = function()
       if not state then return nil end
       return { mission = M.save(state), commandId = commandId, station = station, lastBase = lastBase,
-        entrySaved = entrySaved }
+        entrySaved = entrySaved, teaching = teach }
     end,
     onLoad = function(data)
       -- The saved mission's definition first (C1.3b); a save of a mission
@@ -525,6 +558,7 @@ return {
       station = data and data.station or nil
       lastBase = data and data.lastBase or state.base.state
       entrySaved = not data or data.entrySaved ~= false
+      teach = (data and type(data.teaching) == 'table' and type(data.teaching.shown) == 'table') and data.teaching or T.new()
       resetSync()
       if state.difficulty == 'survival' then printTraps('load') end
       -- The player may not be in the world yet: tell them next frame.

@@ -16,10 +16,11 @@ domain/                 pure rules, no openmw.* requires
   creature.lua          creature decisions: patrol, pursuit, attack, retreat, search
   field.lua             field tools and the dodge: facão reach, noises heard, dodge direction, speed and window
   hud.lua               what the HUD shows: message keys and arguments for reasons and events, progress bars, the RTK panel, pending IDs, the weapon line, the hunch's arc, chevrons, layout and hiss
-  journal.lua           the pack journal's entries: the briefing, then the found clues in fixture order
+  journal.lua           the pack journal's entries: the mission's briefing, the field note, its sample report and the theory panels shown, then the found clues in fixture order
   teaching.lua          mission 1's theory panels: which are due at each trigger, each shown once, in definition order
-  campaign.lua          the campaign: built missions in order, the basement between them, its lore, the handover and the campaign record
+  campaign.lua          the campaign: built missions in order with their briefing and debrief texts, the basement between them, its lore, the handover and the campaign record
   plan.lua              the pack status and the map: base, baseline, corrections, ledger, objectives, map features and projection
+  debrief.lua           the debrief: the delivered report as string keys and arguments, in the mission's own words
   route.lua             the reference survey route, its no-kill start windows per leg and level, and the
                         timed planner: the paths' graph, the hides, the space-time search and the escape
   timer.lua             clamped steps and completion epsilon
@@ -44,7 +45,7 @@ content/                OpenMW data directory for the game (domain/ is staged in
     menu.lua            writes the checkpoint autosaves (menu)
     player.lua          jump rule, the worn rover pack, E as the survey action, footstep and tool noises, the dodge, the damage decision for creature hits and snares, which trap sites are in view, and no rest (player)
     hud.lua             the slice's HUD on its own layer: protection, health, message line, progress bar, pending IDs, RTK panel, weapon line, the hunch arc and its hiss, F11 (player)
-    journal.lua         the pack journal in place of the engine's window, the briefing at the spawn (player)
+    journal.lua         the pack journal in place of the engine's window, the briefing at the spawn, each theory panel as it falls due (player)
     plan.lua            the pack status (Tab) and the map (M) in place of the engine's Stats and Map windows (player)
     settings.lua        the slice's settings page: the difficulty, applied on the next unpaused update (player)
   meshes/ textures/ sound/ fonts/
