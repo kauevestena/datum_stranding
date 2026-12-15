@@ -17,6 +17,8 @@ domain/                 pure rules, no openmw.* requires
   field.lua             field tools and the dodge: facão reach, noises heard, dodge direction, speed and window
   hud.lua               what the HUD shows: message keys and arguments for reasons and events, progress bars, the RTK panel, pending IDs, the weapon line, the hunch's arc, chevrons, layout and hiss
   journal.lua           the pack journal's entries: the briefing, then the found clues in fixture order
+  teaching.lua          mission 1's theory panels: which are due at each trigger, each shown once, in definition order
+  campaign.lua          the campaign: built missions in order, the basement between them, its lore, the handover and the campaign record
   plan.lua              the pack status and the map: base, baseline, corrections, ledger, objectives, map features and projection
   route.lua             the reference survey route, its no-kill start windows per leg and level, and the
                         timed planner: the paths' graph, the hides, the space-time search and the escape
@@ -24,6 +26,7 @@ domain/                 pure rules, no openmw.* requires
   validate.lua          mission content validation (N07)
   util.lua              deep copy and ordered helpers
   fixtures/relay_01.lua generated from specs/fixtures/relay-01.json
+  fixtures/tutorial_01.lua generated from specs/fixtures/tutorial-01.json
 tests/                  busted specs, headless (*_spec.lua)
 .busted                 busted configuration: LuaJIT, tests/ root
 content/                OpenMW data directory for the game (domain/ is staged in beside it)
@@ -101,6 +104,8 @@ Use `python3 tools/build_wiki.py --check` to run the same check locally. The gen
 ## Saves
 
 OpenMW `onSave` returns a plain Lua table with `saveVersion = 1` and the fields of the runtime save record in the [survey model](survey-model.md#data-and-integration-contract). `onLoad` restores plain domain data first, then reconnects scene objects when they become active. A save with an unknown `saveVersion` is refused with the unsupported-save message and left untouched.
+
+In the campaign the save also keeps the campaign record (`domain/campaign.lua`, its own `saveVersion = 1`) beside the mission state: the index of the current mission and where the campaign started, the stage (`MISSION` or `BASEMENT`), the basement visits, each delivered mission's report, level and incapacitations, the lore revealed, the theory panels seen, the protagonist and the level carried into the next mission. A record with an unknown version, stage or mission is refused the same way. A delivery is recorded once: a repeat after a reload or a second input is refused with `ALREADY_DELIVERED`.
 
 ## Asset ledger
 
