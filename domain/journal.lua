@@ -9,7 +9,7 @@ local J = {}
 
 J.BRIEFING = "briefing"
 J.FIELD_NOTE = "note"
-J.SAMPLE = "sample"
+J.COMMISSION = "commission"
 -- Relay Valley's opening message, the briefing of a mission that names none.
 J.DEFAULT_BRIEFING = { "story.briefing.greeting", "story.briefing.body" }
 -- A theory panel's three labelled parts, in order (N09).
@@ -27,9 +27,19 @@ function J.panel(panelId)
            textKeys = text, labelKeys = labels, group = "theory" }
 end
 
+-- A sample report's entry (its id is its string key's stem).
+function J.sample(sampleId)
+  local key = "report.sample." .. sampleId
+  return { id = key, titleKey = "journal.sampleReport", textKeys = { key .. ".title", key .. ".body" }, group = "theory" }
+end
+
 -- Entries for the found clue IDs (a set or a list): { id, titleKey, textKeys }.
 -- opts.briefingKeys: the mission's opening message (the campaign's
--- briefingKeys); opts.theory: the panel IDs shown so far, in definition order.
+-- briefingKeys); opts.theory: the panel IDs shown so far, in order;
+-- opts.samples: the sample reports to keep (by default the mission's own);
+-- opts.lore: the basement's lore IDs revealed (C1.5, group "lore");
+-- opts.commission: in the basement, the next commission { nameKey,
+-- briefingKeys } or { reason = "NOT_BUILT" }.
 function J.entries(def, found, opts)
   opts = opts or {}
   local set = {}
@@ -42,12 +52,25 @@ function J.entries(def, found, opts)
                { id = J.FIELD_NOTE, titleKey = "journal.fieldNote",
                  textKeys = { "story.fieldNote.real", "story.fieldNote.fiction", "story.fieldNote.mission",
                               "story.fieldNote.sources" } } }
-  local sample = def.teaching and def.teaching.sampleReport
-  if sample then
-    local key = "report.sample." .. sample
-    out[#out + 1] = { id = J.SAMPLE, titleKey = "journal.sampleReport", textKeys = { key .. ".title", key .. ".body" },
-                      group = "theory" }
+  local c = opts.commission
+  if c then
+    local text = { "basement.commission.none" }
+    if c.nameKey then
+      text = { c.nameKey }
+      for _, k in ipairs(c.briefingKeys or {}) do text[#text + 1] = k end
+    end
+    out[#out + 1] = { id = J.COMMISSION, titleKey = "basement.commission", textKeys = text }
   end
+  for _, id in ipairs(opts.lore or {}) do
+    out[#out + 1] = { id = "lore." .. id, titleKey = "lore." .. id .. ".title", textKeys = { "lore." .. id .. ".text" },
+                      group = "lore" }
+  end
+  local samples = opts.samples
+  if not samples then
+    samples = {}
+    if def.teaching and def.teaching.sampleReport then samples[1] = def.teaching.sampleReport end
+  end
+  for _, id in ipairs(samples) do out[#out + 1] = J.sample(id) end
   for _, id in ipairs(opts.theory or {}) do out[#out + 1] = J.panel(id) end
   for _, c in ipairs(def.clues) do
     if set[c.id] then

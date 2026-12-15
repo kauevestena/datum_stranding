@@ -226,7 +226,7 @@ describe("mission 1 teaching panels", function()
     local e = J.entries(def, {}, { briefingKeys = entry.briefingKeys })
     local ids = {}
     for i, x in ipairs(e) do ids[i] = x.id end
-    assert.are.same({ J.BRIEFING, J.FIELD_NOTE, J.SAMPLE }, ids, "the sample report from the start")
+    assert.are.same({ J.BRIEFING, J.FIELD_NOTE, "report.sample.SAMPLE_EAST_WELL" }, ids, "the sample report from the start")
     assert.are.same(entry.briefingKeys, e[1].textKeys)
     assert.are.same({ "report.sample.SAMPLE_EAST_WELL.title", "report.sample.SAMPLE_EAST_WELL.body" }, e[3].textKeys)
     assert.is_nil(J.footer(def, e), "no clue count without clues")

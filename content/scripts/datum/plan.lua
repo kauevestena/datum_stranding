@@ -72,10 +72,7 @@ local want = { map = false, pack = false }   -- what the engine asked to show
 local element = nil
 local showing = nil                          -- 'map', 'pack' or nil
 
-local function enu()
-  local p = self.position
-  return V.toEnu({ p.x, p.y, p.z }, def)
-end
+local function enu() return V.enuOf(self, def) end
 
 local function text(props)
   props.textColor = props.textColor or WHITE

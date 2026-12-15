@@ -73,3 +73,31 @@ describe("home field placement (mission 1)", function()
     assert.are.equal(20, n)
   end)
 end)
+
+describe("the basement and the new game (C1.5)", function()
+  local home = require("domain.fixtures.tutorial_01")
+  local B = require("scripts.datum.basement_layout")
+
+  it("counts the Surveyor in the basement as at B00, and outside by position", function()
+    local below = { cell = { isExterior = false }, position = { x = 1e6, y = -1e6, z = -500 } }
+    assert.are.same(home.base.markM, V.enuOf(below, home))
+    local at = V.toEngine({ 30, -20, 0 }, home)
+    local above = { cell = { isExterior = true }, position = { x = at[1], y = at[2], z = at[3] } }
+    local enu = V.enuOf(above, home)
+    for k = 1, 3 do assert.is_true(math.abs(enu[k] - ({ 30, -20, 0 })[k]) < 1e-9) end
+  end)
+
+  it("puts the hatch in the home field's yard, inside its refuge", function()
+    local d = math.sqrt(B.hatchM[1] ^ 2 + B.hatchM[2] ^ 2)
+    assert.is_true(d > home.base.setupRadiusM and d < home.clearing.radiusM)
+    assert.are.equal("ds_basement", B.cellId)
+  end)
+
+  it("starts a new game in mission 1, and reads an old save as Relay Valley's", function()
+    local C = require("scripts.datum.current")
+    assert.are.equal("tutorial-01", C.DEFAULT)
+    assert.are.equal("tutorial-01", C.fromSave(nil).missionId)
+    assert.are.equal("relay-01", C.fromSave({}).missionId)
+    assert.are.equal("tutorial-01", C.fromSave({ missionId = "tutorial-01" }).missionId)
+  end)
+end)

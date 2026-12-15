@@ -717,6 +717,34 @@ Mission 1's teaching runs in the engine ([theory panels](measurement-tutorial.md
 
   [Captures](evidence/c1/panels-reports.jpg) (pt-BR): the first panel, the journal at the canopy panel, the filed report, and the canopy panel at the obstructed stance.
 
+## C1.5 The basement and the new game (15 December 2026)
+
+A new game starts the campaign at mission 1. After its report the Surveyor goes down to [the White Dovers' basement](basement.md), and from there up to Relay Valley.
+
+- **The room.** `tools/gen_basement.py` writes the interior cell `ds_basement` (10 × 8 × 3 m, lamplight, no weather) into `content/datum.omwaddon`:
+  - the room, the register table and the stairs as COLLADA meshes on the props' textures, with a lamp;
+  - three activators: the hatch in the home field's yard, 5 m west of B00 (placed by `gen_home.py`), the survey register and the stairs up;
+  - `scripts/datum/basement_layout.lua`, the cell and its places for the scripts.
+
+  `esm3.py` gained `interior_cell`.
+- **The campaign script.** `scripts/datum/campaign.lua` (global) keeps the campaign record from `domain/campaign.lua` and saves it.
+  - **The hatch.** Before the report it is shut (`basement.shut`). After it, the hatch delivers the mission once, adds the visit's theory panels to the record, teleports the Surveyor to the foot of the stairs, and opens the journal at the first lore entry.
+  - **The register.** It opens the journal at the next commission.
+  - **The stairs.** They leave the basement and start the next mission through the mission switch (`DatumStartMission`).
+  - **The journal.** It receives the record (`DatumCampaign`) and lists the commission, **What we know**, and the earlier missions' panels and sample reports with the current ones.
+- **Protected underground.** In an interior the mission script takes the Surveyor to stand at B00 (`V.enuOf`), so the HUD reads protected and the game can be saved. The basement checkpoint's autosave is *Checkpoint: the basement*.
+- **New game.** `scripts/datum/start.lua` names the mission a new game starts: `tutorial-01`. A data directory loaded after the game can replace it. Every probe but `--campaign` stages `specs/probe/standalone`, so its new game is Relay Valley by itself, as before. A save without a campaign record continues as that mission's standalone slice.
+- **Probe.** `omw_probe.sh --campaign` plays a new game from a fresh profile (`scripts/campaign_probe.lua`). Both runs pass in English and pt-BR:
+  - **The new game.** Mission 1 starts at its spawn at 10:30, and SATELLITES opens first.
+  - **The hatch.** It is shut before the report. The probe surveys E01–E03 and files the report, and the hatch then delivers once and the Surveyor stands in `ds_basement`.
+  - **The journal.** It opens at the Waking, with all seven lore entries in order, the six panels and the sample report. The register shows Relay Valley's commission.
+  - **The autosave.** *Checkpoint: the basement* is written.
+  - **The stairs.** They start Relay Valley at its road spawn, with its setting and its own briefing, and the panels still in the journal.
+  - **The load.** With `--load`, the basement save loads back in the basement, delivered once, and the stairs again lead to Relay Valley.
+- **Not yet.** In the campaign, Relay Valley still ends at its debrief: the visit after it comes with mission 3 (C2). TU05 on Medium and the knockout case of TU07 are C1.6.
+
+  [Captures](evidence/c1/basement.jpg) (English): a theory panel on the home field, the journal at the next commission in the basement, and the room.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

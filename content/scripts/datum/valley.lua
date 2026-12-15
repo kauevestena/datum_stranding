@@ -25,6 +25,19 @@ function V.toEnu(p, def)
   return ENU.toEnu(V.origin(def), p)
 end
 
+-- The ENU position of an object (the player). Inside an interior, which can
+-- only be the White Dovers' basement under the home field's yard
+-- (specs/basement.md), it counts as at the base mark above: in the refuge,
+-- out of every peril, where saving is allowed.
+function V.enuOf(obj, def)
+  if obj.cell and not obj.cell.isExterior then
+    local m = def.base.markM
+    return { m[1], m[2], m[3] }
+  end
+  local p = obj.position
+  return V.toEnu({ p.x, p.y, p.z }, def)
+end
+
 -- Engine yaw (radians) that faces from ENU point a towards ENU point b.
 -- Yaw 0 walks north and yaw pi/2 east (specs/openmw.md#enu-calibration).
 function V.yawTowards(a, b)

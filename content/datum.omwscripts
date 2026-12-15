@@ -2,6 +2,7 @@ GLOBAL: scripts/datum/bootstrap.lua
 GLOBAL: scripts/datum/encounter.lua
 GLOBAL: scripts/datum/field.lua
 GLOBAL: scripts/datum/mission.lua
+GLOBAL: scripts/datum/campaign.lua
 PLAYER: scripts/datum/player.lua
 PLAYER: scripts/datum/hud.lua
 PLAYER: scripts/datum/journal.lua

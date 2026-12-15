@@ -1,0 +1,230 @@
+-- C1.5 campaign probe (tools/omw_probe.sh --campaign, specs/basement.md): a
+-- new game as the game starts it. The run checks:
+--   - it starts in mission 1, at its spawn and hour, with the campaign record
+--     at mission 1 (BA01);
+--   - the hatch is shut before the report (BA02);
+--   - mission 1 is surveyed on Easy and its report filed;
+--   - the hatch then delivers once and takes the Surveyor down;
+--   - the journal opens at What we know, with the seven entries, the sample
+--     report and the six panels (BA03);
+--   - the register shows the next commission (BA04);
+--   - a save is made in the basement.
+-- With --load, that save is loaded (BA06):
+--   - still in the basement, after the delivery;
+--   - the hatch delivers nothing more;
+--   - the stairs start Relay Valley at its spawn with the same surveyor and
+--     level, its own briefing and the lore still in the journal (BA05).
+local core = require('openmw.core')
+local self = require('openmw.self')
+local types = require('openmw.types')
+local interfaces = require('openmw.interfaces')
+local home = require('domain.fixtures.tutorial_01')
+local relay = require('domain.fixtures.relay_01')
+local Campaign = require('domain.campaign')
+
+local t = 0
+local steps, current, stepStart = {}, 0, 0
+local loadedRun = false
+local events = {}
+local accepted = {}
+local lastResult = nil
+local report = nil
+local fails = {}
+local panels = {}
+local LORE = Campaign.LORE['tutorial-01']
+
+local function log(fmt, ...) print(('DATUM_CP ' .. fmt):format(...)) end
+local function check(label, ok, detail)
+  log('check %s ok=%s %s', label, tostring(ok == true), detail or '')
+  if ok ~= true then fails[#fails + 1] = label end
+end
+local function point(id)
+  for _, p in ipairs(home.points) do if p.id == id then return p.markM end end
+end
+local function ask(label) report = nil core.sendGlobalEvent('DatumM1Ask', { label = label }) end
+local function go(at, towards) core.sendGlobalEvent('DatumM1Teleport', { at = at, towards = towards }) end
+local function act() lastResult = nil core.sendGlobalEvent('DatumSurveyAction', {}) end
+local function use(what) core.sendGlobalEvent('DatumBasementUse', { what = what }) end
+local function shot(name) print('DATUM_SHOT cp-' .. name) end
+local function near(a, b, tol) return a and math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) <= tol end
+local function add(dur, start, finish) steps[#steps + 1] = { dur = dur, start = start, finish = finish } end
+local function camp() return (report or {}).campaign or {} end
+local function has(list, id)
+  for _, x in ipairs(list) do if x == id then return true end end
+  return false
+end
+local function journal() return interfaces.DatumJournal.view() end
+-- The journal still lists the first visit's lore, mission 1's sample report
+-- and its six panels.
+local function keepsCampaign(entries)
+  for _, id in ipairs(LORE) do if not has(entries, 'lore.' .. id) then return false end end
+  for _, p in ipairs(home.teaching.panels) do if not has(entries, 'theory.' .. p.id) then return false end end
+  return has(entries, 'report.sample.' .. home.teaching.sampleReport)
+end
+local function inBasement(r) return r.interior == true and tostring(r.cellId):lower() == 'ds_basement' end
+
+local function newGameSteps()
+  add(1.5, function() interfaces.DatumSettings.setLevel('easy') end)
+  add(1.5, function() ask('start') end, function()
+    local r, c = report or {}, camp()
+    check('new-game', r.missionId == home.missionId and c.stage == 'MISSION' and c.missionIndex == 1 and c.visits == 0,
+      ('mission=%s stage=%s index=%s'):format(tostring(r.missionId), tostring(c.stage), tostring(c.missionIndex)))
+    check('spawn', near(r.here, home.spawnM, 3.0) and r.cellX >= 18 and r.cellX <= 23 and r.interior == false,
+      ('cell=%s,%s'):format(tostring(r.cellX), tostring(r.cellY)))
+    check('hour', r.hour and math.abs(r.hour - 10.5) < 0.1, ('hour=%.2f'):format(r.hour or -1))
+    check('first-panel', panels[1] == 'SATELLITES', 'panels=' .. table.concat(panels, ','))
+    shot('spawn')
+  end)
+  -- BA02: shut before the report.
+  local B = home.base.markM
+  add(2.0, function() go({ B[1] - 4.0, B[2], B[3] }, B) end)
+  add(2.0, function() use('hatch') end, function() ask('shut') end)
+  add(1.5, nil, function()
+    local r, c = report or {}, camp()
+    check('hatch-shut', r.interior == false and c.stage == 'MISSION' and c.visits == 0,
+      ('interior=%s stage=%s visits=%s'):format(tostring(r.interior), tostring(c.stage), tostring(c.visits)))
+  end)
+  -- Mission 1, the short way: the base on B00, the three marks, the report.
+  add(2.0, function() go(B, point('E01')) end)
+  add(2.0, function() act() end)
+  add(home.base.setupSeconds + 2.0, nil, function() check('active', events.BASE_ACTIVE ~= nil) end)
+  for _, id in ipairs({ 'E01', 'E02', 'E03' }) do
+    add(2.0, function() go(point(id), B) end)
+    add(home.rover.dwellSeconds + 2.0, function() act() end, function()
+      check('observe-' .. id, accepted[id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
+    end)
+  end
+  add(2.0, function() go(B, point('E02')) end)
+  add(3.0, function() act() end, function() ask('report') end)
+  add(1.5, nil, function()
+    local r = report or {}
+    check('report', r.phase == 'REPORT' and r.completionPct == 100, 'phase=' .. tostring(r.phase))
+  end)
+  -- BA02, BA03: the hatch delivers and takes the Surveyor down.
+  add(2.0, function() go({ B[1] - 4.0, B[2], B[3] }, B) end)
+  add(4.0, function() use('hatch') end, function() ask('basement') end)
+  add(1.5, nil, function()
+    local r, c, jv = report or {}, camp(), journal()
+    check('basement', inBasement(r) and c.stage == 'BASEMENT' and c.visits == 1 and c.delivered == 1,
+      ('cell=%s stage=%s visits=%s'):format(tostring(r.cellId), tostring(c.stage), tostring(c.visits)))
+    check('lore', c.lore == #LORE and jv.selected == 'lore.' .. LORE[1] and keepsCampaign(jv.entries),
+      ('lore=%s selected=%s entries=%s'):format(tostring(c.lore), tostring(jv.selected), table.concat(jv.entries, ',')))
+    check('theory-kept', c.theory == #home.teaching.panels, 'theory=' .. tostring(c.theory))
+    shot('basement')
+  end)
+  -- BA04: the register shows the next commission.
+  add(2.0, function() use('register') end, function()
+    local jv = journal()
+    check('commission', jv.selected == 'commission' and has(jv.entries, 'commission'), 'selected=' .. tostring(jv.selected))
+  end)
+  add(1.0, function() shot('commission') end)
+  -- A save in the basement, for the --load run.
+  add(3.0, function() types.Player.sendMenuEvent(self, 'DatumAutosave', { checkpoint = 'BASEMENT' }) end)
+end
+
+local function loadSteps()
+  add(3.0, nil, function() ask('loaded') end)
+  add(1.5, nil, function()
+    local r, c, jv = report or {}, camp(), journal()
+    check('loaded', inBasement(r) and c.stage == 'BASEMENT' and c.visits == 1 and r.missionId == home.missionId
+      and r.phase == 'REPORT' and keepsCampaign(jv.entries),
+      ('cell=%s stage=%s visits=%s mission=%s'):format(tostring(r.cellId), tostring(c.stage), tostring(c.visits),
+        tostring(r.missionId)))
+  end)
+  -- No second delivery.
+  add(2.0, function() use('hatch') end, function() ask('again') end)
+  add(1.5, nil, function()
+    local r, c = report or {}, camp()
+    check('delivered-once', inBasement(r) and c.visits == 1 and c.delivered == 1, 'visits=' .. tostring(c.visits))
+  end)
+  -- BA05: up the stairs to Relay Valley.
+  local before = nil
+  add(1.0, function() ask('before') end, function() before = report or {} end)
+  add(5.0, function() use('stairs') end, function() ask('relay') end)
+  add(1.5, nil, function()
+    local r, c, jv = report or {}, camp(), journal()
+    check('relay', r.missionId == relay.missionId and r.interior == false and r.cellX and r.cellX >= -2 and r.cellX <= 3
+      and near(r.here, relay.spawnM, 3.0) and r.phase == 'APPROACH',
+      ('mission=%s cell=%s,%s phase=%s'):format(tostring(r.missionId), tostring(r.cellX), tostring(r.cellY), tostring(r.phase)))
+    check('relay-setting', r.hour and math.abs(r.hour - 17.5) < 0.1 and r.level == before.level
+      and r.protagonist == before.protagonist,
+      ('hour=%.2f level=%s protagonist=%s'):format(r.hour or -1, tostring(r.level), tostring(r.protagonist)))
+    check('relay-campaign', c.stage == 'MISSION' and c.missionIndex == 2, ('stage=%s index=%s'):format(tostring(c.stage),
+      tostring(c.missionIndex)))
+    check('relay-journal', jv.entries[1] == 'briefing' and keepsCampaign(jv.entries) and not has(jv.entries, 'commission'),
+      'entries=' .. table.concat(jv.entries, ','))
+    shot('relay')
+  end)
+end
+
+local built = false
+local function build()
+  built = true
+  if loadedRun then loadSteps() else newGameSteps() end
+end
+
+local journalOpen, debriefAt = nil, nil
+local function onFrame()
+  -- The debrief (after the report, or reopened by the load) is closed; the
+  -- protagonist window comes before any panel and is answered below.
+  if interfaces.UI.getMode() == 'Interface' and (loadedRun or #panels > 0) then
+    debriefAt = debriefAt or core.getRealTime()
+    if core.getRealTime() - debriefAt > 1.5 then interfaces.UI.removeMode('Interface') debriefAt = nil end
+  end
+  local P = interfaces.DatumProtagonist
+  local v = P and P.view()
+  if v and v.open then P.choose('masc') end
+  local jv = interfaces.DatumJournal and interfaces.DatumJournal.view()
+  if jv and jv.panel and panels[#panels] ~= jv.panel then panels[#panels + 1] = jv.panel end
+  if jv and jv.open then
+    journalOpen = journalOpen or core.getRealTime()
+    if core.getRealTime() - journalOpen > 1.0 then interfaces.UI.removeMode('Journal') end
+  else
+    journalOpen = nil
+  end
+end
+
+local function onUpdate(dt)
+  if dt <= 0 then return end
+  t = t + dt
+  if not built then
+    if t < 1.0 or interfaces.UI.getMode() ~= nil then return end
+    build()
+    current, stepStart = 1, t
+    if steps[1].start then steps[1].start() end
+    return
+  end
+  local s = steps[current]
+  if not s then return end
+  if t - stepStart >= (s.dur or 0) then
+    if s.finish then s.finish() end
+    current, stepStart = current + 1, t
+    local n = steps[current]
+    if n then
+      if n.start then n.start() end
+    else
+      log('done ok=%s load=%s fails=%s', tostring(#fails == 0), tostring(loadedRun), table.concat(fails, ','))
+      print('DATUM_VIEWS done')
+      core.quit()
+    end
+  end
+end
+
+return {
+  engineHandlers = {
+    onFrame = onFrame,
+    onUpdate = onUpdate,
+    onSave = function() return { probed = true } end,
+    onLoad = function(data) loadedRun = data ~= nil and data.probed == true end,
+  },
+  eventHandlers = {
+    DatumMissionEvents = function(e)
+      for _, ev in ipairs(e.events) do
+        events[ev.type] = true
+        if ev.type == 'OBSERVATION_ACCEPTED' then accepted[ev.pointId] = true end
+      end
+    end,
+    DatumCommandResult = function(e) lastResult = e end,
+    DatumM1Report = function(e) report = e end,
+  },
+}

@@ -25,7 +25,7 @@ local Current = require('scripts.datum.current')
 local def = Current.default()
 
 local L = core.l10n('DS')
-local W, H = 900, 540
+local W, H = 900, 580
 local LIST_W = 250
 local PAD = 20
 local WHITE = util.color.rgb(1, 1, 1)
@@ -41,6 +41,9 @@ local clues = {}
 local theory = {}     -- the panel IDs shown so far, in definition order
 local queue = {}      -- panels due and not yet shown, in order
 local panel = nil     -- the panel this window shows, or nil for the journal
+-- C1.5: what the campaign adds (scripts/datum/campaign.lua, DatumCampaign):
+-- { lore, theory (earlier missions' panels), samples, commission }.
+local campaign = nil
 local spaceHeld = false
 local selected = J.BRIEFING
 local element = nil
@@ -55,8 +58,30 @@ end
 
 local function entries()
   local m = Current.entry(def.missionId)
-  return J.entries(def, clues, { briefingKeys = m and m.briefingKeys, theory = theory })
+  local c = campaign or {}
+  -- The panels of earlier missions first, then this mission's new ones.
+  local all, have = {}, {}
+  for _, list in ipairs({ c.theory or {}, theory }) do
+    for _, id in ipairs(list) do
+      if not have[id] then have[id] = true all[#all + 1] = id end
+    end
+  end
+  -- The campaign's sample reports, and this mission's own in any case (a
+  -- mission started by itself is not the campaign's current one).
+  local samples, haveSample = {}, {}
+  local own = def.teaching and def.teaching.sampleReport
+  local list = {}
+  for _, id in ipairs(c.samples or {}) do list[#list + 1] = id end
+  list[#list + 1] = own
+  for _, id in ipairs(list) do
+    if not haveSample[id] then haveSample[id] = true samples[#samples + 1] = id end
+  end
+  return J.entries(def, clues, { briefingKeys = m and m.briefingKeys, theory = all, lore = c.lore,
+    samples = samples, commission = c.stage == 'BASEMENT' and c.commission or nil })
 end
+
+-- Each group's heading in the list (domain/journal.lua groups).
+local GROUP_HEADING = { lore = 'journal.lore', theory = 'journal.theory' }
 
 -- An entry's text: its parts, each under its label when it has labels.
 local function bodyText(entry)
@@ -102,19 +127,29 @@ local function layout()
   local entries = entries()
   local entry = J.select(entries, selected)
   local list = {}
+  -- The rows close up when the campaign's entries would overflow the list.
+  local rows, last = 0, nil
+  for _, e in ipairs(entries) do
+    if e.group and e.group ~= last then rows = rows + 1 end
+    last = e.group
+    rows = rows + 1
+  end
+  local rowH = math.min(34, math.floor((H - 120) / math.max(rows, 1)))
+  local size = rowH >= 30 and 20 or 17
   local row = 0
+  last = nil
   for _, e in ipairs(entries) do
     local id = e.id
-    -- The theory group's heading, before its first entry.
-    if e.group == 'theory' and not list.theoryHeading then
-      list.theoryHeading = true
-      list[#list + 1] = text { text = L('journal.theory'), textSize = 18, textColor = MUTED,
-        position = util.vector2(0, row * 34 + 6) }
+    -- A group's heading, before its first entry.
+    if e.group and e.group ~= last then
+      list[#list + 1] = text { text = L(GROUP_HEADING[e.group]), textSize = size - 2, textColor = MUTED,
+        position = util.vector2(0, row * rowH + 4) }
       row = row + 1
     end
+    last = e.group
     list[#list + 1] = {
       type = ui.TYPE.Text,
-      props = { text = L(e.titleKey), textSize = 20, position = util.vector2(e.group and 14 or 0, row * 34),
+      props = { text = L(e.titleKey), textSize = size, position = util.vector2(e.group and 14 or 0, row * rowH),
         textColor = id == entry.id and SELECTED or WHITE },
       events = { mouseClick = async:callback(function()
         selected = id
@@ -123,7 +158,6 @@ local function layout()
     }
     row = row + 1
   end
-  list.theoryHeading = nil
   local footerKey, footerArgs = J.footer(def, entries)
   return {
     layer = 'Windows',
@@ -228,6 +262,10 @@ return {
       if not nextDef or nextDef == def then return end
       def, clues, briefingShown = nextDef, {}, false
       theory, queue, panel, selected = {}, {}, nil, J.BRIEFING
+    end,
+    DatumCampaign = function(e)
+      campaign = e
+      if element and not panel then element.layout = layout() element:update() end
     end,
     DatumTheory = function(e)
       theory = e.shown or theory

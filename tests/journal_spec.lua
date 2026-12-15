@@ -51,6 +51,33 @@ describe("journal", function()
     end
   end)
 
+  it("shows the basement's commission, lore and kept reports first (C1.5)", function()
+    local C = require("domain.campaign")
+    local relay = C.MISSIONS[2]
+    local e = J.entries(def, {}, { lore = C.LORE["tutorial-01"], samples = { "SAMPLE_EAST_WELL" }, theory = { "SATELLITES" },
+                                   commission = { nameKey = relay.nameKey, briefingKeys = relay.briefingKeys } })
+    assert.are.same({ J.BRIEFING, J.FIELD_NOTE, J.COMMISSION, "lore.WAKING" }, { e[1].id, e[2].id, e[3].id, e[4].id })
+    assert.are.same(relay.nameKey, e[3].textKeys[1])
+    assert.are.equal("lore", e[4].group)
+    local sample = J.select(e, J.sample("SAMPLE_EAST_WELL").id)
+    assert.are.equal("theory", sample.group)
+    assert.are.equal(J.panel("SATELLITES").id, e[#e].id)
+    -- No mission built after: the register says so.
+    local none = J.select(J.entries(def, {}, { commission = { reason = "NOT_BUILT" } }), J.COMMISSION)
+    assert.are.same({ "basement.commission.none" }, none.textKeys)
+    -- Every string of the visit, in both languages.
+    for _, t in ipairs({ en, pt }) do
+      for _, x in ipairs(e) do
+        assert.is_string(t[x.titleKey], "missing string " .. x.titleKey)
+        for _, k in ipairs(x.textKeys) do assert.is_string(t[k], "missing string " .. k) end
+      end
+      for _, k in ipairs({ "basement.commission.none", "basement.shut", "basement.none", "journal.lore",
+                           "save.checkpoint.BASEMENT" }) do
+        assert.is_string(t[k], "missing string " .. k)
+      end
+    end
+  end)
+
   it("has every string in both languages", function()
     local all = {}
     for _, c in ipairs(def.clues) do all[c.id] = true end

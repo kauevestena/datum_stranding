@@ -111,7 +111,7 @@ local function newGameSteps()
     check('space', spaceClosed == true and not spaceFailed, ('sent=%s'):format(tostring(spaceSent)))
     check('panels', table.concat(panels, ',') == table.concat(PANEL_ORDER, ','), 'shown=' .. table.concat(panels, ','))
     local jv = interfaces.DatumJournal.view()
-    local want = { 'briefing', 'note', 'sample' }
+    local want = { 'briefing', 'note', 'report.sample.' .. home.teaching.sampleReport }
     for _, id in ipairs(PANEL_ORDER) do want[#want + 1] = 'theory.' .. id end
     check('journal', table.concat(jv.entries, ',') == table.concat(want, ','), 'entries=' .. table.concat(jv.entries, ','))
     local pv = interfaces.DatumPlan.view()

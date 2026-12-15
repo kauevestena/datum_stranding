@@ -1,6 +1,7 @@
 -- C1.3b mission 1 probe, global side (tools/omw_probe.sh --mission1): moves
 -- the surveyor for the player side, and reports what only the global
--- scripts know: the mission's definition, the deployed base, the report.
+-- scripts know: the mission's definition, the deployed base, the report,
+-- and (C1.5, --campaign) the campaign record and the player's cell.
 local world = require('openmw.world')
 local util = require('openmw.util')
 local I = require('openmw.interfaces')
@@ -42,6 +43,14 @@ local function report(e)
     out.cellX, out.cellY = ENU.cellOf({ pl.position.x, pl.position.y })
   end
   out.hour = (world.getGameTime() / 3600) % 24
+  out.protagonist = state and state.protagonist or 'none'
+  -- C1.5: where the player is, and the campaign record.
+  if pl then out.interior, out.cellId = not pl.cell.isExterior, pl.cell.id end
+  local c = I.DatumCampaign and I.DatumCampaign.record()
+  if c then
+    out.campaign = { stage = c.stage, missionIndex = c.missionIndex, visits = c.visits, lore = #c.lore,
+                     theory = #c.theory, delivered = #c.completed }
+  end
   pl:sendEvent('DatumM1Report', out)
 end
 
