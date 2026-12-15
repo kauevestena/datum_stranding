@@ -101,6 +101,7 @@ hud.message.checkpointRestored.ACTIVE_BASE: "De volta à clareira. Observações
 hud.message.unsupportedSave: "Este jogo salvo é de uma versão não suportada ({v})."
 save.checkpoint.ENTRY: "Ponto de controle: entrada pela estrada"
 save.checkpoint.ACTIVE_BASE: "Ponto de controle: clareira, base ativa"
+save.checkpoint.BASEMENT: "Ponto de controle: o porão"
 hud.message.disarmHandsBusy: "Guarde a arma para desarmar."
 hud.message.disarmRunning: "Pare ou caminhe para desarmar."
 hud.message.disarmInterrupted: "Desarme interrompido: {cause}. Tente de novo."
@@ -238,6 +239,10 @@ story.tutorial.closing: "{gender, select, masc {Agrimensor} fem {Agrimensora} ot
 
 # O porão das Pombas Brancas: o que os sobreviventes sabem (domain/campaign.lua C.LORE)
 journal.lore: "O que sabemos"
+basement.shut: "O alçapão está fechado. Termine o levantamento primeiro."
+basement.none: "Ainda não há nova encomenda. O registro não tem mais nada para você."
+basement.commission: "Próxima encomenda"
+basement.commission.none: "O registro ainda não tem nenhuma encomenda nova."
 lore.WAKING.title: "O Despertar"
 lore.WAKING.text: "Num instante, insetos que tinham morrido no mundo inteiro se ergueram de novo como criaturas do tamanho de gente e atacaram pessoas em toda parte. Chamamos isso de Despertar. Ninguém vivo sabe por quê. Elas ainda andam além da cerca, e nenhum lugar lá fora é seguro por muito tempo."
 lore.SUNLIGHT.title: "A luz do sol"

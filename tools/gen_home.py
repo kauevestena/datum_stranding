@@ -14,6 +14,7 @@ import math
 import os
 
 import esm3
+import gen_basement
 import gen_flora
 import gen_props
 from procnoise import fbm, hash01, smoothstep
@@ -196,6 +197,9 @@ class Home:
         out.append(("ds_stake", [last[0], last[1], self.ground_m(last[0], last[1])], 0.0, 1.0))
         for e, n, yaw in SHED_POSITIONS:
             out.append(("ds_pump_house", [e, n, self.ground_m(e, n)], yaw, 1.0))
+        # The hatch down to the White Dovers' basement (tools/gen_basement.py).
+        h = gen_basement.LAYOUT["hatchM"]
+        out.append(("ds_basement_hatch", [h[0], h[1], self.ground_m(h[0], h[1])], gen_basement.LAYOUT["hatchYawDeg"], 1.0))
         out += self._trees()
         return [(pid, (float(p[0]), float(p[1]), float(p[2])), yaw, scale) for pid, p, yaw, scale in out]
 

@@ -177,10 +177,7 @@ local function show(key, args)
   dirty = true
 end
 
-local function enu()
-  local p = self.position
-  return V.toEnu({ p.x, p.y, p.z }, def)
-end
+local function enu() return V.enuOf(self, def) end
 
 -- The tool in hand, if a weapon is drawn: 'facao', 'pistol' or nil.
 local function drawnTool()

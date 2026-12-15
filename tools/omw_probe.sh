@@ -45,6 +45,13 @@
 #                     then mission 1 started and run on Easy from its spawn
 #                     to its report, and saved; with --load SAVE, that save
 #                     loaded and checked to still be mission 1
+#   --campaign        run the campaign probe instead (C1.5): a new game as the
+#                     game starts it, in mission 1, run to its report; the
+#                     hatch down to the basement, its lore and commission,
+#                     and the stairs up to Relay Valley; with --load SAVE,
+#                     the basement save loaded and checked. Every other mode
+#                     starts a new game in the standalone Relay Valley slice
+#                     (specs/probe/standalone)
 #   --face DIR        run the facial feasibility probe instead (asset pipeline
 #                     A02; needs xvfb): DIR from tools/gen_face_test.py holds a
 #                     generic rigged head and a morph-target head, loaded with
@@ -55,7 +62,7 @@
 # DATUM_* marker the probe promises is present and the domain self-test passed.
 set -euo pipefail
 
-usage() { sed -n '2,53p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,60p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 [ $# -ge 2 ] || usage
 package=""
 if [ "$1" = --package ]; then
@@ -64,7 +71,7 @@ else
   engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd)
 fi
 shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; mission1=0
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; mission1=0; campaign=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -79,6 +86,7 @@ while [ $# -gt 0 ]; do
     --bump-save-version) bump=1; shift ;;
     --perf) perf=1; shift ;;
     --mission1) mission1=1; shift ;;
+    --campaign) campaign=1; shift ;;
     --face) face=$(cd "$2" && pwd); shift 2 ;;
     --load) load=$2; shift 2 ;;
     *) usage ;;
@@ -181,6 +189,14 @@ fi
 if [ "$mission1" = 1 ]; then
   sed -i 's/^content=probe.omwscripts$/content=mission1.omwscripts/' "$out/config/openmw/openmw.cfg"
 fi
+if [ "$campaign" = 1 ]; then
+  sed -i 's/^content=probe.omwscripts$/content=campaign.omwscripts/' "$out/config/openmw/openmw.cfg"
+else
+  # C1.5: a new game starts the campaign in mission 1; every probe but the
+  # campaign's starts the standalone Relay Valley slice, as before.
+  mkdir -p "$out/stage/scripts/datum"
+  cp "$repo/specs/probe/standalone/scripts/datum/start.lua" "$out/stage/scripts/datum/start.lua"
+fi
 if [ -n "$face" ]; then
   sed -i 's/^content=probe.omwscripts$/content=face.omwscripts/' "$out/config/openmw/openmw.cfg"
   sed -i 's/^content=datum.omwaddon$/content=datum.omwaddon\ncontent=face_test.omwaddon/' "$out/config/openmw/openmw.cfg"
@@ -213,7 +229,7 @@ echo "engine version:  $(tr '\n' ' ' < "$engine/resources/version")"
 log="$out/boot.log"
 skipmenu=--skip-menu; [ "$menu" = 1 ] && skipmenu=""
 if [ -n "$load" ]; then
-  [ -n "$route" ] || [ "$bump" = 1 ] || [ "$mission1" = 1 ] || { echo "--load needs --route, --mission1 or --bump-save-version"; exit 2; }
+  [ -n "$route" ] || [ "$bump" = 1 ] || [ "$mission1" = 1 ] || [ "$campaign" = 1 ] || { echo "--load needs --route, --mission1, --campaign or --bump-save-version"; exit 2; }
   [ -d "$load" ] && load=$(find "$load" -name '*.omwsave' -printf '%T@ %p\n' | sort -n | tail -n 1 | cut -d' ' -f2-)
   [ -f "$load" ] || { echo "NO SAVE TO LOAD"; exit 1; }
   # The engine's own save folders have spaces in their names (" - 1"): the
@@ -304,6 +320,7 @@ if [ -n "$package" ]; then
   [ "$bump" = 1 ] && probe_scripts="content.omwscripts route.omwscripts"
   [ "$perf" = 1 ] && probe_scripts=perf.omwscripts
   [ "$mission1" = 1 ] && probe_scripts=mission1.omwscripts
+  [ "$campaign" = 1 ] && probe_scripts=campaign.omwscripts
   loaded=$(sed -n 's/.*Loading content file \(.*\)$/\1/p' "$log" | tr '\n' ' ')
   want="builtin.omwscripts template.omwgame datum.omwaddon datum.omwscripts $probe_scripts "
   echo "content:         $loaded"
@@ -430,6 +447,19 @@ if [ "$mission1" = 1 ]; then
   else
     grep -q "DATUM_M1 done ok=true load=false " "$log" || { echo "MISSION 1 NOT COMPLETED"; exit 1; }
     grep -q "DATUM_CHECKPOINT autosave checkpoint=M1 ok=true" "$log" || { echo "MISSION 1 NOT SAVED"; exit 1; }
+  fi
+  exit 0
+fi
+
+if [ "$campaign" = 1 ]; then
+  # C1.5: mission 1 from a new game, the basement and the way up to Relay
+  # Valley; after --load, the basement save restored.
+  grep "DATUM_CP " "$log" || true
+  if [ -n "$load" ]; then
+    grep -q "DATUM_CP done ok=true load=true " "$log" || { echo "BASEMENT NOT RESTORED FROM THE SAVE"; exit 1; }
+  else
+    grep -q "DATUM_CP done ok=true load=false " "$log" || { echo "CAMPAIGN NOT COMPLETED"; exit 1; }
+    grep -q "DATUM_CHECKPOINT autosave checkpoint=BASEMENT ok=true" "$log" || { echo "BASEMENT NOT SAVED"; exit 1; }
   fi
   exit 0
 fi

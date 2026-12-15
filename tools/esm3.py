@@ -164,6 +164,24 @@ def cell(grid_x, grid_y, region, refs=()):
     return record("CELL", subs)
 
 
+def interior_cell(cell_id, name, ambient, sunlight, fog, fog_density, refs=()):
+    """Interior cell (DATA flag 0x01) with its lighting (AMBI: ambient, sunlight
+    and fog colours as RGBA, then the fog density). refs as for cell(). The
+    cell's id is its name in the file; `name` is unused by the engine for an
+    interior and kept for the reader."""
+    def rgba(c):
+        return struct.pack("<BBBB", c[0], c[1], c[2], 0)
+    subs = [sub("NAME", zstr(cell_id)), sub("DATA", struct.pack("<Iii", 0x01, 0, 0)),
+            sub("AMBI", rgba(ambient) + rgba(sunlight) + rgba(fog) + struct.pack("<f", fog_density))]
+    for refnum, object_id, pos, rot, scale in refs:
+        subs.append(sub("FRMR", struct.pack("<I", refnum)))
+        subs.append(sub("NAME", zstr(object_id)))
+        if scale != 1.0:
+            subs.append(sub("XSCL", struct.pack("<f", scale)))
+        subs.append(sub("DATA", struct.pack("<6f", *pos, *rot)))
+    return record("CELL", subs)
+
+
 def transpose_textures(grid):
     """16x16 row-major (row = south to north) to the 4x4-block order ESM3 stores."""
     out = []

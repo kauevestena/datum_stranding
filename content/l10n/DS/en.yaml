@@ -102,6 +102,7 @@ hud.message.checkpointRestored.ACTIVE_BASE: "Back in the clearing. Observations 
 hud.message.unsupportedSave: "This save is from an unsupported version ({v})."
 save.checkpoint.ENTRY: "Checkpoint: road entry"
 save.checkpoint.ACTIVE_BASE: "Checkpoint: clearing, base active"
+save.checkpoint.BASEMENT: "Checkpoint: the basement"
 hud.message.disarmHandsBusy: "Stow your weapon to disarm."
 hud.message.disarmRunning: "Stand still or walk to disarm."
 hud.message.disarmInterrupted: "Disarm interrupted: {cause}. Retry."
@@ -239,6 +240,10 @@ story.tutorial.closing: "Surveyor, your report is in. We cut {length, number, ::
 
 # The White Dovers' basement: what survivors share (domain/campaign.lua C.LORE)
 journal.lore: "What we know"
+basement.shut: "The hatch is shut. Finish the survey first."
+basement.none: "No new commission yet. The register has nothing more for you."
+basement.commission: "Next commission"
+basement.commission.none: "The register holds no new commission yet."
 lore.WAKING.title: "The Waking"
 lore.WAKING.text: "In one moment, insects that had died across the world rose again as man-sized creatures and attacked people everywhere. We call it the Waking. Nobody alive knows why. They still walk beyond the fence, and nowhere outside is safe for long."
 lore.SUNLIGHT.title: "Sunlight"

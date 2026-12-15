@@ -100,10 +100,7 @@ local function applyControlRules()
   packWorn = false
 end
 
-local function enu()
-  local p = self.position
-  return V.toEnu({ p.x, p.y, p.z }, def)
-end
+local function enu() return V.enuOf(self, def) end
 
 local function protected()
   return M.isProtected(def, enu())

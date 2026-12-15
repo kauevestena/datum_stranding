@@ -130,7 +130,7 @@ end
 local function updateSaving(player)
   -- No mission (content that failed its check, a save this version refused):
   -- no save either, so the refused save is not overwritten by an empty one.
-  local value = state and (autosave or M.canSave(def, enu(player.position))) and CAN_SAVE or CANNOT_SAVE
+  local value = state and (autosave or M.canSave(def, V.enuOf(player, def))) and CAN_SAVE or CANNOT_SAVE
   if value == allowed then return end
   world.mwscript.getGlobalVariables(player).chargenstate = value
   allowed = value
@@ -364,7 +364,7 @@ local function onUpdate(dt)
   syncPack(player)
   if dt <= 0 then return end
   if I.DatumField then M.syncKit(state, I.DatumField.rounds(player), I.DatumField.clearedSet()) end
-  local X = enu(player.position)
+  local X = V.enuOf(player, def)
   if lastX then
     local step = { (X[1] - lastX[1]) / dt, (X[2] - lastX[2]) / dt }
     if step[1] * step[1] + step[2] * step[2] > MAX_MPS * MAX_MPS then
@@ -417,7 +417,7 @@ local function command(e)
   commandId = commandId + 1
   local result = M.command(state, def,
     { missionId = state.missionId, epoch = state.epoch, id = commandId, action = e.action, targetId = e.targetId },
-    { X = enu(player.position), weaponDrawn = weaponDrawn(player), running = isRunning(player), dodging = dodging })
+    { X = V.enuOf(player, def), weaponDrawn = weaponDrawn(player), running = isRunning(player), dodging = dodging })
   print(('DATUM_MISSION command=%s ok=%s reason=%s'):format(e.action, tostring(result.ok), tostring(result.reason)))
   publish(player, result.events)
   noteTeaching(e.action, result)
@@ -457,7 +457,7 @@ end)
 local function surveyAction()
   local player = world.players[1]
   if not player or not state then return end
-  local action, targetId = M.surveyAction(state, def, enu(player.position))
+  local action, targetId = M.surveyAction(state, def, V.enuOf(player, def))
   if action == 'INSTALL' and types.Actor.inventory(player):countOf(BASE_ITEM) == 0 then
     player:sendEvent('DatumHudMessage', { key = 'hud.message.baseNotInPack' })
     return
@@ -515,6 +515,8 @@ return {
     lastRestore = function() return lastRestore end,
     -- The current mission's definition (C1.3b).
     definition = function() return def end,
+    -- The theory panels shown in this mission, in definition order (C1.5).
+    theoryShown = function() return T.shownIds(teach, def) end,
   },
   engineHandlers = {
     onInit = function() if contentOk then state = M.new(def) end end,
