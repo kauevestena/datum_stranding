@@ -131,7 +131,9 @@ local function report(e)
   if c then
     out.campaign = { stage = c.stage, missionIndex = c.missionIndex, visits = c.visits, lore = #c.lore,
                      theory = #c.theory, delivered = #c.completed,
-                     bases = c.bases and { ['quarry-03'] = c.bases['quarry-03'] } or {} }
+                     bases = {} }
+    -- C2.7b: every mission's chosen mark, copied for the event.
+    for id, base in pairs(c.bases or {}) do out.campaign.bases[id] = base end
   end
   -- C1.6: the ants now and their track, the player's health and rounds.
   out.antList = antView(def)
