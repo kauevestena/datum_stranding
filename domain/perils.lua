@@ -30,6 +30,16 @@ function P.population(def, level)
   return ids
 end
 
+-- The species of patrol `patrolId`: its own, else the encounter's common one,
+-- else the mutant ant (specs/quarry.md#crooked-winged-mutants).
+function P.species(def, patrolId)
+  for _, patrol in ipairs(def.layout.patrols) do
+    if patrol.id == patrolId and patrol.species then return patrol.species end
+  end
+  local common = def.encounter.creatureCommon
+  return common and common.species or "mutant-ant"
+end
+
 -- Creatures to remove (highest patrol ID first) and add when the level changes.
 function P.populationChange(def, from, to)
   local before, after = {}, {}

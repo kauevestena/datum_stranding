@@ -65,6 +65,13 @@ The [campaign](world-and-story.md#campaign) is delivered after M6 in these miles
 | C1.5 · Basement and new game | [The basement](basement.md) hub, a new game starting in mission 1, the handover to Relay Valley and the probe for TU01 and TU08. | **Done** ([results](openmw.md#c15-the-basement-and-the-new-game-15-december-2026)): the interior `ds_basement` from `tools/gen_basement.py`; `scripts/datum/campaign.lua` with the hatch, the journal's What we know, the register and the stairs; `scripts/datum/start.lua` naming mission 1; `omw_probe.sh --campaign` from a new game to Relay Valley and its basement save loaded again, in CI. |
 | C1.6 · Remaining tutorial probes | TU05's slow ant on Medium and TU07's panels after a knockout's restore, in the engine. | **Done** ([results](openmw.md#c16-mission-1-on-medium-15-december-2026)): `domain/creature.lua` keeps ants off ground brighter than their tolerance, the meadow included; `omw_probe.sh --mission1 --level medium` in the English probe job. |
 | C2 · Missions 3 and 4 | Two survey jobs in new territories, the choice between candidate base marks and the winged mutants. The basement between missions. |
+| C2.1 · Mission 3 definition | [The old quarry spec](quarry.md), its definition with two candidate base marks and patrol species, the base choice rules, its texts in both languages and its domain tests. | **Done**: `specs/fixtures/quarry-03.json`, `domain/basechoice.lua` (candidates, comparison, the definition run from the chosen mark with the other as the unchosen planning comparison), candidate and species validation, `P.species`, `tests/quarry_spec.lua`; Q20 decided. |
+| C2.2 · The register's choice | The basement after Relay Valley handing over mission 3, the choice between candidate marks at the register, saved with the mission, and the debrief's unchosen mark. |
+| C2.3 · The quarry | The quarry ground in the engine and the mission loaded from the chosen mark; mission 3 joins the campaign. |
+| C2.4 · Crooked-winged mutants | The groundbound winged mutant's asset, its animations and the wing rattle as its threat cue. |
+| C2.5 · Mission 3 probes | The engine probes for QU01 to QU08 and the campaign through mission 3. |
+| C2.6 · Mission 4 definition | The reed flats spec, definition, texts and domain tests. |
+| C2.7 · Mission 4 in the engine | Its ground, loading and probes. |
 | C3 · Mission 5 | The dead White Dovers and the flash-drive video, with the extra checkpoints of a special mission (Q07). |
 | C4 · Missions 6, 7 and 8 | The three survey jobs that reveal parts of the truth ([Q20](open-questions.md)). |
 | C5 · Missions 9 and 10 | The breach rescue, then the final confrontation and Kauê's last account, each with extra checkpoints. The finale evidence named above. |
