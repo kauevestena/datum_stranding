@@ -870,6 +870,38 @@ Mission 4's ground ([the reed flats](reed-flats.md#ground-and-engine-placement))
   The HUD is still Relay Valley's mission, as in C2.3a. In the fog the willows read as dark cones, which is left for the art pass. The full probe is otherwise unchanged: EXIT 0.
 - **Not yet.** Mission 4 is still listed with `built = false`, so the basement does not hand it over. Loading it, the map window and RF01 to RF08 are C2.7b's.
 
+## C2.7b Into the reed flats (16 December 2026)
+
+Mission 4 joins the campaign: the basement hands over the reed flats after the quarry (`built` removed from `Campaign.MISSIONS`). It is played through in the engine from each of its three marks and with its creatures, and the campaign runs from the basement through the quarry and the flats and home again ([the reed flats](reed-flats.md#walkthrough-and-feature-acceptance); [captures](evidence/c2/flats-runs.jpg): BR41 held at its edge from B43, B43's setup in the open, W1's chase on Medium, B43's debrief).
+
+- **One probe for both missions.** `scripts/quarry.lua` is now mission-generic. `scripts/quarry_config.lua` names the mission, and from it come the fixture, the hour (13:00 or 10:30), the spawn's cell, the mark not chosen (`BC.unchosen`), the fence line, the report's title and the ground each medium creature keeps to.
+  - `omw_probe.sh --flats B41|B42|B43 [--level medium]` runs it on the flats and requires `DATUM_Q4 done ok=true`; `--quarry` is unchanged (`DATUM_Q3`).
+  - Every chosen mark is now in the global helper's campaign record, not only the quarry's.
+- **Easy, from each mark (RF03, RF04, RF05, RF06, RF08).** The spawn is in cell (42, −1) at 10:30. Each grade is within 0.5 mm of `baseChoiceCases`:
+
+  | From | Setup | M01 | M02 | M03 | M04 | M05 | Fence worst H | Debrief's mark not chosen |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | B41 (pt-BR) | refuge | GOOD 14.3 | USABLE 27.0 | USABLE 33.8 | USABLE 36.4 | GOOD 22.1 | 36.4 mm | B43, 4 FIX |
+  | B42 | open | GOOD 16.0 | GOOD 24.1 | USABLE 30.5 | USABLE 33.0 | GOOD 19.6 | 33.0 mm | B43, 4 FIX |
+  | B43 | open | GOOD 23.7 | USABLE 29.6 | GOOD 24.8 | GOOD 24.7 | GOOD 16.6 | 29.6 mm | B42, 3 FIX |
+
+  - K41 to K43 activated: each is added to the journal, and the report reads clues 3/3. The fence line reads M02–M03–M04, 176.9 m, and the debrief is titled `report.flats.title`.
+  - **The reed beds (RF05).** From 6 m before each bed, along the causeway, the probe walks for 4.5 s with the engine's movement controls set aside. The tangle holds it at its edge (BR41 after 3.1 m, BR42 after 3.0 m, against an edge 3 m in). `DatumCutBrush`, as the facão's swing sends it, then clears the bed, and the same walk goes through (7.2 m).
+- **Medium, from B41 (RF07).** W1 is a `ds_winged_mutant` and A1 a `ds_mutant_ant`, and neither can fly.
+  - **Patrols.** Over 20 s after the setup, W1 walked about 84 m and A1 about 100 m, both between 0.07 and 0.71 m, never in the water (1.2 m below B41).
+  - **W1's chase.** W1 rattles on sighting and again in its wind-up. The blow is dodged at 1.81 m, with health unchanged (100/100). Back in the refuge the chase ends.
+  - **A1's chase.** A1 gives chase with no cue and is lost the same way.
+  - **Refuge.** No creature stood in the refuge or on ground brighter than its tolerance.
+- **The campaign through mission 4 (RF01, RF02).** The campaign probe's `--load` run goes on past the quarry:
+  - **The choice.** The register's window shows three rows, B41 (2 of 5 FIX, 36.4 mm), B42 (3, 33.0) and B43 (4, 29.6); key 3 picks B43.
+  - **The flats.** The stairs start them from B43 at its spawn at 10:30, mission index 4. Then the setup, the five marks and the report (100 %, planning unchosen B42, 4 GOOD).
+  - **Home a fourth time.** Visit 4, four missions delivered, B32 and B43 kept in the campaign record. The stairs then refuse with `basement.none`.
+  - The run takes about 5.5 minutes, so its limit rises from 420 to 600 s.
+- **RF09** is the domain's (`tests/flats_spec.lua`), with a new test that the briefing names the three marks in both languages (RF01).
+- **CI.** The `quarry` job adds the flats from B41 on Easy in pt-BR, B42 and B43 on Easy in English, and B41 on Medium in English.
+- **Unchanged.** The quarry's runs (B31 on Easy and Medium, run again locally), the full probe and the new-game campaign run.
+- **Left for later.** From the probe's viewpoints the reed beds read as thin sticks rather than a dense tangle, and the willows as dark cones; both are for the art pass.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

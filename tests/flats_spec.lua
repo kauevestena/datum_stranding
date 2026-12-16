@@ -209,13 +209,23 @@ describe("the reed flats' three base marks", function()
   end)
 end)
 
-describe("mission 4 in the campaign (C2.6)", function()
-  it("is listed after the quarry but not handed over until its ground is built", function()
+describe("mission 4 in the campaign (C2.6, C2.7b)", function()
+  it("is listed after the quarry, built, and handed over after it", function()
     local m = C.MISSIONS[4]
     assert.are.equal("flats-04", m.id)
     assert.are.equal(4, m.number)
-    assert.is_false(m.built)
+    assert.is_nil(m.built)
     assert.are.same({}, C.LORE["flats-04"])
+    assert.are.equal(m, C.next({ missionIndex = 3 }))
+  end)
+
+  it("names the three candidate marks in its briefing, in both languages (RF01)", function()
+    for _, lang in ipairs({ "en", "pt_BR" }) do
+      local body = strings(lang)["story.flats.briefing.body"]
+      for _, id in ipairs({ "B41", "B42", "B43" }) do
+        assert.is_truthy(body:find(id, 1, true), lang .. " " .. id)
+      end
+    end
   end)
 end)
 

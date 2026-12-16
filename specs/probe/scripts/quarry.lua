@@ -3,6 +3,14 @@
 -- (DatumStartMission with its baseId), its ground and definition in every
 -- script (specs/quarry.md#acceptance).
 --
+-- C2.7b: the same probe runs mission 4 (--flats BASE, specs/reed-flats.md):
+-- the mission comes from scripts/quarry_config.lua, and with it the
+-- fixture, the hour, the unchosen mark (BC.unchosen), the fence and the
+-- creatures' ground. The flats' run also walks the causeway into each reed
+-- bed, blocked until the facão's cut clears it (RF05), and its creatures,
+-- W1 and A1, are checked never to stand in the water (RF07). Its lines are
+-- DATUM_Q4, the quarry's DATUM_Q3.
+--
 -- On Easy (no creatures), the survey from BASE: the spawn at 13:00, the base
 -- installed, its setup in the refuge from B31 and in the open from B32, the
 -- four marks with their grades (QU03 from B31, QU04 from B32), the three
@@ -24,12 +32,30 @@ local types = require('openmw.types')
 local input = require('openmw.input')
 local interfaces = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
-local quarry = require('domain.fixtures.quarry_03')
+local V = require('scripts.datum.valley')
+local BC = require('domain.basechoice')
+local Campaign = require('domain.campaign')
 local okConf, CONF = pcall(require, 'scripts.quarry_config')
 if not okConf then CONF = {} end
-local BASE = CONF.base or 'B31'
+local MISSION = CONF.mission or 'quarry-03'
+local ENTRY
+for _, m in ipairs(Campaign.MISSIONS) do if m.id == MISSION then ENTRY = m end end
+local quarry = require('domain.fixtures.' .. ENTRY.fixture)
+local BASE = CONF.base or quarry.baseCandidates[1].id
 local LEVEL = CONF.level or 'easy'
 local MEDIUM = LEVEL == 'medium'
+local TAG = 'q' .. ENTRY.number
+-- Each mission's hour (scripts/datum/bootstrap.lua) and the ground its
+-- medium creatures keep to: the quarry's winged mutant on the terraces and
+-- rim, its ant on the pit floor; on the flats both on the marsh, out of the
+-- water (E.FLATS_ORIGIN stands 1.2 m above the water plane).
+local HOUR = { ['quarry-03'] = 13.0, ['flats-04'] = 10.5 }
+local WATER_M = -ENU.ORIGINS[quarry.frameId][3] / ENU.UNITS_PER_METRE
+local GROUND = {
+  ['quarry-03'] = { wing = function(c) return c.lo > 12 end, ant = function(c) return c.hi < 8 end },
+  ['flats-04'] = { wing = function(c) return c.lo > WATER_M + 0.3 and c.hi < 3 end,
+                   ant = function(c) return c.lo > WATER_M + 0.3 and c.hi < 3 end },
+}
 
 local t = 0
 local steps, current, stepStart = {}, 0, 0
@@ -46,7 +72,7 @@ local objects = {}      -- patrol id -> creature object
 local cues = {}         -- the threat cues, in order
 local fails = {}
 
-local function log(fmt, ...) print(('DATUM_Q3 ' .. fmt):format(...)) end
+local function log(fmt, ...) print(('DATUM_Q' .. ENTRY.number .. ' ' .. fmt):format(...)) end
 local function check(label, ok, detail)
   log('check %s ok=%s %s', label, tostring(ok), detail or '')
   if not ok then fails[#fails + 1] = label end
@@ -60,15 +86,18 @@ end
 local function case(id)
   for _, c in ipairs(quarry.baseChoiceCases) do if c.baseId == id then return c end end
 end
-local OTHER = BASE == 'B31' and 'B32' or 'B31'
+local OTHER = BC.unchosen(quarry, BASE).id
 local B = candidate(BASE).markM
+local FIRST = quarry.points[1].id
+local SPAWN_CELL = { ENU.cellOf(V.toEngine(quarry.spawnM, quarry)) }
 local function ask(label) report = nil core.sendGlobalEvent('DatumM1Ask', { label = label }) end
 local function go(at, towards) core.sendGlobalEvent('DatumM1Teleport', { at = at, towards = towards }) end
 local function act() lastResult = nil core.sendGlobalEvent('DatumSurveyAction', {}) end
-local function shot(name) print('DATUM_SHOT q3-' .. name) end
+local function shot(name) print('DATUM_SHOT ' .. TAG .. '-' .. name) end
 local function near(a, b, tol) return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) <= tol end
 local function health() return types.Actor.stats.dynamic.health(self).current end
 
+local brushSteps
 local function add(dur, start, finish, until_)
   steps[#steps + 1] = { dur = dur, start = start, finish = finish, until_ = until_ }
 end
@@ -94,9 +123,9 @@ local function startSteps()
     local r = report or {}
     check('mission', r.missionId == quarry.missionId and missionSet == quarry.missionId and r.baseId == BASE,
       ('mission=%s set=%s base=%s'):format(tostring(r.missionId), tostring(missionSet), tostring(r.baseId)))
-    check('spawn', r.here and near(r.here, quarry.spawnM, 3.0) and r.cellX == 32 and r.cellY == -1,
+    check('spawn', r.here and near(r.here, quarry.spawnM, 3.0) and r.cellX == SPAWN_CELL[1] and r.cellY == SPAWN_CELL[2],
       ('cell=%s,%s'):format(tostring(r.cellX), tostring(r.cellY)))
-    check('hour', r.hour and math.abs(r.hour - 13.0) < 0.05, ('hour=%.2f'):format(r.hour or -1))
+    check('hour', r.hour and math.abs(r.hour - HOUR[MISSION]) < 0.05, ('hour=%.2f'):format(r.hour or -1))
     local want = quarry.encounter.difficulties[LEVEL].creatures
     check('encounter', r.encounter == quarry.missionId and r.ants == want and r.level == LEVEL,
       ('encounter=%s creatures=%s level=%s'):format(tostring(r.encounter), tostring(r.ants), tostring(r.level)))
@@ -104,10 +133,10 @@ local function startSteps()
   end)
 end
 
--- The base on BASE: installed, and its setup's 30 s in the refuge (B31) or
--- in the open (B32).
+-- The base on BASE: installed, and its setup's 30 s in the refuge (B31, B41)
+-- or in the open (B32, B42, B43).
 local function baseSteps()
-  add(2.0, function() go(B, point('Q01')) end)
+  add(2.0, function() go(B, point(FIRST)) end)
   add(2.0, function() act() end, function()
     check('install', events.BASE_DEPLOYED ~= nil, 'result=' .. tostring(lastResult and lastResult.reason))
     ask('setup')
@@ -122,11 +151,56 @@ local function baseSteps()
     ask('active')
   end)
   add(1.0, nil, function()
-    local inRefuge = BASE == 'B31'
+    local inRefuge = case(BASE).protected == true
     check('setup-' .. (inRefuge and 'protected' or 'exposed'),
       protectedAtStart == inRefuge and report and report.protected == inRefuge,
       ('start=%s end=%s'):format(tostring(protectedAtStart), tostring(report and report.protected)))
   end)
+end
+
+-- Walks from 6 m before a reed bed along the causeway into it, and back:
+-- held at its edge, then cut (DatumCutBrush, as the facão's swing sends
+-- it) and walked through.
+local WALK_FROM_M = 6.0
+local function brushWalk(b, label, passes)
+  -- The causeway's segment the bed lies on, walked from its start.
+  local cw, prev, best = quarry.layout.causewayM, nil, nil
+  for k = 1, #cw - 1 do
+    local p0, p1 = cw[k], cw[k + 1]
+    local sx, sy = p1[1] - p0[1], p1[2] - p0[2]
+    local u = ((b.centerM[1] - p0[1]) * sx + (b.centerM[2] - p0[2]) * sy) / (sx * sx + sy * sy)
+    if u > 0 and u <= 1 then
+      local off = math.abs((b.centerM[1] - p0[1]) * sy - (b.centerM[2] - p0[2]) * sx) / math.sqrt(sx * sx + sy * sy)
+      if not best or off < best then prev, best = p0, off end
+    end
+  end
+  local dx, dy = b.centerM[1] - prev[1], b.centerM[2] - prev[2]
+  local d = math.sqrt(dx * dx + dy * dy)
+  local ux, uy = dx / d, dy / d
+  local from = { b.centerM[1] - ux * WALK_FROM_M, b.centerM[2] - uy * WALK_FROM_M, b.centerM[3] }
+  add(2.0, function() go(from, b.centerM) end)
+  -- The engine's own controls are set aside while the probe walks.
+  add(4.5, function()
+    interfaces.Controls.overrideMovementControls(true)
+    self.controls.movement, self.controls.run = 1, false
+  end, function()
+    self.controls.movement = 0
+    interfaces.Controls.overrideMovementControls(false)
+    ask(label)
+  end)
+  add(1.0, nil, function()
+    local here = report and report.here
+    local walked = here and ((here[1] - from[1]) * ux + (here[2] - from[2]) * uy) or -1
+    local edge = WALK_FROM_M - b.radiusM
+    local ok = passes and walked > edge + 1.5 or (not passes and walked >= 0 and walked < edge + 0.5)
+    check(label, ok, ('walked=%.2f m edge=%.2f m'):format(walked, edge))
+    if not passes then shot('brush-' .. b.id:lower()) end
+  end)
+end
+brushSteps = function(b)
+  brushWalk(b, 'blocked-' .. b.id, false)
+  add(1.0, function() core.sendGlobalEvent('DatumCutBrush', { id = b.id }) end)
+  brushWalk(b, 'cut-' .. b.id, true)
 end
 
 local function surveySteps()
@@ -147,15 +221,18 @@ local function surveySteps()
       shot(id:lower())
     end)
   end
-  -- QU08: each clue's prop, activated where it stands.
+  -- RF05: on the flats, the causeway walked into each reed bed: blocked
+  -- until the facão's cut clears it (scripts/datum/field.lua).
+  for _, b in ipairs(quarry.layout.brushPatches) do brushSteps(b) end
+  -- QU08, RF08: each clue's prop, activated where it stands.
   for _, k in ipairs(quarry.clues) do
     add(2.0, function() go({ k.positionM[1] + 1.5, k.positionM[2], k.positionM[3] }, k.positionM) end)
     add(3.0, function() core.sendGlobalEvent('DatumM1Activate', { clueId = k.id }) end, function()
       check('clue-' .. k.id, clues[k.id] == true)
-      if k.id == 'K31' then shot('clue') end
+      if k.id == quarry.clues[1].id then shot('clue') end
     end, function() return clues[k.id] == true end)
   end
-  add(2.0, function() go(B, point('Q01')) end)
+  add(2.0, function() go(B, point(FIRST)) end)
   add(3.0, function() submitted = true act() end, function()
     check('submit', events.REPORT_READY ~= nil, 'result=' .. tostring(lastResult and lastResult.reason))
     ask('report')
@@ -175,9 +252,10 @@ local function surveySteps()
     local lines = {}
     for _, l in ipairs(pv.debrief or {}) do lines[l.key] = l.args end
     local u, c, f = lines['report.planning.unchosen'], lines['report.clues'], lines['report.fenceLine']
-    check('filed', pv.debriefTitleKey == 'report.quarry.title' and u and u.base == BASE and u.alt == OTHER
+    local ids = quarry.boundaryLine.pointIds
+    check('filed', pv.debriefTitleKey == ENTRY.texts.reportTitleKey and u and u.base == BASE and u.alt == OTHER
       and u.altGood == other.expectedGoodCount and u.good == want.expectedGoodCount and c and c.found == 3 and c.total == 3
-      and f and f.line == 'Q02–Q04' and not lines['report.planning'],
+      and f and f.line == table.concat(ids, '–') and not lines['report.planning'],
       ('title=%s unchosen=%s/%s alt=%s good=%s clues=%s'):format(tostring(pv.debriefTitleKey), tostring(u and u.base),
         tostring(u and u.alt), tostring(u and u.altGood), tostring(u and u.good), tostring(c and c.found)))
   end)
@@ -219,49 +297,60 @@ local function refugeSteps(id)
   end)
 end
 
+local function medium(species)
+  for _, p in ipairs(quarry.layout.patrols) do
+    if p.minDifficulty == 'medium' and p.species == species then return p.id end
+  end
+end
+local WING, ANT = medium('winged-mutant'), medium('mutant-ant')
+
 local function creaturesSteps()
   startSteps()
   baseSteps()
-  -- Their patrols, while the base sets up and after, for the heights: R1
-  -- walks the terraces and the rim, F1 the pit floor.
+  -- Their patrols, while the base sets up and after, for the heights: in the
+  -- quarry the winged mutant (R1) walks the terraces and the rim and the ant
+  -- (F1) the pit floor; on the flats W1 walks the willow ditch and A1 the
+  -- reeds, neither in the water.
   add(20.0, nil, function() ask('patrols') end, function() poll('patrols') return false end)
   add(1.0, nil, function()
-    local R1, F1 = creature('R1'), creature('F1')
-    check('species', R1 and R1.species == 'winged-mutant' and R1.record == 'ds_winged_mutant'
-      and F1 and F1.species == 'mutant-ant' and F1.record == 'ds_mutant_ant',
-      ('R1=%s/%s F1=%s/%s'):format(tostring(R1 and R1.species), tostring(R1 and R1.record),
-        tostring(F1 and F1.species), tostring(F1 and F1.record)))
-    check('grounded', R1 and R1.canFly == false and R1.canWalk == true and F1 and F1.canFly == false,
-      ('R1 fly=%s walk=%s F1 fly=%s'):format(tostring(R1 and R1.canFly), tostring(R1 and R1.canWalk), tostring(F1 and F1.canFly)))
-    -- R1 on the terraces and the rim, F1 on the pit floor.
-    check('ground-R1', R1 and R1.lo and R1.lo > 12 and R1.walked > 10,
-      ('lo=%s hi=%s walked=%s'):format(tostring(R1 and R1.lo), tostring(R1 and R1.hi), tostring(R1 and R1.walked)))
-    check('ground-F1', F1 and F1.hi and F1.hi < 8 and F1.walked > 10,
-      ('lo=%s hi=%s walked=%s'):format(tostring(F1 and F1.lo), tostring(F1 and F1.hi), tostring(F1 and F1.walked)))
+    local w, a = creature(WING), creature(ANT)
+    check('species', w and w.species == 'winged-mutant' and w.record == 'ds_winged_mutant'
+      and a and a.species == 'mutant-ant' and a.record == 'ds_mutant_ant',
+      ('%s=%s/%s %s=%s/%s'):format(WING, tostring(w and w.species), tostring(w and w.record),
+        ANT, tostring(a and a.species), tostring(a and a.record)))
+    check('grounded', w and w.canFly == false and w.canWalk == true and a and a.canFly == false,
+      ('%s fly=%s walk=%s %s fly=%s'):format(WING, tostring(w and w.canFly), tostring(w and w.canWalk),
+        ANT, tostring(a and a.canFly)))
+    local g = GROUND[MISSION]
+    check('ground-' .. WING, w and w.lo and g.wing(w) and w.walked > 10,
+      ('lo=%s hi=%s walked=%s'):format(tostring(w and w.lo), tostring(w and w.hi), tostring(w and w.walked)))
+    check('ground-' .. ANT, a and a.hi and g.ant(a) and a.walked > 10,
+      ('lo=%s hi=%s walked=%s'):format(tostring(a and a.lo), tostring(a and a.hi), tostring(a and a.walked)))
     shot('patrols')
   end)
-  -- QU06: R1 rattles on sighting, rattles in its wind-up, the blow dodged.
-  lureSteps('R1', true)
+  -- QU06, RF07: the winged mutant rattles on sighting, rattles in its
+  -- wind-up, the blow dodged.
+  lureSteps(WING, true)
   add(1.0, nil, function()
-    local c = cueOf('R1', false)
+    local c = cueOf(WING, false)
     check('rattle-sighted', c ~= nil and c.cue == 'RATTLE', 'cue=' .. tostring(c and c.cue))
   end)
   -- The blow, dodged as it winds up; its health read once it would have landed.
   add(20.0, nil, function()
-    local c = cueOf('R1', true)
+    local c = cueOf(WING, true)
     check('rattle-windup', c ~= nil and c.cue == 'RATTLE', 'cue=' .. tostring(c and c.cue))
     check('dodged', dodged ~= nil and health() == healthAtDodge,
       ('dodged=%s health=%s/%s'):format(tostring(dodged), tostring(health()), tostring(healthAtDodge)))
     dodgeFor = nil
   end, function() return dodged ~= nil and t - dodged > 1.2 end)
-  refugeSteps('R1')
-  -- QU07: F1 as Relay Valley's ants, with no cue.
-  lureSteps('F1')
-  refugeSteps('F1')
+  refugeSteps(WING)
+  -- QU07, RF07: the ant as Relay Valley's ants, with no cue.
+  lureSteps(ANT)
+  refugeSteps(ANT)
   add(1.0, function() ask('end') end, function()
     local r = report or {}
     local tr = r.track or {}
-    check('no-cue-F1', cueOf('F1', false) == nil and cueOf('F1', true) == nil)
+    check('no-cue-' .. ANT, cueOf(ANT, false) == nil and cueOf(ANT, true) == nil)
     check('kept-out', (tr.samples or 0) > 0 and tr.bright == 0 and (tr.refugeM or 0) > quarry.clearing.radiusM,
       ('samples=%s bright=%s nearest=%s'):format(tostring(tr.samples), tostring(tr.bright), tostring(tr.refugeM)))
     local list = {}

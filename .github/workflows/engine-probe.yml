@@ -92,7 +92,7 @@ jobs:
       - name: The campaign from a new game to the basement (C1.5)
         run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out campaign-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 600 --campaign
       - name: The basement save loaded again (C1.5)
-        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out campaign-load-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 420 --campaign --load campaign-${{ matrix.locale }}/data/openmw/saves
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out campaign-load-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 600 --campaign --load campaign-${{ matrix.locale }}/data/openmw/saves
       # M6.7 (N03): the frame-time probe completes and reports. Software
       # rendering here: exit 3 (the target missed) is expected and accepted;
       # the measurement itself is the reference desktop's (M6.9).
@@ -188,7 +188,9 @@ jobs:
 
   # C2.5: mission 3, the old quarry, played from each candidate base mark on
   # Easy (QU03, QU04, QU05, QU08), and on Medium from B31 with the crooked-
-  # winged mutant and the ground ant on patrol (QU06, QU07).
+  # winged mutant and the ground ant on patrol (QU06, QU07). C2.7b: mission 4,
+  # the reed flats, likewise from each of its three marks (RF03 to RF05,
+  # RF08; B43's run walks into both reed beds) and on Medium from B41 (RF07).
   quarry:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -196,13 +198,32 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - base: B31
+          - mission: quarry
+            base: B31
             level: easy
             locale: en
-          - base: B32
+          - mission: quarry
+            base: B32
             level: easy
             locale: pt_BR
-          - base: B31
+          - mission: quarry
+            base: B31
+            level: medium
+            locale: en
+          - mission: flats
+            base: B41
+            level: easy
+            locale: pt_BR
+          - mission: flats
+            base: B42
+            level: easy
+            locale: en
+          - mission: flats
+            base: B43
+            level: easy
+            locale: en
+          - mission: flats
+            base: B41
             level: medium
             locale: en
     steps:
@@ -229,16 +250,16 @@ jobs:
             git -C example-suite lfs pull --include "game_template/**"
           fi
           echo "$TEMPLATE_SHA256  example-suite/game_template/data/template.omwgame" | sha256sum -c -
-      - name: The quarry from ${{ matrix.base }} on ${{ matrix.level }} (${{ matrix.locale }})
-        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out quarry-${{ matrix.base }}-${{ matrix.level }} --locale ${{ matrix.locale }} --display xvfb --seconds 420 --quarry ${{ matrix.base }} --level ${{ matrix.level }}
+      - name: The ${{ matrix.mission }} from ${{ matrix.base }} on ${{ matrix.level }} (${{ matrix.locale }})
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out ${{ matrix.mission }}-${{ matrix.base }}-${{ matrix.level }} --locale ${{ matrix.locale }} --display xvfb --seconds 420 --${{ matrix.mission }} ${{ matrix.base }} --level ${{ matrix.level }}
       - name: Keep the log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: quarry-${{ matrix.base }}-${{ matrix.level }}-${{ matrix.locale }}-log
+          name: ${{ matrix.mission }}-${{ matrix.base }}-${{ matrix.level }}-${{ matrix.locale }}-log
           path: |
-            quarry-*/boot.log
-            quarry-*/*.png
+            ${{ matrix.mission }}-*/boot.log
+            ${{ matrix.mission }}-*/*.png
 
   # M6.1 (N01): the distributable slice. Builds the package, unpacks its
   # archive somewhere else, checks its manifest and plays the Easy route on
