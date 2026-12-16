@@ -159,6 +159,64 @@ function V.validate(def)
     end
   end
 
+  -- The story stage (specs/watchpost.md): the crew's bodies, the drive's
+  -- carrier among them, the hut and its terminal, the video's frames, the
+  -- checkpoints by known points, and no creature path, spawn node or trap
+  -- site near the bodies.
+  local st = def.story
+  if st ~= nil then
+    need(type(st) == "table" and st.kind == "watchpost", "story.kind: unknown story " .. tostring(type(st) == "table" and st.kind))
+    st = type(st) == "table" and st or {}
+    need(type(st.crew) == "table" and #st.crew >= 1, "story.crew: expected a list")
+    local crew = {}
+    for i, c in ipairs(type(st.crew) == "table" and st.crew or {}) do
+      local f = "story.crew[" .. i .. "]"
+      need(type(c.id) == "string" and c.id ~= "" and not crew[c.id] and not ids[c.id],
+           f .. ".id: missing, duplicate or a point's id")
+      if triple(errs, f .. ".positionM", c.positionM) and type(c.id) == "string" then crew[c.id] = c.positionM end
+    end
+    need(crew[st.driveCarrierId] ~= nil, "story.driveCarrierId: not one of the crew")
+    positive(errs, "story.discoverRadiusM", st.discoverRadiusM)
+    triple(errs, "story.hutM", st.hutM)
+    triple(errs, "story.terminalM", st.terminalM)
+    need(type(st.videoFrames) == "table" and #st.videoFrames >= 1, "story.videoFrames: expected a list")
+    need(type(st.loreId) == "string" and st.loreId ~= "", "story.loreId: required")
+    for i, cp in ipairs(type(st.checkpoints) == "table" and st.checkpoints or {}) do
+      local f = "story.checkpoints[" .. i .. "]"
+      need(type(cp.id) == "string" and cp.id ~= "", f .. ".id: required")
+      need((cp.afterPointIds ~= nil) ~= (cp.afterDrive == true), f .. ": expected afterPointIds or afterDrive")
+      for j, id in ipairs(cp.afterPointIds or {}) do
+        need(ids[id], f .. ".afterPointIds[" .. j .. "]: unknown point " .. tostring(id))
+      end
+    end
+    if positive(errs, "story.creatureClearM", st.creatureClearM) then
+      local clear = st.creatureClearM
+      local function segDist(p, a, c)
+        local dx, dy = c[1] - a[1], c[2] - a[2]
+        local len2 = dx * dx + dy * dy
+        local t = len2 > 0 and math.max(0, math.min(1, ((p[1] - a[1]) * dx + (p[2] - a[2]) * dy) / len2)) or 0
+        return math.sqrt((p[1] - a[1] - dx * t) ^ 2 + (p[2] - a[2] - dy * t) ^ 2)
+      end
+      for id, at in pairs(crew) do
+        for _, patrol in ipairs(def.layout.patrols) do
+          local n = patrol.nodesM
+          for j = 1, #n do
+            if segDist(at, n[j], n[j % #n + 1]) < clear then
+              errs[#errs + 1] = "story.crew." .. id .. ": patrol " .. tostring(patrol.id) .. " passes within story.creatureClearM"
+              break
+            end
+          end
+        end
+        for j, s in ipairs(def.layout.spawnNodesM) do
+          need(S.distH(at, s) >= clear, "story.crew." .. id .. ": layout.spawnNodesM[" .. j .. "] within story.creatureClearM")
+        end
+        for _, t in ipairs(sites) do
+          need(S.distH(at, t.centerM) >= clear, "story.crew." .. id .. ": trap site " .. tostring(t.id) .. " within story.creatureClearM")
+        end
+      end
+    end
+  end
+
   -- The candidate base marks (domain/basechoice.lua): unique ids that are no
   -- point's, one of them the definition's own base, all in one register frame
   -- (registered minus mark the same offset), so the points reduce to the same

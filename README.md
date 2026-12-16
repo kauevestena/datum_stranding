@@ -19,6 +19,7 @@ Set **Settings → Pages → Build and deployment → Source** to **GitHub Actio
 | [Measurement tutorial](specs/measurement-tutorial.md) | Build mission 1: the home field, its theory panels, the sample and filed reports. Includes feature acceptance criteria. |
 | [The old quarry](specs/quarry.md) | Build mission 3: the choice between two candidate base marks, the terraces and the winged mutants. Includes feature acceptance criteria. |
 | [The reed flats](specs/reed-flats.md) | Build mission 4: three candidate base marks from shelter to sky, the willow fence and the reed beds. Includes feature acceptance criteria. |
+| [The silent watchpost](specs/watchpost.md) | Build mission 5, the campaign's midpoint: a story mission with the dead crew, the flash drive and Kauê's video, in stages with their own checkpoints. Includes feature acceptance criteria. |
 | [The White Dovers' basement](specs/basement.md) | Build the hub between missions: the hatch after mission 1, the way home after later missions, the lore, the next commission with its choice of base mark, and a new game starting the campaign. |
 | [Relay Valley field mission](specs/field-mission.md) | Build the world, field kit, encounters, mission flow and report. Includes feature acceptance criteria. |
 | [Survey model and data contracts](specs/survey-model.md) | Implement and test the base, coverage and rover independently of the engine. |

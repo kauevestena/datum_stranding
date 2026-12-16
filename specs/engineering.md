@@ -30,7 +30,9 @@ domain/                 pure rules, no openmw.* requires
   fixtures/relay_01.lua generated from specs/fixtures/relay-01.json
   fixtures/tutorial_01.lua generated from specs/fixtures/tutorial-01.json
   fixtures/quarry_03.lua generated from specs/fixtures/quarry-03.json (mission 3)
-  fixtures/flats_04.lua generated from specs/fixtures/flats-04.json (mission 4; listed in the campaign, not handed over until its ground is built)
+  fixtures/flats_04.lua generated from specs/fixtures/flats-04.json (mission 4)
+  fixtures/watchpost_05.lua generated from specs/fixtures/watchpost-05.json (mission 5, with its story stage;
+                        listed in the campaign, not handed over until its ground is built)
 tests/                  busted specs, headless (*_spec.lua)
 .busted                 busted configuration: LuaJIT, tests/ root
 content/                OpenMW data directory for the game (domain/ is staged in beside it)

@@ -7,6 +7,9 @@ Decisions that belong to the project owner. Each pending question has a working 
 | ID | Question | Working default | Decide by |
 | --- | --- | --- | --- |
 | Q21 | What is mission 1, the measurement tutorial, called? | No title yet; “Measurement tutorial” describes it in the specs. | Before C1 starts |
+| Q22 | Where is mission 5, what is it called, and does it offer a choice of base? | [The silent watchpost](watchpost.md) / O posto silencioso: a White Dover watchpost on a grass ridge at the edge of their land, late afternoon and overcast. One base mark, the post's own (B51), so that nothing distracts from the story. | Before C3.3 (its ground) |
+| Q23 | How does the flash drive's video play? | Four still frames with subtitles in the player's language, on the crew's field terminal, in a window of its own: a burned settlement, the outsiders' bodies laid out under sheets, a title card, then Kauê's face and his words. Aftermath only, and no recorded voice. | Before C3.4 (the video window) |
+| Q24 | What does the Surveyor do with the drive after the mission? | Keeps it and tells the White Dovers only that the crew is dead. Their thanks for the fence line do not mention the crew, and the drive's lore entry is in the Surveyor's own words. | Before C3.2 (the story stages) |
 
 ## Decided
 
