@@ -64,8 +64,8 @@ The campaign has ten missions ([Q18](open-questions.md), decided 14 December 202
 | --- | --- | --- | --- |
 | 1 · Measurement tutorial | Teaching | A first measurement [in the field](#campaign-opening), with GNSS theory and technical reports. Ends with the first visit to the basement. | What survivors already know (see [the basement](#the-white-dovers-basement)). |
 | 2 · Relay Valley | Survey | The [built slice](field-mission.md): the base on B01, five points and the debrief. | Hints that the creatures were dead insects before they walked and that the land was poisoned (the [clue-writing rule](#the-mystery)). |
-| 3 | Survey | A survey job in a new territory. From here the register offers candidate base marks to choose between, and mutants descended from winged insects appear. | Clues only. |
-| 4 | Survey | A survey job in a new territory. | Clues only. |
+| 3 · The old quarry | Survey | [Terraces to fence](quarry.md) in an abandoned quarry. From here the register offers candidate base marks to choose between, and mutants descended from winged insects appear. | Clues only: insects killed by spraying, poisoned water. |
+| 4 · The reed flats | Survey | A survey job across marshy flats, with candidate base marks again. | Clues only. |
 | 5 · The dead White Dovers | Story | The [campaign midpoint](#canon-writers-only): four or five White Dovers shot dead, and the flash drive with Kauê's video. | Another human killed them. The White Dovers have killed people. Kauê's face and name. |
 | 6 | Truth | A survey job near the outsiders' settlements. | What Kauê protects: the outsiders, whose ordinary fences the creatures overrun and who have no Carbolife. |
 | 7 | Truth | A survey job that reaches records of the Waking, for example at an automated control centre. | The cause, pieced together from records: pollution killed the insects that rose, and they are still dead, which is why plentiful sunlight drives them off. It never becomes common knowledge. |
@@ -73,7 +73,7 @@ The campaign has ten missions ([Q18](open-questions.md), decided 14 December 202
 | 9 · The breach | Story | [The breach mission](#canon-writers-only): the night Kauê brings down 10 m of a Carbolife fence, and the rescue. | Not yet why: the morning raid that drove Kauê to it stays unknown until mission 10. |
 | 10 · The final confrontation | Story | [The final confrontation](#canon-writers-only) during a survey, and Kauê's last account. | Everything left: the Surveyor's name, Kauê's friendship with Luan's father, the father's part in the genocide and the morning raid. |
 
-**Revelation rules.** The Surveyor's name, the friendship between Kauê and Luan's father, the father's part as a soldier and the morning raid are revealed only in mission 10, by Kauê. How the creatures set snares is never answered ([Q08](open-questions.md)). The territories of missions 3 to 8 and the truths assigned to 6, 7 and 8 are working defaults ([Q20](open-questions.md)).
+**Revelation rules.** The Surveyor's name, the friendship between Kauê and Luan's father, the father's part as a soldier and the morning raid are revealed only in mission 10, by Kauê. How the creatures set snares is never answered ([Q08](open-questions.md)). The truths assigned to 6, 7 and 8 are decided ([Q20](open-questions.md)); the territories are working choices, those of 6 to 8 still to be named.
 
 **Checkpoints.** Most missions start over from their checkpoint when the Surveyor is brought down. Missions 5, 9 and 10 are the special missions with a few more checkpoints between their stages ([Q07](open-questions.md)).
 

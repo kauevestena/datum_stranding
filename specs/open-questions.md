@@ -6,7 +6,6 @@ Decisions that belong to the project owner. Each pending question has a working 
 
 | ID | Question | Working default | Decide by |
 | --- | --- | --- | --- |
-| Q20 | Which territories do missions 3 to 8 survey, and which truths does each of 6, 7 and 8 reveal? | Missions 3 and 4 are survey jobs with clues only. Mission 6 reveals the outsiders, 7 the cause of the Waking and the reason sunlight works, 8 the White Dovers' contradictions ([campaign](world-and-story.md#campaign)). | Before C2 starts |
 | Q21 | What is mission 1, the measurement tutorial, called? | No title yet; “Measurement tutorial” describes it in the specs. | Before C1 starts |
 
 ## Decided
@@ -32,5 +31,6 @@ Decisions that belong to the project owner. Each pending question has a working 
 | Q17 | What is the catastrophe called in game? | **The Waking** / **o Despertar** (decided 13 December 2026). |
 | Q18 | How is the campaign shaped? | Ten missions (decided 14 December 2026). Mission 1 is a measurement tutorial in the field, with GNSS theory and technical reports. After it the Surveyor goes to the White Dovers' basement, where the lore known so far is introduced, and the basement is the hub between missions. Relay Valley is mission 2. Missions 5 (the dead White Dovers and the flash drive), 9 (the breach) and 10 (the final confrontation) are story missions. In missions 6, 7 and 8 parts of the truth appear. See the [campaign](world-and-story.md#campaign). |
 | Q19 | Where is mission 1, the measurement tutorial, and what perils does it have? | Daytime, on sunlit open ground near the White Dovers' settlement, with very few creatures, all of which the Surveyor can easily outrun (decided 15 December 2026). Easy has none, as on every mission. Its title is [Q21](#pending). |
+| Q20 | Which territories do missions 3 to 8 survey, and which truths does each of 6, 7 and 8 reveal? | Missions 3 and 4 are survey jobs with clues only. Mission 6 reveals the outsiders, 7 the cause of the Waking and the reason sunlight works, 8 the White Dovers' contradictions (decided 16 December 2026, the working defaults kept; [campaign](world-and-story.md#campaign)). The territories are working choices to change at will: mission 3 is [the old quarry](quarry.md), mission 4 the reed flats; those of 6 to 8 are named when C4 starts. |
 
 Relay Valley has mutant ants only. Groundbound mutants descended from winged insects, including ladybugs, come in later missions ([creatures](world-and-story.md#creatures)).

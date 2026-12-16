@@ -1,0 +1,98 @@
+# The old quarry (mission 3)
+
+The third mission of the [ten-mission campaign](world-and-story.md#campaign), the first survey job after Relay Valley. The families who farm the terraces of an abandoned quarry need a fence before the rains. This is the first mission in which the register offers **candidate base marks** and the Surveyor chooses one before setting out, and the first with **crooked-winged mutants**. It reveals nothing new beyond its clues ([Q20](open-questions.md)).
+
+The definition is [specs/fixtures/quarry-03.json](fixtures/quarry-03.json). It uses the same schema and rules as [Relay Valley](field-mission.md) (the [survey model](survey-model.md), [difficulty](difficulty.md), [controls and HUD](controls-and-hud.md)), plus the base candidates and patrol species described here. Its numbers are prototype defaults. "The old quarry" / "A pedreira velha" is a working name, as is the territory itself ([Q20](open-questions.md)).
+
+## Layout
+
+The quarry is an east-north-up frame (`quarry-enu`) centred on B31 in the quarry yard. The yard is the refuge: full sunlight within 18 m of B31, penumbra to 22 m. North and east of it the pit floor rises in terraces to the rim, about 20 m above the yard. A ramp climbs from the yard to the rim mark B32. The rest of the quarry is at sun level 5, like Relay Valley's forest.
+
+| Place | Position (m, E N U) | Cover | From B31 (yard) | From B32 (rim) |
+| --- | --- | --- | --- | --- |
+| Spawn on the haul road | 10, −70, 0 | — | — | — |
+| B31 yard mark (refuge centre) | 0, 0, 0 | — | — | 142 m from the refuge |
+| B32 rim mark | 95, 105, 20 | — | — | — |
+| Q01 control, pit floor | 140, 30, 6 | 0 | GOOD · H 18.6 mm (143 m) | GOOD · H 15.3 mm (89 m) |
+| Q02 fence corner, upper terrace | 125, 140, 22 | 1 | USABLE · H 33.3 mm (189 m) | GOOD · H 24.8 mm (46 m) |
+| Q03 control, west bench | −40, 95, 14 | 0 | GOOD · H 16.2 mm (104 m) | GOOD · H 18.1 mm (136 m) |
+| Q04 fence corner, upper terrace | 60, 135, 21 | 1 | USABLE · H 31.0 mm (149 m) | GOOD · H 24.8 mm (46 m) |
+| Beyond the range | 251 m from the base | — | OUT_OF_RANGE | OUT_OF_RANGE |
+
+The terraces (the `TERRACES` cover region, 40 to 150 m east and 120 to 165 m north) are cover class 1: the quarry wall shades part of the sky. The fence line Q02–Q04 is 65.2 m from reduced coordinates. The register gives B31 at (2400, 3100, 210) and B32 at (2495, 3205, 230), in one frame, so a point reduces to the same ground from either mark: Q01 reduces to (2540, 3130, 216). These values are the definition's golden, reduction and base-choice cases, and the domain tests check them.
+
+## The choice of base
+
+Before setting out the Surveyor chooses the base mark. The register lists both candidates with what each gives (`domain/basechoice.lua`, `BC.compare`):
+
+| Mark | Setup | Grades | Fence worst H |
+| --- | --- | --- | --- |
+| B31 · the quarry yard | In the light: installation and the 30 s setup inside the refuge, and the report submitted there. | 2 of 4 GOOD; Q02 and Q04 USABLE | 33.3 mm |
+| B32 · the rim | In the open: setup and submission 142 m from the refuge, under the winged mutants' roost. | 4 of 4 GOOD | 24.8 mm |
+
+Both choices complete the mission: USABLE points are accepted. The choice is the trade-off Relay Valley's [planning comparison](field-mission.md#walkthrough-and-feature-acceptance) only described: precision against safety. The rules:
+
+- The choice is made at the basement's register, before the mission is loaded, and it is saved with the mission (C2.2). It cannot be changed in the field; starting the mission again offers it again.
+- The mission runs from the chosen mark (`BC.apply`): its id, mark and registered coordinates take the base's place, and the base keeps its radii, setup time and range. The checkpoint spawn stays in the refuge either way.
+- The debrief's planning comparison names the mark not chosen (`planningAlternative.status = "unchosen"`), with its grades, instead of a lost mark.
+- A mission without `baseCandidates` offers no choice: its one candidate is its own base.
+
+Content validation (`domain/validate.lua`) requires unique candidate ids that are no point's, one candidate equal to the definition's base, and every candidate in the base's register frame (registered minus mark the same offset).
+
+## Perils
+
+| Level | Creatures | Pursuit | Hit | Snares |
+| --- | --- | --- | --- | --- |
+| Easy | none | — | — | none |
+| Medium | 2: a winged mutant (R1) over the terraces and the rim, an ant (F1) on the pit floor | 4.0 m/s | 25 | none |
+| Hard | 4: R1 and F1, a second winged mutant (R2) on the west bench, a second ant (F2) east of Q01 | 4.5 m/s | 34 | none |
+| Survival | as Hard | 4.5 m/s | 34 | 4, out of sight ([Q09](open-questions.md)) |
+
+The levels' other values are Relay Valley's. Each patrol names its species (`layout.patrols[].species`, else `encounter.creatureCommon.species`, else the mutant ant; `P.species`).
+
+### Crooked-winged mutants
+
+Mutants descended from winged insects, groundbound like every creature in the campaign ([creatures](world-and-story.md#creatures)): the Waking twisted their wings until they were unusable. Working design for C2.4:
+
+- They roost on the rim and the upper terraces, on patrol loops like the ants', and walk and climb the terrace steps as the ants do. They never fly.
+- Their wings are their threat cue: on sighting the Surveyor, and again in each attack's wind-up, they rattle and buzz their crooked wings in a failed take-off. The rattle is a sound heard farther than footsteps and an animation, so the Surveyor hears them before seeing them.
+- Otherwise they follow the ants' rules on the same level: the same sunlight tolerance, never into the refuge or past the bright ring, the same pursuit, hit, wind-up, reach and recovery, so the dodge works on them alike, and the same health against the pistol and the facão.
+
+Their difference is where they wait: on the rim and the terraces, the ground the rim mark and the fence corners need. Choosing B32 means setting up beside their roost.
+
+## Clues
+
+| ID | Kind | Where | What it hints |
+| --- | --- | --- | --- |
+| K31 · Settling pond | mystery | 130, −20, 2, on the pit floor | Poisoned land: husks under an oily skin, the sprayers' drums rusting by the fence. |
+| K32 · Foreman's log | mystery | −30, 22, 0, by the crusher housing at the yard's edge | Insects killed by spraying: "all dead after the spraying. Burn them Monday." There is no entry for Monday. |
+| K33 · Register stub | world | 95, 112, 20, near the rim mark | The two candidates in the old crew's hand, and a pencilled warning: "Not after dark. They come down off the rim." |
+
+They follow the [clue-writing rule](world-and-story.md#the-mystery): hints that the creatures were insects killed by poison, never the whole cause, which is mission 7's. "They come down off the rim" means on foot: nothing in the quarry flies.
+
+## Walkthrough and feature acceptance
+
+Unless a row says otherwise, run its check on Medium.
+
+| ID | What the player does or sees | Acceptance check |
+| --- | --- | --- |
+| QU01 · Commission | After Relay Valley's debrief the basement hands over the quarry's briefing. | The briefing reads in both languages and names both candidate marks. |
+| QU02 · Choice | At the register the Surveyor compares the two marks and chooses one. | Each candidate shows its setup (in the light or in the open), its GOOD count and its fence worst H as `BC.compare` gives them. The choice is saved with the mission and survives a reload. |
+| QU03 · From the yard | Choose B31: install and set up in the refuge, measure the four marks. | Q02 and Q04 are USABLE, Q01 and Q03 GOOD. The report's fence worst H is 33.3 mm. |
+| QU04 · From the rim | Choose B32: climb the ramp, set up on the rim, measure the four marks. | All four GOOD; the fence worst H is 24.8 mm. The setup's 30 s is spent outside the refuge. |
+| QU05 · Unchosen mark | Read the debrief. | The planning comparison names the mark not chosen, with its grades, and says it was a choice, not a lost mark. |
+| QU06 · Crooked-winged mutants | On Medium, R1 patrols the terraces and the rim. | It stays on the ground, rattles its wings on sighting the Surveyor and in each wind-up, can be dodged, and never enters the refuge. |
+| QU07 · Ground ant | On Medium, F1 patrols the pit floor. | As Relay Valley's ants. |
+| QU08 · Clues | Find K31 to K33. | Each is added to the journal; the report shows clues found out of three. |
+| QU09 · Spoilers | Nothing early is told. | No mission 3 text names the Surveyor or Kauê, or explains the Waking or why sunlight works, in either language. |
+
+## Delivery
+
+Mission 3 is built in milestone C2 of the [roadmap](roadmap.md#campaign-after-the-slice):
+
+- **C2.1 (this spec):** the definition with its two candidates and species, `domain/basechoice.lua`, the validation, the texts in both languages and the domain tests (QU03 and QU04's grades, the choice's comparison, apply and the unchosen mark).
+- **C2.2:** the register's choice in the basement (QU02) and the debrief's unchosen mark (QU05), in the domain and the engine; the basement visit after Relay Valley hands over mission 3 (QU01).
+- **C2.3:** the quarry ground in the engine, and the mission loaded from the chosen mark.
+- **C2.4:** the crooked-winged mutants: their asset, animations and the wing rattle (QU06).
+- **C2.5:** the engine probes for QU01 to QU08 and the campaign through mission 3.
+- **C2.6 and C2.7:** mission 4, its spec, definition, ground and probes.

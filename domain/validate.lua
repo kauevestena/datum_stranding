@@ -5,6 +5,9 @@ local T = require("domain.teaching")
 
 local V = {}
 
+-- The creature species a patrol may name (specs/quarry.md#crooked-winged-mutants).
+V.SPECIES = { ["mutant-ant"] = true, ["winged-mutant"] = true }
+
 local function isFinite(x) return type(x) == "number" and x == x and x ~= math.huge and x ~= -math.huge end
 
 local function triple(errs, field, t)
@@ -115,8 +118,13 @@ function V.validate(def)
   local function outsideRing(field, at)
     need(S.distH(at, clearing.centerM) > clearing.penumbraRadiusM, field .. ": inside the bright ring")
   end
+  local common = def.encounter.creatureCommon or {}
+  need(common.species == nil or V.SPECIES[common.species],
+       "encounter.creatureCommon.species: unknown species " .. tostring(common.species))
   for _, patrol in ipairs(def.layout.patrols) do
     for j, n in ipairs(patrol.nodesM) do outsideRing("layout.patrols." .. patrol.id .. ".nodesM[" .. j .. "]", n) end
+    need(patrol.species == nil or V.SPECIES[patrol.species],
+         "layout.patrols." .. tostring(patrol.id) .. ".species: unknown species " .. tostring(patrol.species))
   end
   for j, n in ipairs(def.layout.spawnNodesM) do outsideRing("layout.spawnNodesM[" .. j .. "]", n) end
   for j, n in ipairs(def.layout.retreatNodesM) do outsideRing("layout.retreatNodesM[" .. j .. "]", n) end
@@ -149,6 +157,40 @@ function V.validate(def)
     for _, t in ipairs(sites) do
       if S.distH(k.positionM, t.centerM) < 4 then errs[#errs + 1] = "clues." .. k.id .. ": closer than 4 m to trap site " .. t.id break end
     end
+  end
+
+  -- The candidate base marks (domain/basechoice.lua): unique ids that are no
+  -- point's, one of them the definition's own base, all in one register frame
+  -- (registered minus mark the same offset), so the points reduce to the same
+  -- ground from any of them.
+  if def.baseCandidates ~= nil then
+    need(type(def.baseCandidates) == "table" and #def.baseCandidates >= 1, "baseCandidates: expected a list")
+    local seen, hasBase = {}, false
+    local want = {}
+    for k = 1, 3 do want[k] = def.base.registeredM[k] - def.base.markM[k] end
+    for i, c in ipairs(type(def.baseCandidates) == "table" and def.baseCandidates or {}) do
+      local f = "baseCandidates[" .. i .. "]"
+      need(type(c.id) == "string" and c.id ~= "" and not seen[c.id] and not ids[c.id],
+           f .. ".id: missing, duplicate or a point's id")
+      if type(c.id) == "string" then seen[c.id] = true end
+      local okMark = triple(errs, f .. ".markM", c.markM)
+      local okReg = triple(errs, f .. ".registeredM", c.registeredM)
+      if okMark and okReg then
+        local same = true
+        for k = 1, 3 do
+          if math.abs((c.registeredM[k] - c.markM[k]) - want[k]) > 1e-6 then same = false end
+        end
+        need(same, f .. ": not in the register frame of base " .. tostring(def.base.id))
+        if c.id == def.base.id then
+          hasBase = true
+          for k = 1, 3 do
+            if c.markM[k] ~= def.base.markM[k] then same = false end
+          end
+          need(same, f .. ": differs from the definition's base")
+        end
+      end
+    end
+    need(hasBase, "baseCandidates: must include the definition's base " .. tostring(def.base.id))
   end
 
   if #errs > 0 then return false, errs end

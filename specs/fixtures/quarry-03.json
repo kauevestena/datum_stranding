@@ -1,0 +1,758 @@
+{
+  "schemaVersion": 1,
+  "missionId": "quarry-03",
+  "frameId": "quarry-enu",
+  "spawnM": [
+    10,
+    -70,
+    0
+  ],
+  "checkpointSpawnM": [
+    4,
+    -3,
+    0
+  ],
+  "clearing": {
+    "centerM": [
+      0,
+      0,
+      0
+    ],
+    "radiusM": 18,
+    "sunLevel": "7",
+    "penumbraRadiusM": 22,
+    "penumbraSunLevel": "6"
+  },
+  "sunLevels": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "6K",
+    "7"
+  ],
+  "defaultSunLevel": "5",
+  "base": {
+    "id": "B31",
+    "markM": [
+      0,
+      0,
+      0
+    ],
+    "registeredM": [
+      2400,
+      3100,
+      210
+    ],
+    "permanent": false,
+    "installRadiusM": 1,
+    "setupRadiusM": 3,
+    "setupSeconds": 30,
+    "submitRadiusM": 3,
+    "rangeM": 250
+  },
+  "baseCandidates": [
+    {
+      "id": "B31",
+      "markM": [
+        0,
+        0,
+        0
+      ],
+      "registeredM": [
+        2400,
+        3100,
+        210
+      ],
+      "place": "yard"
+    },
+    {
+      "id": "B32",
+      "markM": [
+        95,
+        105,
+        20
+      ],
+      "registeredM": [
+        2495,
+        3205,
+        230
+      ],
+      "place": "rim"
+    }
+  ],
+  "rover": {
+    "targetRadiusM": 3,
+    "occupyRadiusM": 0.75,
+    "dwellSeconds": 2,
+    "antennaHeightM": 1.8
+  },
+  "timing": {
+    "maxStepSeconds": 0.25,
+    "completionEpsilonSeconds": 1e-09
+  },
+  "quality": {
+    "horizontalMm": {
+      "intercept": 10,
+      "perMetre": 0.06,
+      "perCoverClass": 12
+    },
+    "verticalMm": {
+      "intercept": 18,
+      "perMetre": 0.1,
+      "perCoverClass": 20
+    },
+    "goodMaxMm": [
+      25,
+      45
+    ],
+    "usableMaxMm": [
+      40,
+      70
+    ]
+  },
+  "points": [
+    {
+      "id": "Q01",
+      "kind": "control",
+      "markM": [
+        140,
+        30,
+        6
+      ],
+      "coverClass": 0
+    },
+    {
+      "id": "Q02",
+      "kind": "boundary",
+      "markM": [
+        125,
+        140,
+        22
+      ],
+      "coverClass": 1
+    },
+    {
+      "id": "Q03",
+      "kind": "control",
+      "markM": [
+        -40,
+        95,
+        14
+      ],
+      "coverClass": 0
+    },
+    {
+      "id": "Q04",
+      "kind": "boundary",
+      "markM": [
+        60,
+        135,
+        21
+      ],
+      "coverClass": 1
+    }
+  ],
+  "coverRegions": [
+    {
+      "id": "TERRACES",
+      "coverClass": 1,
+      "polygonEN": [
+        [
+          40,
+          120
+        ],
+        [
+          150,
+          120
+        ],
+        [
+          150,
+          165
+        ],
+        [
+          40,
+          165
+        ]
+      ]
+    }
+  ],
+  "beyondRangeM": [
+    252,
+    0,
+    0
+  ],
+  "boundaryLine": {
+    "pointIds": [
+      "Q02",
+      "Q04"
+    ],
+    "expectedLengthM": 65.192024
+  },
+  "clues": [
+    {
+      "id": "K31",
+      "kind": "mystery",
+      "positionM": [
+        130,
+        -20,
+        2
+      ]
+    },
+    {
+      "id": "K32",
+      "kind": "mystery",
+      "positionM": [
+        -30,
+        22,
+        0
+      ]
+    },
+    {
+      "id": "K33",
+      "kind": "world",
+      "positionM": [
+        95,
+        112,
+        20
+      ]
+    }
+  ],
+  "layout": {
+    "pathM": [
+      [
+        10,
+        -70,
+        0
+      ],
+      [
+        6,
+        -40,
+        0
+      ],
+      [
+        0,
+        -12,
+        0
+      ]
+    ],
+    "rampM": [
+      [
+        12,
+        10,
+        0
+      ],
+      [
+        45,
+        30,
+        4
+      ],
+      [
+        80,
+        60,
+        12
+      ],
+      [
+        95,
+        105,
+        20
+      ]
+    ],
+    "rimEN": [
+      [
+        -60,
+        90
+      ],
+      [
+        20,
+        165
+      ],
+      [
+        175,
+        170
+      ],
+      [
+        190,
+        80
+      ]
+    ],
+    "mapBoundsEN": [
+      [
+        -90,
+        -90
+      ],
+      [
+        210,
+        190
+      ]
+    ],
+    "brushPatches": [],
+    "patrols": [
+      {
+        "id": "R1",
+        "minDifficulty": "medium",
+        "species": "winged-mutant",
+        "nodesM": [
+          [
+            70,
+            118,
+            20
+          ],
+          [
+            110,
+            152,
+            22
+          ],
+          [
+            155,
+            130,
+            20
+          ],
+          [
+            120,
+            100,
+            18
+          ]
+        ]
+      },
+      {
+        "id": "F1",
+        "minDifficulty": "medium",
+        "species": "mutant-ant",
+        "nodesM": [
+          [
+            60,
+            40,
+            2
+          ],
+          [
+            110,
+            20,
+            3
+          ],
+          [
+            100,
+            -30,
+            1
+          ],
+          [
+            40,
+            -30,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "R2",
+        "minDifficulty": "hard",
+        "species": "winged-mutant",
+        "nodesM": [
+          [
+            -20,
+            110,
+            14
+          ],
+          [
+            30,
+            150,
+            18
+          ],
+          [
+            -50,
+            140,
+            15
+          ]
+        ]
+      },
+      {
+        "id": "F2",
+        "minDifficulty": "hard",
+        "species": "mutant-ant",
+        "nodesM": [
+          [
+            160,
+            60,
+            6
+          ],
+          [
+            180,
+            20,
+            5
+          ],
+          [
+            130,
+            -10,
+            3
+          ]
+        ]
+      }
+    ],
+    "spawnNodesM": [
+      [
+        170,
+        160,
+        22
+      ],
+      [
+        -60,
+        130,
+        15
+      ],
+      [
+        150,
+        -40,
+        3
+      ],
+      [
+        60,
+        -60,
+        0
+      ]
+    ],
+    "retreatNodesM": [
+      [
+        -50,
+        -40,
+        0
+      ],
+      [
+        60,
+        70,
+        4
+      ],
+      [
+        150,
+        90,
+        10
+      ]
+    ],
+    "trapSites": [
+      {
+        "id": "T31",
+        "centerM": [
+          40,
+          40,
+          3
+        ]
+      },
+      {
+        "id": "T32",
+        "centerM": [
+          70,
+          75,
+          12
+        ]
+      },
+      {
+        "id": "T33",
+        "centerM": [
+          85,
+          92,
+          18
+        ]
+      },
+      {
+        "id": "T34",
+        "centerM": [
+          110,
+          122,
+          21
+        ]
+      },
+      {
+        "id": "T35",
+        "centerM": [
+          100,
+          60,
+          5
+        ]
+      },
+      {
+        "id": "T36",
+        "centerM": [
+          -30,
+          60,
+          8
+        ]
+      },
+      {
+        "id": "T37",
+        "centerM": [
+          150,
+          95,
+          12
+        ]
+      },
+      {
+        "id": "T38",
+        "centerM": [
+          25,
+          -40,
+          0
+        ]
+      }
+    ]
+  },
+  "encounter": {
+    "defaultDifficulty": "medium",
+    "player": {
+      "health": 100,
+      "walkMps": 1.6,
+      "runMps": 5.0,
+      "jumpEnabled": false,
+      "refugeRegenPerSecond": 10
+    },
+    "dodge": {
+      "distanceM": 2.5,
+      "durationSeconds": 0.35,
+      "invulnerableSeconds": 0.25,
+      "cooldownSeconds": 1.0
+    },
+    "pistol": {
+      "rounds": 6,
+      "damage": 25
+    },
+    "facao": {
+      "damage": 12.5,
+      "brushCutsToClear": 1
+    },
+    "noiseRadiusM": {
+      "walk": 5,
+      "run": 15,
+      "dodge": 8,
+      "facaoCut": 12,
+      "shot": 60,
+      "trapTrigger": 30
+    },
+    "creatureCommon": {
+      "species": "mutant-ant",
+      "patrolMps": 2.0,
+      "fieldOfViewDeg": 110,
+      "attackReachM": 2,
+      "retreatMinFromClearingM": 25,
+      "spawnMinDistanceM": 40
+    },
+    "difficulties": {
+      "easy": {
+        "creatures": 0,
+        "traps": 0,
+        "teachingPrompts": true
+      },
+      "medium": {
+        "creatures": 2,
+        "traps": 0,
+        "sunTolerance": "5",
+        "creatureHealth": 50,
+        "hitDamage": 25,
+        "sightM": 25,
+        "pursueMps": 4.0,
+        "windupSeconds": 0.8,
+        "recoverySeconds": 1.5,
+        "searchSeconds": 8
+      },
+      "hard": {
+        "creatures": 4,
+        "traps": 0,
+        "sunTolerance": "6",
+        "creatureHealth": 100,
+        "hitDamage": 34,
+        "sightM": 35,
+        "pursueMps": 4.5,
+        "windupSeconds": 0.6,
+        "recoverySeconds": 1.2,
+        "searchSeconds": 12
+      },
+      "survival": {
+        "creatures": 4,
+        "traps": 4,
+        "sunTolerance": "6",
+        "creatureHealth": 100,
+        "hitDamage": 34,
+        "sightM": 35,
+        "pursueMps": 4.5,
+        "windupSeconds": 0.6,
+        "recoverySeconds": 1.2,
+        "searchSeconds": 12
+      }
+    },
+    "trap": {
+      "triggerRadiusM": 1.0,
+      "disarmReachM": 2.0,
+      "disarmSeconds": 5,
+      "damage": 40,
+      "immobiliseSeconds": 5,
+      "seedSalt": 1009,
+      "epochMultiplier": 7919,
+      "exclusion": {
+        "minFromClearingCenterM": 23,
+        "minFromMarkM": 6,
+        "minBetweenTrapsM": 3
+      }
+    },
+    "hunch": {
+      "warnSecondsAhead": 1.0,
+      "minWarnDistanceM": 1.5,
+      "rearmDistanceM": 3.0
+    }
+  },
+  "baseChoiceCases": [
+    {
+      "baseId": "B31",
+      "protected": true,
+      "points": [
+        {
+          "pointId": "Q01",
+          "expectedBaselineM": 143.303873,
+          "expectedMm": [
+            18.598232,
+            32.330387
+          ],
+          "expected": "GOOD"
+        },
+        {
+          "pointId": "Q02",
+          "expectedBaselineM": 188.968251,
+          "expectedMm": [
+            33.338095,
+            56.896825
+          ],
+          "expected": "USABLE"
+        },
+        {
+          "pointId": "Q03",
+          "expectedBaselineM": 104.024036,
+          "expectedMm": [
+            16.241442,
+            28.402404
+          ],
+          "expected": "GOOD"
+        },
+        {
+          "pointId": "Q04",
+          "expectedBaselineM": 149.217961,
+          "expectedMm": [
+            30.953078,
+            52.921796
+          ],
+          "expected": "USABLE"
+        }
+      ],
+      "expectedGoodCount": 2,
+      "expectedFenceWorstHMm": 33.338095
+    },
+    {
+      "baseId": "B32",
+      "protected": false,
+      "points": [
+        {
+          "pointId": "Q01",
+          "expectedBaselineM": 88.57765,
+          "expectedMm": [
+            15.314659,
+            26.857765
+          ],
+          "expected": "GOOD"
+        },
+        {
+          "pointId": "Q02",
+          "expectedBaselineM": 46.141088,
+          "expectedMm": [
+            24.768465,
+            42.614109
+          ],
+          "expected": "GOOD"
+        },
+        {
+          "pointId": "Q03",
+          "expectedBaselineM": 135.502767,
+          "expectedMm": [
+            18.130166,
+            31.550277
+          ],
+          "expected": "GOOD"
+        },
+        {
+          "pointId": "Q04",
+          "expectedBaselineM": 46.108568,
+          "expectedMm": [
+            24.766514,
+            42.610857
+          ],
+          "expected": "GOOD"
+        }
+      ],
+      "expectedGoodCount": 4,
+      "expectedFenceWorstHMm": 24.768465
+    }
+  ],
+  "goldenCases": [
+    {
+      "label": "before the base is online",
+      "offsetM": [
+        0,
+        0,
+        0
+      ],
+      "coverClass": 0,
+      "active": false,
+      "expected": "NO_BASE"
+    },
+    {
+      "label": "Q01 from B31",
+      "offsetM": [
+        140,
+        30,
+        6
+      ],
+      "coverClass": 0,
+      "active": true,
+      "expected": "GOOD"
+    },
+    {
+      "label": "Q02 from B31",
+      "offsetM": [
+        125,
+        140,
+        22
+      ],
+      "coverClass": 1,
+      "active": true,
+      "expected": "USABLE"
+    },
+    {
+      "label": "beyond range",
+      "offsetM": [
+        251,
+        0,
+        0
+      ],
+      "coverClass": 0,
+      "active": true,
+      "expected": "OUT_OF_RANGE"
+    }
+  ],
+  "reductionCases": [
+    {
+      "label": "Q01 from B31",
+      "markM": [
+        140,
+        30,
+        6
+      ],
+      "registeredM": [
+        2400,
+        3100,
+        210
+      ],
+      "antennaHeightM": 1.8,
+      "expectedGroundM": [
+        2540,
+        3130,
+        216
+      ]
+    }
+  ]
+}

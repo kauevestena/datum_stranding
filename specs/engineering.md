@@ -12,12 +12,13 @@ The survey and mission rules are pure Lua 5.1, so the same files run inside Open
 domain/                 pure rules, no openmw.* requires
   survey.lua            geometry, coverage, quality, reduction
   mission.lua           phases, ledger, checkpoints, commands, report
-  perils.lua            difficulty population, trap selection, trap sight cone, hunch, sunlight
+  perils.lua            difficulty population, patrol species, trap selection, trap sight cone, hunch, sunlight
   creature.lua          creature decisions: patrol, pursuit, attack, retreat, search, kept off ground brighter than the creature's tolerance
   field.lua             field tools and the dodge: facão reach, noises heard, dodge direction, speed and window
   hud.lua               what the HUD shows: message keys and arguments for reasons and events, progress bars, the RTK panel, pending IDs, the weapon line, the hunch's arc, chevrons, layout and hiss
   journal.lua           the pack journal's entries: the mission's briefing, the field note, in the basement the next commission and the lore revealed, the sample reports and the theory panels shown, then the found clues in fixture order
   teaching.lua          mission 1's theory panels: which are due at each trigger, each shown once, in definition order
+  basechoice.lua        the choice of base mark from mission 3: the candidates, what each gives, the definition run from the chosen one
   campaign.lua          the campaign: built missions in order with their briefing and debrief texts, the basement between them, its lore, the handover and the campaign record
   plan.lua              the pack status and the map: base, baseline, corrections, ledger, objectives, map features and projection
   debrief.lua           the debrief: the delivered report as string keys and arguments, in the mission's own words
@@ -28,6 +29,7 @@ domain/                 pure rules, no openmw.* requires
   util.lua              deep copy and ordered helpers
   fixtures/relay_01.lua generated from specs/fixtures/relay-01.json
   fixtures/tutorial_01.lua generated from specs/fixtures/tutorial-01.json
+  fixtures/quarry_03.lua generated from specs/fixtures/quarry-03.json (mission 3; not yet in the campaign)
 tests/                  busted specs, headless (*_spec.lua)
 .busted                 busted configuration: LuaJIT, tests/ root
 content/                OpenMW data directory for the game (domain/ is staged in beside it)
