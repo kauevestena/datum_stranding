@@ -53,13 +53,27 @@ The levels' other values are Relay Valley's. Each patrol names its species (`lay
 
 ### Crooked-winged mutants
 
-Mutants descended from winged insects, groundbound like every creature in the campaign ([creatures](world-and-story.md#creatures)): the Waking twisted their wings until they were unusable. Working design for C2.4:
+Mutants descended from winged insects, groundbound like every creature in the campaign ([creatures](world-and-story.md#creatures)): the Waking twisted their wings until they were unusable. The rules:
 
 - They roost on the rim and the upper terraces, on patrol loops like the ants', and walk and climb the terrace steps as the ants do. They never fly.
 - Their wings are their threat cue: on sighting the Surveyor, and again in each attack's wind-up, they rattle and buzz their crooked wings in a failed take-off. The rattle is a sound heard farther than footsteps and an animation, so the Surveyor hears them before seeing them.
 - Otherwise they follow the ants' rules on the same level: the same sunlight tolerance, never into the refuge or past the bright ring, the same pursuit, hit, wind-up, reach and recovery, so the dodge works on them alike, and the same health against the pistol and the facão.
 
 Their difference is where they wait: on the rim and the terraces, the ground the rim mark and the fence corners need. Choosing B32 means setting up beside their roost.
+
+As built in C2.4:
+
+- **The model.** `tools/gen_winged.py` generates `ds_winged_mutant` ([model sheet](evidence/c2/winged-sheet.png)). It is a wasp-like mutant as tall as the ant:
+  - a domed olive-bronze thorax and a narrow waist;
+  - a long, banded abdomen hanging behind, ending in a sting;
+  - huge compound eyes and short antennae;
+  - spined, hooked forearms.
+
+  Each forewing is bent sharply at a crook, and its torn outer panel hangs down. The hind wings droop behind.
+- **The rig.** It has the ant's bones under the same names, so it walks, runs, lunges, flinches and dies with the ant's poses, at the same root-motion speeds. The wings hang from extra bones that carry the biped arm names: a clavicle root for each pair, then the forewing as the upper arm, its crooked panel as the forearm and the hind wing as the hand. For COLLADA models the engine assigns bones to its arm blend masks by those names alone ([why](openmw.md#c24-crooked-winged-mutants-16-december-2026)).
+- **The rattle.** A seventh group, `rattle` (0.8 s), is a failed take-off: the wings jerk up, buzz at 7.5 beats a second and drop back. It plays with the arm blend masks, so only the wings take it and the creature keeps walking or running. The attack's wind-up raises and rattles the wings too.
+- **The sound.** `tools/gen_audio.py` generates `wing_rattle.wav`: a strained buzz under bursts of dry clatter. Its sound record `ds_wing_rattle` plays it on the creature at full volume within 2.9 m and fading to silence at 43 m, past the creatures' sight (25 m on Medium, 35 m on Hard). So it can be heard before it is seen.
+- **When.** `domain/creature.lua` decides when it rattles: on the step a calm creature becomes aware of the Surveyor and gives chase (`sighted`), and on each wind-up (`C.cue`, `RATTLE` for the `winged-mutant` species only). `scripts/datum/creature.lua` plays the sound, and on sighting the `rattle` group. The encounter spawns each patrol's creature by its species, so R1 and R2 get `ds_winged_mutant` and F1 and F2 the ant.
 
 ## Clues
 
@@ -133,6 +147,6 @@ Mission 3 is built in milestone C2 of the [roadmap](roadmap.md#campaign-after-th
 - **C2.2:** the choice in the domain and the engine's loading: the campaign record's chosen mark, the basement's comparison and the refusal to leave without a choice, the definition run from that mark, the debrief's unchosen mark (QU05's wording, `report.planning.unchosen`), and `baseId` through every engine script's mission switch and save. Mission 3 is listed in `Campaign.MISSIONS` with `built = false`, so the basement does not hand it over yet.
 - **C2.3a:** the quarry ground in the engine (above).
 - **C2.3b (done):** the return from Relay Valley to the basement once its debrief is closed, the register's choice window (QU02), and mission 3 joining the campaign (`built` removed), so the basement after Relay Valley hands it over and the stairs lead into the quarry from the chosen mark (QU01). The campaign probe's `--load` run plays this through ([results](openmw.md#c23b-into-the-quarry-16-december-2026)).
-- **C2.4:** the crooked-winged mutants: their asset, animations and the wing rattle (QU06).
+- **C2.4 (done):** the crooked-winged mutants: their asset, animations and the wing rattle, as built [above](#crooked-winged-mutants). In the engine, the probe checks its seven groups and the rattle over a walk ([results](openmw.md#c24-crooked-winged-mutants-16-december-2026)). QU06 on the quarry's ground is C2.5's.
 - **C2.5:** the engine probes for QU01 to QU08 and the campaign through mission 3.
 - **C2.6 and C2.7:** mission 4, its spec, definition, ground and probes.

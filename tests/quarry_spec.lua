@@ -161,3 +161,38 @@ describe("the choice of base mark", function()
     assert.is_false(M.isProtected(run, run.base.markM))
   end)
 end)
+
+describe("the crooked-winged mutants' rattle (C2.4)", function()
+  local CR = require("domain.creature")
+  local def
+  before_each(function() def = quarry() end)
+
+  local function sense(X, Pl, heading)
+    return { X = X, heading = heading, player = Pl, clear = true, protected = false }
+  end
+
+  it("rattles on sighting and in each wind-up; the ant gives no cue", function()
+    for _, case in ipairs({ { id = "R1", cue = "RATTLE" }, { id = "F1", cue = nil } }) do
+      local st = CR.new(def, case.id, 1)
+      local X = { 100, 118, 20 }
+      local Pl = { 100, 108, 20 }
+      local cmd = CR.step(def, "medium", st, sense(X, Pl, 180), 0.1)
+      assert.are.equal("pursue", st.mode, case.id)
+      assert.is_true(cmd.sighted)
+      assert.are.equal(case.cue, CR.cue(def, case.id, cmd), case.id .. " on sighting")
+      -- Still pursuing: no second cue.
+      cmd = CR.step(def, "medium", st, sense({ 100, 112, 20 }, Pl, 180), 0.1)
+      assert.is_nil(cmd.sighted)
+      assert.is_nil(CR.cue(def, case.id, cmd))
+      -- In reach: the wind-up.
+      cmd = CR.step(def, "medium", st, sense({ 100, 109.5, 20 }, Pl, 180), 0.1)
+      assert.is_true(cmd.windup)
+      assert.are.equal(case.cue, CR.cue(def, case.id, cmd), case.id .. " in the wind-up")
+    end
+  end)
+
+  it("is the only species with a cue, and every species in a definition is known", function()
+    for species in pairs(CR.CUES) do assert.is_true(V.SPECIES[species] ~= nil, species) end
+    assert.is_nil(CR.CUES["mutant-ant"])
+  end)
+end)

@@ -345,6 +345,58 @@ local function antSteps(steps)
       health.current = health.base
     end })
 end
+-- C2.4: the crooked-winged mutant at the same spot: its groups with the
+-- rattle, a close look, and the rattle played over a walk (probe_ant.lua:
+-- DATUM_WINGED). It walks only the quarry, but the model is the same here.
+local function wingedSteps(steps)
+  local s, c = def.spawnM, def.clearing.centerM
+  local dx, dy = c[1] - s[1], c[2] - s[2]
+  local n = math.sqrt(dx * dx + dy * dy)
+  dx, dy = dx / n, dy / n
+  local at = { s[1] + 6 * dx - 2.2 * dy, s[2] + 6 * dy + 2.2 * dx, s[3] }
+  local to = { at[1] + 12 * dy, at[2] - 12 * dx, at[3] }
+  local antE, toE, stand = V.toEngine(at), V.toEngine(to), V.toEngine(s)
+  local function cmd(name, extra)
+    local e = extra or {}
+    e.cmd = name
+    core.sendGlobalEvent('DatumAnt', e)
+  end
+  local function shotAfter(name, delay)
+    return function(st)
+      if not st.shot and t - stepStart > delay then st.shot = true print('DATUM_SHOT ' .. name) end
+    end
+  end
+  table.insert(steps, { dur = 1.0, start = function()
+      teleportTo({ stand[1], stand[2], stand[3] + 100 }, true, V.yawTowards(s, c))
+      cmd('spawn', { x = antE[1], y = antE[2], z = antE[3] + 50, yaw = V.yawTowards(at, s),
+                     record = 'ds_winged_mutant', tag = 'WINGED' })
+    end })
+  table.insert(steps, { dur = 3.0, tick = shotAfter('winged-idle', 2.0), start = function() end })
+  local fx, fy = s[1] - at[1], s[2] - at[2]
+  local fn = math.sqrt(fx * fx + fy * fy)
+  fx, fy = fx / fn, fy / fn
+  local near = { at[1] + 3.4 * fx - 1.2 * fy, at[2] + 3.4 * fy + 1.2 * fx, at[3] }
+  local nearE = V.toEngine(near)
+  table.insert(steps, { dur = 3.0, tick = shotAfter('winged-close', 2.0), start = function()
+      teleportTo({ nearE[1], nearE[2], nearE[3] + 100 }, true, V.yawTowards(near, at) - math.rad(22))
+    end })
+  -- The rattle close up, standing: the wings at their height. At a quarter
+  -- speed, as each screenshot lands half a second or more after its
+  -- DATUM_SHOT, later than one 0.8 s rattle lasts.
+  table.insert(steps, { dur = 3.0, tick = shotAfter('winged-rattle-close', 0.3),
+    start = function() cmd('rattle', { speed = 0.25 }) end })
+  table.insert(steps, { dur = 0.5, start = function()
+      teleportTo({ stand[1], stand[2], stand[3] + 100 }, true, V.yawTowards(s, c))
+    end })
+  table.insert(steps, { dur = 6.0,
+    tick = function(st)
+      if not st.rattled and t - stepStart > 2.0 then st.rattled = true cmd('rattle', { speed = 0.25 }) end
+      if not st.shot and t - stepStart > 2.3 then st.shot = true print('DATUM_SHOT winged-rattle') end
+    end,
+    start = function() cmd('walk', { x = toE[1], y = toE[2], z = toE[3] }) end })
+  table.insert(steps, { dur = 0.1, start = function() cmd('report') end })
+  table.insert(steps, { dur = 0.5, start = function() cmd('remove') end })
+end
 -- M0b.1: the encounter. Runtime population across levels, then C1 on
 -- Medium: pursuit at the raised speed and a strike, a retreat when the player
 -- reaches the refuge, a stop at the tolerance edge, and the refuge's damage
@@ -1907,6 +1959,7 @@ local function kitSteps(steps)
 end
 collisionSteps(STEPS)
 antSteps(STEPS)
+wingedSteps(STEPS)
 kitSteps(STEPS)
 encounterSteps(STEPS)
 entryRecoverySteps(STEPS)

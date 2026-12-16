@@ -802,6 +802,24 @@ The campaign now runs from mission 1 through Relay Valley and the second basemen
   - Locally the run takes about 130 s after the load, so CI's limit for it is now 420 s.
 - **Unchanged.** The new-game run (BA01–BA06), the full probe and the Easy route are unchanged.
 
+## C2.4 Crooked-winged mutants (16 December 2026)
+
+Mission 3's second creature in the engine ([the old quarry](quarry.md#crooked-winged-mutants)), with its threat cue: the wing rattle.
+
+- **The model.** `tools/gen_winged.py` builds `ds_winged_mutant` from the ant's rig and poses (`gen_creature.py`), with a wasp-like body and two pairs of crooked wings ([model sheet](evidence/c2/winged-sheet.png)). Its creature record has the ant's stats. `tools/gen_valley.py` writes it into the addon with the sound record `ds_wing_rattle` (a new `SOUN` record in `tools/esm3.py`), and checks its contract: the seven groups, the hit key, the root-motion speeds and the wing bones.
+- **Blend masks for COLLADA go by bone name.** The rattle plays on the wings alone (blend mask `LeftArm + RightArm`) while the legs keep walking. The wings first hung from the clavicles under names of their own (`ForeWing_L` and so on), and the engine's source shows that cannot work. For a COLLADA model, OpenMW 0.51 splits each animation's channels between its four blend masks by a fixed list of biped bone names (`components/resource/keyframemanager.cpp`), not by the hierarchy as it does for NIF. A channel joins an arm mask only if its bone is named like a biped arm, in lower case once the engine has read underscores as spaces. So the wing bones borrow those names, and `gen_winged.verify` checks them against that list:
+  - `bip01_l_clavicle` is the root of each pair;
+  - `bip01_l_upperarm` is the forewing, and `bip01_l_forearm` its crooked panel;
+  - `bip01_l_hand` is the hind wing;
+  - the same four on the right.
+- **The cue.** `domain/creature.lua`'s `C.cue` says when a species cues: `RATTLE` for `winged-mutant` on the step a calm creature sights the Surveyor (`cmd.sighted`) and on each wind-up. `scripts/datum/creature.lua` plays the sound on the creature (`core.sound.playSound3d`). On sighting it also plays the `rattle` group on the arm masks at Scripted priority; in a wind-up, `attack1` already raises and rattles the wings. The encounter now spawns each patrol by its species (`RECORDS` in `encounter.lua`), ready for the quarry's R1 and R2 in C2.5.
+- **Probe.** The full probe spawns the winged mutant in Relay Valley after the ant and checks it (`DATUM_WINGED`, required by `omw_probe.sh`):
+  - its seven groups, the hit key and the record's speeds (`ready ok=true groups=7/7`);
+  - the rattle played over a walk, while the arms report `rattle` and the legs `walkforward` (`getActiveGroup`) and the creature moves on (1.5 m in one run);
+  - the sound record and its file. The probes run the engine without sound (`--no-sound`), so the check is that the record resolves to `sound/datum/wing_rattle.wav` with ranges 10 and 60 and that playing it raises no error.
+- **Screenshots lag.** Each probe screenshot lands half a second or more after its `DATUM_SHOT` line, later than one 0.8 s rattle lasts. Early captures showed the wings at rest for that reason. For its captures, the probe plays the rattle at a quarter speed ([capture](evidence/c2/winged-views.jpg): at rest, the rattle standing, and the rattle over a walk, mid-stride). `loops` does not help: it needs loop keys the group does not have.
+- **Unchanged.** The ant's checks, the routes and the campaign runs are unchanged. The engine still warns that it can find no `bip01 spine1` for either creature: neither has a torso mask, which they do not need.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

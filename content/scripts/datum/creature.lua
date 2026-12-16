@@ -1,4 +1,5 @@
--- Engine adapter for one mutant ant (M0b.1). Attached at runtime by
+-- Engine adapter for one creature (M0b.1): a mutant ant, or (C2.4) a
+-- crooked-winged mutant, which also rattles its wings (C.cue). Attached at runtime by
 -- encounter.lua with { patrolId, level, node, missionId } (C1.3b: the
 -- mission whose patrol it walks, kept in its save). It senses (positions, line of
 -- sight, damage), asks the pure domain (domain/creature.lua) what to do and
@@ -108,6 +109,25 @@ local function attack()
   })
 end
 
+-- C2.4: the threat cue (C.cue). The crooked-winged mutant's rattle: its
+-- sound record (tools/gen_audio.py, heard to 43 m) on the creature, and on
+-- sighting the `rattle` group on the wings alone (the arm blend masks: the
+-- wings hang from the clavicle bones), so it keeps walking or running. In a
+-- wind-up the attack's own animation rattles them.
+local RATTLE_SOUND = 'ds_wing_rattle'
+local WINGS = anim.BLEND_MASK.LeftArm + anim.BLEND_MASK.RightArm
+
+local function cue(c, windup)
+  if c ~= 'RATTLE' then return end
+  core.sound.playSound3d(RATTLE_SOUND, self)
+  if not windup and anim.hasGroup(self, 'rattle') then
+    I.AnimationController.playBlendedAnimation('rattle', {
+      startKey = 'start', stopKey = 'stop', priority = anim.PRIORITY.Scripted, blendMask = WINGS, autoDisable = true,
+    })
+  end
+  core.sendGlobalEvent('DatumCreatureCue', { id = patrolId, cue = c, windup = windup == true, object = self.object })
+end
+
 local function strike(player)
   player:sendEvent('Hit', {
     attacker = self.object, successful = true, strength = 1,
@@ -167,6 +187,7 @@ local function onUpdate(dt)
     standStill()
   end
   if cmd.strike and player then strike(player) end
+  cue(C.cue(def, patrolId, cmd), cmd.windup)
   if st.mode ~= before then
     report()
   end

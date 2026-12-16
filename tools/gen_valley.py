@@ -74,6 +74,7 @@ TEXTURE_SIZE = 256
 
 
 import gen_creature  # noqa: E402
+import gen_winged  # noqa: E402
 import gen_flora  # noqa: E402
 import gen_audio  # noqa: E402
 import gen_hud  # noqa: E402
@@ -497,6 +498,8 @@ def build_addon(fx, home, quarry):
     records += [esm3.stat(mid, gen_flora.model_path(mid)) for mid in gen_flora.MODELS]
     records += [esm3.stat(kid, gen_kit.model_path(kid)) for kid in gen_kit.MODELS]
     records.append(gen_creature.record(fx, UNITS_PER_METRE, esm3))
+    records.append(gen_winged.record(quarry.fx, UNITS_PER_METRE, esm3))
+    records += gen_audio.records(esm3)
     records += gen_tools.records(fx, esm3)
     # A03: the surveyors' bodies (tools/gen_body.py), each worn as clothing
     # over the template's skin once chosen (scripts/datum/protagonist.lua).
@@ -731,6 +734,10 @@ def outputs(fx):
         files[os.path.join(content, rel)] = data
     for rel, data in gen_creature.textures(png).items():
         files[os.path.join(content, rel)] = data
+    for rel, data in gen_winged.meshes(UNITS_PER_METRE, quarry.fx).items():
+        files[os.path.join(content, rel)] = data
+    for rel, data in gen_winged.textures(png).items():
+        files[os.path.join(content, rel)] = data
     for rel, data in gen_kit.meshes(UNITS_PER_METRE, fx).items():
         files[os.path.join(content, rel)] = data
     for rel, data in gen_kit.textures(png).items():
@@ -749,6 +756,8 @@ def outputs(fx):
     files[MAP_PATH] = build_map(fx, heights)
     if gen_creature.verify(fx):
         raise SystemExit(f"gen_valley: creature contract: {'; '.join(gen_creature.verify(fx))}")
+    if gen_winged.verify(quarry.fx):
+        raise SystemExit(f"gen_valley: winged mutant contract: {'; '.join(gen_winged.verify(quarry.fx))}")
     if gen_kit.verify(fx):
         raise SystemExit(f"gen_valley: antenna reference point off the fixture height in {gen_kit.verify(fx)}")
     count, (worst, worst_id), bad = verify(fx, addon)
