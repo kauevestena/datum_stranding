@@ -48,7 +48,15 @@
 #   --level LEVEL     with --mission1: run it on LEVEL (easy or medium; C1.6):
 #                     on Medium the woodlot's ant gives chase and loses the
 #                     surveyor in the meadow (TU05), and a knockout's restore
-#                     shows no panel again (TU07)
+#                     shows no panel again (TU07); with --quarry, likewise
+#   --quarry BASE     run the mission 3 probe instead (C2.5): a new game, then
+#                     the old quarry started from BASE (B31 or B32). On Easy
+#                     (the default) its survey: the setup in the refuge or the
+#                     open, the four marks' grades, the three clues and the
+#                     report with the mark not chosen (QU03 to QU05, QU08). On
+#                     --level medium its creatures: R1's wing rattle on
+#                     sighting and in a wind-up it dodges, F1, both kept out of
+#                     the refuge (QU06, QU07)
 #   --campaign        run the campaign probe instead (C1.5): a new game as the
 #                     game starts it, in mission 1, run to its report; the
 #                     hatch down to the basement, its lore and commission,
@@ -66,7 +74,7 @@
 # DATUM_* marker the probe promises is present and the domain self-test passed.
 set -euo pipefail
 
-usage() { sed -n '2,66p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,74p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 [ $# -ge 2 ] || usage
 package=""
 if [ "$1" = --package ]; then
@@ -75,7 +83,7 @@ else
   engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd)
 fi
 shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; mission1=0; m1level=""; campaign=0
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; mission1=0; m1level=""; campaign=0; quarry=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -92,6 +100,7 @@ while [ $# -gt 0 ]; do
     --mission1) mission1=1; shift ;;
     --level) m1level=$2; shift 2 ;;
     --campaign) campaign=1; shift ;;
+    --quarry) quarry=$2; shift 2 ;;
     --face) face=$(cd "$2" && pwd); shift 2 ;;
     --load) load=$2; shift 2 ;;
     *) usage ;;
@@ -191,7 +200,14 @@ fi
 if [ "$perf" = 1 ]; then
   sed -i 's/^content=probe.omwscripts$/content=perf.omwscripts/' "$out/config/openmw/openmw.cfg"
 fi
-[ -z "$m1level" ] || [ "$mission1" = 1 ] || { echo "--level needs --mission1"; exit 2; }
+[ -z "$m1level" ] || [ "$mission1" = 1 ] || [ -n "$quarry" ] || { echo "--level needs --mission1 or --quarry"; exit 2; }
+if [ -n "$quarry" ]; then
+  case "$quarry" in B31|B32) ;; *) usage ;; esac
+  case "${m1level:-easy}" in easy|medium) ;; *) usage ;; esac
+  sed -i 's/^content=probe.omwscripts$/content=quarry.omwscripts/' "$out/config/openmw/openmw.cfg"
+  mkdir -p "$out/stage/scripts"
+  echo "return { base = '$quarry', level = '${m1level:-easy}' }" > "$out/stage/scripts/quarry_config.lua"
+fi
 if [ "$mission1" = 1 ]; then
   sed -i 's/^content=probe.omwscripts$/content=mission1.omwscripts/' "$out/config/openmw/openmw.cfg"
   if [ -n "$m1level" ]; then
@@ -332,6 +348,7 @@ if [ -n "$package" ]; then
   [ "$perf" = 1 ] && probe_scripts=perf.omwscripts
   [ "$mission1" = 1 ] && probe_scripts=mission1.omwscripts
   [ "$campaign" = 1 ] && probe_scripts=campaign.omwscripts
+  [ -n "$quarry" ] && probe_scripts=quarry.omwscripts
   loaded=$(sed -n 's/.*Loading content file \(.*\)$/\1/p' "$log" | tr '\n' ' ')
   want="builtin.omwscripts template.omwgame datum.omwaddon datum.omwscripts $probe_scripts "
   echo "content:         $loaded"
@@ -459,6 +476,13 @@ if [ "$mission1" = 1 ]; then
     grep -q "DATUM_M1 done ok=true load=false " "$log" || { echo "MISSION 1 NOT COMPLETED"; exit 1; }
     grep -q "DATUM_CHECKPOINT autosave checkpoint=M1 ok=true" "$log" || { echo "MISSION 1 NOT SAVED"; exit 1; }
   fi
+  exit 0
+fi
+
+if [ -n "$quarry" ]; then
+  # C2.5: mission 3 from BASE, its survey on Easy or its creatures on Medium.
+  grep "DATUM_Q3 \|DATUM_CUE " "$log" || true
+  grep -q "DATUM_Q3 done ok=true base=$quarry level=${m1level:-easy} " "$log" || { echo "QUARRY PROBE FAILED: $quarry ${m1level:-easy}"; exit 1; }
   exit 0
 fi
 

@@ -19,7 +19,11 @@
 --   - the register opens the quarry's choice of base mark with both marks
 --     compared (QU02); closed without a choice, the stairs refuse;
 --   - B32 is chosen, and the stairs start the old quarry from it at its
---     spawn, at 13:00 (QU01).
+--     spawn, at 13:00 (QU01);
+--   - (C2.5) the quarry is surveyed on Easy from B32 and its report filed,
+--     with the unchosen B31 in it; closing its debrief takes the Surveyor
+--     home, the third visit with three missions delivered; the register
+--     holds no new commission, and the stairs say so and stay shut.
 local core = require('openmw.core')
 local self = require('openmw.self')
 local types = require('openmw.types')
@@ -228,6 +232,49 @@ local function loadSteps()
     check('quarry-setting', r.hour and math.abs(r.hour - 13.0) < 0.1 and c.stage == 'MISSION' and c.missionIndex == 3,
       ('hour=%.2f stage=%s index=%s'):format(r.hour or -1, tostring(c.stage), tostring(c.missionIndex)))
     shot('quarry')
+    events, accepted = {}, {}
+  end)
+  -- C2.5: the quarry from B32, the short way (no creatures on Easy).
+  local QB = quarry.baseCandidates[2].markM
+  add(2.0, function() go(QB, point('Q01', quarry)) end)
+  add(2.0, function() act() end)
+  add(quarry.base.setupSeconds + 2.0, nil, function() check('quarry-active', events.BASE_ACTIVE ~= nil) end)
+  for _, p in ipairs(quarry.points) do
+    add(2.0, function() go(p.markM, QB) end)
+    add(quarry.rover.dwellSeconds + 2.0, function() act() end, function()
+      check('observe-' .. p.id, accepted[p.id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
+    end)
+  end
+  add(2.0, function() go(QB, point('Q01', quarry)) end)
+  add(3.0, function() act() end, function() ask('quarry-report') end)
+  add(1.5, nil, function()
+    local r = report or {}
+    check('quarry-report', r.missionId == quarry.missionId and r.phase == 'REPORT' and r.completionPct == 100
+      and r.planningStatus == 'unchosen' and r.planningBase == 'B31' and r.goodCount == 4,
+      ('phase=%s planning=%s/%s good=%s'):format(tostring(r.phase), tostring(r.planningStatus),
+        tostring(r.planningBase), tostring(r.goodCount)))
+  end)
+  -- Home again once the debrief is closed: the third visit, and no commission.
+  add(6.0, nil, function() ask('home-3') end)
+  add(1.5, nil, function()
+    local r, c, jv = report or {}, camp(), journal()
+    check('home-3', inBasement(r) and c.stage == 'BASEMENT' and c.visits == 3 and c.delivered == 3
+      and c.bases['quarry-03'] == 'B32',
+      ('cell=%s stage=%s visits=%s delivered=%s'):format(tostring(r.cellId), tostring(c.stage), tostring(c.visits),
+        tostring(c.delivered)))
+    check('home-3-journal', jv.selected == 'commission' and keepsCampaign(jv.entries),
+      'selected=' .. tostring(jv.selected))
+    shot('home-3')
+  end)
+  -- The refusal's line shows for three seconds (domain/hud.lua): read it
+  -- within that.
+  add(1.0, function() use('stairs') end, function() ask('no-commission') end)
+  add(1.0, nil, function()
+    local r, c = report or {}, camp()
+    local hv = interfaces.DatumHud.view()
+    check('no-commission', inBasement(r) and c.stage == 'BASEMENT' and c.missionIndex == 3
+      and hv.messageKey == 'basement.none',
+      ('stage=%s index=%s message=%s'):format(tostring(c.stage), tostring(c.missionIndex), tostring(hv.messageKey)))
   end)
   add(2.0)   -- the capture, before the probe quits
 end
@@ -254,10 +301,14 @@ local function onFrame()
   -- The debrief (after the report, or reopened by the load) is closed; the
   -- protagonist window comes before any panel and is answered below. The
   -- choice window stays long enough for its capture and the key.
+  -- The hold restarts with each window: the choice window closes by itself,
+  -- and a time left over from it would close the next debrief unseen.
   if interfaces.UI.getMode() == 'Interface' and (loadedRun or #panels > 0) then
     debriefAt = debriefAt or core.getRealTime()
     local hold = (bv and bv.open) and 4.0 or 1.5
     if core.getRealTime() - debriefAt > hold then interfaces.UI.removeMode('Interface') debriefAt = nil end
+  elseif interfaces.UI.getMode() ~= 'Interface' then
+    debriefAt = nil
   end
   local P = interfaces.DatumProtagonist
   local v = P and P.view()
