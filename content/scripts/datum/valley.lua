@@ -48,14 +48,20 @@ end
 -- The ridge is a skyline guide and the domain-only range case is never placed,
 -- so neither is listed.
 function V.anchors(def)
-  local out = {}
-  local function add(id, p) out[#out + 1] = { id = id, enu = { p[1], p[2], p[3] } } end
+  local out, seen = {}, {}
+  local function add(id, p)
+    if seen[id] then return end
+    seen[id] = true
+    out[#out + 1] = { id = id, enu = { p[1], p[2], p[3] } }
+  end
   local lay = def.layout
   add('spawn', def.spawnM)
   add('checkpointSpawn', def.checkpointSpawnM)
   add(def.base.id, def.base.markM)
   for _, p in ipairs(def.points) do add(p.id, p.markM) end
   if def.planningAlternative then add(def.planningAlternative.id, def.planningAlternative.markM) end
+  -- The candidate base marks (mission 3): the one not chosen stands there too.
+  for _, c in ipairs(def.baseCandidates or {}) do add(c.id, c.markM) end
   if def.repeaterM then add('repeater', def.repeaterM) end
   for _, c in ipairs(def.clues) do add(c.id, c.positionM) end
   if lay.rockM then add('rock', lay.rockM.centerM) end
@@ -69,8 +75,9 @@ function V.anchors(def)
   end
   for k, n in ipairs(lay.spawnNodesM) do add('spawnNode' .. k, n) end
   for k, n in ipairs(lay.retreatNodesM) do add('retreat' .. k, n) end
-  -- Relay Valley's road and paths, and the home field's path (mission 1).
-  for _, name in ipairs({ 'roadM', 'shelteredPathM', 'weedCutPathM', 'finalLegM', 'repeaterPathM', 'pathM' }) do
+  -- Relay Valley's road and paths, the home field's path (mission 1) and the
+  -- quarry's haul road and ramp (mission 3).
+  for _, name in ipairs({ 'roadM', 'shelteredPathM', 'weedCutPathM', 'finalLegM', 'repeaterPathM', 'pathM', 'rampM' }) do
     for k, n in ipairs(lay[name] or {}) do add(name .. '.' .. k, n) end
   end
   return out
@@ -88,6 +95,20 @@ function V.views(def)
       { id = 'home-meadow', at = def.base.markM, towards = p.E02 },
       { id = 'home-woodlot', at = { 100, 104, 0 }, towards = { 150, 190, 0 } },
       { id = 'home-fence', at = { -22, -24, 0 }, towards = { -40, 20, 0 } },
+    }
+  end
+  if def.frameId == 'quarry-enu' then
+    -- Mission 3's old quarry (C2.3a): the haul road in, the yard to the
+    -- terraces, the ramp up, and the view back down from the rim mark.
+    local p = {}
+    for _, pt in ipairs(def.points) do p[pt.id] = pt.markM end
+    local rim
+    for _, c in ipairs(def.baseCandidates) do if c.place == 'rim' then rim = c.markM end end
+    return {
+      { id = 'quarry-road', at = def.spawnM, towards = def.clearing.centerM },
+      { id = 'quarry-yard', at = def.clearing.centerM, towards = p.Q02 },
+      { id = 'quarry-ramp', at = lay.rampM[2], towards = lay.rampM[4] },
+      { id = 'quarry-rim', at = rim, towards = def.clearing.centerM },
     }
   end
   local p = {}

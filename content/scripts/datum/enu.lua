@@ -20,10 +20,16 @@ E.VALLEY_ORIGIN = { 4096, 4096, 2048 }
 -- east of the valley's cells, at the same height above the water plane.
 E.HOME_ORIGIN = { 167936, 4096, 2048 }
 
+-- Engine position of the old quarry's ENU origin (B31's mark in the yard,
+-- mission 3, specs/quarry.md): the middle of exterior cell (32, 0), east of
+-- the home field's cells, at the same height above the water plane.
+E.QUARRY_ORIGIN = { 266240, 4096, 2048 }
+
 -- The origin of each mission frame (a definition's frameId).
 E.ORIGINS = {
   ['relay-valley-enu'] = E.VALLEY_ORIGIN,
   ['home-field-enu'] = E.HOME_ORIGIN,
+  ['quarry-enu'] = E.QUARRY_ORIGIN,
 }
 
 -- Engine exterior cell size in units.

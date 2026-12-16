@@ -18,6 +18,7 @@ local def = Current.default()
 local SETTING = {
   ['relay-01'] = { hour = 17.5, region = 'relay_valley', weather = 'foggy' },
   ['tutorial-01'] = { hour = 10.5, region = 'home_field', weather = 'clear' },
+  ['quarry-03'] = { hour = 13.0, region = 'old_quarry', weather = 'cloudy' },
 }
 local placed = false
 

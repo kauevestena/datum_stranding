@@ -71,6 +71,44 @@ Their difference is where they wait: on the rim and the terraces, the ground the
 
 They follow the [clue-writing rule](world-and-story.md#the-mystery): hints that the creatures were insects killed by poison, never the whole cause, which is mission 7's. "They come down off the rim" means on foot: nothing in the quarry flies.
 
+## Ground and engine placement
+
+`tools/gen_quarry.py` generates the quarry (seed 3307), and `tools/gen_valley.py` writes it into `content/datum.omwaddon` beside Relay Valley and the home field. It has its own block of exterior cells, x 30 to 35 and y −2 to 3, in the region `old_quarry`, always cloudy. The mission runs at 13:00 (`bootstrap.lua`). B31's mark, the ENU origin, is at `E.QUARRY_ORIGIN` (266240, 4096, 2048), the middle of cell (32, 0).
+
+The anchors stand at many heights, from the yard at 0 m to the rim at 22 m. The generator builds the ground in three layers:
+1. **A smooth surface through every anchor's height** (inverse-distance weights).
+2. **Terraces cut into it:** a 4 m bench every 4 m of height, with a steep riser. The terraces stay away from the anchors, the haul road, the ramp and the patrols' legs, so all of those remain walkable: the steepest patrol leg is 27°, and the ramp is 22°.
+3. **A flat pad at every anchor, and along the road and the ramp,** blended into the terraced ground.
+
+Past the map bounds, the land rises into the quarry's outer walls, about 40 m high.
+
+On the ground:
+- **The base marks:** both candidates' benchmarks, B31 in the yard and B32 on the rim.
+- **Survey marks** on Q01 to Q04, and the refuge's ring of 24 stakes.
+- **The three clue props** on their positions, activators named for their clues: the settling pond's sign, the foreman's log and the register stub.
+- **Buildings and dressing:**
+  - the crusher housing west of the yard;
+  - the sprayers' drums by the pond;
+  - stakes along the rim's edge;
+  - seeded boulders, dead trees and shrubs in the pit, clear of every pad, the road and the patrols;
+  - conifers on the outer walls.
+
+The ground textures:
+- the sunlit refuge;
+- gravel on the floor and the road;
+- mud around the pond;
+- bare rock on the risers;
+- weeds on the upper benches.
+
+The map backdrop is `textures/datum/map_quarry.png`. The node heights were adjusted where the ground between them would have been too steep:
+- retreat2 to 10 m beside the ramp;
+- retreat3 to 12 m beside T37;
+- T35 to 8 m.
+
+F1's first node moved to (75, 15, 3), off the ramp's embankment.
+
+The generator fails if any anchor is more than 0.1 m off its height. The engine probe checks the same 47 anchors on the engine's land (`DATUM_TERRAIN_QUARRY`) and captures four views of the quarry.
+
 ## Walkthrough and feature acceptance
 
 Unless a row says otherwise, run its check on Medium.
@@ -93,7 +131,8 @@ Mission 3 is built in milestone C2 of the [roadmap](roadmap.md#campaign-after-th
 
 - **C2.1 (this spec):** the definition with its two candidates and species, `domain/basechoice.lua`, the validation, the texts in both languages and the domain tests (QU03 and QU04's grades, the choice's comparison, apply and the unchosen mark).
 - **C2.2:** the choice in the domain and the engine's loading: the campaign record's chosen mark, the basement's comparison and the refusal to leave without a choice, the definition run from that mark, the debrief's unchosen mark (QU05's wording, `report.planning.unchosen`), and `baseId` through every engine script's mission switch and save. Mission 3 is listed in `Campaign.MISSIONS` with `built = false`, so the basement does not hand it over yet.
-- **C2.3:** the quarry ground in the engine, the register's choice on screen (QU02), and mission 3 joining the campaign (`built` removed), so the basement after Relay Valley hands it over (QU01).
+- **C2.3a:** the quarry ground in the engine (above).
+- **C2.3b:** the return from Relay Valley to the basement, the register's choice on screen (QU02), and mission 3 joining the campaign (`built` removed), so the basement after Relay Valley hands it over (QU01).
 - **C2.4:** the crooked-winged mutants: their asset, animations and the wing rattle (QU06).
 - **C2.5:** the engine probes for QU01 to QU08 and the campaign through mission 3.
 - **C2.6 and C2.7:** mission 4, its spec, definition, ground and probes.
