@@ -90,7 +90,7 @@ jobs:
       - name: The campaign from a new game to the basement (C1.5)
         run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out campaign-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 600 --campaign
       - name: The basement save loaded again (C1.5)
-        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out campaign-load-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 300 --campaign --load campaign-${{ matrix.locale }}/data/openmw/saves
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out campaign-load-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 420 --campaign --load campaign-${{ matrix.locale }}/data/openmw/saves
       # M6.7 (N03): the frame-time probe completes and reports. Software
       # rendering here: exit 3 (the target missed) is expected and accepted;
       # the measurement itself is the reference desktop's (M6.9).

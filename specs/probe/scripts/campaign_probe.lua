@@ -13,13 +13,20 @@
 --   - still in the basement, after the delivery;
 --   - the hatch delivers nothing more;
 --   - the stairs start Relay Valley at its spawn with the same surveyor and
---     level, its own briefing and the lore still in the journal (BA05).
+--     level, its own briefing and the lore still in the journal (BA05);
+--   - (C2.3b) Relay Valley is surveyed on Easy and its report filed; closing
+--     its debrief takes the Surveyor home to the basement, the second visit;
+--   - the register opens the quarry's choice of base mark with both marks
+--     compared (QU02); closed without a choice, the stairs refuse;
+--   - B32 is chosen, and the stairs start the old quarry from it at its
+--     spawn, at 13:00 (QU01).
 local core = require('openmw.core')
 local self = require('openmw.self')
 local types = require('openmw.types')
 local interfaces = require('openmw.interfaces')
 local home = require('domain.fixtures.tutorial_01')
 local relay = require('domain.fixtures.relay_01')
+local quarry = require('domain.fixtures.quarry_03')
 local Campaign = require('domain.campaign')
 
 local t = 0
@@ -38,8 +45,8 @@ local function check(label, ok, detail)
   log('check %s ok=%s %s', label, tostring(ok == true), detail or '')
   if ok ~= true then fails[#fails + 1] = label end
 end
-local function point(id)
-  for _, p in ipairs(home.points) do if p.id == id then return p.markM end end
+local function point(id, def)
+  for _, p in ipairs((def or home).points) do if p.id == id then return p.markM end end
 end
 local function ask(label) report = nil core.sendGlobalEvent('DatumM1Ask', { label = label }) end
 local function go(at, towards) core.sendGlobalEvent('DatumM1Teleport', { at = at, towards = towards }) end
@@ -54,6 +61,10 @@ local function has(list, id)
   return false
 end
 local function journal() return interfaces.DatumJournal.view() end
+-- C2.3b: the base mark to pick when the register's window opens, with its
+-- number key as a player would (nil: close it unchosen, as Esc would), and
+-- what the window showed.
+local pickBase, choiceSeen, choiceShot = nil, nil, false
 -- The journal still lists the first visit's lore, mission 1's sample report
 -- and its six panels.
 local function keepsCampaign(entries)
@@ -154,7 +165,71 @@ local function loadSteps()
     check('relay-journal', jv.entries[1] == 'briefing' and keepsCampaign(jv.entries) and not has(jv.entries, 'commission'),
       'entries=' .. table.concat(jv.entries, ','))
     shot('relay')
+    events, accepted = {}, {}
   end)
+  -- C2.3b: Relay Valley, the short way (no creatures on Easy).
+  local RB = relay.base.markM
+  add(2.0, function() go(RB, point('P01', relay)) end)
+  add(2.0, function() act() end)
+  add(relay.base.setupSeconds + 2.0, nil, function() check('relay-active', events.BASE_ACTIVE ~= nil) end)
+  for _, p in ipairs(relay.points) do
+    add(2.0, function() go(p.markM, RB) end)
+    add(relay.rover.dwellSeconds + 2.0, function() act() end, function()
+      check('observe-' .. p.id, accepted[p.id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
+    end)
+  end
+  add(2.0, function() go(RB, point('P01', relay)) end)
+  add(3.0, function() act() end, function() ask('relay-report') end)
+  add(1.5, nil, function()
+    local r = report or {}
+    check('relay-report', r.missionId == relay.missionId and r.phase == 'REPORT' and r.completionPct == 100,
+      'phase=' .. tostring(r.phase))
+  end)
+  -- The debrief opens by itself and is closed (onFrame): home, the second visit.
+  add(6.0, nil, function() ask('home') end)
+  add(1.5, nil, function()
+    local r, c, jv = report or {}, camp(), journal()
+    check('home', inBasement(r) and c.stage == 'BASEMENT' and c.visits == 2 and c.delivered == 2,
+      ('cell=%s stage=%s visits=%s delivered=%s'):format(tostring(r.cellId), tostring(c.stage), tostring(c.visits),
+        tostring(c.delivered)))
+    check('home-journal', jv.selected == 'commission' and keepsCampaign(jv.entries), 'selected=' .. tostring(jv.selected))
+    shot('home')
+  end)
+  -- QU02: the register's window compares the two marks; closed unchosen, the
+  -- stairs refuse.
+  add(3.0, function() pickBase = nil choiceSeen = nil use('register') end, function()
+    local v = choiceSeen or {}
+    local rows = v.rows or {}
+    check('choice-window', v.open == true and #rows == 2 and table.concat(v.ids or {}, ',') == 'B31,B32'
+      and rows[1]:find('B31', 1, true) ~= nil and rows[1]:find('33[.,]3') ~= nil
+      and rows[2]:find('B32', 1, true) ~= nil and rows[2]:find('24[.,]8') ~= nil,
+      'rows=' .. table.concat(rows, ' | '))
+  end)
+  add(3.0, function() use('stairs') end, function() ask('unchosen') end)
+  add(1.5, nil, function()
+    local r, c = report or {}, camp()
+    check('stairs-wait', inBasement(r) and c.stage == 'BASEMENT' and c.bases['quarry-03'] == nil,
+      ('stage=%s base=%s'):format(tostring(c.stage), tostring(c.bases and c.bases['quarry-03'])))
+  end)
+  add(3.0, function() pickBase = 'B32' use('register') end, function() ask('chosen') end)
+  add(1.5, nil, function()
+    local c = camp()
+    check('choice-made', c.bases['quarry-03'] == 'B32' and c.stage == 'BASEMENT',
+      'base=' .. tostring(c.bases and c.bases['quarry-03']))
+  end)
+  -- QU01: up the stairs to the quarry, from B32.
+  add(6.0, function() use('stairs') end, function() ask('quarry') end)
+  add(1.5, nil, function()
+    local r, c = report or {}, camp()
+    check('quarry', r.missionId == quarry.missionId and r.baseId == 'B32' and r.interior == false
+      and r.cellX and r.cellX >= 30 and r.cellX <= 35 and near(r.here, quarry.spawnM, 3.0) and r.phase == 'APPROACH',
+      ('mission=%s base=%s cell=%s,%s phase=%s'):format(tostring(r.missionId), tostring(r.baseId), tostring(r.cellX),
+        tostring(r.cellY), tostring(r.phase)))
+    check('quarry-setting', r.hour and math.abs(r.hour - 13.0) < 0.1 and c.stage == 'MISSION' and c.missionIndex == 3,
+      ('hour=%.2f stage=%s index=%s'):format(r.hour or -1, tostring(c.stage), tostring(c.missionIndex)))
+    shot('quarry')
+  end)
+  add(2.0)   -- the capture, before the probe quits
 end
 
 local built = false
@@ -165,11 +240,24 @@ end
 
 local journalOpen, debriefAt = nil, nil
 local function onFrame()
+  -- C2.3b: the register's base-mark window, read and answered (or left to
+  -- close unchosen below).
+  local BC = interfaces.DatumBaseChoice
+  local bv = BC and BC.view()
+  if bv and bv.open then
+    choiceSeen = choiceSeen or bv
+    if not choiceShot then choiceShot = true shot('choice') end
+    for i, id in ipairs(bv.ids) do
+      if id == pickBase then print('DATUM_KEY ' .. i) pickBase = nil end
+    end
+  end
   -- The debrief (after the report, or reopened by the load) is closed; the
-  -- protagonist window comes before any panel and is answered below.
+  -- protagonist window comes before any panel and is answered below. The
+  -- choice window stays long enough for its capture and the key.
   if interfaces.UI.getMode() == 'Interface' and (loadedRun or #panels > 0) then
     debriefAt = debriefAt or core.getRealTime()
-    if core.getRealTime() - debriefAt > 1.5 then interfaces.UI.removeMode('Interface') debriefAt = nil end
+    local hold = (bv and bv.open) and 4.0 or 1.5
+    if core.getRealTime() - debriefAt > hold then interfaces.UI.removeMode('Interface') debriefAt = nil end
   end
   local P = interfaces.DatumProtagonist
   local v = P and P.view()

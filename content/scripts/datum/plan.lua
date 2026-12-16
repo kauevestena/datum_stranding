@@ -326,6 +326,10 @@ local debriefOpened = false
 -- The debrief is due but another window is open (a theory panel): it opens
 -- once that closes.
 local debriefDue = false
+-- The debrief has been on screen since the last time no window was open:
+-- once all are closed, the campaign hears it was read (C2.3b), and after a
+-- later mission takes the Surveyor home.
+local debriefRead = false
 local bound = false
 local function bindDefaults()
   for id, b in pairs(BINDINGS) do
@@ -370,13 +374,21 @@ return {
       if debriefDue and I.UI.getMode() == nil then
         debriefDue = false
         I.UI.addMode('Interface', { windows = { 'Stats' } })
+      elseif showing == 'debrief' then
+        debriefRead = true
+      elseif debriefRead and I.UI.getMode() == nil then
+        debriefRead = false
+        core.sendGlobalEvent('DatumDebriefClosed', { missionId = def and def.missionId })
       end
     end,
   },
   eventHandlers = {
     DatumMissionSet = function(e)
       local nextDef = Current.load(e.missionId, e.baseId)
-      if nextDef and nextDef ~= def then useDefinition(nextDef) debriefOpened, debriefDue = false, false end
+      if nextDef and nextDef ~= def then
+        useDefinition(nextDef)
+        debriefOpened, debriefDue, debriefRead = false, false, false
+      end
     end,
     DatumPlan = function(e)
       plan = e
