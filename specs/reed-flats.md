@@ -101,8 +101,8 @@ Unless a row says otherwise, run its check on Medium.
 
 ## Delivery
 
-Mission 4 is built in milestone C2 of the [roadmap](roadmap.md#campaign-after-the-slice):
+Mission 4 was built in milestone C2 of the [roadmap](roadmap.md#campaign-after-the-slice):
 
 - **C2.6 (this spec):** the definition with its three candidates and species, the unchosen-mark rule for three candidates (`BC.unchosen`), the texts in both languages and the domain tests (`tests/flats_spec.lua`: the golden and base-choice cases, the ladder, the unchosen mark, a complete run from each mark with its debrief, and RF09). Mission 4 is listed in `Campaign.MISSIONS` with `built = false`, so the basement after the quarry does not hand it over yet.
 - **C2.7a (done):** the flats' ground in the engine: `tools/gen_flats.py` (the marsh, its pools and ditch, the props and their five meshes, `map_flats.png`), `E.FLATS_ORIGIN`, the 10:30 foggy setting, `DATUM_TERRAIN_FLATS` and four views.
-- **C2.7b:** mission 4 joining the campaign (`built` removed), and the probes for RF01 to RF08.
+- **C2.7b (done):** mission 4 joining the campaign after the quarry (`built` removed), and the probes for RF01 to RF08 ([results](openmw.md#c27b-into-the-reed-flats-16-december-2026)): `omw_probe.sh --flats B41|B42|B43 [--level medium]`, the campaign probe's `--load` run through the flats and home, and four `quarry` CI jobs for the flats. RF09 is `tests/flats_spec.lua`'s.

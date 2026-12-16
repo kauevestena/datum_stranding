@@ -57,6 +57,12 @@
 #                     --level medium its creatures: R1's wing rattle on
 #                     sighting and in a wind-up it dodges, F1, both kept out of
 #                     the refuge (QU06, QU07)
+#   --flats BASE      run the mission 4 probe instead (C2.7b), as --quarry: the
+#                     reed flats started from BASE (B41, B42 or B43). On Easy
+#                     its survey, with each reed bed on the causeway blocking
+#                     the way until cut (RF03 to RF05, RF08); on --level
+#                     medium W1's rattle and A1, both out of the refuge and
+#                     the water (RF07)
 #   --campaign        run the campaign probe instead (C1.5): a new game as the
 #                     game starts it, in mission 1, run to its report; the
 #                     hatch down to the basement, its lore and commission,
@@ -74,7 +80,7 @@
 # DATUM_* marker the probe promises is present and the domain self-test passed.
 set -euo pipefail
 
-usage() { sed -n '2,74p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,80p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 [ $# -ge 2 ] || usage
 package=""
 if [ "$1" = --package ]; then
@@ -83,7 +89,7 @@ else
   engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd)
 fi
 shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; mission1=0; m1level=""; campaign=0; quarry=""
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; mission1=0; m1level=""; campaign=0; quarry=""; qmission=quarry-03
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -100,7 +106,8 @@ while [ $# -gt 0 ]; do
     --mission1) mission1=1; shift ;;
     --level) m1level=$2; shift 2 ;;
     --campaign) campaign=1; shift ;;
-    --quarry) quarry=$2; shift 2 ;;
+    --quarry) quarry=$2; qmission=quarry-03; shift 2 ;;
+    --flats) quarry=$2; qmission=flats-04; shift 2 ;;
     --face) face=$(cd "$2" && pwd); shift 2 ;;
     --load) load=$2; shift 2 ;;
     *) usage ;;
@@ -200,13 +207,13 @@ fi
 if [ "$perf" = 1 ]; then
   sed -i 's/^content=probe.omwscripts$/content=perf.omwscripts/' "$out/config/openmw/openmw.cfg"
 fi
-[ -z "$m1level" ] || [ "$mission1" = 1 ] || [ -n "$quarry" ] || { echo "--level needs --mission1 or --quarry"; exit 2; }
+[ -z "$m1level" ] || [ "$mission1" = 1 ] || [ -n "$quarry" ] || { echo "--level needs --mission1, --quarry or --flats"; exit 2; }
 if [ -n "$quarry" ]; then
-  case "$quarry" in B31|B32) ;; *) usage ;; esac
+  case "$qmission:$quarry" in quarry-03:B31|quarry-03:B32|flats-04:B41|flats-04:B42|flats-04:B43) ;; *) usage ;; esac
   case "${m1level:-easy}" in easy|medium) ;; *) usage ;; esac
   sed -i 's/^content=probe.omwscripts$/content=quarry.omwscripts/' "$out/config/openmw/openmw.cfg"
   mkdir -p "$out/stage/scripts"
-  echo "return { base = '$quarry', level = '${m1level:-easy}' }" > "$out/stage/scripts/quarry_config.lua"
+  echo "return { mission = '$qmission', base = '$quarry', level = '${m1level:-easy}' }" > "$out/stage/scripts/quarry_config.lua"
 fi
 if [ "$mission1" = 1 ]; then
   sed -i 's/^content=probe.omwscripts$/content=mission1.omwscripts/' "$out/config/openmw/openmw.cfg"
@@ -480,9 +487,11 @@ if [ "$mission1" = 1 ]; then
 fi
 
 if [ -n "$quarry" ]; then
-  # C2.5: mission 3 from BASE, its survey on Easy or its creatures on Medium.
-  grep "DATUM_Q3 \|DATUM_CUE " "$log" || true
-  grep -q "DATUM_Q3 done ok=true base=$quarry level=${m1level:-easy} " "$log" || { echo "QUARRY PROBE FAILED: $quarry ${m1level:-easy}"; exit 1; }
+  # C2.5: mission 3 from BASE, its survey on Easy or its creatures on Medium;
+  # C2.7b: mission 4 likewise (DATUM_Q4).
+  q=DATUM_Q3; [ "$qmission" = flats-04 ] && q=DATUM_Q4
+  grep "$q \|DATUM_CUE " "$log" || true
+  grep -q "$q done ok=true base=$quarry level=${m1level:-easy} " "$log" || { echo "MISSION PROBE FAILED: $qmission $quarry ${m1level:-easy}"; exit 1; }
   exit 0
 fi
 

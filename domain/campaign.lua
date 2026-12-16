@@ -33,7 +33,7 @@ C.MISSIONS = {
     texts = { reportTitleKey = "report.quarry.title", closingKey = "story.quarry.closing" } },
   { id = "flats-04", number = 4, fixture = "flats_04", nameKey = "mission.flats.name",
     briefingKeys = { "story.briefing.greeting", "story.flats.briefing.body" },
-    texts = { reportTitleKey = "report.flats.title", closingKey = "story.flats.closing" }, built = false },
+    texts = { reportTitleKey = "report.flats.title", closingKey = "story.flats.closing" } },
 }
 
 -- What the basement visit after each mission reveals, in journal order

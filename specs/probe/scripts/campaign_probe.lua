@@ -22,8 +22,14 @@
 --     spawn, at 13:00 (QU01);
 --   - (C2.5) the quarry is surveyed on Easy from B32 and its report filed,
 --     with the unchosen B31 in it; closing its debrief takes the Surveyor
---     home, the third visit with three missions delivered; the register
---     holds no new commission, and the stairs say so and stay shut.
+--     home, the third visit with three missions delivered;
+--   - (C2.7b) the register opens the reed flats' choice with its three marks
+--     compared (RF02); B43 is chosen, and the stairs start the flats from it
+--     at its spawn, at 10:30 (RF01); they are surveyed on Easy from B43 and
+--     the report filed with the unchosen B42 in it (RF06); closing its
+--     debrief takes the Surveyor home, the fourth visit with four missions
+--     delivered; the register holds no new commission, and the stairs say so
+--     and stay shut.
 local core = require('openmw.core')
 local self = require('openmw.self')
 local types = require('openmw.types')
@@ -31,6 +37,7 @@ local interfaces = require('openmw.interfaces')
 local home = require('domain.fixtures.tutorial_01')
 local relay = require('domain.fixtures.relay_01')
 local quarry = require('domain.fixtures.quarry_03')
+local flats = require('domain.fixtures.flats_04')
 local Campaign = require('domain.campaign')
 
 local t = 0
@@ -266,13 +273,74 @@ local function loadSteps()
       'selected=' .. tostring(jv.selected))
     shot('home-3')
   end)
+  -- RF02: the register's window compares the flats' three marks.
+  add(3.0, function() pickBase = nil choiceSeen = nil use('register') end, function()
+    local v = choiceSeen or {}
+    local rows = v.rows or {}
+    check('flats-choice-window', v.open == true and #rows == 3 and table.concat(v.ids or {}, ',') == 'B41,B42,B43'
+      and rows[1]:find('B41', 1, true) ~= nil and rows[1]:find('36[.,]4') ~= nil
+      and rows[2]:find('B42', 1, true) ~= nil and rows[2]:find('33[.,]0') ~= nil
+      and rows[3]:find('B43', 1, true) ~= nil and rows[3]:find('29[.,]6') ~= nil,
+      'rows=' .. table.concat(rows, ' | '))
+  end)
+  add(3.0, function() pickBase = 'B43' use('register') end, function() ask('flats-chosen') end)
+  add(1.5, nil, function()
+    local c = camp()
+    check('flats-choice-made', c.bases['flats-04'] == 'B43' and c.stage == 'BASEMENT',
+      'base=' .. tostring(c.bases and c.bases['flats-04']))
+  end)
+  -- RF01: up the stairs to the reed flats, from B43.
+  add(6.0, function() use('stairs') end, function() ask('flats') end)
+  add(1.5, nil, function()
+    local r, c = report or {}, camp()
+    check('flats', r.missionId == flats.missionId and r.baseId == 'B43' and r.interior == false
+      and r.cellX and r.cellX >= 40 and r.cellX <= 45 and near(r.here, flats.spawnM, 3.0) and r.phase == 'APPROACH',
+      ('mission=%s base=%s cell=%s,%s phase=%s'):format(tostring(r.missionId), tostring(r.baseId), tostring(r.cellX),
+        tostring(r.cellY), tostring(r.phase)))
+    check('flats-setting', r.hour and math.abs(r.hour - 10.5) < 0.1 and c.stage == 'MISSION' and c.missionIndex == 4,
+      ('hour=%.2f stage=%s index=%s'):format(r.hour or -1, tostring(c.stage), tostring(c.missionIndex)))
+    shot('flats')
+    events, accepted = {}, {}
+  end)
+  -- The flats from B43, the short way (no creatures on Easy).
+  local FB = flats.baseCandidates[3].markM
+  add(2.0, function() go(FB, point('M01', flats)) end)
+  add(2.0, function() act() end)
+  add(flats.base.setupSeconds + 2.0, nil, function() check('flats-active', events.BASE_ACTIVE ~= nil) end)
+  for _, p in ipairs(flats.points) do
+    add(2.0, function() go(p.markM, FB) end)
+    add(flats.rover.dwellSeconds + 2.0, function() act() end, function()
+      check('observe-' .. p.id, accepted[p.id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
+    end)
+  end
+  add(2.0, function() go(FB, point('M01', flats)) end)
+  add(3.0, function() act() end, function() ask('flats-report') end)
+  add(1.5, nil, function()
+    local r = report or {}
+    check('flats-report', r.missionId == flats.missionId and r.phase == 'REPORT' and r.completionPct == 100
+      and r.planningStatus == 'unchosen' and r.planningBase == 'B42' and r.goodCount == 4,
+      ('phase=%s planning=%s/%s good=%s'):format(tostring(r.phase), tostring(r.planningStatus),
+        tostring(r.planningBase), tostring(r.goodCount)))
+  end)
+  -- Home again once the debrief is closed: the fourth visit, and no commission.
+  add(6.0, nil, function() ask('home-4') end)
+  add(1.5, nil, function()
+    local r, c, jv = report or {}, camp(), journal()
+    check('home-4', inBasement(r) and c.stage == 'BASEMENT' and c.visits == 4 and c.delivered == 4
+      and c.bases['quarry-03'] == 'B32' and c.bases['flats-04'] == 'B43',
+      ('cell=%s stage=%s visits=%s delivered=%s'):format(tostring(r.cellId), tostring(c.stage), tostring(c.visits),
+        tostring(c.delivered)))
+    check('home-4-journal', jv.selected == 'commission' and keepsCampaign(jv.entries),
+      'selected=' .. tostring(jv.selected))
+    shot('home-4')
+  end)
   -- The refusal's line shows for three seconds (domain/hud.lua): read it
   -- within that.
   add(1.0, function() use('stairs') end, function() ask('no-commission') end)
   add(1.0, nil, function()
     local r, c = report or {}, camp()
     local hv = interfaces.DatumHud.view()
-    check('no-commission', inBasement(r) and c.stage == 'BASEMENT' and c.missionIndex == 3
+    check('no-commission', inBasement(r) and c.stage == 'BASEMENT' and c.missionIndex == 4
       and hv.messageKey == 'basement.none',
       ('stage=%s index=%s message=%s'):format(tostring(c.stage), tostring(c.missionIndex), tostring(hv.messageKey)))
   end)
