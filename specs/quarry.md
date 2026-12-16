@@ -148,5 +148,5 @@ Mission 3 is built in milestone C2 of the [roadmap](roadmap.md#campaign-after-th
 - **C2.3a:** the quarry ground in the engine (above).
 - **C2.3b (done):** the return from Relay Valley to the basement once its debrief is closed, the register's choice window (QU02), and mission 3 joining the campaign (`built` removed), so the basement after Relay Valley hands it over and the stairs lead into the quarry from the chosen mark (QU01). The campaign probe's `--load` run plays this through ([results](openmw.md#c23b-into-the-quarry-16-december-2026)).
 - **C2.4 (done):** the crooked-winged mutants: their asset, animations and the wing rattle, as built [above](#crooked-winged-mutants). In the engine, the probe checks its seven groups and the rattle over a walk ([results](openmw.md#c24-crooked-winged-mutants-16-december-2026)). QU06 on the quarry's ground is C2.5's.
-- **C2.5:** the engine probes for QU01 to QU08 and the campaign through mission 3.
+- **C2.5 (done):** the engine probes for QU01 to QU08 and the campaign through mission 3: `omw_probe.sh --quarry B31|B32 [--level medium]` and the campaign probe's `--load` run home from the quarry ([results](openmw.md#c25-mission-3-probes-16-december-2026)). QU09 is a domain test of both string tables.
 - **C2.6 and C2.7:** mission 4, its spec, definition, ground and probes.

@@ -6,6 +6,10 @@
 -- C1.6 (--level medium): where the ants have stood all along (TU05: never on
 -- ground brighter than their tolerance), their modes, the lure that puts the
 -- surveyor in front of the woodlot's ant, and hits for the knockout.
+-- C2.5 (--quarry): each observation's grade, the planning comparison, the
+-- clue props activated by the surveyor, whether the surveyor stands in the
+-- refuge, each creature's species, record and heights, its modes and threat
+-- cues passed on to the player side as they come.
 local types = require('openmw.types')
 local world = require('openmw.world')
 local util = require('openmw.util')
@@ -13,18 +17,20 @@ local I = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
 local P = require('domain.perils')
+local M = require('domain.mission')
 
 local function player() return world.players[1] end
 
 -- Every ant's track since the mission was set: samples, those on ground its
 -- level forbids, the brightest sunlight stood in, the nearest it came to B00.
 local modes = {}
-local track = { samples = 0, bright = 0, maxSun = nil, minBaseM = nil, def = nil }
+local cues = {}
+local track = { samples = 0, bright = 0, maxSun = nil, minBaseM = nil, def = nil, heights = {}, refugeM = nil }
 local function trackAnts()
   if not (I.DatumEncounter and I.DatumMission) then return end
   local def = I.DatumMission.definition()
   if track.def ~= def.missionId then
-    track = { samples = 0, bright = 0, maxSun = nil, minBaseM = nil, def = def.missionId }
+    track = { samples = 0, bright = 0, maxSun = nil, minBaseM = nil, def = def.missionId, heights = {}, refugeM = nil }
   end
   -- Only the ants of the mission running: at the switch from the new game's
   -- Relay Valley, its ants are still out for a moment.
@@ -43,6 +49,15 @@ local function trackAnts()
       if not track.maxSun or P.sunRank(def, sun) > P.sunRank(def, track.maxSun) then track.maxSun = sun end
       local d = math.sqrt((X[1] - def.base.markM[1]) ^ 2 + (X[2] - def.base.markM[2]) ^ 2)
       if not track.minBaseM or d < track.minBaseM then track.minBaseM = d end
+      -- C2.5: the lowest and highest each creature stood, how far it walked,
+      -- and the nearest any came to the refuge's centre.
+      local h = track.heights[id] or { lo = X[3], hi = X[3], walked = 0, last = X }
+      h.lo, h.hi = math.min(h.lo, X[3]), math.max(h.hi, X[3])
+      h.walked = h.walked + math.sqrt((X[1] - h.last[1]) ^ 2 + (X[2] - h.last[2]) ^ 2)
+      h.last = X
+      track.heights[id] = h
+      local r = math.sqrt((X[1] - def.clearing.centerM[1]) ^ 2 + (X[2] - def.clearing.centerM[2]) ^ 2)
+      if not track.refugeM or r < track.refugeM then track.refugeM = r end
     end
   end
 end
@@ -53,7 +68,12 @@ local function antView(def)
     if ant:isValid() then
       local X = V.toEnu({ ant.position.x, ant.position.y, ant.position.z }, def)
       local yaw = ant.rotation:getYaw()
-      out[#out + 1] = { id = id, at = X, mode = modes[id] or 'patrol', front = { math.sin(yaw), math.cos(yaw) } }
+      local rec = types.Creature.record(ant.recordId)
+      local h = track.heights[id]
+      out[#out + 1] = { id = id, at = X, mode = modes[id] or 'patrol', front = { math.sin(yaw), math.cos(yaw) },
+                        species = P.species(def, id), record = ant.recordId,
+                        canFly = rec and rec.canFly, canWalk = rec and rec.canWalk,
+                        lo = h and h.lo, hi = h and h.hi, walked = h and h.walked }
     end
   end
   table.sort(out, function(a, b) return a.id < b.id end)
@@ -86,6 +106,17 @@ local function report(e)
   local r = state and state.report
   if r then
     out.completionPct, out.fenceM, out.planning = r.completionPct, r.fenceLine and r.fenceLine.lengthM, r.planning ~= nil
+    -- C2.5: the fence's worst H, the clues, and the comparison's mark.
+    out.fenceWorstHMm = r.fenceLine and r.fenceLine.worstHMm
+    out.cluesFound, out.cluesTotal, out.goodCount = r.cluesFound, r.cluesTotal, r.goodCount
+    if r.planning then
+      out.planningStatus, out.planningBase, out.planningGood = r.planning.status, r.planning.baseId, r.planning.goodCount
+    end
+  end
+  -- C2.5: each observation's grade and H.
+  out.points = {}
+  for id, o in pairs(state and state.observations or {}) do
+    out.points[id] = { class = o.class, H = o.H, baseId = o.baseId }
   end
   local pl = player()
   if pl then
@@ -104,7 +135,10 @@ local function report(e)
   end
   -- C1.6: the ants now and their track, the player's health and rounds.
   out.antList = antView(def)
-  out.track = { samples = track.samples, bright = track.bright, maxSun = track.maxSun, minBaseM = track.minBaseM }
+  out.track = { samples = track.samples, bright = track.bright, maxSun = track.maxSun, minBaseM = track.minBaseM,
+                refugeM = track.refugeM }
+  out.cues = cues
+  if out.here then out.protected = M.isProtected(def, out.here) end
   if pl then
     out.health = types.Actor.stats.dynamic.health(pl).current
     out.rounds = types.Actor.inventory(pl):countOf('ds_pistol_round')
@@ -131,6 +165,27 @@ local function lure(e)
   player():sendEvent('DatumM1Lured', { placed = placed })
 end
 
+-- C2.5: the surveyor activates a clue's prop, as E on it does.
+local function activate(e)
+  local def = I.DatumMission.definition()
+  local pl = player()
+  for _, k in ipairs(def.clues) do
+    if k.id == e.clueId then
+      -- The prop stands in the clue's cell, the player's or a neighbour.
+      local p = V.toEngine(k.positionM, def)
+      local cx, cy = ENU.cellOf(p)
+      for _, o in ipairs(world.getExteriorCell(cx, cy):getAll(types.Activator)) do
+        local X = V.toEnu({ o.position.x, o.position.y, o.position.z }, def)
+        if math.abs(X[1] - k.positionM[1]) < 0.5 and math.abs(X[2] - k.positionM[2]) < 0.5 then
+          o:activateBy(pl)
+          return
+        end
+      end
+    end
+  end
+  print('DATUM_Q3 no prop for ' .. tostring(e.clueId))
+end
+
 -- TU07: a creature's hit on the surveyor, from the first ant.
 local function hit(e)
   local pl = player()
@@ -147,6 +202,19 @@ return {
   engineHandlers = { onUpdate = trackAnts },
   eventHandlers = {
     DatumM1Teleport = teleport, DatumM1Ask = report, DatumM1Lure = lure, DatumM1Hit = hit,
-    DatumCreatureMode = function(e) modes[e.id] = e.mode end,
+    DatumM1Activate = activate,
+    DatumCreatureMode = function(e)
+      if modes[e.id] ~= e.mode then
+        local pl = player()
+        if pl then pl:sendEvent('DatumM1Mode', { id = e.id, mode = e.mode, object = e.object }) end
+      end
+      modes[e.id] = e.mode
+    end,
+    -- C2.5: each threat cue, kept in order and passed on.
+    DatumCreatureCue = function(e)
+      cues[#cues + 1] = { id = e.id, cue = e.cue, windup = e.windup }
+      local pl = player()
+      if pl then pl:sendEvent('DatumM1Cue', { id = e.id, cue = e.cue, windup = e.windup }) end
+    end,
   },
 }

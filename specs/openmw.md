@@ -820,6 +820,30 @@ Mission 3's second creature in the engine ([the old quarry](quarry.md#crooked-wi
 - **Screenshots lag.** Each probe screenshot lands half a second or more after its `DATUM_SHOT` line, later than one 0.8 s rattle lasts. Early captures showed the wings at rest for that reason. For its captures, the probe plays the rattle at a quarter speed ([capture](evidence/c2/winged-views.jpg): at rest, the rattle standing, and the rattle over a walk, mid-stride). `loops` does not help: it needs loop keys the group does not have.
 - **Unchanged.** The ant's checks, the routes and the campaign runs are unchanged. The engine still warns that it can find no `bip01 spine1` for either creature: neither has a torso mask, which they do not need.
 
+## C2.5 Mission 3 probes (16 December 2026)
+
+Mission 3 is played through in the engine, from each candidate base mark and with its creatures, and the campaign runs from the basement through the quarry and home again ([the old quarry](quarry.md#walkthrough-and-feature-acceptance); [captures](evidence/c2/quarry-runs.jpg): B31's debrief, B32's setup in the open in pt-BR, R1's chase on Medium, and home after the quarry).
+
+- **The quarry probe.** `omw_probe.sh --quarry B31|B32 [--level medium]` swaps in `quarry.omwscripts`: `scripts/quarry.lua` for the player and the mission 1 probe's global helper, `scripts/mission1_global.lua`. A new game starts in Relay Valley, and the probe starts `quarry-03` from the given mark (`DatumStartMission` with its `baseId`). It requires `DATUM_Q3 done ok=true`. The global helper now also reports the fence's worst H, the clues found, the planning comparison, each point's class and H, the creatures' species, records and the heights they have walked, and the threat cues. It activates a clue's prop as E does (`DatumM1Activate`).
+- **Easy, from B31 (QU03, QU05, QU08).** The spawn is in cell (32, −1) at 13:00, and the base is set up in the refuge. Q01 GOOD (H 18.6 mm), Q02 USABLE (33.3), Q03 GOOD (16.2), Q04 USABLE (31.0), each within 0.5 mm of `baseChoiceCases`. The fence's worst H is 33.3 mm.
+  - K31 to K33 activated: each is added to the journal, and the report reads clues 3/3.
+  - The debrief, titled `report.quarry.title`, names B32 as the mark not chosen with its 4 FIX points (`report.planning.unchosen`), and shows no lost-mark line.
+- **Easy, from B32, in pt-BR (QU04).** The base is set up in the open. All four marks are GOOD, the fence's worst H is 24.8 mm, and the debrief names B31 with its 2 FIX points.
+- **Medium, from B31 (QU06, QU07).** R1 is a `ds_winged_mutant` and F1 a `ds_mutant_ant`, and neither can fly (`canFly` false).
+  - **Patrols.** Over 20 s after the setup, R1 walked about 80 m between heights of 17.8 and 20.7 m (the terraces and the rim), and F1 about 110 m below 8 m (the pit floor).
+  - **R1's chase.** The Surveyor stands in front of R1: it rattles on sighting (cue `RATTLE`, no wind-up), then again in its wind-up. The blow is dodged at under 2 m (1.7 to 1.8 m in local runs), with health unchanged (100/100). Back in the refuge the chase ends (`lost`, then `retreat`).
+  - **F1's chase.** F1 gives chase with no cue and is lost in the refuge the same way.
+  - **Refuge.** No creature ever stood in the refuge or on ground brighter than its tolerance; the nearest came within 47 m.
+- **The campaign through mission 3.** The campaign probe's `--load` run goes on past the choice:
+  - **The quarry.** From B32: the setup, the four marks and the report (100 %, planning unchosen B31, 4 GOOD).
+  - **Home a third time.** Once its debrief is closed, the Surveyor is taken down to the basement: visit 3, three missions delivered, the journal at the commission, B32 kept in the campaign record.
+  - **No commission yet.** The stairs then refuse with `basement.none` (`NOT_BUILT`).
+- **A probe timing fix.** The probe closes each `Interface` window after a hold. Its timer was left set by the choice window, which closes by itself, so the next debrief was closed in the frame it opened, before the engine ever showed it, and the Surveyor stayed in the quarry. The timer is now cleared whenever no `Interface` window is open.
+  - **Why it closed unseen.** `I.UI.getMode()` reads the Lua mode stack at once, but the engine applies a mode change later (`_setUiModeStack` queues an action). A removal queued in the same frame cancels the push.
+  - **Reading the refusal.** The refusal line shows for three seconds (`HUD.MESSAGE_SECONDS`), so the probe now reads it within that.
+- **CI.** A `quarry` job runs B31 on Easy in English, B32 on Easy in pt-BR and B31 on Medium in English. The probe job's limit rises to 35 minutes for the longer campaign run.
+- **Unchanged.** The full probe, the routes, mission 1's runs and the new-game campaign run are unchanged.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

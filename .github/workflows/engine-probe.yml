@@ -37,7 +37,7 @@ jobs:
   # One job per locale: each full probe takes about nine minutes of wall time.
   probe:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -86,7 +86,9 @@ jobs:
       # C1.5: a new game starts the campaign at mission 1; after its report the
       # Surveyor goes down the hatch to the basement (lore, journal, register,
       # the BASEMENT autosave) and up the stairs to Relay Valley. The basement
-      # save, the newest, is then loaded again and must still be the basement.
+      # save, the newest, is then loaded again and must still be the basement;
+      # from it, Relay Valley, the base-mark choice and the quarry are played
+      # through and the Surveyor goes home a third time (C2.3b, C2.5).
       - name: The campaign from a new game to the basement (C1.5)
         run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out campaign-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 600 --campaign
       - name: The basement save loaded again (C1.5)
@@ -183,6 +185,60 @@ jobs:
             reload-*/*.png
             version-*/boot.log
             version-*/*.png
+
+  # C2.5: mission 3, the old quarry, played from each candidate base mark on
+  # Easy (QU03, QU04, QU05, QU08), and on Medium from B31 with the crooked-
+  # winged mutant and the ground ant on patrol (QU06, QU07).
+  quarry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - base: B31
+            level: easy
+            locale: en
+          - base: B32
+            level: easy
+            locale: pt_BR
+          - base: B31
+            level: medium
+            locale: en
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Mesa (software OpenGL/EGL) and Git LFS
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri libgl1 libglx-mesa0 git-lfs xvfb imagemagick xdotool
+      - name: Cache engine and template
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/omw
+          key: omw-0.51.0-${{ env.OPENMW_SHA256 }}-${{ env.SUITE_REV }}
+      - name: Fetch the pinned engine and template
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/omw" && cd "$RUNNER_TEMP/omw"
+          if [ ! -x openmw-0.51.0-Linux-64Bit/openmw ]; then
+            curl -fsSL -o openmw.tar.gz "$OPENMW_URL"
+            echo "$OPENMW_SHA256  openmw.tar.gz" | sha256sum -c -
+            tar xzf openmw.tar.gz && rm openmw.tar.gz
+          fi
+          if [ ! -f example-suite/game_template/data/template.omwgame ]; then
+            git clone -q "$SUITE_URL" example-suite
+            git -C example-suite checkout -q "$SUITE_REV"
+            git -C example-suite lfs pull --include "game_template/**"
+          fi
+          echo "$TEMPLATE_SHA256  example-suite/game_template/data/template.omwgame" | sha256sum -c -
+      - name: The quarry from ${{ matrix.base }} on ${{ matrix.level }} (${{ matrix.locale }})
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out quarry-${{ matrix.base }}-${{ matrix.level }} --locale ${{ matrix.locale }} --display xvfb --seconds 420 --quarry ${{ matrix.base }} --level ${{ matrix.level }}
+      - name: Keep the log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quarry-${{ matrix.base }}-${{ matrix.level }}-${{ matrix.locale }}-log
+          path: |
+            quarry-*/boot.log
+            quarry-*/*.png
 
   # M6.1 (N01): the distributable slice. Builds the package, unpacks its
   # archive somewhere else, checks its manifest and plays the Easy route on

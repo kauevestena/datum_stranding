@@ -196,3 +196,36 @@ describe("the crooked-winged mutants' rattle (C2.4)", function()
     assert.is_nil(CR.CUES["mutant-ant"])
   end)
 end)
+
+describe("mission 3's texts (QU09)", function()
+  local L = dofile("tools/check_l10n.lua")
+  local function strings(lang)
+    local f = assert(io.open("content/l10n/DS/" .. lang .. ".yaml", "rb"))
+    local entries = L.parse(f:read("*a"), lang)
+    f:close()
+    return entries
+  end
+  -- Every text the quarry shows: its name, briefing, closing and report
+  -- title, the register's choice window and the three clues.
+  local function missionText(key)
+    return key:match("%.quarry%.") or key:match("^basechoice%.") or key:match("^story%.clue%.K3%d%.")
+  end
+
+  it("names neither the Surveyor nor Kauê, nor explains the Waking or sunlight, in either language", function()
+    local banned = { "Luan", "Kauê", "Kaue", "pollut", "poison", "polui", "venen", "envenen", "why sunlight",
+                     "por que o sol", "the Waking", "o Despertar" }
+    for _, lang in ipairs({ "en", "pt_BR" }) do
+      local t, seen = strings(lang), 0
+      for key, value in pairs(t) do
+        if missionText(key) then
+          seen = seen + 1
+          for _, word in ipairs(banned) do
+            assert.is_falsy(value:lower():find(word:lower(), 1, true), lang .. " " .. key .. " mentions " .. word)
+          end
+        end
+      end
+      -- name, briefing, closing, report title, 8 choice-window keys, 6 clue keys
+      assert.are.equal(18, seen, lang .. " mission 3 keys")
+    end
+  end)
+end)
