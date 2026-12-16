@@ -63,10 +63,11 @@ end
 -- M0a.2: the generated land honours every fixture anchor (world layout content checks).
 local TERRAIN_TOLERANCE_M = 0.1
 -- C1.3a: the home field of mission 1 too, in its own cells (DATUM_TERRAIN_HOME);
--- C2.3a: and mission 3's old quarry (DATUM_TERRAIN_QUARRY).
+-- C2.3a: and mission 3's old quarry (DATUM_TERRAIN_QUARRY); C2.7a: and
+-- mission 4's reed flats (DATUM_TERRAIN_FLATS).
 local function terrainCheck()
   for _, item in ipairs({ { 'DATUM_TERRAIN', 'relay_01' }, { 'DATUM_TERRAIN_HOME', 'tutorial_01' },
-                          { 'DATUM_TERRAIN_QUARRY', 'quarry_03' } }) do
+                          { 'DATUM_TERRAIN_QUARRY', 'quarry_03' }, { 'DATUM_TERRAIN_FLATS', 'flats_04' } }) do
     local def = require('domain.fixtures.' .. item[2])
     local worst, worstId, bad, n = 0, '-', {}, 0
     for _, a in ipairs(V.anchors(def)) do

@@ -25,11 +25,18 @@ E.HOME_ORIGIN = { 167936, 4096, 2048 }
 -- the home field's cells, at the same height above the water plane.
 E.QUARRY_ORIGIN = { 266240, 4096, 2048 }
 
+-- Engine position of the reed flats' ENU origin (B41's mark by the fishing
+-- hut, mission 4, specs/reed-flats.md): the middle of exterior cell (42, 0),
+-- east of the quarry's cells, only 84 units (1.2 m) above the water plane,
+-- so the flats' open water is the engine's own.
+E.FLATS_ORIGIN = { 348160, 4096, 84 }
+
 -- The origin of each mission frame (a definition's frameId).
 E.ORIGINS = {
   ['relay-valley-enu'] = E.VALLEY_ORIGIN,
   ['home-field-enu'] = E.HOME_ORIGIN,
   ['quarry-enu'] = E.QUARRY_ORIGIN,
+  ['flats-enu'] = E.FLATS_ORIGIN,
 }
 
 -- Engine exterior cell size in units.

@@ -127,6 +127,36 @@ describe("the basement and the new game (C1.5)", function()
     assert.are.equal(4, #V.views(quarry))
   end)
 
+  it("puts the reed flats in their own frame, just above the water plane, with the causeway among its anchors (C2.7a)", function()
+    local flats = require("domain.fixtures.flats_04")
+    local b = V.toEngine(flats.base.markM, flats)
+    assert.are.same(E.FLATS_ORIGIN, b)
+    assert.are.same({ 42, 0 }, { E.cellOf(b) })
+    -- Low enough that the pools show the engine's water, high enough that
+    -- every mark, clue and walked node stays dry.
+    assert.is_true(E.FLATS_ORIGIN[3] > 0 and E.FLATS_ORIGIN[3] < 2 * E.UNITS_PER_METRE)
+    local seen, n = {}, 0
+    for _, a in ipairs(V.anchors(flats)) do
+      assert.is_nil(seen[a.id], a.id)
+      seen[a.id] = a.enu
+      n = n + 1
+      assert.is_true(V.toEngine(a.enu, flats)[3] > 0, a.id .. " above the water")
+    end
+    -- tools/gen_flats.py anchors() lists the same 52.
+    assert.are.equal(52, n)
+    assert.are.same({ 150, 128, 0.5 }, seen.B43)
+    assert.are.same({ 150, 128, 0.5 }, seen["causewayM.5"])
+    for _, id in ipairs({ "B41", "B42", "M01", "M04", "K41", "K43", "BR41", "BR42", "T48", "W1.1", "A2.3",
+                          "retreat3", "pathM.1" }) do
+      assert.is_not_nil(seen[id], id)
+    end
+    local C = require("scripts.datum.current")
+    local count = 0
+    for _ in ipairs(V.anchors(C.load("flats-04", "B43"))) do count = count + 1 end
+    assert.are.equal(52, count)
+    assert.are.equal(4, #V.views(flats))
+  end)
+
   it("loads a mission from its chosen base mark, the same table each time (C2.2)", function()
     local C = require("scripts.datum.current")
     local plain = C.load("quarry-03")
