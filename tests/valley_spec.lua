@@ -101,6 +101,32 @@ describe("the basement and the new game (C1.5)", function()
     assert.are.equal("tutorial-01", C.fromSave({ missionId = "tutorial-01" }).missionId)
   end)
 
+  it("puts the old quarry in its own frame, with both candidate marks among its anchors (C2.3a)", function()
+    local quarry = require("domain.fixtures.quarry_03")
+    local b = V.toEngine(quarry.base.markM, quarry)
+    assert.are.same(E.QUARRY_ORIGIN, b)
+    assert.are.same({ 32, 0 }, { E.cellOf(b) })
+    local seen, n = {}, 0
+    for _, a in ipairs(V.anchors(quarry)) do
+      assert.is_nil(seen[a.id], a.id)
+      seen[a.id] = a.enu
+      n = n + 1
+    end
+    -- tools/gen_quarry.py anchors() lists the same 47.
+    assert.are.equal(47, n)
+    assert.are.same({ 95, 105, 20 }, seen.B32)
+    assert.are.same({ 95, 105, 20 }, seen["rampM.4"])
+    for _, id in ipairs({ "B31", "Q01", "Q04", "K31", "K33", "T35", "R1.1", "F1.1", "retreat2", "pathM.1" }) do
+      assert.is_not_nil(seen[id], id)
+    end
+    -- Run from the rim, the yard mark is still placed, once.
+    local C = require("scripts.datum.current")
+    local count = 0
+    for _ in ipairs(V.anchors(C.load("quarry-03", "B32"))) do count = count + 1 end
+    assert.are.equal(47, count)
+    assert.are.equal(4, #V.views(quarry))
+  end)
+
   it("loads a mission from its chosen base mark, the same table each time (C2.2)", function()
     local C = require("scripts.datum.current")
     local plain = C.load("quarry-03")

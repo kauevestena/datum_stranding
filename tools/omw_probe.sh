@@ -500,6 +500,7 @@ done
 grep -q 'DATUM_DOMAIN ok=true' "$log" || { echo "DOMAIN SELF-TEST FAILED"; status=1; }
 grep -q 'DATUM_TERRAIN ok=true' "$log" || { echo "TERRAIN CHECK FAILED"; status=1; }
 grep -q 'DATUM_TERRAIN_HOME ok=true' "$log" || { echo "HOME FIELD TERRAIN CHECK FAILED"; status=1; }
+grep -q 'DATUM_TERRAIN_QUARRY ok=true' "$log" || { echo "QUARRY TERRAIN CHECK FAILED"; status=1; }
 grep -q 'DATUM_SPAWN ok=true' "$log" || { echo "NEW GAME DID NOT START AT THE ENTRY SPAWN"; status=1; }
 grep -q 'DATUM_PROBE .*weather=foggy hour=17\.5' "$log" || { echo "NOT A FOGGY LATE AFTERNOON"; status=1; }
 grep -q 'DATUM_PROBE .*thirdPerson=true shoulder=true ' "$log" || { echo "THE GAME DID NOT START IN THIRD PERSON OVER THE SHOULDER"; status=1; }
