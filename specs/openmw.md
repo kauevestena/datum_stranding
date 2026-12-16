@@ -788,6 +788,20 @@ Mission 3's ground ([the old quarry](quarry.md#ground-and-engine-placement)) is 
 
   The HUD is still Relay Valley's mission, as the home field's was in C1.3a. From these viewpoints the terraces read more as rolling ground than as crisp benches, which is left for the art pass. The full probe is otherwise unchanged: EXIT 0 with its usual eight expected refusals.
 
+## C2.3b Into the quarry (16 December 2026)
+
+The campaign now runs from mission 1 through Relay Valley and the second basement visit into mission 3 ([the basement](basement.md#the-visit), [the old quarry](quarry.md#the-choice-of-base)).
+
+- **The way home.** In a campaign begun at mission 1, every mission after the first goes home once its debrief is closed (`Campaign.returnsHome`). `plan.lua` sends `DatumDebriefClosed` when no window is left open after the debrief was on screen. `campaign.lua` then delivers the mission and takes the Surveyor down, as the hatch does after mission 1. A standalone slice, begun at Relay Valley, still ends at its report: the regular probe and the routes are unchanged.
+- **The choice window.** In the basement the register opens `scripts/datum/basechoice.lua` when the next commission offers candidate marks. It shows one row per mark from `BC.compare`, with the commission's name in the title. Rows are picked by click or number key, and Esc closes the window unchosen. The choice goes to the campaign script (`DatumChooseBase`, `Campaign.chooseBase`). The stairs refuse without one (`basement.choose`) and otherwise start the quarry from the chosen mark.
+- **Mission 3 joins the campaign.** `built = false` is gone from `Campaign.MISSIONS`, so after Relay Valley the register hands the quarry over. After the quarry, no commission is built yet.
+- **Probe.** The campaign probe's `--load` run now continues past Relay Valley's start:
+  - It surveys Relay Valley on Easy (no creatures) and files the report. The debrief opens by itself and is closed, and the Surveyor stands in `ds_basement`: visit 2, two missions delivered, the journal at the commission (BA07).
+  - The register opens the window with B31 (2 of 4 FIX, fence worst H 33.3 mm, in the light) and B32 (4 of 4 FIX, 24.8 mm, in the open), in both languages ([capture](evidence/c2/basechoice.jpg), beside the arrival in the quarry). Closed unchosen, the stairs refuse (`CHOOSE_BASE`).
+  - Opened again, the window takes the 2 key through xdotool, as a player would press it, and B32 is chosen. The stairs start `quarry-03` from B32 in cell (32, −1) at the quarry's spawn at 13:00 (BA08, QU01, QU02).
+  - Locally the run takes about 130 s after the load, so CI's limit for it is now 420 s.
+- **Unchanged.** The new-game run (BA01–BA06), the full probe and the Easy route are unchanged.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

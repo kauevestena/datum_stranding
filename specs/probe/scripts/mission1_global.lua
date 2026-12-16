@@ -1,7 +1,8 @@
 -- C1.3b mission 1 probe, global side (tools/omw_probe.sh --mission1): moves
 -- the surveyor for the player side, and reports what only the global
 -- scripts know: the mission's definition, the deployed base, the report,
--- and (C1.5, --campaign) the campaign record and the player's cell.
+-- and (C1.5, --campaign) the campaign record and the player's cell, with
+-- (C2.3b) the base mark the mission runs from and the one chosen for mission 3.
 -- C1.6 (--level medium): where the ants have stood all along (TU05: never on
 -- ground brighter than their tolerance), their modes, the lure that puts the
 -- surveyor in front of the woodlot's ant, and hits for the knockout.
@@ -72,7 +73,7 @@ local function report(e)
   local def = I.DatumMission.definition()
   local state = I.DatumMission.state()
   local station = I.DatumMission.station()
-  local out = { label = e.label, missionId = def.missionId, frameId = def.frameId,
+  local out = { label = e.label, missionId = def.missionId, frameId = def.frameId, baseId = def.base.id,
                 phase = state and state.phase or 'none', base = state and state.base.state or 'none',
                 observations = state and state.observationCount or 0, level = state and state.difficulty or 'none',
                 encounter = I.DatumEncounter and I.DatumEncounter.missionId() or 'none',
@@ -98,7 +99,8 @@ local function report(e)
   local c = I.DatumCampaign and I.DatumCampaign.record()
   if c then
     out.campaign = { stage = c.stage, missionIndex = c.missionIndex, visits = c.visits, lore = #c.lore,
-                     theory = #c.theory, delivered = #c.completed }
+                     theory = #c.theory, delivered = #c.completed,
+                     bases = c.bases and { ['quarry-03'] = c.bases['quarry-03'] } or {} }
   end
   -- C1.6: the ants now and their track, the player's health and rounds.
   out.antList = antView(def)

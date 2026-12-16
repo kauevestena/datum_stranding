@@ -28,7 +28,7 @@ C.MISSIONS = {
   { id = "relay-01", number = 2, fixture = "relay_01", nameKey = "mission.name",
     briefingKeys = { "story.briefing.greeting", "story.briefing.body" },
     texts = { reportTitleKey = "report.title", closingKey = "story.closing" } },
-  { id = "quarry-03", number = 3, fixture = "quarry_03", nameKey = "mission.quarry.name", built = false,
+  { id = "quarry-03", number = 3, fixture = "quarry_03", nameKey = "mission.quarry.name",
     briefingKeys = { "story.briefing.greeting", "story.quarry.briefing.body" },
     texts = { reportTitleKey = "report.quarry.title", closingKey = "story.quarry.closing" } },
 }
@@ -172,6 +172,14 @@ function C.deliver(camp, state)
     { type = "BASEMENT_ENTERED", visit = camp.visits, missionId = current.id },
     { type = "LORE_REVEALED", ids = revealed },
   } }
+end
+
+-- Whether filing the current mission's report takes the Surveyor home to
+-- the basement once its debrief is read (C2.3b): every mission after the
+-- first, in a campaign begun at mission 1. Mission 1 goes down by the hatch
+-- in the home field; a standalone slice (begun later) ends at its report.
+function C.returnsHome(camp)
+  return camp.stage == "MISSION" and (camp.startIndex or 1) == 1 and camp.missionIndex > 1
 end
 
 -- What the basement shows on this visit: the mission just delivered with its

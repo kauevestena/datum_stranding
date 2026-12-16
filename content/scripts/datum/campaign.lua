@@ -4,8 +4,11 @@
 -- A new game starts the campaign at the start mission (scripts/datum/start.lua).
 -- After mission 1's report the hatch in the home field's yard delivers the
 -- mission once and takes the Surveyor down; the journal opens at What we
--- know. The register shows the next commission; the stairs start it
--- (DatumStartMission), with the campaign's protagonist and level.
+-- know. After a later mission's report, closing its debrief takes the
+-- Surveyor home the same way (C2.3b, Campaign.returnsHome). The register
+-- shows the next commission, and its base-mark choice when it offers one
+-- (scripts/datum/basechoice.lua); the stairs start it (DatumStartMission),
+-- with the campaign's protagonist, level and chosen mark.
 --
 -- The record is saved here. A save without one, from before the campaign,
 -- continues as the standalone slice of the mission it holds: the record is
@@ -58,16 +61,10 @@ local function toBasement(p)
     onGround = true, rotation = util.transform.rotateZ(math.rad(B.arrivalYawDeg)) })
 end
 
--- The hatch: shut before the report; after it, the delivery and the way down.
-local function hatch(p)
+-- The delivery of the mission just reported and the way down; the journal
+-- opens at the lore this visit reveals, or else at the next commission.
+local function descend(p, state)
   local c = ensure()
-  if c.stage == 'BASEMENT' then toBasement(p) return true end
-  local state = I.DatumMission.state()
-  if not state or not state.report then
-    message(p, 'basement.shut')
-    print('DATUM_CAMPAIGN hatch shut')
-    return false
-  end
   local r = Campaign.deliver(c, state)
   print(('DATUM_CAMPAIGN deliver ok=%s reason=%s visit=%d mission=%s'):format(tostring(r.ok), tostring(r.reason),
     c.visits, state.missionId))
@@ -78,21 +75,74 @@ local function hatch(p)
   Campaign.noteTheory(c, I.DatumMission.theoryShown())
   toBasement(p)
   sendCampaign(p)
-  local first = c.lore[1]
+  local first = nil
   for _, e in ipairs(r.events) do
     if e.type == 'LORE_REVEALED' and e.ids[1] then first = e.ids[1] end
   end
-  if first then p:sendEvent('DatumJournalOpen', { entry = 'lore.' .. first }) end
+  p:sendEvent('DatumJournalOpen', { entry = first and ('lore.' .. first) or 'commission' })
   return true
 end
 
--- The register: the next commission, in the journal.
+-- The hatch: shut before the report; after it, the delivery and the way down.
+local function hatch(p)
+  local c = ensure()
+  if c.stage == 'BASEMENT' then toBasement(p) return true end
+  local state = I.DatumMission.state()
+  if not state or not state.report then
+    message(p, 'basement.shut')
+    print('DATUM_CAMPAIGN hatch shut')
+    return false
+  end
+  return descend(p, state)
+end
+
+-- Home after a later mission: once its debrief has been read and closed.
+local function home(p)
+  local c = ensure()
+  if not Campaign.returnsHome(c) then return false end
+  local state = I.DatumMission.state()
+  if not state or not state.report then return false end
+  print('DATUM_CAMPAIGN home mission=' .. tostring(state.missionId))
+  message(p, 'basement.home')
+  return descend(p, state)
+end
+
+-- The base-mark choice of the next commission, for the register's window.
+local function sendChoice(p, open)
+  local view = Campaign.basement(ensure())
+  if not (view and view.choice) then return false end
+  local rows = {}
+  for _, r in ipairs(view.choice) do
+    rows[#rows + 1] = { id = r.id, place = r.place, protected = r.protected, good = r.goodCount,
+                        count = #r.points, h = r.fenceWorstHMm }
+  end
+  p:sendEvent('DatumBaseChoice', { open = open, rows = rows, chosen = view.chosenBaseId, nameKey = view.nextNameKey })
+  return true
+end
+
+-- The register: the next commission's base-mark choice when it offers one,
+-- else the commission in the journal.
 local function register(p)
   local c = ensure()
   if c.stage ~= 'BASEMENT' then return false end
   sendCampaign(p)
+  local choice = sendChoice(p, true)
+  if not choice then p:sendEvent('DatumJournalOpen', { entry = 'commission' }) end
+  print(('DATUM_CAMPAIGN register next=%s choice=%s'):format(tostring(Campaign.next(c) and Campaign.next(c).id),
+    tostring(choice)))
+  return true
+end
+
+-- A base mark picked in the register's window.
+local function chooseBase(p, baseId)
+  local c = ensure()
+  local r = Campaign.chooseBase(c, baseId)
+  print(('DATUM_CAMPAIGN choose ok=%s reason=%s base=%s'):format(tostring(r.ok), tostring(r.reason), tostring(baseId)))
+  sendChoice(p, false)
+  if not r.ok then return false end
+  sendCampaign(p)
+  p:sendEvent('DatumHudMessage', { key = 'basechoice.chosen', args = { base = baseId } })
   p:sendEvent('DatumJournalOpen', { entry = 'commission' })
-  print('DATUM_CAMPAIGN register next=' .. tostring(Campaign.next(c) and Campaign.next(c).id))
   return true
 end
 
@@ -103,7 +153,7 @@ local function stairs(p)
   print(('DATUM_CAMPAIGN leave ok=%s reason=%s mission=%s'):format(tostring(r.ok), tostring(r.reason),
     Campaign.current(c).id))
   if not r.ok then
-    message(p, 'basement.none')
+    message(p, r.reason == 'CHOOSE_BASE' and 'basement.choose' or 'basement.none')
     return false
   end
   core.sendGlobalEvent('DatumStartMission', { missionId = Campaign.current(c).id,
@@ -150,6 +200,16 @@ return {
     DatumBasementUse = function(e)
       local p, use = player(), USE[e.what]
       if p and use then use(p) end
+    end,
+    -- The player's script: a base mark picked in the register's window.
+    DatumChooseBase = function(e)
+      local p = player()
+      if p then chooseBase(p, e.baseId) end
+    end,
+    -- The player's script: the debrief has been read and closed.
+    DatumDebriefClosed = function()
+      local p = player()
+      if p then home(p) end
     end,
   },
 }

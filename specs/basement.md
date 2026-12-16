@@ -18,21 +18,24 @@ The hub between missions ([world and story](world-and-story.md#the-white-dovers-
 ## The visit
 
 1. **Down.** Before the report is filed, the hatch is shut: the action key shows *Finish the survey first* (`basement.shut`). After the report it opens. Taking it delivers the mission (`Campaign.deliver`), once, and the Surveyor goes down to the foot of the stairs. Delivery stores the report, and the debrief stays readable on Tab.
-2. **What we know.** On arrival the journal opens at **What we know** (`journal.lore`). It holds the entries this visit revealed, then those of earlier visits, in campaign order. The first visit adds seven: the Waking, sunlight, Carbolife, every metre, "No names, no weaknesses", surveyors and the satellites' twilight. The theory panels and the sample report of the missions played stay under **Theory**.
-3. **The commission.** The register table opens the next commission: the next mission's name and its briefing (`basement.commission`, the next mission's `briefingKeys`). When no next mission is built, the register says so (`basement.none`). From mission 3 the register also offers the commission's candidate base marks to choose between, and the stairs wait for the choice ([the old quarry](quarry.md#the-choice-of-base)).
+   - **Home from a later mission.** Every mission after the first ends far from the settlement. Once its report is filed and its debrief read and closed, the Surveyor makes their way home (`basement.home`): the same delivery, once, to the foot of the stairs (`Campaign.returnsHome`, C2.3b). The player's script `plan.lua` tells the campaign when the debrief closes (`DatumDebriefClosed`). A save made after the report reopens the debrief on load, and closing it goes home the same way.
+2. **What we know.** On arrival the journal opens at **What we know** (`journal.lore`), or at the next commission when the visit reveals nothing new. It holds the entries this visit revealed, then those of earlier visits, in campaign order. The first visit adds seven: the Waking, sunlight, Carbolife, every metre, "No names, no weaknesses", surveyors and the satellites' twilight. The theory panels and the sample report of the missions played stay under **Theory**.
+3. **The commission.** The register table opens the next commission: the next mission's name and its briefing (`basement.commission`, the next mission's `briefingKeys`). When no next mission is built, the register says so (`basement.none`). From mission 3 the register opens the commission's candidate base marks instead, compared in a window of their own (`scripts/datum/basechoice.lua`); the stairs wait for the choice ([the old quarry](quarry.md#the-choice-of-base)).
+   - **The choice window.** One row per candidate, with its setup (in the light or in the open), its GOOD count and its fence worst H (`basechoice.row`). The player clicks a row or presses its number. Esc closes the window without a choice, and the stairs then say *Choose the base mark at the register first* (`basement.choose`).
+   - **After the choice.** The HUD names the chosen mark (`basechoice.chosen`), and the journal opens at the commission. Using the register again reopens the window with the choice highlighted, and a new pick replaces it, until the Surveyor leaves.
 4. **Up.** The stairs take the Surveyor up to the next mission (`Campaign.leaveBasement`). The mission starts with the campaign's protagonist and level, at its spawn, at its own hour and weather, with its briefing on the pack. When no next mission is built, the stairs say so too and nothing happens.
 
 ## New game and the standalone slice
 
 - **A new game starts the campaign at mission 1.** The Surveyor starts on the home field's path, and the protagonist window and the briefing come first.
 - **Mission 1 complete.** The hatch delivers it, and the basement's stairs lead to Relay Valley.
-- **Relay Valley complete.** In the campaign, its delivery at B01 ends the built campaign with its debrief. The visit after it comes with mission 3 ([roadmap](roadmap.md), C2).
-- **The standalone slice.** The mission a new game starts in is named by `scripts/datum/start.lua`: `tutorial-01` in the game. A data directory loaded after the game can replace that file. The engine probes for Relay Valley (the regular probe, the routes and the package) load `specs/probe/standalone/` for this, so that their new game starts in Relay Valley. The campaign record then starts at Relay Valley, as `Campaign.new { startMissionId }` allows.
+- **Relay Valley complete.** In the campaign, its report at B01 and its debrief come first. Closing the debrief takes the Surveyor home to the basement, the second visit, whose register offers the old quarry's two base marks. The stairs lead up into the quarry from the chosen mark. After the quarry, the register has no new commission until mission 4 is built ([roadmap](roadmap.md), C2).
+- **The standalone slice.** The mission a new game starts in is named by `scripts/datum/start.lua`: `tutorial-01` in the game. A data directory loaded after the game can replace that file. The engine probes for Relay Valley (the regular probe, the routes and the package) load `specs/probe/standalone/` for this, so that their new game starts in Relay Valley. The campaign record then starts at Relay Valley, as `Campaign.new { startMissionId }` allows. Such a slice still ends at its own report and debrief: only a campaign begun at mission 1 goes home.
 - **Saves.** The campaign record is saved by the global script `scripts/datum/campaign.lua`. A save without one, made before C1.5, continues as the standalone slice of the mission it holds.
 
 ## Acceptance
 
-TU01 and TU08 in the [measurement tutorial](measurement-tutorial.md#walkthrough-and-feature-acceptance) cover the start and the first visit. In the engine (`omw_probe.sh --campaign`):
+TU01 and TU08 in the [measurement tutorial](measurement-tutorial.md#walkthrough-and-feature-acceptance) cover the start and the first visit. In the engine (`omw_probe.sh --campaign`; BA07 and BA08 in its `--load` run):
 
 | ID | Check |
 | --- | --- |
@@ -42,3 +45,5 @@ TU01 and TU08 in the [measurement tutorial](measurement-tutorial.md#walkthrough-
 | BA04 · Commission | The register shows Relay Valley's name and briefing. |
 | BA05 · Up | The stairs start Relay Valley at its road spawn, with the same protagonist and level, and its own briefing in the journal. |
 | BA06 · Saves | A save made in the basement loads back in the basement, after the delivery, with no second delivery. |
+| BA07 · Home | After Relay Valley's report, closing its debrief takes the Surveyor down to `ds_basement`: the second visit, the second delivery, the journal at the commission, the lore and theory kept. |
+| BA08 · Choice | The register opens the quarry's two marks (QU02). Closed without a choice, the stairs refuse; with B32 chosen, they start the old quarry from B32 at its spawn at 13:00 (QU01). |

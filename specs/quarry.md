@@ -32,7 +32,7 @@ Before setting out the Surveyor chooses the base mark. The register lists both c
 
 Both choices complete the mission: USABLE points are accepted. The choice is the trade-off Relay Valley's [planning comparison](field-mission.md#walkthrough-and-feature-acceptance) only described: precision against safety. The rules:
 
-- The choice is made at the basement's register, before the mission is loaded (`Campaign.chooseBase`). It can be changed until the Surveyor leaves the basement, and the stairs refuse to lead up until a mark is chosen (`CHOOSE_BASE`). The campaign record keeps it (`bases`, by mission), so a reload keeps it; it cannot be changed in the field.
+- The choice is made at the basement's register, before the mission is loaded (`Campaign.chooseBase`). The register opens it in a window of its own, one row per candidate as `BC.compare` gives it, picked with the mouse or the row's number ([the basement](basement.md#the-visit)). It can be changed until the Surveyor leaves the basement, and the stairs refuse to lead up until a mark is chosen (`CHOOSE_BASE`). The campaign record keeps it (`bases`, by mission), so a reload keeps it; it cannot be changed in the field.
 - The engine loads the mission from the chosen mark (`Current.load(missionId, baseId)`, the same table each time). `DatumStartMission` and `DatumMissionSet` carry `baseId` beside `missionId`, and every script saves both.
 - The mission runs from the chosen mark (`BC.apply`): its id, mark and registered coordinates take the base's place, and the base keeps its radii, setup time and range. The checkpoint spawn stays in the refuge either way.
 - The debrief's planning comparison names the mark not chosen (`planningAlternative.status = "unchosen"`), with its grades, instead of a lost mark.
@@ -132,7 +132,7 @@ Mission 3 is built in milestone C2 of the [roadmap](roadmap.md#campaign-after-th
 - **C2.1 (this spec):** the definition with its two candidates and species, `domain/basechoice.lua`, the validation, the texts in both languages and the domain tests (QU03 and QU04's grades, the choice's comparison, apply and the unchosen mark).
 - **C2.2:** the choice in the domain and the engine's loading: the campaign record's chosen mark, the basement's comparison and the refusal to leave without a choice, the definition run from that mark, the debrief's unchosen mark (QU05's wording, `report.planning.unchosen`), and `baseId` through every engine script's mission switch and save. Mission 3 is listed in `Campaign.MISSIONS` with `built = false`, so the basement does not hand it over yet.
 - **C2.3a:** the quarry ground in the engine (above).
-- **C2.3b:** the return from Relay Valley to the basement, the register's choice on screen (QU02), and mission 3 joining the campaign (`built` removed), so the basement after Relay Valley hands it over (QU01).
+- **C2.3b (done):** the return from Relay Valley to the basement once its debrief is closed, the register's choice window (QU02), and mission 3 joining the campaign (`built` removed), so the basement after Relay Valley hands it over and the stairs lead into the quarry from the chosen mark (QU01). The campaign probe's `--load` run plays this through ([results](openmw.md#c23b-into-the-quarry-16-december-2026)).
 - **C2.4:** the crooked-winged mutants: their asset, animations and the wing rattle (QU06).
 - **C2.5:** the engine probes for QU01 to QU08 and the campaign through mission 3.
 - **C2.6 and C2.7:** mission 4, its spec, definition, ground and probes.
