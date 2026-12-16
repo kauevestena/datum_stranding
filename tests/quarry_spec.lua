@@ -208,6 +208,7 @@ describe("mission 3's texts (QU09)", function()
   -- Every text the quarry shows: its name, briefing, closing and report
   -- title, the register's choice window and the three clues.
   local function missionText(key)
+    if key:match("^basechoice%.place%.") then return key == "basechoice.place.yard" or key == "basechoice.place.rim" end
     return key:match("%.quarry%.") or key:match("^basechoice%.") or key:match("^story%.clue%.K3%d%.")
   end
 

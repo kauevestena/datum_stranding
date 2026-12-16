@@ -54,10 +54,27 @@ function BC.compare(def)
   return out
 end
 
+-- The candidate the debrief compares with the one chosen: of the others, the
+-- one with the most GOOD points, then the better fence worst H, then the
+-- first in register order (specs/reed-flats.md#the-choice-of-base). With two
+-- candidates it is simply the other one.
+function BC.unchosen(def, id)
+  local best = nil
+  for _, row in ipairs(BC.compare(def)) do
+    if row.id ~= id then
+      if not best or row.goodCount > best.goodCount
+        or (row.goodCount == best.goodCount and row.fenceWorstHMm < best.fenceWorstHMm) then
+        best = row
+      end
+    end
+  end
+  return best and BC.find(def, best.id) or nil
+end
+
 -- The definition as run from candidate `id`: its base mark and registered
 -- coordinates take the base's place (the base keeps its radii, setup time
 -- and range), and the debrief's planning comparison is the candidate not
--- chosen. Returns nil and a reason for an unknown candidate.
+-- chosen (BC.unchosen). Returns nil and a reason for an unknown candidate.
 function BC.apply(def, id)
   local chosen = BC.find(def, id)
   if not chosen then return nil, "UNKNOWN_BASE" end
@@ -65,12 +82,8 @@ function BC.apply(def, id)
   out.base.id, out.base.markM, out.base.registeredM = chosen.id, U.deepcopy(chosen.markM), U.deepcopy(chosen.registeredM)
   out.chosenBaseId = chosen.id
   if BC.offersChoice(def) then
-    for _, c in ipairs(BC.candidates(def)) do
-      if c.id ~= chosen.id then
-        out.planningAlternative = { id = c.id, markM = U.deepcopy(c.markM), status = "unchosen" }
-        break
-      end
-    end
+    local c = BC.unchosen(def, chosen.id)
+    out.planningAlternative = { id = c.id, markM = U.deepcopy(c.markM), status = "unchosen" }
   end
   return out
 end
