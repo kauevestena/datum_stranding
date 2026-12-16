@@ -34,6 +34,9 @@ C.MISSIONS = {
   { id = "flats-04", number = 4, fixture = "flats_04", nameKey = "mission.flats.name",
     briefingKeys = { "story.briefing.greeting", "story.flats.briefing.body" },
     texts = { reportTitleKey = "report.flats.title", closingKey = "story.flats.closing" } },
+  { id = "watchpost-05", number = 5, fixture = "watchpost_05", nameKey = "mission.watchpost.name", built = false,
+    briefingKeys = { "story.briefing.greeting", "story.watchpost.briefing.body" },
+    texts = { reportTitleKey = "report.watchpost.title", closingKey = "story.watchpost.closing" } },
 }
 
 -- What the basement visit after each mission reveals, in journal order
@@ -45,6 +48,7 @@ C.LORE = {
   ["relay-01"] = {},
   ["quarry-03"] = {},
   ["flats-04"] = {},
+  ["watchpost-05"] = { "FLASH_DRIVE" },
 }
 
 C.STAGES = { MISSION = true, BASEMENT = true }
