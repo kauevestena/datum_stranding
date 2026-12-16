@@ -1,4 +1,8 @@
-"""Generated sound cues (M4b.3). Called by tools/gen_valley.py.
+"""Generated sound cues (M4b.3, C2.4). Called by tools/gen_valley.py.
+
+C2.4: the crooked-winged mutant's wing rattle (specs/quarry.md#crooked-winged-mutants),
+mono, played on the creature in 3D through its sound record (RATTLE_RECORD),
+whose range carries it farther than the creatures see.
 
 The hunch's directional hiss (specs/controls-and-hud.md#feedback-states): a
 short breath of noise, pre-panned in HUNCH_DIRECTIONS directions, because a
@@ -64,5 +68,52 @@ def hiss(k):
     return wav_stereo(left, right)
 
 
+def wav_mono(samples):
+    frames = b"".join(struct.pack("<h", v) for v in samples)
+    fmt = struct.pack("<HHIIHH", 1, 1, RATE, RATE * 2, 2, 16)
+    return (b"RIFF" + struct.pack("<I", 36 + len(frames)) + b"WAVE" + b"fmt " + struct.pack("<I", 16) + fmt
+            + b"data" + struct.pack("<I", len(frames)) + frames)
+
+
+RATTLE_SECONDS = 0.8
+RATTLE_HZ = 7.5          # the wings' beat: each beat a burst of clatter
+BUZZ_HZ = 118.0          # the strained buzz under it
+RATTLE_RECORD = "ds_wing_rattle"
+# The sound record's ranges, in the engine's sound units: full volume within
+# min * fAudioMinDistanceMult (20 units), silent beyond max *
+# fAudioMaxDistanceMult (50 units), so 200 units (2.9 m) and 3000 units (43 m),
+# past the creatures' sight (25 m on Medium, 35 m on Hard).
+RATTLE_RANGE = (10, 60)
+
+
+def rattle():
+    """A failed take-off: a strained, rasping buzz under bursts of dry clatter,
+    one each wing beat, swelling in and dying away."""
+    n = int(RATE * RATTLE_SECONDS)
+    raw = noise(n, seed=5323)
+    out, ph, y = [], 0.0, 0.0
+    for i in range(n):
+        t = i / RATE
+        env = min(1.0, t / 0.06) * min(1.0, (RATTLE_SECONDS - t) / 0.18)
+        # The buzz: a sawtooth wobbling in pitch as the wings strain.
+        ph += (BUZZ_HZ + 14.0 * math.sin(2 * math.pi * 3.0 * t)) / RATE
+        saw = 2.0 * (ph - math.floor(ph)) - 1.0
+        # The clatter: high-passed noise gated by each beat's sharp attack.
+        beat = (t * RATTLE_HZ) % 1.0
+        gate = math.exp(-beat / 0.06)
+        hp = raw[i] - (raw[i - 1] if i else 0.0)
+        y += 0.5 * (saw - y)            # soften the sawtooth's edge
+        s = env * (0.30 * y * (0.6 + 0.4 * gate) + 0.45 * hp * gate)
+        out.append(max(-32767, min(32767, round(32767 * s))))
+    return wav_mono(out)
+
+
 def sounds():
-    return {sound_path(f"hunch_{k}"): hiss(k) for k in range(HUNCH_DIRECTIONS)}
+    out = {sound_path(f"hunch_{k}"): hiss(k) for k in range(HUNCH_DIRECTIONS)}
+    out[sound_path("wing_rattle")] = rattle()
+    return out
+
+
+def records(esm3):
+    """The rattle's sound record, for core.sound.playSound3d."""
+    return [esm3.soun(RATTLE_RECORD, "datum/wing_rattle.wav", 255, *RATTLE_RANGE)]

@@ -269,6 +269,8 @@ end
 --   speed       m/s for the walk
 --   windup      true on the step an attack starts (play the attack)
 --   strike      true on the step the attack lands (deal hitDamage)
+--   sighted     true on the step a calm creature becomes aware of the player
+--               and starts a pursuit (C.cue)
 --   gone        a dismissed creature the player cannot see: remove it
 function C.step(def, level, st, sense, dt)
   local d = def.encounter.difficulties[level]
@@ -311,6 +313,7 @@ function C.step(def, level, st, sense, dt)
   local calm = st.mode == "patrol" or st.mode == "investigate" or st.mode == "search"
   if calm and aware and reachable then
     startPursuit(st, Pl)
+    cmd.sighted = true
   elseif calm and sense.noise and st.mode ~= "investigate"
       and S.distH(sense.noise, def.clearing.centerM) > def.clearing.radiusM then
     -- Noises made inside the refuge are ignored.
@@ -410,6 +413,18 @@ function C.step(def, level, st, sense, dt)
   -- Otherwise a mode entered this step (a pursuit after recovery) stands
   -- still until the next step.
   return cmd
+end
+
+-- The threat cue each species gives (C2.4, specs/quarry.md#crooked-winged-mutants):
+-- the crooked-winged mutant rattles its wings on sighting the Surveyor and
+-- in each attack's wind-up, a sound heard before it is seen. The ant gives
+-- none. Returns the cue for this step's command, or nil.
+C.CUES = { ["winged-mutant"] = "RATTLE" }
+
+function C.cue(def, patrolId, cmd)
+  local cue = C.CUES[P.species(def, patrolId)]
+  if cue and (cmd.sighted or cmd.windup) then return cue end
+  return nil
 end
 
 return C

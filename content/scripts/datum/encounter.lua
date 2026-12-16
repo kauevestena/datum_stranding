@@ -9,7 +9,8 @@
 -- node out of the player's sight and at least 40 m away, retrying each second
 -- (the player script reports which spawn nodes it can see).
 -- C1.3b: the ants walk the current mission's patrols; a new mission removes
--- them all and populates its own (DatumMissionSet).
+-- them all and populates its own (DatumMissionSet). C2.4: a patrol of the
+-- crooked-winged mutants (the quarry's rim) gets one of those instead.
 local types = require('openmw.types')
 local world = require('openmw.world')
 local util = require('openmw.util')
@@ -22,7 +23,9 @@ local C = require('domain.creature')
 local Current = require('scripts.datum.current')
 local def = Current.default()
 
-local RECORD = 'ds_mutant_ant'
+-- C2.4: each patrol's creature is of its species (P.species).
+local RECORDS = { ['mutant-ant'] = 'ds_mutant_ant', ['winged-mutant'] = 'ds_winged_mutant' }
+local function record(id) return RECORDS[P.species(def, id)] or RECORDS['mutant-ant'] end
 local SCRIPT = 'scripts/datum/creature.lua'
 
 local level = def.encounter.defaultDifficulty
@@ -70,7 +73,7 @@ end
 local function spawn(id, at)
   local nodes = patrol(id).nodesM
   local i = at or spawnNode(id, playerEnu())
-  local ant = world.createObject(RECORD)
+  local ant = world.createObject(record(id))
   ant:addScript(SCRIPT, { patrolId = id, level = level, node = i % #nodes + 1, missionId = def.missionId,
     baseId = def.chosenBaseId })
   place(ant, nodes[i], nodes[i % #nodes + 1])
@@ -103,7 +106,7 @@ local function spawnAtNode(id, i)
   local at = def.layout.spawnNodesM[i]
   local nodes = patrol(id).nodesM
   local join = C.nearestNode(def, id, at)
-  local ant = world.createObject(RECORD)
+  local ant = world.createObject(record(id))
   ant:addScript(SCRIPT, { patrolId = id, level = level, node = join, missionId = def.missionId,
     baseId = def.chosenBaseId })
   place(ant, at, nodes[join])
@@ -281,6 +284,10 @@ return {
     DatumCreatureGone = gone,
     DatumSpawnSight = function(e) sight = e.visible end,
     DatumCreatureMode = function(e) modes[e.id] = e.mode end,
+    -- C2.4: a creature's threat cue (the wing rattle), for the log and probes.
+    DatumCreatureCue = function(e)
+      print(('DATUM_CUE id=%s cue=%s windup=%s'):format(tostring(e.id), tostring(e.cue), tostring(e.windup)))
+    end,
     -- A noise from the player: every ant that hears it investigates.
     DatumNoise = function(e)
       for _, ant in pairs(ants) do

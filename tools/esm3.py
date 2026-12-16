@@ -80,6 +80,13 @@ def acti(record_id, model, name):
     return record("ACTI", [sub("NAME", zstr(record_id)), sub("MODL", zstr(model)), sub("FNAM", zstr(name))])
 
 
+def soun(record_id, sound_file, volume, min_range, max_range):
+    """Sound: a file under sound/, its volume (0-255) and range (min, max: x20 and
+    x50 engine units, the template's fAudioMinDistanceMult and fAudioMaxDistanceMult)."""
+    return record("SOUN", [sub("NAME", zstr(record_id)), sub("FNAM", zstr(sound_file)),
+                           sub("DATA", bytes((volume, min_range, max_range)))])
+
+
 def ligh(record_id, radius_units, rgb, flags=0):
     """Invisible light (no model): LHDT weight, value, time, radius, colour, flags."""
     r, g, b = rgb

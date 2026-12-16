@@ -145,8 +145,10 @@ end
 local ant = nil
 local function antCommand(e)
   if e.cmd == 'spawn' then
-    ant = world.createObject('ds_mutant_ant')
-    ant:addScript('scripts/probe_ant.lua')
+    -- C2.4: e.record names another creature (the crooked-winged mutant),
+    -- e.tag its marker (DATUM_<tag>).
+    ant = world.createObject(e.record or 'ds_mutant_ant')
+    ant:addScript('scripts/probe_ant.lua', { tag = e.tag })
     local cx, cy = ENU.cellOf({ e.x, e.y })
     ant:teleport(world.getExteriorCell(cx, cy), util.vector3(e.x, e.y, e.z),
       { onGround = true, rotation = util.transform.rotateZ(e.yaw) })

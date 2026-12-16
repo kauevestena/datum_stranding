@@ -509,6 +509,10 @@ grep -q 'DATUM_JUMP .*ok=true' "$log" || { echo "JUMP NOT DISABLED"; status=1; }
 for phase in ready mode=idle mode=walk mode=attack mode=die; do
   grep -q "DATUM_ANT $phase ok=true" "$log" || { echo "CREATURE CHECK FAILED: $phase"; status=1; }
 done
+# C2.4: the crooked-winged mutant's groups, and its rattle on the wings over a walk.
+for phase in ready mode=rattle; do
+  grep -q "DATUM_WINGED $phase ok=true" "$log" || { echo "WINGED MUTANT CHECK FAILED: $phase"; status=1; }
+done
 grep -q 'DATUM_KIT base ok=true' "$log" || { echo "BASE STATION NOT ON B01"; status=1; }
 n=$(grep -c 'DATUM_ENC population .*ok=true' "$log" || true)
 [ "$n" -ge 7 ] || { echo "RUNTIME POPULATION CHECK FAILED ($n/7)"; status=1; }
