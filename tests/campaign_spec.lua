@@ -207,3 +207,115 @@ describe("campaign", function()
     end
   end)
 end)
+
+describe("the choice of base mark in the basement (C2.2)", function()
+  local quarry
+  before_each(function()
+    for _, m in ipairs(C.MISSIONS) do if m.id == "quarry-03" then quarry = m end end
+    quarry.built = nil   -- as if its ground were in the engine (C2.3)
+  end)
+  after_each(function() quarry.built = false end)
+
+  local function afterRelay()
+    local camp = C.new({ startMissionId = "relay-01", difficulty = "medium" })
+    local state, def = C.startMission(camp)
+    complete(state, def)
+    assert.is_true(C.deliver(camp, state).ok)
+    return camp
+  end
+
+  it("lists mission 3 but does not hand it over while its ground is not built", function()
+    quarry.built = false
+    local camp = afterRelay()
+    assert.are.equal("NOT_BUILT", C.basement(camp).reason)
+    assert.are.equal("NOT_BUILT", C.chooseBase(camp, "B32").reason)
+  end)
+
+  it("compares the quarry's two marks at the register and will not leave without a choice", function()
+    local camp = afterRelay()
+    local view = C.basement(camp)
+    assert.are.equal("quarry-03", view.nextMission)
+    assert.are.equal("mission.quarry.name", view.nextNameKey)
+    assert.are.same({ "B31", "B32" }, { view.choice[1].id, view.choice[2].id })
+    assert.is_true(view.choice[1].protected)
+    assert.is_false(view.choice[2].protected)
+    assert.are.same({ 2, 4 }, { view.choice[1].goodCount, view.choice[2].goodCount })
+    assert.is_nil(view.chosenBaseId)
+
+    local leave = C.leaveBasement(camp)
+    assert.is_false(leave.ok)
+    assert.are.equal("CHOOSE_BASE", leave.reason)
+    assert.are.equal("BASEMENT", camp.stage)
+
+    assert.are.equal("UNKNOWN_BASE", C.chooseBase(camp, "B99").reason)
+    assert.are.equal("UNKNOWN_BASE", C.chooseBase(camp, "Q01").reason)
+    local r = C.chooseBase(camp, "B31")
+    assert.is_true(r.ok)
+    assert.are.same({ type = "BASE_CHOSEN", missionId = "quarry-03", baseId = "B31" }, r.events[1])
+    -- The choice can change until the Surveyor leaves.
+    assert.is_true(C.chooseBase(camp, "B32").ok)
+    assert.are.equal("B32", C.basement(camp).chosenBaseId)
+
+    leave = C.leaveBasement(camp)
+    assert.is_true(leave.ok)
+    assert.are.equal("B32", leave.events[1].baseId)
+    assert.are.equal("WRONG_STAGE", C.chooseBase(camp, "B31").reason)
+  end)
+
+  it("runs mission 3 from the chosen mark, the other one in the debrief", function()
+    local camp = afterRelay()
+    assert.is_true(C.chooseBase(camp, "B32").ok)
+    assert.is_true(C.leaveBasement(camp).ok)
+    local state, def = C.startMission(camp)
+    assert.are.equal("quarry-03", state.missionId)
+    assert.are.equal("B32", def.base.id)
+    assert.are.same({ 95, 105, 20 }, def.base.markM)
+    complete(state, def)
+    for _, o in ipairs(state.report.observations) do
+      assert.are.equal("B32", o.baseId)
+      assert.are.equal("GOOD", o.class, o.pointId)
+    end
+    local pl = state.report.planning
+    assert.are.same({ "unchosen", "B31", "B32", 2 }, { pl.status, pl.baseId, pl.chosenBaseId, pl.goodCount })
+
+    local D = require("domain.debrief")
+    local v = D.view(state.report, def, "fem", quarry.texts)
+    local line
+    for _, l in ipairs(v.right) do
+      if l.key == "report.planning.unchosen" then line = l end
+      assert.are_not.equal("report.planning", l.key, "no lost-mark wording")
+    end
+    assert.is_table(line)
+    assert.are.same({ "B32", "B31", 2, 4, 4 },
+      { line.args.base, line.args.alt, line.args.altGood, line.args.good, line.args.count })
+    assert.are.equal("report.quarry.title", v.title.key)
+  end)
+
+  it("refuses a choice where the next mission has none", function()
+    local camp = C.new()
+    local state, def = C.startMission(camp)
+    complete(state, def)
+    assert.is_true(C.deliver(camp, state).ok)
+    assert.is_nil(C.basement(camp).choice)
+    assert.are.equal("NO_CHOICE", C.chooseBase(camp, "B01").reason)
+    assert.is_true(C.leaveBasement(camp).ok)
+  end)
+
+  it("keeps the choice over a save and refuses a record naming an unknown mark", function()
+    local camp = afterRelay()
+    assert.is_true(C.chooseBase(camp, "B31").ok)
+    local data = C.save(camp)
+    local loaded = assert(C.load(U.deepcopy(data)))
+    assert.are.equal("B31", C.basement(loaded).chosenBaseId)
+    local bad = U.deepcopy(data)
+    bad.bases["quarry-03"] = "B99"
+    assert.are.same({ nil, "UNSUPPORTED_SAVE" }, { C.load(bad) })
+    bad = U.deepcopy(data)
+    bad.bases["nowhere-99"] = "B31"
+    assert.are.same({ nil, "UNSUPPORTED_SAVE" }, { C.load(bad) })
+    -- A record from before the choice has none.
+    local old = U.deepcopy(data)
+    old.bases = nil
+    assert.are.same({}, assert(C.load(old)).bases)
+  end)
+end)

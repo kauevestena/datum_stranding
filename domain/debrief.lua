@@ -107,7 +107,12 @@ function D.view(report, def, gender, texts)
   add(right, c.key, c.args)
   add(right, consequenceKey(texts, "REFERENCE_BIAS"), { base = def.base.id })
   local pl = report.planning
-  if pl then
+  if pl and pl.status == "unchosen" then
+    -- The candidate the Surveyor left in the register (C2.2).
+    add(right, "report.planning.unchosen", { base = pl.chosenBaseId, alt = pl.baseId, altGood = pl.goodCount,
+      good = report.goodCount, count = #report.observations,
+      altLongest = pl.longestBaselineM, longest = report.longestBaselineM })
+  elseif pl then
     add(right, "report.planning", { alt = pl.baseId, altGood = pl.goodCount, altLongest = pl.longestBaselineM,
                                     longest = report.longestBaselineM })
   end

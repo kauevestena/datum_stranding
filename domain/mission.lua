@@ -463,6 +463,18 @@ end
 
 local CONSEQUENCE_ORDER = { "PATCH_OBSTRUCTION", "OUT_OF_RANGE_FOOTPRINT", "LONGEST_BASELINE" }
 
+-- The debrief's planning comparison: the run's points from the alternative
+-- mark. `status` says what that mark was: a lost one (Relay Valley's A01) or
+-- the candidate not chosen (C2.2), with the chosen mark beside it.
+local function planningOf(def, ids)
+  local alt = def.planningAlternative
+  if not alt then return nil end
+  local plan = S.planning(def, alt, ids)
+  plan.status = alt.status or "lost"
+  if plan.status == "unchosen" then plan.chosenBaseId = def.base.id end
+  return plan
+end
+
 local function buildReport(state, def)
   local ids = {}
   for _, p in ipairs(def.points) do
@@ -497,7 +509,7 @@ local function buildReport(state, def)
     cluesFound = U.count(state.clues), cluesTotal = #def.clues,
     traps = U.deepcopy(state.trapStats),
     fenceLine = S.fenceLine(def, state.observations),
-    planning = def.planningAlternative and S.planning(def, def.planningAlternative, ids) or nil,
+    planning = planningOf(def, ids),
     consequences = { primary, "REFERENCE_BIAS" },
     protagonist = state.protagonist,
   }

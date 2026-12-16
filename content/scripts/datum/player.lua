@@ -368,7 +368,7 @@ end
 
 return {
   eventHandlers = {
-    DatumMissionSet = function(e) def = Current.load(e.missionId) or def end,
+    DatumMissionSet = function(e) def = Current.load(e.missionId, e.baseId) or def end,
     -- A checkpoint autosave: only a menu script can write it (scripts/datum/menu.lua).
     DatumAutosave = function(e) types.Player.sendMenuEvent(self, 'DatumAutosave', e) end,
     DatumRestored = restored,
@@ -384,7 +384,7 @@ return {
   },
   engineHandlers = {
     onInit = applyControlRules,
-    onSave = function() return { missionId = def.missionId } end,
+    onSave = function() return Current.ref(def) end,
     onLoad = function(data)
       def = Current.fromSave(data)
       applyControlRules()

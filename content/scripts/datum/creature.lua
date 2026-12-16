@@ -217,7 +217,8 @@ return {
       reportPending = true
     end,
     onUpdate = onUpdate,
-    onSave = function() return { st = st, level = level, patrolId = patrolId, missionId = def.missionId } end,
+    onSave = function() return { st = st, level = level, patrolId = patrolId, missionId = def.missionId,
+      baseId = def.chosenBaseId } end,
     onLoad = function(data)
       if not data then return end
       def = Current.fromSave(data)

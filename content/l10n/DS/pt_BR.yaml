@@ -166,6 +166,7 @@ story.closing: "{gender, select, masc {Agrimensor} fem {Agrimensora} other {Agri
 # Relatório
 report.fenceLine: "Linha de cerca {line}: {length, number, ::.0 group-off} m · pior precisão horizontal {worstH, number, ::precision-integer group-off} mm"
 report.planning: "Planejamento: a partir do marco perdido {alt}, os {altGood} pontos teriam sido BONS e sua maior linha de base seria {altLongest, number, ::.0 group-off} m em vez de {longest, number, ::.0 group-off} m. Mas o monumento de {alt} não existe mais, e a inicialização teria sido na floresta aberta, fora do refúgio. Escolher a base é trocar precisão por segurança."
+report.planning.unchosen: "Planejamento: você escolheu o {base} em vez do {alt}. A partir do {alt}, {altGood} de {count} pontos teriam sido FIXA, contra os seus {good}, e a maior linha de base seria {altLongest, number, ::.0 group-off} m em vez de {longest, number, ::.0 group-off} m. Todo marco de base troca precisão por segurança: o céu melhor raramente é o chão mais seguro."
 report.title: "Relatório do levantamento · Vale da Repetidora"
 report.close: "Tab ou Esc para fechar"
 report.completion: "Pontos aceitos: {accepted} / {required} · {pct, number, ::precision-integer group-off} %"

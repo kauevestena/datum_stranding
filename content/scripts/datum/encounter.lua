@@ -71,7 +71,8 @@ local function spawn(id, at)
   local nodes = patrol(id).nodesM
   local i = at or spawnNode(id, playerEnu())
   local ant = world.createObject(RECORD)
-  ant:addScript(SCRIPT, { patrolId = id, level = level, node = i % #nodes + 1, missionId = def.missionId })
+  ant:addScript(SCRIPT, { patrolId = id, level = level, node = i % #nodes + 1, missionId = def.missionId,
+    baseId = def.chosenBaseId })
   place(ant, nodes[i], nodes[i % #nodes + 1])
   ants[id], modes[id] = ant, 'patrol'
 end
@@ -103,7 +104,8 @@ local function spawnAtNode(id, i)
   local nodes = patrol(id).nodesM
   local join = C.nearestNode(def, id, at)
   local ant = world.createObject(RECORD)
-  ant:addScript(SCRIPT, { patrolId = id, level = level, node = join, missionId = def.missionId })
+  ant:addScript(SCRIPT, { patrolId = id, level = level, node = join, missionId = def.missionId,
+    baseId = def.chosenBaseId })
   place(ant, at, nodes[join])
   ants[id], modes[id] = ant, 'patrol'
   print(('DATUM_ENC spawned id=%s node=%d'):format(id, i))
@@ -204,8 +206,8 @@ end
 
 -- A new mission (C1.3b): every ant of the old one goes, the new mission's
 -- patrols are populated on the next update at the same level.
-local function setMission(id)
-  local nextDef = Current.load(id)
+local function setMission(id, baseId)
+  local nextDef = Current.load(id, baseId)
   if not nextDef or nextDef == def then return end
   for pid in pairs(ants) do despawn(pid) end
   for _, ant in ipairs(dismissed) do leaving[#leaving + 1] = ant end
@@ -263,7 +265,7 @@ return {
     end,
     onSave = function()
       return { level = level, ants = ants, populated = populated, dismissed = dismissed, pending = pending,
-        missionId = def.missionId }
+        missionId = def.missionId, baseId = def.chosenBaseId }
     end,
     onLoad = function(data)
       if not data then return end
@@ -275,7 +277,7 @@ return {
   },
   eventHandlers = {
     DatumSetDifficulty = function(e) setLevel(e.level) end,
-    DatumMissionSet = function(e) setMission(e.missionId) end,
+    DatumMissionSet = function(e) setMission(e.missionId, e.baseId) end,
     DatumCreatureGone = gone,
     DatumSpawnSight = function(e) sight = e.visible end,
     DatumCreatureMode = function(e) modes[e.id] = e.mode end,
