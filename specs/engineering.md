@@ -63,6 +63,7 @@ tools/
   gen_valley.py         seeded land, ground textures and the map's relief from the fixture (stdlib Python)
   gen_home.py           mission 1's home field, written into the same addon by gen_valley.py
   gen_quarry.py         mission 3's old quarry: ground through every anchor's height, terraces, props, map
+  gen_flats.py          mission 4's reed flats: marsh ground just above the water plane, pools and ditch, props and their meshes, map
   gen_basement.py       the White Dovers' basement: its interior cell, meshes, activators and lamp, written into the same addon by gen_valley.py
   esm3.py               minimal ESM3 record writer used by gen_valley.py
   gen_props.py          generated landmark and prop meshes, textures and placements

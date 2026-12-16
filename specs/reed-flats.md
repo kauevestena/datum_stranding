@@ -69,7 +69,7 @@ They follow the [clue-writing rule](world-and-story.md#the-mystery): hints that 
 
 ## Ground and engine placement
 
-C2.7 builds the flats in the engine. These are its working values, to be confirmed there.
+C2.7a built the ground in the engine ([results](openmw.md#c27a-the-reed-flats-16-december-2026)) with these values: cells x 40 to 45, y −2 to 3, B41 at `E.FLATS_ORIGIN`, 1.2 m above the engine's water plane.
 
 - **Generation.** A `tools/gen_flats.py` with a block of exterior cells of its own (region `reed_flats`, foggy), written into `content/datum.omwaddon` beside the quarry.
 - **Time.** The mission runs at 10:30.
@@ -104,4 +104,5 @@ Unless a row says otherwise, run its check on Medium.
 Mission 4 is built in milestone C2 of the [roadmap](roadmap.md#campaign-after-the-slice):
 
 - **C2.6 (this spec):** the definition with its three candidates and species, the unchosen-mark rule for three candidates (`BC.unchosen`), the texts in both languages and the domain tests (`tests/flats_spec.lua`: the golden and base-choice cases, the ladder, the unchosen mark, a complete run from each mark with its debrief, and RF09). Mission 4 is listed in `Campaign.MISSIONS` with `built = false`, so the basement after the quarry does not hand it over yet.
-- **C2.7:** the flats in the engine: the ground, the props and the map, mission 4 joining the campaign (`built` removed), and the probes for RF01 to RF08.
+- **C2.7a (done):** the flats' ground in the engine: `tools/gen_flats.py` (the marsh, its pools and ditch, the props and their five meshes, `map_flats.png`), `E.FLATS_ORIGIN`, the 10:30 foggy setting, `DATUM_TERRAIN_FLATS` and four views.
+- **C2.7b:** mission 4 joining the campaign (`built` removed), and the probes for RF01 to RF08.

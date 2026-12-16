@@ -75,9 +75,10 @@ function V.anchors(def)
   end
   for k, n in ipairs(lay.spawnNodesM) do add('spawnNode' .. k, n) end
   for k, n in ipairs(lay.retreatNodesM) do add('retreat' .. k, n) end
-  -- Relay Valley's road and paths, the home field's path (mission 1) and the
-  -- quarry's haul road and ramp (mission 3).
-  for _, name in ipairs({ 'roadM', 'shelteredPathM', 'weedCutPathM', 'finalLegM', 'repeaterPathM', 'pathM', 'rampM' }) do
+  -- Relay Valley's road and paths, the home field's path (mission 1), the
+  -- quarry's haul road and ramp (mission 3) and the flats' causeway (mission 4).
+  for _, name in ipairs({ 'roadM', 'shelteredPathM', 'weedCutPathM', 'finalLegM', 'repeaterPathM', 'pathM', 'rampM',
+                          'causewayM' }) do
     for k, n in ipairs(lay[name] or {}) do add(name .. '.' .. k, n) end
   end
   return out
@@ -109,6 +110,20 @@ function V.views(def)
       { id = 'quarry-yard', at = def.clearing.centerM, towards = p.Q02 },
       { id = 'quarry-ramp', at = lay.rampM[2], towards = lay.rampM[4] },
       { id = 'quarry-rim', at = rim, towards = def.clearing.centerM },
+    }
+  end
+  if def.frameId == 'flats-enu' then
+    -- Mission 4's reed flats (C2.7a): the levee road in, the sandbank to the
+    -- willow ditch, along the causeway through the reed beds, and the
+    -- duster wreck in the reeds.
+    local p, k = {}, {}
+    for _, pt in ipairs(def.points) do p[pt.id] = pt.markM end
+    for _, c in ipairs(def.clues) do k[c.id] = c.positionM end
+    return {
+      { id = 'flats-levee', at = def.spawnM, towards = def.clearing.centerM },
+      { id = 'flats-sandbank', at = def.clearing.centerM, towards = p.M02 },
+      { id = 'flats-causeway', at = lay.causewayM[2], towards = lay.causewayM[4] },
+      { id = 'flats-duster', at = { k.K42[1] - 12, k.K42[2] + 9, k.K42[3] }, towards = k.K42 },
     }
   end
   local p = {}
