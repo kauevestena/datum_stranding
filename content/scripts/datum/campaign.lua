@@ -106,7 +106,8 @@ local function stairs(p)
     message(p, 'basement.none')
     return false
   end
-  core.sendGlobalEvent('DatumStartMission', { missionId = Campaign.current(c).id })
+  core.sendGlobalEvent('DatumStartMission', { missionId = Campaign.current(c).id,
+    baseId = Campaign.chosenBase(c, Campaign.current(c).id) })
   sent = false
   return true
 end

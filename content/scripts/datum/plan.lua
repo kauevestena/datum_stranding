@@ -358,7 +358,7 @@ return {
     end,
   },
   engineHandlers = {
-    onSave = function() return { missionId = def.missionId } end,
+    onSave = function() return Current.ref(def) end,
     onLoad = function(data) useDefinition(Current.fromSave(data)) end,
     onFrame = function()
       if not bound then
@@ -374,7 +374,7 @@ return {
   },
   eventHandlers = {
     DatumMissionSet = function(e)
-      local nextDef = Current.load(e.missionId)
+      local nextDef = Current.load(e.missionId, e.baseId)
       if nextDef and nextDef ~= def then useDefinition(nextDef) debriefOpened, debriefDue = false, false end
     end,
     DatumPlan = function(e)

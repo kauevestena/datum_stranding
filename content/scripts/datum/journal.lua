@@ -244,7 +244,8 @@ return {
       local due = {}
       for _, id in ipairs(queue) do due[#due + 1] = id end
       if panel then table.insert(due, 1, panel) end
-      return { clues = clues, briefingShown = briefingShown, missionId = def.missionId, theory = theory, due = due }
+      return { clues = clues, briefingShown = briefingShown, missionId = def.missionId,
+        baseId = def.chosenBaseId, theory = theory, due = due }
     end,
     onLoad = function(data)
       def = Current.fromSave(data)
@@ -258,7 +259,7 @@ return {
   eventHandlers = {
     -- A new mission: its own journal, and its briefing opens at its spawn.
     DatumMissionSet = function(e)
-      local nextDef = Current.load(e.missionId)
+      local nextDef = Current.load(e.missionId, e.baseId)
       if not nextDef or nextDef == def then return end
       def, clues, briefingShown = nextDef, {}, false
       theory, queue, panel, selected = {}, {}, nil, J.BRIEFING

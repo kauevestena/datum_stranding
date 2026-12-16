@@ -352,7 +352,7 @@ return {
   },
   engineHandlers = {
     onInit = hideEngineHud,
-    onSave = function() return { missionId = def.missionId } end,
+    onSave = function() return Current.ref(def) end,
     onLoad = function(data)
       def = Current.fromSave(data)
       hideEngineHud()
@@ -364,7 +364,7 @@ return {
     end,
   },
   eventHandlers = {
-    DatumMissionSet = function(e) def = Current.load(e.missionId) or def end,
+    DatumMissionSet = function(e) def = Current.load(e.missionId, e.baseId) or def end,
     DatumMissionEvents = function(e)
       for _, ev in ipairs(e.events) do show(HUD.eventMessage(ev)) end
     end,

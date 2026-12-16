@@ -167,6 +167,7 @@ story.closing: "Surveyor, the numbers are in. The White Dovers can order {length
 # Debrief (specs/field-mission.md#acceptance F10)
 report.fenceLine: "Fence line {line}: {length, number, ::.0 group-off} m · worst horizontal precision {worstH, number, ::precision-integer group-off} mm"
 report.planning: "Planning: from the lost mark {alt}, all {altGood} points would have been GOOD and your longest baseline {altLongest, number, ::.0 group-off} m instead of {longest, number, ::.0 group-off} m. But {alt}'s monument is gone, and its setup would have been in the open forest, outside the refuge. Choosing a base trades precision against safety."
+report.planning.unchosen: "Planning: you chose {base} over {alt}. From {alt}, {altGood} of {count} points would have been FIX, against your {good}, and the longest baseline {altLongest, number, ::.0 group-off} m instead of {longest, number, ::.0 group-off} m. Every base mark trades precision against safety: the better sky is rarely the safer ground."
 report.title: "Survey report · Relay Valley"
 report.close: "Tab or Esc to close"
 report.completion: "Points accepted: {accepted} / {required} · {pct, number, ::precision-integer group-off} %"

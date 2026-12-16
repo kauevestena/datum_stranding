@@ -85,7 +85,7 @@ return {
       end
       world.setGameTimeScale(0)
     end,
-    onSave = function() return { placed = placed, missionId = def.missionId } end,
+    onSave = function() return { placed = placed, missionId = def.missionId, baseId = def.chosenBaseId } end,
     onLoad = function(data)
       placed = data ~= nil and data.placed == true
       def = Current.fromSave(data)
@@ -94,7 +94,7 @@ return {
   eventHandlers = {
     -- A new mission: its spawn, its hour and its weather.
     DatumMissionSet = function(e)
-      local nextDef = Current.load(e.missionId)
+      local nextDef = Current.load(e.missionId, e.baseId)
       local player = world.players[1]
       if not nextDef or not player then return end
       def = nextDef

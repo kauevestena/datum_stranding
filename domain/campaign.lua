@@ -4,6 +4,7 @@
 -- Pure data and rules; the engine adapter draws the basement and loads
 -- each mission's definition from domain.fixtures.
 local M = require("domain.mission")
+local BC = require("domain.basechoice")
 local U = require("domain.util")
 
 local C = {}
@@ -15,6 +16,8 @@ C.TOTAL_MISSIONS = 10
 -- domain.fixtures; the briefing keys are the pack's opening message; `texts`
 -- are the debrief's own (domain/debrief.lua): the report's title, the
 -- closing message and any lesson worded for this mission's ground.
+-- `built = false` lists a mission whose definition exists but whose ground
+-- is not in the engine yet: the basement does not hand it over.
 C.MISSIONS = {
   { id = "tutorial-01", number = 1, fixture = "tutorial_01", nameKey = "mission.tutorial.name",
     briefingKeys = { "story.briefing.greeting", "story.tutorial.briefing.body" },
@@ -25,6 +28,9 @@ C.MISSIONS = {
   { id = "relay-01", number = 2, fixture = "relay_01", nameKey = "mission.name",
     briefingKeys = { "story.briefing.greeting", "story.briefing.body" },
     texts = { reportTitleKey = "report.title", closingKey = "story.closing" } },
+  { id = "quarry-03", number = 3, fixture = "quarry_03", nameKey = "mission.quarry.name", built = false,
+    briefingKeys = { "story.briefing.greeting", "story.quarry.briefing.body" },
+    texts = { reportTitleKey = "report.quarry.title", closingKey = "story.quarry.closing" } },
 }
 
 -- What the basement visit after each mission reveals, in journal order
@@ -34,6 +40,7 @@ C.MISSIONS = {
 C.LORE = {
   ["tutorial-01"] = { "WAKING", "SUNLIGHT", "CARBOLIFE", "WIRE", "NO_NAMES", "SURVEYORS", "TWILIGHT" },
   ["relay-01"] = {},
+  ["quarry-03"] = {},
 }
 
 C.STAGES = { MISSION = true, BASEMENT = true }
@@ -74,6 +81,7 @@ function C.new(opts)
     stage = "MISSION",
     visits = 0,
     completed = {},
+    bases = {},
     lore = {},
     theory = {},
     protagonist = opts.protagonist,
@@ -83,11 +91,42 @@ end
 
 function C.current(camp) return C.MISSIONS[camp.missionIndex] end
 
-function C.next(camp) return C.MISSIONS[camp.missionIndex + 1] end
+-- The next commission: the next mission, if it is built.
+function C.next(camp)
+  local m = C.MISSIONS[camp.missionIndex + 1]
+  if m and m.built == false then return nil end
+  return m
+end
 
--- The current mission's definition.
+local function fixtureOf(entry) return require("domain.fixtures." .. entry.fixture) end
+
+-- The current mission's definition, run from the base mark chosen for it
+-- (C2.2, specs/quarry.md#the-choice-of-base) when it offers a choice.
 function C.definition(camp)
-  return require("domain.fixtures." .. C.current(camp).fixture)
+  local entry = C.current(camp)
+  local def = fixtureOf(entry)
+  local chosen = camp.bases and camp.bases[entry.id]
+  if chosen and BC.offersChoice(def) then return (BC.apply(def, chosen)) end
+  return def
+end
+
+-- The base mark chosen for mission `missionId`, or nil.
+function C.chosenBase(camp, missionId) return camp.bases and camp.bases[missionId] end
+
+-- In the basement, choose the base mark of the next commission. Refused
+-- outside the basement, when the next mission offers no choice, or for a
+-- mark it does not list. The choice can be changed until the Surveyor
+-- leaves; it is kept with the campaign, so a reload keeps it.
+function C.chooseBase(camp, baseId)
+  if camp.stage ~= "BASEMENT" then return { ok = false, reason = "WRONG_STAGE", events = {} } end
+  local nxt = C.next(camp)
+  if not nxt then return { ok = false, reason = "NOT_BUILT", events = {} } end
+  local def = fixtureOf(nxt)
+  if not BC.offersChoice(def) then return { ok = false, reason = "NO_CHOICE", events = {} } end
+  if not BC.find(def, baseId) then return { ok = false, reason = "UNKNOWN_BASE", events = {} } end
+  camp.bases = camp.bases or {}
+  camp.bases[nxt.id] = baseId
+  return { ok = true, events = { { type = "BASE_CHOSEN", missionId = nxt.id, baseId = baseId } } }
 end
 
 -- A fresh mission state for the current mission, with the campaign's
@@ -141,6 +180,8 @@ function C.basement(camp)
   if camp.stage ~= "BASEMENT" then return nil end
   local last = camp.completed[#camp.completed]
   local nxt = C.next(camp)
+  local choice = nil
+  if nxt and BC.offersChoice(fixtureOf(nxt)) then choice = BC.compare(fixtureOf(nxt)) end
   return {
     visit = camp.visits,
     delivered = last.missionId,
@@ -149,6 +190,10 @@ function C.basement(camp)
     nextMission = nxt and nxt.id or nil,
     nextNameKey = nxt and nxt.nameKey or nil,
     nextBriefingKeys = nxt and U.deepcopy(nxt.briefingKeys) or nil,
+    -- The candidate base marks of the next commission, compared, when it
+    -- offers a choice (BC.compare), and the one chosen so far.
+    choice = choice,
+    chosenBaseId = nxt and C.chosenBase(camp, nxt.id) or nil,
     reason = (not nxt) and "NOT_BUILT" or nil,
   }
 end
@@ -158,9 +203,13 @@ function C.leaveBasement(camp)
   if camp.stage ~= "BASEMENT" then return { ok = false, reason = "WRONG_STAGE", events = {} } end
   local nxt = C.next(camp)
   if not nxt then return { ok = false, reason = "NOT_BUILT", events = {} } end
+  if BC.offersChoice(fixtureOf(nxt)) and not C.chosenBase(camp, nxt.id) then
+    return { ok = false, reason = "CHOOSE_BASE", events = {} }
+  end
   camp.missionIndex = camp.missionIndex + 1
   camp.stage = "MISSION"
-  return { ok = true, events = { { type = "MISSION_STARTED", missionId = nxt.id, number = nxt.number } } }
+  return { ok = true, events = { { type = "MISSION_STARTED", missionId = nxt.id, number = nxt.number,
+                                   baseId = C.chosenBase(camp, nxt.id) } } }
 end
 
 -- The campaign journal: the revealed lore in order, then the theory panels
@@ -199,8 +248,13 @@ function C.load(data)
   for _, c in ipairs(data.completed or {}) do
     if not indexOf(c.missionId) then return nil, "UNSUPPORTED_SAVE" end
   end
+  for missionId, baseId in pairs(data.bases or {}) do
+    local i = indexOf(missionId)
+    if not i or not BC.find(fixtureOf(C.MISSIONS[i]), baseId) then return nil, "UNSUPPORTED_SAVE" end
+  end
   local camp = U.deepcopy(data)
   camp.completed = camp.completed or {}
+  camp.bases = camp.bases or {}
   camp.lore = camp.lore or {}
   camp.theory = camp.theory or {}
   camp.visits = camp.visits or #camp.completed

@@ -483,7 +483,7 @@ end
 -- state at the current level with the same surveyor. The base goes back in
 -- the pack and the entry checkpoint is written once the player is there.
 local function startMission(e)
-  local nextDef = Current.load(e.missionId)
+  local nextDef = Current.load(e.missionId, e.baseId)
   if not nextDef then
     print('DATUM_MISSION start refused mission=' .. tostring(e.missionId))
     return
@@ -503,8 +503,8 @@ local function startMission(e)
   resetSync()
   contentShown = false
   print(('DATUM_MISSION started mission=%s level=%s'):format(def.missionId, state and state.difficulty or '-'))
-  core.sendGlobalEvent('DatumMissionSet', { missionId = def.missionId })
-  for _, player in ipairs(world.players) do player:sendEvent('DatumMissionSet', { missionId = def.missionId }) end
+  core.sendGlobalEvent('DatumMissionSet', Current.ref(def))
+  for _, player in ipairs(world.players) do player:sendEvent('DatumMissionSet', Current.ref(def)) end
 end
 
 return {
@@ -536,14 +536,15 @@ return {
     onSave = function()
       if not state then return nil end
       return { mission = M.save(state), commandId = commandId, station = station, lastBase = lastBase,
-        entrySaved = entrySaved, teaching = teach }
+        entrySaved = entrySaved, teaching = teach, baseId = def.chosenBaseId }
     end,
     onLoad = function(data)
       -- The saved mission's definition first (C1.3b); a save of a mission
       -- this version does not know is refused below.
       local saved = data and data.mission and data.mission.missionId
-      if saved and Current.load(saved) and Current.load(saved) ~= def then
-        useDefinition(Current.load(saved))
+      local savedDef = saved and Current.load(saved, data.baseId)
+      if savedDef and savedDef ~= def then
+        useDefinition(savedDef)
         checkContent()
       end
       if not contentOk then return end

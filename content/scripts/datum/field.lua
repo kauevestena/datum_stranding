@@ -121,7 +121,8 @@ return {
       end
     end,
     onSave = function()
-      return { equipped = equipped, cleared = cleared, stubble = stubble, tangles = tangles, missionId = def.missionId }
+      return { equipped = equipped, cleared = cleared, stubble = stubble, tangles = tangles, missionId = def.missionId,
+        baseId = def.chosenBaseId }
     end,
     onLoad = function(data)
       if not data then return end
@@ -133,7 +134,7 @@ return {
   eventHandlers = {
     DatumCutBrush = cutBrush,
     DatumMissionSet = function(e)
-      local nextDef = Current.load(e.missionId)
+      local nextDef = Current.load(e.missionId, e.baseId)
       if nextDef and nextDef ~= def then def, cleared = nextDef, {} end
     end,
   },
