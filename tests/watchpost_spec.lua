@@ -205,13 +205,14 @@ describe("mission 5's story stage (data)", function()
   end)
 end)
 
-describe("mission 5 in the campaign (C3.1)", function()
-  it("is listed after the reed flats, not yet built, so the basement does not hand it over", function()
+describe("mission 5 in the campaign (C3.1, C3.4)", function()
+  it("is listed after the reed flats and built, so the basement hands it over after them", function()
     local m = C.MISSIONS[5]
     assert.are.equal("watchpost-05", m.id)
     assert.are.equal(5, m.number)
-    assert.is_false(m.built)
-    assert.is_nil(C.next({ missionIndex = 4 }))
+    assert.is_nil(m.built)
+    assert.are.equal("watchpost-05", C.next({ missionIndex = 4 }).id)
+    assert.is_nil(C.next({ missionIndex = 5 }), "mission 6 is not yet built")
     assert.are.same({ "FLASH_DRIVE" }, C.LORE["watchpost-05"])
   end)
 

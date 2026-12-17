@@ -37,7 +37,7 @@ jobs:
   # One job per locale: each full probe takes about nine minutes of wall time.
   probe:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -88,11 +88,13 @@ jobs:
       # the BASEMENT autosave) and up the stairs to Relay Valley. The basement
       # save, the newest, is then loaded again and must still be the basement;
       # from it, Relay Valley, the base-mark choice and the quarry are played
-      # through and the Surveyor goes home a third time (C2.3b, C2.5).
+      # through and the Surveyor goes home a third time (C2.3b, C2.5); then
+      # the reed flats (C2.7b) and the watchpost with its video (C3.4), home
+      # a fifth time with the flash drive's lore.
       - name: The campaign from a new game to the basement (C1.5)
         run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out campaign-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 600 --campaign
       - name: The basement save loaded again (C1.5)
-        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out campaign-load-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 600 --campaign --load campaign-${{ matrix.locale }}/data/openmw/saves
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out campaign-load-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 900 --campaign --load campaign-${{ matrix.locale }}/data/openmw/saves
       # M6.7 (N03): the frame-time probe completes and reports. Software
       # rendering here: exit 3 (the target missed) is expected and accepted;
       # the measurement itself is the reference desktop's (M6.9).
@@ -191,6 +193,8 @@ jobs:
   # winged mutant and the ground ant on patrol (QU06, QU07). C2.7b: mission 4,
   # the reed flats, likewise from each of its three marks (RF03 to RF05,
   # RF08; B43's run walks into both reed beds) and on Medium from B41 (RF07).
+  # C3.4: mission 5, the silent watchpost, from B51 on Easy in both languages:
+  # its fence, the crew, the drive, the video and its checkpoints (WP01 to WP05).
   quarry:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -226,6 +230,14 @@ jobs:
             base: B41
             level: medium
             locale: en
+          - mission: watchpost
+            base: B51
+            level: easy
+            locale: en
+          - mission: watchpost
+            base: B51
+            level: easy
+            locale: pt_BR
     steps:
       - uses: actions/checkout@v4
       - name: Install Mesa (software OpenGL/EGL) and Git LFS

@@ -125,4 +125,4 @@ Mission 5 is built in milestone C3 of the [roadmap](roadmap.md#campaign-after-th
 - **C3.1 (this spec):** the definition with its stages, the texts in both languages and the domain tests: the golden and reduction cases and WP08. Mission 5 is listed in `Campaign.MISSIONS` with `built = false`.
 - **C3.2:** the story stages and the extra checkpoints in the domain (`domain/story.lua`): the bodies, the drive, the video, the report's refusal before it, and WEST_FENCE and DRIVE keeping their points.
 - **C3.3:** the watchpost's ground, props and map in the engine (C3.3a, done), and Kauê's frame with the video's four frames (C3.3b, done).
-- **C3.4:** the bodies, the terminal and the video window in the engine; mission 5 joining the campaign; the probes for WP01 to WP07.
+- **C3.4:** the bodies, the terminal and the video window in the engine; mission 5 joining the campaign; the probes for WP01 to WP07. C3.4a (done) is the story, WP01 to WP05 and WP07 on Easy; C3.4b is WP06 on Medium.

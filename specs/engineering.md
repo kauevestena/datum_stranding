@@ -58,6 +58,7 @@ content/                OpenMW data directory for the game (domain/ is staged in
     journal.lua         the pack journal in place of the engine's window, the briefing at the spawn, each theory panel as it falls due (player)
     plan.lua            the pack status (Tab) and the map (M) in place of the engine's Stats and Map windows; the debrief, and word to the campaign once it is closed (player)
     basechoice.lua      the register's window for choosing the next commission's base mark (player)
+    video.lua           a special mission's video window: its frames with their subtitles, closed once ended (player)
     settings.lua        the slice's settings page: the difficulty, applied on the next unpaused update (player)
   meshes/ textures/ sound/ fonts/
   l10n/DS/en.yaml       English source strings (locale file naming verified in M0a)

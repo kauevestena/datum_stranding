@@ -220,10 +220,12 @@ end
 local journalSent = nil
 local function sendJournal(player)
   local ids = foundClues()
-  local sig = table.concat(ids, ',')
+  -- C3.4: a special mission's video, once watched, adds its lore entry.
+  local watched = state.story ~= nil and state.story.watched
+  local sig = table.concat(ids, ',') .. (watched and ';watched' or '')
   if sig == journalSent then return end
   journalSent = sig
-  player:sendEvent('DatumJournal', { clues = ids })
+  player:sendEvent('DatumJournal', { clues = ids, story = state.story and { watched = watched } or nil })
 end
 
 -- What the pack status and the map need (M3.3, domain/plan.lua), sent when it
@@ -440,9 +442,32 @@ local function clueAt(object)
   return nil
 end
 
+-- C3.4: a special mission's story props (specs/watchpost.md#the-story): a
+-- crew member's body on its position, and the terminal on its own. Returns
+-- the command E on it sends, or nil.
+local function storyAt(object)
+  local s = def.story
+  if not s then return nil end
+  local X = enu(object.position)
+  local function on(p) return math.abs(X[1] - p[1]) < 0.5 and math.abs(X[2] - p[2]) < 0.5 end
+  for _, c in ipairs(s.crew) do
+    if on(c.positionM) then return { action = 'FIND_BODY', targetId = c.id } end
+  end
+  if on(s.terminalM) then return { action = 'PLAY_DRIVE' } end
+  return nil
+end
+
 -- E on a clue prop is the engine's own activation (outside survey context).
 I.Activation.addHandlerForType(types.Activator, function(object, actor)
   if not state or not types.Player.objectIsInstance(actor) then return end
+  local story = storyAt(object)
+  if story then
+    local result = command(story)
+    if result then print(('DATUM_STORY %s target=%s ok=%s reason=%s'):format(story.action, tostring(story.targetId),
+      tostring(result.ok), tostring(result.reason))) end
+    sendJournal(actor)
+    return false
+  end
   local clue = clueAt(object)
   if not clue then return end
   local result = command({ action = 'COLLECT_CLUE', targetId = clue.id })
@@ -580,6 +605,13 @@ return {
       autosave = nil
     end,
     DatumDodge = function(e) dodging = e.phase == 'start' end,
+    -- C3.4: the video's window closed after its last frame (scripts/datum/video.lua).
+    DatumVideoEnded = function()
+      local result = command({ action = 'VIDEO_ENDED' })
+      local player = world.players[1]
+      if player then sendJournal(player) end
+      print('DATUM_STORY VIDEO_ENDED ok=' .. tostring(result and result.ok))
+    end,
     -- The level changed (scripts/datum/settings.lua, M4a.2): its time counts
     -- from now in the report's timeline.
     DatumSetDifficulty = function(e)

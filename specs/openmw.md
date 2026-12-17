@@ -952,6 +952,36 @@ Every frame gets the same grade: washed colour toward green-grey, contrast, grai
 - **Checks.** `python3 tools/gen_video.py --check` regenerates the four frames and compares their pixels with the committed ones. It runs in the domain workflow. The four textures have ledger rows, pending the video window (C3.4).
 - **Not yet.** The terminal, the video window and its subtitles are C3.4's.
 
+## C3.4a The story in the engine (17 December 2026)
+
+Mission 5 is built ([the silent watchpost](watchpost.md#the-story)). The basement hands it over after the reed flats' report, from its one mark B51, with no choice to make.
+
+- **The props.** E on a crew member's body, or on the terminal in the hut, is the engine's own activation: `scripts/datum/mission.lua` finds the story prop by its position, as it finds a clue's, and sends `FIND_BODY` with the body's id or `PLAY_DRIVE`. The HUD lines are the domain's (`domain/hud.lua`). A story line no longer replaces the story line on screen: the last body's line is read before the drive's.
+- **The video window** (`scripts/datum/video.lua`, player). `VIDEO_STARTED` opens it in the engine's Interface mode with none of its own windows, so the game pauses. It shows each frame (`textures/datum/video_<id>.png`, C3.3b) at 960 × 540 over a dark screen, with its subtitle beneath in the language of the moment. Each frame stays for 2.5 s plus 0.055 s a character of its subtitle, at least 4 s: about 28 s in all in English. Esc does nothing until the last frame has ended. Then the window shows `story.watchpost.video.close`, and Space or Esc closes it and sends `DatumVideoEnded`, which the mission script turns into `VIDEO_ENDED`. A load while it plays leaves nothing of it, and the domain cuts it short (`VIDEO_INTERRUPTED`).
+- **The journal.** The mission script sends the story's watched state with the clues (`DatumJournal`), and the journal passes it on (`domain/journal.lua` `opts.story`): “The flash drive” is listed once the video has ended.
+- **The probe.** `tools/omw_probe.sh --watchpost B51` (`specs/probe/scripts/watchpost.lua`, `DATUM_WP`) starts the mission on Easy after a new game ([contact sheet](evidence/c3/watchpost-run.jpg)). It checks:
+  - the spawn, the hour and no creatures; the base set up on B51;
+  - W01 and W02, then WEST_FENCE made once both are accepted;
+  - a knockout (the lethal hurt the player script sends) restores at the clearing with the two points;
+  - W03 to W05, and the report refused with `STORY_UNFINISHED`;
+  - the crew sighted (from W03 on the crest, within 15 m of D1);
+  - the terminal with nothing to play (`NO_DRIVE`);
+  - the five bodies found in order, each with its own HUD line; the drive's line after D5's, and DRIVE made;
+  - the four frames in order with their subtitles, Esc refused while they play, the window closed after the last;
+  - the journal's lore entry; a knockout after DRIVE keeping the five points, the drive and the video;
+  - the report: W03 USABLE and the others GOOD, the fence 166.53 m with its worst H 33.2 mm, and the Surveyor's own last line in the debrief.
+
+  It runs in CI from B51 in English and in Portuguese, in the quarry job's matrix. Both runs pass here (EXIT 0).
+- **The campaign.** The campaign probe's load run goes on after the reed flats:
+  - WP01: the register hands over the watchpost, and the stairs start it from B51 at its spawn at 16:30, mission 5 of the record;
+  - it is surveyed on Easy, its bodies found and its video played to its end;
+  - WP07: the report is filed and its debrief closed, taking the Surveyor home on the fifth visit with “The flash drive” in the journal;
+  - the register then holds no commission.
+
+  The load run now takes about 7 min 45 s here; its limit in CI is 900 s, and the probe job's is 45 min.
+- **Captures.** The bodies are small, dark shapes in the grass, and the hut is dark inside. Both are left for the art pass.
+- **Not yet (C3.4b).** WP06: A51 and W51 on Medium, kept off the bodies.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

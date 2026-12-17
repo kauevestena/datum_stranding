@@ -34,7 +34,7 @@ C.MISSIONS = {
   { id = "flats-04", number = 4, fixture = "flats_04", nameKey = "mission.flats.name",
     briefingKeys = { "story.briefing.greeting", "story.flats.briefing.body" },
     texts = { reportTitleKey = "report.flats.title", closingKey = "story.flats.closing" } },
-  { id = "watchpost-05", number = 5, fixture = "watchpost_05", nameKey = "mission.watchpost.name", built = false,
+  { id = "watchpost-05", number = 5, fixture = "watchpost_05", nameKey = "mission.watchpost.name",
     briefingKeys = { "story.briefing.greeting", "story.watchpost.briefing.body" },
     texts = { reportTitleKey = "report.watchpost.title", closingKey = "story.watchpost.closing",
               storyKey = "report.watchpost.crew",

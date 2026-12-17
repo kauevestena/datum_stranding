@@ -1,0 +1,328 @@
+-- C3.4 mission 5 probe (tools/omw_probe.sh --watchpost): a new game starts
+-- in Relay Valley, then the silent watchpost is started from B51
+-- (DatumStartMission), its ground, definition and story in every script
+-- (specs/watchpost.md#walkthrough-and-feature-acceptance). On Easy (no
+-- creatures):
+-- - WP01: the spawn on the cart track at 16:30 under an overcast sky, the
+--   base installed on B51 and active after its setup. (The briefing handed
+--   over by the basement is the campaign's, tests/watchpost_spec.lua.)
+-- - WP02: the five marks, W03 USABLE and the others GOOD, the fence's worst
+--   H 33.2 mm, checked in the filed report.
+-- - W01 and W02 measured, and WEST_FENCE made the moment both are;
+--   a knockout then (the lethal hurt the player script sends) restores the
+--   Surveyor at the clearing with W01 and W02 kept (WP05).
+-- - The rest of the fence, W03 to W05; the report refused before the video
+--   (STORY_UNFINISHED).
+-- - WP03: over the crest, the crew sighted within 15 m; the terminal with
+--   nothing to play (NO_DRIVE); each body found as E on it does, its own
+--   line on the HUD; the last carries the drive (DRIVE_TAKEN, the DRIVE
+--   checkpoint).
+-- - WP04: the terminal plays the video: its four frames in order with their
+--   subtitles in the language of the moment, Esc refused until it has
+--   ended, then closed; the journal gains the flash drive.
+-- - WP05: a knockout after DRIVE restores at the clearing with the five
+--   points, the drive and the video kept.
+-- - The report filed at B51: the debrief's last line is the Surveyor's own.
+-- Its lines are DATUM_WP.
+local core = require('openmw.core')
+local self = require('openmw.self')
+local interfaces = require('openmw.interfaces')
+local ENU = require('scripts.datum.enu')
+local V = require('scripts.datum.valley')
+local Campaign = require('domain.campaign')
+
+local MISSION = 'watchpost-05'
+local ENTRY
+for _, m in ipairs(Campaign.MISSIONS) do if m.id == MISSION then ENTRY = m end end
+local wp = require('domain.fixtures.' .. ENTRY.fixture)
+local STORY = wp.story
+local HOUR = 16.5
+local FENCE_WORST_H_MM = 33.2   -- specs/watchpost.md WP02
+local L = core.l10n('DS')
+
+local t = 0
+local steps, current, stepStart = {}, 0, 0
+local events = {}       -- mission events seen, by type
+local created = {}      -- checkpoint id -> true, from CHECKPOINT_CREATED
+local found = {}        -- body id -> its BODY_FOUND event
+local accepted = {}     -- point id -> true
+local lastResult = nil
+local report = nil      -- the last DatumM1Report
+local missionSet = nil
+local submitted = false
+local debriefSeen = false
+local hudLines = {}     -- the HUD's message keys, in order
+local restored = nil    -- the last DatumRestored
+local frames = {}       -- the video frames seen, in order
+local subtitles = {}    -- frame id -> its subtitle as shown
+local fails = {}
+
+local function log(fmt, ...) print(('DATUM_WP ' .. fmt):format(...)) end
+local function check(label, ok, detail)
+  log('check %s ok=%s %s', label, tostring(ok), detail or '')
+  if not ok then fails[#fails + 1] = label end
+end
+local function point(id)
+  for _, p in ipairs(wp.points) do if p.id == id then return p.markM end end
+end
+local B = wp.base.markM
+local SPAWN_CELL = { ENU.cellOf(V.toEngine(wp.spawnM, wp)) }
+local function ask(label) report = nil core.sendGlobalEvent('DatumM1Ask', { label = label }) end
+local function go(at, towards) core.sendGlobalEvent('DatumM1Teleport', { at = at, towards = towards }) end
+local function act() lastResult = nil core.sendGlobalEvent('DatumSurveyAction', {}) end
+local function activate(at) lastResult = nil core.sendGlobalEvent('DatumM1Activate', { at = at }) end
+local function knockout() restored = nil core.sendGlobalEvent('DatumPlayerHurt', { damage = 500, lethal = true }) end
+local function shot(name) print('DATUM_SHOT wp-' .. name) end
+local function near(a, b, tol) return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) <= tol end
+local function beside(p, d) return { p[1] - d, p[2] - d * 0.5, p[3] } end
+local function count(set) local n = 0 for _ in pairs(set) do n = n + 1 end return n end
+local function hasHud(key) for _, k in ipairs(hudLines) do if k == key then return true end end return false end
+
+local function add(dur, start, finish, until_)
+  steps[#steps + 1] = { dur = dur, start = start, finish = finish, until_ = until_ }
+end
+
+local function observeSteps(id)
+  add(2.0, function() go(point(id), B) end)
+  add(wp.rover.dwellSeconds + 2.0, function() act() end, function()
+    check('observe-' .. id, accepted[id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
+  end, function() return accepted[id] == true and t - stepStart > wp.rover.dwellSeconds end)
+end
+
+-- A knockout after a checkpoint: restored at the clearing, its points kept.
+local function knockoutSteps(name, want)
+  add(6.0, function() knockout() end, function()
+    check('restored-' .. name, restored ~= nil and restored.checkpoint == name and events.CHECKPOINT_RESTORED ~= nil
+      and events.CHECKPOINT_RESTORED.checkpoint == name,
+      ('restored=%s event=%s'):format(tostring(restored and restored.checkpoint),
+        tostring(events.CHECKPOINT_RESTORED and events.CHECKPOINT_RESTORED.checkpoint)))
+    ask('restored-' .. name)
+  end, function() return restored ~= nil and t - stepStart > 1.5 end)
+  add(1.0, nil, function()
+    local r = report or {}
+    local st = r.story or {}
+    check('kept-' .. name, r.here and near(r.here, wp.checkpointSpawnM, 3.0) and r.observations == want.points
+      and st.drive == want.drive and st.watched == want.watched and st.found == want.found,
+      ('at=%s points=%s drive=%s watched=%s found=%s'):format(r.here and ('%.1f,%.1f'):format(r.here[1], r.here[2]) or '-',
+        tostring(r.observations), tostring(st.drive), tostring(st.watched), tostring(st.found)))
+    shot('restored-' .. name:lower())
+  end)
+end
+
+local function surveySteps()
+  add(1.5, function() interfaces.DatumSettings.setLevel('easy') end)
+  add(4.0, function() core.sendGlobalEvent('DatumStartMission', { missionId = MISSION }) end)
+  -- WP01: the spawn, the hour, no creatures on Easy.
+  add(1.5, function() ask('start') end, function()
+    local r = report or {}
+    check('mission', r.missionId == MISSION and missionSet == MISSION and r.baseId == wp.base.id,
+      ('mission=%s set=%s base=%s'):format(tostring(r.missionId), tostring(missionSet), tostring(r.baseId)))
+    check('spawn', r.here and near(r.here, wp.spawnM, 3.0) and r.cellX == SPAWN_CELL[1] and r.cellY == SPAWN_CELL[2],
+      ('cell=%s,%s'):format(tostring(r.cellX), tostring(r.cellY)))
+    check('hour', r.hour and math.abs(r.hour - HOUR) < 0.05, ('hour=%.2f'):format(r.hour or -1))
+    check('encounter', r.encounter == MISSION and r.ants == 0 and r.level == 'easy',
+      ('encounter=%s creatures=%s level=%s'):format(tostring(r.encounter), tostring(r.ants), tostring(r.level)))
+    check('story-new', r.story and r.story.found == 0 and r.story.drive == false and r.checkpoint == 'ENTRY',
+      ('found=%s checkpoint=%s'):format(tostring(r.story and r.story.found), tostring(r.checkpoint)))
+    shot('spawn')
+  end)
+  add(2.0, function() go(B, point('W01')) end)
+  add(2.0, function() act() end, function()
+    check('install', events.BASE_DEPLOYED ~= nil, 'result=' .. tostring(lastResult and lastResult.reason))
+  end)
+  add(wp.base.setupSeconds + 1.0, nil, function() check('active', events.BASE_ACTIVE ~= nil) end,
+    function() return events.BASE_ACTIVE ~= nil end)
+  -- WP02: WEST_FENCE the moment W01 and W02 are both accepted.
+  observeSteps('W01')
+  add(0.5, nil, function() check('no-west-fence-yet', not created.WEST_FENCE) end)
+  observeSteps('W02')
+  add(0.5, nil, function()
+    check('west-fence', created.WEST_FENCE == true)
+    shot('w02')
+  end)
+  add(1.0)
+  knockoutSteps('WEST_FENCE', { points = 2, drive = false, watched = false, found = 0 })
+  for _, id in ipairs({ 'W03', 'W04', 'W05' }) do observeSteps(id) end
+  -- The report waits for the video.
+  add(2.0, function() go(B, point('W01')) end)
+  add(2.0, function() act() end, function()
+    check('unfinished', lastResult and lastResult.reason == 'STORY_UNFINISHED' and events.REPORT_READY == nil
+      and hasHud('story.watchpost.unfinished'), 'result=' .. tostring(lastResult and lastResult.reason))
+  end)
+  -- WP03: the crew sighted from the crest's far side.
+  local first = STORY.crew[1].positionM
+  add(2.0, function() go({ first[1] - 14, first[2] - 2, first[3] }, first) end)
+  add(4.0, nil, function()
+    check('sighted', events.CREW_SIGHTED ~= nil and hasHud('story.watchpost.sighted'),
+      'event=' .. tostring(events.CREW_SIGHTED and events.CREW_SIGHTED.bodyId))
+    shot('crew')
+  end, function() return events.CREW_SIGHTED ~= nil and t - stepStart > 1.5 end)
+  add(1.0)   -- each capture is taken before the next move
+  -- Nothing to play before the drive is taken.
+  add(2.0, function() go(beside(STORY.terminalM, 1.0), STORY.terminalM) end)
+  add(2.0, function() activate(STORY.terminalM) end, function()
+    check('no-drive', lastResult and lastResult.reason == 'NO_DRIVE' and hasHud('story.watchpost.noDrive'),
+      'result=' .. tostring(lastResult and lastResult.reason))
+  end)
+  for i, c in ipairs(STORY.crew) do
+    add(2.0, function() go(beside(c.positionM, 1.2), c.positionM) end)
+    add(3.0, function() activate(c.positionM) end, function()
+      local e = found[c.id]
+      check('found-' .. c.id, e ~= nil and e.n == i and e.total == #STORY.crew and hasHud('story.watchpost.crew.' .. e.lineId),
+        ('n=%s line=%s'):format(tostring(e and e.n), tostring(e and e.lineId)))
+      if i == 1 then shot('body') end
+    end, function() return found[c.id] ~= nil and t - stepStart > 1.0 end)
+    if i == 1 then add(1.0) end
+  end
+  -- The drive's line follows the carrier's, once that is read.
+  add(6.0, function() ask('drive') end, function()
+    local carrier = STORY.driveCarrierId
+    check('drive', events.DRIVE_TAKEN ~= nil and events.DRIVE_TAKEN.bodyId == carrier and created.DRIVE == true
+      and hasHud('story.watchpost.drive') and found[carrier].lineId == carrier,
+      ('carrier=%s checkpoint=%s'):format(tostring(events.DRIVE_TAKEN and events.DRIVE_TAKEN.bodyId), tostring(created.DRIVE)))
+    shot('drive')
+  end, function() return hasHud('story.watchpost.drive') end)
+  add(1.0)
+  -- WP04: the video, frame by frame, with its subtitles.
+  local refused = nil
+  add(2.0, function() go(beside(STORY.terminalM, 1.0), STORY.terminalM) end)
+  add(90.0, function() activate(STORY.terminalM) end, function()
+    local v = interfaces.DatumVideo.view()
+    check('video-started', events.VIDEO_STARTED ~= nil and #events.VIDEO_STARTED.frames == #STORY.videoFrames,
+      'frames=' .. tostring(events.VIDEO_STARTED and #events.VIDEO_STARTED.frames))
+    check('video-frames', table.concat(frames, ',') == table.concat(STORY.videoFrames, ','), 'seen=' .. table.concat(frames, ','))
+    local subs = true
+    for _, id in ipairs(STORY.videoFrames) do
+      if subtitles[id] ~= L('story.watchpost.video.' .. id) or subtitles[id] == 'story.watchpost.video.' .. id then subs = false end
+    end
+    check('video-subtitles', subs)
+    check('video-esc-refused', refused == true, 'refused=' .. tostring(refused))
+    check('video-ended', v.open and v.ended == true, 'ended=' .. tostring(v.ended))
+    shot('video-end')
+  end, function()
+    local v = interfaces.DatumVideo.view()
+    if v.open and frames[#frames] ~= v.frame then
+      frames[#frames + 1], subtitles[v.frame] = v.frame, v.subtitle
+      shot('video-' .. v.frame:lower())
+      -- Esc while it plays: the window does not close.
+      if v.at == 2 then interfaces.UI.removeMode('Interface') refused = 'pending' end
+    elseif refused == 'pending' and t - stepStart > 0 then
+      refused = interfaces.DatumVideo.view().open and interfaces.UI.getMode() == 'Interface'
+    end
+    return v.open and v.ended
+  end)
+  add(1.5)
+  add(3.0, function() interfaces.DatumVideo.close() end, function()
+    check('watched', events.VIDEO_ENDED ~= nil and events.VIDEO_ENDED.first == true and events.VIDEO_ENDED.loreId == STORY.loreId
+      and not interfaces.DatumVideo.view().open, 'event=' .. tostring(events.VIDEO_ENDED and events.VIDEO_ENDED.loreId))
+    local entries = interfaces.DatumJournal.view().entries
+    local lore = false
+    for _, id in ipairs(entries) do if id == 'lore.' .. STORY.loreId then lore = true end end
+    check('journal-lore', lore, 'entries=' .. table.concat(entries, ','))
+  end, function() return events.VIDEO_ENDED ~= nil and t - stepStart > 1.0 end)
+  -- WP05: a knockout after DRIVE keeps everything.
+  knockoutSteps('DRIVE', { points = 5, drive = true, watched = true, found = #STORY.crew })
+  -- The report.
+  add(2.0, function() go(B, point('W01')) end)
+  add(3.0, function() submitted = true act() end, function()
+    check('submit', events.REPORT_READY ~= nil, 'result=' .. tostring(lastResult and lastResult.reason))
+    ask('report')
+  end)
+  add(2.0, nil, function()
+    local r = report or {}
+    check('report', r.completionPct == 100 and r.fenceM and math.abs(r.fenceM - wp.boundaryLine.expectedLengthM) < 0.5
+      and r.fenceWorstHMm and math.abs(r.fenceWorstHMm - FENCE_WORST_H_MM) < 0.5,
+      ('completion=%s fence=%s worstH=%s'):format(tostring(r.completionPct), tostring(r.fenceM), tostring(r.fenceWorstHMm)))
+    -- WP02: W03 on the crest USABLE, the others GOOD.
+    local grades, ok = {}, true
+    for _, p in ipairs(wp.points) do
+      local o = r.points and r.points[p.id]
+      local want = p.id == 'W03' and 'USABLE' or 'GOOD'
+      grades[#grades + 1] = p.id .. '=' .. tostring(o and o.class)
+      if not (o and o.class == want) then ok = false end
+    end
+    check('grades', ok, table.concat(grades, ' '))
+    check('debrief', debriefSeen)
+    local pv = interfaces.DatumPlan.view()
+    local last = pv.debrief and pv.debrief[#pv.debrief]
+    local keys = {}
+    for _, l in ipairs(pv.debrief or {}) do keys[#keys + 1] = l.key end
+    check('filed', pv.debriefTitleKey == ENTRY.texts.reportTitleKey and last and last.key == ENTRY.texts.storyKey,
+      ('title=%s lines=%s'):format(tostring(pv.debriefTitleKey), table.concat(keys, ',')))
+  end)
+  add(2.0)
+end
+
+local built = false
+local debriefAt = nil
+local function onFrame()
+  -- The HUD's message line, each new key in order.
+  local key = interfaces.DatumHud and interfaces.DatumHud.view().messageKey
+  if key and key ~= hudLines[#hudLines] then
+    hudLines[#hudLines + 1] = key
+    log('hud %s', key)
+  end
+  if interfaces.UI.getMode() == 'Interface' and submitted then
+    if not debriefAt then
+      debriefAt = core.getRealTime()
+      debriefSeen = true
+      shot('debrief')
+    elseif core.getRealTime() - debriefAt > 2.5 then
+      interfaces.UI.removeMode('Interface')
+    end
+  end
+  local P = interfaces.DatumProtagonist
+  local v = P and P.view()
+  if v and v.open then P.choose('fem') end
+  if interfaces.UI.getMode() == 'Journal' then interfaces.UI.removeMode('Journal') end
+end
+
+-- The steps run on the real clock: the video's window pauses the game.
+local last = nil
+local function onFrameSteps()
+  local now = core.getRealTime()
+  local dt = last and now - last or 0
+  last = now
+  if dt <= 0 then return end
+  t = t + dt
+  if not built then
+    if t < 1.0 or interfaces.UI.getMode() ~= nil then return end
+    built = true
+    surveySteps()
+    current, stepStart = 1, t
+    if steps[1].start then steps[1].start() end
+    return
+  end
+  local s = steps[current]
+  if not s then return end
+  if t - stepStart >= (s.dur or 0) or (s.until_ and t - stepStart >= 0.2 and s.until_()) then
+    if s.finish then s.finish() end
+    current, stepStart = current + 1, t
+    local n = steps[current]
+    if n then
+      if n.start then n.start() end
+    else
+      log('done ok=%s level=easy fails=%s', tostring(#fails == 0), table.concat(fails, ','))
+      print('DATUM_VIEWS done')
+      core.quit()
+    end
+  end
+end
+
+return {
+  engineHandlers = { onFrame = function() onFrame() onFrameSteps() end },
+  eventHandlers = {
+    DatumMissionEvents = function(e)
+      for _, ev in ipairs(e.events) do
+        events[ev.type] = ev
+        if ev.type == 'OBSERVATION_ACCEPTED' then accepted[ev.pointId] = true end
+        if ev.type == 'CHECKPOINT_CREATED' then created[ev.checkpoint] = true log('checkpoint %s', ev.checkpoint) end
+        if ev.type == 'BODY_FOUND' then found[ev.bodyId] = ev end
+      end
+    end,
+    DatumCommandResult = function(r) lastResult = r end,
+    DatumMissionSet = function(e) missionSet = e.missionId end,
+    DatumM1Report = function(r) report = r end,
+    DatumRestored = function(e) if e.checkpoint then restored = e end end,
+  },
+}

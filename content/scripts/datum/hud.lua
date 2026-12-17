@@ -170,11 +170,22 @@ local shown = true   -- F11 hides and shows the slice's HUD
 local blocked = nil   -- why no mission runs (DatumBlocked): { key, args }, or nil
 local dirty = true
 
+local storyQueue = {}  -- C3.4: story lines waiting for the one on screen
 local function show(key, args)
   if not key then return end
   if args.cause then args.cause = L(HUD.causeKey(args.cause)) end
   message.key, message.args, message.left = key, args, HUD.MESSAGE_SECONDS
   dirty = true
+end
+-- A story line (the last body, then its drive) waits for the story line
+-- on screen to be read, instead of replacing it.
+local function isStory(key) return key ~= nil and key:sub(1, 6) == 'story.' end
+local function showEvent(key, args)
+  if isStory(key) and isStory(message.key) and message.left > 0 then
+    storyQueue[#storyQueue + 1] = { key = key, args = args }
+    return
+  end
+  show(key, args)
 end
 
 local function enu() return V.enuOf(self, def) end
@@ -360,13 +371,17 @@ return {
     onFrame = function(dt)
       if I.UI.isHudVisible() then hideEngineHud() end
       if message.left > 0 then message.left = message.left - dt end
+      if message.left <= 0 and #storyQueue > 0 then
+        local m = table.remove(storyQueue, 1)
+        show(m.key, m.args)
+      end
       draw()
     end,
   },
   eventHandlers = {
-    DatumMissionSet = function(e) def = Current.load(e.missionId, e.baseId) or def end,
+    DatumMissionSet = function(e) def = Current.load(e.missionId, e.baseId) or def storyQueue = {} end,
     DatumMissionEvents = function(e)
-      for _, ev in ipairs(e.events) do show(HUD.eventMessage(ev)) end
+      for _, ev in ipairs(e.events) do showEvent(HUD.eventMessage(ev)) end
     end,
     DatumCommandResult = function(r) show(HUD.commandMessage(def, r)) end,
     DatumHudProgress = function(e) progress = e.bar end,

@@ -10,6 +10,9 @@
 -- clue props activated by the surveyor, whether the surveyor stands in the
 -- refuge, each creature's species, record and heights, its modes and threat
 -- cues passed on to the player side as they come.
+-- C3.4 (--watchpost): the story's state and the checkpoint the mission would
+-- restore, and the story's props (a body, the terminal) activated by the
+-- surveyor at a position.
 local types = require('openmw.types')
 local world = require('openmw.world')
 local util = require('openmw.util')
@@ -124,6 +127,13 @@ local function report(e)
     out.cellX, out.cellY = ENU.cellOf({ pl.position.x, pl.position.y })
   end
   out.hour = (world.getGameTime() / 3600) % 24
+  -- C3.4: the story and the checkpoint.
+  local st = state and state.story
+  if st then
+    out.story = { sighted = st.sighted, found = st.foundCount, drive = st.drive, playing = st.playing,
+                  watched = st.watched }
+  end
+  out.checkpoint = state and state.checkpointName
   out.protagonist = state and state.protagonist or 'none'
   -- C1.5: where the player is, and the campaign record.
   if pl then out.interior, out.cellId = not pl.cell.isExterior, pl.cell.id end
@@ -167,10 +177,27 @@ local function lure(e)
   player():sendEvent('DatumM1Lured', { placed = placed })
 end
 
--- C2.5: the surveyor activates a clue's prop, as E on it does.
+-- C2.5: the surveyor activates a clue's prop, as E on it does. C3.4: or
+-- the activator standing at e.at (ENU), a story's body or its terminal.
+local function activateAt(def, pl, at)
+  local p = V.toEngine(at, def)
+  local cx, cy = ENU.cellOf(p)
+  for _, o in ipairs(world.getExteriorCell(cx, cy):getAll(types.Activator)) do
+    local X = V.toEnu({ o.position.x, o.position.y, o.position.z }, def)
+    if math.abs(X[1] - at[1]) < 0.5 and math.abs(X[2] - at[2]) < 0.5 then
+      o:activateBy(pl)
+      return true
+    end
+  end
+  return false
+end
 local function activate(e)
   local def = I.DatumMission.definition()
   local pl = player()
+  if e.at then
+    if not activateAt(def, pl, e.at) then print(('DATUM_WP no prop at %.1f,%.1f'):format(e.at[1], e.at[2])) end
+    return
+  end
   for _, k in ipairs(def.clues) do
     if k.id == e.clueId then
       -- The prop stands in the clue's cell, the player's or a neighbour.

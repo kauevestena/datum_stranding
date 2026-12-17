@@ -63,6 +63,14 @@
 #                     the way until cut (RF03 to RF05, RF08); on --level
 #                     medium W1's rattle and A1, both out of the refuge and
 #                     the water (RF07)
+#   --watchpost BASE  run the mission 5 probe instead (C3.4): a new game, then
+#                     the silent watchpost started from BASE (B51, its one
+#                     mark) on Easy, the only --level it takes yet: its
+#                     fence, WEST_FENCE and its restore, the report refused
+#                     before the video, the crew sighted and found, the drive
+#                     and the DRIVE checkpoint, the video's four frames and
+#                     their subtitles, the lore in the journal, the restore
+#                     after DRIVE and the report (WP01 to WP05)
 #   --campaign        run the campaign probe instead (C1.5): a new game as the
 #                     game starts it, in mission 1, run to its report; the
 #                     hatch down to the basement, its lore and commission,
@@ -94,7 +102,7 @@ else
   engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd)
 fi
 shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; kaue=""; mission1=0; m1level=""; campaign=0; quarry=""; qmission=quarry-03
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; kaue=""; mission1=0; m1level=""; campaign=0; quarry=""; qmission=quarry-03; watchpost=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -113,6 +121,7 @@ while [ $# -gt 0 ]; do
     --campaign) campaign=1; shift ;;
     --quarry) quarry=$2; qmission=quarry-03; shift 2 ;;
     --flats) quarry=$2; qmission=flats-04; shift 2 ;;
+    --watchpost) watchpost=1; wbase=$2; shift 2 ;;
     --face) face=$(cd "$2" && pwd); shift 2 ;;
     --kaue) kaue=$(cd "$2" && pwd); shift 2 ;;
     --load) load=$2; shift 2 ;;
@@ -219,13 +228,17 @@ fi
 if [ "$perf" = 1 ]; then
   sed -i 's/^content=probe.omwscripts$/content=perf.omwscripts/' "$out/config/openmw/openmw.cfg"
 fi
-[ -z "$m1level" ] || [ "$mission1" = 1 ] || [ -n "$quarry" ] || { echo "--level needs --mission1, --quarry or --flats"; exit 2; }
+[ -z "$m1level" ] || [ "$mission1" = 1 ] || [ -n "$quarry" ] || [ "$watchpost" = 1 ] || { echo "--level needs --mission1, --quarry, --flats or --watchpost"; exit 2; }
 if [ -n "$quarry" ]; then
   case "$qmission:$quarry" in quarry-03:B31|quarry-03:B32|flats-04:B41|flats-04:B42|flats-04:B43) ;; *) usage ;; esac
   case "${m1level:-easy}" in easy|medium) ;; *) usage ;; esac
   sed -i 's/^content=probe.omwscripts$/content=quarry.omwscripts/' "$out/config/openmw/openmw.cfg"
   mkdir -p "$out/stage/scripts"
   echo "return { mission = '$qmission', base = '$quarry', level = '${m1level:-easy}' }" > "$out/stage/scripts/quarry_config.lua"
+fi
+if [ "$watchpost" = 1 ]; then
+  [ "$wbase" = B51 ] && [ "${m1level:-easy}" = easy ] || usage
+  sed -i 's/^content=probe.omwscripts$/content=watchpost.omwscripts/' "$out/config/openmw/openmw.cfg"
 fi
 if [ "$mission1" = 1 ]; then
   sed -i 's/^content=probe.omwscripts$/content=mission1.omwscripts/' "$out/config/openmw/openmw.cfg"
@@ -372,6 +385,7 @@ if [ -n "$package" ]; then
   [ "$mission1" = 1 ] && probe_scripts=mission1.omwscripts
   [ "$campaign" = 1 ] && probe_scripts=campaign.omwscripts
   [ -n "$quarry" ] && probe_scripts=quarry.omwscripts
+  [ "$watchpost" = 1 ] && probe_scripts=watchpost.omwscripts
   loaded=$(sed -n 's/.*Loading content file \(.*\)$/\1/p' "$log" | tr '\n' ' ')
   want="builtin.omwscripts template.omwgame datum.omwaddon datum.omwscripts $probe_scripts "
   echo "content:         $loaded"
@@ -519,6 +533,13 @@ if [ -n "$quarry" ]; then
   q=DATUM_Q3; [ "$qmission" = flats-04 ] && q=DATUM_Q4
   grep "$q \|DATUM_CUE " "$log" || true
   grep -q "$q done ok=true base=$quarry level=${m1level:-easy} " "$log" || { echo "MISSION PROBE FAILED: $qmission $quarry ${m1level:-easy}"; exit 1; }
+  exit 0
+fi
+
+if [ "$watchpost" = 1 ]; then
+  # C3.4: mission 5 on Easy, its fence and its story (WP01 to WP05).
+  grep "DATUM_WP \|DATUM_VIDEO \|DATUM_STORY " "$log" || true
+  grep -q "DATUM_WP done ok=true level=easy " "$log" || { echo "MISSION PROBE FAILED: watchpost-05"; exit 1; }
   exit 0
 fi
 

@@ -38,6 +38,7 @@ local GENDER = 'other'
 local chosen = false
 
 local clues = {}
+local story = nil   -- C3.4: a special mission's story, { watched }, from the mission script
 local theory = {}     -- the panel IDs shown so far, in definition order
 local queue = {}      -- panels due and not yet shown, in order
 local panel = nil     -- the panel this window shows, or nil for the journal
@@ -77,7 +78,7 @@ local function entries()
     if not haveSample[id] then haveSample[id] = true samples[#samples + 1] = id end
   end
   return J.entries(def, clues, { briefingKeys = m and m.briefingKeys, theory = all, lore = c.lore,
-    samples = samples, commission = c.stage == 'BASEMENT' and c.commission or nil })
+    samples = samples, commission = c.stage == 'BASEMENT' and c.commission or nil, story = story })
 end
 
 -- Each group's heading in the list (domain/journal.lua groups).
@@ -250,6 +251,7 @@ return {
     onLoad = function(data)
       def = Current.fromSave(data)
       clues = data and data.clues or {}
+      story = nil
       briefingShown = data == nil or data.briefingShown ~= false
       theory = data and data.theory or {}
       queue = data and data.due or {}
@@ -261,7 +263,7 @@ return {
     DatumMissionSet = function(e)
       local nextDef = Current.load(e.missionId, e.baseId)
       if not nextDef or nextDef == def then return end
-      def, clues, briefingShown = nextDef, {}, false
+      def, clues, briefingShown, story = nextDef, {}, false, nil
       theory, queue, panel, selected = {}, {}, nil, J.BRIEFING
     end,
     DatumCampaign = function(e)
@@ -275,6 +277,7 @@ return {
     end,
     DatumJournal = function(e)
       clues = e.clues
+      story = e.story
       if element then element.layout = layout() element:update() end
     end,
     DatumJournalOpen = function(e) open(e.entry) end,

@@ -28,8 +28,14 @@
 --     at its spawn, at 10:30 (RF01); they are surveyed on Easy from B43 and
 --     the report filed with the unchosen B42 in it (RF06); closing its
 --     debrief takes the Surveyor home, the fourth visit with four missions
---     delivered; the register holds no new commission, and the stairs say so
---     and stay shut.
+--     delivered;
+--   - (C3.4) the register hands over the silent watchpost, with its one mark
+--     and nothing to choose, and the stairs start it from B51 at its spawn
+--     at 16:30 (WP01); it is surveyed on Easy, its five bodies found, the
+--     drive played on the terminal to its end and the report filed with the
+--     Surveyor's own last line; closing its debrief takes the Surveyor home,
+--     the fifth visit, with “The flash drive” in the journal (WP07); the
+--     register holds no new commission, and the stairs say so and stay shut.
 local core = require('openmw.core')
 local self = require('openmw.self')
 local types = require('openmw.types')
@@ -38,6 +44,7 @@ local home = require('domain.fixtures.tutorial_01')
 local relay = require('domain.fixtures.relay_01')
 local quarry = require('domain.fixtures.quarry_03')
 local flats = require('domain.fixtures.flats_04')
+local watchpost = require('domain.fixtures.watchpost_05')
 local Campaign = require('domain.campaign')
 
 local t = 0
@@ -76,6 +83,8 @@ local function journal() return interfaces.DatumJournal.view() end
 -- number key as a player would (nil: close it unchosen, as Esc would), and
 -- what the window showed.
 local pickBase, choiceSeen, choiceShot = nil, nil, false
+local videoClosed = false   -- C3.4: the watchpost's video closed after its end
+local videoEndAt, videoShot = nil, false
 -- The journal still lists the first visit's lore, mission 1's sample report
 -- and its six panels.
 local function keepsCampaign(entries)
@@ -322,7 +331,7 @@ local function loadSteps()
       ('phase=%s planning=%s/%s good=%s'):format(tostring(r.phase), tostring(r.planningStatus),
         tostring(r.planningBase), tostring(r.goodCount)))
   end)
-  -- Home again once the debrief is closed: the fourth visit, and no commission.
+  -- Home again once the debrief is closed: the fourth visit.
   add(6.0, nil, function() ask('home-4') end)
   add(1.5, nil, function()
     local r, c, jv = report or {}, camp(), journal()
@@ -334,13 +343,68 @@ local function loadSteps()
       'selected=' .. tostring(jv.selected))
     shot('home-4')
   end)
+  -- C3.4, WP01: up the stairs to the watchpost, from its one mark.
+  add(6.0, function() use('stairs') end, function() ask('watchpost') end)
+  add(1.5, nil, function()
+    local r, c = report or {}, camp()
+    check('watchpost', r.missionId == watchpost.missionId and r.baseId == 'B51' and r.interior == false
+      and r.cellX and r.cellX >= 50 and r.cellX <= 55 and near(r.here, watchpost.spawnM, 3.0) and r.phase == 'APPROACH',
+      ('mission=%s base=%s cell=%s,%s phase=%s'):format(tostring(r.missionId), tostring(r.baseId), tostring(r.cellX),
+        tostring(r.cellY), tostring(r.phase)))
+    check('watchpost-setting', r.hour and math.abs(r.hour - 16.5) < 0.1 and c.stage == 'MISSION' and c.missionIndex == 5,
+      ('hour=%.2f stage=%s index=%s'):format(r.hour or -1, tostring(c.stage), tostring(c.missionIndex)))
+    shot('watchpost')
+    events, accepted = {}, {}
+  end)
+  -- The watchpost the short way (no creatures on Easy): the fence, the five
+  -- bodies, the video played to its end (onFrame closes it), the report.
+  local WB = watchpost.base.markM
+  add(2.0, function() go(WB, point('W01', watchpost)) end)
+  add(2.0, function() act() end)
+  add(watchpost.base.setupSeconds + 2.0, nil, function() check('watchpost-active', events.BASE_ACTIVE ~= nil) end)
+  for _, p in ipairs(watchpost.points) do
+    add(2.0, function() go(p.markM, WB) end)
+    add(watchpost.rover.dwellSeconds + 2.0, function() act() end, function()
+      check('observe-' .. p.id, accepted[p.id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
+    end)
+  end
+  for _, c in ipairs(watchpost.story.crew) do
+    local at = c.positionM
+    add(2.0, function() go({ at[1] - 1.2, at[2] - 0.6, at[3] }, at) end)
+    add(2.0, function() core.sendGlobalEvent('DatumM1Activate', { at = at }) end)
+  end
+  local T = watchpost.story.terminalM
+  add(2.0, function() go({ T[1] - 1.0, T[2] - 0.5, T[3] }, T) end)
+  add(3.0, function() core.sendGlobalEvent('DatumM1Activate', { at = T }) end, function()
+    check('watchpost-video', events.VIDEO_STARTED == true and events.VIDEO_ENDED == true and videoClosed,
+      ('started=%s ended=%s'):format(tostring(events.VIDEO_STARTED), tostring(events.VIDEO_ENDED)))
+  end)
+  add(2.0, function() go(WB, point('W01', watchpost)) end)
+  add(3.0, function() act() end, function() ask('watchpost-report') end)
+  add(1.5, nil, function()
+    local r = report or {}
+    check('watchpost-report', r.missionId == watchpost.missionId and r.phase == 'REPORT' and r.completionPct == 100,
+      'phase=' .. tostring(r.phase))
+  end)
+  -- WP07: home again once the debrief is closed, the fifth visit, with the
+  -- flash drive in the journal.
+  add(6.0, nil, function() ask('home-5') end)
+  add(1.5, nil, function()
+    local r, c, jv = report or {}, camp(), journal()
+    check('home-5', inBasement(r) and c.stage == 'BASEMENT' and c.visits == 5 and c.delivered == 5,
+      ('cell=%s stage=%s visits=%s delivered=%s'):format(tostring(r.cellId), tostring(c.stage), tostring(c.visits),
+        tostring(c.delivered)))
+    check('home-5-lore', has(jv.entries, 'lore.FLASH_DRIVE') and keepsCampaign(jv.entries),
+      'entries=' .. table.concat(jv.entries, ','))
+    shot('home-5')
+  end)
   -- The refusal's line shows for three seconds (domain/hud.lua): read it
   -- within that.
   add(1.0, function() use('stairs') end, function() ask('no-commission') end)
   add(1.0, nil, function()
     local r, c = report or {}, camp()
     local hv = interfaces.DatumHud.view()
-    check('no-commission', inBasement(r) and c.stage == 'BASEMENT' and c.missionIndex == 4
+    check('no-commission', inBasement(r) and c.stage == 'BASEMENT' and c.missionIndex == 5
       and hv.messageKey == 'basement.none',
       ('stage=%s index=%s message=%s'):format(tostring(c.stage), tostring(c.missionIndex), tostring(hv.messageKey)))
   end)
@@ -355,6 +419,18 @@ end
 
 local journalOpen, debriefAt = nil, nil
 local function onFrame()
+  -- C3.4: the watchpost's video plays to its end (the game paused), then
+  -- is closed as Space closes it.
+  local VV = interfaces.DatumVideo and interfaces.DatumVideo.view()
+  if VV and VV.open then
+    if VV.ended then
+      videoEndAt = videoEndAt or core.getRealTime()
+      if not videoShot then videoShot = true shot('video') end
+      -- The capture first, then closed.
+      if core.getRealTime() - videoEndAt > 1.5 then interfaces.DatumVideo.close() videoClosed = true end
+    end
+    return
+  end
   -- C2.3b: the register's base-mark window, read and answered (or left to
   -- close unchosen below).
   local BC = interfaces.DatumBaseChoice
