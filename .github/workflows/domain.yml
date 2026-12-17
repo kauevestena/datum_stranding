@@ -20,6 +20,8 @@ jobs:
         run: git diff --exit-code -- domain/fixtures
       - name: Regenerate the Relay Valley landscape and fail if it drifted (A07)
         run: python3 tools/gen_valley.py --check
+      - name: Regenerate the flash drive's video frames and fail if they drifted (C3.3b)
+        run: python3 tools/gen_video.py --check
       - name: Check packaged media against the asset ledger
         run: python3 tools/check_assets.py
       - name: Check the swap models keep the base station's sockets (asset swap)
