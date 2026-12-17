@@ -50,6 +50,16 @@ Mission 5 is one of the special missions with more checkpoints between its stage
 
 The report cannot be filed until the video has been watched (`story.watchpost.unfinished`). The bodies, the drive and the terminal are not clues: they belong to the story and are always found. The mission has no clue props.
 
+### The rules in the domain
+
+`domain/story.lua` holds the stage's rules, which `domain/mission.lua` calls (C3.2):
+
+- **Sighting.** The first time the Surveyor comes within `story.discoverRadiusM` (15 m) of a body, the HUD says so once (`CREW_SIGHTED`, `story.watchpost.sighted`).
+- **The bodies.** E on a body within the rover's target radius finds it (`FIND_BODY`, `BODY_FOUND`). The HUD lines go by the order the bodies are found, not by which body: the first found says D1's line, the second D2's, and so on, so the realisation builds whichever body the Surveyor reaches first. The carrier, D5, always says its own line, and finding it takes the drive (`DRIVE_TAKEN`, `story.watchpost.drive`).
+- **The video.** E on the terminal plays the drive once it is taken (`PLAY_DRIVE`, `VIDEO_STARTED` with the frames); without it the HUD says there is nothing to play (`NO_DRIVE`, `story.watchpost.noDrive`). The engine reports the window closed after the last frame (`VIDEO_ENDED`): only then is the video watched, the journal gains the lore entry and the report can be filed. It can be watched again. A knockout or a load while it plays cuts it short (`VIDEO_INTERRUPTED`), and it has to be watched again from the start.
+- **Checkpoints.** WEST_FENCE is made the moment W01 and W02 are both accepted, and DRIVE the moment the drive is taken, each once. Both restore in the clearing (`checkpointSpawnM`) with everything measured until then. What the story has shown (the bodies found, the drive, the video watched) is knowledge, like a clue: no restore takes it back.
+- **The debrief.** Its last line is the Surveyor's own (`report.watchpost.crew`), after the White Dovers' closing message.
+
 ### The crew
 
 The five lie where they fell, between the crest and the hut, face down or half covered by their coats, with dark stains and spent cases in the grass round them. There is no gore and no close view ([tone](world-and-story.md#characters)). Each body found by E adds a line to the HUD, in the Surveyor's words, building to the realisation: not claws, bullets; someone came here with guns. The last line names the drive's inscription, “Death to the White Dovers” / “Morte às Pombas Brancas”.

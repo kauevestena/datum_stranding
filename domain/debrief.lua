@@ -119,6 +119,8 @@ function D.view(report, def, gender, texts)
   add(right, "report.closing", nil, nil, "heading")
   add(right, texts.closingKey or "story.closing",
     { length = report.fenceLine and report.fenceLine.lengthM or 0, gender = gender or report.protagonist or "other" })
+  -- A special mission's own last line, in the Surveyor's words.
+  if texts.storyKey and report.story then add(right, texts.storyKey, { gender = gender or report.protagonist or "other" }) end
   return { title = { key = texts.reportTitleKey or "report.title" }, left = left, right = right }
 end
 

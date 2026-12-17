@@ -36,7 +36,12 @@ C.MISSIONS = {
     texts = { reportTitleKey = "report.flats.title", closingKey = "story.flats.closing" } },
   { id = "watchpost-05", number = 5, fixture = "watchpost_05", nameKey = "mission.watchpost.name", built = false,
     briefingKeys = { "story.briefing.greeting", "story.watchpost.briefing.body" },
-    texts = { reportTitleKey = "report.watchpost.title", closingKey = "story.watchpost.closing" } },
+    texts = { reportTitleKey = "report.watchpost.title", closingKey = "story.watchpost.closing",
+              storyKey = "report.watchpost.crew",
+              checkpointKeys = { ENTRY = "save.checkpoint.watchpost.ENTRY",
+                                 ACTIVE_BASE = "save.checkpoint.watchpost.ACTIVE_BASE",
+                                 WEST_FENCE = "save.checkpoint.watchpost.WEST_FENCE",
+                                 DRIVE = "save.checkpoint.watchpost.DRIVE" } } },
 }
 
 -- What the basement visit after each mission reveals, in journal order

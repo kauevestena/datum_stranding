@@ -5,6 +5,7 @@ local S = require("domain.survey")
 local T = require("domain.timer")
 local P = require("domain.perils")
 local U = require("domain.util")
+local St = require("domain.story")
 
 local M = {}
 
@@ -91,6 +92,8 @@ function M.new(def, opts)
     -- The protagonist ('masc' or 'fem'), chosen once at a new game
     -- (specs/world-and-story.md#characters, L07); nil until then.
     protagonist = nil,
+    -- A special mission's story stage (domain/story.lua); nil without one.
+    story = St.new(def),
   }
   if def.base.permanent then
     state.base.state = "ACTIVE"
@@ -154,6 +157,18 @@ local function activateBase(state, def, events)
   state.checkpointName = "ACTIVE_BASE"
   event(events, { type = "BASE_ACTIVE", baseId = def.base.id })
   event(events, { type = "CHECKPOINT_CREATED", checkpoint = "ACTIVE_BASE" })
+end
+
+-- A special mission's own checkpoints (domain/story.lua), each made once,
+-- the moment it falls due, back in the refuge with everything so far.
+local function storyCheckpoints(state, def, events)
+  if not state.story then return end
+  for _, id in ipairs(St.dueCheckpoints(def, state.story, state.observations)) do
+    state.story.checkpoints[id] = true
+    state.checkpoint = snapshot(state, def, def.checkpointSpawnM)
+    state.checkpointName = id
+    event(events, { type = "CHECKPOINT_CREATED", checkpoint = id })
+  end
 end
 
 local function trapSite(def, id)
@@ -244,7 +259,8 @@ function M.syncKit(state, ammo, brushCleared)
 end
 
 -- Restore the latest checkpoint (after incapacitation). Health returns to
--- maximum, the epoch increases, clues and difficulty persist.
+-- maximum, the epoch increases, clues, the story so far (domain/story.lua)
+-- and difficulty persist.
 function M.restoreCheckpoint(state, def, events)
   events = events or {}
   local cp = state.checkpoint
@@ -260,6 +276,7 @@ function M.restoreCheckpoint(state, def, events)
   state.epoch = state.epoch + 1
   state.retries = state.retries + 1
   state.disarm = nil
+  St.interrupt(def, state.story, events, "RESTORE")
   if state.difficulty == "survival" then
     selectTraps(state, def)
   else
@@ -298,12 +315,14 @@ function M.update(state, def, input)
   if input.incapacitated then
     abortDwell(state, events, "INCAPACITATED")
     abortDisarm(state, events, "INCAPACITATED")
+    St.interrupt(def, state.story, events, "INCAPACITATED")
     state.incapacitations = state.incapacitations + 1
     M.restoreCheckpoint(state, def, events)
     return events, nil
   end
 
   local protected = M.isProtected(def, X)
+  if state.story then St.sight(def, state.story, X, events) end
 
   -- Traps: out-of-sight sites are set, a trigger is damage this update,
   -- the hunch spots traps.
@@ -364,6 +383,7 @@ function M.update(state, def, input)
         dw.elapsed = dw.elapsed + dt
         if T.isComplete(dw.elapsed, def.rover.dwellSeconds, def.timing.completionEpsilonSeconds) then
           commitObservation(state, def, events)
+          storyCheckpoints(state, def, events)
         end
       end
     end
@@ -512,6 +532,7 @@ local function buildReport(state, def)
     planning = planningOf(def, ids),
     consequences = { primary, "REFERENCE_BIAS" },
     protagonist = state.protagonist,
+    story = St.summary(def, state.story),
   }
 end
 
@@ -568,6 +589,10 @@ function M.command(state, def, cmd, ctx)
     end
     local missing = missingIds(state, def)
     if #missing > 0 then return { ok = false, reason = "MISSING_POINTS", missing = missing, events = events } end
+    -- A special mission's report waits for its story (specs/watchpost.md).
+    if state.story and not state.story.watched then
+      return { ok = false, reason = "STORY_UNFINISHED", events = events }
+    end
     state.dwell = nil
     state.report = buildReport(state, def)
     state.phase = "REPORT"
@@ -586,6 +611,24 @@ function M.command(state, def, cmd, ctx)
     state.clues[clue.id] = true
     event(events, { type = "CLUE_FOUND", clueId = clue.id })
     return { ok = true, events = events }
+
+  elseif cmd.action == "FIND_BODY" or cmd.action == "PLAY_DRIVE" then
+    if not state.story then return { ok = false, reason = "NO_TARGET", events = events } end
+    if ctx.incapacitated then return { ok = false, reason = "INCAPACITATED", events = events } end
+    local ok, reason
+    if cmd.action == "FIND_BODY" then
+      ok, reason = St.findBody(def, state.story, cmd.targetId, X, events)
+      if ok then storyCheckpoints(state, def, events) end
+    else
+      ok, reason = St.play(def, state.story, X, events)
+    end
+    return { ok = ok, reason = reason, events = events }
+
+  elseif cmd.action == "VIDEO_ENDED" then
+    -- The engine reports the video's window closed after its last frame.
+    if not state.story then return { ok = false, reason = "NO_TARGET", ignored = true, events = events } end
+    local ok, reason = St.ended(def, state.story, events)
+    return { ok = ok, reason = reason, ignored = not ok or nil, events = events }
 
   elseif cmd.action == "DISARM" then
     if ctx.incapacitated then return { ok = false, reason = "INCAPACITATED", events = events } end
@@ -671,6 +714,7 @@ function M.load(def, data)
     event(events, { type = "DISARM_INTERRUPTED", trapId = state.disarm.trapId, cause = "LOAD" })
     state.disarm = nil
   end
+  St.interrupt(def, state.story, events, "LOAD")
   state.epoch = state.epoch + 1
   return state, events
 end
