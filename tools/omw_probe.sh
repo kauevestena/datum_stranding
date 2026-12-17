@@ -75,6 +75,11 @@
 #                     generic rigged head and a morph-target head, loaded with
 #                     their test addon; each facial group is played, frozen
 #                     and captured. Not part of the game or of CI
+#   --kaue DIR        capture Kauê's frame instead (C3.3b; needs xvfb): DIR
+#                     from tools/gen_kaue.py holds his bust and its addon; it
+#                     is captured straight on (kaue-frame.png, kept as
+#                     assets/kaue-frame.png for tools/gen_video.py) and from
+#                     one side. Not part of the game or of CI
 #
 # Writes nothing outside the output directory. Exits 0 only when every
 # DATUM_* marker the probe promises is present and the domain self-test passed.
@@ -89,7 +94,7 @@ else
   engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd)
 fi
 shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; mission1=0; m1level=""; campaign=0; quarry=""; qmission=quarry-03
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; kaue=""; mission1=0; m1level=""; campaign=0; quarry=""; qmission=quarry-03
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -109,6 +114,7 @@ while [ $# -gt 0 ]; do
     --quarry) quarry=$2; qmission=quarry-03; shift 2 ;;
     --flats) quarry=$2; qmission=flats-04; shift 2 ;;
     --face) face=$(cd "$2" && pwd); shift 2 ;;
+    --kaue) kaue=$(cd "$2" && pwd); shift 2 ;;
     --load) load=$2; shift 2 ;;
     *) usage ;;
   esac
@@ -119,6 +125,12 @@ if [ -n "$face" ]; then
   [ "$display" = xvfb ] && [ -z "$extra" ] && [ -z "$package" ] || { echo "--face needs --display xvfb, a source tree and no --extra-data"; exit 2; }
   [ -f "$face/face_test.omwaddon" ] || { echo "NO face_test.omwaddon IN $face (run tools/gen_face_test.py)"; exit 2; }
   extra=$face
+fi
+if [ -n "$kaue" ]; then
+  # Kauê's bust, its textures and addon are the run's extra data.
+  [ "$display" = xvfb ] && [ -z "$extra" ] && [ -z "$package" ] || { echo "--kaue needs --display xvfb, a source tree and no --extra-data"; exit 2; }
+  [ -f "$kaue/kaue.omwaddon" ] || { echo "NO kaue.omwaddon IN $kaue (run tools/gen_kaue.py)"; exit 2; }
+  extra=$kaue
 fi
 [ -n "$out" ] || out=$(mktemp -d)
 mkdir -p "$out/config/openmw" "$out/data" "$out/stage"
@@ -234,6 +246,10 @@ fi
 if [ -n "$face" ]; then
   sed -i 's/^content=probe.omwscripts$/content=face.omwscripts/' "$out/config/openmw/openmw.cfg"
   sed -i 's/^content=datum.omwaddon$/content=datum.omwaddon\ncontent=face_test.omwaddon/' "$out/config/openmw/openmw.cfg"
+fi
+if [ -n "$kaue" ]; then
+  sed -i 's/^content=probe.omwscripts$/content=kaue.omwscripts/' "$out/config/openmw/openmw.cfg"
+  sed -i 's/^content=datum.omwaddon$/content=datum.omwaddon\ncontent=kaue.omwaddon/' "$out/config/openmw/openmw.cfg"
 fi
 case "$display" in offscreen|xvfb|native) ;; *) usage ;; esac
 if [ "$menu" = 1 ]; then
@@ -454,6 +470,17 @@ if [ -n "$face" ]; then
     [ -s "$out/$shot.png" ] || { echo "NO CAPTURE: $shot"; status=1; }
   done
   [ "$status" = 0 ] && echo "FACE PROBE DONE: compare $out/face-*.png"
+  exit $status
+fi
+
+if [ -n "$kaue" ]; then
+  # The bust was spawned and both views captured; the frame is judged by eye.
+  status=0
+  grep -q 'DATUM_KAUE spawned' "$log" || { echo "KAUE BUST NOT SPAWNED"; status=1; }
+  for shot in kaue-frame kaue-side; do
+    [ -s "$out/$shot.png" ] || { echo "NO CAPTURE: $shot"; status=1; }
+  done
+  [ "$status" = 0 ] && echo "KAUE CAPTURE DONE: $out/kaue-frame.png"
   exit $status
 fi
 

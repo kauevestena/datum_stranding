@@ -100,7 +100,7 @@ These are working values, to be confirmed in the engine.
   - The watchpost hut with its field terminal.
   - The five bodies, each a prop of its own (the crew's coats and kit over a posed body), with spent cases.
   - The cart track and the scrub on the crest.
-- **Kauê's face.** The video's last frame is rendered from a head of its own, on the generic head proved in the [facial feasibility](openmw.md) work, captured once and kept as a texture.
+- **Kauê's face.** The video's last frame is rendered from a head of its own, on the generic head proved in the [facial feasibility](openmw.md) work, captured once and kept as a texture: `tools/gen_kaue.py` builds the bust, `tools/omw_probe.sh --kaue` captures it, the capture is kept as `assets/kaue-frame.png`, and `tools/gen_video.py` grades it with the other three frames into `textures/datum/video_V1.png` to `video_V4.png`.
 - **The map.** Its backdrop is `textures/datum/map_watchpost.png`, within `layout.mapBoundsEN`.
 
 ## Walkthrough and feature acceptance
@@ -124,5 +124,5 @@ Mission 5 is built in milestone C3 of the [roadmap](roadmap.md#campaign-after-th
 
 - **C3.1 (this spec):** the definition with its stages, the texts in both languages and the domain tests: the golden and reduction cases and WP08. Mission 5 is listed in `Campaign.MISSIONS` with `built = false`.
 - **C3.2:** the story stages and the extra checkpoints in the domain (`domain/story.lua`): the bodies, the drive, the video, the report's refusal before it, and WEST_FENCE and DRIVE keeping their points.
-- **C3.3:** the watchpost's ground, props and map in the engine (C3.3a, done), and Kauê's frame (C3.3b).
+- **C3.3:** the watchpost's ground, props and map in the engine (C3.3a, done), and Kauê's frame with the video's four frames (C3.3b, done).
 - **C3.4:** the bodies, the terminal and the video window in the engine; mission 5 joining the campaign; the probes for WP01 to WP07.
