@@ -20,6 +20,7 @@ local SETTING = {
   ['tutorial-01'] = { hour = 10.5, region = 'home_field', weather = 'clear' },
   ['quarry-03'] = { hour = 13.0, region = 'old_quarry', weather = 'cloudy' },
   ['flats-04'] = { hour = 10.5, region = 'reed_flats', weather = 'foggy' },
+  ['watchpost-05'] = { hour = 16.5, region = 'watchpost_ridge', weather = 'overcast' },
 }
 local placed = false
 

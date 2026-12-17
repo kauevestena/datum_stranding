@@ -157,6 +157,28 @@ describe("the basement and the new game (C1.5)", function()
     assert.are.equal(4, #V.views(flats))
   end)
 
+  it("puts the watchpost in its own frame, with the crew, the hut and its terminal among its anchors (C3.3a)", function()
+    local wp = require("domain.fixtures.watchpost_05")
+    local b = V.toEngine(wp.base.markM, wp)
+    assert.are.same(E.WATCHPOST_ORIGIN, b)
+    assert.are.same({ 52, 0 }, { E.cellOf(b) })
+    local seen, n = {}, 0
+    for _, a in ipairs(V.anchors(wp)) do
+      assert.is_nil(seen[a.id], a.id)
+      seen[a.id] = a.enu
+      n = n + 1
+      assert.is_true(V.toEngine(a.enu, wp)[3] > 0, a.id .. " above the water")
+    end
+    -- tools/gen_watchpost.py anchors() lists the same 47.
+    assert.are.equal(47, n)
+    for _, id in ipairs({ "B51", "W01", "W05", "D1", "D5", "hut", "terminal", "T58", "A51.1", "W52.3",
+                          "spawnNode4", "retreat3", "pathM.3" }) do
+      assert.is_not_nil(seen[id], id)
+    end
+    assert.are.same(wp.story.hutM, seen.hut)
+    assert.are.equal(4, #V.views(wp))
+  end)
+
   it("loads a mission from its chosen base mark, the same table each time (C2.2)", function()
     local C = require("scripts.datum.current")
     local plain = C.load("quarry-03")

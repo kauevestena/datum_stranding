@@ -31,12 +31,18 @@ E.QUARRY_ORIGIN = { 266240, 4096, 2048 }
 -- so the flats' open water is the engine's own.
 E.FLATS_ORIGIN = { 348160, 4096, 84 }
 
+-- Engine position of the watchpost's ENU origin (B51's mark, the post's
+-- benchmark, mission 5, specs/watchpost.md): the middle of exterior cell
+-- (52, 0), east of the flats' cells, as high above the water as the valley.
+E.WATCHPOST_ORIGIN = { 430080, 4096, 2048 }
+
 -- The origin of each mission frame (a definition's frameId).
 E.ORIGINS = {
   ['relay-valley-enu'] = E.VALLEY_ORIGIN,
   ['home-field-enu'] = E.HOME_ORIGIN,
   ['quarry-enu'] = E.QUARRY_ORIGIN,
   ['flats-enu'] = E.FLATS_ORIGIN,
+  ['watchpost-enu'] = E.WATCHPOST_ORIGIN,
 }
 
 -- Engine exterior cell size in units.
