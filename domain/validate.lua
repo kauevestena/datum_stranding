@@ -181,9 +181,11 @@ function V.validate(def)
     triple(errs, "story.terminalM", st.terminalM)
     need(type(st.videoFrames) == "table" and #st.videoFrames >= 1, "story.videoFrames: expected a list")
     need(type(st.loreId) == "string" and st.loreId ~= "", "story.loreId: required")
+    local cpSeen = { ENTRY = true, ACTIVE_BASE = true }
     for i, cp in ipairs(type(st.checkpoints) == "table" and st.checkpoints or {}) do
       local f = "story.checkpoints[" .. i .. "]"
-      need(type(cp.id) == "string" and cp.id ~= "", f .. ".id: required")
+      need(type(cp.id) == "string" and cp.id ~= "" and not cpSeen[cp.id], f .. ".id: missing, duplicate or a mission checkpoint's")
+      if type(cp.id) == "string" then cpSeen[cp.id] = true end
       need((cp.afterPointIds ~= nil) ~= (cp.afterDrive == true), f .. ": expected afterPointIds or afterDrive")
       for j, id in ipairs(cp.afterPointIds or {}) do
         need(ids[id], f .. ".afterPointIds[" .. j .. "]: unknown point " .. tostring(id))

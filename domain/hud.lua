@@ -17,6 +17,10 @@ local COMMAND_MESSAGES = {
   MISSING_POINTS = "hud.message.submitMissing",
 }
 
+-- A special mission's story reasons (domain/story.lua): each a key of the
+-- story's own, story.<kind>.<name>.
+local STORY_MESSAGES = { STORY_UNFINISHED = "unfinished", NO_DRIVE = "noDrive" }
+
 -- Reasons a player can meet; every other one (a stale or duplicate command)
 -- shows nothing.
 local REASONS = {
@@ -31,6 +35,9 @@ function H.commandMessage(def, result)
   if result.ok or result.ignored then return nil end
   -- A clue read again opens its journal entry and needs no message.
   if result.action == "COLLECT_CLUE" then return nil end
+  if STORY_MESSAGES[result.reason] and def.story then
+    return "story." .. def.story.kind .. "." .. STORY_MESSAGES[result.reason], {}
+  end
   local key = COMMAND_MESSAGES[result.reason]
   if key then
     if result.reason == "MISSING_POINTS" then return key, { ids = table.concat(result.missing, ", ") } end
@@ -51,6 +58,10 @@ function H.eventMessage(e)
   if e.type == "CLUE_FOUND" then return "hud.state.CLUE_FOUND", { id = e.clueId } end
   if e.type == "TRAP_DISARMED" then return "hud.state.TRAP_DISARMED", {} end
   if e.type == "TRAP_TRIGGERED" then return "hud.state.SNARED", {} end
+  -- The story's lines (domain/story.lua), in the Surveyor's words.
+  if e.type == "CREW_SIGHTED" then return "story." .. e.story .. ".sighted", {} end
+  if e.type == "BODY_FOUND" then return "story." .. e.story .. ".crew." .. e.lineId, {} end
+  if e.type == "DRIVE_TAKEN" then return "story." .. e.story .. ".drive", {} end
   if e.type == "CHECKPOINT_RESTORED" then
     return "hud.message.checkpointRestored." .. e.checkpoint, { n = e.lost or 0 }
   end

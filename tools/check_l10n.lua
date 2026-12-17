@@ -9,13 +9,15 @@
 --   3. Each key has the same placeholders in both languages. A pt-BR
 --      string may add `gender`, and only as a select.
 --   4. A gender select has masc, fem and other branches.
---   5. One-line HUD messages (hud.reason.*, hud.message.*) fit 48 characters
+--   5. One-line HUD messages (hud.reason.*, hud.message.*, story HUD lines) fit 48 characters
 --      in English and 60 in pt-BR with sample arguments filled in.
 --   6. No apostrophe directly before a brace: ICU would treat it as a quote.
 local L = {}
 
 L.BUDGET = { en = 48, pt_BR = 60 }
-L.ONE_LINE = { "^hud%.reason%.", "^hud%.message%." }
+-- A special mission's story lines (domain/hud.lua) show on the same line.
+L.ONE_LINE = { "^hud%.reason%.", "^hud%.message%.", "^story%.%w+%.crew%.", "^story%.%w+%.drive$",
+               "^story%.%w+%.sighted$", "^story%.%w+%.noDrive$", "^story%.%w+%.unfinished$" }
 
 -- Sample arguments for the length budget. `cause` uses the longest cause.
 L.SAMPLES = { point = "P05", base = "B01", ids = "P01, P02, P03, P04, P05", n = "5", v = "99" }

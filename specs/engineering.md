@@ -25,6 +25,8 @@ domain/                 pure rules, no openmw.* requires
   route.lua             the reference survey route, its no-kill start windows per leg and level, and the
                         timed planner: the paths' graph, the hides, the space-time search and the escape
   timer.lua             clamped steps and completion epsilon
+  story.lua             a special mission's story stage (mission 5): the bodies found, the drive, the video,
+                        the story's own checkpoints
   validate.lua          mission content validation (N07)
   util.lua              deep copy and ordered helpers
   fixtures/relay_01.lua generated from specs/fixtures/relay-01.json

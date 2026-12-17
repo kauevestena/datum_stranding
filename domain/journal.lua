@@ -38,6 +38,8 @@ end
 -- briefingKeys); opts.theory: the panel IDs shown so far, in order;
 -- opts.samples: the sample reports to keep (by default the mission's own);
 -- opts.lore: the basement's lore IDs revealed (C1.5, group "lore");
+-- opts.story: a special mission's story state (domain/story.lua), whose
+-- lore entry joins the group once its video is watched;
 -- opts.commission: in the basement, the next commission { nameKey,
 -- briefingKeys } or { reason = "NOT_BUILT" }.
 function J.entries(def, found, opts)
@@ -61,7 +63,17 @@ function J.entries(def, found, opts)
     end
     out[#out + 1] = { id = J.COMMISSION, titleKey = "basement.commission", textKeys = text }
   end
-  for _, id in ipairs(opts.lore or {}) do
+  -- A special mission's story, once its video is watched (domain/story.lua),
+  -- unless the basement has already given the same entry.
+  local lore = {}
+  for _, id in ipairs(opts.lore or {}) do lore[#lore + 1] = id end
+  local st = opts.story
+  if st and st.watched and def.story then
+    local have = false
+    for _, id in ipairs(lore) do if id == def.story.loreId then have = true end end
+    if not have then lore[#lore + 1] = def.story.loreId end
+  end
+  for _, id in ipairs(lore) do
     out[#out + 1] = { id = "lore." .. id, titleKey = "lore." .. id .. ".title", textKeys = { "lore." .. id .. ".text" },
                       group = "lore" }
   end
