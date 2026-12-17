@@ -94,7 +94,7 @@ The levels' other values are the quarry's. No creature walks within 25 m of the 
 
 These are working values, to be confirmed in the engine.
 
-- **Generation.** A `tools/gen_watchpost.py` with a block of exterior cells of its own (region `watchpost_ridge`, overcast), written into `content/datum.omwaddon` beside the flats.
+- **Generation.** `tools/gen_watchpost.py` (seed 5101), exterior cells x 50 to 55, y −2 to 3 (region `watchpost_ridge`, overcast), written into `content/datum.omwaddon` after the flats, with B51 at `E.WATCHPOST_ORIGIN`. The ridge's crest runs from W02 past W03 to W04, and the upland beyond it, where the crew and the hut lie, stands at about 5 m. The build fails if the hut comes into sight from B51 ([results](openmw.md#c33a-the-watchpost-17-december-2026)).
 - **Time.** The mission runs at 16:30, the light failing.
 - **Props.**
   - The watchpost hut with its field terminal.
@@ -124,5 +124,5 @@ Mission 5 is built in milestone C3 of the [roadmap](roadmap.md#campaign-after-th
 
 - **C3.1 (this spec):** the definition with its stages, the texts in both languages and the domain tests: the golden and reduction cases and WP08. Mission 5 is listed in `Campaign.MISSIONS` with `built = false`.
 - **C3.2:** the story stages and the extra checkpoints in the domain (`domain/story.lua`): the bodies, the drive, the video, the report's refusal before it, and WEST_FENCE and DRIVE keeping their points.
-- **C3.3:** the watchpost's ground, props and Kauê's frame in the engine.
+- **C3.3:** the watchpost's ground, props and map in the engine (C3.3a, done), and Kauê's frame (C3.3b).
 - **C3.4:** the bodies, the terminal and the video window in the engine; mission 5 joining the campaign; the probes for WP01 to WP07.

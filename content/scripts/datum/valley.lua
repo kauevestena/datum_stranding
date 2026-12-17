@@ -64,6 +64,12 @@ function V.anchors(def)
   for _, c in ipairs(def.baseCandidates or {}) do add(c.id, c.markM) end
   if def.repeaterM then add('repeater', def.repeaterM) end
   for _, c in ipairs(def.clues) do add(c.id, c.positionM) end
+  -- A special mission's story (mission 5): the bodies, the hut and its terminal.
+  if def.story then
+    for _, c in ipairs(def.story.crew) do add(c.id, c.positionM) end
+    add('hut', def.story.hutM)
+    add('terminal', def.story.terminalM)
+  end
   if lay.rockM then add('rock', lay.rockM.centerM) end
   if lay.brokenMastM then add('mast', lay.brokenMastM) end
   if lay.rejoinM then add('rejoin', lay.rejoinM) end
@@ -110,6 +116,19 @@ function V.views(def)
       { id = 'quarry-yard', at = def.clearing.centerM, towards = p.Q02 },
       { id = 'quarry-ramp', at = lay.rampM[2], towards = lay.rampM[4] },
       { id = 'quarry-rim', at = rim, towards = def.clearing.centerM },
+    }
+  end
+  if def.frameId == 'watchpost-enu' then
+    -- Mission 5's watchpost (C3.3a): the cart track in, the clearing up to
+    -- the ridge, the crest's scrub, and the crew below the hut beyond it.
+    local p = {}
+    for _, pt in ipairs(def.points) do p[pt.id] = pt.markM end
+    local st = def.story
+    return {
+      { id = 'watchpost-track', at = def.spawnM, towards = def.clearing.centerM },
+      { id = 'watchpost-clearing', at = def.clearing.centerM, towards = p.W03 },
+      { id = 'watchpost-crest', at = { p.W02[1] + 20, p.W02[2] + 4, p.W02[3] }, towards = p.W03 },
+      { id = 'watchpost-crew', at = st.crew[1].positionM, towards = st.hutM },
     }
   end
   if def.frameId == 'flats-enu' then
