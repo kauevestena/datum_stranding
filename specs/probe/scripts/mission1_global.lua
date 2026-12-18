@@ -61,6 +61,11 @@ local function trackAnts()
       track.heights[id] = h
       local r = math.sqrt((X[1] - def.clearing.centerM[1]) ^ 2 + (X[2] - def.clearing.centerM[2]) ^ 2)
       if not track.refugeM or r < track.refugeM then track.refugeM = r end
+      -- C3.4b: the nearest any came to a story's body.
+      for _, c in ipairs(def.story and def.story.crew or {}) do
+        local dc = math.sqrt((X[1] - c.positionM[1]) ^ 2 + (X[2] - c.positionM[2]) ^ 2)
+        if not track.crewM or dc < track.crewM then track.crewM = dc end
+      end
     end
   end
 end
@@ -148,7 +153,7 @@ local function report(e)
   -- C1.6: the ants now and their track, the player's health and rounds.
   out.antList = antView(def)
   out.track = { samples = track.samples, bright = track.bright, maxSun = track.maxSun, minBaseM = track.minBaseM,
-                refugeM = track.refugeM }
+                refugeM = track.refugeM, crewM = track.crewM }
   out.cues = cues
   if out.here then out.protected = M.isProtected(def, out.here) end
   if pl then

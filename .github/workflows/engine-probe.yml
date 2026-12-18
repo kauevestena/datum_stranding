@@ -194,7 +194,8 @@ jobs:
   # the reed flats, likewise from each of its three marks (RF03 to RF05,
   # RF08; B43's run walks into both reed beds) and on Medium from B41 (RF07).
   # C3.4: mission 5, the silent watchpost, from B51 on Easy in both languages:
-  # its fence, the crew, the drive, the video and its checkpoints (WP01 to WP05).
+  # its fence, the crew, the drive, the video and its checkpoints (WP02 to WP05);
+  # C3.4b: on Medium, A51 and W51 lured and lost, never at the bodies (WP06).
   quarry:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -238,6 +239,10 @@ jobs:
             base: B51
             level: easy
             locale: pt_BR
+          - mission: watchpost
+            base: B51
+            level: medium
+            locale: en
     steps:
       - uses: actions/checkout@v4
       - name: Install Mesa (software OpenGL/EGL) and Git LFS

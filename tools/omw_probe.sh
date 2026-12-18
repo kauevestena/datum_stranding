@@ -65,12 +65,15 @@
 #                     the water (RF07)
 #   --watchpost BASE  run the mission 5 probe instead (C3.4): a new game, then
 #                     the silent watchpost started from BASE (B51, its one
-#                     mark) on Easy, the only --level it takes yet: its
+#                     mark). On Easy (the default) its
 #                     fence, WEST_FENCE and its restore, the report refused
 #                     before the video, the crew sighted and found, the drive
 #                     and the DRIVE checkpoint, the video's four frames and
 #                     their subtitles, the lore in the journal, the restore
-#                     after DRIVE and the report (WP01 to WP05)
+#                     after DRIVE and the report (WP02 to WP05). On --level
+#                     medium (C3.4b, the quarry probe's): A51 and W51, each
+#                     lured and lost in the refuge, neither ever within 25 m
+#                     of the bodies (WP06)
 #   --campaign        run the campaign probe instead (C1.5): a new game as the
 #                     game starts it, in mission 1, run to its report; the
 #                     hatch down to the basement, its lore and commission,
@@ -228,9 +231,11 @@ fi
 if [ "$perf" = 1 ]; then
   sed -i 's/^content=probe.omwscripts$/content=perf.omwscripts/' "$out/config/openmw/openmw.cfg"
 fi
+# C3.4b: the watchpost on Medium is the quarry probe's, for mission 5.
+if [ "$watchpost" = 1 ] && [ "${m1level:-easy}" = medium ]; then quarry=$wbase; qmission=watchpost-05; watchpost=0; fi
 [ -z "$m1level" ] || [ "$mission1" = 1 ] || [ -n "$quarry" ] || [ "$watchpost" = 1 ] || { echo "--level needs --mission1, --quarry, --flats or --watchpost"; exit 2; }
 if [ -n "$quarry" ]; then
-  case "$qmission:$quarry" in quarry-03:B31|quarry-03:B32|flats-04:B41|flats-04:B42|flats-04:B43) ;; *) usage ;; esac
+  case "$qmission:$quarry:${m1level:-easy}" in quarry-03:B3[12]:*|flats-04:B4[123]:*|watchpost-05:B51:medium) ;; *) usage ;; esac
   case "${m1level:-easy}" in easy|medium) ;; *) usage ;; esac
   sed -i 's/^content=probe.omwscripts$/content=quarry.omwscripts/' "$out/config/openmw/openmw.cfg"
   mkdir -p "$out/stage/scripts"
@@ -530,7 +535,7 @@ fi
 if [ -n "$quarry" ]; then
   # C2.5: mission 3 from BASE, its survey on Easy or its creatures on Medium;
   # C2.7b: mission 4 likewise (DATUM_Q4).
-  q=DATUM_Q3; [ "$qmission" = flats-04 ] && q=DATUM_Q4
+  q=DATUM_Q3; [ "$qmission" = flats-04 ] && q=DATUM_Q4; [ "$qmission" = watchpost-05 ] && q=DATUM_Q5
   grep "$q \|DATUM_CUE " "$log" || true
   grep -q "$q done ok=true base=$quarry level=${m1level:-easy} " "$log" || { echo "MISSION PROBE FAILED: $qmission $quarry ${m1level:-easy}"; exit 1; }
   exit 0

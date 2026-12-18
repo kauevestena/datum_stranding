@@ -82,7 +82,8 @@ The [campaign](world-and-story.md#campaign) is delivered after M6 in these miles
 | C3.3b · Kauê's frame | The video's last frame rendered once from a head of its own on the generic head, kept as a texture. | **Done** ([results](openmw.md#c33b-kauês-frame-and-the-video-17-december-2026)): `tools/gen_kaue.py`'s bust captured by `tools/omw_probe.sh --kaue` and kept as `assets/kaue-frame.png`; `tools/gen_video.py` writes the four frames `video_V1` to `V4`, checked in CI. |
 | C3.4 · Into the watchpost | The story in the engine, mission 5 joining the campaign, and the probes. |
 | C3.4a · The story | The bodies, the drive, the terminal and the video window in the engine; mission 5 built and handed over after the reed flats; WP01 to WP05 and WP07 on Easy. | **Done** ([results](openmw.md#c34a-the-story-in-the-engine-17-december-2026)): `scripts/datum/video.lua`, `tools/omw_probe.sh --watchpost B51` in both languages in CI, and the campaign probe's load run on through the watchpost and home. |
-| C3.4b · Creatures | WP06 on Medium: A51 and W51 on patrol, kept off the bodies. |
+| C3.4b · Creatures | WP06 on Medium: A51 and W51 on patrol, kept off the bodies. | **Done** ([results](openmw.md#c34b-the-watchposts-creatures-18-december-2026)): `tools/omw_probe.sh --watchpost B51 --level medium`, the quarry probe's, in CI. |
+| C3.5 · The animated video (later) | The flash drive's video as a short animated clip in place of the four still frames, with the same subtitles and the same order ([Q23](open-questions.md#decided)). Not scheduled; the still frames ship until then. |
 | C4 · Missions 6, 7 and 8 | The three survey jobs that reveal parts of the truth ([Q20](open-questions.md)). |
 | C5 · Missions 9 and 10 | The breach rescue, then the final confrontation and Kauê's last account, each with extra checkpoints. The finale evidence named above. |
 

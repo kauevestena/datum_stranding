@@ -11,6 +11,13 @@
 -- W1 and A1, are checked never to stand in the water (RF07). Its lines are
 -- DATUM_Q4, the quarry's DATUM_Q3.
 --
+-- C3.4b: on Medium it also runs mission 5 (--watchpost B51 --level medium,
+-- WP06), whose one mark is its base: A51 an ant and W51 a crooked-winged
+-- mutant on patrol, each lured and lost in the refuge as the quarry's, and
+-- neither ever within the story's clearance (story.creatureClearM) of the
+-- crew's bodies. Its lines are DATUM_Q5. Its survey and story on Easy are
+-- scripts/watchpost.lua's.
+--
 -- On Easy (no creatures), the survey from BASE: the spawn at 13:00, the base
 -- installed, its setup in the refuge from B31 and in the open from B32, the
 -- four marks with their grades (QU03 from B31, QU04 from B32), the three
@@ -34,6 +41,7 @@ local interfaces = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
 local BC = require('domain.basechoice')
+local M = require('domain.mission')
 local Campaign = require('domain.campaign')
 local okConf, CONF = pcall(require, 'scripts.quarry_config')
 if not okConf then CONF = {} end
@@ -41,7 +49,8 @@ local MISSION = CONF.mission or 'quarry-03'
 local ENTRY
 for _, m in ipairs(Campaign.MISSIONS) do if m.id == MISSION then ENTRY = m end end
 local quarry = require('domain.fixtures.' .. ENTRY.fixture)
-local BASE = CONF.base or quarry.baseCandidates[1].id
+local CANDIDATES = quarry.baseCandidates ~= nil   -- mission 5 has one mark, its base
+local BASE = CONF.base or (CANDIDATES and quarry.baseCandidates[1].id or quarry.base.id)
 local LEVEL = CONF.level or 'easy'
 local MEDIUM = LEVEL == 'medium'
 local TAG = 'q' .. ENTRY.number
@@ -49,12 +58,14 @@ local TAG = 'q' .. ENTRY.number
 -- medium creatures keep to: the quarry's winged mutant on the terraces and
 -- rim, its ant on the pit floor; on the flats both on the marsh, out of the
 -- water (E.FLATS_ORIGIN stands 1.2 m above the water plane).
-local HOUR = { ['quarry-03'] = 13.0, ['flats-04'] = 10.5 }
+local HOUR = { ['quarry-03'] = 13.0, ['flats-04'] = 10.5, ['watchpost-05'] = 16.5 }
 local WATER_M = -ENU.ORIGINS[quarry.frameId][3] / ENU.UNITS_PER_METRE
 local GROUND = {
   ['quarry-03'] = { wing = function(c) return c.lo > 12 end, ant = function(c) return c.hi < 8 end },
   ['flats-04'] = { wing = function(c) return c.lo > WATER_M + 0.3 and c.hi < 3 end,
                    ant = function(c) return c.lo > WATER_M + 0.3 and c.hi < 3 end },
+  -- The watchpost: W51 on the ridge's near side, A51 on the western upland.
+  ['watchpost-05'] = { wing = function(c) return c.hi > 3 end, ant = function(c) return c.lo > -1 end },
 }
 
 local t = 0
@@ -86,8 +97,8 @@ end
 local function case(id)
   for _, c in ipairs(quarry.baseChoiceCases) do if c.baseId == id then return c end end
 end
-local OTHER = BC.unchosen(quarry, BASE).id
-local B = candidate(BASE).markM
+local OTHER = CANDIDATES and BC.unchosen(quarry, BASE).id or nil
+local B = CANDIDATES and candidate(BASE).markM or quarry.base.markM
 local FIRST = quarry.points[1].id
 local SPAWN_CELL = { ENU.cellOf(V.toEngine(quarry.spawnM, quarry)) }
 local function ask(label) report = nil core.sendGlobalEvent('DatumM1Ask', { label = label }) end
@@ -151,7 +162,8 @@ local function baseSteps()
     ask('active')
   end)
   add(1.0, nil, function()
-    local inRefuge = case(BASE).protected == true
+    local inRefuge
+    if CANDIDATES then inRefuge = case(BASE).protected == true else inRefuge = M.isProtected(quarry, B) end
     check('setup-' .. (inRefuge and 'protected' or 'exposed'),
       protectedAtStart == inRefuge and report and report.protected == inRefuge,
       ('start=%s end=%s'):format(tostring(protectedAtStart), tostring(report and report.protected)))
@@ -353,6 +365,11 @@ local function creaturesSteps()
     check('no-cue-' .. ANT, cueOf(ANT, false) == nil and cueOf(ANT, true) == nil)
     check('kept-out', (tr.samples or 0) > 0 and tr.bright == 0 and (tr.refugeM or 0) > quarry.clearing.radiusM,
       ('samples=%s bright=%s nearest=%s'):format(tostring(tr.samples), tostring(tr.bright), tostring(tr.refugeM)))
+    -- WP06: the story's bodies are never reached.
+    if quarry.story then
+      check('crew-clear', tr.crewM ~= nil and tr.crewM > quarry.story.creatureClearM,
+        ('nearest=%s clear=%s'):format(tostring(tr.crewM), tostring(quarry.story.creatureClearM)))
+    end
     local list = {}
     for _, c in ipairs(cues) do list[#list + 1] = ('%s:%s:%s'):format(c.id, c.cue, tostring(c.windup)) end
     log('cues %s', table.concat(list, ','))
