@@ -99,6 +99,7 @@ import gen_station  # noqa: E402
 import gen_boundary  # noqa: E402
 import gen_breach  # noqa: E402
 import gen_divide  # noqa: E402
+import gen_kaue_figure  # noqa: E402
 import gen_basement  # noqa: E402
 from procnoise import fbm, ridged, smoothstep, value_noise  # noqa: E402
 
@@ -515,6 +516,9 @@ def build_addon(fx, home, quarry, flats, watchpost, orchard, station, boundary, 
     records += [esm3.stat(kid, gen_kit.model_path(kid)) for kid in gen_kit.MODELS]
     records.append(gen_creature.record(fx, UNITS_PER_METRE, esm3))
     records.append(gen_winged.record(quarry.fx, UNITS_PER_METRE, esm3))
+    # C5.8a: Kauê, with his shield and without it, and its broken halves
+    # (tools/gen_kaue_figure.py, from mission 10's definition).
+    records += gen_kaue_figure.records(divide.fx, UNITS_PER_METRE, esm3)
     records += gen_audio.records(esm3)
     records += gen_tools.records(fx, esm3)
     # A03: the surveyors' bodies (tools/gen_body.py), each worn as clothing
@@ -826,6 +830,10 @@ def outputs(fx):
         files[os.path.join(content, rel)] = data
     for rel, data in gen_divide.meshes(UNITS_PER_METRE).items():
         files[os.path.join(content, rel)] = data
+    for rel, data in gen_kaue_figure.meshes(UNITS_PER_METRE, divide.fx).items():
+        files[os.path.join(content, rel)] = data
+    for rel, data in gen_kaue_figure.atlas(png).items():
+        files[os.path.join(content, rel)] = data
     for rel, data in gen_basement.meshes(UNITS_PER_METRE).items():
         files[os.path.join(content, rel)] = data
     files[os.path.join(content, gen_basement.LAYOUT_REL)] = gen_basement.layout_lua()
@@ -838,6 +846,8 @@ def outputs(fx):
         raise SystemExit(f"gen_valley: creature contract: {'; '.join(gen_creature.verify(fx))}")
     if gen_winged.verify(quarry.fx):
         raise SystemExit(f"gen_valley: winged mutant contract: {'; '.join(gen_winged.verify(quarry.fx))}")
+    if gen_kaue_figure.verify(divide.fx):
+        raise SystemExit(f"gen_valley: Kauê's figure contract: {'; '.join(gen_kaue_figure.verify(divide.fx))}")
     if gen_kit.verify(fx):
         raise SystemExit(f"gen_valley: antenna reference point off the fixture height in {gen_kit.verify(fx)}")
     count, (worst, worst_id), bad = verify(fx, addon)

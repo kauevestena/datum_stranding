@@ -21,7 +21,6 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import esm3  # noqa: E402
 import gen_creature as gc  # noqa: E402
-import gen_valley  # noqa: E402
 import meshkit as mk  # noqa: E402
 
 MODEL_ID = "ds_kaue_bust"
@@ -45,10 +44,38 @@ def bust():
     e(m, "jacket", (0.0, -0.01, 1.40), (0.24, 0.13, 0.10), sub=3)
     e(m, "jacket", (0.0, 0.02, 1.33), (0.20, 0.12, 0.10), sub=2)
     e(m, "patch", (-0.16, 0.05, 1.455), (0.05, 0.035, 0.03), sub=1)
+    neck(m)
+    head(m)
+    return m
+
+
+def _ellipsoid(cap):
+    """gen_creature's ellipsoid, its subdivision held to cap; below the
+    bust's cap of 3, small ones get fewer still (under 4 cm across one, under
+    1.5 cm none)."""
+    def e(m, mat, c, radii, tilt=0.0, sub=2):
+        s = min(sub, cap)
+        if cap < 3:
+            r = max(radii)
+            s = min(s, 0 if r < 0.015 else 1 if r < 0.04 else 2)
+        gc.ellipsoid(m, mat, c, radii, tilt=tilt, sub=s)
+    return e
+
+
+def neck(m, cap=3):
+    """The neck and the scarf wound up to the jaw, as on the bust (C5.8a: also
+    on Kauê's figure, tools/gen_kaue_figure.py, with fewer triangles: cap
+    holds each ellipsoid's subdivision)."""
+    e = _ellipsoid(cap)
     e(m, "skin", (0.0, 0.0, 1.52), (0.050, 0.050, 0.07), sub=2)                       # neck
     e(m, "scarf", (0.0, 0.0, 1.495), (0.088, 0.084, 0.045), sub=3)
     e(m, "scarf", (0.0, 0.006, 1.538), (0.070, 0.070, 0.034), sub=3)
     e(m, "scarf", (0.026, 0.084, 1.47), (0.026, 0.02, 0.045), tilt=-10.0, sub=2)       # its knot
+
+
+def head(m, cap=3):
+    """Kauê's head, as on the bust and on his figure (cap: as for neck)."""
+    e = _ellipsoid(cap)
     # The head: a broad jaw and cheekbones, the hair short, grey at the temples.
     e(m, "skin", (0.0, 0.0, 1.69), (0.079, 0.091, 0.108), sub=3)
     e(m, "skin", (0.0, 0.018, 1.63), (0.071, 0.072, 0.058), sub=3)                    # jaw
@@ -75,13 +102,13 @@ def bust():
     e(m, "beard", (0.0, 0.094, 1.637), (0.028, 0.011, 0.007), sub=2)                   # moustache
     e(m, "lip", (0.0, 0.0975, 1.624), (0.019, 0.006, 0.0045), sub=2)
     e(m, "dark", (0.0, 0.101, 1.6255), (0.017, 0.002, 0.0012), sub=1)
-    return m
 
 
 def main():
     if len(sys.argv) != 2:
         print(__doc__)
         return 2
+    import gen_valley  # here: gen_valley imports this module's figure (tools/gen_kaue_figure.py)
     out = sys.argv[1]
     units = gen_valley.UNITS_PER_METRE
     mats = {m: tex_path(m) for m in COLOURS}

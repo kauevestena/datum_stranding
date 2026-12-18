@@ -1303,6 +1303,41 @@ Mission 10's ground ([the divide](divide.md#ground-and-engine-placement)) is gen
   The views run at the probe's own hour and the HUD is still Relay Valley's mission. The full probe is otherwise unchanged: EXIT 0.
 - **Not yet.** Kauê, the jam on the RTK panel, the account window, the last frame and the credits are C5.8's. Mission 10 is still listed with `built = false`.
 
+## C5.8a Kauê's figure (18 December 2026)
+
+Kauê for the final mission ([the divide](divide.md#ground-and-engine-placement)), built by `tools/gen_kaue_figure.py` (seed 10103) from mission 10's definition and written into the addon by `tools/gen_valley.py`, which checks its contract (`gen_kaue_figure.verify`). The duel's script for him and his place in the mission are C5.8b's.
+
+- **The figure.** A man of his own on an 18-bone rig ([model sheet](evidence/c5/kaue-sheet.png)):
+  - **Clothes.** A patched work jacket over a shirt, patched trousers and old boots, and a sling across his chest.
+  - **Face.** The face and scarf of his frame and the video: `tools/gen_kaue.py`'s head and neck, now its own functions. They are built with fewer triangles for the figure, and the bust is unchanged byte for byte.
+  - **The shield.** A round shield of riveted scrap plate on his left forearm, with a dented rim and a boss. On its back is the box that jams the RTK solution.
+  - **Texture and size.** Every material is a cell of one 256-pixel atlas, `kaue_atlas.png`, so the figure is drawn as one material. Each record is about 9,400 triangles.
+- **Two creatures and a static.** The engine can neither hide one part of a model nor hang an object from a bone through Lua, so his shield's break is a swap.
+  - `ds_kaue` carries the shield. `ds_kaue_bare` has only its straps left on the forearm, and its hands open, pleading.
+  - The broken shield's two halves are a static, `ds_dv_shield_broken`, laid where it broke.
+  - Both creatures walk at the duel's 1.4 m/s. Their engine health (1000) is never brought down: the duel counts his wounds.
+- **Groups.** Both creatures share these groups, with their own poses:
+  - `idle`: in guard behind the shield, or pleading once it is broken;
+  - `walkforward` and `walkback`, at the duel's speed;
+  - `runforward`;
+  - `attack1`: the bash, the shield drawn back, then driven out from the hips, with its `attack1: hit` key;
+  - `hit1`: a flinch behind the shield, or a stagger;
+  - `talk`: a gesture of the right arm, or of both arms, pleading;
+  - `death1`: he sinks to his knees and falls on his side.
+
+  The arm bones carry the biped names the engine masks by (as the winged mutant's wings do, C2.4), so `talk` plays on the arms while the legs walk.
+- **The clavicles.** In the first build the arms hung from the spine, and they took no animation at all: every group left them in the bind pose, while `getActiveGroup` still reported the group on both arm masks. The engine attaches an arm mask's channels from its root bone, `bip01 l clavicle` or `bip01 r clavicle`, and warned that it could find neither. Each arm now hangs from a clavicle bone of that name, and `verify` checks it.
+- **The UVs.** The first build flipped the atlas's rows and dressed him in the eyes' and skin's cells. The engine reads a COLLADA texture's v from the image's first row down, as it is stored.
+- **Driven by his own controls.** The probe spawns both creatures on the divide, east of B101 (`probe_kaue.lua`, `DATUM_KAUE_FIG`, required by `omw_probe.sh`). It turns the engine's AI off (`self:enableAI(false)`) and drives him through `self.controls`, as the duel's script will:
+  - all eight groups and the hit key, with the record's walk at 1.42 m/s against the duel's 1.40;
+  - a walk forward to a point at 1.42 m/s;
+  - backing away while he faces the Surveyor, at 1.40 m/s with `walkback`;
+  - `talk` on both arm masks while his legs walk;
+  - the bash and the flinch;
+  - the bare figure pleading over a walk, its fall (dead in the engine), and the broken shield beside him.
+
+  The captures are in the [contact sheet](evidence/c5/kaue-figure.jpg). The full probe is otherwise unchanged: EXIT 0.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

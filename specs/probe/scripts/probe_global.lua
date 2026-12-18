@@ -152,18 +152,30 @@ end
 
 -- M0a.2e: one mutant ant, spawned at runtime and driven by probe_ant.lua.
 local ant = nil
+local props = {}
 local function antCommand(e)
   if e.cmd == 'spawn' then
     -- C2.4: e.record names another creature (the crooked-winged mutant),
     -- e.tag its marker (DATUM_<tag>).
+    -- C5.8a: e.script another test script (Kauê's figure: probe_kaue.lua).
     ant = world.createObject(e.record or 'ds_mutant_ant')
-    ant:addScript('scripts/probe_ant.lua', { tag = e.tag })
+    ant:addScript(e.script or 'scripts/probe_ant.lua', { tag = e.tag })
     local cx, cy = ENU.cellOf({ e.x, e.y })
     ant:teleport(world.getExteriorCell(cx, cy), util.vector3(e.x, e.y, e.z),
       { onGround = true, rotation = util.transform.rotateZ(e.yaw) })
+  elseif e.cmd == 'prop' then
+    -- C5.8a: a static beside the creature (the broken shield), removed with it.
+    local o = world.createObject(e.record)
+    local cx, cy = ENU.cellOf({ e.x, e.y })
+    o:teleport(world.getExteriorCell(cx, cy), util.vector3(e.x, e.y, e.z),
+      { onGround = true, rotation = util.transform.rotateZ(e.yaw or 0) })
+    props[#props + 1] = o
+    print(('DATUM_KAUE_FIG prop ok=%s record=%s'):format(tostring(o:isValid() and o.recordId == e.record), e.record))
   elseif e.cmd == 'remove' then
     if ant then ant:remove() end
     ant = nil
+    for _, o in ipairs(props) do if o:isValid() then o:remove() end end
+    props = {}
   elseif ant then
     e.target = world.players[1]
     ant:sendEvent('DatumAntCmd', e)

@@ -648,6 +648,12 @@ done
 for phase in ready mode=rattle; do
   grep -q "DATUM_WINGED $phase ok=true" "$log" || { echo "WINGED MUTANT CHECK FAILED: $phase"; status=1; }
 done
+# C5.8a: Kauê's figure, with his shield and without it, and the shield's halves.
+for phase in "ready ok=true record=ds_kaue " "ready ok=true record=ds_kaue_bare" "mode=walk ok=true" \
+    "mode=back ok=true" "mode=talk ok=true record=ds_kaue " "mode=bash ok=true" "mode=hit ok=true" \
+    "mode=talk ok=true record=ds_kaue_bare" "mode=die ok=true" "prop ok=true"; do
+  grep -q "DATUM_KAUE_FIG $phase" "$log" || { echo "KAUE FIGURE CHECK FAILED: $phase"; status=1; }
+done
 grep -q 'DATUM_KIT base ok=true' "$log" || { echo "BASE STATION NOT ON B01"; status=1; }
 n=$(grep -c 'DATUM_ENC population .*ok=true' "$log" || true)
 [ "$n" -ge 7 ] || { echo "RUNTIME POPULATION CHECK FAILED ($n/7)"; status=1; }
