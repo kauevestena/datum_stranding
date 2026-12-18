@@ -25,6 +25,14 @@ local function complete(state, def)
     local r = H.observe(state, def, p.id)
     assert(r.ok, p.id .. " " .. tostring(r.reason))
   end
+  -- A special mission's story (C3.4): every body, the drive, the video.
+  if def.story then
+    for _, c in ipairs(def.story.crew) do
+      assert(M.command(state, def, H.cmd(state, "FIND_BODY", c.id), { X = c.positionM }).ok, c.id)
+    end
+    assert(M.command(state, def, H.cmd(state, "PLAY_DRIVE"), { X = def.story.terminalM }).ok)
+    assert(M.command(state, def, H.cmd(state, "VIDEO_ENDED"), { X = def.story.terminalM }).ok)
+  end
   local s = M.command(state, def, H.cmd(state, "SUBMIT"), { X = B })
   assert(s.ok, s.reason)
   return state
@@ -146,7 +154,7 @@ describe("campaign", function()
     assert.are.equal("easy", (C.startMission(camp)).difficulty)
   end)
 
-  it("hands over the quarry after Relay Valley, the reed flats after it, and stops after them until the next mission is built", function()
+  it("hands over the quarry after Relay Valley, the reed flats and the watchpost after it, and stops after them until the next mission is built", function()
     local camp = C.new({ startMissionId = "relay-01", difficulty = "hard" })
     assert.are.same({}, C.journal(camp), "the standalone slice reveals nothing earlier")
     local state, def = C.startMission(camp)
@@ -172,6 +180,17 @@ describe("campaign", function()
     assert.are.equal("hard", state.difficulty)
     complete(state, def)
     assert.is_true(C.deliver(camp, state).ok)
+    -- C3.4: the watchpost, from its one mark, and its lore once delivered.
+    assert.are.equal("watchpost-05", C.basement(camp).nextMission)
+    assert.is_true(C.leaveBasement(camp).ok, "one mark: nothing to choose")
+    state, def = C.startMission(camp)
+    assert.are.equal("watchpost-05", def.missionId)
+    assert.are.equal("B51", def.base.id)
+    complete(state, def)
+    r = C.deliver(camp, state)
+    assert.is_true(r.ok, r.reason)
+    assert.are.equal("FLASH_DRIVE", camp.lore[#camp.lore])
+    assert.are.equal("lore.FLASH_DRIVE", C.journal(camp)[#camp.lore].id)
     local view = C.basement(camp)
     assert.is_nil(view.nextMission)
     assert.are.equal("NOT_BUILT", view.reason)
