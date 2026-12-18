@@ -1029,6 +1029,44 @@ Mission 6's ground ([the far orchard](orchard.md#ground-and-engine-placement)) i
   The HUD is still Relay Valley's mission. Under the cloudy sky the fence's posts read only at close range, and the houses past it are lost in the haze; both are left for the art pass. The full probe is otherwise unchanged: EXIT 0.
 - **Not yet.** Mission 6 is still listed with `built = false`. Loading the mission, the truth sites in the engine (the HUD lines and the journal) and the probes OR01 to OR09 are C4.3b's.
 
+## C4.3b Into the orchard (18 December 2026)
+
+Mission 6 is built: after the watchpost's debrief the basement hands over [the far orchard](orchard.md). Its truths now reach the engine:
+- the HUD shows each `TRUTH_SEEN` as a story line (`story.truth.S6n.seen`), queued behind any line on screen;
+- the mission script sends the sites seen to the journal with the clues, again after a load;
+- the journal lists them, in definition order, under their own heading, "What I saw" / "O que vi" (`journal.truths`).
+
+- **The orchard's probe.** `tools/omw_probe.sh --orchard B61|B62 [--level medium]` is the quarry probe's (`DATUM_Q6`). Its checks:
+  - on Easy, the survey from either mark, with its grades (OR03, OR04);
+  - the fence's worst H: 30.5 mm from B61, 29.5 mm from B62;
+  - the unchosen mark in the debrief (OR05), and both clues (OR08);
+  - the truths (OR06): at the fence's corners each site is seen exactly once, its line shows on the HUD and its entry is in the journal, and the debrief adds `report.orchard.truth`.
+
+  From B61 in English and from B62 in Portuguese: `DATUM_Q6 check truths ok=true S61:1/true/true,S62:1/true/true,S63:1/true/true`, and EXIT 0 on both ([contact sheet](evidence/c4/orchard-runs.jpg)).
+- **Creatures (OR07).** On Medium from B61:
+  - W61 walks 109 m of the east rows, at 2.0 to 3.2 m;
+  - A61 walks the far bank, at 3.4 to 4.2 m;
+  - W61 rattles on sighting and in its wind-up, and the blow is dodged at full health;
+  - W61 is lost in the refuge; A61, with no cue, is lost out of its sight;
+  - neither ever stands in the refuge or in light (nearest 98.8 m).
+
+  EXIT 0.
+- **An engine limit.** The engine moves actors only within the 3 × 3 cells around the player's. B61 sits mid-cell, so from the gate the far bank's A61 stops at the edge of the next cell east; it walks on once the Surveyor is a cell nearer, as anywhere in the east rows.
+  - The probe therefore watches the patrols from 62 m east of the gate, a cell on, 38 m from W61's walk and beyond its sight.
+  - A61, lured on the far bank, is lost from there too, out of its sight, rather than in the refuge, a cell beyond it.
+
+  Relay Valley, the quarry, the flats and the watchpost fit inside one player's grid and need neither.
+- **The campaign (OR01, OR02, OR09).** The campaign probe's load run goes on after the watchpost:
+  - the register's window compares B61 and B62 (30.5 and 29.5 mm), and B62 is chosen;
+  - the stairs start the orchard at its spawn in cell (62, −1) at 09:00;
+  - it is surveyed on Easy, with all three truth sites seen, and its report filed with the unchosen B61;
+  - closing the debrief takes the Surveyor home, the sixth visit, with "The outsiders" in the journal beside "The flash drive";
+  - the register then holds no new commission.
+
+  `DATUM_CP done ok=true load=true` in about 9.5 minutes against the 900 s limit, with `check orchard-truths ok=true seen=3` and `check no-commission ok=true stage=BASEMENT index=6`; EXIT 0.
+- **CI.** Three orchard rows in the quarry job: B61 on Easy (en), B62 on Easy (pt_BR) and B61 on Medium (en).
+- **Not yet.** A restore and a load keeping the truths are the domain's tests (C4.2), not played in the engine. The map window for mission 6 stays pending, as for missions 4 and 5. Missions 7 and 8 are next.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

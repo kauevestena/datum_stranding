@@ -74,6 +74,12 @@
 #                     medium (C3.4b, the quarry probe's): A51 and W51, each
 #                     lured and lost in the refuge, neither ever within 25 m
 #                     of the bodies (WP06)
+#   --orchard BASE    run the mission 6 probe instead (C4.3b), as --quarry: the
+#                     far orchard started from BASE (B61 or B62). On Easy its
+#                     survey, the truth sites beyond the stream seen at the
+#                     fence's corners, each once, on the HUD and in the
+#                     journal, and the report (OR03 to OR06, OR08); on
+#                     --level medium W61's rattle and A61 (OR07)
 #   --campaign        run the campaign probe instead (C1.5): a new game as the
 #                     game starts it, in mission 1, run to its report; the
 #                     hatch down to the basement, its lore and commission,
@@ -96,7 +102,7 @@
 # DATUM_* marker the probe promises is present and the domain self-test passed.
 set -euo pipefail
 
-usage() { sed -n '2,80p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,86p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 [ $# -ge 2 ] || usage
 package=""
 if [ "$1" = --package ]; then
@@ -124,6 +130,7 @@ while [ $# -gt 0 ]; do
     --campaign) campaign=1; shift ;;
     --quarry) quarry=$2; qmission=quarry-03; shift 2 ;;
     --flats) quarry=$2; qmission=flats-04; shift 2 ;;
+    --orchard) quarry=$2; qmission=orchard-06; shift 2 ;;
     --watchpost) watchpost=1; wbase=$2; shift 2 ;;
     --face) face=$(cd "$2" && pwd); shift 2 ;;
     --kaue) kaue=$(cd "$2" && pwd); shift 2 ;;
@@ -233,9 +240,9 @@ if [ "$perf" = 1 ]; then
 fi
 # C3.4b: the watchpost on Medium is the quarry probe's, for mission 5.
 if [ "$watchpost" = 1 ] && [ "${m1level:-easy}" = medium ]; then quarry=$wbase; qmission=watchpost-05; watchpost=0; fi
-[ -z "$m1level" ] || [ "$mission1" = 1 ] || [ -n "$quarry" ] || [ "$watchpost" = 1 ] || { echo "--level needs --mission1, --quarry, --flats or --watchpost"; exit 2; }
+[ -z "$m1level" ] || [ "$mission1" = 1 ] || [ -n "$quarry" ] || [ "$watchpost" = 1 ] || { echo "--level needs --mission1, --quarry, --flats, --watchpost or --orchard"; exit 2; }
 if [ -n "$quarry" ]; then
-  case "$qmission:$quarry:${m1level:-easy}" in quarry-03:B3[12]:*|flats-04:B4[123]:*|watchpost-05:B51:medium) ;; *) usage ;; esac
+  case "$qmission:$quarry:${m1level:-easy}" in quarry-03:B3[12]:*|flats-04:B4[123]:*|watchpost-05:B51:medium|orchard-06:B6[12]:*) ;; *) usage ;; esac
   case "${m1level:-easy}" in easy|medium) ;; *) usage ;; esac
   sed -i 's/^content=probe.omwscripts$/content=quarry.omwscripts/' "$out/config/openmw/openmw.cfg"
   mkdir -p "$out/stage/scripts"
@@ -534,8 +541,8 @@ fi
 
 if [ -n "$quarry" ]; then
   # C2.5: mission 3 from BASE, its survey on Easy or its creatures on Medium;
-  # C2.7b: mission 4 likewise (DATUM_Q4).
-  q=DATUM_Q3; [ "$qmission" = flats-04 ] && q=DATUM_Q4; [ "$qmission" = watchpost-05 ] && q=DATUM_Q5
+  # C2.7b: mission 4 likewise (DATUM_Q4), C4.3b mission 6 (DATUM_Q6).
+  q=DATUM_Q3; [ "$qmission" = flats-04 ] && q=DATUM_Q4; [ "$qmission" = watchpost-05 ] && q=DATUM_Q5; [ "$qmission" = orchard-06 ] && q=DATUM_Q6
   grep "$q \|DATUM_CUE " "$log" || true
   grep -q "$q done ok=true base=$quarry level=${m1level:-easy} " "$log" || { echo "MISSION PROBE FAILED: $qmission $quarry ${m1level:-easy}"; exit 1; }
   exit 0

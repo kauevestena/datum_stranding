@@ -241,14 +241,15 @@ describe("the far orchard's truths", function()
   end)
 end)
 
-describe("mission 6 in the campaign (C4.1)", function()
-  it("is listed after the watchpost, not yet built, and reveals the outsiders after it", function()
+describe("mission 6 in the campaign (C4.1, C4.3b)", function()
+  it("is listed after the watchpost, built, and reveals the outsiders after it", function()
     local m = C.MISSIONS[6]
     assert.are.equal("orchard-06", m.id)
     assert.are.equal(6, m.number)
-    assert.is_false(m.built)
+    assert.is_nil(m.built)
     assert.are.same({ "OUTSIDERS" }, C.LORE["orchard-06"])
-    assert.is_nil(C.next({ missionIndex = 5 }), "not handed over until its ground is built")
+    assert.are.equal("orchard-06", C.next({ missionIndex = 5 }).id)
+    assert.is_nil(C.next({ missionIndex = 6 }), "mission 7 is not yet defined")
     assert.are.equal("report.orchard.truth", m.texts.truthKey)
   end)
 
@@ -402,5 +403,14 @@ describe("the truths in the domain (C4.2)", function()
     -- The footer counts clues only.
     local key, args = J.footer(def, entries)
     assert.are.same({ "journal.clues", 1, 2 }, { key, args.n, args.total })
+  end)
+end)
+
+describe("the truths in the engine's journal (C4.3b)", function()
+  it("heads the seen sites' group in both languages", function()
+    local want = { en = "What I saw", pt_BR = "O que vi" }
+    for _, lang in ipairs({ "en", "pt_BR" }) do
+      assert.are.equal(want[lang], strings(lang)["journal.truths"], lang)
+    end
   end)
 end)

@@ -249,6 +249,7 @@ story.tutorial.closing: "Surveyor, your report is in. We cut {length, number, ::
 
 # The White Dovers' basement: what survivors share (domain/campaign.lua C.LORE)
 journal.lore: "What we know"
+journal.truths: "What I saw"
 basement.shut: "The hatch is shut. Finish the survey first."
 basement.none: "No new commission yet. The register has nothing more for you."
 basement.home: "Report filed. You make your way home to the White Dovers' basement."

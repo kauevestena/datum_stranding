@@ -42,7 +42,7 @@ C.MISSIONS = {
                                  ACTIVE_BASE = "save.checkpoint.watchpost.ACTIVE_BASE",
                                  WEST_FENCE = "save.checkpoint.watchpost.WEST_FENCE",
                                  DRIVE = "save.checkpoint.watchpost.DRIVE" } } },
-  { id = "orchard-06", number = 6, fixture = "orchard_06", nameKey = "mission.orchard.name", built = false,
+  { id = "orchard-06", number = 6, fixture = "orchard_06", nameKey = "mission.orchard.name",
     briefingKeys = { "story.briefing.greeting", "story.orchard.briefing.body" },
     texts = { reportTitleKey = "report.orchard.title", closingKey = "story.orchard.closing",
               truthKey = "report.orchard.truth" } },

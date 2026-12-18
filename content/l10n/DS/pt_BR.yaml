@@ -248,6 +248,7 @@ story.tutorial.closing: "{gender, select, masc {Agrimensor} fem {Agrimensora} ot
 
 # O porão das Pombas Brancas: o que os sobreviventes sabem (domain/campaign.lua C.LORE)
 journal.lore: "O que sabemos"
+journal.truths: "O que vi"
 basement.shut: "O alçapão está fechado. Termine o levantamento primeiro."
 basement.none: "Ainda não há nova encomenda. O registro não tem mais nada para você."
 basement.home: "Relatório entregue. Você volta para o porão das Pombas Brancas."
