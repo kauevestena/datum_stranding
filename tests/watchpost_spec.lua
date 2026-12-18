@@ -212,7 +212,7 @@ describe("mission 5 in the campaign (C3.1, C3.4)", function()
     assert.are.equal(5, m.number)
     assert.is_nil(m.built)
     assert.are.equal("watchpost-05", C.next({ missionIndex = 4 }).id)
-    assert.is_nil(C.next({ missionIndex = 5 }), "mission 6 is not yet built")
+    assert.are.equal("orchard-06", C.next({ missionIndex = 5 }).id, "C4.3b: the orchard follows it")
     assert.are.same({ "FLASH_DRIVE" }, C.LORE["watchpost-05"])
   end)
 

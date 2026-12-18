@@ -34,8 +34,14 @@
 --     at 16:30 (WP01); it is surveyed on Easy, its five bodies found, the
 --     drive played on the terminal to its end and the report filed with the
 --     Surveyor's own last line; closing its debrief takes the Surveyor home,
---     the fifth visit, with “The flash drive” in the journal (WP07); the
---     register holds no new commission, and the stairs say so and stay shut.
+--     the fifth visit, with “The flash drive” in the journal (WP07);
+--   - (C4.3b) the register opens the far orchard's choice with its two
+--     marks compared (OR02); B62 is chosen, and the stairs start the orchard
+--     from it at its spawn, at 09:00 (OR01); it is surveyed on Easy from B62,
+--     the three truth sites seen, and the report filed with the unchosen B61
+--     in it; closing its debrief takes the Surveyor home, the sixth visit,
+--     with “The outsiders” in the journal (OR09); the register holds no new
+--     commission, and the stairs say so and stay shut.
 local core = require('openmw.core')
 local self = require('openmw.self')
 local types = require('openmw.types')
@@ -45,12 +51,14 @@ local relay = require('domain.fixtures.relay_01')
 local quarry = require('domain.fixtures.quarry_03')
 local flats = require('domain.fixtures.flats_04')
 local watchpost = require('domain.fixtures.watchpost_05')
+local orchard = require('domain.fixtures.orchard_06')
 local Campaign = require('domain.campaign')
 
 local t = 0
 local steps, current, stepStart = {}, 0, 0
 local loadedRun = false
 local events = {}
+local truths = {}      -- C4.3b: the orchard's truth sites seen, by id
 local accepted = {}
 local lastResult = nil
 local report = nil
@@ -398,13 +406,78 @@ local function loadSteps()
       'entries=' .. table.concat(jv.entries, ','))
     shot('home-5')
   end)
+  -- OR02: the register's window compares the orchard's two marks.
+  add(3.0, function() pickBase = nil choiceSeen = nil use('register') end, function()
+    local v = choiceSeen or {}
+    local rows = v.rows or {}
+    check('orchard-choice-window', v.open == true and #rows == 2 and table.concat(v.ids or {}, ',') == 'B61,B62'
+      and rows[1]:find('B61', 1, true) ~= nil and rows[1]:find('30[.,]5') ~= nil
+      and rows[2]:find('B62', 1, true) ~= nil and rows[2]:find('29[.,]5') ~= nil,
+      'rows=' .. table.concat(rows, ' | '))
+  end)
+  add(3.0, function() pickBase = 'B62' use('register') end, function() ask('orchard-chosen') end)
+  add(1.5, nil, function()
+    local c = camp()
+    check('orchard-choice-made', c.bases['orchard-06'] == 'B62' and c.stage == 'BASEMENT',
+      'base=' .. tostring(c.bases and c.bases['orchard-06']))
+  end)
+  -- OR01: up the stairs to the orchard, from B62.
+  add(6.0, function() use('stairs') end, function() ask('orchard') end)
+  add(1.5, nil, function()
+    local r, c = report or {}, camp()
+    check('orchard', r.missionId == orchard.missionId and r.baseId == 'B62' and r.interior == false
+      and r.cellX and r.cellX >= 60 and r.cellX <= 65 and near(r.here, orchard.spawnM, 3.0) and r.phase == 'APPROACH',
+      ('mission=%s base=%s cell=%s,%s phase=%s'):format(tostring(r.missionId), tostring(r.baseId), tostring(r.cellX),
+        tostring(r.cellY), tostring(r.phase)))
+    check('orchard-setting', r.hour and math.abs(r.hour - 9.0) < 0.1 and c.stage == 'MISSION' and c.missionIndex == 6,
+      ('hour=%.2f stage=%s index=%s'):format(r.hour or -1, tostring(c.stage), tostring(c.missionIndex)))
+    shot('orchard')
+    events, accepted, truths = {}, {}, {}
+  end)
+  -- The orchard from B62, the short way (no creatures on Easy), its truth
+  -- sites seen at the fence's corners.
+  local OB = orchard.baseCandidates[2].markM
+  add(2.0, function() go(OB, point('G01', orchard)) end)
+  add(2.0, function() act() end)
+  add(orchard.base.setupSeconds + 2.0, nil, function() check('orchard-active', events.BASE_ACTIVE ~= nil) end)
+  for _, p in ipairs(orchard.points) do
+    add(2.0, function() go(p.markM, OB) end)
+    add(orchard.rover.dwellSeconds + 2.0, function() act() end, function()
+      check('observe-' .. p.id, accepted[p.id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
+    end)
+  end
+  add(2.0, function() go(OB, point('G01', orchard)) end)
+  add(3.0, function() act() end, function() ask('orchard-report') end)
+  add(1.5, nil, function()
+    local r = report or {}
+    local n = 0
+    for _ in pairs(truths) do n = n + 1 end
+    check('orchard-report', r.missionId == orchard.missionId and r.phase == 'REPORT' and r.completionPct == 100
+      and r.planningStatus == 'unchosen' and r.planningBase == 'B61' and r.goodCount == 4,
+      ('phase=%s planning=%s/%s good=%s'):format(tostring(r.phase), tostring(r.planningStatus),
+        tostring(r.planningBase), tostring(r.goodCount)))
+    check('orchard-truths', n == #orchard.truths.sites, 'seen=' .. n)
+  end)
+  -- OR09: home again once the debrief is closed, the sixth visit, with the
+  -- outsiders in the journal.
+  add(6.0, nil, function() ask('home-6') end)
+  add(1.5, nil, function()
+    local r, c, jv = report or {}, camp(), journal()
+    check('home-6', inBasement(r) and c.stage == 'BASEMENT' and c.visits == 6 and c.delivered == 6
+      and c.bases['orchard-06'] == 'B62',
+      ('cell=%s stage=%s visits=%s delivered=%s'):format(tostring(r.cellId), tostring(c.stage), tostring(c.visits),
+        tostring(c.delivered)))
+    check('home-6-lore', has(jv.entries, 'lore.OUTSIDERS') and has(jv.entries, 'lore.FLASH_DRIVE')
+      and keepsCampaign(jv.entries), 'entries=' .. table.concat(jv.entries, ','))
+    shot('home-6')
+  end)
   -- The refusal's line shows for three seconds (domain/hud.lua): read it
   -- within that.
   add(1.0, function() use('stairs') end, function() ask('no-commission') end)
   add(1.0, nil, function()
     local r, c = report or {}, camp()
     local hv = interfaces.DatumHud.view()
-    check('no-commission', inBasement(r) and c.stage == 'BASEMENT' and c.missionIndex == 5
+    check('no-commission', inBasement(r) and c.stage == 'BASEMENT' and c.missionIndex == 6
       and hv.messageKey == 'basement.none',
       ('stage=%s index=%s message=%s'):format(tostring(c.stage), tostring(c.missionIndex), tostring(hv.messageKey)))
   end)
@@ -505,6 +578,7 @@ return {
       for _, ev in ipairs(e.events) do
         events[ev.type] = true
         if ev.type == 'OBSERVATION_ACCEPTED' then accepted[ev.pointId] = true end
+        if ev.type == 'TRUTH_SEEN' then truths[ev.siteId] = true end
       end
     end,
     DatumCommandResult = function(e) lastResult = e end,

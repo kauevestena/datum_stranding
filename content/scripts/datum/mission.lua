@@ -25,7 +25,8 @@
 --
 -- M3.2: activating a clue prop (an activator at a clue's position) collects
 -- the clue; the player's journal (scripts/datum/journal.lua) gets the found
--- clues whenever they change and after a load.
+-- clues, and a truth mission's sites seen (C4.3b), whenever they change and
+-- after a load.
 --
 -- M4a.1: the mission keeps a copy of the field kit (the rounds and the cleared
 -- brush, scripts/datum/field.lua) so each checkpoint stores it. A lethal hit
@@ -60,6 +61,7 @@ local V = require('scripts.datum.valley')
 local M = require('domain.mission')
 local HUD = require('domain.hud')
 local T = require('domain.teaching')
+local Tr = require('domain.truths')
 local Current = require('scripts.datum.current')
 local Content = require('domain.validate')
 local def = Current.default()
@@ -222,10 +224,12 @@ local function sendJournal(player)
   local ids = foundClues()
   -- C3.4: a special mission's video, once watched, adds its lore entry.
   local watched = state.story ~= nil and state.story.watched
-  local sig = table.concat(ids, ',') .. (watched and ';watched' or '')
+  -- C4.3b: a truth mission's sites seen so far (domain/truths.lua).
+  local seen = state.truths and Tr.seenIds(def, state.truths) or nil
+  local sig = table.concat(ids, ',') .. (watched and ';watched' or '') .. (seen and (';' .. table.concat(seen, ',')) or '')
   if sig == journalSent then return end
   journalSent = sig
-  player:sendEvent('DatumJournal', { clues = ids, story = state.story and { watched = watched } or nil })
+  player:sendEvent('DatumJournal', { clues = ids, story = state.story and { watched = watched } or nil, truths = seen })
 end
 
 -- What the pack status and the map need (M3.3, domain/plan.lua), sent when it

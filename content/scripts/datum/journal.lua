@@ -39,6 +39,7 @@ local chosen = false
 
 local clues = {}
 local story = nil   -- C3.4: a special mission's story, { watched }, from the mission script
+local truths = nil  -- C4.3b: a truth mission's sites seen, { seen = { [id] = true } }
 local theory = {}     -- the panel IDs shown so far, in definition order
 local queue = {}      -- panels due and not yet shown, in order
 local panel = nil     -- the panel this window shows, or nil for the journal
@@ -78,11 +79,12 @@ local function entries()
     if not haveSample[id] then haveSample[id] = true samples[#samples + 1] = id end
   end
   return J.entries(def, clues, { briefingKeys = m and m.briefingKeys, theory = all, lore = c.lore,
-    samples = samples, commission = c.stage == 'BASEMENT' and c.commission or nil, story = story })
+    samples = samples, commission = c.stage == 'BASEMENT' and c.commission or nil, story = story,
+    truths = truths })
 end
 
 -- Each group's heading in the list (domain/journal.lua groups).
-local GROUP_HEADING = { lore = 'journal.lore', theory = 'journal.theory' }
+local GROUP_HEADING = { lore = 'journal.lore', theory = 'journal.theory', truth = 'journal.truths' }
 
 -- An entry's text: its parts, each under its label when it has labels.
 local function bodyText(entry)
@@ -251,7 +253,7 @@ return {
     onLoad = function(data)
       def = Current.fromSave(data)
       clues = data and data.clues or {}
-      story = nil
+      story, truths = nil, nil
       briefingShown = data == nil or data.briefingShown ~= false
       theory = data and data.theory or {}
       queue = data and data.due or {}
@@ -263,7 +265,7 @@ return {
     DatumMissionSet = function(e)
       local nextDef = Current.load(e.missionId, e.baseId)
       if not nextDef or nextDef == def then return end
-      def, clues, briefingShown, story = nextDef, {}, false, nil
+      def, clues, briefingShown, story, truths = nextDef, {}, false, nil, nil
       theory, queue, panel, selected = {}, {}, nil, J.BRIEFING
     end,
     DatumCampaign = function(e)
@@ -278,6 +280,11 @@ return {
     DatumJournal = function(e)
       clues = e.clues
       story = e.story
+      truths = nil
+      if e.truths then
+        truths = { seen = {} }
+        for _, id in ipairs(e.truths) do truths.seen[id] = true end
+      end
       if element then element.layout = layout() element:update() end
     end,
     DatumJournalOpen = function(e) open(e.entry) end,

@@ -18,6 +18,13 @@
 -- crew's bodies. Its lines are DATUM_Q5. Its survey and story on Easy are
 -- scripts/watchpost.lua's.
 --
+-- C4.3b: it also runs mission 6 (--orchard B61|B62, specs/orchard.md), the
+-- far orchard: its survey from either mark (OR03, OR04, OR05, OR08) and,
+-- at the fence's corners, the truth sites beyond the stream (OR06): each
+-- seen once, its line on the HUD and its entry in the journal, and the
+-- debrief's truth line once all are seen. On Medium W61 and A61 as the
+-- quarry's (OR07). Its lines are DATUM_Q6.
+--
 -- On Easy (no creatures), the survey from BASE: the spawn at 13:00, the base
 -- installed, its setup in the refuge from B31 and in the open from B32, the
 -- four marks with their grades (QU03 from B31, QU04 from B32), the three
@@ -58,7 +65,7 @@ local TAG = 'q' .. ENTRY.number
 -- medium creatures keep to: the quarry's winged mutant on the terraces and
 -- rim, its ant on the pit floor; on the flats both on the marsh, out of the
 -- water (E.FLATS_ORIGIN stands 1.2 m above the water plane).
-local HOUR = { ['quarry-03'] = 13.0, ['flats-04'] = 10.5, ['watchpost-05'] = 16.5 }
+local HOUR = { ['quarry-03'] = 13.0, ['flats-04'] = 10.5, ['watchpost-05'] = 16.5, ['orchard-06'] = 9.0 }
 local WATER_M = -ENU.ORIGINS[quarry.frameId][3] / ENU.UNITS_PER_METRE
 local GROUND = {
   ['quarry-03'] = { wing = function(c) return c.lo > 12 end, ant = function(c) return c.hi < 8 end },
@@ -66,12 +73,26 @@ local GROUND = {
                    ant = function(c) return c.lo > WATER_M + 0.3 and c.hi < 3 end },
   -- The watchpost: W51 on the ridge's near side, A51 on the western upland.
   ['watchpost-05'] = { wing = function(c) return c.hi > 3 end, ant = function(c) return c.lo > -1 end },
+  -- The orchard: W61 in the east rows, A61 on the far bank, neither in the
+  -- stream's bed.
+  ['orchard-06'] = { wing = function(c) return c.lo > 1 and c.hi < 7 end,
+                     ant = function(c) return c.lo > 1 and c.hi < 7 end },
 }
+
+-- Where the patrols are watched from, if not the base. The engine moves
+-- actors only within the cells around the player's: from B61's cell the far
+-- bank's A61 stops at the next cell's edge. From 62 m east of the gate, a
+-- cell on, both of the orchard's patrols are in play, and W61's walk is
+-- 38 m away, beyond its sight. A61, lured on the far bank, is lost from
+-- there too, out of its sight, rather than in the refuge, a cell beyond it.
+local WATCH = { ['orchard-06'] = { 62, 0, 2.5 } }
 
 local t = 0
 local steps, current, stepStart = {}, 0, 0
 local events = {}       -- mission events seen, by type
 local clues = {}        -- clue id -> true, from CLUE_FOUND
+local truthsSeen = {}   -- C4.3b: truth site id -> TRUTH_SEEN count
+local truthsShown = {}  -- the truth lines the HUD has shown, by key
 local accepted = {}     -- point id -> true
 local lastResult = nil
 local report = nil      -- the last DatumM1Report
@@ -255,7 +276,8 @@ local function surveySteps()
       and r.fenceWorstHMm and math.abs(r.fenceWorstHMm - want.expectedFenceWorstHMm) < 0.5 and r.goodCount == want.expectedGoodCount,
       ('completion=%s fence=%s worstH=%s want=%.1f good=%s'):format(tostring(r.completionPct), tostring(r.fenceM),
         tostring(r.fenceWorstHMm), want.expectedFenceWorstHMm, tostring(r.goodCount)))
-    check('clues', r.cluesFound == 3 and r.cluesTotal == 3, ('found=%s/%s'):format(tostring(r.cluesFound), tostring(r.cluesTotal)))
+    local NK = #quarry.clues
+    check('clues', r.cluesFound == NK and r.cluesTotal == NK, ('found=%s/%s'):format(tostring(r.cluesFound), tostring(r.cluesTotal)))
     local other = case(OTHER)
     check('planning', r.planningStatus == 'unchosen' and r.planningBase == OTHER and r.planningGood == other.expectedGoodCount,
       ('status=%s base=%s good=%s'):format(tostring(r.planningStatus), tostring(r.planningBase), tostring(r.planningGood)))
@@ -266,10 +288,27 @@ local function surveySteps()
     local u, c, f = lines['report.planning.unchosen'], lines['report.clues'], lines['report.fenceLine']
     local ids = quarry.boundaryLine.pointIds
     check('filed', pv.debriefTitleKey == ENTRY.texts.reportTitleKey and u and u.base == BASE and u.alt == OTHER
-      and u.altGood == other.expectedGoodCount and u.good == want.expectedGoodCount and c and c.found == 3 and c.total == 3
+      and u.altGood == other.expectedGoodCount and u.good == want.expectedGoodCount and c and c.found == NK and c.total == NK
       and f and f.line == table.concat(ids, '–') and not lines['report.planning'],
       ('title=%s unchosen=%s/%s alt=%s good=%s clues=%s'):format(tostring(pv.debriefTitleKey), tostring(u and u.base),
         tostring(u and u.alt), tostring(u and u.altGood), tostring(u and u.good), tostring(c and c.found)))
+    -- OR06: each truth site seen once at the fence's corners, its line on
+    -- the HUD and its entry in the journal; the debrief's truth line.
+    if quarry.truths then
+      local jv = interfaces.DatumJournal.view()
+      local inJournal = {}
+      for _, id in ipairs(jv.entries) do inJournal[id] = true end
+      local ok, list = true, {}
+      for _, s in ipairs(quarry.truths.sites) do
+        local key = 'story.truth.' .. s.id .. '.seen'
+        local one = truthsSeen[s.id] == 1 and truthsShown[key] == true and inJournal[s.id] == true
+        ok = ok and one
+        list[#list + 1] = ('%s:%s/%s/%s'):format(s.id, tostring(truthsSeen[s.id]), tostring(truthsShown[key]),
+          tostring(inJournal[s.id]))
+      end
+      check('truths', ok, table.concat(list, ','))
+      check('truth-line', lines[ENTRY.texts.truthKey] ~= nil, 'key=' .. tostring(ENTRY.texts.truthKey))
+    end
   end)
   add(2.0)
 end
@@ -296,9 +335,9 @@ local function lureSteps(id, dodge)
   end)
 end
 
--- Back in the refuge: the chase ends.
-local function refugeSteps(id)
-  add(1.0, function() go(quarry.checkpointSpawnM, quarry.clearing.centerM) end)
+-- Back in the refuge (or at the mission's WATCH point): the chase ends.
+local function refugeSteps(id, at)
+  add(1.0, function() go(at or quarry.checkpointSpawnM, quarry.clearing.centerM) end)
   add(25.0, nil, function()
     local m = modes[id]
     check('lost-' .. id, m ~= 'pursue' and m ~= 'attack', 'mode=' .. tostring(m))
@@ -323,6 +362,7 @@ local function creaturesSteps()
   -- quarry the winged mutant (R1) walks the terraces and the rim and the ant
   -- (F1) the pit floor; on the flats W1 walks the willow ditch and A1 the
   -- reeds, neither in the water.
+  if WATCH[MISSION] then add(2.0, function() go(WATCH[MISSION], B) end) end
   add(20.0, nil, function() ask('patrols') end, function() poll('patrols') return false end)
   add(1.0, nil, function()
     local w, a = creature(WING), creature(ANT)
@@ -358,7 +398,7 @@ local function creaturesSteps()
   refugeSteps(WING)
   -- QU07, RF07: the ant as Relay Valley's ants, with no cue.
   lureSteps(ANT)
-  refugeSteps(ANT)
+  refugeSteps(ANT, WATCH[MISSION])
   add(1.0, function() ask('end') end, function()
     local r = report or {}
     local tr = r.track or {}
@@ -393,6 +433,10 @@ local function onFrame()
   if v and v.open then P.choose('masc') end
   -- A clue opens the journal at its entry: closed again.
   if interfaces.UI.getMode() == 'Journal' then interfaces.UI.removeMode('Journal') end
+  -- C4.3b: the truth lines as the HUD shows them.
+  local H = interfaces.DatumHud
+  local key = H and H.view().messageKey
+  if key and key:find('^story%.truth%.') then truthsShown[key] = true end
 end
 
 -- The dodge, sideways, as a blow winds up within reach.
@@ -447,6 +491,7 @@ return {
         events[ev.type] = ev
         if ev.type == 'OBSERVATION_ACCEPTED' then accepted[ev.pointId] = true end
         if ev.type == 'CLUE_FOUND' then clues[ev.clueId] = true end
+        if ev.type == 'TRUTH_SEEN' then truthsSeen[ev.siteId] = (truthsSeen[ev.siteId] or 0) + 1 end
       end
     end,
     DatumCommandResult = function(r) lastResult = r end,
