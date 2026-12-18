@@ -52,7 +52,13 @@
 --     it at its spawn, at 12:00 (BD01); it is surveyed on Easy from the
 --     boundary stone, the three contradictions seen, and the report filed
 --     with the unchosen B81 in it; closing its debrief takes the Surveyor
---     home, the eighth visit, with “The old lines” in the journal (BD09); the
+--     home, the eighth visit, with “The old lines” in the journal (BD09);
+--   - (C5.4b) the stairs start the breach from its one mark, B91, at its
+--     spawn, at 22:00 (BR01); on Easy the strip is measured, the fence falls,
+--     the six households are brought to the hall before the first creature
+--     of the breach reaches a door, the rescue ends, the gap's two posts are
+--     measured and the report filed; closing its debrief takes the Surveyor
+--     home, the ninth visit, with “The breach” in the journal (BR09); the
 --     register holds no new commission, and the stairs say so and stay shut.
 local core = require('openmw.core')
 local self = require('openmw.self')
@@ -66,6 +72,7 @@ local watchpost = require('domain.fixtures.watchpost_05')
 local orchard = require('domain.fixtures.orchard_06')
 local station = require('domain.fixtures.station_07')
 local boundary = require('domain.fixtures.boundary_08')
+local breach = require('domain.fixtures.breach_09')
 local Campaign = require('domain.campaign')
 
 local t = 0
@@ -615,13 +622,80 @@ local function loadSteps()
       and keepsCampaign(jv.entries), 'entries=' .. table.concat(jv.entries, ','))
     shot('home-8')
   end)
+  -- BR01: up the stairs to the breach, from its one mark.
+  add(6.0, function() use('stairs') end, function() ask('breach') end)
+  add(1.5, nil, function()
+    local r, c = report or {}, camp()
+    check('breach', r.missionId == breach.missionId and r.baseId == 'B91' and r.interior == false
+      and r.cellX and r.cellX >= 90 and r.cellX <= 95 and near(r.here, breach.spawnM, 3.0) and r.phase == 'APPROACH',
+      ('mission=%s base=%s cell=%s,%s phase=%s'):format(tostring(r.missionId), tostring(r.baseId), tostring(r.cellX),
+        tostring(r.cellY), tostring(r.phase)))
+    check('breach-setting', r.hour and math.abs(r.hour - 22.0) < 0.1 and c.stage == 'MISSION' and c.missionIndex == 9,
+      ('hour=%.2f stage=%s index=%s'):format(r.hour or -1, tostring(c.stage), tostring(c.missionIndex)))
+    check('breach-rounds', r.rounds == breach.encounter.pistol.rounds, 'rounds=' .. tostring(r.rounds))
+    shot('breach')
+    events, accepted = {}, {}
+  end)
+  -- The strip from B91; R03 brings the fence down.
+  local RB = breach.base.markM
+  local RS = breach.rescue
+  add(2.0, function() go(RB, point('R01', breach)) end)
+  add(2.0, function() act() end)
+  add(breach.base.setupSeconds + 2.0, nil, function() check('breach-active', events.BASE_ACTIVE ~= nil) end)
+  for _, id in ipairs(RS.afterPointIds) do
+    add(2.0, function() go(point(id, breach), RB) end)
+    add(breach.rover.dwellSeconds + 2.0, function() act() end, function()
+      check('observe-' .. id, accepted[id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
+    end)
+  end
+  add(0.5, nil, function() check('breach-fall', events.BREACH_STARTED == true) end)
+  -- Easy's first creature comes over the bridge 10 s after the fall: the
+  -- households nearest the gap first, each from a step outside its door.
+  local order = { 'H91', 'H92', 'H93', 'H94', 'H95', 'H96' }
+  local saved = 0
+  for _, id in ipairs(order) do
+    local d
+    for _, h in ipairs(RS.households) do if h.id == id then d = h.doorM end end
+    add(1.0, function() go({ d[1], d[2] - 1.0, d[3] }, d) end)
+    add(1.5, function() act() end, function()
+      local ok = lastResult and lastResult.action == 'SAVE_HOUSEHOLD' and lastResult.ok == true
+      if ok then saved = saved + 1 end
+      check('save-' .. id, ok, 'result=' .. tostring(lastResult and lastResult.reason))
+    end)
+  end
+  add(1.0, nil, function() check('breach-ended', events.RESCUE_ENDED == true and saved == #RS.households, 'saved=' .. saved) end)
+  for _, id in ipairs(RS.gapPointIds) do
+    add(2.0, function() go(point(id, breach), RB) end)
+    add(breach.rover.dwellSeconds + 2.0, function() act() end, function()
+      check('observe-' .. id, accepted[id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
+    end)
+  end
+  add(2.0, function() go(RB, point('R01', breach)) end)
+  add(3.0, function() act() end, function() ask('breach-report') end)
+  add(1.5, nil, function()
+    local r = report or {}
+    check('breach-report', r.missionId == breach.missionId and r.phase == 'REPORT' and r.completionPct == 100,
+      ('phase=%s completion=%s'):format(tostring(r.phase), tostring(r.completionPct)))
+  end)
+  -- BR09: home once the debrief is closed, the ninth visit, with the breach
+  -- in the journal.
+  add(6.0, nil, function() ask('home-9') end)
+  add(1.5, nil, function()
+    local r, c, jv = report or {}, camp(), journal()
+    check('home-9', inBasement(r) and c.stage == 'BASEMENT' and c.visits == 9 and c.delivered == 9,
+      ('cell=%s stage=%s visits=%s delivered=%s'):format(tostring(r.cellId), tostring(c.stage), tostring(c.visits),
+        tostring(c.delivered)))
+    check('home-9-lore', has(jv.entries, 'lore.THE_BREACH') and has(jv.entries, 'lore.OLD_LINES')
+      and keepsCampaign(jv.entries), 'entries=' .. table.concat(jv.entries, ','))
+    shot('home-9')
+  end)
   -- The refusal's line shows for three seconds (domain/hud.lua): read it
   -- within that.
   add(1.0, function() use('stairs') end, function() ask('no-commission') end)
   add(1.0, nil, function()
     local r, c = report or {}, camp()
     local hv = interfaces.DatumHud.view()
-    check('no-commission', inBasement(r) and c.stage == 'BASEMENT' and c.missionIndex == 8
+    check('no-commission', inBasement(r) and c.stage == 'BASEMENT' and c.missionIndex == 9
       and hv.messageKey == 'basement.none',
       ('stage=%s index=%s message=%s'):format(tostring(c.stage), tostring(c.missionIndex), tostring(hv.messageKey)))
   end)

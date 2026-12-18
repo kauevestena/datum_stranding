@@ -254,7 +254,7 @@ describe("mission 8 in the campaign (C4.6)", function()
     assert.is_nil(m.built)
     assert.are.same({ "OLD_LINES" }, C.LORE["boundary-08"])
     assert.are.equal("boundary-08", C.next({ missionIndex = 7 }).id, "handed over after the station")
-    assert.is_nil(C.next({ missionIndex = 8 }), "mission 9 is not yet listed")
+    assert.are.equal("breach-09", C.next({ missionIndex = 8 }).id, "C5.4b: the breach follows it")
     assert.are.equal("report.boundary.truth", m.texts.truthKey)
   end)
 

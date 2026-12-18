@@ -80,7 +80,7 @@ The creatures of this mission are the breach's, not patrols: no creature is insi
 | Hard | 7: Medium's, A96 (15 s) and A97 (40 s) | Hard's: 100, 34, 4.5 m/s | none |
 | Survival | as Hard | as Hard | none: nothing has had time to set a snare |
 
-Unlike the other missions, Easy has creatures here: the fight is the story. The Surveyor carries twelve rounds, the White Dovers' “extra rounds”, not six. The facão and the dodge work as everywhere.
+Unlike the other missions, Easy has creatures here: the fight is the story. The Surveyor carries twelve rounds, the White Dovers' “extra rounds”, not six: the pack is given them when the mission starts, whatever the last mission left in it. The facão and the dodge work as everywhere.
 
 ### The rules in the domain
 
@@ -140,4 +140,4 @@ Mission 9 is built in milestone C5 of the [roadmap](roadmap.md#campaign-after-th
 - **C5.2 (done):** the rescue in the domain (`domain/rescue.lua`): the fall, the creatures' releases and targets, the households, the end and its failure, the post, the gap's marks and the report waiting for the end, BREACH and HALF, and the debrief's households; tested in `tests/breach_spec.lua` (BR03 to BR09 in the domain).
 - **C5.3:** the lower quarter's ground, props and map in the engine. **Done.**
 - **C5.4a:** the creatures of the breach and the doors in the engine, the props that change during the rescue, and the probe for BR02 to BR09 on Medium (`--breach B91`, in CI). **Done.**
-- **C5.4b:** mission 9 joining the campaign after the old boundary (BR01, and BR09's basement).
+- **C5.4b:** mission 9 joining the campaign after the old boundary (BR01, and BR09's basement). **Done.**

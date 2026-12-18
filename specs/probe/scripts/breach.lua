@@ -165,6 +165,8 @@ local function build()
     check('spawn', r.here and near(r.here, br.spawnM, 3.0) and r.cellX == SPAWN_CELL[1] and r.cellY == SPAWN_CELL[2],
       ('cell=%s,%s'):format(tostring(r.cellX), tostring(r.cellY)))
     check('hour', r.hour and math.abs(r.hour - HOUR) < 0.05, ('hour=%.2f'):format(r.hour or -1))
+    -- C5.4b: the White Dovers' extra rounds, twelve, not the six the new game gave.
+    check('rounds', r.rounds == br.encounter.pistol.rounds and r.rounds == 12, 'rounds=' .. tostring(r.rounds))
     check('no-creatures', r.encounter == MISSION and r.ants == 0 and r.level == 'medium'
       and rescue and #rescue.raiders == 0, ('ants=%s level=%s'):format(tostring(r.ants), tostring(r.level)))
     shot('spawn')

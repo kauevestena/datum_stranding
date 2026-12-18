@@ -111,6 +111,8 @@ return {
       return set
     end,
     rounds = function(player) return types.Actor.inventory(player):countOf(TOOLS.round) end,
+    -- C5.4b: the pack holds exactly n rounds (a mission's kit handed over).
+    setRounds = setRounds,
     restore = restore,
   },
   engineHandlers = {

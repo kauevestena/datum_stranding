@@ -54,7 +54,7 @@ C.MISSIONS = {
     briefingKeys = { "story.briefing.greeting", "story.boundary.briefing.body" },
     texts = { reportTitleKey = "report.boundary.title", closingKey = "story.boundary.closing",
               truthKey = "report.boundary.truth" } },
-  { id = "breach-09", number = 9, fixture = "breach_09", nameKey = "mission.breach.name", built = false,
+  { id = "breach-09", number = 9, fixture = "breach_09", nameKey = "mission.breach.name",
     briefingKeys = { "story.briefing.greeting", "story.breach.briefing.body" },
     texts = { reportTitleKey = "report.breach.title", closingKey = "story.breach.closing",
               storyKey = "report.breach.rage",
