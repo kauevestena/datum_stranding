@@ -1219,7 +1219,7 @@ Mission 9's ground ([the breach](breach.md#ground-and-engine-placement)) is gene
 
 ## C5.4a Into the breach (18 December 2026)
 
-Mission 9's rescue ([the breach](breach.md#ground-and-engine-placement)) runs in the engine on Medium, from the commission's mark to the debrief, in the new breach probe (`tools/omw_probe.sh --breach B91`, `specs/probe/breach.omwscripts`), which CI runs beside the other missions' probes. Mission 9 is still listed with `built = false`: it joins the campaign in C5.4b.
+Mission 9's rescue ([the breach](breach.md#ground-and-engine-placement)) runs in the engine on Medium, from the commission's mark to the debrief, in the new breach probe (`tools/omw_probe.sh --breach B91`, `specs/probe/breach.omwscripts`), which CI runs beside the other missions' probes. Mission 9 is still listed with `built = false`: it joins the campaign in [C5.4b](#c54b-mission-9-in-the-campaign-18-december-2026).
 
 - **The creatures of the breach.** Each is a raider (`domain/creature.lua`, mode `raid`), not a patrol:
   - **Release.** `scripts/datum/encounter.lua` places it at the bridge's far end at its release time, facing the bridge, and sends it the door that `Rs.target` gives it whenever that changes.
@@ -1257,6 +1257,20 @@ Mission 9's rescue ([the breach](breach.md#ground-and-engine-placement)) runs in
   - **The debrief.** It reports five households of six and ends on the Surveyor's own line.
 
   `DATUM_BR done ok=true level=medium`, EXIT 0 ([contact sheet](evidence/c5/breach-run.jpg)).
+
+## C5.4b Mission 9 in the campaign (18 December 2026)
+
+Mission 9 is built: `built = false` is gone from `Campaign.MISSIONS`, so after the old boundary's debrief the basement hands the breach over, and after the breach no commission is built yet (mission 10 is not listed).
+
+- **The campaign probe** goes on, in its load run, from the eighth visit home ([contact sheet](evidence/c5/breach-campaign.jpg)):
+  - **BR01.** The stairs start the breach from B91 at its spawn in cell (92, 0), at 22:00, the campaign's ninth mission. There is no choice of mark: B91 is its one mark.
+  - **The rescue on Easy.** R01 to R03 are measured and the fence falls. The six households are saved one after another, nearest the gap first, before Easy's first creature, A91, released 10 s after the fall, reaches a door. The rescue ends with every household saved.
+  - **The gap.** R04 and R05 are measured and the report filed.
+  - **BR09.** Closing the debrief takes the Surveyor home, the ninth visit, with “The breach” in the journal. The stairs then say that no commission is built.
+
+  `DATUM_CP done ok=true load=true`, in about 15 minutes against its 1200 s limit.
+- **The breach's rounds.** The HUD showed six rounds in the breach, the new game's, where the spec gives the Surveyor twelve. Every mission's state starts with its own `pistol.rounds`, and its entry checkpoint keeps them, but the pack kept whatever the last mission had left, and the next update took that count back into the state. Now `scripts/datum/mission.lua` sets the pack to the new mission's rounds when it starts a mission (`DatumField.setRounds`). The breach probe and the campaign probe check for twelve.
+- **CI.** The campaign's load run covers mission 9; the breach probe is the `breach` row of the mission matrix (C5.4a).
 
 ## Candidate interfaces and required proofs
 

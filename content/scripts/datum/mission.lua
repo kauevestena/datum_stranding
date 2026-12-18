@@ -583,8 +583,9 @@ local function resetSync()
 end
 
 -- A new mission (C1.3b): its definition, checked before play, and a fresh
--- state at the current level with the same surveyor. The base goes back in
--- the pack and the entry checkpoint is written once the player is there.
+-- state at the current level with the same surveyor, and the mission's own
+-- rounds in the pack (C5.4b). The base goes back in the pack and the entry
+-- checkpoint is written once the player is there.
 local function startMission(e)
   local nextDef = Current.load(e.missionId, e.baseId)
   if not nextDef then
@@ -599,6 +600,12 @@ local function startMission(e)
   checkContent()
   state = contentOk and M.new(def, { difficulty = level }) or nil
   if state then state.protagonist = protagonist end
+  -- C5.4b: each mission's kit is handed over with its own rounds (the
+  -- breach's twelve), as its entry checkpoint keeps them, whatever the last
+  -- mission left in the pack.
+  if state and I.DatumField then
+    for _, player in ipairs(world.players) do I.DatumField.setRounds(player, state.player.ammo) end
+  end
   teach = T.new()
   -- syncPack puts the receiver back in the pack when the base was out.
   lastBase = lastBase or 'CARRIED'

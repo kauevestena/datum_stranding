@@ -58,7 +58,7 @@ content/                OpenMW data directory for the game (domain/ is staged in
     encounter.lua       one ant per active patrol of the level, spawned and removed at runtime; level changes; the breach's creatures released, withdrawn and retired (global)
     creature.lua        creature adapter: sight rays, AI travel, Speed, attack and hit, the wing rattle (custom, per creature)
     breach.lua          the lower quarter's props during the rescue: the fence whole or fallen, the guards' gap, the households' window lamps (global)
-    field.lua           the field tools given once, brush clearing (global)
+    field.lua           the field tools given once, each mission's rounds, brush clearing (global)
     mission.lua         mission state, the base setup timer, commands, the survey action, clue activation, the deployed base, the receiver in the pack, checkpoint autosaves, refuge-only saving and Survival's snares (global)
     menu.lua            writes the checkpoint autosaves (menu)
     player.lua          jump rule, the worn rover pack, E as the survey action, footstep and tool noises, the dodge, the damage decision for creature hits and snares, which trap sites are in view, and no rest (player)

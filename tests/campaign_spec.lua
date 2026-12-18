@@ -22,6 +22,14 @@ local function complete(state, def)
     H.run(state, def, def.base.setupSeconds, 30, { X = B })
   end
   for _, p in ipairs(def.points) do
+    -- The breach's rescue (C5.4b): every household brought to the hall once
+    -- the fence has fallen, before the gap's marks.
+    if def.rescue and p.id == def.rescue.gapPointIds[1] then
+      for _, h in ipairs(def.rescue.households) do
+        local s = M.command(state, def, H.cmd(state, "SAVE_HOUSEHOLD", h.id), { X = h.doorM, breach = {} })
+        assert(s.ok, h.id .. " " .. tostring(s.reason))
+      end
+    end
     local r = H.observe(state, def, p.id)
     assert(r.ok, p.id .. " " .. tostring(r.reason))
   end
@@ -157,7 +165,7 @@ describe("campaign", function()
     assert.are.equal("easy", (C.startMission(camp)).difficulty)
   end)
 
-  it("hands over the quarry after Relay Valley, then the reed flats, the watchpost, the orchard, the station and the old boundary, and stops after them until the next mission is listed", function()
+  it("hands over the quarry after Relay Valley, then the reed flats, the watchpost, the orchard, the station, the old boundary and the breach, and stops after them until the next mission is listed", function()
     local camp = C.new({ startMissionId = "relay-01", difficulty = "hard" })
     assert.are.same({}, C.journal(camp), "the standalone slice reveals nothing earlier")
     local state, def = C.startMission(camp)
@@ -233,6 +241,17 @@ describe("campaign", function()
     assert.is_true(r.ok, r.reason)
     assert.are.equal("OLD_LINES", camp.lore[#camp.lore])
     assert.are.equal("lore.OLD_LINES", C.journal(camp)[#camp.lore].id)
+    -- C5.4b: the breach, from its one mark, and its rescue.
+    assert.are.equal("breach-09", C.basement(camp).nextMission)
+    assert.is_true(C.leaveBasement(camp).ok, "one mark: no choice")
+    state, def = C.startMission(camp)
+    assert.are.equal("breach-09", def.missionId)
+    assert.are.equal("B91", def.base.id)
+    complete(state, def)
+    r = C.deliver(camp, state)
+    assert.is_true(r.ok, r.reason)
+    assert.are.equal("THE_BREACH", camp.lore[#camp.lore])
+    assert.are.equal("lore.THE_BREACH", C.journal(camp)[#camp.lore].id)
     local view = C.basement(camp)
     assert.is_nil(view.nextMission)
     assert.are.equal("NOT_BUILT", view.reason)
