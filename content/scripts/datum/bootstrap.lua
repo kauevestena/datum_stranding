@@ -24,6 +24,7 @@ local SETTING = {
   ['orchard-06'] = { hour = 9.0, region = 'far_orchard', weather = 'cloudy' },
   ['station-07'] = { hour = 14.0, region = 'monitor_station', weather = 'clear' },
   ['boundary-08'] = { hour = 12.0, region = 'old_boundary', weather = 'overcast' },
+  ['breach-09'] = { hour = 22.0, region = 'lower_quarter', weather = 'clear' },
 }
 local placed = false
 
