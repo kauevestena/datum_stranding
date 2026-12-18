@@ -12,6 +12,9 @@ local D = require("domain.debrief")
 local U = require("domain.util")
 local L = dofile("tools/check_l10n.lua")
 local H = require("tests.helpers")
+local J = require("domain.journal")
+local HUD = require("domain.hud")
+local Tr = require("domain.truths")
 
 local function orchard() return U.deepcopy(require("domain.fixtures.orchard_06")) end
 
@@ -310,5 +313,94 @@ describe("mission 6's texts (spoilers, OR09)", function()
       assert.is_truthy(lore:find("Kauê", 1, true), lang)
       assert.is_truthy(lore:find(lang == "en" and "outsiders" or "forasteiros", 1, true), lang)
     end
+  end)
+end)
+
+describe("the truths in the domain (C4.2)", function()
+  local def
+  before_each(function() def = orchard() end)
+
+  local function site(id)
+    for _, s in ipairs(def.truths.sites) do if s.id == id then return s.positionM end end
+  end
+  local function knockout(state)
+    return M.update(state, def, { dt = 0.1, X = def.checkpointSpawnM, incapacitated = true })
+  end
+
+  it("is there only in a mission with truths", function()
+    assert.are.same({ seen = {}, count = 0 }, M.new(def).truths)
+    assert.is_nil(M.new(require("domain.fixtures.flats_04")).truths)
+    assert.is_nil(M.new(require("domain.fixtures.watchpost_05")).truths)
+  end)
+
+  it("sees each site once, within its sight radius, with the site's own HUD line", function()
+    local state = H.surveying(def)
+    local S61 = site("S61")
+    local r = def.truths.sightRadiusM
+    local far = { S61[1] + r + 1, S61[2], S61[3] }
+    assert.is_nil(H.hasEvent(H.run(state, def, 0.5, 10, { X = far }), "TRUTH_SEEN"))
+    local near = { S61[1] + r - 1, S61[2], S61[3] }
+    local e = H.hasEvent(H.run(state, def, 0.5, 10, { X = near }), "TRUTH_SEEN")
+    assert.are.same({ "outsiders", "S61", 1, 3 }, { e.truth, e.siteId, e.n, e.total })
+    assert.is_nil(H.hasEvent(H.run(state, def, 0.5, 10, { X = near }), "TRUTH_SEEN"))
+    assert.are.same({ "story.truth.S61.seen", {} }, { HUD.eventMessage(e) })
+    assert.are.same({ "S61" }, Tr.seenIds(def, state.truths))
+  end)
+
+  it("sees nothing from the controls, which lie out of sight of every site", function()
+    local state = H.surveying(def)
+    for _, p in ipairs(def.points) do
+      if p.id == "G01" or p.id == "G05" then assert.is_true(H.observe(state, def, p.id).ok) end
+    end
+    assert.are.equal(0, state.truths.count)
+    assert.are.equal("GOOD", state.observations.G01.class)
+  end)
+
+  it("shows all three on any complete survey, and the report and debrief say so", function()
+    local campaign = entry()
+    for _, id in ipairs({ "B61", "B62" }) do
+      local run = BC.apply(def, id)
+      local state = complete(run)
+      assert.are.same({ "S61", "S62", "S63" }, Tr.seenIds(run, state.truths), id)
+      assert.are.same({ seen = 3, total = 3, all = true, loreId = "OUTSIDERS" }, state.report.truths)
+      local v = D.view(state.report, run, "fem", campaign.texts)
+      local last = v.right[#v.right]
+      assert.are.equal("report.orchard.truth", last.key, id)
+      assert.are.equal("fem", last.args.gender)
+    end
+  end)
+
+  it("leaves the Surveyor's own line out of a debrief before every site is seen", function()
+    local state = complete(def)
+    local report = U.deepcopy(state.report)
+    report.truths.all = false
+    local v = D.view(report, def, "masc", entry().texts)
+    for _, l in ipairs(v.right) do assert.are_not.equal("report.orchard.truth", l.key) end
+  end)
+
+  it("keeps what was seen over a checkpoint's restore and a load", function()
+    local state = H.surveying(def)
+    H.run(state, def, 0.5, 10, { X = H.point(def, "G03").markM })
+    assert.are.same({ "S61" }, Tr.seenIds(def, state.truths))
+    knockout(state)
+    assert.are.same({ "S61" }, Tr.seenIds(def, state.truths))
+    local loaded = M.load(def, M.save(state))
+    assert.are.same({ "S61" }, Tr.seenIds(def, loaded.truths))
+    assert.is_nil(H.hasEvent(H.run(loaded, def, 0.5, 10, { X = H.point(def, "G03").markM }), "TRUTH_SEEN"))
+  end)
+
+  it("adds each seen site to the journal after the clues, in definition order", function()
+    local state = H.surveying(def)
+    H.run(state, def, 0.5, 10, { X = H.point(def, "G04").markM })
+    H.run(state, def, 0.5, 10, { X = H.point(def, "G02").markM })
+    local entries = J.entries(def, { K61 = true }, { truths = state.truths })
+    local ids, groups = {}, {}
+    for _, e in ipairs(entries) do ids[#ids + 1] = e.id groups[e.id] = e.group end
+    assert.are.same({ "briefing", "note", "K61", "S62", "S63" }, ids)
+    assert.are.equal("truth", groups.S62)
+    assert.are.same({ "story.truth.S62.text" }, J.select(entries, "S62").textKeys)
+    -- The footer counts clues only.
+    local key, args = J.footer(def, entries)
+    assert.are.same({ "journal.clues", 1, 2 }, { key, args.n, args.total })
   end)
 end)

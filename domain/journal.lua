@@ -40,6 +40,8 @@ end
 -- opts.lore: the basement's lore IDs revealed (C1.5, group "lore");
 -- opts.story: a special mission's story state (domain/story.lua), whose
 -- lore entry joins the group once its video is watched;
+-- opts.truths: a truth mission's truths state (domain/truths.lua), whose
+-- seen sites follow the clues in definition order (group "truth");
 -- opts.commission: in the basement, the next commission { nameKey,
 -- briefingKeys } or { reason = "NOT_BUILT" }.
 function J.entries(def, found, opts)
@@ -88,6 +90,15 @@ function J.entries(def, found, opts)
     if set[c.id] then
       out[#out + 1] = { id = c.id, titleKey = "story.clue." .. c.id .. ".title",
                         textKeys = { "story.clue." .. c.id .. ".text" }, clue = true }
+    end
+  end
+  local tr = opts.truths
+  if tr and def.truths then
+    for _, s in ipairs(def.truths.sites) do
+      if tr.seen[s.id] then
+        out[#out + 1] = { id = s.id, titleKey = "story.truth." .. s.id .. ".title",
+                          textKeys = { "story.truth." .. s.id .. ".text" }, group = "truth" }
+      end
     end
   end
   return out

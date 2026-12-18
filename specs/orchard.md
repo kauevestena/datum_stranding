@@ -58,9 +58,9 @@ A truth mission's `truths` section lists **truth sites**: places the Surveyor se
 
 ### The rules in the domain
 
-These are the working rules for C4.2:
+`domain/truths.lua` holds them, which `domain/mission.lua` calls (C4.2):
 
-- **Sighting.** The first time the Surveyor comes within the sight radius of a site (horizontal distance), the HUD says the site's line once (`story.truth.<ID>.seen`, in the Surveyor's words) and the journal gains its entry (`story.truth.<ID>.title` and `.text`), in its own group after the clues.
+- **Sighting.** The first time the Surveyor comes within the sight radius of a site (horizontal distance), the domain reports it (`TRUTH_SEEN`) and the HUD says the site's line once (`story.truth.<ID>.seen`, in the Surveyor's words) and the journal gains its entry (`story.truth.<ID>.title` and `.text`), in its own group after the clues. The report keeps how many were seen (`report.truths`).
 - **Knowledge.** What has been seen is kept over a checkpoint's restore and a load, like a clue.
 - **Never in the way.** A truth site never blocks a survey action or the report, and it never changes a grade.
 - **The debrief.** Its last line is the Surveyor's own (`report.orchard.truth`), after the White Dovers' closing message, once every site has been seen, which a complete survey ensures.
@@ -126,5 +126,5 @@ Unless a row says otherwise, run its check on Medium.
 Mission 6 is built in milestone C4 of the [roadmap](roadmap.md#campaign-after-the-slice):
 
 - **C4.1 (this spec):** the definition with its two candidates, its species and its truth sites; the validation of a `truths` section; the texts in both languages; and the domain tests (`tests/orchard_spec.lua`: the golden, reduction and base-choice cases, a complete run from each mark, the truth sites' placement and validation, and OR10). Mission 6 is listed in `Campaign.MISSIONS` with `built = false` and its lore entry OUTSIDERS.
-- **C4.2:** the truths in the domain: sighting, the journal's entries, keeping them over a restore and a load, and the debrief's last line.
+- **C4.2 (done):** the truths in the domain (`domain/truths.lua`): sighting, the HUD line, the journal's entries, keeping them over a restore and a load, the report's count and the debrief's last line, with their tests in `tests/orchard_spec.lua`.
 - **C4.3:** the orchard's ground, props and map in the engine; mission 6 joining the campaign; the probes for OR01 to OR09.

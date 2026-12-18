@@ -6,6 +6,7 @@ local T = require("domain.timer")
 local P = require("domain.perils")
 local U = require("domain.util")
 local St = require("domain.story")
+local Tr = require("domain.truths")
 
 local M = {}
 
@@ -94,6 +95,8 @@ function M.new(def, opts)
     protagonist = nil,
     -- A special mission's story stage (domain/story.lua); nil without one.
     story = St.new(def),
+    -- A truth mission's sites seen so far (domain/truths.lua); nil without them.
+    truths = Tr.new(def),
   }
   if def.base.permanent then
     state.base.state = "ACTIVE"
@@ -259,8 +262,8 @@ function M.syncKit(state, ammo, brushCleared)
 end
 
 -- Restore the latest checkpoint (after incapacitation). Health returns to
--- maximum, the epoch increases, clues, the story so far (domain/story.lua)
--- and difficulty persist.
+-- maximum, the epoch increases, clues, the story so far (domain/story.lua),
+-- the truths seen (domain/truths.lua) and difficulty persist.
 function M.restoreCheckpoint(state, def, events)
   events = events or {}
   local cp = state.checkpoint
@@ -323,6 +326,7 @@ function M.update(state, def, input)
 
   local protected = M.isProtected(def, X)
   if state.story then St.sight(def, state.story, X, events) end
+  if state.truths then Tr.sight(def, state.truths, X, events) end
 
   -- Traps: out-of-sight sites are set, a trigger is damage this update,
   -- the hunch spots traps.
@@ -533,6 +537,7 @@ local function buildReport(state, def)
     consequences = { primary, "REFERENCE_BIAS" },
     protagonist = state.protagonist,
     story = St.summary(def, state.story),
+    truths = Tr.summary(def, state.truths),
   }
 end
 
