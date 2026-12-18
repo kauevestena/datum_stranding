@@ -54,7 +54,7 @@ A truth mission's `truths` section lists **truth sites**: places the Surveyor se
 | --- | --- | --- | --- |
 | S61 · The outsiders' fence | 165, 28, 3, on the stream's far bank | G03 (26 m) | Wire and wooden posts with no glowing strip, flattened inward for thirty metres, mended before with three kinds of wire. |
 | S62 · The empty houses | 128, 112, 3, on the rise past the stream | G02 (28 m) | Houses built from whatever was to hand, their doors barred from inside and broken in, a pot on a cold fire, names painted on the wall and some crossed out. |
-| S63 · The shelter | 128, −73, 0.2, at the culvert's mouth under the south lane | G04 (22 m) | Blankets, a water drum, a child's drawing of a fence that glows all the way round, and a chalked note: the fence down for the third time since the rains, Kauê brought water, they stay until he says. |
+| S63 · The shelter | 128, −73, 2, at the culvert's mouth under the south lane | G04 (22 m) | Blankets, a water drum, a child's drawing of a fence that glows all the way round, and a chalked note: the fence down for the third time since the rains, Kauê brought water, they stay until he says. |
 
 ### The rules in the domain
 
@@ -90,9 +90,9 @@ They follow the [clue-writing rule](world-and-story.md#the-mystery): the bees di
 
 ## Ground and engine placement
 
-These are working values, to be confirmed in the engine (C4.3).
+C4.3a built the ground in the engine ([results](openmw.md#c43a-the-far-orchard-18-december-2026)) with these values.
 
-- **Generation.** A `tools/gen_orchard.py` (seed 6101) with a block of exterior cells of its own, x 60 to 65 and y −2 to 3 (region `far_orchard`, hazy), written into `content/datum.omwaddon` after the watchpost, with B61 at `E.ORCHARD_ORIGIN`.
+- **Generation.** A `tools/gen_orchard.py` (seed 6101) with a block of exterior cells of its own, x 60 to 65 and y −2 to 3 (region `far_orchard`, cloudy), written into `content/datum.omwaddon` after the watchpost, with B61 at `E.ORCHARD_ORIGIN`.
 - **Time.** The mission runs at 09:00.
 - **The stream.** Its bed (`layout.streamEN`) runs north to south 13 to 24 m east of the fence corners, running low between stones and reeds, with the culvert where the south lane (`layout.laneM`) crosses it. The outsiders' fence (`layout.outsidersFenceEN`) follows its far bank.
 - **Props.**
@@ -127,4 +127,4 @@ Mission 6 is built in milestone C4 of the [roadmap](roadmap.md#campaign-after-th
 
 - **C4.1 (this spec):** the definition with its two candidates, its species and its truth sites; the validation of a `truths` section; the texts in both languages; and the domain tests (`tests/orchard_spec.lua`: the golden, reduction and base-choice cases, a complete run from each mark, the truth sites' placement and validation, and OR10). Mission 6 is listed in `Campaign.MISSIONS` with `built = false` and its lore entry OUTSIDERS.
 - **C4.2 (done):** the truths in the domain (`domain/truths.lua`): sighting, the HUD line, the journal's entries, keeping them over a restore and a load, the report's count and the debrief's last line, with their tests in `tests/orchard_spec.lua`.
-- **C4.3:** the orchard's ground, props and map in the engine; mission 6 joining the campaign; the probes for OR01 to OR09.
+- **C4.3:** the orchard's ground, props and map in the engine (C4.3a, done: [results](openmw.md#c43a-the-far-orchard-18-december-2026)); mission 6 joining the campaign, the truth sites in the engine and the probes for OR01 to OR09 (C4.3b).

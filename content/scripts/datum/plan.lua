@@ -47,10 +47,11 @@ local DEBRIEF_SIZE, DEBRIEF_LINE = 16, 23
 
 local function tex(path) return ui.texture { path = path } end
 local white = tex('textures/datum/hud_white.png')
--- Each mission's relief (tools/gen_valley.py, gen_home.py, gen_quarry.py, gen_flats.py, gen_watchpost.py), by frame.
+-- Each mission's relief (tools/gen_valley.py, gen_home.py, gen_quarry.py, gen_flats.py, gen_watchpost.py,
+-- gen_orchard.py), by frame.
 local RELIEF = { ['relay-valley-enu'] = 'textures/datum/map_relay.png', ['home-field-enu'] = 'textures/datum/map_home.png',
   ['quarry-enu'] = 'textures/datum/map_quarry.png', ['flats-enu'] = 'textures/datum/map_flats.png',
-  ['watchpost-enu'] = 'textures/datum/map_watchpost.png' }
+  ['watchpost-enu'] = 'textures/datum/map_watchpost.png', ['orchard-enu'] = 'textures/datum/map_orchard.png' }
 local relief
 local function useDefinition(d)
   def = d

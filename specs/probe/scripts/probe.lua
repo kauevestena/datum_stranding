@@ -34,17 +34,19 @@ local function viewSteps(steps)
   table.insert(steps, { dur = 0.1, start = function() tour.t, tour.frames = t, frames end })
   -- C1.3a: then the home field of mission 1, in its own cells.
   -- C2.3a: then mission 3's old quarry; C2.7a: then mission 4's reed flats;
-  -- C3.3a: then mission 5's watchpost.
+  -- C3.3a: then mission 5's watchpost; C4.3a: then mission 6's far orchard.
   local home = require('domain.fixtures.tutorial_01')
   local quarry = require('domain.fixtures.quarry_03')
   local flats = require('domain.fixtures.flats_04')
   local watchpost = require('domain.fixtures.watchpost_05')
+  local orchard = require('domain.fixtures.orchard_06')
   local views = {}
   for _, v in ipairs(V.views(def)) do views[#views + 1] = { v = v, def = def } end
   for _, v in ipairs(V.views(home)) do views[#views + 1] = { v = v, def = home } end
   for _, v in ipairs(V.views(quarry)) do views[#views + 1] = { v = v, def = quarry } end
   for _, v in ipairs(V.views(flats)) do views[#views + 1] = { v = v, def = flats } end
   for _, v in ipairs(V.views(watchpost)) do views[#views + 1] = { v = v, def = watchpost } end
+  for _, v in ipairs(V.views(orchard)) do views[#views + 1] = { v = v, def = orchard } end
   for _, item in ipairs(views) do
     local v = item.v
     local at = V.toEngine(v.at, item.def)

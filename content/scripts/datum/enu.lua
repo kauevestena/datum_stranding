@@ -36,6 +36,11 @@ E.FLATS_ORIGIN = { 348160, 4096, 84 }
 -- (52, 0), east of the flats' cells, as high above the water as the valley.
 E.WATCHPOST_ORIGIN = { 430080, 4096, 2048 }
 
+-- Engine position of the far orchard's ENU origin (B61's mark, at the
+-- orchard's gate, mission 6, specs/orchard.md): the middle of exterior cell
+-- (62, 0), east of the watchpost's cells, as high above the water as the valley.
+E.ORCHARD_ORIGIN = { 512000, 4096, 2048 }
+
 -- The origin of each mission frame (a definition's frameId).
 E.ORIGINS = {
   ['relay-valley-enu'] = E.VALLEY_ORIGIN,
@@ -43,6 +48,7 @@ E.ORIGINS = {
   ['quarry-enu'] = E.QUARRY_ORIGIN,
   ['flats-enu'] = E.FLATS_ORIGIN,
   ['watchpost-enu'] = E.WATCHPOST_ORIGIN,
+  ['orchard-enu'] = E.ORCHARD_ORIGIN,
 }
 
 -- Engine exterior cell size in units.
