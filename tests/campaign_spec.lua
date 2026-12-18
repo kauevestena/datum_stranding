@@ -256,7 +256,7 @@ describe("campaign", function()
     end
     refused(function(d) d.saveVersion = 2 end)
     refused(function(d) d.stage = "HUB" end)
-    refused(function(d) d.missionIndex = 7 end)
+    refused(function(d) d.missionIndex = C.TOTAL_MISSIONS + 1 end)
     refused(function(d) d.completed[1].missionId = "valley-09" end)
     assert.is_nil((C.load("not a table")))
   end)
