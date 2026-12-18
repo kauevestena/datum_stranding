@@ -982,6 +982,20 @@ Mission 5 is built ([the silent watchpost](watchpost.md#the-story)). The basemen
 - **Captures.** The bodies are small, dark shapes in the grass, and the hut is dark inside. Both are left for the art pass.
 - **Not yet (C3.4b).** WP06: A51 and W51 on Medium, kept off the bodies.
 
+## C3.4b The watchpost's creatures (18 December 2026)
+
+WP06 ([the silent watchpost](watchpost.md#perils)). `tools/omw_probe.sh --watchpost B51 --level medium` runs the quarry probe (`specs/probe/scripts/quarry.lua`, `DATUM_Q5`) for mission 5. Its one mark is its base, so no unchosen mark is compared. The run checks:
+
+- the spawn at 16:30, and the two Medium creatures out: A51 an ant of `ds_mutant_ant` and W51 a crooked-winged mutant of `ds_winged_mutant`, neither able to fly;
+- the base set up in the refuge on B51;
+- their patrols for 20 s: W51 on the ridge's near side (5.0 to 7.5 m), A51 on the western upland (1.3 to 2.7 m), each over 100 m walked;
+- W51 lured: its rattle on sighting and in its wind-up, the blow dodged at 1.8 m with no damage, and the chase ended in the refuge;
+- A51 likewise, with no cue;
+- never on ground brighter than their tolerance (4910 samples), never nearer than 61 m to the refuge's centre;
+- never within the story's clearance of a body: 38.4 m at the nearest, against `story.creatureClearM` 25 m.
+
+EXIT 0 here. It runs in CI from B51 in English, in the quarry job's matrix.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

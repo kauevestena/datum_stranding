@@ -66,7 +66,7 @@ The five lie where they fell, between the crest and the hut, face down or half c
 
 ### The video
 
-The terminal shows the recording as a sequence of frames with subtitles in the player's language ([Q23](open-questions.md#pending)), on a dark window over the game, closed by Space or Esc once it has ended:
+The terminal shows the recording as a sequence of frames with subtitles in the player's language ([Q23](open-questions.md#decided); a short animated clip replaces the frames later), on a dark window over the game, closed by Space or Esc once it has ended:
 
 1. Shaky footage of a burned settlement beyond a fence: houses without roofs, smoke.
 2. The bodies of outsiders laid out in a row under sheets, a child's shoe in the mud. White armbands, seen from behind, walking away. Aftermath only: no killing is shown.
@@ -125,4 +125,4 @@ Mission 5 is built in milestone C3 of the [roadmap](roadmap.md#campaign-after-th
 - **C3.1 (this spec):** the definition with its stages, the texts in both languages and the domain tests: the golden and reduction cases and WP08. Mission 5 is listed in `Campaign.MISSIONS` with `built = false`.
 - **C3.2:** the story stages and the extra checkpoints in the domain (`domain/story.lua`): the bodies, the drive, the video, the report's refusal before it, and WEST_FENCE and DRIVE keeping their points.
 - **C3.3:** the watchpost's ground, props and map in the engine (C3.3a, done), and Kauê's frame with the video's four frames (C3.3b, done).
-- **C3.4:** the bodies, the terminal and the video window in the engine; mission 5 joining the campaign; the probes for WP01 to WP07. C3.4a (done) is the story, WP01 to WP05 and WP07 on Easy; C3.4b is WP06 on Medium.
+- **C3.4:** the bodies, the terminal and the video window in the engine; mission 5 joining the campaign; the probes for WP01 to WP07. C3.4a (done) is the story, WP01 to WP05 and WP07 on Easy; C3.4b (done) is WP06 on Medium.
