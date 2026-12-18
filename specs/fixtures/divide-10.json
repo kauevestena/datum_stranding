@@ -1,0 +1,508 @@
+{
+  "schemaVersion": 1,
+  "missionId": "divide-10",
+  "frameId": "divide-enu",
+  "spawnM": [
+    -60,
+    -10,
+    -6
+  ],
+  "checkpointSpawnM": [
+    -4,
+    -3,
+    0
+  ],
+  "clearing": {
+    "centerM": [
+      0,
+      0,
+      0
+    ],
+    "radiusM": 18,
+    "sunLevel": "7",
+    "penumbraRadiusM": 22,
+    "penumbraSunLevel": "6"
+  },
+  "sunLevels": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "6K",
+    "7"
+  ],
+  "defaultSunLevel": "6",
+  "base": {
+    "id": "B101",
+    "markM": [
+      0,
+      0,
+      0
+    ],
+    "registeredM": [
+      10100,
+      3100,
+      240
+    ],
+    "permanent": false,
+    "installRadiusM": 1,
+    "setupRadiusM": 3,
+    "setupSeconds": 30,
+    "submitRadiusM": 3,
+    "rangeM": 250
+  },
+  "rover": {
+    "targetRadiusM": 3,
+    "occupyRadiusM": 0.75,
+    "dwellSeconds": 2,
+    "antennaHeightM": 1.8
+  },
+  "timing": {
+    "maxStepSeconds": 0.25,
+    "completionEpsilonSeconds": 1e-09
+  },
+  "quality": {
+    "horizontalMm": {
+      "intercept": 10,
+      "perMetre": 0.06,
+      "perCoverClass": 12
+    },
+    "verticalMm": {
+      "intercept": 18,
+      "perMetre": 0.1,
+      "perCoverClass": 20
+    },
+    "goodMaxMm": [
+      25,
+      45
+    ],
+    "usableMaxMm": [
+      40,
+      70
+    ]
+  },
+  "points": [
+    {
+      "id": "D01",
+      "kind": "control",
+      "markM": [
+        -55,
+        30,
+        -4
+      ],
+      "coverClass": 0
+    },
+    {
+      "id": "D02",
+      "kind": "boundary",
+      "markM": [
+        90,
+        80,
+        3
+      ],
+      "coverClass": 0
+    },
+    {
+      "id": "D03",
+      "kind": "boundary",
+      "markM": [
+        95,
+        -70,
+        2
+      ],
+      "coverClass": 1
+    }
+  ],
+  "coverRegions": [
+    {
+      "id": "THORN_SCRUB",
+      "coverClass": 1,
+      "polygonEN": [
+        [
+          80,
+          -85
+        ],
+        [
+          110,
+          -85
+        ],
+        [
+          110,
+          -55
+        ],
+        [
+          80,
+          -55
+        ]
+      ]
+    }
+  ],
+  "beyondRangeM": [
+    252,
+    0,
+    0
+  ],
+  "boundaryLine": {
+    "pointIds": [
+      "D02",
+      "D03"
+    ],
+    "expectedLengthM": 150.083
+  },
+  "clues": [],
+  "layout": {
+    "pathM": [
+      [
+        -60,
+        -10,
+        -6
+      ],
+      [
+        -30,
+        -5,
+        -2
+      ],
+      [
+        -8,
+        -2,
+        0
+      ]
+    ],
+    "mapBoundsEN": [
+      [
+        -100,
+        -120
+      ],
+      [
+        220,
+        120
+      ]
+    ],
+    "brushPatches": [],
+    "patrols": [],
+    "spawnNodesM": [
+      [
+        190,
+        0,
+        -12
+      ]
+    ],
+    "retreatNodesM": [
+      [
+        200,
+        20,
+        -14
+      ]
+    ],
+    "trapSites": [],
+    "crestM": [
+      [
+        -20,
+        110,
+        1
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        20,
+        -110,
+        1
+      ]
+    ],
+    "valleyTrackM": [
+      [
+        200,
+        -20,
+        -14
+      ],
+      [
+        150,
+        -10,
+        -6
+      ],
+      [
+        100,
+        -5,
+        0
+      ],
+      [
+        40,
+        0,
+        1
+      ]
+    ]
+  },
+  "encounter": {
+    "defaultDifficulty": "medium",
+    "player": {
+      "health": 100,
+      "walkMps": 1.6,
+      "runMps": 5.0,
+      "jumpEnabled": false,
+      "refugeRegenPerSecond": 10
+    },
+    "dodge": {
+      "distanceM": 2.5,
+      "durationSeconds": 0.35,
+      "invulnerableSeconds": 0.25,
+      "cooldownSeconds": 1.0
+    },
+    "pistol": {
+      "rounds": 6,
+      "damage": 25
+    },
+    "facao": {
+      "damage": 12.5,
+      "brushCutsToClear": 1
+    },
+    "noiseRadiusM": {
+      "walk": 5,
+      "run": 15,
+      "dodge": 8,
+      "facaoCut": 12,
+      "shot": 60,
+      "trapTrigger": 30
+    },
+    "creatureCommon": {
+      "species": "mutant-ant",
+      "patrolMps": 2.0,
+      "fieldOfViewDeg": 110,
+      "attackReachM": 2,
+      "retreatMinFromClearingM": 25,
+      "spawnMinDistanceM": 40
+    },
+    "difficulties": {
+      "easy": {
+        "creatures": 0,
+        "traps": 0,
+        "teachingPrompts": true,
+        "sunTolerance": "5",
+        "creatureHealth": 50,
+        "hitDamage": 20,
+        "sightM": 25,
+        "pursueMps": 3.5,
+        "windupSeconds": 1.0,
+        "recoverySeconds": 1.8,
+        "searchSeconds": 8
+      },
+      "medium": {
+        "creatures": 0,
+        "traps": 0,
+        "sunTolerance": "5",
+        "creatureHealth": 50,
+        "hitDamage": 25,
+        "sightM": 25,
+        "pursueMps": 4.0,
+        "windupSeconds": 0.8,
+        "recoverySeconds": 1.5,
+        "searchSeconds": 8
+      },
+      "hard": {
+        "creatures": 0,
+        "traps": 0,
+        "sunTolerance": "6",
+        "creatureHealth": 100,
+        "hitDamage": 34,
+        "sightM": 35,
+        "pursueMps": 4.5,
+        "windupSeconds": 0.6,
+        "recoverySeconds": 1.2,
+        "searchSeconds": 12
+      },
+      "survival": {
+        "creatures": 0,
+        "traps": 0,
+        "sunTolerance": "6",
+        "creatureHealth": 100,
+        "hitDamage": 34,
+        "sightM": 35,
+        "pursueMps": 4.5,
+        "windupSeconds": 0.6,
+        "recoverySeconds": 1.2,
+        "searchSeconds": 12
+      }
+    },
+    "trap": {
+      "triggerRadiusM": 1.0,
+      "disarmReachM": 2.0,
+      "disarmSeconds": 5,
+      "damage": 40,
+      "immobiliseSeconds": 5,
+      "seedSalt": 1009,
+      "epochMultiplier": 7919,
+      "exclusion": {
+        "minFromClearingCenterM": 23,
+        "minFromMarkM": 6,
+        "minBetweenTrapsM": 3
+      }
+    },
+    "hunch": {
+      "warnSecondsAhead": 1.0,
+      "minWarnDistanceM": 1.5,
+      "rearmDistanceM": 3.0
+    }
+  },
+  "duel": {
+    "kind": "divide",
+    "afterPointIds": [
+      "D01",
+      "D02"
+    ],
+    "entryM": [
+      200,
+      -20,
+      -14
+    ],
+    "approachM": [
+      [
+        200,
+        -20,
+        -14
+      ],
+      [
+        150,
+        -10,
+        -6
+      ],
+      [
+        100,
+        -5,
+        0
+      ],
+      [
+        40,
+        0,
+        1
+      ]
+    ],
+    "walkMps": 1.4,
+    "holdM": 6,
+    "jamRadiusM": 60,
+    "speakRadiusM": 20,
+    "speakSeconds": 6,
+    "lineIds": [
+      "wait",
+      "look",
+      "help"
+    ],
+    "bashReachM": 2.5,
+    "kneelReachM": 2.0,
+    "levels": {
+      "easy": {
+        "shieldStrikes": 3,
+        "health": 50,
+        "bashDamage": 15,
+        "windupSeconds": 1.4,
+        "recoverySeconds": 2.4
+      },
+      "medium": {
+        "shieldStrikes": 4,
+        "health": 75,
+        "bashDamage": 20,
+        "windupSeconds": 1.1,
+        "recoverySeconds": 2.0
+      },
+      "hard": {
+        "shieldStrikes": 5,
+        "health": 100,
+        "bashDamage": 30,
+        "windupSeconds": 0.9,
+        "recoverySeconds": 1.6
+      },
+      "survival": {
+        "shieldStrikes": 6,
+        "health": 100,
+        "bashDamage": 34,
+        "windupSeconds": 0.8,
+        "recoverySeconds": 1.4
+      }
+    },
+    "accountPages": 7,
+    "checkpoints": [
+      {
+        "id": "KAUE",
+        "afterPointIds": [
+          "D01",
+          "D02"
+        ]
+      },
+      {
+        "id": "SHIELD",
+        "afterShield": true
+      }
+    ]
+  },
+  "goldenCases": [
+    {
+      "label": "before the base is online",
+      "offsetM": [
+        0,
+        0,
+        0
+      ],
+      "coverClass": 0,
+      "active": false,
+      "expected": "NO_BASE"
+    },
+    {
+      "label": "D01 from B101",
+      "offsetM": [
+        -55,
+        30,
+        -4
+      ],
+      "coverClass": 0,
+      "active": true,
+      "expected": "GOOD"
+    },
+    {
+      "label": "D03 from B101",
+      "offsetM": [
+        95,
+        -70,
+        2
+      ],
+      "coverClass": 1,
+      "active": true,
+      "expected": "USABLE"
+    },
+    {
+      "label": "beyond range",
+      "offsetM": [
+        251,
+        0,
+        0
+      ],
+      "coverClass": 0,
+      "active": true,
+      "expected": "OUT_OF_RANGE"
+    }
+  ],
+  "reductionCases": [
+    {
+      "label": "D01 from B101",
+      "markM": [
+        -55,
+        30,
+        -4
+      ],
+      "registeredM": [
+        10100,
+        3100,
+        240
+      ],
+      "antennaHeightM": 1.8,
+      "expectedGroundM": [
+        10045,
+        3130,
+        236
+      ]
+    }
+  ]
+}

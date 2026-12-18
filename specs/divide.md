@@ -1,0 +1,116 @@
+# The divide (mission 10)
+
+The last mission of the [ten-mission campaign](world-and-story.md#campaign), and its third [story mission](world-and-story.md#canon-writers-only) after [the silent watchpost](watchpost.md) and [the breach](breach.md). It is the morning after the breach. The White Dovers send the Surveyor up the divide, the bare ridge above the upper settlement between their land and the outsiders' valley, to mark the crest's corners for an outer line. Halfway through the job, Kauê walks up from the valley, alone. His shield jams the Surveyor's RTK solution. He has come to talk. Enraged by the breach, the Surveyor tries to kill him. In the fight Kauê says the Surveyor's name, and when he falls, mortally wounded, he tells the rest: the friendship with the Surveyor's father, the father's part in the White Dovers' killings, and the morning raid. Then he dies, and the game ends.
+
+The definition is [specs/fixtures/divide-10.json](fixtures/divide-10.json). It uses the same schema and rules as [the breach](breach.md), with one base mark and, in place of the breach's `rescue`, a `duel` section of kind `divide` described here. Its numbers are prototype defaults. "The divide" / "O divisor" is a working name, as are the place and the shape of the duel ([Q29](open-questions.md#pending)). What the Surveyor is called when the player chose the feminine model is pending too ([Q30](open-questions.md#pending)).
+
+## What it reveals
+
+Everything the [revelation rules](world-and-story.md#campaign) kept for mission 10, from Kauê:
+
+| The Surveyor learns | How |
+| --- | --- |
+| The Surveyor's name, Luan, and how Kauê knows it. | Kauê says it in the fight, as his shield breaks (`story.divide.hud.name`); the Surveyor asks how he knows it. The account's first page answers: the father told him both their names. |
+| Kauê and the father were best friends. | The account's second page. |
+| The White Dovers killed the outsiders in their camps, and the father went with them as a soldier, because refusing meant his family put outside, a death sentence. | The account's third and fourth pages. |
+| The morning raid: the White Dovers killed around two hundred of Kauê's people the morning before the breach, and that is why he opened the fence. | The account's fifth and sixth pages. |
+
+How the creatures set snares is never answered ([Q08](open-questions.md)). The account tells of the killings without showing them, as the [tone](world-and-story.md#characters) requires: no attack on a person is shown, in the account or on the divide.
+
+## Layout
+
+The divide is an east-north-up frame (`divide-enu`) centred on B101, the survey pillar on the crest's west shoulder. It is morning and the ridge is open grass: the whole crest is at sun level 6, and within 18 m of the pillar, level 7. No creature comes onto the divide in that light, on any level: this mission has no patrols, no snares and no creatures of its own. The crest runs north to south through the pillar (`layout.crestM`). East of it the ground falls to the valley, and a track (`layout.valleyTrackM`) climbs from the valley to the crest: Kauê's way up.
+
+This mission offers one base mark, the pillar: there is no choice of base.
+
+| Place | Position (m, E N U) | Cover | From B101 |
+| --- | --- | --- | --- |
+| Spawn on the track up from the settlement | −60, −10, −6 | — | — |
+| B101 the crest's pillar (refuge centre) | 0, 0, 0 | — | — |
+| D01 control, the old cairn on the west shoulder | −55, 30, −4 | 0 | GOOD · H 13.8 mm (63 m) |
+| D02 the crest's north corner | 90, 80, 3 | 0 | GOOD · H 17.2 mm (120 m) |
+| D03 the crest's south corner, in the thorn scrub | 95, −70, 2 | 1 | USABLE · H 29.1 mm (118 m) |
+| Kauê's way in, `duel.entryM` | 200, −20, −14 | — | 201 m |
+| Beyond the range | 252 m from the base | — | OUT_OF_RANGE |
+
+The thorn scrub at the crest's south corner (the `THORN_SCRUB` cover region) is cover class 1. The outer line for the report is D02 to D03, 150.08 m. The register gives B101 at (10100, 3100, 240), so D01 reduces to (10045, 3130, 236). These values are the definition's golden and reduction cases, and the domain tests check them.
+
+## Kauê and the duel
+
+Mission 10 is one of the special missions with more checkpoints between its stages ([Q07](open-questions.md#decided)). Each checkpoint keeps what was measured before it, and what the duel has done.
+
+| Stage | What happens | Checkpoint on reaching it |
+| --- | --- | --- |
+| 1 · The track | The spawn on the track up from the settlement, in the early sun. | `ENTRY` |
+| 2 · The base | The base installed and set up at B101, by the pillar. | `ACTIVE_BASE` |
+| 3 · The crest | D01 and D02 accepted (`duel.afterPointIds`). | — |
+| 4 · Kauê | The moment D02 (the last of them) is accepted, Kauê appears at `duel.entryM` and walks up the valley track (`duel.approachM`) towards the Surveyor at `duel.walkMps`. The HUD reads `story.divide.hud.approach`. Within `duel.jamRadiusM` (60 m) of him, while his shield holds, the RTK panel reads RTK JAMMED ([controls and HUD](controls-and-hud.md#feedback-states)), live H/V clears, an occupation in progress is interrupted and every observation is refused (`story.divide.unfinished`). The first time the jam reaches the Surveyor, the HUD reads `story.divide.hud.jammed`, then the objective, “Defeat Kauê” / “Derrote o Kauê” (`story.divide.hud.objective`). | `KAUE`: the base, D01 and D02 kept, Kauê at his way in |
+| 5 · The shield | Kauê stops `duel.holdM` (6 m) from the Surveyor and talks: within `duel.speakRadiusM` (20 m), one of his lines (`duel.lineIds`) every `duel.speakSeconds`. He never shoots. His shield blocks every round while it holds (`story.divide.hud.blocked`). A facão strike on it counts towards its break (`shieldStrikes` by level). When the Surveyor comes within `duel.bashReachM` (2.5 m), he bashes with the shield, after a windup the dodge can escape, and steps back to his hold. When the shield breaks, the jam ends and the fix comes back (`story.divide.hud.shield`), and Kauê cries out the Surveyor's name (`story.divide.hud.name`); the Surveyor asks how he knows it (`story.divide.hud.ask`). | `SHIELD`: Kauê's shield broken, his health whole |
+| 6 · The wound | With the shield broken, rounds and facão strikes wound him, as they do a creature. He no longer bashes: he backs away, pleading. When his health (by level) runs out he falls, mortally wounded, and does not get up (`story.divide.hud.down`). | — |
+| 7 · The account | E within `duel.kneelReachM` (2 m) of him kneels by him and opens his last account: `duel.accountPages` (7) pages in his words, read one after another as the video's frames are. When the last page is closed, he dies. | — |
+| 8 · The end | The last frame: Luan kneels in the grass of the divide and weeps, holding the body of his father's best friend (`story.divide.end`). Then the credits roll and the game returns to the title screen. | — |
+
+A knockout before the shield breaks restores `KAUE`: the Surveyor by the pillar with D01 and D02 kept, Kauê back at his way in with his shield whole, coming again. After it breaks, it restores `SHIELD`: Kauê at his hold with his shield broken and his health whole. D03 can be measured once the jam has ended, but nothing waits for it: the outer line is never filed.
+
+### By level
+
+| Level | Shield (facão strikes) | Health once broken | Bash | Windup · recovery |
+| --- | --- | --- | --- | --- |
+| Easy | 3 | 50 | 15 | 1.4 s · 2.4 s |
+| Medium | 4 | 75 | 20 | 1.1 s · 2.0 s |
+| Hard | 5 | 100 | 30 | 0.9 s · 1.6 s |
+| Survival | 6 | 100 | 34 | 0.8 s · 1.4 s |
+
+The pistol's six rounds do 25 each and the facão 12.5 a strike, as everywhere: on Medium three rounds, or six strikes, after the shield. No bash brings the Surveyor down alone; three in a row on Survival do.
+
+### The rules for the domain
+
+`domain/duel.lua` will hold the duel's rules, which `domain/mission.lua` calls (C5.6). The engine tells the domain where Kauê is in each update and reports the Surveyor's hits on him (`KAUE_HIT`, with the tool):
+
+- **His coming.** The moment the last point of `duel.afterPointIds` is accepted, Kauê comes (`KAUE_CAME`) and the KAUE checkpoint is made.
+- **The jam.** While his shield holds and the Surveyor is within `jamRadiusM` of him, the coverage reading is `JAMMED`: no observation is accepted, and one in progress is interrupted (`DWELL_INTERRUPTED`, cause `jammed`). `KAUE_JAMMED` the first time, with the objective.
+- **His lines.** Within `speakRadiusM`, `KAUE_SPOKE` with the next of `lineIds` every `speakSeconds`, in order, then from the start again.
+- **The shield.** A pistol hit while it holds is blocked (`KAUE_BLOCKED`). A facão hit counts; at the level's `shieldStrikes`, `SHIELD_BROKEN`, then `NAME_SPOKEN`, and the SHIELD checkpoint.
+- **The bash.** The domain says when Kauê bashes: within `bashReachM` while the shield holds, after `windupSeconds`, once per `recoverySeconds`; a dodge in the window escapes it, as a creature's attack.
+- **The wound.** After the break, every hit takes its damage from his health; at none, `KAUE_DOWN`, once.
+- **The account.** `KNEEL` within `kneelReachM` of him once he is down (`ACCOUNT_STARTED`), then `ACCOUNT_ENDED` from the engine when the last page closes: `KAUE_DIED` and the mission's end, `FINALE`.
+- **Checkpoints.** As in the table above. A restore before the break brings him back to his way in, his shield whole and his strikes uncounted; after it, to his hold, the shield broken and his health whole. A save and a load keep everything.
+- **The end.** Mission 10 files no report. `FINALE` ends the campaign: the record keeps the missions delivered and the level, and a load of a save made after it goes to the title screen.
+
+## Ground and engine placement
+
+To be built in C5.7 and C5.8:
+
+- **The ground.** The divide stands apart from the other missions' grounds, in cells of its own. The crest rises gently to the pillar and falls away east to the valley; the valley track climbs it. Open grass, a cairn at D01, thorn scrub at D03, no trees on the crest.
+- **Time.** The mission runs at 07:30, under a clear sky.
+- **Kauê.** A man of his own, in the outsiders' worn clothes, with the face of [his frame](watchpost.md) and a round shield on his left arm. He walks, stops, talks, bashes, staggers and falls. The engine never lets him shoot.
+- **The RTK panel.** RTK JAMMED with its lightning bolt, as [controls and HUD](controls-and-hud.md#feedback-states) gives it, and the fix's return.
+- **The account.** A window of seven pages over the paused game, the page in his words, closed page by page as the video's frames are.
+- **The last frame.** A still drawn as the video's frames are: Luan kneeling on the divide with Kauê's body. Then the credits.
+
+## Walkthrough and feature acceptance
+
+Unless a row says otherwise, run its check on Medium.
+
+| ID | What the player does or sees | Acceptance check |
+| --- | --- | --- |
+| DV01 · Commission | After the breach's debrief the basement hands over the briefing. | The briefing reads in both languages and names B101 and D01 to D03, and not Kauê. |
+| DV02 · The crest | Set up at B101 and measure D01 and D02. | Both GOOD. |
+| DV03 · Kauê comes | Accept D02. | The HUD line; the KAUE checkpoint; Kauê on the valley track. |
+| DV04 · The jam | Let him come within 60 m. | RTK JAMMED with no H/V; an occupation interrupted; D03 refused; the HUD line once, then “Defeat Kauê” / “Derrote o Kauê”. |
+| DV05 · He talks | Stay within 20 m. | His three lines, in order, every 6 s; he holds at 6 m and never shoots. |
+| DV06 · The shield | Shoot him; then strike the shield with the facão. | Each round blocked, with its line; the shield breaks at the fourth strike; the fix returns; his cry of the name and the Surveyor's question. |
+| DV07 · The bash | Close in while the shield holds. | The bash after its windup, its damage; a dodge in the window escapes it. |
+| DV08 · Checkpoints | Be brought down before the break, and again after it. | Each restore puts the Surveyor by the pillar with D01 and D02 kept; Kauê at his way in with his shield whole, then at his hold with it broken. |
+| DV09 · The account | Bring him down and kneel by him. | Seven pages in both languages; he dies when the last closes; the last frame; the credits; the title screen. |
+| DV10 · Spoilers | Nothing is told before its time. | The name Luan appears in no text of the game but Kauê's cry, the account and the last frame, in either language. The father, the camps and the raid appear only in the account and the last frame. |
+
+## Delivery
+
+Mission 10 is built in milestone C5 of the [roadmap](roadmap.md#campaign-after-the-slice):
+
+- **C5.5 (this spec):** the definition with its `duel` section and its validation, the texts in both languages and the domain tests (`tests/divide_spec.lua`): the golden and reduction cases, the grades, the duel's data by level, the refusals of a broken duel, and DV10's spoiler rules. Mission 10 is listed in `Campaign.MISSIONS` with `built = false`, last, and no lore entry after it.
+- **C5.6:** the duel in the domain (`domain/duel.lua`): his coming, the jam, his lines, the shield, the bash, the wound, the account and the end, KAUE and SHIELD, and the campaign's end (DV03 to DV09 in the domain).
+- **C5.7:** the divide's ground, props and map in the engine.
+- **C5.8:** Kauê in the engine, the jam on the RTK panel, the account window, the last frame and the credits, and the probe for DV02 to DV09.
+- **C5.9:** mission 10 joining the campaign after the breach (DV01), and the campaign probe to the end.
