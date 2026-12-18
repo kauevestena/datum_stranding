@@ -46,7 +46,7 @@ C.MISSIONS = {
     briefingKeys = { "story.briefing.greeting", "story.orchard.briefing.body" },
     texts = { reportTitleKey = "report.orchard.title", closingKey = "story.orchard.closing",
               truthKey = "report.orchard.truth" } },
-  { id = "station-07", number = 7, fixture = "station_07", nameKey = "mission.station.name", built = false,
+  { id = "station-07", number = 7, fixture = "station_07", nameKey = "mission.station.name",
     briefingKeys = { "story.briefing.greeting", "story.station.briefing.body" },
     texts = { reportTitleKey = "report.station.title", closingKey = "story.station.closing",
               truthKey = "report.station.truth" } },

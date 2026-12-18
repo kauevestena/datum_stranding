@@ -232,13 +232,14 @@ describe("the monitor station's records", function()
 end)
 
 describe("mission 7 in the campaign (C4.4)", function()
-  it("is listed after the orchard, not yet built, and keeps the station's records after it", function()
+  it("is listed after the orchard, built, and keeps the station's records after it (C4.5b)", function()
     local m = C.MISSIONS[7]
     assert.are.equal("station-07", m.id)
     assert.are.equal(7, m.number)
-    assert.is_false(m.built)
+    assert.is_nil(m.built)
     assert.are.same({ "STATION_RECORDS" }, C.LORE["station-07"])
-    assert.is_nil(C.next({ missionIndex = 6 }), "not handed over until its ground is built")
+    assert.are.equal("station-07", C.next({ missionIndex = 6 }).id, "handed over after the orchard")
+    assert.is_nil(C.next({ missionIndex = 7 }), "mission 8 is not yet listed")
     assert.are.equal("report.station.truth", m.texts.truthKey)
   end)
 

@@ -1099,6 +1099,37 @@ Mission 7's ground ([the monitor station](station.md#ground-and-engine-placement
   The HUD is still Relay Valley's mission. The clear weather keeps the engine's own daylight palette, as the home field's does, and the land fog still greys the far crest; the mast's lattice reads only against the sky. The lab's walls were first rust and read as orange blotches, so they are painted dark. Both are left for the art pass. The full probe is otherwise unchanged: EXIT 0.
 - **Not yet.** Mission 7 is still listed with `built = false`. Loading the mission, the records in the engine and the probes MS01 to MS09 are C4.5b's.
 
+## C4.5b Up to the station (18 December 2026)
+
+Mission 7 is built: after the orchard's debrief the basement hands over [the monitor station](station.md). Its records reach the engine as the orchard's truth sites do (C4.3b), with nothing new in the scripts.
+
+- **The station's probe.** `tools/omw_probe.sh --station B71|B72 [--level medium]` is the quarry probe's (`DATUM_Q7`). Its checks:
+  - on Easy, the survey from either mark, with its grades (MS03, MS04): from B71 H01 and H05 GOOD, the corners USABLE; from B72 H01, H03 and H05 GOOD;
+  - the fence's worst H: 31.1 mm from B71 (`worstH=31.084`), 27.9 mm from B72 (`worstH=27.923`);
+  - the setup in the refuge from B71 (`setup-protected`) and in the open from B72 (`setup-exposed`);
+  - the unchosen mark in the debrief (MS05), and both clues (MS08);
+  - the records (MS06): at the fence's corners each is seen exactly once, its line shows on the HUD and its entry is in the journal, and the debrief adds `report.station.truth`.
+
+  From B71 in English and from B72 in Portuguese: `DATUM_Q7 check truths ok=true S71:1/true/true,S72:1/true/true,S73:1/true/true`, and EXIT 0 on both ([contact sheet](evidence/c4/station-runs.jpg)).
+- **Creatures (MS07).** On Medium from B71, watched from the gate itself:
+  - W71 walks 104 m below the windbreak, at 7.1 to 7.7 m;
+  - A71 walks 93 m of the crest, at 14.0 to 14.7 m;
+  - W71 rattles on sighting and in its wind-up, and the blow is dodged at full health;
+  - both are lost in the refuge, A71 with no cue;
+  - neither ever stands in the refuge or in light (nearest 88.5 m).
+
+  EXIT 0. Every patrol node lies within a cell of the refuge's (C4.4), so unlike the orchard's A61 both walk while the Surveyor stands at the gate, and the probe needs no watch point.
+- **The campaign (MS01, MS02, MS09).** The campaign probe's load run goes on after the orchard:
+  - the register's window compares B71 and B72 (31.1 and 27.9 mm), and B72 is chosen;
+  - the stairs start the station at its spawn at 14:00;
+  - it is surveyed on Easy from the pillar, with all three records seen, and its report filed with the unchosen B71;
+  - closing the debrief takes the Surveyor home, the seventh visit, with "The station's records" in the journal beside "The outsiders";
+  - the register then holds no new commission.
+
+  `DATUM_CP done ok=true load=true` in 675 s here, with `check station-truths ok=true seen=3`, `check home-7 ok=true visits=7 delivered=7` and `check no-commission ok=true stage=BASEMENT index=7`; EXIT 0. The load run took 569 s in CI through the orchard; with the station it nears the old 900 s limit, which is raised to 1200 s.
+- **CI.** Three station rows in the quarry job: B71 on Easy (en), B72 on Easy (pt_BR) and B71 on Medium (en).
+- **Not yet.** The map window for mission 7 stays pending, as for missions 4 to 6. Mission 8 is next.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

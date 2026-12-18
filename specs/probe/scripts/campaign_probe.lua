@@ -40,8 +40,14 @@
 --     from it at its spawn, at 09:00 (OR01); it is surveyed on Easy from B62,
 --     the three truth sites seen, and the report filed with the unchosen B61
 --     in it; closing its debrief takes the Surveyor home, the sixth visit,
---     with “The outsiders” in the journal (OR09); the register holds no new
---     commission, and the stairs say so and stay shut.
+--     with “The outsiders” in the journal (OR09);
+--   - (C4.5b) the register opens the monitor station's choice with its two
+--     marks compared (MS02); B72 is chosen, and the stairs start the station
+--     from it at its spawn, at 14:00 (MS01); it is surveyed on Easy from the
+--     pillar, the three records seen, and the report filed with the unchosen
+--     B71 in it; closing its debrief takes the Surveyor home, the seventh
+--     visit, with “The station's records” in the journal (MS09); the register
+--     holds no new commission, and the stairs say so and stay shut.
 local core = require('openmw.core')
 local self = require('openmw.self')
 local types = require('openmw.types')
@@ -52,13 +58,14 @@ local quarry = require('domain.fixtures.quarry_03')
 local flats = require('domain.fixtures.flats_04')
 local watchpost = require('domain.fixtures.watchpost_05')
 local orchard = require('domain.fixtures.orchard_06')
+local station = require('domain.fixtures.station_07')
 local Campaign = require('domain.campaign')
 
 local t = 0
 local steps, current, stepStart = {}, 0, 0
 local loadedRun = false
 local events = {}
-local truths = {}      -- C4.3b: the orchard's truth sites seen, by id
+local truths = {}      -- C4.3b: the truth sites seen (the orchard's, then the station's), by id
 local accepted = {}
 local lastResult = nil
 local report = nil
@@ -471,13 +478,78 @@ local function loadSteps()
       and keepsCampaign(jv.entries), 'entries=' .. table.concat(jv.entries, ','))
     shot('home-6')
   end)
+  -- MS02: the register's window compares the station's two marks.
+  add(3.0, function() pickBase = nil choiceSeen = nil use('register') end, function()
+    local v = choiceSeen or {}
+    local rows = v.rows or {}
+    check('station-choice-window', v.open == true and #rows == 2 and table.concat(v.ids or {}, ',') == 'B71,B72'
+      and rows[1]:find('B71', 1, true) ~= nil and rows[1]:find('31[.,]1') ~= nil
+      and rows[2]:find('B72', 1, true) ~= nil and rows[2]:find('27[.,]9') ~= nil,
+      'rows=' .. table.concat(rows, ' | '))
+  end)
+  add(3.0, function() pickBase = 'B72' use('register') end, function() ask('station-chosen') end)
+  add(1.5, nil, function()
+    local c = camp()
+    check('station-choice-made', c.bases['station-07'] == 'B72' and c.stage == 'BASEMENT',
+      'base=' .. tostring(c.bases and c.bases['station-07']))
+  end)
+  -- MS01: up the stairs to the station, from the pillar.
+  add(6.0, function() use('stairs') end, function() ask('station') end)
+  add(1.5, nil, function()
+    local r, c = report or {}, camp()
+    check('station', r.missionId == station.missionId and r.baseId == 'B72' and r.interior == false
+      and r.cellX and r.cellX >= 70 and r.cellX <= 75 and near(r.here, station.spawnM, 3.0) and r.phase == 'APPROACH',
+      ('mission=%s base=%s cell=%s,%s phase=%s'):format(tostring(r.missionId), tostring(r.baseId), tostring(r.cellX),
+        tostring(r.cellY), tostring(r.phase)))
+    check('station-setting', r.hour and math.abs(r.hour - 14.0) < 0.1 and c.stage == 'MISSION' and c.missionIndex == 7,
+      ('hour=%.2f stage=%s index=%s'):format(r.hour or -1, tostring(c.stage), tostring(c.missionIndex)))
+    shot('station')
+    events, accepted, truths = {}, {}, {}
+  end)
+  -- The station from B72 (no creatures on Easy), its records seen at the
+  -- fence's corners.
+  local SB = station.baseCandidates[2].markM
+  add(2.0, function() go(SB, point('H03', station)) end)
+  add(2.0, function() act() end)
+  add(station.base.setupSeconds + 2.0, nil, function() check('station-active', events.BASE_ACTIVE ~= nil) end)
+  for _, p in ipairs(station.points) do
+    add(2.0, function() go(p.markM, SB) end)
+    add(station.rover.dwellSeconds + 2.0, function() act() end, function()
+      check('observe-' .. p.id, accepted[p.id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
+    end)
+  end
+  add(2.0, function() go(SB, point('H03', station)) end)
+  add(3.0, function() act() end, function() ask('station-report') end)
+  add(1.5, nil, function()
+    local r = report or {}
+    local n = 0
+    for _ in pairs(truths) do n = n + 1 end
+    check('station-report', r.missionId == station.missionId and r.phase == 'REPORT' and r.completionPct == 100
+      and r.planningStatus == 'unchosen' and r.planningBase == 'B71' and r.goodCount == 3,
+      ('phase=%s planning=%s/%s good=%s'):format(tostring(r.phase), tostring(r.planningStatus),
+        tostring(r.planningBase), tostring(r.goodCount)))
+    check('station-truths', n == #station.truths.sites, 'seen=' .. n)
+  end)
+  -- MS09: home again once the debrief is closed, the seventh visit, with the
+  -- station's records in the journal.
+  add(6.0, nil, function() ask('home-7') end)
+  add(1.5, nil, function()
+    local r, c, jv = report or {}, camp(), journal()
+    check('home-7', inBasement(r) and c.stage == 'BASEMENT' and c.visits == 7 and c.delivered == 7
+      and c.bases['station-07'] == 'B72',
+      ('cell=%s stage=%s visits=%s delivered=%s'):format(tostring(r.cellId), tostring(c.stage), tostring(c.visits),
+        tostring(c.delivered)))
+    check('home-7-lore', has(jv.entries, 'lore.STATION_RECORDS') and has(jv.entries, 'lore.OUTSIDERS')
+      and keepsCampaign(jv.entries), 'entries=' .. table.concat(jv.entries, ','))
+    shot('home-7')
+  end)
   -- The refusal's line shows for three seconds (domain/hud.lua): read it
   -- within that.
   add(1.0, function() use('stairs') end, function() ask('no-commission') end)
   add(1.0, nil, function()
     local r, c = report or {}, camp()
     local hv = interfaces.DatumHud.view()
-    check('no-commission', inBasement(r) and c.stage == 'BASEMENT' and c.missionIndex == 6
+    check('no-commission', inBasement(r) and c.stage == 'BASEMENT' and c.missionIndex == 7
       and hv.messageKey == 'basement.none',
       ('stage=%s index=%s message=%s'):format(tostring(c.stage), tostring(c.missionIndex), tostring(hv.messageKey)))
   end)
