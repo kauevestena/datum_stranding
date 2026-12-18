@@ -27,6 +27,8 @@ domain/                 pure rules, no openmw.* requires
   timer.lua             clamped steps and completion epsilon
   story.lua             a special mission's story stage (mission 5): the bodies found, the drive, the video,
                         the story's own checkpoints
+  rescue.lua            the breach mission's rescue (mission 9): the fall, the creatures of the breach by level,
+                        the households saved or lost, the end or its failure, and the rescue's own checkpoints
   truths.lua            a truth mission's sites (missions 6 to 8): each seen once within its sight radius, kept over
                         a restore and a load, in the journal after the clues, and the debrief's last line
   validate.lua          mission content validation (N07)
@@ -39,6 +41,7 @@ domain/                 pure rules, no openmw.* requires
   fixtures/orchard_06.lua generated from specs/fixtures/orchard-06.json (mission 6, with its truth sites)
   fixtures/station_07.lua generated from specs/fixtures/station-07.json (mission 7, with its records)
   fixtures/boundary_08.lua generated from specs/fixtures/boundary-08.json (mission 8, with its contradictions)
+  fixtures/breach_09.lua  generated from specs/fixtures/breach-09.json (mission 9, with its rescue)
 tests/                  busted specs, headless (*_spec.lua)
 .busted                 busted configuration: LuaJIT, tests/ root
 content/                OpenMW data directory for the game (domain/ is staged in beside it)

@@ -54,6 +54,14 @@ C.MISSIONS = {
     briefingKeys = { "story.briefing.greeting", "story.boundary.briefing.body" },
     texts = { reportTitleKey = "report.boundary.title", closingKey = "story.boundary.closing",
               truthKey = "report.boundary.truth" } },
+  { id = "breach-09", number = 9, fixture = "breach_09", nameKey = "mission.breach.name", built = false,
+    briefingKeys = { "story.briefing.greeting", "story.breach.briefing.body" },
+    texts = { reportTitleKey = "report.breach.title", closingKey = "story.breach.closing",
+              storyKey = "report.breach.rage",
+              checkpointKeys = { ENTRY = "save.checkpoint.breach.ENTRY",
+                                 ACTIVE_BASE = "save.checkpoint.breach.ACTIVE_BASE",
+                                 BREACH = "save.checkpoint.breach.BREACH",
+                                 HALF = "save.checkpoint.breach.HALF" } } },
 }
 
 -- What the basement visit after each mission reveals, in journal order
@@ -69,6 +77,7 @@ C.LORE = {
   ["orchard-06"] = { "OUTSIDERS" },
   ["station-07"] = { "STATION_RECORDS" },
   ["boundary-08"] = { "OLD_LINES" },
+  ["breach-09"] = { "THE_BREACH" },
 }
 
 C.STAGES = { MISSION = true, BASEMENT = true }

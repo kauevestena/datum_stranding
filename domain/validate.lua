@@ -2,6 +2,7 @@
 local S = require("domain.survey")
 local P = require("domain.perils")
 local T = require("domain.teaching")
+local Rs = require("domain.rescue")
 
 local V = {}
 
@@ -217,6 +218,92 @@ function V.validate(def)
         for _, t in ipairs(sites) do
           need(S.distH(at, t.centerM) >= clear, "story.crew." .. id .. ": trap site " .. tostring(t.id) .. " within story.creatureClearM")
         end
+      end
+    end
+  end
+
+  -- The rescue of the breach mission (specs/breach.md, mission 9): the fence
+  -- falls once given points are accepted; its gap and the bridge have their
+  -- stated lengths; the households' doors stand clear of the bright ring and
+  -- of the survey marks; each creature of the breach comes on a known level
+  -- for a known household; enough households can be saved; the gap's posts
+  -- are survey points; the checkpoints name known points or a count.
+  local rs = def.rescue
+  if rs ~= nil then
+    need(type(rs) == "table" and rs.kind == "breach", "rescue.kind: unknown rescue " .. tostring(type(rs) == "table" and rs.kind))
+    rs = type(rs) == "table" and rs or {}
+    need(type(rs.afterPointIds) == "table" and #rs.afterPointIds >= 1, "rescue.afterPointIds: expected a list")
+    for j, id in ipairs(type(rs.afterPointIds) == "table" and rs.afterPointIds or {}) do
+      need(ids[id], "rescue.afterPointIds[" .. j .. "]: unknown point " .. tostring(id))
+    end
+    local function pair(field, list, width)
+      local okEnds = type(list) == "table" and #list == 2 and type(list[1]) == "table" and type(list[2]) == "table"
+                     and isFinite(list[1][1]) and isFinite(list[1][2]) and isFinite(list[2][1]) and isFinite(list[2][2])
+      need(okEnds, field .. ": expected two ends, each with east and north")
+      if okEnds and isFinite(width) then
+        need(math.abs(S.distH(list[1], list[2]) - width) <= 1e-6, field .. ": its ends are not " .. tostring(width) .. " m apart")
+      end
+    end
+    positive(errs, "rescue.breachWidthM", rs.breachWidthM)
+    pair("rescue.breachEndsEN", rs.breachEndsEN, rs.breachWidthM)
+    positive(errs, "rescue.bridgeLengthM", rs.bridgeLengthM)
+    pair("rescue.bridgeM", rs.bridgeM, rs.bridgeLengthM)
+    triple(errs, "rescue.fallenPostM", rs.fallenPostM)
+    positive(errs, "rescue.sightRadiusM", rs.sightRadiusM)
+    positive(errs, "rescue.doorClearM", rs.doorClearM)
+    positive(errs, "rescue.reachM", rs.reachM)
+    need(V.SPECIES[rs.species], "rescue.species: unknown species " .. tostring(rs.species))
+    need(type(rs.loreId) == "string" and rs.loreId ~= "", "rescue.loreId: required")
+    local houses, nHouses = {}, 0
+    need(type(rs.households) == "table" and #rs.households >= 1, "rescue.households: expected a list")
+    for i, h in ipairs(type(rs.households) == "table" and rs.households or {}) do
+      local f = "rescue.households[" .. i .. "]"
+      need(type(h.id) == "string" and h.id ~= "" and not houses[h.id] and not ids[h.id],
+           f .. ".id: missing, duplicate or a point's id")
+      need(type(h.people) == "number" and h.people >= 1 and h.people % 1 == 0, f .. ".people: expected a whole number from 1")
+      if triple(errs, f .. ".doorM", h.doorM) then
+        outsideRing(f .. ".doorM", h.doorM)
+        for _, m in ipairs(marks) do
+          if S.distH(h.doorM, m) < 4 then errs[#errs + 1] = f .. ": closer than 4 m to a survey mark" break end
+        end
+      end
+      if type(h.id) == "string" then houses[h.id] = true; nHouses = nHouses + 1 end
+    end
+    need(type(rs.saveAtLeast) == "number" and rs.saveAtLeast >= 1 and rs.saveAtLeast <= nHouses and rs.saveAtLeast % 1 == 0,
+         "rescue.saveAtLeast: expected a whole number from 1 to the households' count")
+    local cids = {}
+    for i, c in ipairs(type(rs.creatures) == "table" and rs.creatures or {}) do
+      local f = "rescue.creatures[" .. i .. "]"
+      need(type(c.id) == "string" and c.id ~= "" and not cids[c.id] and not houses[c.id] and not ids[c.id],
+           f .. ".id: missing, duplicate or another's id")
+      if type(c.id) == "string" then cids[c.id] = true end
+      need(P.isLevel(c.minDifficulty), f .. ".minDifficulty: unknown difficulty " .. tostring(c.minDifficulty))
+      need(isFinite(c.releaseSeconds) and c.releaseSeconds >= 0, f .. ".releaseSeconds: expected 0 or more")
+      need(houses[c.houseId], f .. ".houseId: unknown household " .. tostring(c.houseId))
+    end
+    for _, level in ipairs(P.LEVELS) do
+      need(#Rs.creatures(def, level) >= 1, "rescue.creatures: none on " .. level)
+    end
+    local gap = {}
+    for j, id in ipairs(type(rs.gapPointIds) == "table" and rs.gapPointIds or {}) do
+      need(ids[id], "rescue.gapPointIds[" .. j .. "]: unknown point " .. tostring(id))
+      gap[id] = true
+    end
+    for _, id in ipairs(type(rs.afterPointIds) == "table" and rs.afterPointIds or {}) do
+      need(not gap[id], "rescue.afterPointIds: " .. tostring(id) .. " is one of the gap's points")
+    end
+    local cpSeen = { ENTRY = true, ACTIVE_BASE = true }
+    for i, cp in ipairs(type(rs.checkpoints) == "table" and rs.checkpoints or {}) do
+      local f = "rescue.checkpoints[" .. i .. "]"
+      need(type(cp.id) == "string" and cp.id ~= "" and not cpSeen[cp.id], f .. ".id: missing, duplicate or a mission checkpoint's")
+      if type(cp.id) == "string" then cpSeen[cp.id] = true end
+      need((cp.afterPointIds ~= nil) ~= (cp.afterRescued ~= nil), f .. ": expected afterPointIds or afterRescued")
+      for j, id in ipairs(cp.afterPointIds or {}) do
+        need(ids[id], f .. ".afterPointIds[" .. j .. "]: unknown point " .. tostring(id))
+      end
+      if cp.afterRescued ~= nil then
+        need(type(cp.afterRescued) == "number" and cp.afterRescued >= 1 and cp.afterRescued <= nHouses,
+             f .. ".afterRescued: expected a count from 1 to the households'")
       end
     end
   end

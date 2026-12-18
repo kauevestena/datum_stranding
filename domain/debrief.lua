@@ -101,6 +101,10 @@ function D.view(report, def, gender, texts)
   if #def.clues > 0 then
     add(left, "report.clues", { found = report.cluesFound, total = report.cluesTotal })
   end
+  -- The breach's households brought to the hall (domain/rescue.lua).
+  if report.rescue and def.rescue then
+    add(left, "report." .. def.rescue.kind .. ".households", { saved = report.rescue.saved, total = report.rescue.total })
+  end
 
   add(right, "report.lesson", nil, nil, "heading")
   local c = consequence(report, def, texts)
@@ -120,7 +124,7 @@ function D.view(report, def, gender, texts)
   add(right, texts.closingKey or "story.closing",
     { length = report.fenceLine and report.fenceLine.lengthM or 0, gender = gender or report.protagonist or "other" })
   -- A special mission's own last line, in the Surveyor's words.
-  if texts.storyKey and report.story then add(right, texts.storyKey, { gender = gender or report.protagonist or "other" }) end
+  if texts.storyKey and (report.story or report.rescue) then add(right, texts.storyKey, { gender = gender or report.protagonist or "other" }) end
   -- A truth mission's, once every truth site has been seen (domain/truths.lua).
   if texts.truthKey and report.truths and report.truths.all then
     add(right, texts.truthKey, { gender = gender or report.protagonist or "other" })
