@@ -91,11 +91,14 @@ jobs:
       # through and the Surveyor goes home a third time (C2.3b, C2.5); then
       # the reed flats (C2.7b), the watchpost with its video (C3.4), home a
       # fifth time with the flash drive's lore, and the far orchard from B62
-      # with its truths (C4.3b), home a sixth time with the outsiders' lore.
+      # with its truths (C4.3b), home a sixth time with the outsiders' lore,
+      # and the monitor station from B72 with its records (C4.5b), home a
+      # seventh time with the station's records. About 11 minutes now, so the
+      # limit is 1200 s (C4.5b).
       - name: The campaign from a new game to the basement (C1.5)
         run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out campaign-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 600 --campaign
       - name: The basement save loaded again (C1.5)
-        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out campaign-load-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 900 --campaign --load campaign-${{ matrix.locale }}/data/openmw/saves
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out campaign-load-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 1200 --campaign --load campaign-${{ matrix.locale }}/data/openmw/saves
       # M6.7 (N03): the frame-time probe completes and reports. Software
       # rendering here: exit 3 (the target missed) is expected and accepted;
       # the measurement itself is the reference desktop's (M6.9).
@@ -200,6 +203,9 @@ jobs:
   # C4.3b: mission 6, the far orchard, from each of its two marks, its truth
   # sites seen at the fence's corners (OR03 to OR06, OR08), and on Medium
   # from B61 with W61 and A61 (OR07).
+  # C4.5b: mission 7, the monitor station, from each of its two marks, its
+  # records seen at the fence's corners (MS03 to MS06, MS08), and on Medium
+  # from B71 with W71 and A71 (MS07).
   quarry:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -257,6 +263,18 @@ jobs:
             locale: pt_BR
           - mission: orchard
             base: B61
+            level: medium
+            locale: en
+          - mission: station
+            base: B71
+            level: easy
+            locale: en
+          - mission: station
+            base: B72
+            level: easy
+            locale: pt_BR
+          - mission: station
+            base: B71
             level: medium
             locale: en
     steps:

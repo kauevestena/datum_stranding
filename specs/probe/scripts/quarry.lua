@@ -25,6 +25,13 @@
 -- debrief's truth line once all are seen. On Medium W61 and A61 as the
 -- quarry's (OR07). Its lines are DATUM_Q6.
 --
+-- C4.5b: and mission 7 (--station B71|B72, specs/station.md), the monitor
+-- station: its survey from either mark (MS03, MS04, MS05, MS08) and, at the
+-- fence's corners, the records on the crest (MS06), as the orchard's truth
+-- sites. On Medium W71 below the windbreak and A71 on the crest as the
+-- quarry's (MS07), both walking while the Surveyor is at the gate. Its lines
+-- are DATUM_Q7.
+--
 -- On Easy (no creatures), the survey from BASE: the spawn at 13:00, the base
 -- installed, its setup in the refuge from B31 and in the open from B32, the
 -- four marks with their grades (QU03 from B31, QU04 from B32), the three
@@ -65,7 +72,8 @@ local TAG = 'q' .. ENTRY.number
 -- medium creatures keep to: the quarry's winged mutant on the terraces and
 -- rim, its ant on the pit floor; on the flats both on the marsh, out of the
 -- water (E.FLATS_ORIGIN stands 1.2 m above the water plane).
-local HOUR = { ['quarry-03'] = 13.0, ['flats-04'] = 10.5, ['watchpost-05'] = 16.5, ['orchard-06'] = 9.0 }
+local HOUR = { ['quarry-03'] = 13.0, ['flats-04'] = 10.5, ['watchpost-05'] = 16.5, ['orchard-06'] = 9.0,
+  ['station-07'] = 14.0 }
 local WATER_M = -ENU.ORIGINS[quarry.frameId][3] / ENU.UNITS_PER_METRE
 local GROUND = {
   ['quarry-03'] = { wing = function(c) return c.lo > 12 end, ant = function(c) return c.hi < 8 end },
@@ -77,6 +85,9 @@ local GROUND = {
   -- stream's bed.
   ['orchard-06'] = { wing = function(c) return c.lo > 1 and c.hi < 7 end,
                      ant = function(c) return c.lo > 1 and c.hi < 7 end },
+  -- The station: W71 on the slope below the windbreak, A71 on the crest.
+  ['station-07'] = { wing = function(c) return c.lo > 4 and c.hi < 13 end,
+                     ant = function(c) return c.lo > 11 end },
 }
 
 -- Where the patrols are watched from, if not the base. The engine moves
