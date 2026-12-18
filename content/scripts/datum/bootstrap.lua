@@ -22,6 +22,7 @@ local SETTING = {
   ['flats-04'] = { hour = 10.5, region = 'reed_flats', weather = 'foggy' },
   ['watchpost-05'] = { hour = 16.5, region = 'watchpost_ridge', weather = 'overcast' },
   ['orchard-06'] = { hour = 9.0, region = 'far_orchard', weather = 'cloudy' },
+  ['station-07'] = { hour = 14.0, region = 'monitor_station', weather = 'clear' },
 }
 local placed = false
 

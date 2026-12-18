@@ -66,11 +66,13 @@ local TERRAIN_TOLERANCE_M = 0.1
 -- C2.3a: and mission 3's old quarry (DATUM_TERRAIN_QUARRY); C2.7a: and
 -- mission 4's reed flats (DATUM_TERRAIN_FLATS); C3.3a: and mission 5's
 -- watchpost (DATUM_TERRAIN_WATCHPOST); C4.3a: and mission 6's far orchard
--- (DATUM_TERRAIN_ORCHARD).
+-- (DATUM_TERRAIN_ORCHARD); C4.5a: and mission 7's monitor station
+-- (DATUM_TERRAIN_STATION).
 local function terrainCheck()
   for _, item in ipairs({ { 'DATUM_TERRAIN', 'relay_01' }, { 'DATUM_TERRAIN_HOME', 'tutorial_01' },
                           { 'DATUM_TERRAIN_QUARRY', 'quarry_03' }, { 'DATUM_TERRAIN_FLATS', 'flats_04' },
-                          { 'DATUM_TERRAIN_WATCHPOST', 'watchpost_05' }, { 'DATUM_TERRAIN_ORCHARD', 'orchard_06' } }) do
+                          { 'DATUM_TERRAIN_WATCHPOST', 'watchpost_05' }, { 'DATUM_TERRAIN_ORCHARD', 'orchard_06' },
+                          { 'DATUM_TERRAIN_STATION', 'station_07' } }) do
     local def = require('domain.fixtures.' .. item[2])
     local worst, worstId, bad, n = 0, '-', {}, 0
     for _, a in ipairs(V.anchors(def)) do

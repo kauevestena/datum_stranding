@@ -87,17 +87,18 @@ They follow the [clue-writing rule](world-and-story.md#the-mystery). Here the re
 
 ## Ground and engine placement
 
-These are working values, to be confirmed in the engine (C4.5).
+Built in C4.5a ([results](openmw.md#c45a-the-monitor-station-18-december-2026)).
 
-- **Generation.** A `tools/gen_station.py` with a block of exterior cells of its own, written into `content/datum.omwaddon` after the orchard, with B71 at `E.STATION_ORIGIN`. Every anchor's height lies on the hill's rise of 14 m from the gate to the crest.
-- **Time.** The mission runs in the early afternoon, in clear weather.
+- **Generation.** `tools/gen_station.py` (seed 7103) writes exterior cells x 70 to 75, y −2 to 3, into `content/datum.omwaddon` after the orchard, with B71 at `E.STATION_ORIGIN` (593920, 4096, 2048, the middle of cell (72, 0)). Every anchor's height lies on the hill's rise of 14 m from the gate to the crest. The marks, the clues and the records stand on level pads; the creatures' nodes, the trap sites and the tracks' vertices tilt with the hill.
+- **Time.** The mission runs at 14:00, in clear weather (the region `monitor_station`).
 - **Props.**
   - The panel field (`layout.panelFieldEN`): rows of solar panels on frames, the cables cut.
   - The windbreak's cypresses along the crest, making the cover.
   - The mast (`layout.mastM`) with its open cabinet and the printout's heap.
   - The field lab's container (`layout.labM`), its window unbroken.
   - The light cages and their board (`layout.cagesM`).
-  - The station's pillar at B72, and the water tank at K71.
+  - The station's pillar beside B72 (1.6 m east and 1.2 m north, so the receiver's tripod stands clear of it on the mark), and the water tank at K71.
+  - The lower gate, by the work order at K72.
   - The track (`layout.trackM`) up from the gate past the field to the mast.
 - **The map.** Its backdrop is `textures/datum/map_station.png`, within `layout.mapBoundsEN`.
 
