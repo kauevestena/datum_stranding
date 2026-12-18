@@ -87,18 +87,19 @@ They follow the [clue-writing rule](world-and-story.md#the-mystery). Here the si
 
 ## Ground and engine placement
 
-To be built in C4.7a. The working plan:
+Built in C4.7a ([results](openmw.md#c47a-the-old-boundary-18-december-2026)).
 
-- **Generation.** `tools/gen_boundary.py` writes exterior cells x 80 to 85, y −2 to 3, after the station, with B81 at `E.BOUNDARY_ORIGIN` (675840, 4096, 2048, the middle of cell (82, 0)). The ground rises about 4 m from the crossroads to the field past the wall (`z = 4·smoothstep(40, 140, e)`).
-- **Time.** The mission runs at 12:00, overcast.
+- **Generation.** `tools/gen_boundary.py` (seed 8103) writes exterior cells x 80 to 85, y −2 to 3, into `content/datum.omwaddon` after the station, with B81 at `E.BOUNDARY_ORIGIN` (675840, 4096, 2048, the middle of cell (82, 0)). Every anchor's height lies on the rise of 4 m from the crossroads to the field past the wall (`4·smoothstep(40, 140, e)`). The marks, the clues and the sites stand on level pads; the creatures' nodes, the trap sites and the lane's vertices tilt with the rise.
+- **Time.** The mission runs at 12:00, overcast (the region `old_boundary`).
 - **Props.**
-  - The old stone wall (`layout.wallEN`) with its hedgerow, making the cover, and the gaps for the lane and the south path.
+  - The old dry-stone wall, 1 m high, 1.8 m east of the fence's line (`layout.wallEN`), so the fence corners lie at its foot on the crossroads' side; gaps where the lane passes by J03 and the south path by J04.
+  - The hedgerow's bushes over the wall and inside the `HEDGEROW` cover region, making the cover.
   - The lane (`layout.laneM`) from the crossroads to the gap and on to B82.
-  - The ditch with the stones at S81, and the holes of the old line (`layout.oldLineEN`) beyond it.
-  - The hamlet (`layout.hamletM`): a few houses, doors open, and the capped well at S82.
-  - The patrol post (`layout.postM`), roof fallen in, with its board at S83.
-  - The boundary stone beside B82, the shrine at K81 and the notice at K82.
-- **The map.** Its backdrop will be `textures/datum/map_boundary.png`, within `layout.mapBoundsEN`.
+  - The ditch north of S81, along the lane, with the old line's stones tipped in; the holes they came from along `layout.oldLineEN`, none by B82.
+  - The hamlet (`layout.hamletM`): four houses (the outsiders' house mesh) facing the well, and the capped well by S82 with the dove on its cap.
+  - The patrol post (`layout.postM`), roof fallen in, its doorway facing S83 and the board on its back wall.
+  - The old boundary stone beside B82 (1.2 m west and 1.2 m north, clear of the tripod and of A81's walk), the shrine at K81 and the notice at K82.
+- **The map.** Its backdrop is `textures/datum/map_boundary.png`, within `layout.mapBoundsEN`.
 
 ## Walkthrough and feature acceptance
 
@@ -122,4 +123,4 @@ Unless a row says otherwise, run its check on Medium.
 Mission 8 is built in milestone C4 of the [roadmap](roadmap.md#campaign-after-the-slice):
 
 - **C4.6 (this spec):** the definition with its two candidates, its species and its contradictions; the `contradictions` truth kind; the texts in both languages; and the domain tests (`tests/boundary_spec.lua`): the golden, reduction and base-choice cases, a complete run from each mark with all three sites seen, the sites' placement, the patrols within a cell of the refuge, and BD10. Mission 8 is listed in `Campaign.MISSIONS` with `built = false` and its lore entry OLD_LINES.
-- **C4.7:** the boundary's ground, props and map in the engine (C4.7a); mission 8 joining the campaign after the station, with the probes for BD01 to BD09 (C4.7b).
+- **C4.7:** the boundary's ground, props and map in the engine (C4.7a, [results](openmw.md#c47a-the-old-boundary-18-december-2026)); mission 8 joining the campaign after the station, with the probes for BD01 to BD09 (C4.7b).

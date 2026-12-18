@@ -87,7 +87,8 @@ function V.anchors(def)
   for k, n in ipairs(lay.retreatNodesM) do add('retreat' .. k, n) end
   -- Relay Valley's road and paths, the home field's path (mission 1), the
   -- quarry's haul road and ramp (mission 3), the flats' causeway (mission 4),
-  -- the orchard's south lane (mission 6) and the station's hill track (mission 7).
+  -- the orchard's south lane (mission 6), the station's hill track (mission 7)
+  -- and the boundary's lane (mission 8, laneM again).
   for _, name in ipairs({ 'roadM', 'shelteredPathM', 'weedCutPathM', 'finalLegM', 'repeaterPathM', 'pathM', 'rampM',
                           'causewayM', 'laneM', 'trackM' }) do
     for k, n in ipairs(lay[name] or {}) do add(name .. '.' .. k, n) end
@@ -164,6 +165,21 @@ function V.views(def)
       { id = 'station-field', at = def.clearing.centerM, towards = p.H03 },
       { id = 'station-crest', at = p.H03, towards = lay.mastM },
       { id = 'station-lab', at = s.S72, towards = lay.labM },
+    }
+  end
+  if def.frameId == 'boundary-enu' then
+    -- Mission 8's old boundary (C4.7a): the path in to the crossroads, the
+    -- lane east to the wall's gap, along the wall from J03 to the hamlet, and
+    -- the post's board from S83.
+    local p = {}
+    for _, pt in ipairs(def.points) do p[pt.id] = pt.markM end
+    local s = {}
+    for _, site in ipairs(def.truths.sites) do s[site.id] = site.positionM end
+    return {
+      { id = 'boundary-path', at = def.spawnM, towards = def.clearing.centerM },
+      { id = 'boundary-lane', at = def.clearing.centerM, towards = p.J03 },
+      { id = 'boundary-wall', at = p.J03, towards = lay.hamletM },
+      { id = 'boundary-post', at = s.S83, towards = lay.postM },
     }
   end
   if def.frameId == 'flats-enu' then

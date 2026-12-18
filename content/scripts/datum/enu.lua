@@ -46,6 +46,11 @@ E.ORCHARD_ORIGIN = { 512000, 4096, 2048 }
 -- cell (72, 0), east of the orchard's cells, as high above the water as the valley.
 E.STATION_ORIGIN = { 593920, 4096, 2048 }
 
+-- Engine position of the old boundary's ENU origin (B81's mark, at the
+-- crossroads, mission 8, specs/boundary.md): the middle of exterior cell
+-- (82, 0), east of the station's cells, as high above the water as the valley.
+E.BOUNDARY_ORIGIN = { 675840, 4096, 2048 }
+
 -- The origin of each mission frame (a definition's frameId).
 E.ORIGINS = {
   ['relay-valley-enu'] = E.VALLEY_ORIGIN,
@@ -55,6 +60,7 @@ E.ORIGINS = {
   ['watchpost-enu'] = E.WATCHPOST_ORIGIN,
   ['orchard-enu'] = E.ORCHARD_ORIGIN,
   ['station-enu'] = E.STATION_ORIGIN,
+  ['boundary-enu'] = E.BOUNDARY_ORIGIN,
 }
 
 -- Engine exterior cell size in units.

@@ -78,6 +78,8 @@ tools/
                         height, the fruit trees, the windmill, the outsiders' fence, houses and shelter, map
   gen_station.py        mission 7's monitor station: the hill through every anchor's height, the panel field, the
                         windbreak's cypresses, the mast, the field lab, the light cages and the pillar, map
+  gen_boundary.py       mission 8's old boundary: the rise through every anchor's height, the stone wall and its
+                        hedgerow, the hamlet and its well, the patrol post, the ditch, the old line's holes, map
   gen_basement.py       the White Dovers' basement: its interior cell, meshes, activators and lamp, written into the same addon by gen_valley.py
   esm3.py               minimal ESM3 record writer used by gen_valley.py
   gen_props.py          generated landmark and prop meshes, textures and placements
