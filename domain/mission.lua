@@ -303,7 +303,10 @@ end
 --   dt, paused, X (player position), running, dodging, weaponDrawn,
 --   damaged (a hostile hit landed this update), incapacitated,
 --   velocityEN (horizontal velocity, for the hunch), seenTraps (set of
---   trap site IDs the player can see now; a waiting trap there stays unset).
+--   trap site IDs the player can see now; a waiting trap there stays unset),
+--   indoors (true while the player is still in an interior, such as the
+--   basement before the stairs take them out: X then stands in for them at
+--   the base mark, and nothing is sighted from there; C4.7b).
 -- Order: incapacity, protection, interruptions, then time completions.
 -- Returns events and the passive coverage reading at X.
 
@@ -325,8 +328,10 @@ function M.update(state, def, input)
   end
 
   local protected = M.isProtected(def, X)
-  if state.story then St.sight(def, state.story, X, events) end
-  if state.truths then Tr.sight(def, state.truths, X, events) end
+  if not input.indoors then
+    if state.story then St.sight(def, state.story, X, events) end
+    if state.truths then Tr.sight(def, state.truths, X, events) end
+  end
 
   -- Traps: out-of-sight sites are set, a trigger is damage this update,
   -- the hunch spots traps.

@@ -1157,6 +1157,39 @@ Mission 8's ground ([the old boundary](boundary.md#ground-and-engine-placement))
   The HUD is still Relay Valley's mission. The hedge bushes read as dark mounds rather than foliage, and the noon fog hides the hamlet from J03; both are left for the art pass. The full probe is otherwise unchanged: EXIT 0.
 - **Not yet.** Mission 8 is still listed with `built = false`. Loading the mission, the contradictions in the engine and the probes BD01 to BD09 are C4.7b's.
 
+## C4.7b Along the wall (18 December 2026)
+
+Mission 8 is built: after the station's debrief the basement hands over [the old boundary](boundary.md). Its contradictions reach the engine as the station's records do (C4.5b), with nothing new in the scripts.
+
+- **The boundary's probe.** `tools/omw_probe.sh --boundary B81|B82 [--level medium]` is the quarry probe's (`DATUM_Q8`). Its checks:
+  - on Easy, the survey from either mark, with its grades (BD03, BD04): from B81 J01 and J05 GOOD, the corners USABLE; from B82 J01, J03 and J05 GOOD;
+  - the fence's worst H: 30.1 mm from B81 (`worstH=30.074`), 28.8 mm from B82 (`worstH=28.807`);
+  - the setup in the refuge from B81 (`setup-protected`) and in the open from B82 (`setup-exposed`);
+  - the unchosen mark in the debrief (BD05), and both clues (BD08);
+  - the contradictions (BD06): at the fence's corners each is seen exactly once, its line shows on the HUD and its entry is in the journal, and the debrief adds `report.boundary.truth`.
+
+  From B81 in English and from B82 in Portuguese: `DATUM_Q8 check truths ok=true S81:1/true/true,S82:1/true/true,S83:1/true/true`, and EXIT 0 on both ([contact sheet](evidence/c4/boundary-runs.jpg)).
+- **Creatures (BD07).** On Medium from B81, watched from the crossroads:
+  - W81 walks 110 m along the wall, at 1.0 to 2.0 m;
+  - A81 walks 88 m of the old line, at 4.0 to 4.7 m;
+  - W81 rattles on sighting and in its wind-up, and the blow is dodged at full health;
+  - both are lost in the refuge, A81 with no cue;
+  - neither ever stands in the refuge or in light (nearest 72.7 m).
+
+  The first run failed only `ground-A81`: its bound for the field past the wall was set below 4.6 m, and A81 reached 4.71 m over the grass's relief. The bound is now under 5.5 m, still short of the hills past the map bounds; the rerun gave EXIT 0.
+- **The campaign (BD01, BD02, BD09).** The campaign probe's load run goes on after the station:
+  - the register's window compares B81 and B82 (30.1 and 28.8 mm), and B82 is chosen;
+  - the stairs start the boundary at its spawn at 12:00;
+  - it is surveyed on Easy from the boundary stone, with all three contradictions seen, and its report filed with the unchosen B81;
+  - closing the debrief takes the Surveyor home, the eighth visit, with "The old lines" in the journal beside "The station's records";
+  - the register then holds no new commission.
+
+  The first load run failed `boundary-truths` (`seen=2`), though the journal held all three. In an interior `V.enuOf` places the Surveyor at the base mark, and B82 stands 22.7 m from S81, inside the 30 m sight radius. So S81 was sighted, its HUD line shown, the moment the mission started, while the Surveyor was still in the basement and before the probe counted. No earlier mission has a candidate within sight of a site. `M.update` now sights nothing while the player is indoors (`input.indoors`, set by `scripts/datum/mission.lua`), for the truth sites and the story's alike, and a domain test covers it (`tests/boundary_spec.lua`).
+
+  With the fix, `DATUM_CP done ok=true load=true` in 782 s here, with `check boundary-truths ok=true seen=3`, `check home-8 ok=true visits=8 delivered=8` and `check no-commission ok=true stage=BASEMENT index=8`; EXIT 0. The 1200 s limit still holds.
+- **CI.** Three boundary rows in the quarry job: B81 on Easy (en), B82 on Easy (pt_BR) and B81 on Medium (en).
+- **Not yet.** The map window for mission 8 stays pending, as for missions 4 to 7. Missions 9 and 10 (C5) are next.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

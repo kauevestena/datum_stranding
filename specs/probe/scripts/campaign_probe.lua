@@ -46,8 +46,14 @@
 --     from it at its spawn, at 14:00 (MS01); it is surveyed on Easy from the
 --     pillar, the three records seen, and the report filed with the unchosen
 --     B71 in it; closing its debrief takes the Surveyor home, the seventh
---     visit, with “The station's records” in the journal (MS09); the register
---     holds no new commission, and the stairs say so and stay shut.
+--     visit, with “The station's records” in the journal (MS09);
+--   - (C4.7b) the register opens the old boundary's choice with its two marks
+--     compared (BD02); B82 is chosen, and the stairs start the boundary from
+--     it at its spawn, at 12:00 (BD01); it is surveyed on Easy from the
+--     boundary stone, the three contradictions seen, and the report filed
+--     with the unchosen B81 in it; closing its debrief takes the Surveyor
+--     home, the eighth visit, with “The old lines” in the journal (BD09); the
+--     register holds no new commission, and the stairs say so and stay shut.
 local core = require('openmw.core')
 local self = require('openmw.self')
 local types = require('openmw.types')
@@ -59,13 +65,14 @@ local flats = require('domain.fixtures.flats_04')
 local watchpost = require('domain.fixtures.watchpost_05')
 local orchard = require('domain.fixtures.orchard_06')
 local station = require('domain.fixtures.station_07')
+local boundary = require('domain.fixtures.boundary_08')
 local Campaign = require('domain.campaign')
 
 local t = 0
 local steps, current, stepStart = {}, 0, 0
 local loadedRun = false
 local events = {}
-local truths = {}      -- C4.3b: the truth sites seen (the orchard's, then the station's), by id
+local truths = {}      -- C4.3b: the truth sites seen (the orchard's, the station's, the boundary's), by id
 local accepted = {}
 local lastResult = nil
 local report = nil
@@ -543,13 +550,78 @@ local function loadSteps()
       and keepsCampaign(jv.entries), 'entries=' .. table.concat(jv.entries, ','))
     shot('home-7')
   end)
+  -- BD02: the register's window compares the old boundary's two marks.
+  add(3.0, function() pickBase = nil choiceSeen = nil use('register') end, function()
+    local v = choiceSeen or {}
+    local rows = v.rows or {}
+    check('boundary-choice-window', v.open == true and #rows == 2 and table.concat(v.ids or {}, ',') == 'B81,B82'
+      and rows[1]:find('B81', 1, true) ~= nil and rows[1]:find('30[.,]1') ~= nil
+      and rows[2]:find('B82', 1, true) ~= nil and rows[2]:find('28[.,]8') ~= nil,
+      'rows=' .. table.concat(rows, ' | '))
+  end)
+  add(3.0, function() pickBase = 'B82' use('register') end, function() ask('boundary-chosen') end)
+  add(1.5, nil, function()
+    local c = camp()
+    check('boundary-choice-made', c.bases['boundary-08'] == 'B82' and c.stage == 'BASEMENT',
+      'base=' .. tostring(c.bases and c.bases['boundary-08']))
+  end)
+  -- BD01: up the stairs to the old boundary, from the boundary stone.
+  add(6.0, function() use('stairs') end, function() ask('boundary') end)
+  add(1.5, nil, function()
+    local r, c = report or {}, camp()
+    check('boundary', r.missionId == boundary.missionId and r.baseId == 'B82' and r.interior == false
+      and r.cellX and r.cellX >= 80 and r.cellX <= 85 and near(r.here, boundary.spawnM, 3.0) and r.phase == 'APPROACH',
+      ('mission=%s base=%s cell=%s,%s phase=%s'):format(tostring(r.missionId), tostring(r.baseId), tostring(r.cellX),
+        tostring(r.cellY), tostring(r.phase)))
+    check('boundary-setting', r.hour and math.abs(r.hour - 12.0) < 0.1 and c.stage == 'MISSION' and c.missionIndex == 8,
+      ('hour=%.2f stage=%s index=%s'):format(r.hour or -1, tostring(c.stage), tostring(c.missionIndex)))
+    shot('boundary')
+    events, accepted, truths = {}, {}, {}
+  end)
+  -- The old boundary from B82 (no creatures on Easy), its contradictions seen
+  -- at the fence's corners.
+  local BB = boundary.baseCandidates[2].markM
+  add(2.0, function() go(BB, point('J03', boundary)) end)
+  add(2.0, function() act() end)
+  add(boundary.base.setupSeconds + 2.0, nil, function() check('boundary-active', events.BASE_ACTIVE ~= nil) end)
+  for _, p in ipairs(boundary.points) do
+    add(2.0, function() go(p.markM, BB) end)
+    add(boundary.rover.dwellSeconds + 2.0, function() act() end, function()
+      check('observe-' .. p.id, accepted[p.id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
+    end)
+  end
+  add(2.0, function() go(BB, point('J03', boundary)) end)
+  add(3.0, function() act() end, function() ask('boundary-report') end)
+  add(1.5, nil, function()
+    local r = report or {}
+    local n = 0
+    for _ in pairs(truths) do n = n + 1 end
+    check('boundary-report', r.missionId == boundary.missionId and r.phase == 'REPORT' and r.completionPct == 100
+      and r.planningStatus == 'unchosen' and r.planningBase == 'B81' and r.goodCount == 3,
+      ('phase=%s planning=%s/%s good=%s'):format(tostring(r.phase), tostring(r.planningStatus),
+        tostring(r.planningBase), tostring(r.goodCount)))
+    check('boundary-truths', n == #boundary.truths.sites, 'seen=' .. n)
+  end)
+  -- BD09: home again once the debrief is closed, the eighth visit, with the
+  -- old lines in the journal.
+  add(6.0, nil, function() ask('home-8') end)
+  add(1.5, nil, function()
+    local r, c, jv = report or {}, camp(), journal()
+    check('home-8', inBasement(r) and c.stage == 'BASEMENT' and c.visits == 8 and c.delivered == 8
+      and c.bases['boundary-08'] == 'B82',
+      ('cell=%s stage=%s visits=%s delivered=%s'):format(tostring(r.cellId), tostring(c.stage), tostring(c.visits),
+        tostring(c.delivered)))
+    check('home-8-lore', has(jv.entries, 'lore.OLD_LINES') and has(jv.entries, 'lore.STATION_RECORDS')
+      and keepsCampaign(jv.entries), 'entries=' .. table.concat(jv.entries, ','))
+    shot('home-8')
+  end)
   -- The refusal's line shows for three seconds (domain/hud.lua): read it
   -- within that.
   add(1.0, function() use('stairs') end, function() ask('no-commission') end)
   add(1.0, nil, function()
     local r, c = report or {}, camp()
     local hv = interfaces.DatumHud.view()
-    check('no-commission', inBasement(r) and c.stage == 'BASEMENT' and c.missionIndex == 7
+    check('no-commission', inBasement(r) and c.stage == 'BASEMENT' and c.missionIndex == 8
       and hv.messageKey == 'basement.none',
       ('stage=%s index=%s message=%s'):format(tostring(c.stage), tostring(c.missionIndex), tostring(hv.messageKey)))
   end)

@@ -94,7 +94,8 @@ jobs:
       # with its truths (C4.3b), home a sixth time with the outsiders' lore,
       # and the monitor station from B72 with its records (C4.5b), home a
       # seventh time with the station's records. About 11 minutes now, so the
-      # limit is 1200 s (C4.5b).
+      # limit is 1200 s (C4.5b). Then the old boundary from B82 with its
+      # contradictions (C4.7b), home an eighth time with the old lines.
       - name: The campaign from a new game to the basement (C1.5)
         run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out campaign-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 600 --campaign
       - name: The basement save loaded again (C1.5)
@@ -206,6 +207,9 @@ jobs:
   # C4.5b: mission 7, the monitor station, from each of its two marks, its
   # records seen at the fence's corners (MS03 to MS06, MS08), and on Medium
   # from B71 with W71 and A71 (MS07).
+  # C4.7b: mission 8, the old boundary, from each of its two marks, its
+  # contradictions seen at the fence's corners (BD03 to BD06, BD08), and on
+  # Medium from B81 with W81 and A81 (BD07).
   quarry:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -275,6 +279,18 @@ jobs:
             locale: pt_BR
           - mission: station
             base: B71
+            level: medium
+            locale: en
+          - mission: boundary
+            base: B81
+            level: easy
+            locale: en
+          - mission: boundary
+            base: B82
+            level: easy
+            locale: pt_BR
+          - mission: boundary
+            base: B81
             level: medium
             locale: en
     steps:
