@@ -51,6 +51,11 @@ E.STATION_ORIGIN = { 593920, 4096, 2048 }
 -- (82, 0), east of the station's cells, as high above the water as the valley.
 E.BOUNDARY_ORIGIN = { 675840, 4096, 2048 }
 
+-- Engine position of the lower quarter's ENU origin (B91's mark, in the
+-- hall's yard, mission 9, specs/breach.md): the middle of exterior cell
+-- (92, 0), east of the boundary's cells, as high above the water as the valley.
+E.BREACH_ORIGIN = { 757760, 4096, 2048 }
+
 -- The origin of each mission frame (a definition's frameId).
 E.ORIGINS = {
   ['relay-valley-enu'] = E.VALLEY_ORIGIN,
@@ -61,6 +66,7 @@ E.ORIGINS = {
   ['orchard-enu'] = E.ORCHARD_ORIGIN,
   ['station-enu'] = E.STATION_ORIGIN,
   ['boundary-enu'] = E.BOUNDARY_ORIGIN,
+  ['breach-enu'] = E.BREACH_ORIGIN,
 }
 
 -- Engine exterior cell size in units.

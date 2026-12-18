@@ -100,9 +100,10 @@ The debrief is a survey report like every mission's. The White Dovers thank the 
 
 ## Ground and engine placement
 
-These are working values, to be confirmed in the engine (C5.3).
+The ground and the props stand in the engine ([C5.3](openmw.md#c53-the-lower-quarter-18-december-2026)); the lights that change during the rescue are C5.4's.
 
-- **Generation.** `tools/gen_breach.py`, written into `content/datum.omwaddon` after the boundary, with B91 at `E.BREACH_ORIGIN`. Every household, the gap and the bridge stand within 175 m of the hall, so the creatures of the breach move whichever corner the Surveyor is at.
+- **Generation.** `tools/gen_breach.py` (seed 9101) writes exterior cells x 90 to 95, y −2 to 3, in the region `lower_quarter`, into `content/datum.omwaddon` after the boundary, with B91 at `E.BREACH_ORIGIN` (757760, 4096, 2048, the middle of cell (92, 0)). Every household, the gap and the bridge stand within 175 m of the hall, so the creatures of the breach move whichever corner the Surveyor is at.
+- **The ground.** The quarter is level by the hall and rises 1 m to the fence (`1·smoothstep(20, 140, e)`), then runs level past it. The ravine cuts 3 m deep between east 143.5 and 148.5 m, so that both ends of the bridge (east 142 and 150 m) stand on 1.5 m of level lip at the quarter's height. The marks, the doors, the fallen post and the bridge's ends stand on level pads; the creatures' nodes and the lane's vertices tilt with the rise.
 - **Time.** The mission runs at 22:00, under a clear night sky.
 - **Props.**
   - The hall with its Carbolife lamps.
@@ -135,5 +136,5 @@ Mission 9 is built in milestone C5 of the [roadmap](roadmap.md#campaign-after-th
 
 - **C5.1 (this spec):** the definition with its `rescue` section and its validation, the texts in both languages and the domain tests (`tests/breach_spec.lua`): the golden and reduction cases, a complete survey with the gap at 10.00 m, the gap, the bridge, the households and the creatures by level, the refusals of a broken rescue, and BR10. Mission 9 is listed in `Campaign.MISSIONS` with `built = false` and its lore entry THE_BREACH.
 - **C5.2 (done):** the rescue in the domain (`domain/rescue.lua`): the fall, the creatures' releases and targets, the households, the end and its failure, the post, the gap's marks and the report waiting for the end, BREACH and HALF, and the debrief's households; tested in `tests/breach_spec.lua` (BR03 to BR09 in the domain).
-- **C5.3:** the lower quarter's ground, props and map in the engine.
+- **C5.3:** the lower quarter's ground, props and map in the engine. **Done.**
 - **C5.4:** the creatures of the breach and the doors in the engine, mission 9 joining the campaign after the old boundary, and the probes for BR01 to BR09.

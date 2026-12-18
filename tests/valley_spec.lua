@@ -242,6 +242,27 @@ describe("the basement and the new game (C1.5)", function()
     assert.are.equal(4, #V.views(bd8))
   end)
 
+  it("puts the lower quarter in its own frame, with its doors, the fallen post and the bridge among its anchors (C5.3)", function()
+    local br9 = require("domain.fixtures.breach_09")
+    local b = V.toEngine(br9.base.markM, br9)
+    assert.are.same(E.BREACH_ORIGIN, b)
+    assert.are.same({ 92, 0 }, { E.cellOf(b) })
+    local seen, n = {}, 0
+    for _, a in ipairs(V.anchors(br9)) do
+      assert.is_nil(seen[a.id], a.id)
+      seen[a.id] = a.enu
+      n = n + 1
+      assert.is_true(V.toEngine(a.enu, br9)[3] > 0, a.id .. " above the water")
+    end
+    -- tools/gen_breach.py anchors() lists the same 29.
+    assert.are.equal(29, n)
+    for _, id in ipairs({ "B91", "R01", "R05", "H91", "H96", "fallenPost", "bridge1", "bridge2",
+                          "spawnNode3", "retreat2", "pathM.3", "laneM.4" }) do
+      assert.is_not_nil(seen[id], id)
+    end
+    assert.are.equal(4, #V.views(br9))
+  end)
+
   it("loads a mission from its chosen base mark, the same table each time (C2.2)", function()
     local C = require("scripts.datum.current")
     local plain = C.load("quarry-03")

@@ -74,6 +74,13 @@ function V.anchors(def)
   if def.truths then
     for _, s in ipairs(def.truths.sites) do add(s.id, s.positionM) end
   end
+  -- The breach mission's rescue (mission 9): the households' doors, the
+  -- fallen post and the bridge's two ends.
+  if def.rescue then
+    for _, h in ipairs(def.rescue.households) do add(h.id, h.doorM) end
+    add('fallenPost', def.rescue.fallenPostM)
+    for k, p in ipairs(def.rescue.bridgeM) do add('bridge' .. k, p) end
+  end
   if lay.rockM then add('rock', lay.rockM.centerM) end
   if lay.brokenMastM then add('mast', lay.brokenMastM) end
   if lay.rejoinM then add('rejoin', lay.rejoinM) end
@@ -165,6 +172,20 @@ function V.views(def)
       { id = 'station-field', at = def.clearing.centerM, towards = p.H03 },
       { id = 'station-crest', at = p.H03, towards = lay.mastM },
       { id = 'station-lab', at = s.S72, towards = lay.labM },
+    }
+  end
+  if def.frameId == 'breach-enu' then
+    -- Mission 9's lower quarter (C5.3): the lane in to the hall's yard, the
+    -- lane east past the houses to the fence, the gap and the bridge from
+    -- R04, and back from the gap over the quarter to the hall.
+    local p = {}
+    for _, pt in ipairs(def.points) do p[pt.id] = pt.markM end
+    local rs = def.rescue
+    return {
+      { id = 'breach-path', at = def.spawnM, towards = lay.hallM },
+      { id = 'breach-lane', at = def.clearing.centerM, towards = rs.fallenPostM },
+      { id = 'breach-gap', at = { p.R04[1] - 12, p.R04[2] - 8, p.R04[3] }, towards = rs.bridgeM[1] },
+      { id = 'breach-quarter', at = rs.bridgeM[2], towards = def.clearing.centerM },
     }
   end
   if def.frameId == 'boundary-enu' then
