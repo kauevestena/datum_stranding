@@ -65,17 +65,18 @@ The pistol's six rounds do 25 each and the facão 12.5 a strike, as everywhere: 
 
 ### The rules for the domain
 
-`domain/duel.lua` will hold the duel's rules, which `domain/mission.lua` calls (C5.6). The engine tells the domain where Kauê is in each update and reports the Surveyor's hits on him (`KAUE_HIT`, with the tool):
+`domain/duel.lua` holds the duel's rules, which `domain/mission.lua` calls (C5.6). The engine tells the domain where Kauê is in each update (`kaue`) and reports the Surveyor's hits on him (`KAUE_HIT`, with the tool as its target):
 
-- **His coming.** The moment the last point of `duel.afterPointIds` is accepted, Kauê comes (`KAUE_CAME`) and the KAUE checkpoint is made.
-- **The jam.** While his shield holds and the Surveyor is within `jamRadiusM` of him, the coverage reading is `JAMMED`: no observation is accepted, and one in progress is interrupted (`DWELL_INTERRUPTED`, cause `jammed`). `KAUE_JAMMED` the first time, with the objective.
-- **His lines.** Within `speakRadiusM`, `KAUE_SPOKE` with the next of `lineIds` every `speakSeconds`, in order, then from the start again.
-- **The shield.** A pistol hit while it holds is blocked (`KAUE_BLOCKED`). A facão hit counts; at the level's `shieldStrikes`, `SHIELD_BROKEN`, then `NAME_SPOKEN`, and the SHIELD checkpoint.
-- **The bash.** The domain says when Kauê bashes: within `bashReachM` while the shield holds, after `windupSeconds`, once per `recoverySeconds`; a dodge in the window escapes it, as a creature's attack.
-- **The wound.** After the break, every hit takes its damage from his health; at none, `KAUE_DOWN`, once.
-- **The account.** `KNEEL` within `kneelReachM` of him once he is down (`ACCOUNT_STARTED`), then `ACCOUNT_ENDED` from the engine when the last page closes: `KAUE_DIED` and the mission's end, `FINALE`.
-- **Checkpoints.** As in the table above. A restore before the break brings him back to his way in, his shield whole and his strikes uncounted; after it, to his hold, the shield broken and his health whole. A save and a load keep everything.
-- **The end.** Mission 10 files no report. `FINALE` ends the campaign: the record keeps the missions delivered and the level, and a load of a save made after it goes to the title screen.
+- **His coming.** The moment the last point of `duel.afterPointIds` is accepted, Kauê comes (`KAUE_CAME`, at `duel.entryM`) and the KAUE checkpoint is made. D03 alone does not bring him.
+- **The jam.** While his shield holds and the Surveyor is within `jamRadiusM` of him, `M.jammed` is true and the RTK panel reads `JAMMED`, with no H/V and no base line: an observation is refused (`JAMMED`, shown as `story.divide.unfinished`), and one in progress is interrupted (`DWELL_INTERRUPTED`, cause `JAMMED`). The first time, `KAUE_JAMMED` and then `DUEL_OBJECTIVE`. The refuge does not keep him off: he is a man, not a creature.
+- **His lines.** Within `speakRadiusM`, until he falls, `KAUE_SPOKE` with the next of `lineIds`: the first at once, then one every `speakSeconds`, in order, then from the start again. The clock stops while the Surveyor is beyond the radius.
+- **The shield.** A pistol hit while it holds is blocked (`KAUE_BLOCKED`). A facão hit counts (`SHIELD_STRUCK`); at the level's `shieldStrikes`, `SHIELD_BROKEN`, `NAME_SPOKEN` and `NAME_ASKED`, the jam ends, and the SHIELD checkpoint is made.
+- **His conduct.** `Du.step` is Kauê's own conduct, which the engine runs for him as it runs a creature's (`domain/creature.lua`). While the shield holds, he walks `approachM`, then closes to `holdM` from the Surveyor, at once if they are within `speakRadiusM`, and holds there. Within `bashReachM` he bashes: after the level's `windupSeconds` the bash lands only if the Surveyor is still within reach, so a dodge escapes it, as a creature's attack; then he steps back to his hold for `recoverySeconds`. Once the shield is broken he never bashes and only backs away to his hold; once down, he does nothing.
+- **The wound.** After the break, every hit takes its tool's damage from his health (`KAUE_WOUNDED`); at none, `KAUE_DOWN`, once. Hits before he comes, after he is down, or with an unknown tool are ignored.
+- **The account.** Once he is down, E within `kneelReachM` of him is `KNEEL` (target `KAUE`): `ACCOUNT_STARTED`, with `accountPages`. `ACCOUNT_ENDED` from the engine when the last page closes: `KAUE_DIED` and `FINALE`. The mission's phase is then `FINALE`: nothing more runs, the RTK panel hides, and `state.finale` keeps the level, the knockouts, the active time and the points measured.
+- **Checkpoints.** As in the table above. A restore before the break brings him back to his way in, his shield whole and his strikes uncounted; after it, to his hold `holdM` off the checkpoint's spawn, the shield broken and his health whole (`KAUE_RESET`, with where and whether broken). A checkpoint made before he came sends him away (`KAUE_WITHDRAWN`). A save and a load keep everything.
+- **The objectives.** The pack's objectives are the base and the points; once he has come, “Defeat Kauê” comes before the points left, done when he is down. There is no submit.
+- **The end.** Mission 10 files no report: E at the base never submits, and a submit is refused (`NO_REPORT`, shown as nothing). `Campaign.finish` after `FINALE` ends the campaign (`CAMPAIGN_ENDED`): the record's stage is `ENDED`, with the missions delivered, the finale and the level, and a load of a save made after it goes to the title screen (C5.9).
 
 ## Ground and engine placement
 
@@ -109,8 +110,8 @@ Unless a row says otherwise, run its check on Medium.
 
 Mission 10 is built in milestone C5 of the [roadmap](roadmap.md#campaign-after-the-slice):
 
-- **C5.5 (this spec):** the definition with its `duel` section and its validation, the texts in both languages and the domain tests (`tests/divide_spec.lua`): the golden and reduction cases, the grades, the duel's data by level, the refusals of a broken duel, and DV10's spoiler rules. Mission 10 is listed in `Campaign.MISSIONS` with `built = false`, last, and no lore entry after it.
-- **C5.6:** the duel in the domain (`domain/duel.lua`): his coming, the jam, his lines, the shield, the bash, the wound, the account and the end, KAUE and SHIELD, and the campaign's end (DV03 to DV09 in the domain).
+- **C5.5 (done):** the definition with its `duel` section and its validation, the texts in both languages and the domain tests (`tests/divide_spec.lua`): the golden and reduction cases, the grades, the duel's data by level, the refusals of a broken duel, and DV10's spoiler rules. Mission 10 is listed in `Campaign.MISSIONS` with `built = false`, last, and no lore entry after it.
+- **C5.6 (done):** the duel in the domain (`domain/duel.lua`): his coming, the jam, his lines, the shield, his conduct and the bash, the wound, the account and the end, KAUE and SHIELD, the objectives and the campaign's end, with their tests in `tests/duel_spec.lua` (DV03 to DV09 in the domain).
 - **C5.7:** the divide's ground, props and map in the engine.
 - **C5.8:** Kauê in the engine, the jam on the RTK panel, the account window, the last frame and the credits, and the probe for DV02 to DV09.
 - **C5.9:** mission 10 joining the campaign after the breach (DV01), and the campaign probe to the end.

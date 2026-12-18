@@ -83,6 +83,7 @@ hud.cause.OUT_OF_RANGE: "out of range"
 hud.cause.LOW_QUALITY: "obstructed"
 hud.cause.INCAPACITATED: "down"
 hud.cause.LOAD: "game loaded"
+hud.cause.JAMMED: "no fix"
 
 # Other HUD messages
 hud.message.dwellInterrupted: "Observation interrupted: {cause}. Retry."

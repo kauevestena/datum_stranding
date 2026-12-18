@@ -8,6 +8,7 @@ local U = require("domain.util")
 local St = require("domain.story")
 local Tr = require("domain.truths")
 local Rs = require("domain.rescue")
+local Du = require("domain.duel")
 
 local M = {}
 
@@ -59,6 +60,7 @@ local function snapshot(state, def, spawn)
     brushCleared = U.deepcopy(state.player.brushCleared),
     spawnM = U.deepcopy(spawn),
     rescue = Rs.snapshot(state.rescue),
+    duel = Du.snapshot(state.duel),
   }
 end
 
@@ -102,6 +104,8 @@ function M.new(def, opts)
     truths = Tr.new(def),
     -- The breach mission's rescue (domain/rescue.lua); nil without one.
     rescue = Rs.new(def),
+    -- The final mission's duel (domain/duel.lua); nil without one.
+    duel = Du.new(def),
   }
   if def.base.permanent then
     state.base.state = "ACTIVE"
@@ -167,11 +171,12 @@ local function activateBase(state, def, events)
   event(events, { type = "CHECKPOINT_CREATED", checkpoint = "ACTIVE_BASE" })
 end
 
--- A special mission's own checkpoints (domain/story.lua, domain/rescue.lua),
+-- A special mission's own checkpoints (domain/story.lua, domain/rescue.lua,
+-- domain/duel.lua),
 -- each made once, the moment it falls due, back in the refuge with
 -- everything so far.
 local function storyCheckpoints(state, def, events)
-  for _, part in ipairs({ { state.story, St }, { state.rescue, Rs } }) do
+  for _, part in ipairs({ { state.story, St }, { state.rescue, Rs }, { state.duel, Du } }) do
     local own, rules = part[1], part[2]
     if own then
       for _, id in ipairs(rules.dueCheckpoints(def, own, state.observations)) do
@@ -275,7 +280,8 @@ end
 -- failed). Health returns to maximum, the epoch increases, clues, the story
 -- so far (domain/story.lua), the truths seen (domain/truths.lua) and
 -- difficulty persist. A rescue goes back to what the checkpoint kept, until
--- it has ended (domain/rescue.lua).
+-- it has ended (domain/rescue.lua), and the duel to what it kept, until Kauê
+-- has fallen (domain/duel.lua).
 function M.restoreCheckpoint(state, def, events)
   events = events or {}
   local cp = state.checkpoint
@@ -293,6 +299,7 @@ function M.restoreCheckpoint(state, def, events)
   state.disarm = nil
   St.interrupt(def, state.story, events, "RESTORE")
   Rs.restore(def, state.rescue, cp.rescue, events)
+  Du.restore(def, state.duel, cp.duel, events)
   if state.difficulty == "survival" then
     selectTraps(state, def)
   else
@@ -321,13 +328,14 @@ end
 --   basement before the stairs take them out: X then stands in for them at
 --   the base mark, and nothing is sighted from there; C4.7b),
 --   breach (the live creatures of the breach the engine holds, id -> X;
---   domain/rescue.lua).
+--   domain/rescue.lua),
+--   kaue (Kauê's position the engine holds, or nil; domain/duel.lua).
 -- Order: incapacity, protection, interruptions, then time completions.
 -- Returns events and the passive coverage reading at X.
 
 function M.update(state, def, input)
   local events = {}
-  if input.paused or state.phase == "REPORT" then return events, nil end
+  if input.paused or state.phase == "REPORT" or state.phase == "FINALE" then return events, nil end
   local dt = T.clampStep(input.dt or 0, def.timing.maxStepSeconds)
   local X = input.X
   state.elapsedActive = state.elapsedActive + dt
@@ -353,6 +361,8 @@ function M.update(state, def, input)
       return events, nil
     end
   end
+  -- The duel: Kauê's jam, his lines (domain/duel.lua).
+  local jammed = state.duel ~= nil and Du.update(def, state.duel, dt, X, input.kaue, events)
 
   -- Traps: out-of-sight sites are set, a trigger is damage this update,
   -- the hunch spots traps.
@@ -394,6 +404,7 @@ function M.update(state, def, input)
     local p = S.findPoint(def, dw.pointId)
     local cause = nil
     if damaged then cause = "DAMAGE"
+    elseif jammed then cause = "JAMMED"
     elseif input.running or input.dodging then cause = "RUNNING"
     elseif input.weaponDrawn then cause = "WEAPON"
     elseif S.dist3(X, p.markM) > def.rover.occupyRadiusM then cause = "LEFT_TOLERANCE"
@@ -414,6 +425,7 @@ function M.update(state, def, input)
         if T.isComplete(dw.elapsed, def.rover.dwellSeconds, def.timing.completionEpsilonSeconds) then
           commitObservation(state, def, events)
           if state.rescue then Rs.afterObservation(def, state.rescue, state.observations, events) end
+          if state.duel then Du.afterObservation(def, state.duel, state.observations, events) end
           storyCheckpoints(state, def, events)
         end
       end
@@ -461,6 +473,12 @@ function M.update(state, def, input)
   return events, coverage
 end
 
+-- Whether Kauê's shield jams the RTK solution now (domain/duel.lua): the
+-- RTK panel reads JAMMED (domain/hud.lua H.rtkPanel).
+function M.jammed(state)
+  return state.duel ~= nil and state.duel.jamming == true
+end
+
 -- The nearest required point within the target radius, or nil.
 local function targetPoint(def, X)
   local best, bestD = nil, nil
@@ -478,8 +496,10 @@ end
 -- and Submit after; a command that cannot succeed there returns its reason,
 -- never another action. After a valid submission the survey is over and E is
 -- the native activation again.
-function M.surveyAction(state, def, X)
-  if state.phase == "REPORT" then return nil end
+function M.surveyAction(state, def, X, kaueX)
+  if state.phase == "REPORT" or state.phase == "FINALE" then return nil end
+  -- C5.6: once Kauê is down, E by him kneels (domain/duel.lua).
+  if state.duel and Du.kneelAt(def, state.duel, X, kaueX) then return "KNEEL", "KAUE" end
   -- C5.4: during the breach's rescue, E at a door brings its household out.
   local door = state.rescue and Rs.doorAt(def, state.rescue, X)
   if door then return "SAVE_HOUSEHOLD", door end
@@ -489,6 +509,8 @@ function M.surveyAction(state, def, X)
   if p and (not atBase or S.dist3(X, p.markM) < dB) then return "OBSERVE", p.id end
   if not atBase then return nil end
   if state.base.state == "CARRIED" then return "INSTALL", def.base.id end
+  -- The final mission files no report (specs/divide.md#the-rules-for-the-domain).
+  if state.duel then return nil end
   return "SUBMIT", def.base.id
 end
 
@@ -501,6 +523,8 @@ function M.observeReason(state, def, ctx)
   if state.observations[p.id] then return "ALREADY_RECORDED", p end
   -- The breach's gap waits for the rescue (domain/rescue.lua).
   if state.rescue and Rs.waits(def, state.rescue, p.id) then return "RESCUE_UNFINISHED", p end
+  -- No observation while Kauê's shield jams the solution (domain/duel.lua).
+  if M.jammed(state) then return "JAMMED", p end
   if ctx.weaponDrawn then return "HANDS_BUSY", p end
   if ctx.running or ctx.dodging then return "RUNNING", p end
   if S.dist3(ctx.X, p.markM) > def.rover.occupyRadiusM then return "OUTSIDE_TOLERANCE", p end
@@ -621,6 +645,7 @@ function M.command(state, def, cmd, ctx)
   elseif cmd.action == "SUBMIT" then
     if ctx.incapacitated then return { ok = false, reason = "INCAPACITATED", events = events } end
     if state.phase == "REPORT" then return { ok = false, reason = "ALREADY_SUBMITTED", events = events } end
+    if state.duel then return { ok = false, reason = "NO_REPORT", events = events } end
     if not ACCEPTED_PHASES[state.phase] then return { ok = false, reason = "WRONG_PHASE", events = events } end
     if S.dist3(X, def.base.markM) > def.base.submitRadiusM then
       return { ok = false, reason = "SUBMIT_WRONG_PLACE", events = events }
@@ -684,6 +709,36 @@ function M.command(state, def, cmd, ctx)
     -- The engine reports a creature of the breach defeated.
     if not state.rescue then return { ok = false, reason = "NO_TARGET", ignored = true, events = events } end
     local ok, reason = Rs.defeat(def, state.rescue, cmd.targetId, events)
+    return { ok = ok, reason = reason, ignored = not ok or nil, events = events }
+
+  elseif cmd.action == "KAUE_HIT" then
+    -- The engine reports a hit on Kauê, with the tool as its target
+    -- (domain/duel.lua).
+    if not state.duel then return { ok = false, reason = "NO_TARGET", ignored = true, events = events } end
+    local ok, reason = Du.hit(def, state.duel, state.difficulty, cmd.targetId, events)
+    if ok then storyCheckpoints(state, def, events) end
+    return { ok = ok, reason = reason, ignored = not ok or nil, events = events }
+
+  elseif cmd.action == "KNEEL" then
+    -- E by Kauê once he is down. ctx.kaue: his position.
+    if not state.duel then return { ok = false, reason = "NO_TARGET", events = events } end
+    if ctx.incapacitated then return { ok = false, reason = "INCAPACITATED", events = events } end
+    local ok, reason = Du.kneel(def, state.duel, X, ctx.kaue, events)
+    if ok then state.dwell = nil end
+    return { ok = ok, reason = reason, events = events }
+
+  elseif cmd.action == "ACCOUNT_ENDED" then
+    -- The engine reports the account's last page closed: the game's end.
+    if not state.duel then return { ok = false, reason = "NO_TARGET", ignored = true, events = events } end
+    local ok, reason = Du.accountEnded(def, state.duel, events)
+    if ok then
+      state.dwell = nil
+      state.phase = "FINALE"
+      state.progression = true
+      state.finale = { missionId = def.missionId, difficulty = state.difficulty, incapacitations = state.incapacitations,
+                       activeSeconds = state.elapsedActive, observations = state.observationCount,
+                       protagonist = state.protagonist, duel = Du.summary(def, state.duel) }
+    end
     return { ok = ok, reason = reason, ignored = not ok or nil, events = events }
 
   elseif cmd.action == "DISARM" then

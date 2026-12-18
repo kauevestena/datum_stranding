@@ -82,6 +82,7 @@ hud.cause.OUT_OF_RANGE: "fora do alcance"
 hud.cause.LOW_QUALITY: "obstrução"
 hud.cause.INCAPACITATED: "queda"
 hud.cause.LOAD: "jogo carregado"
+hud.cause.JAMMED: "sem fixa"
 
 # Outras mensagens
 hud.message.dwellInterrupted: "Observação interrompida: {cause}. Tente de novo."

@@ -91,7 +91,9 @@ C.LORE = {
   ["divide-10"] = {},
 }
 
-C.STAGES = { MISSION = true, BASEMENT = true }
+-- ENDED: the final mission's account is over, and the campaign with it
+-- (C.finish); a load of it goes to the title screen.
+C.STAGES = { MISSION = true, BASEMENT = true, ENDED = true }
 
 local function indexOf(missionId)
   for i, m in ipairs(C.MISSIONS) do
@@ -220,6 +222,29 @@ function C.deliver(camp, state)
     { type = "BASEMENT_ENTERED", visit = camp.visits, missionId = current.id },
     { type = "LORE_REVEALED", ids = revealed },
   } }
+end
+
+-- The end of the final mission (specs/divide.md): once Kauê's account is
+-- over (the mission's FINALE phase), the campaign ends. It files no report;
+-- the record keeps the missions delivered, the finale and the level. A
+-- repeat is refused.
+function C.finish(camp, state)
+  local current = C.current(camp)
+  if camp.stage ~= "MISSION" then return { ok = false, reason = "ALREADY_DELIVERED", events = {} } end
+  if type(state) ~= "table" or state.missionId ~= current.id then
+    return { ok = false, reason = "WRONG_MISSION", events = {} }
+  end
+  if state.phase ~= "FINALE" or not state.finale then return { ok = false, reason = "NOT_COMPLETE", events = {} } end
+  camp.completed[#camp.completed + 1] = {
+    missionId = current.id,
+    finale = U.deepcopy(state.finale),
+    difficulty = state.difficulty,
+    incapacitations = state.incapacitations,
+  }
+  camp.difficulty = state.difficulty
+  camp.protagonist = camp.protagonist or state.protagonist
+  camp.stage = "ENDED"
+  return { ok = true, events = { { type = "CAMPAIGN_ENDED", missionId = current.id, missions = #camp.completed } } }
 end
 
 -- Whether filing the current mission's report takes the Surveyor home to

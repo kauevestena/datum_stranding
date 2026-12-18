@@ -29,6 +29,8 @@ domain/                 pure rules, no openmw.* requires
                         the story's own checkpoints
   rescue.lua            the breach mission's rescue (mission 9): the fall, the creatures of the breach by level,
                         the households saved or lost, the end or its failure, and the rescue's own checkpoints
+  duel.lua              the final mission's duel (mission 10): Kauê's coming, the jam, his lines, the shield, his
+                        conduct and bash, the wound, the account, the duel's own checkpoints and the game's end
   truths.lua            a truth mission's sites (missions 6 to 8): each seen once within its sight radius, kept over
                         a restore and a load, in the journal after the clues, and the debrief's last line
   validate.lua          mission content validation (N07)

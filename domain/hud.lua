@@ -24,6 +24,15 @@ local STORY_MESSAGES = { STORY_UNFINISHED = "unfinished", NO_DRIVE = "noDrive" }
 -- The breach mission's reasons (domain/rescue.lua): story.<kind>.<name>.
 local RESCUE_MESSAGES = { RESCUE_UNFINISHED = "unfinished", CREATURE_AT_DOOR = "hud.door" }
 
+-- The final mission's reasons (domain/duel.lua): story.<kind>.<name>.
+local DUEL_MESSAGES = { JAMMED = "unfinished" }
+
+-- The duel's events: story.<kind>.hud.<name>; his lines are
+-- story.<kind>.hud.kaue.<lineId>.
+local DUEL_EVENTS = { KAUE_CAME = "approach", KAUE_JAMMED = "jammed", DUEL_OBJECTIVE = "objective",
+                      KAUE_BLOCKED = "blocked", SHIELD_BROKEN = "shield", NAME_SPOKEN = "name",
+                      NAME_ASKED = "ask", KAUE_DOWN = "down" }
+
 -- The rescue's events, in the Surveyor's words: story.<kind>.hud.<name>.
 local RESCUE_EVENTS = { BREACH_STARTED = "started", BREACH_SIGHTED = "sighted", HOUSEHOLD_SAVED = "rescued",
                         HOUSEHOLD_LOST = "lost", RESCUE_FAILED = "failed", RESCUE_ENDED = "guards" }
@@ -47,6 +56,9 @@ function H.commandMessage(def, result)
   end
   if RESCUE_MESSAGES[result.reason] and def.rescue then
     return "story." .. def.rescue.kind .. "." .. RESCUE_MESSAGES[result.reason], {}
+  end
+  if DUEL_MESSAGES[result.reason] and def.duel then
+    return "story." .. def.duel.kind .. "." .. DUEL_MESSAGES[result.reason], {}
   end
   local key = COMMAND_MESSAGES[result.reason]
   if key then
@@ -76,6 +88,9 @@ function H.eventMessage(e)
   if e.type == "TRUTH_SEEN" then return "story.truth." .. e.siteId .. ".seen", {} end
   -- The breach's rescue (domain/rescue.lua).
   if RESCUE_EVENTS[e.type] and e.rescue then return "story." .. e.rescue .. ".hud." .. RESCUE_EVENTS[e.type], {} end
+  -- The final mission's duel (domain/duel.lua).
+  if e.type == "KAUE_SPOKE" and e.duel then return "story." .. e.duel .. ".hud.kaue." .. e.lineId, {} end
+  if DUEL_EVENTS[e.type] and e.duel then return "story." .. e.duel .. ".hud." .. DUEL_EVENTS[e.type], {} end
   if e.type == "CHECKPOINT_RESTORED" then
     return "hud.message.checkpointRestored." .. e.checkpoint, { n = e.lost or 0 }
   end
@@ -130,7 +145,7 @@ local RTK = {
 H.RTK = RTK
 
 function H.rtkPanel(state, def, coverage, jammed)
-  if state.phase == "REPORT" or not coverage then return nil end
+  if state.phase == "REPORT" or state.phase == "FINALE" or not coverage then return nil end
   local status = jammed and "JAMMED" or coverage.status
   local r = RTK[status]
   local panel = { status = status, icon = r.icon, key = r.key, args = {} }
