@@ -221,6 +221,27 @@ describe("the basement and the new game (C1.5)", function()
     assert.are.equal(4, #V.views(st7))
   end)
 
+  it("puts the old boundary in its own frame, with its candidates, sites and lane among its anchors (C4.7a)", function()
+    local bd8 = require("domain.fixtures.boundary_08")
+    local b = V.toEngine(bd8.base.markM, bd8)
+    assert.are.same(E.BOUNDARY_ORIGIN, b)
+    assert.are.same({ 82, 0 }, { E.cellOf(b) })
+    local seen, n = {}, 0
+    for _, a in ipairs(V.anchors(bd8)) do
+      assert.is_nil(seen[a.id], a.id)
+      seen[a.id] = a.enu
+      n = n + 1
+      assert.is_true(V.toEngine(a.enu, bd8)[3] > 0, a.id .. " above the water")
+    end
+    -- tools/gen_boundary.py anchors() lists the same 51.
+    assert.are.equal(51, n)
+    for _, id in ipairs({ "B81", "B82", "J01", "J05", "K81", "K82", "S81", "S83", "T88", "A81.1", "W82.3",
+                          "spawnNode4", "retreat3", "pathM.3", "laneM.5" }) do
+      assert.is_not_nil(seen[id], id)
+    end
+    assert.are.equal(4, #V.views(bd8))
+  end)
+
   it("loads a mission from its chosen base mark, the same table each time (C2.2)", function()
     local C = require("scripts.datum.current")
     local plain = C.load("quarry-03")

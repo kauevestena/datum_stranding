@@ -8,7 +8,7 @@ local V = {}
 -- The creature species a patrol may name (specs/quarry.md#crooked-winged-mutants).
 V.SPECIES = { ["mutant-ant"] = true, ["winged-mutant"] = true }
 -- The truths a truth mission may show (specs/world-and-story.md#campaign).
-V.TRUTHS = { outsiders = true, waking = true }
+V.TRUTHS = { outsiders = true, waking = true, contradictions = true }
 
 local function isFinite(x) return type(x) == "number" and x == x and x ~= math.huge and x ~= -math.huge end
 

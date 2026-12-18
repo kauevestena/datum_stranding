@@ -605,6 +605,7 @@ grep -q 'DATUM_TERRAIN_FLATS ok=true' "$log" || { echo "FLATS TERRAIN CHECK FAIL
 grep -q 'DATUM_TERRAIN_WATCHPOST ok=true' "$log" || { echo "WATCHPOST TERRAIN CHECK FAILED"; status=1; }
 grep -q 'DATUM_TERRAIN_ORCHARD ok=true' "$log" || { echo "ORCHARD TERRAIN CHECK FAILED"; status=1; }
 grep -q 'DATUM_TERRAIN_STATION ok=true' "$log" || { echo "STATION TERRAIN CHECK FAILED"; status=1; }
+grep -q 'DATUM_TERRAIN_BOUNDARY ok=true' "$log" || { echo "BOUNDARY TERRAIN CHECK FAILED"; status=1; }
 grep -q 'DATUM_SPAWN ok=true' "$log" || { echo "NEW GAME DID NOT START AT THE ENTRY SPAWN"; status=1; }
 grep -q 'DATUM_PROBE .*weather=foggy hour=17\.5' "$log" || { echo "NOT A FOGGY LATE AFTERNOON"; status=1; }
 grep -q 'DATUM_PROBE .*thirdPerson=true shoulder=true ' "$log" || { echo "THE GAME DID NOT START IN THIRD PERSON OVER THE SHOULDER"; status=1; }

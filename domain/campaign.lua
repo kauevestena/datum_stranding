@@ -50,6 +50,10 @@ C.MISSIONS = {
     briefingKeys = { "story.briefing.greeting", "story.station.briefing.body" },
     texts = { reportTitleKey = "report.station.title", closingKey = "story.station.closing",
               truthKey = "report.station.truth" } },
+  { id = "boundary-08", number = 8, fixture = "boundary_08", nameKey = "mission.boundary.name", built = false,
+    briefingKeys = { "story.briefing.greeting", "story.boundary.briefing.body" },
+    texts = { reportTitleKey = "report.boundary.title", closingKey = "story.boundary.closing",
+              truthKey = "report.boundary.truth" } },
 }
 
 -- What the basement visit after each mission reveals, in journal order
@@ -64,6 +68,7 @@ C.LORE = {
   ["watchpost-05"] = { "FLASH_DRIVE" },
   ["orchard-06"] = { "OUTSIDERS" },
   ["station-07"] = { "STATION_RECORDS" },
+  ["boundary-08"] = { "OLD_LINES" },
 }
 
 C.STAGES = { MISSION = true, BASEMENT = true }
