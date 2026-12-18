@@ -82,7 +82,19 @@ LAMP_RADIUS_M, LAMP_RGB, LAMP_HEIGHT_M = 9.0, (226, 240, 190), 3.2
 # The quarter's own statics (their meshes are built here). The pear row's
 # trees are the orchard's (ds_fruit_tree, tools/gen_orchard.py defines it).
 STATICS = ("ds_br_hall", "ds_br_house", "ds_br_fence", "ds_br_fallen", "ds_br_chalk", "ds_br_bridge",
-           "ds_br_lamppost")
+           "ds_br_lamppost", "ds_br_cart")
+
+# C5.4: what the rescue switches on and off (scripts/datum/breach.lua). The
+# gap's own bays and glow, standing until the fence falls, under records of
+# their own so the script can tell them from the rest of the fence; the
+# fallen and chalked posts, there from the fall; and the guards' cart and
+# two lamps at the gap, from the rescue's end.
+GAP_FENCE = "ds_br_gap_fence"       # the fence bay's mesh
+GAP_GLOW = "ds_br_gap_glow"         # the glow's light
+GUARD_LAMP = "ds_br_guard_lamp"     # the lamp post's mesh
+GUARD_LIGHT = "ds_br_guard_light"   # the yard lamps' light
+GUARD_LAMPS_EN = ((-5.0, -7.0), (-5.0, 7.0))   # east and north of the gap's middle
+GUARD_CART_EN = (-4.0, 0.0)
 HOUSE_DEPTH_M = 5.0        # a house stands behind its door, HOUSE_DEPTH_M deep
 
 
@@ -353,6 +365,19 @@ class Breach:
             out.append((e, n))
         return out
 
+    def gap_bays(self):
+        """(east, north) of the bays that fill the gap until the fence falls."""
+        (e0, n0), (e1, n1) = self.fx["layout"]["fenceEN"]
+        length = math.sqrt((e1 - e0) ** 2 + (n1 - n0) ** 2)
+        bays = math.ceil(length / FENCE_BAY_M)
+        out = []
+        for k in range(bays):
+            t = (k + 0.5) / bays
+            e, n = e0 + (e1 - e0) * t, n0 + (n1 - n0) * t
+            if self.in_gap(n, FENCE_BAY_M / 2.0):
+                out.append((e, n))
+        return out
+
     def glows(self):
         """(east, north) of each Carbolife glow along the fence, none in the gap."""
         (e0, n0), (e1, n1) = self.fx["layout"]["fenceEN"]
@@ -410,9 +435,19 @@ class Breach:
             out.append(("ds_br_fence", self._on_ground(e, n), 0.0, 1.0))
         for e, n in self.glows():
             out.append((GLOW_LIGHT, [e, n, self.ground_m(e, n) + GLOW_HEIGHT_M], 0.0, 1.0))
-        # The gap: the fallen posts and the tools, and the chalked post.
+        # The gap: its own bays and glow until the fall (C5.4), the fallen
+        # posts and the tools, and the chalked post.
         (ge0, gn0), (ge1, gn1) = rs["breachEndsEN"]
         ge, gn = (ge0 + ge1) / 2.0, (gn0 + gn1) / 2.0
+        for e, n in self.gap_bays():
+            out.append((GAP_FENCE, self._on_ground(e, n), 0.0, 1.0))
+        out.append((GAP_GLOW, [ge - 0.3, gn, self.ground_m(ge - 0.3, gn) + GLOW_HEIGHT_M], 0.0, 1.0))
+        # The guards' lamps and cart, from the rescue's end (C5.4).
+        for de, dn in GUARD_LAMPS_EN:
+            e, n = ge + de, gn + dn
+            out.append((GUARD_LAMP, self._on_ground(e, n), 0.0, 1.0))
+            out.append((GUARD_LIGHT, [e, n, self.ground_m(e, n) + LAMP_HEIGHT_M], 0.0, 1.0))
+        out.append(("ds_br_cart", self._on_ground(ge + GUARD_CART_EN[0], gn + GUARD_CART_EN[1]), 15.0, 1.0))
         out.append(("ds_br_fallen", [ge + 0.6, gn, self.ground_m(ge + 0.6, gn)], 0.0, 1.0))
         p = rs["fallenPostM"]
         out.append(("ds_br_chalk", self._on_ground(p[0], p[1]), 20.0, 1.0))
@@ -488,7 +523,11 @@ class Breach:
         """The quarter's statics and lights, the region, cells and land records,
         and the number of references used."""
         recs = [esm3.stat(sid, model_path(sid)) for sid in STATICS]
+        recs.append(esm3.stat(GAP_FENCE, model_path("ds_br_fence")))
+        recs.append(esm3.stat(GUARD_LAMP, model_path("ds_br_lamppost")))
         recs.append(esm3.ligh(GLOW_LIGHT, int(GLOW_RADIUS_M * self.u), GLOW_RGB))
+        recs.append(esm3.ligh(GAP_GLOW, int(GLOW_RADIUS_M * self.u), GLOW_RGB))
+        recs.append(esm3.ligh(GUARD_LIGHT, int(LAMP_RADIUS_M * self.u), LAMP_RGB))
         recs.append(esm3.ligh(WINDOW_LIGHT, int(WINDOW_RADIUS_M * self.u), WINDOW_RGB))
         recs.append(esm3.ligh(LAMP_LIGHT, int(LAMP_RADIUS_M * self.u), LAMP_RGB))
         recs.append(esm3.regn(REGION, [100, 0, 0, 0, 0, 0, 0, 0, 0, 0], (92, 100, 96)))
@@ -736,8 +775,29 @@ def lamppost():
     return m
 
 
+def cart():
+    """The guards' handcart, dragged up to the gap at the rescue's end: a
+    plank bed on two wheels, its shafts on the ground, posts and wire on it.
+    It blocks nothing: its only collision is a small box underground (a mesh
+    with no collision node collides with its whole shape)."""
+    m = mk.Mesh()
+    m.merge_collision_box((-0.05, -0.05, -1.2), (0.05, 0.05, -1.1))
+    m.box("wood", (-0.7, -1.1, 0.55), (0.7, 1.1, 0.65), tile=0.8, collide=False)             # the bed
+    for x in (-0.7, 0.62):
+        m.box("deadwood", (x, -1.1, 0.65), (x + 0.08, 1.1, 0.95), tile=0.6, collide=False)   # its sides
+    for x in (-0.82, 0.74):
+        m.cylinder("rust", 0.45, -0.04, 0.04, mk.Transform(at=(x, 0.0, 0.45), tilt=90.0, yaw=90.0), segments=12,
+                   tile=0.4, collide=False)                                                   # the wheels
+    for x in (-0.5, 0.42):
+        m.box("deadwood", (x, 1.1, 0.0), (x + 0.08, 2.6, 0.08), mk.Transform(tilt=-12.0), tile=0.6, collide=False)
+    for k in range(3):
+        m.box("concrete", (-0.5 + 0.35 * k, -1.0, 0.65), (-0.36 + 0.35 * k, 1.0, 0.79), tile=0.5, collide=False)
+    m.box("rust", (-0.3, -0.6, 0.79), (0.3, 0.2, 0.95), tile=0.4, collide=False)              # a coil of wire
+    return m
+
+
 MESHES = {"ds_br_hall": hall, "ds_br_house": house, "ds_br_fence": fence, "ds_br_fallen": fallen,
-          "ds_br_chalk": chalk, "ds_br_bridge": bridge, "ds_br_lamppost": lamppost}
+          "ds_br_chalk": chalk, "ds_br_bridge": bridge, "ds_br_lamppost": lamppost, "ds_br_cart": cart}
 
 
 def model_path(model_id):

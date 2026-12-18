@@ -1215,7 +1215,48 @@ Mission 9's ground ([the breach](breach.md#ground-and-engine-placement)) is gene
   - the quarter from the bridge's west end, over the gap's fallen posts.
 
   The views run at the probe's own hour, so they show daylight rather than the mission's night, and the HUD is still Relay Valley's mission. The full probe is otherwise unchanged: EXIT 0.
-- **Not yet.** The gap stands open from the start: closing it until the fence falls, the windows going dark for a lost household, the guards' cart and lamps, the creatures of the breach and the doors in the engine are C5.4's. Mission 9 is still listed with `built = false`.
+- **Not yet.** The gap stands open from the start: closing it until the fence falls, the windows going dark for a lost household, the guards' cart and lamps, the creatures of the breach and the doors in the engine are C5.4's ([C5.4a](#c54a-into-the-breach-18-december-2026)). Mission 9 is still listed with `built = false`.
+
+## C5.4a Into the breach (18 December 2026)
+
+Mission 9's rescue ([the breach](breach.md#ground-and-engine-placement)) runs in the engine on Medium, from the commission's mark to the debrief, in the new breach probe (`tools/omw_probe.sh --breach B91`, `specs/probe/breach.omwscripts`), which CI runs beside the other missions' probes. Mission 9 is still listed with `built = false`: it joins the campaign in C5.4b.
+
+- **The creatures of the breach.** Each is a raider (`domain/creature.lua`, mode `raid`), not a patrol:
+  - **Release.** `scripts/datum/encounter.lua` places it at the bridge's far end at its release time, facing the bridge, and sends it the door that `Rs.target` gives it whenever that changes.
+  - **Raid.** A raider walks at patrol speed towards that door, or towards the Surveyor when it has none. `C.breachWay` routes every goal across the fence: inside the fence, by way of the gap's inner side; past it, by way of the bridge's two ends. The routing is stateless, from the creature's position and its goal, so a reload or a restore needs nothing more.
+  - **Pursuit.** Seeing the Surveyor, a raider pursues and attacks as any creature does. Losing them, it searches, then raids again.
+  - **Restores and the end.** A restore withdraws the raiders not yet defeated. The rescue's end retires the living: each is dismissed, and removed as soon as the Surveyor cannot see it.
+  - **Defeats.** Each defeat is reported to the domain as `BREACH_DOWN`.
+
+  In 3,800 samples of the creatures' positions in the run, none stood in the ravine off the bridge or crossed the fence outside the gap.
+- **The doors.** E within the rover's target radius of an unsaved door saves its household (`Rs.doorAt`), before any mark. With a creature within 8 m it is refused (`CREATURE_AT_DOOR`).
+- **The props** (`scripts/datum/breach.lua`, global) follow the rescue. They are found in the gap's and the houses' cells, since a disabled object never becomes active again, and are switched only in mission 9:
+  - the gap's own four fence bays and their glow stand until the fall;
+  - the fallen and chalked posts appear from the fall;
+  - the guards' cart and two lamps appear from the end;
+  - each house's window light stays lit until its household is lost.
+
+  The probe counts them at each stage:
+  - before the fall: fence 5 of 5, fallen 0, guards 0, windows 6;
+  - after the fall: fence 0, fallen 2;
+  - after two losses: windows 4, and all 6 again after the restore;
+  - at the end: guards 5, windows 5.
+
+  Four new records (`ds_br_gap_fence`, `ds_br_gap_glow`, `ds_br_guard_lamp`, `ds_br_guard_light`) reuse C5.3's meshes. One new mesh, `ds_br_cart`, collides nowhere: its only collision box is under the ground, so a creature walks through it rather than being held at the gap.
+- **The HUD.** An event line now also waits while story lines are queued, so a batch keeps its order. The rescue's failure (`story.breach.hud.failed`) is shown before the restore it causes, rather than three seconds after it.
+- **The probe** (`DATUM_BR`, Medium, 22:00). Its checks, all passing:
+  - **The night and the strip.** Mission 9 starts in cell (92, 0) at 22:00 with no creature in the quarter. R01 to R03 are measured from B91.
+  - **The fall.** Accepting R03 brings down the fence at the gap, gives the HUD line and makes the BREACH checkpoint. R04 and R05 are refused until the end, and the fallen post is sighted once.
+  - **The first creature.** A91 is released at the bridge's far end (149.1, 10.1).
+  - **The checkpoints.** A knockout after BREACH and again after HALF restores the hall's yard, with its points, its households and no creature.
+  - **Too many lost.** Three households lost by placing creatures at their doors fail the rescue and restore HALF. The failure keeps three saved, none lost and every lamp lit.
+  - **Refused at a door.** E is refused at a door with a creature beside it.
+  - **Lost by walking.** A household is lost to a creature that walked to it: H92, by A94. Its lamp goes out.
+  - **The end.** The live creatures are shot, the remaining households saved, and the rescue ends with five saved and one lost. The guards stand at the gap and A93, released after the shots, is retired.
+  - **The gap.** R04 and R05 are GOOD, with the gap 10.00 m; R03 is USABLE and the others GOOD.
+  - **The debrief.** It reports five households of six and ends on the Surveyor's own line.
+
+  `DATUM_BR done ok=true level=medium`, EXIT 0 ([contact sheet](evidence/c5/breach-run.jpg)).
 
 ## Candidate interfaces and required proofs
 

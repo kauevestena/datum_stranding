@@ -178,10 +178,13 @@ local function show(key, args)
   dirty = true
 end
 -- A story line (the last body, then its drive) waits for the story line
--- on screen to be read, instead of replacing it.
+-- on screen to be read, instead of replacing it. Any event line waits while
+-- story lines do (C5.4a), so a batch keeps its order: the breach's failure
+-- before the restore it causes.
 local function isStory(key) return key ~= nil and key:sub(1, 6) == 'story.' end
 local function showEvent(key, args)
-  if isStory(key) and isStory(message.key) and message.left > 0 then
+  if not key then return end
+  if #storyQueue > 0 or (isStory(key) and isStory(message.key) and message.left > 0) then
     storyQueue[#storyQueue + 1] = { key = key, args = args }
     return
   end
