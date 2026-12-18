@@ -414,6 +414,68 @@ local function wingedSteps(steps)
   table.insert(steps, { dur = 0.1, start = function() cmd('report') end })
   table.insert(steps, { dur = 0.5, start = function() cmd('remove') end })
 end
+-- C5.8a: Kauê's figure on the divide, east of B101: with his shield, idle,
+-- close up, walking, backing away facing the Surveyor, talking over a walk,
+-- the bash and the flinch; then without it, its halves on the ground,
+-- pleading and fallen (probe_kaue.lua: DATUM_KAUE_FIG).
+local function kaueSteps(steps)
+  local dv = require('domain.fixtures.divide_10')
+  local b = dv.base.markM
+  local stand = { b[1] - 1.0, b[2], b[3] }
+  local at = { b[1] + 4.5, b[2] + 1.6, b[3] }
+  local side = { at[1] + 1.0, at[2] + 7.0, at[3] }
+  local standE, atE, sideE = V.toEngine(stand, dv), V.toEngine(at, dv), V.toEngine(side, dv)
+  local near = { at[1] - 3.0, at[2] - 0.8, at[3] }
+  local nearE = V.toEngine(near, dv)
+  local function cmd(name, extra)
+    local e = extra or {}
+    e.cmd = name
+    core.sendGlobalEvent('DatumAnt', e)
+  end
+  local function shotAfter(name, delay)
+    return function(st)
+      if not st.shot and t - stepStart > delay then st.shot = true print('DATUM_SHOT ' .. name) end
+    end
+  end
+  local function home() teleportTo({ standE[1], standE[2], standE[3] + 100 }, true, V.yawTowards(stand, at)) end
+  local function spawn(record)
+    cmd('spawn', { x = atE[1], y = atE[2], z = atE[3] + 50, yaw = V.yawTowards(at, stand), record = record,
+                   script = 'scripts/probe_kaue.lua' })
+  end
+  table.insert(steps, { dur = 1.5, start = function() home() spawn('ds_kaue') end })
+  table.insert(steps, { dur = 3.0, tick = shotAfter('kaue-guard', 2.0), start = function() cmd('idle') end })
+  table.insert(steps, { dur = 3.0, tick = shotAfter('kaue-close', 2.0), start = function()
+      teleportTo({ nearE[1], nearE[2], nearE[3] + 100 }, true, V.yawTowards(near, at) - math.rad(18))
+    end })
+  table.insert(steps, { dur = 0.5, start = function() cmd('report') home() end })
+  table.insert(steps, { dur = 6.0, tick = shotAfter('kaue-walk', 2.5),
+    start = function() cmd('walk', { x = sideE[1], y = sideE[2], z = sideE[3] }) end })
+  table.insert(steps, { dur = 0.1, start = function() cmd('report') end })
+  table.insert(steps, { dur = 3.5, start = function() cmd('back') end })
+  table.insert(steps, { dur = 0.1, start = function() cmd('report') end })
+  table.insert(steps, { dur = 3.5, tick = shotAfter('kaue-talk', 1.2), start = function() cmd('talk', { speed = 0.6 }) end })
+  table.insert(steps, { dur = 0.1, start = function() cmd('report') end })
+  -- The bash and the flinch at a quarter speed: each screenshot lands half a
+  -- second or more after its DATUM_SHOT (C2.4).
+  table.insert(steps, { dur = 4.6, tick = shotAfter('kaue-bash', 1.7), start = function() cmd('bash', { speed = 0.25 }) end })
+  table.insert(steps, { dur = 0.1, start = function() cmd('report') end })
+  table.insert(steps, { dur = 2.6, tick = shotAfter('kaue-flinch', 0.1), start = function() cmd('hit', { speed = 0.25 }) end })
+  table.insert(steps, { dur = 0.1, start = function() cmd('report') end })
+  -- The shield broken: the bare figure in his place, its halves at his feet.
+  table.insert(steps, { dur = 1.5, start = function()
+      cmd('remove')
+      home()
+      spawn('ds_kaue_bare')
+      local h = V.toEngine({ at[1] - 1.2, at[2] - 0.9, at[3] }, dv)
+      cmd('prop', { record = 'ds_dv_shield_broken', x = h[1], y = h[2], z = h[3] + 20, yaw = 0.4 })
+    end })
+  table.insert(steps, { dur = 3.0, tick = shotAfter('kaue-bare', 2.0), start = function() cmd('idle') end })
+  table.insert(steps, { dur = 3.5, tick = shotAfter('kaue-plead', 1.2), start = function() cmd('talk', { speed = 0.6 }) end })
+  table.insert(steps, { dur = 0.1, start = function() cmd('report') end })
+  table.insert(steps, { dur = 4.0, tick = shotAfter('kaue-fallen', 3.0), start = function() cmd('die') end })
+  table.insert(steps, { dur = 0.1, start = function() cmd('report') end })
+  table.insert(steps, { dur = 0.5, start = function() cmd('remove') end })
+end
 -- M0b.1: the encounter. Runtime population across levels, then C1 on
 -- Medium: pursuit at the raised speed and a strike, a retreat when the player
 -- reaches the refuge, a stop at the tolerance edge, and the refuge's damage
@@ -1977,6 +2039,7 @@ end
 collisionSteps(STEPS)
 antSteps(STEPS)
 wingedSteps(STEPS)
+kaueSteps(STEPS)
 kitSteps(STEPS)
 encounterSteps(STEPS)
 entryRecoverySteps(STEPS)
