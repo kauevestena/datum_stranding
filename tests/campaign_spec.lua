@@ -66,6 +66,7 @@ describe("campaign", function()
       local own = {}
       for _, cp in ipairs(def.story and def.story.checkpoints or {}) do own[#own + 1] = cp end
       for _, cp in ipairs(def.rescue and def.rescue.checkpoints or {}) do own[#own + 1] = cp end
+      for _, cp in ipairs(def.duel and def.duel.checkpoints or {}) do own[#own + 1] = cp end
       for _, cp in ipairs(own) do
         makes[cp.id] = true
         -- A story checkpoint's restore has its own message (domain/hud.lua).

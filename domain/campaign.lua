@@ -62,6 +62,15 @@ C.MISSIONS = {
                                  ACTIVE_BASE = "save.checkpoint.breach.ACTIVE_BASE",
                                  BREACH = "save.checkpoint.breach.BREACH",
                                  HALF = "save.checkpoint.breach.HALF" } } },
+  -- C5.5: the final mission (specs/divide.md). It files no report: it ends
+  -- with Kauê's last account and the game's last frame (endKey).
+  { id = "divide-10", number = 10, fixture = "divide_10", nameKey = "mission.divide.name", built = false,
+    briefingKeys = { "story.briefing.greeting", "story.divide.briefing.body" },
+    texts = { endKey = "story.divide.end",
+              checkpointKeys = { ENTRY = "save.checkpoint.divide.ENTRY",
+                                 ACTIVE_BASE = "save.checkpoint.divide.ACTIVE_BASE",
+                                 KAUE = "save.checkpoint.divide.KAUE",
+                                 SHIELD = "save.checkpoint.divide.SHIELD" } } },
 }
 
 -- What the basement visit after each mission reveals, in journal order
@@ -78,6 +87,8 @@ C.LORE = {
   ["station-07"] = { "STATION_RECORDS" },
   ["boundary-08"] = { "OLD_LINES" },
   ["breach-09"] = { "THE_BREACH" },
+  -- The final mission has no basement after it: its account is the revelation.
+  ["divide-10"] = {},
 }
 
 C.STAGES = { MISSION = true, BASEMENT = true }

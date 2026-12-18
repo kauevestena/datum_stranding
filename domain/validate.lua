@@ -308,6 +308,74 @@ function V.validate(def)
     end
   end
 
+  -- The duel of the final mission (specs/divide.md, mission 10): Kauê comes
+  -- once given points are accepted, from beyond his jam's reach of the base,
+  -- along a walk that starts where he enters; he holds off out of his
+  -- shield's reach and speaks from further; each level gives his shield,
+  -- his health and his bash; the account has pages; the checkpoints name
+  -- known points or the shield's break. Nothing else hunts the divide.
+  local du = def.duel
+  if du ~= nil then
+    need(type(du) == "table" and du.kind == "divide", "duel.kind: unknown duel " .. tostring(type(du) == "table" and du.kind))
+    du = type(du) == "table" and du or {}
+    need(def.story == nil and def.rescue == nil, "duel: a mission has one of story, rescue or duel")
+    need(type(du.afterPointIds) == "table" and #du.afterPointIds >= 1, "duel.afterPointIds: expected a list")
+    for j, id in ipairs(type(du.afterPointIds) == "table" and du.afterPointIds or {}) do
+      need(ids[id], "duel.afterPointIds[" .. j .. "]: unknown point " .. tostring(id))
+    end
+    for _, k in ipairs({ "walkMps", "holdM", "jamRadiusM", "speakRadiusM", "speakSeconds", "bashReachM", "kneelReachM" }) do
+      positive(errs, "duel." .. k, du[k])
+    end
+    if isFinite(du.holdM) and isFinite(du.bashReachM) then
+      need(du.holdM > du.bashReachM, "duel.holdM: must exceed duel.bashReachM")
+    end
+    if isFinite(du.speakRadiusM) and isFinite(du.holdM) then
+      need(du.speakRadiusM > du.holdM, "duel.speakRadiusM: must exceed duel.holdM")
+    end
+    if triple(errs, "duel.entryM", du.entryM) and isFinite(du.jamRadiusM) then
+      need(S.distH(du.entryM, b.markM) > du.jamRadiusM, "duel.entryM: within duel.jamRadiusM of the base")
+    end
+    need(type(du.approachM) == "table" and #du.approachM >= 2, "duel.approachM: expected a walk of two or more nodes")
+    for j, n in ipairs(type(du.approachM) == "table" and du.approachM or {}) do triple(errs, "duel.approachM[" .. j .. "]", n) end
+    if type(du.approachM) == "table" and type(du.approachM[1]) == "table" and type(du.entryM) == "table" then
+      need(S.distH(du.approachM[1], du.entryM) <= 1e-6, "duel.approachM: does not start at duel.entryM")
+    end
+    local lines = {}
+    need(type(du.lineIds) == "table" and #du.lineIds >= 1, "duel.lineIds: expected a list")
+    for j, id in ipairs(type(du.lineIds) == "table" and du.lineIds or {}) do
+      need(type(id) == "string" and id:match("^[a-z]+$") and not lines[id], "duel.lineIds[" .. j .. "]: missing, duplicate or not lower case")
+      lines[id or ""] = true
+    end
+    local health = def.encounter.player.health
+    for _, level in ipairs(P.LEVELS) do
+      local lv = type(du.levels) == "table" and du.levels[level] or nil
+      local f = "duel.levels." .. level
+      need(type(lv) == "table", f .. ": required")
+      lv = lv or {}
+      need(type(lv.shieldStrikes) == "number" and lv.shieldStrikes >= 1 and lv.shieldStrikes % 1 == 0,
+           f .. ".shieldStrikes: expected a whole number from 1")
+      positive(errs, f .. ".health", lv.health)
+      if positive(errs, f .. ".bashDamage", lv.bashDamage) then
+        need(lv.bashDamage < health, f .. ".bashDamage: one bash would bring the Surveyor down")
+      end
+      positive(errs, f .. ".windupSeconds", lv.windupSeconds)
+      positive(errs, f .. ".recoverySeconds", lv.recoverySeconds)
+      need(#P.population(def, level) == 0, f .. ": the divide has no patrols")
+    end
+    need(type(du.accountPages) == "number" and du.accountPages >= 1 and du.accountPages % 1 == 0,
+         "duel.accountPages: expected a whole number from 1")
+    local cpSeen = { ENTRY = true, ACTIVE_BASE = true }
+    for i, cp in ipairs(type(du.checkpoints) == "table" and du.checkpoints or {}) do
+      local f = "duel.checkpoints[" .. i .. "]"
+      need(type(cp.id) == "string" and cp.id ~= "" and not cpSeen[cp.id], f .. ".id: missing, duplicate or a mission checkpoint's")
+      if type(cp.id) == "string" then cpSeen[cp.id] = true end
+      need((cp.afterPointIds ~= nil) ~= (cp.afterShield == true), f .. ": expected afterPointIds or afterShield")
+      for j, id in ipairs(cp.afterPointIds or {}) do
+        need(ids[id], f .. ".afterPointIds[" .. j .. "]: unknown point " .. tostring(id))
+      end
+    end
+  end
+
   -- The truths of a truth mission (specs/orchard.md, missions 6 to 8): sites
   -- the Surveyor sees on the job. Each lies within its sight radius of a
   -- survey mark, so measuring every mark always shows it, and clear of the
