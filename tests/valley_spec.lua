@@ -179,6 +179,27 @@ describe("the basement and the new game (C1.5)", function()
     assert.are.equal(4, #V.views(wp))
   end)
 
+  it("puts the far orchard in its own frame, with its candidates, truth sites and lane among its anchors (C4.3a)", function()
+    local or6 = require("domain.fixtures.orchard_06")
+    local b = V.toEngine(or6.base.markM, or6)
+    assert.are.same(E.ORCHARD_ORIGIN, b)
+    assert.are.same({ 62, 0 }, { E.cellOf(b) })
+    local seen, n = {}, 0
+    for _, a in ipairs(V.anchors(or6)) do
+      assert.is_nil(seen[a.id], a.id)
+      seen[a.id] = a.enu
+      n = n + 1
+      assert.is_true(V.toEngine(a.enu, or6)[3] > 0, a.id .. " above the water")
+    end
+    -- tools/gen_orchard.py anchors() lists the same 53.
+    assert.are.equal(53, n)
+    for _, id in ipairs({ "B61", "B62", "G01", "G05", "K61", "K62", "S61", "S63", "T68", "A61.1", "W62.3",
+                          "spawnNode4", "retreat3", "pathM.3", "laneM.7" }) do
+      assert.is_not_nil(seen[id], id)
+    end
+    assert.are.equal(4, #V.views(or6))
+  end)
+
   it("loads a mission from its chosen base mark, the same table each time (C2.2)", function()
     local C = require("scripts.datum.current")
     local plain = C.load("quarry-03")

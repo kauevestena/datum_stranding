@@ -7,6 +7,8 @@ local V = {}
 
 -- The creature species a patrol may name (specs/quarry.md#crooked-winged-mutants).
 V.SPECIES = { ["mutant-ant"] = true, ["winged-mutant"] = true }
+-- The truths a truth mission may show (specs/world-and-story.md#campaign).
+V.TRUTHS = { outsiders = true }
 
 local function isFinite(x) return type(x) == "number" and x == x and x ~= math.huge and x ~= -math.huge end
 
@@ -214,6 +216,40 @@ function V.validate(def)
         end
         for _, t in ipairs(sites) do
           need(S.distH(at, t.centerM) >= clear, "story.crew." .. id .. ": trap site " .. tostring(t.id) .. " within story.creatureClearM")
+        end
+      end
+    end
+  end
+
+  -- The truths of a truth mission (specs/orchard.md, missions 6 to 8): sites
+  -- the Surveyor sees on the job. Each lies within its sight radius of a
+  -- survey mark, so measuring every mark always shows it, and clear of the
+  -- marks and the trap sites as a clue is. Their ids are no point's or clue's.
+  local tr = def.truths
+  if tr ~= nil then
+    need(type(tr) == "table" and V.TRUTHS[tr.kind], "truths.kind: unknown truth " .. tostring(type(tr) == "table" and tr.kind))
+    tr = type(tr) == "table" and tr or {}
+    need(type(tr.loreId) == "string" and tr.loreId ~= "", "truths.loreId: required")
+    local okRadius = positive(errs, "truths.sightRadiusM", tr.sightRadiusM)
+    need(type(tr.sites) == "table" and #tr.sites >= 1, "truths.sites: expected a list")
+    local taken = {}
+    for _, k in ipairs(def.clues) do taken[k.id] = true end
+    for i, s in ipairs(type(tr.sites) == "table" and tr.sites or {}) do
+      local f = "truths.sites[" .. i .. "]"
+      need(type(s.id) == "string" and s.id ~= "" and not taken[s.id] and not ids[s.id],
+           f .. ".id: missing, duplicate or a point's or clue's id")
+      if type(s.id) == "string" then taken[s.id] = true end
+      if triple(errs, f .. ".positionM", s.positionM) then
+        local seen = false
+        for _, p in ipairs(def.points) do
+          if okRadius and S.distH(s.positionM, p.markM) <= tr.sightRadiusM then seen = true end
+        end
+        need(seen or not okRadius, f .. ": farther than truths.sightRadiusM from every survey mark")
+        for _, m in ipairs(marks) do
+          if S.dist3(s.positionM, m) < 4 then errs[#errs + 1] = f .. ": closer than 4 m to a survey mark" break end
+        end
+        for _, t in ipairs(sites) do
+          if S.distH(s.positionM, t.centerM) < 4 then errs[#errs + 1] = f .. ": closer than 4 m to trap site " .. t.id break end
         end
       end
     end

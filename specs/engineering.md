@@ -27,13 +27,16 @@ domain/                 pure rules, no openmw.* requires
   timer.lua             clamped steps and completion epsilon
   story.lua             a special mission's story stage (mission 5): the bodies found, the drive, the video,
                         the story's own checkpoints
+  truths.lua            a truth mission's sites (missions 6 to 8): each seen once within its sight radius, kept over
+                        a restore and a load, in the journal after the clues, and the debrief's last line
   validate.lua          mission content validation (N07)
   util.lua              deep copy and ordered helpers
   fixtures/relay_01.lua generated from specs/fixtures/relay-01.json
   fixtures/tutorial_01.lua generated from specs/fixtures/tutorial-01.json
   fixtures/quarry_03.lua generated from specs/fixtures/quarry-03.json (mission 3)
   fixtures/flats_04.lua generated from specs/fixtures/flats-04.json (mission 4)
-  fixtures/watchpost_05.lua generated from specs/fixtures/watchpost-05.json (mission 5, with its story stage;
+  fixtures/watchpost_05.lua generated from specs/fixtures/watchpost-05.json (mission 5, with its story stage)
+  fixtures/orchard_06.lua generated from specs/fixtures/orchard-06.json (mission 6, with its truth sites;
                         listed in the campaign, not handed over until its ground is built)
 tests/                  busted specs, headless (*_spec.lua)
 .busted                 busted configuration: LuaJIT, tests/ root
@@ -70,6 +73,8 @@ tools/
   gen_quarry.py         mission 3's old quarry: ground through every anchor's height, terraces, props, map
   gen_flats.py          mission 4's reed flats: marsh ground just above the water plane, pools and ditch, props and their meshes, map
   gen_watchpost.py      mission 5's watchpost: the grass ridge through every anchor's height, the hut, the crew and the terminal, map
+  gen_orchard.py        mission 6's far orchard: the plain, the stream and the outsiders' rise through every anchor's
+                        height, the fruit trees, the windmill, the outsiders' fence, houses and shelter, map
   gen_basement.py       the White Dovers' basement: its interior cell, meshes, activators and lamp, written into the same addon by gen_valley.py
   esm3.py               minimal ESM3 record writer used by gen_valley.py
   gen_props.py          generated landmark and prop meshes, textures and placements

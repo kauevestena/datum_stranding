@@ -62,6 +62,8 @@ function H.eventMessage(e)
   if e.type == "CREW_SIGHTED" then return "story." .. e.story .. ".sighted", {} end
   if e.type == "BODY_FOUND" then return "story." .. e.story .. ".crew." .. e.lineId, {} end
   if e.type == "DRIVE_TAKEN" then return "story." .. e.story .. ".drive", {} end
+  -- A truth site seen (domain/truths.lua), in the Surveyor's words.
+  if e.type == "TRUTH_SEEN" then return "story.truth." .. e.siteId .. ".seen", {} end
   if e.type == "CHECKPOINT_RESTORED" then
     return "hud.message.checkpointRestored." .. e.checkpoint, { n = e.lost or 0 }
   end

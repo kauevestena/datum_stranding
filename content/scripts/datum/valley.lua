@@ -70,6 +70,10 @@ function V.anchors(def)
     add('hut', def.story.hutM)
     add('terminal', def.story.terminalM)
   end
+  -- A truth mission's sites (mission 6): the outsiders' fence, houses and shelter.
+  if def.truths then
+    for _, s in ipairs(def.truths.sites) do add(s.id, s.positionM) end
+  end
   if lay.rockM then add('rock', lay.rockM.centerM) end
   if lay.brokenMastM then add('mast', lay.brokenMastM) end
   if lay.rejoinM then add('rejoin', lay.rejoinM) end
@@ -82,9 +86,10 @@ function V.anchors(def)
   for k, n in ipairs(lay.spawnNodesM) do add('spawnNode' .. k, n) end
   for k, n in ipairs(lay.retreatNodesM) do add('retreat' .. k, n) end
   -- Relay Valley's road and paths, the home field's path (mission 1), the
-  -- quarry's haul road and ramp (mission 3) and the flats' causeway (mission 4).
+  -- quarry's haul road and ramp (mission 3), the flats' causeway (mission 4)
+  -- and the orchard's south lane (mission 6).
   for _, name in ipairs({ 'roadM', 'shelteredPathM', 'weedCutPathM', 'finalLegM', 'repeaterPathM', 'pathM', 'rampM',
-                          'causewayM' }) do
+                          'causewayM', 'laneM' }) do
     for k, n in ipairs(lay[name] or {}) do add(name .. '.' .. k, n) end
   end
   return out
@@ -129,6 +134,21 @@ function V.views(def)
       { id = 'watchpost-clearing', at = def.clearing.centerM, towards = p.W03 },
       { id = 'watchpost-crest', at = { p.W02[1] + 20, p.W02[2] + 4, p.W02[3] }, towards = p.W03 },
       { id = 'watchpost-crew', at = st.crew[1].positionM, towards = st.hutM },
+    }
+  end
+  if def.frameId == 'orchard-enu' then
+    -- Mission 6's far orchard (C4.3a): the track in to the gate, the rows
+    -- from the gate to the east fence, the broken fence across the stream
+    -- from G03, and the shelter under the south lane.
+    local p = {}
+    for _, pt in ipairs(def.points) do p[pt.id] = pt.markM end
+    local s = {}
+    for _, site in ipairs(def.truths.sites) do s[site.id] = site.positionM end
+    return {
+      { id = 'orchard-track', at = def.spawnM, towards = def.clearing.centerM },
+      { id = 'orchard-rows', at = def.clearing.centerM, towards = p.G03 },
+      { id = 'orchard-fence', at = p.G03, towards = s.S61 },
+      { id = 'orchard-shelter', at = p.G04, towards = s.S63 },
     }
   end
   if def.frameId == 'flats-enu' then

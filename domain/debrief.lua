@@ -121,6 +121,10 @@ function D.view(report, def, gender, texts)
     { length = report.fenceLine and report.fenceLine.lengthM or 0, gender = gender or report.protagonist or "other" })
   -- A special mission's own last line, in the Surveyor's words.
   if texts.storyKey and report.story then add(right, texts.storyKey, { gender = gender or report.protagonist or "other" }) end
+  -- A truth mission's, once every truth site has been seen (domain/truths.lua).
+  if texts.truthKey and report.truths and report.truths.all then
+    add(right, texts.truthKey, { gender = gender or report.protagonist or "other" })
+  end
   return { title = { key = texts.reportTitleKey or "report.title" }, left = left, right = right }
 end
 
