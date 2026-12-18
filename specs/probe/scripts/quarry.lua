@@ -32,6 +32,12 @@
 -- quarry's (MS07), both walking while the Surveyor is at the gate. Its lines
 -- are DATUM_Q7.
 --
+-- C4.7b: and mission 8 (--boundary B81|B82, specs/boundary.md), the old
+-- boundary: its survey from either mark (BD03, BD04, BD05, BD08) and, at the
+-- fence's corners, the contradictions past the wall (BD06). On Medium W81
+-- along the wall and A81 on the old line as the quarry's (BD07). Its lines
+-- are DATUM_Q8.
+--
 -- On Easy (no creatures), the survey from BASE: the spawn at 13:00, the base
 -- installed, its setup in the refuge from B31 and in the open from B32, the
 -- four marks with their grades (QU03 from B31, QU04 from B32), the three
@@ -73,7 +79,7 @@ local TAG = 'q' .. ENTRY.number
 -- rim, its ant on the pit floor; on the flats both on the marsh, out of the
 -- water (E.FLATS_ORIGIN stands 1.2 m above the water plane).
 local HOUR = { ['quarry-03'] = 13.0, ['flats-04'] = 10.5, ['watchpost-05'] = 16.5, ['orchard-06'] = 9.0,
-  ['station-07'] = 14.0 }
+  ['station-07'] = 14.0, ['boundary-08'] = 12.0 }
 local WATER_M = -ENU.ORIGINS[quarry.frameId][3] / ENU.UNITS_PER_METRE
 local GROUND = {
   ['quarry-03'] = { wing = function(c) return c.lo > 12 end, ant = function(c) return c.hi < 8 end },
@@ -88,6 +94,12 @@ local GROUND = {
   -- The station: W71 on the slope below the windbreak, A71 on the crest.
   ['station-07'] = { wing = function(c) return c.lo > 4 and c.hi < 13 end,
                      ant = function(c) return c.lo > 11 end },
+  -- The boundary: W81 on the rise on the crossroads' side of the wall, A81
+  -- on the level field past it, along the old line (4 m, with the grass's
+  -- relief of up to 0.3 m and the actor's own height over it), short of the
+  -- hills past the map bounds.
+  ['boundary-08'] = { wing = function(c) return c.lo > 0.5 and c.hi < 3.3 end,
+                      ant = function(c) return c.lo > 3.5 and c.hi < 5.5 end },
 }
 
 -- Where the patrols are watched from, if not the base. The engine moves

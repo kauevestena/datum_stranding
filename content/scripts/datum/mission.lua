@@ -389,6 +389,8 @@ local function onUpdate(dt)
     dt = dt, X = X, running = isRunning(player), dodging = dodging,
     weaponDrawn = weaponDrawn(player), damaged = damaged, incapacitated = incapacitated,
     velocityEN = v, seenTraps = seenTraps or ALL_SEEN,
+    -- In an interior V.enuOf puts the player at the base mark: sight nothing from there.
+    indoors = player.cell ~= nil and not player.cell.isExterior,
   })
   local wasIncapacitated = incapacitated
   damaged, incapacitated = false, false

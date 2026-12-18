@@ -217,6 +217,21 @@ describe("the old boundary's contradictions", function()
     assert.are.equal(0, state.truths.count)
   end)
 
+  it("sights nothing while the Surveyor is still indoors, though B82 stands within sight of S81 (C4.7b)", function()
+    -- In the basement the engine puts the Surveyor at the base mark; from
+    -- B82 that is 22.7 m from S81, inside the sight radius.
+    local run = BC.apply(def, "B82")
+    local s81 = run.truths.sites[1].positionM
+    assert.are.equal("S81", run.truths.sites[1].id)
+    assert.is_true(S.distH(run.base.markM, s81) < run.truths.sightRadiusM)
+    local state = M.new(run)
+    local e = M.update(state, run, { dt = 0.5, X = run.base.markM, indoors = true })
+    assert.is_nil(H.hasEvent(e, "TRUTH_SEEN"))
+    assert.are.equal(0, state.truths.count)
+    e = M.update(state, run, { dt = 0.5, X = run.base.markM })
+    assert.are.same({ "contradictions", "S81" }, { H.hasEvent(e, "TRUTH_SEEN").truth, H.hasEvent(e, "TRUTH_SEEN").siteId })
+  end)
+
   it("tells each contradiction with its own HUD line", function()
     local state = H.surveying(def)
     local e = H.hasEvent(H.run(state, def, 0.5, 10, { X = H.point(def, "J03").markM }), "TRUTH_SEEN")
@@ -232,13 +247,14 @@ describe("the old boundary's contradictions", function()
 end)
 
 describe("mission 8 in the campaign (C4.6)", function()
-  it("is listed after the station, not yet built, and keeps the old lines after it", function()
+  it("is listed after the station, built, and keeps the old lines after it (C4.7b)", function()
     local m = C.MISSIONS[8]
     assert.are.equal("boundary-08", m.id)
     assert.are.equal(8, m.number)
-    assert.is_false(m.built)
+    assert.is_nil(m.built)
     assert.are.same({ "OLD_LINES" }, C.LORE["boundary-08"])
-    assert.is_nil(C.next({ missionIndex = 7 }), "mission 8 is listed but not yet built")
+    assert.are.equal("boundary-08", C.next({ missionIndex = 7 }).id, "handed over after the station")
+    assert.is_nil(C.next({ missionIndex = 8 }), "mission 9 is not yet listed")
     assert.are.equal("report.boundary.truth", m.texts.truthKey)
   end)
 
