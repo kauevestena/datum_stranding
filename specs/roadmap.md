@@ -85,6 +85,9 @@ The [campaign](world-and-story.md#campaign) is delivered after M6 in these miles
 | C3.4b · Creatures | WP06 on Medium: A51 and W51 on patrol, kept off the bodies. | **Done** ([results](openmw.md#c34b-the-watchposts-creatures-18-december-2026)): `tools/omw_probe.sh --watchpost B51 --level medium`, the quarry probe's, in CI. |
 | C3.5 · The animated video (later) | The flash drive's video as a short animated clip in place of the four still frames, with the same subtitles and the same order ([Q23](open-questions.md#decided)). Not scheduled; the still frames ship until then. |
 | C4 · Missions 6, 7 and 8 | The three survey jobs that reveal parts of the truth ([Q20](open-questions.md)). |
+| C4.1 · Mission 6 definition | [The far orchard spec](orchard.md), its definition with two candidate base marks, patrol species and three truth sites, the validation of a `truths` section, its texts in both languages and its domain tests. | **Done**: [orchard-06.json](fixtures/orchard-06.json) (B61 at the gate in the light, B62 at the windmill 134 m out; G02 to G04 under the east rows; the fence 161.60 m), `domain/validate.lua` (each truth site within `truths.sightRadiusM` of a mark and clear of marks and traps), `tests/orchard_spec.lua`, mission 6 listed with `built = false` and its lore entry OUTSIDERS. |
+| C4.2 · Truths | The truth sites in the domain: sighting, the HUD line, the journal's entries, kept over a restore and a load, and the debrief's last line. |
+| C4.3 · Into the orchard | The orchard's ground, props and map in the engine, mission 6 joining the campaign after the watchpost, and the probes for OR01 to OR09. |
 | C5 · Missions 9 and 10 | The breach rescue, then the final confrontation and Kauê's last account, each with extra checkpoints. The finale evidence named above. |
 
 ## Parallel asset workstream
