@@ -65,7 +65,8 @@ function P.pack(state, def, coverage, X)
 end
 
 -- The objectives in order, each { key, args, status = DONE | CURRENT | PENDING }:
--- set up the base, record the points, submit at the base.
+-- set up the base, record the points, submit at the base; in the final
+-- mission, set up, defeat Kauê once he has come, and record the points.
 function P.objectives(state, def)
   local total = #def.points
   local done = {
@@ -78,6 +79,16 @@ function P.objectives(state, def)
     { key = "plan.objective.observe", args = { n = state.observationCount, total = total } },
     { key = "plan.objective.submit", args = { base = def.base.id } },
   }
+  -- The final mission files no report: once Kauê has come, defeating him
+  -- comes before the points left (domain/duel.lua, specs/divide.md).
+  if state.duel then
+    done = { done[1], done[2] }
+    list = { list[1], list[2] }
+    if state.duel.came then
+      table.insert(list, 2, { key = "story." .. def.duel.kind .. ".hud.objective", args = {} })
+      table.insert(done, 2, state.duel.down)
+    end
+  end
   local current = false
   for i, o in ipairs(list) do
     if done[i] then
