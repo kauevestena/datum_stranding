@@ -95,9 +95,10 @@ function V.anchors(def)
   -- Relay Valley's road and paths, the home field's path (mission 1), the
   -- quarry's haul road and ramp (mission 3), the flats' causeway (mission 4),
   -- the orchard's south lane (mission 6), the station's hill track (mission 7)
-  -- and the boundary's lane (mission 8, laneM again).
+  -- the boundary's lane (mission 8, laneM again) and the divide's valley
+  -- track, Kauê's way up (mission 10).
   for _, name in ipairs({ 'roadM', 'shelteredPathM', 'weedCutPathM', 'finalLegM', 'repeaterPathM', 'pathM', 'rampM',
-                          'causewayM', 'laneM', 'trackM' }) do
+                          'causewayM', 'laneM', 'trackM', 'valleyTrackM' }) do
     for k, n in ipairs(lay[name] or {}) do add(name .. '.' .. k, n) end
   end
   return out
@@ -186,6 +187,20 @@ function V.views(def)
       { id = 'breach-lane', at = def.clearing.centerM, towards = rs.fallenPostM },
       { id = 'breach-gap', at = { p.R04[1] - 12, p.R04[2] - 8, p.R04[3] }, towards = rs.bridgeM[1] },
       { id = 'breach-quarter', at = rs.bridgeM[2], towards = def.clearing.centerM },
+    }
+  end
+  if def.frameId == 'divide-enu' then
+    -- Mission 10's divide (C5.7): the track up from the settlement to the
+    -- pillar, the crest from the pillar to its north corner, the valley from
+    -- D02 down Kauê's track, and the pillar from the thorn scrub at D03.
+    local p = {}
+    for _, pt in ipairs(def.points) do p[pt.id] = pt.markM end
+    local du = def.duel
+    return {
+      { id = 'divide-track', at = def.spawnM, towards = def.base.markM },
+      { id = 'divide-crest', at = def.base.markM, towards = p.D02 },
+      { id = 'divide-valley', at = { p.D02[1] + 6, p.D02[2] - 30, p.D02[3] }, towards = du.entryM },
+      { id = 'divide-scrub', at = { p.D03[1] - 6, p.D03[2] + 4, p.D03[3] }, towards = def.base.markM },
     }
   end
   if def.frameId == 'boundary-enu' then

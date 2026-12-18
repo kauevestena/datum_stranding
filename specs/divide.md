@@ -80,9 +80,9 @@ The pistol's six rounds do 25 each and the facão 12.5 a strike, as everywhere: 
 
 ## Ground and engine placement
 
-To be built in C5.7 and C5.8:
+The ground is built (C5.7); the rest is C5.8's:
 
-- **The ground.** The divide stands apart from the other missions' grounds, in cells of its own. The crest rises gently to the pillar and falls away east to the valley; the valley track climbs it. Open grass, a cairn at D01, thorn scrub at D03, no trees on the crest.
+- **The ground (C5.7, done).** `tools/gen_divide.py` (seed 10101) builds the divide in cells of its own, x 100 to 105, with B101 at `E.DIVIDE_ORIGIN`. A broad grass top runs from the pillar out to the crest's corners at D02 and D03 and sinks a little towards the crest's ends. West, the ground falls past the cairn at D01 to the track up from the settlement. East, it falls more steeply to the valley floor, about 14 m below, where the valley track climbs to the crest. The crest has open grass, rocks half sunk in it, the station's old survey pillar beside B101, the cairn beside D01 and thorn scrub at D03, and no trees. Dead trees and shrubs grow down the valley side, conifers on the hills past the map. Seen from the pillar, Kauê's way in is below the skyline, so he walks up into sight.
 - **Time.** The mission runs at 07:30, under a clear sky.
 - **Kauê.** A man of his own, in the outsiders' worn clothes, with the face of [his frame](watchpost.md) and a round shield on his left arm. He walks, stops, talks, bashes, staggers and falls. The engine never lets him shoot.
 - **The RTK panel.** RTK JAMMED with its lightning bolt, as [controls and HUD](controls-and-hud.md#feedback-states) gives it, and the fix's return.
@@ -112,6 +112,6 @@ Mission 10 is built in milestone C5 of the [roadmap](roadmap.md#campaign-after-t
 
 - **C5.5 (done):** the definition with its `duel` section and its validation, the texts in both languages and the domain tests (`tests/divide_spec.lua`): the golden and reduction cases, the grades, the duel's data by level, the refusals of a broken duel, and DV10's spoiler rules. Mission 10 is listed in `Campaign.MISSIONS` with `built = false`, last, and no lore entry after it.
 - **C5.6 (done):** the duel in the domain (`domain/duel.lua`): his coming, the jam, his lines, the shield, his conduct and the bash, the wound, the account and the end, KAUE and SHIELD, the objectives and the campaign's end, with their tests in `tests/duel_spec.lua` (DV03 to DV09 in the domain).
-- **C5.7:** the divide's ground, props and map in the engine.
+- **C5.7 (done):** the divide's ground, props and map in the engine ([results](openmw.md#c57-the-divide-18-december-2026)).
 - **C5.8:** Kauê in the engine, the jam on the RTK panel, the account window, the last frame and the credits, and the probe for DV02 to DV09.
 - **C5.9:** mission 10 joining the campaign after the breach (DV01), and the campaign probe to the end.

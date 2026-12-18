@@ -36,7 +36,7 @@ local function viewSteps(steps)
   -- C2.3a: then mission 3's old quarry; C2.7a: then mission 4's reed flats;
   -- C3.3a: then mission 5's watchpost; C4.3a: then mission 6's far orchard;
   -- C4.5a: then mission 7's monitor station; C4.7a: then mission 8's old boundary;
-  -- C5.3: then mission 9's lower quarter.
+  -- C5.3: then mission 9's lower quarter; C5.7: then mission 10's divide.
   local home = require('domain.fixtures.tutorial_01')
   local quarry = require('domain.fixtures.quarry_03')
   local flats = require('domain.fixtures.flats_04')
@@ -45,6 +45,7 @@ local function viewSteps(steps)
   local station = require('domain.fixtures.station_07')
   local boundary = require('domain.fixtures.boundary_08')
   local breach = require('domain.fixtures.breach_09')
+  local divide = require('domain.fixtures.divide_10')
   local views = {}
   for _, v in ipairs(V.views(def)) do views[#views + 1] = { v = v, def = def } end
   for _, v in ipairs(V.views(home)) do views[#views + 1] = { v = v, def = home } end
@@ -55,6 +56,7 @@ local function viewSteps(steps)
   for _, v in ipairs(V.views(station)) do views[#views + 1] = { v = v, def = station } end
   for _, v in ipairs(V.views(boundary)) do views[#views + 1] = { v = v, def = boundary } end
   for _, v in ipairs(V.views(breach)) do views[#views + 1] = { v = v, def = breach } end
+  for _, v in ipairs(V.views(divide)) do views[#views + 1] = { v = v, def = divide } end
   for _, item in ipairs(views) do
     local v = item.v
     local at = V.toEngine(v.at, item.def)

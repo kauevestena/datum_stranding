@@ -89,6 +89,9 @@ tools/
                         hedgerow, the hamlet and its well, the patrol post, the ditch, the old line's holes, map
   gen_breach.py         mission 9's lower quarter: the rise through every anchor's height, the ravine and its
                         bridge, the hall and its lamps, the six houses, the Carbolife fence and its gap, map
+  gen_divide.py         mission 10's divide: the broad grass top from the pillar to the crest's corners through
+                        every anchor's height, the fall west to the settlement and east to the valley, the
+                        valley track, the cairn and the pillar, the thorn scrub, map
   gen_basement.py       the White Dovers' basement: its interior cell, meshes, activators and lamp, written into the same addon by gen_valley.py
   esm3.py               minimal ESM3 record writer used by gen_valley.py
   gen_props.py          generated landmark and prop meshes, textures and placements
