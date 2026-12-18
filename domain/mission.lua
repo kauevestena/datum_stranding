@@ -7,6 +7,7 @@ local P = require("domain.perils")
 local U = require("domain.util")
 local St = require("domain.story")
 local Tr = require("domain.truths")
+local Rs = require("domain.rescue")
 
 local M = {}
 
@@ -46,7 +47,8 @@ function M.isProtected(def, X)
 end
 
 -- Checkpoint snapshot: equipment, health, brush, ammunition, base and ledger
--- together. Clues and the difficulty are deliberately outside it.
+-- together, and a rescue's households (domain/rescue.lua). Clues and the
+-- difficulty are deliberately outside it.
 local function snapshot(state, def, spawn)
   return {
     phase = state.phase,
@@ -56,6 +58,7 @@ local function snapshot(state, def, spawn)
     ammo = state.player.ammo,
     brushCleared = U.deepcopy(state.player.brushCleared),
     spawnM = U.deepcopy(spawn),
+    rescue = Rs.snapshot(state.rescue),
   }
 end
 
@@ -97,6 +100,8 @@ function M.new(def, opts)
     story = St.new(def),
     -- A truth mission's sites seen so far (domain/truths.lua); nil without them.
     truths = Tr.new(def),
+    -- The breach mission's rescue (domain/rescue.lua); nil without one.
+    rescue = Rs.new(def),
   }
   if def.base.permanent then
     state.base.state = "ACTIVE"
@@ -162,15 +167,20 @@ local function activateBase(state, def, events)
   event(events, { type = "CHECKPOINT_CREATED", checkpoint = "ACTIVE_BASE" })
 end
 
--- A special mission's own checkpoints (domain/story.lua), each made once,
--- the moment it falls due, back in the refuge with everything so far.
+-- A special mission's own checkpoints (domain/story.lua, domain/rescue.lua),
+-- each made once, the moment it falls due, back in the refuge with
+-- everything so far.
 local function storyCheckpoints(state, def, events)
-  if not state.story then return end
-  for _, id in ipairs(St.dueCheckpoints(def, state.story, state.observations)) do
-    state.story.checkpoints[id] = true
-    state.checkpoint = snapshot(state, def, def.checkpointSpawnM)
-    state.checkpointName = id
-    event(events, { type = "CHECKPOINT_CREATED", checkpoint = id })
+  for _, part in ipairs({ { state.story, St }, { state.rescue, Rs } }) do
+    local own, rules = part[1], part[2]
+    if own then
+      for _, id in ipairs(rules.dueCheckpoints(def, own, state.observations)) do
+        own.checkpoints[id] = true
+        state.checkpoint = snapshot(state, def, def.checkpointSpawnM)
+        state.checkpointName = id
+        event(events, { type = "CHECKPOINT_CREATED", checkpoint = id })
+      end
+    end
   end
 end
 
@@ -261,9 +271,11 @@ function M.syncKit(state, ammo, brushCleared)
   state.player.brushCleared = copy
 end
 
--- Restore the latest checkpoint (after incapacitation). Health returns to
--- maximum, the epoch increases, clues, the story so far (domain/story.lua),
--- the truths seen (domain/truths.lua) and difficulty persist.
+-- Restore the latest checkpoint (after incapacitation, or a rescue that
+-- failed). Health returns to maximum, the epoch increases, clues, the story
+-- so far (domain/story.lua), the truths seen (domain/truths.lua) and
+-- difficulty persist. A rescue goes back to what the checkpoint kept, until
+-- it has ended (domain/rescue.lua).
 function M.restoreCheckpoint(state, def, events)
   events = events or {}
   local cp = state.checkpoint
@@ -280,6 +292,7 @@ function M.restoreCheckpoint(state, def, events)
   state.retries = state.retries + 1
   state.disarm = nil
   St.interrupt(def, state.story, events, "RESTORE")
+  Rs.restore(def, state.rescue, cp.rescue, events)
   if state.difficulty == "survival" then
     selectTraps(state, def)
   else
@@ -306,7 +319,9 @@ end
 --   trap site IDs the player can see now; a waiting trap there stays unset),
 --   indoors (true while the player is still in an interior, such as the
 --   basement before the stairs take them out: X then stands in for them at
---   the base mark, and nothing is sighted from there; C4.7b).
+--   the base mark, and nothing is sighted from there; C4.7b),
+--   breach (the live creatures of the breach the engine holds, id -> X;
+--   domain/rescue.lua).
 -- Order: incapacity, protection, interruptions, then time completions.
 -- Returns events and the passive coverage reading at X.
 
@@ -331,6 +346,12 @@ function M.update(state, def, input)
   if not input.indoors then
     if state.story then St.sight(def, state.story, X, events) end
     if state.truths then Tr.sight(def, state.truths, X, events) end
+    -- The breach: releases, the post, the doors reached. Too many lost
+    -- restores the latest checkpoint, as a knockout does.
+    if state.rescue and Rs.update(def, state.rescue, state.difficulty, dt, X, input.breach, events) == "FAILED" then
+      M.restoreCheckpoint(state, def, events)
+      return events, nil
+    end
   end
 
   -- Traps: out-of-sight sites are set, a trigger is damage this update,
@@ -392,6 +413,7 @@ function M.update(state, def, input)
         dw.elapsed = dw.elapsed + dt
         if T.isComplete(dw.elapsed, def.rover.dwellSeconds, def.timing.completionEpsilonSeconds) then
           commitObservation(state, def, events)
+          if state.rescue then Rs.afterObservation(def, state.rescue, state.observations, events) end
           storyCheckpoints(state, def, events)
         end
       end
@@ -474,6 +496,8 @@ function M.observeReason(state, def, ctx)
   local p = targetPoint(def, ctx.X)
   if not p then return "NO_TARGET" end
   if state.observations[p.id] then return "ALREADY_RECORDED", p end
+  -- The breach's gap waits for the rescue (domain/rescue.lua).
+  if state.rescue and Rs.waits(def, state.rescue, p.id) then return "RESCUE_UNFINISHED", p end
   if ctx.weaponDrawn then return "HANDS_BUSY", p end
   if ctx.running or ctx.dodging then return "RUNNING", p end
   if S.dist3(ctx.X, p.markM) > def.rover.occupyRadiusM then return "OUTSIDE_TOLERANCE", p end
@@ -543,6 +567,7 @@ local function buildReport(state, def)
     protagonist = state.protagonist,
     story = St.summary(def, state.story),
     truths = Tr.summary(def, state.truths),
+    rescue = Rs.summary(def, state.rescue),
   }
 end
 
@@ -603,6 +628,9 @@ function M.command(state, def, cmd, ctx)
     if state.story and not state.story.watched then
       return { ok = false, reason = "STORY_UNFINISHED", events = events }
     end
+    if state.rescue and not state.rescue.ended then
+      return { ok = false, reason = "RESCUE_UNFINISHED", events = events }
+    end
     state.dwell = nil
     state.report = buildReport(state, def)
     state.phase = "REPORT"
@@ -638,6 +666,21 @@ function M.command(state, def, cmd, ctx)
     -- The engine reports the video's window closed after its last frame.
     if not state.story then return { ok = false, reason = "NO_TARGET", ignored = true, events = events } end
     local ok, reason = St.ended(def, state.story, events)
+    return { ok = ok, reason = reason, ignored = not ok or nil, events = events }
+
+  elseif cmd.action == "SAVE_HOUSEHOLD" then
+    -- E at a household's door during the breach (domain/rescue.lua). ctx.breach:
+    -- the live creatures of the breach, id -> X.
+    if not state.rescue then return { ok = false, reason = "NO_TARGET", events = events } end
+    if ctx.incapacitated then return { ok = false, reason = "INCAPACITATED", events = events } end
+    local ok, reason = Rs.save(def, state.rescue, cmd.targetId, X, ctx.breach, events)
+    if ok then storyCheckpoints(state, def, events) end
+    return { ok = ok, reason = reason, events = events }
+
+  elseif cmd.action == "BREACH_DOWN" then
+    -- The engine reports a creature of the breach defeated.
+    if not state.rescue then return { ok = false, reason = "NO_TARGET", ignored = true, events = events } end
+    local ok, reason = Rs.defeat(def, state.rescue, cmd.targetId, events)
     return { ok = ok, reason = reason, ignored = not ok or nil, events = events }
 
   elseif cmd.action == "DISARM" then

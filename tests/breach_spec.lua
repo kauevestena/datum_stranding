@@ -6,6 +6,7 @@ local S = require("domain.survey")
 local M = require("domain.mission")
 local P = require("domain.perils")
 local BC = require("domain.basechoice")
+local Rs = require("domain.rescue")
 local C = require("domain.campaign")
 local D = require("domain.debrief")
 local U = require("domain.util")
@@ -31,13 +32,24 @@ local function errorsOf(def)
   return table.concat(errs, "\n")
 end
 
--- Play a definition through to its filed report: base, every point, submit.
+-- The rescue played through (domain/rescue.lua): every household saved
+-- before any creature comes over the bridge.
+local function rescueAll(state, def)
+  for _, h in ipairs(def.rescue.households) do
+    local r = M.command(state, def, H.cmd(state, "SAVE_HOUSEHOLD", h.id), { X = h.doorM, breach = {} })
+    assert(r.ok, h.id .. " " .. tostring(r.reason))
+  end
+end
+
+-- Play a definition through to its filed report: base, every point (the
+-- rescue once the fence falls), submit.
 local function complete(def)
   local state = M.new(def)
   local B = def.base.markM
   assert(M.command(state, def, H.cmd(state, "INSTALL"), { X = B }).ok)
   H.run(state, def, def.base.setupSeconds, 30, { X = B })
   for _, p in ipairs(def.points) do
+    if p.id == def.rescue.gapPointIds[1] then rescueAll(state, def) end
     local r = H.observe(state, def, p.id)
     assert(r.ok, p.id .. " " .. tostring(r.reason))
   end
@@ -177,7 +189,7 @@ describe("mission 9's rescue (data)", function()
   it("sends three ants through on Easy, five on Medium and seven on Hard and Survival", function()
     local function ids(level)
       local out = {}
-      for i, c in ipairs(V.breachCreatures(def, level)) do out[i] = c.id end
+      for i, c in ipairs(Rs.creatures(def, level)) do out[i] = c.id end
       return table.concat(out, ",")
     end
     assert.are.equal("A91,A92,A93", ids("easy"))
@@ -305,5 +317,241 @@ describe("mission 9's texts", function()
       local households = t["report.breach.households"]
       assert.is_truthy(households:find("{saved}", 1, true) and households:find("{total}", 1, true), lang)
     end
+  end)
+end)
+
+describe("mission 9's rescue (C5.2, domain/rescue.lua)", function()
+  local HUD = require("domain.hud")
+  local def
+  before_each(function() def = breach() end)
+
+  local function door(id)
+    for _, h in ipairs(def.rescue.households) do if h.id == id then return h.doorM end end
+  end
+  local function at(p, dx) return { p[1] + (dx or 0), p[2], p[3] } end
+  -- A mission set up at B91 on a level, with R01 to R03 accepted: the fence down.
+  local function fallen(level)
+    local state = M.new(def, { difficulty = level or "medium" })
+    local B = def.base.markM
+    assert(M.command(state, def, H.cmd(state, "INSTALL"), { X = B }).ok)
+    H.run(state, def, def.base.setupSeconds, 30, { X = B })
+    for _, id in ipairs({ "R01", "R02", "R03" }) do assert(H.observe(state, def, id).ok, id) end
+    return state
+  end
+  local function save(state, id, breachAt, X)
+    return M.command(state, def, H.cmd(state, "SAVE_HOUSEHOLD", id), { X = X or door(id), breach = breachAt or {} })
+  end
+  local function down(state, id)
+    return M.command(state, def, H.cmd(state, "BREACH_DOWN", id), { X = def.base.markM })
+  end
+  local function step(state, seconds, breachAt, X)
+    return H.run(state, def, seconds, 10, { X = X or def.base.markM, breach = breachAt or {} })
+  end
+  local function messages(events)
+    local out = {}
+    for _, e in ipairs(events) do
+      local key = HUD.eventMessage(e)
+      if key then out[#out + 1] = key end
+    end
+    return out
+  end
+
+  it("is there only in a mission with a rescue", function()
+    assert.is_nil(M.new(require("domain.fixtures.watchpost_05")).rescue)
+    assert.are.same({ started = false, ended = false, clock = 0, households = {}, saved = 0, lost = 0, people = 0,
+                      released = {}, defeated = {}, sighted = false, checkpoints = {} }, M.new(def).rescue)
+  end)
+
+  it("brings the fence down the moment R03 is accepted, with the BREACH checkpoint (BR03)", function()
+    local state = M.new(def)
+    local B = def.base.markM
+    assert(M.command(state, def, H.cmd(state, "INSTALL"), { X = B }).ok)
+    H.run(state, def, def.base.setupSeconds, 30, { X = B })
+    assert(H.observe(state, def, "R01").ok)
+    assert(H.observe(state, def, "R02").ok)
+    assert.is_false(state.rescue.started)
+    local X = H.point(def, "R03").markM
+    assert(M.command(state, def, H.cmd(state, "OBSERVE"), { X = X }).ok)
+    local events = H.run(state, def, def.rover.dwellSeconds, 30, { X = X })
+    assert.is_true(state.rescue.started)
+    assert.is_truthy(H.hasEvent(events, "BREACH_STARTED"))
+    assert.is_truthy(H.hasEvent(events, "CHECKPOINT_CREATED", "checkpoint", "BREACH"))
+    assert.are.equal("BREACH", state.checkpointName)
+    assert.are.same({ "hud.state.ACCEPTED", "story.breach.hud.started" }, messages(events))
+  end)
+
+  it("keeps the gap's marks and the report waiting for the rescue's end", function()
+    local state = fallen()
+    local r = H.observe(state, def, "R04")
+    assert.are.same({ false, "RESCUE_UNFINISHED" }, { r.ok, r.reason })
+    assert.are.equal("story.breach.unfinished", (HUD.commandMessage(def, r)))
+    -- Before the fall too: the gap is not there yet.
+    local early = M.new(def)
+    early.base.state, early.phase = "ACTIVE", "SURVEY"
+    assert.are.equal("RESCUE_UNFINISHED", (M.observeReason(early, def, { X = H.point(def, "R05").markM })))
+  end)
+
+  it("releases each level's creatures on their times, from the bridge, each for its household", function()
+    local state = fallen("medium")
+    local events = step(state, 10.05)
+    local released = {}
+    for _, e in ipairs(events) do
+      if e.type == "CREATURE_RELEASED" then released[#released + 1] = e end
+    end
+    assert.are.equal(1, #released)
+    assert.are.same({ "A91", "H91", def.rescue.bridgeM[1], "mutant-ant" },
+                    { released[1].creatureId, released[1].householdId, released[1].fromM, released[1].species })
+    step(state, 50)
+    local ids = {}
+    for id in pairs(state.rescue.released) do ids[#ids + 1] = id end
+    table.sort(ids)
+    assert.are.same({ "A91", "A92", "A93", "A94", "A95" }, ids)
+    local easy = fallen("easy")
+    step(easy, 61)
+    assert.is_nil(easy.rescue.released.A94, "not on Easy")
+    assert.is_true(easy.rescue.released.A93)
+  end)
+
+  it("saves a household from its door, unless a creature of the breach is within 8 m of it (BR05)", function()
+    local state = fallen()
+    step(state, 11)
+    local H91 = door("H91")
+    local r = save(state, "H91", { A91 = at(H91, 7.9) }, at(H91, 20))
+    assert.are.equal("NO_TARGET", r.reason, "too far from the door")
+    r = save(state, "H91", { A91 = at(H91, 7.9) })
+    assert.are.same({ false, "CREATURE_AT_DOOR" }, { r.ok, r.reason })
+    assert.are.equal("story.breach.hud.door", (HUD.commandMessage(def, r)))
+    -- A creature not yet released, or defeated, is not at the door.
+    assert.is_true(save(state, "H95", { A93 = at(door("H95"), 1) }).ok)
+    assert(down(state, "A91").ok)
+    r = save(state, "H91", { A91 = at(H91, 7.9) })
+    assert.is_true(r.ok)
+    assert.are.same({ "story.breach.hud.rescued" }, messages(r.events))
+    assert.are.equal("ALREADY_RECORDED", save(state, "H91").reason)
+    assert.are.same({ 2, 7 }, { state.rescue.saved, state.rescue.people })
+    assert.is_true(down(state, "A91").ignored, "defeated once")
+    assert.is_true(down(state, "A97").ignored, "never released")
+  end)
+
+  it("loses a household when a live creature reaches its door, once", function()
+    local state = fallen()
+    step(state, 11)
+    local events = step(state, 1, { A91 = at(door("H91"), 2.4) })
+    local lost = 0
+    for _, e in ipairs(events) do if e.type == "HOUSEHOLD_LOST" then lost = lost + 1 end end
+    assert.are.equal(1, lost)
+    assert.are.equal("LOST", state.rescue.households.H91)
+    assert.are.same({ "story.breach.hud.lost" }, messages(events))
+    assert.are.equal("NO_TARGET", save(state, "H95", {}, at(door("H95"), 10)).reason)
+    assert.are.equal("ALREADY_RECORDED", save(state, "H91").reason)
+  end)
+
+  it("sends a creature to its own household, then the nearest still inside, then at the Surveyor", function()
+    local state = fallen()
+    step(state, 11)
+    local rs = state.rescue
+    assert.are.same(door("H91"), Rs.target(def, rs, "A91", door("H91")))
+    assert(save(state, "H91").ok)
+    assert.are.same(door("H93"), Rs.target(def, rs, "A91", door("H91")), "H93 is the nearest door left")
+    for _, id in ipairs({ "H92", "H93", "H94", "H95", "H96" }) do assert(save(state, id).ok, id) end
+    assert.is_nil(Rs.target(def, rs, "A91", door("H91")))
+  end)
+
+  it("checkpoints the families at HALF, three households saved, and restores what it kept (BR07)", function()
+    local state = fallen()
+    step(state, 11)
+    assert(down(state, "A91").ok)
+    assert(save(state, "H96").ok)
+    assert(save(state, "H95").ok)
+    local r = save(state, "H93")
+    assert.is_truthy(H.hasEvent(r.events, "CHECKPOINT_CREATED", "checkpoint", "HALF"))
+    assert(save(state, "H92").ok)
+    step(state, 30)
+    local events = M.update(state, def, { dt = 0.1, X = def.base.markM, incapacitated = true })
+    assert.is_truthy(H.hasEvent(events, "CHECKPOINT_RESTORED", "checkpoint", "HALF"))
+    local rs = state.rescue
+    assert.are.same({ H96 = "SAVED", H95 = "SAVED", H93 = "SAVED" }, rs.households, "H92 saved after HALF is inside again")
+    assert.are.same({ 3, 8 }, { rs.saved, rs.people })
+    assert.is_true(rs.defeated.A91, "defeated before HALF")
+    assert.are.same({}, rs.released, "the rest go back over the bridge")
+    assert.are.equal(0, rs.clock)
+    assert.is_truthy(H.hasEvent(events, "CREATURES_WITHDRAWN"))
+    -- They come again on their times, counted from the restore; A91 does not.
+    step(state, 25)
+    assert.is_nil(rs.released.A91)
+    assert.is_true(rs.released.A94)
+    assert.is_truthy(state.observations.R03, "the corners kept")
+    assert.are.equal("hud.message.checkpointRestored.HALF", (HUD.eventMessage({ type = "CHECKPOINT_RESTORED", checkpoint = "HALF" })))
+  end)
+
+  it("fails when a third household is lost, and starts again from the latest checkpoint (BR06)", function()
+    local state = fallen()
+    step(state, 61)
+    local events = step(state, 0.1, { A91 = door("H91"), A92 = door("H94"), A93 = door("H95") })
+    assert.is_truthy(H.hasEvent(events, "RESCUE_FAILED"))
+    assert.is_truthy(H.hasEvent(events, "CHECKPOINT_RESTORED", "checkpoint", "BREACH"))
+    local keys = messages(events)
+    assert.is_truthy(table.concat(keys, " "):find("story.breach.hud.failed", 1, true))
+    assert.are.same({ {}, 0, 0 }, { state.rescue.households, state.rescue.lost, state.rescue.saved })
+    assert.is_true(state.rescue.started, "the fence is still down")
+    assert.are.equal(1, state.retries)
+  end)
+
+  it("ends when every household is saved or lost, withdraws the rest, and lets the gap be marked (BR08, BR09)", function()
+    local state = fallen()
+    step(state, 61)
+    step(state, 0.1, { A91 = door("H91"), A92 = door("H94") })
+    assert.are.equal(2, state.rescue.lost)
+    assert(down(state, "A93").ok)
+    for _, id in ipairs({ "H92", "H93", "H95" }) do assert(save(state, id).ok, id) end
+    local r = save(state, "H96")
+    assert.is_true(r.ok)
+    local ended
+    for _, e in ipairs(r.events) do if e.type == "RESCUE_ENDED" then ended = e end end
+    assert.are.same({ 4, 2, 11, 6, { "A91", "A92", "A94", "A95" } },
+                    { ended.saved, ended.lost, ended.people, ended.total, ended.creatureIds })
+    assert.is_truthy(table.concat(messages(r.events), " "):find("story.breach.hud.guards", 1, true))
+    -- A creature at a door after the end loses nothing.
+    step(state, 1, { A94 = door("H92") })
+    assert.are.equal("SAVED", state.rescue.households.H92)
+    -- A knockout now keeps the rescue's end.
+    M.update(state, def, { dt = 0.1, X = def.base.markM, incapacitated = true })
+    assert.is_true(state.rescue.ended)
+    assert(H.observe(state, def, "R04").ok)
+    assert(H.observe(state, def, "R05").ok)
+    local s = M.command(state, def, H.cmd(state, "SUBMIT"), { X = def.base.markM })
+    assert.is_true(s.ok, s.reason)
+    assert.are.same({ saved = 4, lost = 2, total = 6, people = 11, totalPeople = 20, ended = true, loreId = "THE_BREACH" },
+                    state.report.rescue)
+    local v = D.view(state.report, def, "fem", entry().texts)
+    local households, rage
+    for _, l in ipairs(v.left) do if l.key == "report.breach.households" then households = l end end
+    for _, l in ipairs(v.right) do if l.key == "report.breach.rage" then rage = l end end
+    assert.are.same({ saved = 4, total = 6 }, households.args)
+    assert.is_table(rage, "the Surveyor's own last line")
+  end)
+
+  it("reads the fallen post once, only after the fall, from either of the gap's marks (BR04)", function()
+    local post = def.rescue.fallenPostM
+    local before = M.new(def)
+    assert.is_falsy(H.hasEvent(M.update(before, def, { dt = 0.1, X = post }), "BREACH_SIGHTED"))
+    local state = fallen()
+    local events = step(state, 0.1, {}, H.point(def, "R04").markM)
+    assert.is_truthy(H.hasEvent(events, "BREACH_SIGHTED"))
+    assert.are.same({ "story.breach.hud.sighted" }, messages(events))
+    assert.is_falsy(H.hasEvent(step(state, 0.1, {}, post), "BREACH_SIGHTED"))
+    -- Indoors nothing is sighted (C4.7b).
+    local inside = fallen()
+    assert.is_falsy(H.hasEvent(M.update(inside, def, { dt = 0.1, X = post, indoors = true }), "BREACH_SIGHTED"))
+  end)
+
+  it("keeps the rescue across a save and a load", function()
+    local state = fallen()
+    step(state, 11)
+    assert(save(state, "H96").ok)
+    local loaded = assert(M.load(def, json.decode(json.encode(M.save(state)))))
+    assert.are.same(state.rescue.households, loaded.rescue.households)
+    assert.is_true(loaded.rescue.released.A91)
+    assert.are.equal("BREACH", loaded.checkpointName)
   end)
 end)

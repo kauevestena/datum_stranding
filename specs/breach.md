@@ -84,13 +84,15 @@ Unlike the other missions, Easy has creatures here: the fight is the story. The 
 
 ### The rules in the domain
 
-`domain/rescue.lua` (C5.2) holds the rescue's rules, which `domain/mission.lua` calls:
+`domain/rescue.lua` holds the rescue's rules, which `domain/mission.lua` calls (C5.2). The engine tells the domain where the live creatures of the breach are, by id, in each update (`breach`) and with E at a door, and reports their defeats (`BREACH_DOWN`):
 
-- **The fall.** Once every point of `rescue.afterPointIds` is accepted, the breach begins (`BREACH_STARTED`) and the BREACH checkpoint is made.
-- **The households.** E on a door within the rover's target radius saves its household (`HOUSEHOLD_SAVED`), unless a creature of the breach is within `doorClearM` (`CREATURE_AT_DOOR`). The engine reports a creature reaching a door (`HOUSEHOLD_LOST`), and the creatures' defeats.
-- **The end.** The rescue ends when every household is saved or lost (`RESCUE_ENDED`, with the households and people saved). If more than `#households − saveAtLeast` are lost, it fails (`RESCUE_FAILED`) and restores the latest checkpoint. After it ends, R04 and R05 can be measured, and the report filed.
-- **Checkpoints.** HALF is made when `afterRescued` households are saved. A restore of BREACH or HALF keeps the points and the households saved or lost by then, and sends the creatures not yet defeated back over the bridge on their release times, counted from the restore.
-- **The debrief.** It says how many households and people reached the hall (`report.breach.households`), and its last line is the Surveyor's own (`report.breach.rage`), after the White Dovers' closing message.
+- **The fall.** The moment the last point of `rescue.afterPointIds` is accepted, the breach begins (`BREACH_STARTED`, `story.breach.hud.started`) and the BREACH checkpoint is made.
+- **The creatures.** Each creature of the current level is released once its time since the fall has passed (`CREATURE_RELEASED`, with its household and the bridge's far end). `Rs.target` says where it heads: its own household's door while that household is inside, then the nearest door still inside, then nowhere, which means the Surveyor.
+- **The households.** E on a door within the rover's target radius saves its household (`SAVE_HOUSEHOLD`, `HOUSEHOLD_SAVED`), unless a live creature of the breach is within `doorClearM` (`CREATURE_AT_DOOR`, `story.breach.hud.door`). A creature not yet released, or defeated, does not count. A live creature within `reachM` of a door still inside loses that household (`HOUSEHOLD_LOST`), once.
+- **The end.** The rescue ends when every household is saved or lost (`RESCUE_ENDED`, with the households and people saved and the creatures still alive, which go back over the bridge; `story.breach.hud.guards`). If more than `#households − saveAtLeast` are lost first, it fails (`RESCUE_FAILED`) and the latest checkpoint is restored. After the end, R04 and R05 can be measured (before it, `RESCUE_UNFINISHED`, `story.breach.unfinished`) and the report filed.
+- **The post.** After the fall, the first time the Surveyor comes within `sightRadiusM` of the fallen post outdoors, `BREACH_SIGHTED` (`story.breach.hud.sighted`), once.
+- **Checkpoints.** HALF is made when `afterRescued` households are saved. A checkpoint keeps the households saved or lost and the creatures defeated by then. Its restore, after a knockout or a failed rescue, goes back to them and sends the creatures not yet defeated back over the bridge (`CREATURES_WITHDRAWN`), released again on their times counted from the restore. Once the rescue has ended, a restore keeps its result: only the gap's marks measured since are lost. A save and a load keep everything.
+- **The debrief.** It says how many households reached the hall out of six (`report.breach.households`), and its last line is the Surveyor's own (`report.breach.rage`), after the White Dovers' closing message.
 
 ## After the mission
 
@@ -120,7 +122,7 @@ Unless a row says otherwise, run its check on Medium.
 | BR02 · The strip | Set up at B91 and measure R01 to R03. | R03 USABLE, the others GOOD. |
 | BR03 · The fall | Accept R03. | The fence goes dark at the gap; the HUD line; the BREACH checkpoint; the first creature on the bridge at its release time. |
 | BR04 · The post | Go to the gap. | Within 20 m of the post, its HUD line once, naming Kauê. |
-| BR05 · The rescue | Save the households. | E at a clear door saves it; with a creature within 8 m it refuses; a creature at an unsaved door loses it. Four saved ends the rescue as saved. |
+| BR05 · The rescue | Save the households. | E at a clear door saves it; with a creature within 8 m it refuses; a creature at an unsaved door loses it. Every household saved or lost, with no more than two lost, ends the rescue. |
 | BR06 · Too many lost | Let three households be lost. | The HUD line, then the restore of the latest checkpoint, with what it keeps. |
 | BR07 · Checkpoints | Be brought down after BREACH, and again after HALF. | Each restore puts the Surveyor in the hall's yard with its points and households kept. |
 | BR08 · The gap | After the rescue, measure R04 and R05. | Both GOOD; the gap is 10.00 m; before the rescue's end both are refused. |
@@ -132,6 +134,6 @@ Unless a row says otherwise, run its check on Medium.
 Mission 9 is built in milestone C5 of the [roadmap](roadmap.md#campaign-after-the-slice):
 
 - **C5.1 (this spec):** the definition with its `rescue` section and its validation, the texts in both languages and the domain tests (`tests/breach_spec.lua`): the golden and reduction cases, a complete survey with the gap at 10.00 m, the gap, the bridge, the households and the creatures by level, the refusals of a broken rescue, and BR10. Mission 9 is listed in `Campaign.MISSIONS` with `built = false` and its lore entry THE_BREACH.
-- **C5.2:** the rescue in the domain (`domain/rescue.lua`): the fall, the households, the end and its failure, the gap's marks waiting for it, BREACH and HALF, and the debrief's households.
+- **C5.2 (done):** the rescue in the domain (`domain/rescue.lua`): the fall, the creatures' releases and targets, the households, the end and its failure, the post, the gap's marks and the report waiting for the end, BREACH and HALF, and the debrief's households; tested in `tests/breach_spec.lua` (BR03 to BR09 in the domain).
 - **C5.3:** the lower quarter's ground, props and map in the engine.
 - **C5.4:** the creatures of the breach and the doors in the engine, mission 9 joining the campaign after the old boundary, and the probes for BR01 to BR09.

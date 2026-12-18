@@ -2,6 +2,7 @@
 local S = require("domain.survey")
 local P = require("domain.perils")
 local T = require("domain.teaching")
+local Rs = require("domain.rescue")
 
 local V = {}
 
@@ -30,18 +31,6 @@ local function coverClass(errs, field, c)
 end
 
 -- Returns true, or false and the list of errors (first is the most useful).
--- The breach's creatures on a level (specs/breach.md): those whose lowest
--- level is at or below it, in definition order.
-function V.breachCreatures(def, level)
-  local out = {}
-  local rank = P.levelRank(level)
-  for _, c in ipairs(def.rescue and type(def.rescue.creatures) == "table" and def.rescue.creatures or {}) do
-    local r = P.levelRank(c.minDifficulty)
-    if r and rank and r <= rank then out[#out + 1] = c end
-  end
-  return out
-end
-
 function V.validate(def)
   local errs = {}
   local function need(cond, msg) if not cond then errs[#errs + 1] = msg end end
@@ -293,7 +282,7 @@ function V.validate(def)
       need(houses[c.houseId], f .. ".houseId: unknown household " .. tostring(c.houseId))
     end
     for _, level in ipairs(P.LEVELS) do
-      need(#V.breachCreatures(def, level) >= 1, "rescue.creatures: none on " .. level)
+      need(#Rs.creatures(def, level) >= 1, "rescue.creatures: none on " .. level)
     end
     local gap = {}
     for j, id in ipairs(type(rs.gapPointIds) == "table" and rs.gapPointIds or {}) do

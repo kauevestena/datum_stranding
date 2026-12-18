@@ -21,6 +21,13 @@ local COMMAND_MESSAGES = {
 -- story's own, story.<kind>.<name>.
 local STORY_MESSAGES = { STORY_UNFINISHED = "unfinished", NO_DRIVE = "noDrive" }
 
+-- The breach mission's reasons (domain/rescue.lua): story.<kind>.<name>.
+local RESCUE_MESSAGES = { RESCUE_UNFINISHED = "unfinished", CREATURE_AT_DOOR = "hud.door" }
+
+-- The rescue's events, in the Surveyor's words: story.<kind>.hud.<name>.
+local RESCUE_EVENTS = { BREACH_STARTED = "started", BREACH_SIGHTED = "sighted", HOUSEHOLD_SAVED = "rescued",
+                        HOUSEHOLD_LOST = "lost", RESCUE_FAILED = "failed", RESCUE_ENDED = "guards" }
+
 -- Reasons a player can meet; every other one (a stale or duplicate command)
 -- shows nothing.
 local REASONS = {
@@ -37,6 +44,9 @@ function H.commandMessage(def, result)
   if result.action == "COLLECT_CLUE" then return nil end
   if STORY_MESSAGES[result.reason] and def.story then
     return "story." .. def.story.kind .. "." .. STORY_MESSAGES[result.reason], {}
+  end
+  if RESCUE_MESSAGES[result.reason] and def.rescue then
+    return "story." .. def.rescue.kind .. "." .. RESCUE_MESSAGES[result.reason], {}
   end
   local key = COMMAND_MESSAGES[result.reason]
   if key then
@@ -64,6 +74,8 @@ function H.eventMessage(e)
   if e.type == "DRIVE_TAKEN" then return "story." .. e.story .. ".drive", {} end
   -- A truth site seen (domain/truths.lua), in the Surveyor's words.
   if e.type == "TRUTH_SEEN" then return "story.truth." .. e.siteId .. ".seen", {} end
+  -- The breach's rescue (domain/rescue.lua).
+  if RESCUE_EVENTS[e.type] and e.rescue then return "story." .. e.rescue .. ".hud." .. RESCUE_EVENTS[e.type], {} end
   if e.type == "CHECKPOINT_RESTORED" then
     return "hud.message.checkpointRestored." .. e.checkpoint, { n = e.lost or 0 }
   end

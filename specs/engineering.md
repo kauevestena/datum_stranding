@@ -27,6 +27,8 @@ domain/                 pure rules, no openmw.* requires
   timer.lua             clamped steps and completion epsilon
   story.lua             a special mission's story stage (mission 5): the bodies found, the drive, the video,
                         the story's own checkpoints
+  rescue.lua            the breach mission's rescue (mission 9): the fall, the creatures of the breach by level,
+                        the households saved or lost, the end or its failure, and the rescue's own checkpoints
   truths.lua            a truth mission's sites (missions 6 to 8): each seen once within its sight radius, kept over
                         a restore and a load, in the journal after the clues, and the debrief's last line
   validate.lua          mission content validation (N07)
