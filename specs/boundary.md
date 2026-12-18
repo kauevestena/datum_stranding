@@ -1,0 +1,125 @@
+# The old boundary (mission 8)
+
+The eighth mission of the [ten-mission campaign](world-and-story.md#campaign), and the last of the three **truth missions** (6, 7 and 8). The White Dovers send the Surveyor to fence the old stone wall east of a crossroads, which they say has always marked their land. Past the wall the Surveyor finds that it has not: the old register's line ran further out, beyond a hamlet on the rise, and someone moved it in. The Surveyor sees the stones that held the old line, the houses left outside it, and the board of the patrol post that kept the new one.
+
+The definition is [specs/fixtures/boundary-08.json](fixtures/boundary-08.json). It uses the same schema and rules as [the monitor station](station.md), with two base candidates, patrol species and a `truths` section of kind `contradictions`. Its numbers are prototype defaults. "The old boundary" / "A divisa antiga" is a working name, as is the territory itself ([Q27](open-questions.md#pending)).
+
+## What it reveals
+
+| The Surveyor learns | How |
+| --- | --- |
+| The White Dovers' line was drawn to leave people outside. | The old line's numbered stones, dug up and tipped into the ditch past the wall; the holes they came from run out beyond the houses. |
+| The people past the line were shut out. | The hamlet's houses, inside the old line and outside the new, doors open and gardens gone to seed; their well capped with fresh concrete and a white dove stencilled on the cap. |
+| The White Dovers attacked them before. | The patrol post's board: a tally of "turned back" and "cleared", and an unsigned order saying that the families who would not go were driven out after dark. |
+
+The debrief's last line is the Surveyor's own, and the lore entry says the basement calls it keeping the line. The mission does not reveal:
+- who carried out the order: no soldier, patrol member or name is given;
+- the Surveyor's name, the father, Kauê's part or the morning raid (mission 10);
+- how the creatures set snares ([Q08](open-questions.md)).
+
+## Layout
+
+The boundary is an east-north-up frame (`boundary-enu`) centred on B81, the mark at the crossroads. A sunlit clearing round it is the refuge: full sunlight within 18 m of B81, penumbra to 22 m. A lane runs east from the crossroads to a gap in the old stone wall, which runs north to south about 100 m east of the crossroads. A hedgerow has grown over the wall; the fence goes along it, on the crossroads' side. Past the wall are the ditch, the hamlet on the rise to the north-east and the old patrol post by the south gap, and further out the old line's stones. The rest of the ground is at sun level 5. The ground rises about 4 m from the crossroads to the field past the wall.
+
+| Place | Position (m, E N U) | Cover | From B81 (crossroads) | From B82 (boundary stone) |
+| --- | --- | --- | --- | --- |
+| Spawn on the west road | −50, 45, 0 | — | — | — |
+| B81 crossroads mark (refuge centre) | 0, 0, 0 | — | — | — |
+| B82 the old boundary stone | 160, 20, 4 | — | — | — |
+| J01 control, the south-west road | −55, −35, 0 | 0 | GOOD · H 13.9 mm (65 m) | GOOD · H 23.3 mm (222 m) |
+| J02 fence corner, the north end of the wall | 100, 90, 2.6 | 1 | USABLE · H 30.1 mm (135 m) | USABLE · H 27.5 mm (92 m) |
+| J03 fence corner, the lane's gap | 118, 5, 3.5 | 1 | USABLE · H 29.1 mm (118 m) | GOOD · H 24.7 mm (45 m) |
+| J04 fence corner, the south gap | 98, −75, 2.5 | 1 | USABLE · H 29.4 mm (123 m) | USABLE · H 28.8 mm (113 m) |
+| J05 control, the north road | 25, 80, 0 | 0 | GOOD · H 15.0 mm (84 m) | GOOD · H 18.9 mm (148 m) |
+| Beyond the range | 251 m from the base | — | OUT_OF_RANGE | OUT_OF_RANGE |
+
+The hedgerow over the wall (the `HEDGEROW` cover region) is cover class 1: it hides part of the sky over J02 to J04. Both candidates stand in the open.
+
+The fence line J02–J03–J04 is 169.35 m from reduced coordinates. The register gives B81 at (8100, 2600, 30) and B82 at (8260, 2620, 34), in one frame, so a point reduces to the same ground from either mark: J01 reduces to (8045, 2565, 30). These values are the definition's golden, reduction and base-choice cases, and the domain tests check them.
+
+Every patrol node lies within a cell of the refuge's (an exterior cell is 117 m, and B81 will stand mid-cell), so the creatures walk while the Surveyor is at the crossroads, as at [the station](station.md#layout).
+
+## The choice of base
+
+The register lists two candidates (`BC.compare`), with the quarry's rules:
+- the choice is made at the register and kept in the campaign record;
+- the mission runs from the chosen mark;
+- the stairs refuse without a choice.
+
+| Mark | Setup | Grades | Fence worst H |
+| --- | --- | --- | --- |
+| B81 · the crossroads | In the light: installation, setup and submission inside the refuge. | 2 of 5 GOOD; the three fence corners USABLE | 30.1 mm |
+| B82 · the old boundary stone | In the open past the wall, 139 m beyond the bright ring, where the ant walks. | 3 of 5 GOOD; J02 and J04 USABLE | 28.8 mm |
+
+The boundary stone is one of the old register's own monuments, on the old line, its coordinates from before the Waking. It grades one more mark GOOD and tightens the fence's worst H by 1.3 mm, at the cost of a setup past the wall. Neither mark grades all five, because the hedgerow covers all three corners. The debrief names the other mark (`BC.unchosen`).
+
+## The contradictions
+
+The `truths` section has kind `contradictions`, sight radius 30 m and lore entry `OLD_LINES`. Each site lies within 30 m of a fence corner, past the wall, so measuring every mark always shows it, and the definition's validation checks that. The rules are [the far orchard's](orchard.md#the-truths) (`domain/truths.lua`).
+
+| ID | Where | Nearest mark | What the Surveyor sees |
+| --- | --- | --- | --- |
+| S81 · The old line's stones | 138, 18, 4.0, in the ditch past the lane's gap | J03 (24 m) | A dozen boundary stones, dug up and tipped into the ditch, each cut with a number and the old register's mark. The holes they came from run out past the houses on the rise. |
+| S82 · The houses outside | 120, 102, 3.6, the hamlet's well | J02 (23 m) | Houses inside the old line and outside the new, doors open, gardens gone to seed. Their well is capped with fresh concrete, a white dove stencilled on the cap. |
+| S83 · The post's board | 120, −84, 3.6, the patrol post by the south gap | J04 (24 m) | A tally in two columns, turned back and cleared, years of strokes; pinned beneath it, an unsigned order: the families past the wall would not go, and were driven out after dark. "Keep the line." |
+
+The debrief's last line is the Surveyor's own (`report.boundary.truth`). The next visit to the basement adds the lore entry “The old lines” (`lore.OLD_LINES`).
+
+## Perils
+
+| Level | Creatures | Pursuit | Hit | Snares |
+| --- | --- | --- | --- | --- |
+| Easy | none | — | — | none |
+| Medium | 2: a winged mutant (W81) along the wall, an ant (A81) on the old line past it | 4.0 m/s | 25 | none |
+| Hard | 4: W81 and A81, a second winged mutant (W82) north of the crossroads, a second ant (A82) by the south-west road | 4.5 m/s | 34 | none |
+| Survival | as Hard | 4.5 m/s | 34 | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
+
+The levels' other values are the quarry's. W81 walks the crossroads' side of the wall, passing 25 m from J03. A81 walks the old line, round B82. The creatures follow [the quarry's rules](quarry.md#crooked-winged-mutants).
+
+## Clues
+
+| ID | Kind | Where | What it hints |
+| --- | --- | --- | --- |
+| K81 · Honey at the shrine | mystery | 5, −7, 0, the crossroads shrine | A jar of honey from the last harvest, its seal unbroken; nobody has kept bees since. |
+| K82 · Boundary notice | world | 70, −20, 0.9, by the lane | "The wall is the line. Past the wall: not our wire, not our light", painted over an older notice that welcomed all to the well. |
+
+They follow the [clue-writing rule](world-and-story.md#the-mystery). Here the sites themselves tell the truth; the clues only point at it.
+
+## Ground and engine placement
+
+To be built in C4.7a. The working plan:
+
+- **Generation.** `tools/gen_boundary.py` writes exterior cells x 80 to 85, y −2 to 3, after the station, with B81 at `E.BOUNDARY_ORIGIN` (675840, 4096, 2048, the middle of cell (82, 0)). The ground rises about 4 m from the crossroads to the field past the wall (`z = 4·smoothstep(40, 140, e)`).
+- **Time.** The mission runs at 12:00, overcast.
+- **Props.**
+  - The old stone wall (`layout.wallEN`) with its hedgerow, making the cover, and the gaps for the lane and the south path.
+  - The lane (`layout.laneM`) from the crossroads to the gap and on to B82.
+  - The ditch with the stones at S81, and the holes of the old line (`layout.oldLineEN`) beyond it.
+  - The hamlet (`layout.hamletM`): a few houses, doors open, and the capped well at S82.
+  - The patrol post (`layout.postM`), roof fallen in, with its board at S83.
+  - The boundary stone beside B82, the shrine at K81 and the notice at K82.
+- **The map.** Its backdrop will be `textures/datum/map_boundary.png`, within `layout.mapBoundsEN`.
+
+## Walkthrough and feature acceptance
+
+Unless a row says otherwise, run its check on Medium.
+
+| ID | What the player does or sees | Acceptance check |
+| --- | --- | --- |
+| BD01 · Commission | After the station's debrief the basement hands over the boundary's briefing. | The briefing reads in both languages and names both candidate marks and the fence's corners. |
+| BD02 · Choice | At the register the Surveyor compares the two marks and chooses one. | Two rows, as `BC.compare` gives them. Keys 1 and 2 pick them. The choice survives a reload. |
+| BD03 · From the crossroads | Choose B81: install and set up in the refuge, measure the five marks. | J01 and J05 GOOD, J02 to J04 USABLE; the fence worst H is 30.1 mm. |
+| BD04 · From the stone | Choose B82: set up past the wall, 139 m beyond the bright ring. | J01, J03 and J05 GOOD; the fence worst H is 28.8 mm. |
+| BD05 · Unchosen mark | Read the debrief. | It names the other mark with its grades, as a choice and not a lost mark. |
+| BD06 · The contradictions | Measure the fence corners. | At each, a site past the wall comes into sight: its HUD line once and its journal entry. Any complete survey shows all three; a restore or a load keeps them. |
+| BD07 · Creatures | On Medium, W81 walks along the wall and A81 the old line. | Both stay on the ground and out of the refuge, both walk while the Surveyor is at the crossroads, W81 rattles on sighting and in its wind-up, and both can be dodged. |
+| BD08 · Clues | Find K81 and K82. | Each is added to the journal; the report shows clues found out of two. |
+| BD09 · Basement | Close the debrief. | Its last line is the Surveyor's own; home in the basement the journal has the lore entry “The old lines”. |
+| BD10 · Spoilers | Nothing more than this mission's truth is told. | No mission 8 text names the Surveyor or a soldier, or tells of the morning raid, in either language. |
+
+## Delivery
+
+Mission 8 is built in milestone C4 of the [roadmap](roadmap.md#campaign-after-the-slice):
+
+- **C4.6 (this spec):** the definition with its two candidates, its species and its contradictions; the `contradictions` truth kind; the texts in both languages; and the domain tests (`tests/boundary_spec.lua`): the golden, reduction and base-choice cases, a complete run from each mark with all three sites seen, the sites' placement, the patrols within a cell of the refuge, and BD10. Mission 8 is listed in `Campaign.MISSIONS` with `built = false` and its lore entry OLD_LINES.
+- **C4.7:** the boundary's ground, props and map in the engine (C4.7a); mission 8 joining the campaign after the station, with the probes for BD01 to BD09 (C4.7b).

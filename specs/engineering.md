@@ -38,6 +38,7 @@ domain/                 pure rules, no openmw.* requires
   fixtures/watchpost_05.lua generated from specs/fixtures/watchpost-05.json (mission 5, with its story stage)
   fixtures/orchard_06.lua generated from specs/fixtures/orchard-06.json (mission 6, with its truth sites)
   fixtures/station_07.lua generated from specs/fixtures/station-07.json (mission 7, with its records)
+  fixtures/boundary_08.lua generated from specs/fixtures/boundary-08.json (mission 8, with its contradictions)
 tests/                  busted specs, headless (*_spec.lua)
 .busted                 busted configuration: LuaJIT, tests/ root
 content/                OpenMW data directory for the game (domain/ is staged in beside it)
