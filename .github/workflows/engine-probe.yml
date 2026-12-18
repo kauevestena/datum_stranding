@@ -216,6 +216,9 @@ jobs:
   # the creatures over the bridge and through the gap, the doors, the
   # checkpoints and the rescue's failure, its end and the gap's marks (BR02
   # to BR09).
+  # C5.8b: mission 10, the divide, from B101 on Medium: the crest, Kauê's
+  # coming, the jam, his lines and hold, the bash and a dodge, the shield's
+  # break, the KAUE and SHIELD restores and his fall (DV02 to DV08).
   quarry:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -301,6 +304,10 @@ jobs:
             locale: en
           - mission: breach
             base: B91
+            level: medium
+            locale: en
+          - mission: divide
+            base: B101
             level: medium
             locale: en
     steps:

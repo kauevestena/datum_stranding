@@ -182,8 +182,23 @@ end
 -- story lines do (C5.4a), so a batch keeps its order: the breach's failure
 -- before the restore it causes.
 local function isStory(key) return key ~= nil and key:sub(1, 6) == 'story.' end
+-- C5.8b: the same line again (a round blocked by Kauê's shield after
+-- another) does not wait behind itself: on screen it stays for its full
+-- time, and waiting it is not queued twice.
+local function sameLine(a, b)
+  if a == nil or b == nil or a.key ~= b.key then return false end
+  for k, v in pairs(a.args or {}) do if (b.args or {})[k] ~= v then return false end end
+  for k, v in pairs(b.args or {}) do if (a.args or {})[k] ~= v then return false end end
+  return true
+end
 local function showEvent(key, args)
   if not key then return end
+  local line = { key = key, args = args }
+  if #storyQueue > 0 and sameLine(storyQueue[#storyQueue], line) then return end
+  if #storyQueue == 0 and isStory(key) and message.left > 0 and sameLine(message, line) then
+    message.left = HUD.MESSAGE_SECONDS
+    return
+  end
   if #storyQueue > 0 or (isStory(key) and isStory(message.key) and message.left > 0) then
     storyQueue[#storyQueue + 1] = { key = key, args = args }
     return

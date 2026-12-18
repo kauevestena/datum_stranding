@@ -58,6 +58,13 @@
 -- withdraws and retires them on the rescue's events, and each is told the
 -- door it raids (Rs.target) whenever that changes. E at a household's door is
 -- the survey action there (SAVE_HOUSEHOLD).
+--
+-- C5.8b: in the final mission (specs/divide.md) the domain's duel gets
+-- where Kauê stands in each update and command (`kaue`), from
+-- scripts/datum/divide.lua, which puts his figure where the duel's events
+-- say; the Surveyor's hits on him come back from his own script
+-- (scripts/datum/kaue.lua) as KAUE_HIT, and the RTK panel reads JAMMED while
+-- his shield jams the solution. E by him once he is down is KNEEL.
 local core = require('openmw.core')
 local I = require('openmw.interfaces')
 local types = require('openmw.types')
@@ -285,8 +292,9 @@ local function sendProgress(player)
 end
 
 -- The RTK panel and the pending IDs (M2.2): sent when what they show changes.
+-- C5.8b: JAMMED while Kauê's shield jams the solution.
 local function sendPanel(player, coverage)
-  local rtk = HUD.rtkPanel(state, def, coverage, false)
+  local rtk = HUD.rtkPanel(state, def, coverage, M.jammed(state))
   local pendingKey, pendingArgs = HUD.pending(state, def)
   local sig = rtk and table.concat({ rtk.status, tostring(rtk.args.h), tostring(rtk.args.v),
     rtk.base and rtk.base.key or '-', rtk.base and rtk.base.args.d and ('%.1f'):format(rtk.base.args.d) or '-' }, '|')
@@ -405,6 +413,22 @@ local function printTraps(why)
   print(('DATUM_TRAP selection why=%s epoch=%d traps=%s'):format(why, state.epoch, table.concat(parts, ',')))
 end
 
+-- C5.8b: Kauê, through scripts/datum/divide.lua: where he stands (ENU), or
+-- nil; the duel's events for his figure.
+local function kaueAt()
+  return state and state.duel and I.DatumDivide and I.DatumDivide.position(def) or nil
+end
+local function duelEvents(events)
+  if not (state and state.duel and I.DatumDivide) then return end
+  I.DatumDivide.events(def, events)
+  for _, e in ipairs(events) do
+    if e.type == 'KAUE_CAME' or e.type == 'KAUE_JAMMED' or e.type == 'SHIELD_BROKEN' or e.type == 'KAUE_DOWN'
+      or e.type == 'KAUE_RESET' or e.type == 'KAUE_WITHDRAWN' or e.type == 'ACCOUNT_STARTED' then
+      print(('DATUM_DIVIDE event=%s%s'):format(e.type, e.broken ~= nil and (' broken=' .. tostring(e.broken)) or ''))
+    end
+  end
+end
+
 local command   -- a player action (below); the update reports the breach's defeats with it
 
 local function onUpdate(dt)
@@ -458,6 +482,7 @@ local function onUpdate(dt)
     -- In an interior V.enuOf puts the player at the base mark: sight nothing from there.
     indoors = player.cell ~= nil and not player.cell.isExterior,
     breach = breach,
+    kaue = kaueAt(),
   })
   local wasIncapacitated = incapacitated
   damaged, incapacitated = false, false
@@ -475,6 +500,8 @@ local function onUpdate(dt)
   end
   rescueEvents(events)
   sendRaidTargets(breach)
+  duelEvents(events)
+  if I.DatumDivide then I.DatumDivide.sync(def, state.duel, state.difficulty, dt) end
   if restoredNow and state.difficulty == 'survival' then printTraps('restore') end
   -- After the report there is no checkpoint to return to (M5): the player
   -- only gets their health back.
@@ -498,10 +525,11 @@ function command(e)
   local result = M.command(state, def,
     { missionId = state.missionId, epoch = state.epoch, id = commandId, action = e.action, targetId = e.targetId },
     { X = V.enuOf(player, def), weaponDrawn = weaponDrawn(player), running = isRunning(player), dodging = dodging,
-      breach = breachPositions() })
+      breach = breachPositions(), kaue = kaueAt() })
   print(('DATUM_MISSION command=%s ok=%s reason=%s'):format(e.action, tostring(result.ok), tostring(result.reason)))
   publish(player, result.events)
   rescueEvents(result.events)
+  duelEvents(result.events)
   noteTeaching(e.action, result)
   syncStation()
   player:sendEvent('DatumCommandResult', { action = e.action, ok = result.ok, reason = result.reason,
@@ -562,7 +590,7 @@ end)
 local function surveyAction()
   local player = world.players[1]
   if not player or not state then return end
-  local action, targetId = M.surveyAction(state, def, V.enuOf(player, def))
+  local action, targetId = M.surveyAction(state, def, V.enuOf(player, def), kaueAt())
   if action == 'INSTALL' and types.Actor.inventory(player):countOf(BASE_ITEM) == 0 then
     player:sendEvent('DatumHudMessage', { key = 'hud.message.baseNotInPack' })
     return
@@ -690,6 +718,14 @@ return {
       autosave = nil
     end,
     DatumDodge = function(e) dodging = e.phase == 'start' end,
+    -- C5.8b: a hit of the Surveyor's on Kauê's figure (scripts/datum/kaue.lua).
+    DatumKaueHit = function(e)
+      if not (state and state.duel and I.DatumDivide and e.object == I.DatumDivide.kaue()) then return end
+      local result = command({ action = 'KAUE_HIT', targetId = e.tool })
+      local du = state.duel
+      print(('DATUM_DIVIDE hit tool=%s ok=%s strikes=%d broken=%s wounds=%s down=%s'):format(tostring(e.tool),
+        tostring(result and result.ok), du.strikes, tostring(du.broken), tostring(du.wounds), tostring(du.down)))
+    end,
     -- C3.4: the video's window closed after its last frame (scripts/datum/video.lua).
     DatumVideoEnded = function()
       local result = command({ action = 'VIDEO_ENDED' })

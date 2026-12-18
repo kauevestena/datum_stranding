@@ -1338,6 +1338,38 @@ Kauê for the final mission ([the divide](divide.md#ground-and-engine-placement)
 
   The captures are in the [contact sheet](evidence/c5/kaue-figure.jpg). The full probe is otherwise unchanged: EXIT 0.
 
+## C5.8b Kauê in the mission (18 December 2026)
+
+Kauê comes into mission 10 ([the divide](divide.md#kauê-and-the-duel)) and the duel runs in the engine up to his fall. The account window, the last frame and the credits are C5.8c's.
+
+- **His script.** `scripts/datum/kaue.lua` (custom, on his figure) runs his conduct, `Du.step`, every frame, as `creature.lua` runs a creature's. The engine's AI is off (`self:enableAI(false)`), so he never fights or shoots on his own; he moves only by his own controls.
+  - A goal within 40° of the line to the Surveyor he walks to facing them, forward when closing. One within 40° of the line away from them he walks to backwards, still facing them: stepping back to his hold after a bash, or backing away once the shield is broken. Any other goal, his way up the valley track, he turns to and walks to.
+  - A bash plays `attack1` over the level's windup, its hit key at the strike. If `Du.step` says it landed, the bash's damage goes to the Surveyor as a creature's hit.
+  - The Surveyor's hits never take his engine health: his hit handler names the tool (the pistol by its round, the facão by the weapon) and sends it to the mission, which runs `KAUE_HIT`. With the shield broken, he flinches (`hit1`).
+  - His lines play `talk` on his arm masks; at `KAUE_DOWN` his health goes to none and the engine plays `death1`.
+- **His place in the world.** `scripts/datum/divide.lua` (global, interface `DatumDivide`) holds his figure. `mission.lua` gives it the duel's events and, every frame, the duel's state, and asks it where he stands for each update and command (`kaue`), for the surveying action (`KNEEL`) and for the jam.
+  - `KAUE_CAME` places `ds_kaue` at his way in, facing up the track; `KAUE_RESET` places a fresh figure where the restore puts him, with or without the shield; `KAUE_WITHDRAWN` and any mission without a duel leave none.
+  - At `SHIELD_BROKEN`, `ds_kaue_bare` takes his place, facing as he did, and the shield's two halves lie at his left.
+  - His body can be neither looted nor spoken to; E by it is the survey action alone.
+- **Two engine limits, one walk.** A local script runs only while its object's cell is loaded, and his way in is two cells east of the pillar. The engine also moves an actor only within its actor processing range of the player, 7168 units (about 102 m), even when the cell is loaded and his script runs. On the first run he came at D02, 148 m off, and stood at his way in, active but still. While either holds (his cell not loaded, or the Surveyor more than 100 m away), `divide.lua` walks him up the track itself, a step every 0.25 s at the duel's walk speed, by `Du.step` with nobody near. To hand him on to his own script without his turning back, `Du.step` now counts a node of his way as passed once he is nearer the next node than it is (`Du.pastNode`, tested in `tests/duel_spec.lua`).
+- **The jam on the panel.** `mission.lua` passes `M.jammed` to the RTK panel: RTK JAMMED with its bolt, no H/V and no base line, until the shield breaks.
+- **The refuge.** He is a man, not a creature: `player.lua` lets his bash through in the refuge, where a creature's hit is refused.
+- **The HUD's lines.** Story lines wait for the one on screen, so six blocked rounds queued six identical lines and pushed his own lines far behind. The same line again now stays on screen for its full time, or is queued once.
+- **The probe.** `tools/omw_probe.sh --divide B101` (`specs/probe/divide.omwscripts`, `DATUM_DV`, in CI) starts the divide on Medium after a new game. Its global side, `divide_global.lua`, reports the duel and his figure, and shoots, strikes and places him as the field tools and the breach probe do. Every check passes ([captures](evidence/c5/divide-duel.jpg)):
+  - **The crest (DV02).** The spawn on the track at 07:30 with no creature and no Kauê; the base set up at B101; D01 and D02 accepted.
+  - **His coming (DV03).** At D02, `KAUE_CAME`, the KAUE checkpoint and its line; his figure at his way in, then 7 m up the track five seconds on.
+  - **The jam (DV04).** An occupation at D03 interrupted (`JAMMED`) once he is 40 m off; RTK JAMMED with no H/V and no base line; D03 refused with the duel's line; the jam's line once, then “Defeat Kauê”.
+  - **His lines and hold (DV05).** From 15 m he closes and holds 6.9 m off (his hold, 6 m, within the 1 m he counts as arrived); his three lines in order, 6.0 s apart; no hit on the Surveyor.
+  - **The bash (DV07).** Within reach, one windup and one bash for 20; stepping out of reach in the next windup, no bash.
+  - **Rounds blocked (DV06).** Two rounds, two `KAUE_BLOCKED`, no strike counted.
+  - **KAUE (DV08).** A knockout: the Surveyor by the pillar with D01 and D02 kept; Kauê at his way in with his shield whole, then walked on up the track by `divide.lua` while his cell is not loaded.
+  - **The break (DV06).** Three facão strikes counted; the fourth breaks the shield: `ds_kaue_bare` in his place with the halves beside him, the SHIELD checkpoint, the fix back (FIX · H 21 mm V 36 mm), then the break's line, his cry of the name and the Surveyor's question, in that order.
+  - **Backing away.** From 2 m he backs to 5.1 m, with no windup.
+  - **SHIELD (DV08).** A knockout: the Surveyor by the pillar with D01 and D02 kept; Kauê at his hold, 6 m off the spawn, the shield broken, his wounds none.
+  - **His fall.** Three rounds (75 on Medium): `KAUE_DOWN` and its line, his figure dead; E by him is `KNEEL`, and `ACCOUNT_STARTED` with seven pages.
+
+  Two checks failed on the first run and were the probe's own: one asked for the duel's state again before reading the answer, so it never saw the windup; the other cleared his lines one step after the first was spoken. The full probe is otherwise unchanged: EXIT 0.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |
