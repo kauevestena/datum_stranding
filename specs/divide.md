@@ -80,15 +80,18 @@ The pistol's six rounds do 25 each and the facão 12.5 a strike, as everywhere: 
 
 ## Ground and engine placement
 
-The ground is built (C5.7), Kauê's figure (C5.8a) and his place in the mission (C5.8b); the rest is C5.8c's:
+The ground is built (C5.7), Kauê's figure (C5.8a), his place in the mission (C5.8b), and the account and the end (C5.8c):
 
 - **The ground (C5.7, done).** `tools/gen_divide.py` (seed 10101) builds the divide in cells of its own, x 100 to 105, with B101 at `E.DIVIDE_ORIGIN`. A broad grass top runs from the pillar out to the crest's corners at D02 and D03 and sinks a little towards the crest's ends. West, the ground falls past the cairn at D01 to the track up from the settlement. East, it falls more steeply to the valley floor, about 14 m below, where the valley track climbs to the crest. The crest has open grass, rocks half sunk in it, the station's old survey pillar beside B101, the cairn beside D01 and thorn scrub at D03, and no trees. Dead trees and shrubs grow down the valley side, conifers on the hills past the map. Seen from the pillar, Kauê's way in is below the skyline, so he walks up into sight.
 - **Time.** The mission runs at 07:30, under a clear sky.
 - **Kauê (his figure: C5.8a, done).** A man of his own, in the outsiders' worn clothes, with the face of [his frame](watchpost.md) and a round shield on his left arm. He walks, stops, talks, bashes, staggers and falls. The engine never lets him shoot. He is two creatures, `ds_kaue` with the shield and `ds_kaue_bare` without it: at the break the second takes the first's place, with the shield's two halves (`ds_dv_shield_broken`) on the ground where it broke.
 - **Kauê in the mission (C5.8b, done).** His own script (`scripts/datum/kaue.lua`) runs `Du.step` by his own controls, with the engine's AI off: he walks his way up, closes and holds facing the Surveyor, steps back and backs away facing them, bashes over the level's windup and talks on his arms. The Surveyor's hits never take his engine health; each one goes to the mission as `KAUE_HIT`. `scripts/datum/divide.lua` puts his figure where the duel's events say, swaps it at the break and fells it at `KAUE_DOWN`. While the engine does not move him (his cell not loaded, or the Surveyor beyond its processing range), it walks him up the track itself. His bash reaches the Surveyor in the refuge too, and his body cannot be looted. [Results](openmw.md#c58b-kauê-in-the-mission-18-december-2026).
 - **The RTK panel (C5.8b, done).** RTK JAMMED with its lightning bolt, as [controls and HUD](controls-and-hud.md#feedback-states) gives it, and the fix's return.
-- **The account.** A window of seven pages over the paused game, the page in his words, closed page by page as the video's frames are.
-- **The last frame.** A still drawn as the video's frames are: Luan kneeling on the divide with Kauê's body. Then the credits.
+- **The account (C5.8c, done).** `scripts/datum/account.lua`: a window of seven pages over the paused game, under his name, with the page's number, each page in his words in the player's language. After two seconds on a page it says how to go on; Space reads on, and on the last page Space closes it, and the mission runs `ACCOUNT_ENDED`. Esc does not close it. A load while it is open opens it again at its first page. [Results](openmw.md#c58c-the-account-and-the-end-18-december-2026).
+- **The end (C5.8c, done).** `scripts/datum/ending.lua`, once the mission is in `FINALE`:
+  - **The last frame.** A still drawn as the video's frames are (`textures/datum/divide_end.png`, `tools/gen_video.py`): the Surveyor kneeling in the grass at sunrise with Kauê across their lap and the shield's halves beside them, and `story.divide.end` under it, in the Surveyor's gender form. It shows for nine seconds.
+  - **The credits.** The same roll as the menu's Credits, scrolled over black from the lines of `scripts/datum/credits_roll.lua`, which `tools/gen_menu.py` writes from its roll in each language's menu directory. Space skips it.
+  - **The title screen.** The engine's main menu over the end's own title art (`textures/datum/title_end.dds`, the title in the top band, clear of the six buttons the engine centres in the game). Return opens the menu again: the game is over, and New game, Load, Options and Exit are what remain.
 
 ## Walkthrough and feature acceptance
 
@@ -116,5 +119,5 @@ Mission 10 is built in milestone C5 of the [roadmap](roadmap.md#campaign-after-t
 - **C5.7 (done):** the divide's ground, props and map in the engine ([results](openmw.md#c57-the-divide-18-december-2026)).
 - **C5.8a (done):** Kauê's figure: with his shield and without it, the shield's broken halves, his groups, driven by his own controls ([results](openmw.md#c58a-kauês-figure-18-december-2026)).
 - **C5.8b (done):** Kauê in the mission (his script, his coming, the shield's break and his fall), the jam on the RTK panel, and the probe for DV02 to DV08 ([results](openmw.md#c58b-kauê-in-the-mission-18-december-2026)).
-- **C5.8c:** the account window, the last frame and the credits, and the probe for DV09.
+- **C5.8c (done):** the account window, the last frame, the credits and the title screen, and the probe for DV09 in both languages ([results](openmw.md#c58c-the-account-and-the-end-18-december-2026)).
 - **C5.9:** mission 10 joining the campaign after the breach (DV01), and the campaign probe to the end.

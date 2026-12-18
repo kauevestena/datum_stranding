@@ -215,8 +215,9 @@ describe("mission 10's texts", function()
       local t, seen = strings(lang), 0
       for key in pairs(t) do if missionText(key) then seen = seen + 1 end end
       -- name, briefing, eleven HUD lines, unfinished, seven pages, the
-      -- end, four checkpoint labels and two restore lines
-      assert.are.equal(28, seen, lang .. " mission 10 keys")
+      -- account's speaker and its two hints, the end, the credits' skip
+      -- hint, four checkpoint labels and two restore lines
+      assert.are.equal(32, seen, lang .. " mission 10 keys")
       for _, id in ipairs(divide().duel.lineIds) do
         assert.is_truthy(t["story.divide.hud.kaue." .. id], lang .. " line " .. id)
       end
@@ -263,5 +264,31 @@ describe("mission 10's texts", function()
         if word ~= "Dad" then assert.is_truthy(account:find(word, 1, true), lang .. " the account tells " .. word) end
       end
     end
+  end)
+end)
+
+describe("the game's end (C5.8c)", function()
+  local function roll(lang)
+    return dofile("content/menu/" .. lang .. "/scripts/datum/credits_roll.lua")
+  end
+
+  it("rolls the credits in both languages, line for line, headings in the same places", function()
+    local en, pt = roll("en"), roll("pt_BR")
+    assert.is_true(#en > 10)
+    assert.are.equal(#en, #pt)
+    for i = 1, #en do
+      assert.are.equal(type(en[i].text), "string")
+      assert.are.equal(en[i].heading, pt[i].heading, "line " .. i)
+      assert.are.equal(en[i].text == "", pt[i].text == "", "line " .. i)
+    end
+    assert.are.equal("DS: Twilight of Surveying", en[1].text)
+    assert.are.equal("DS: Crepúsculo da Agrimensura", pt[1].text)
+  end)
+
+  it("gives the last frame the Surveyor's gender form in Portuguese", function()
+    local t = strings("pt_BR")["story.divide.end"]
+    assert.is_truthy(t:find("{gender, select,", 1, true))
+    assert.is_truthy(t:find("masc {abraçado}", 1, true))
+    assert.is_truthy(t:find("fem {abraçada}", 1, true))
   end)
 end)

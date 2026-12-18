@@ -15,7 +15,13 @@ recording (washed colour, grain, scan lines, a dark edge).
 The subtitles are the string table's (story.watchpost.video.*), drawn by the
 window over the frame, not burned in.
 
-Usage: python3 tools/gen_video.py           (writes content/textures/datum/video_V*.png)
+C5.8c: the final mission's last frame (specs/divide.md, stage 8), drawn the
+same way but as a still, not a recording: the divide's crest at sunrise,
+Luan kneeling in the grass with Kauê's body across his arms, the shield's
+two halves beside them, all in silhouette against the low sun. Its line is
+story.divide.end, drawn by the ending's window (scripts/datum/ending.lua).
+
+Usage: python3 tools/gen_video.py           (writes content/textures/datum/video_V*.png and divide_end.png)
        python3 tools/gen_video.py --check   (regenerates and compares, writes nothing)
 """
 import argparse
@@ -36,6 +42,7 @@ W, H = 480, 270
 CAPTURE = "assets/kaue-frame.png"
 CROP = (300, 140, 680, 383)   # x, y, width, height in the 1280x720 capture
 FRAMES = ("V1", "V2", "V3", "V4")
+LAST_FRAME = "content/textures/datum/divide_end.png"
 
 
 def out_path(frame):
@@ -290,6 +297,89 @@ def kaue(capture):
     return tilt(img, 0.8, 0.0)
 
 
+def last_frame():
+    """The divide at sunrise: the crest's grass, the low sun to the right,
+    and in silhouette against it Luan kneeling with Kauê's body across his
+    arms, the shield's two halves in the grass beside them."""
+    img, s = Image(), SEED + 7
+    sun = (372.0, 150.0)
+    def crest(x):
+        return 168.0 + 10.0 * math.sin(x / 140.0 + 0.6) + 3.0 * value_noise(x / 25.0, 0.0, s)
+    for y in range(H):
+        for x in range(W):
+            if y < crest(x):
+                t = y / 170.0
+                c = mix((0.36, 0.44, 0.58), (0.96, 0.74, 0.46), smoothstep(0.15, 1.0, t))
+                glow = math.exp(-math.hypot(x - sun[0], (y - sun[1]) * 1.6) / 70.0)
+                c = mix(c, (1.0, 0.90, 0.68), glow * 0.85)
+                c = tuple(v + fbm(x / 120.0, y / 22.0, s + 1, 3) * 0.035 for v in c)
+            else:
+                t = (y - crest(x)) / (H - crest(x) + 1.0)
+                c = mix((0.30, 0.27, 0.16), (0.12, 0.12, 0.08), smoothstep(0.0, 0.9, t))
+                rim = math.exp(-(y - crest(x)) / 3.0) * math.exp(-abs(x - sun[0]) / 180.0)
+                c = mix(c, (0.92, 0.70, 0.40), rim * 0.7)
+                c = tuple(v + fbm(x / 14.0, y / 5.0, s + 2, 3) * 0.04 for v in c)
+            img.px[y * W + x] = list(c)
+    img.ellipse(sun[0], sun[1], 13, 13, (1.0, 0.97, 0.88), 1.0, soft=3.0)
+    # The two figures, a warm rim on the sun's side first, then the dark shape.
+    u, x0, g = 9.0, 196.0, 214.0
+    def shapes(dx, dy, rgb, a):
+        def limb(p, q, w):
+            (px, py), (qx, qy) = (p[0] + dx, p[1] + dy), (q[0] + dx, q[1] + dy)
+            img.line(px, py, qx, qy, w, rgb, a)
+            img.ellipse(px, py, w / 2.0, w / 2.0, rgb, a)
+            img.ellipse(qx, qy, w / 2.0, w / 2.0, rgb, a)
+        def head(c, r):
+            img.ellipse(c[0] + dx, c[1] + dy, r, r * 1.08, rgb, a)
+        # Luan, sitting back on his heels, facing the sun, bent over him, the head bowed.
+        knee, foot, hip = (x0, g - 0.6 * u), (x0 - 24, g - 0.5 * u), (x0 - 15, g - 2.7 * u)
+        shoulder = (x0 - 3, g - 6.3 * u)
+        limb(foot, knee, 1.2 * u)
+        limb(knee, hip, 1.8 * u)
+        limb(hip, shoulder, 2.5 * u)
+        head((x0 + 5, g - 6.9 * u), 0.92 * u)
+        # Kauê across his lap: the head held up in his arms, the body sloping to the grass, the legs along it.
+        kh, ks, kp, kf = (x0 + 9, g - 3.5 * u), (x0 + 18, g - 2.6 * u), (x0 + 46, g - 1.0 * u), (x0 + 90, g - 0.55 * u)
+        head(kh, 0.85 * u)
+        limb(ks, kp, 2.1 * u)
+        limb(kp, kf, 1.25 * u)
+        limb((x0 + 24, g - 2.3 * u), (x0 + 29, g - 0.3 * u), 0.6 * u)                        # his arm, fallen
+        # Luan's arms round him: under his shoulders and across his chest.
+        limb((shoulder[0] + 2, shoulder[1] + 0.6 * u), (x0 + 13, g - 2.9 * u), 0.85 * u)
+        limb((shoulder[0] - 2, shoulder[1] + 1.2 * u), (x0 + 24, g - 2.5 * u), 0.85 * u)
+        # The shield's halves in the grass, past his feet.
+        for k, (hx, tiltk) in enumerate(((x0 + 116, 0.25), (x0 + 134, -0.35))):
+            pts = [(hx + 11 * math.cos(math.pi * i / 10.0 + tiltk), g - 0.3 * u - 6 * math.sin(math.pi * i / 10.0))
+                   for i in range(11)]
+            img.polygon([(x + dx, y + dy) for x, y in pts], rgb, a)
+    shapes(1.5, -0.5, (1.0, 0.80, 0.52), 0.9)
+    shapes(0.0, 0.0, (0.07, 0.06, 0.06), 1.0)
+    # Grass blades in front, against the light.
+    for k in range(140):
+        bx = hash01(k, 1, s + 3) * W
+        by = 226 + hash01(k, 2, s + 3) * 44
+        h = 6 + hash01(k, 3, s + 3) * 16
+        lean = (hash01(k, 4, s + 3) - 0.5) * 8
+        img.line(bx, by, bx + lean, by - h, 1.1, (0.08, 0.08, 0.05), 0.85)
+    return img
+
+
+def grade_still(img):
+    """The last frame's look: warm, a dark edge and light grain, no scan lines."""
+    s = SEED + 60
+    rows = []
+    for y in range(H):
+        row = bytearray()
+        for x in range(W):
+            r, g, b = img.px[y * W + x]
+            dx, dy = (x - W / 2.0) / (W / 2.0), (y - H / 2.0) / (H / 2.0)
+            edge = 1.0 - 0.45 * smoothstep(0.6, 1.5, math.hypot(dx, dy * 0.9))
+            grain = (hash01(x, y, s) - 0.5) * 0.04
+            row += bytes(max(0, min(255, int(round((v * edge + grain) * 255.0)))) for v in (r, g, b))
+        rows.append(bytes(row))
+    return gen_valley.png(W, H, rows)
+
+
 def tilt(img, degrees, shift):
     """Rotates about the centre (nearest pixel), zoomed in to keep the edges filled."""
     a, out = math.radians(degrees), Image()
@@ -348,7 +438,9 @@ def build():
     with open(os.path.join(ROOT, CAPTURE), "rb") as f:
         capture = decode_png(f.read())
     sources = {"V1": settlement, "V2": aftermath, "V3": title_card, "V4": lambda: kaue(capture)}
-    return {out_path(fr): grade(sources[fr](), fr) for fr in FRAMES}
+    files = {out_path(fr): grade(sources[fr](), fr) for fr in FRAMES}
+    files[LAST_FRAME] = grade_still(last_frame())
+    return files
 
 
 def main():

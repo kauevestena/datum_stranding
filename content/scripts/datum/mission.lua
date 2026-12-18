@@ -429,6 +429,25 @@ local function duelEvents(events)
   end
 end
 
+-- C5.8c: the account's window while the Surveyor kneels by Kauê and it is
+-- not over (scripts/datum/account.lua), and the game's end once it is
+-- (scripts/datum/ending.lua): each asked for once per load. Both pause the
+-- game, so this runs whatever the frame's time.
+local accountSent, finaleSent = false, false
+local function sendEnding(player)
+  local du = state.duel
+  if du and du.kneeled and not du.ended and not accountSent then
+    accountSent = true
+    player:sendEvent('DatumAccount', { pages = def.duel.accountPages })
+    print(('DATUM_DIVIDE account asked pages=%d'):format(def.duel.accountPages))
+  end
+  if state.phase == 'FINALE' and not finaleSent then
+    finaleSent = true
+    player:sendEvent('DatumFinale', {})
+    print('DATUM_DIVIDE finale asked')
+  end
+end
+
 local command   -- a player action (below); the update reports the breach's defeats with it
 
 local function onUpdate(dt)
@@ -452,6 +471,7 @@ local function onUpdate(dt)
   updateSaving(player)
   syncStation()
   syncPack(player)
+  sendEnding(player)
   if dt <= 0 then return end
   if I.DatumField then M.syncKit(state, I.DatumField.rounds(player), I.DatumField.clearedSet()) end
   local X = V.enuOf(player, def)
@@ -608,6 +628,7 @@ local function resetSync()
   seenTraps, lastX = nil, nil
   teachEvents, teachRejections, theorySent = {}, {}, nil
   raidTargets = {}
+  accountSent, finaleSent = false, false
 end
 
 -- A new mission (C1.3b): its definition, checked before play, and a fresh
@@ -725,6 +746,14 @@ return {
       local du = state.duel
       print(('DATUM_DIVIDE hit tool=%s ok=%s strikes=%d broken=%s wounds=%s down=%s'):format(tostring(e.tool),
         tostring(result and result.ok), du.strikes, tostring(du.broken), tostring(du.wounds), tostring(du.down)))
+    end,
+    -- C5.8c: the account's last page closed (scripts/datum/account.lua):
+    -- Kauê dies and the mission is over.
+    DatumAccountEnded = function()
+      if not (state and state.duel) then return end
+      local result = command({ action = 'ACCOUNT_ENDED' })
+      for _, e in ipairs(result and result.events or {}) do print('DATUM_DIVIDE event=' .. e.type) end
+      print(('DATUM_DIVIDE account ended ok=%s phase=%s'):format(tostring(result and result.ok), state.phase))
     end,
     -- C3.4: the video's window closed after its last frame (scripts/datum/video.lua).
     DatumVideoEnded = function()
