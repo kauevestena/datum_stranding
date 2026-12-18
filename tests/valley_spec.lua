@@ -263,6 +263,30 @@ describe("the basement and the new game (C1.5)", function()
     assert.are.equal(4, #V.views(br9))
   end)
 
+  it("puts the divide in its own frame, with Kauê's valley track among its anchors (C5.7)", function()
+    local dv = require("domain.fixtures.divide_10")
+    local b = V.toEngine(dv.base.markM, dv)
+    assert.are.same(E.DIVIDE_ORIGIN, b)
+    assert.are.same({ 102, 0 }, { E.cellOf(b) })
+    local seen, n = {}, 0
+    for _, a in ipairs(V.anchors(dv)) do
+      assert.is_nil(seen[a.id], a.id)
+      seen[a.id] = a.enu
+      n = n + 1
+      assert.is_true(V.toEngine(a.enu, dv)[3] > 0, a.id .. " above the water")
+    end
+    -- tools/gen_divide.py anchors() lists the same 15.
+    assert.are.equal(15, n)
+    for _, id in ipairs({ "B101", "D01", "D02", "D03", "spawn", "checkpointSpawn", "spawnNode1", "retreat1",
+                          "pathM.3", "valleyTrackM.1", "valleyTrackM.4" }) do
+      assert.is_not_nil(seen[id], id)
+    end
+    -- Kauê's way in and the end of his approach are on the valley track.
+    assert.are.same(dv.duel.entryM, seen["valleyTrackM.1"])
+    assert.are.same(dv.duel.approachM[#dv.duel.approachM], seen["valleyTrackM.4"])
+    assert.are.equal(4, #V.views(dv))
+  end)
+
   it("loads a mission from its chosen base mark, the same table each time (C2.2)", function()
     local C = require("scripts.datum.current")
     local plain = C.load("quarry-03")

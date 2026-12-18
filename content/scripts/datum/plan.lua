@@ -53,7 +53,8 @@ local RELIEF = { ['relay-valley-enu'] = 'textures/datum/map_relay.png', ['home-f
   ['quarry-enu'] = 'textures/datum/map_quarry.png', ['flats-enu'] = 'textures/datum/map_flats.png',
   ['watchpost-enu'] = 'textures/datum/map_watchpost.png', ['orchard-enu'] = 'textures/datum/map_orchard.png',
   ['station-enu'] = 'textures/datum/map_station.png', ['boundary-enu'] = 'textures/datum/map_boundary.png',
-  ['breach-enu'] = 'textures/datum/map_breach.png' }
+  ['breach-enu'] = 'textures/datum/map_breach.png',
+  ['divide-enu'] = 'textures/datum/map_divide.png' }
 local relief
 local function useDefinition(d)
   def = d

@@ -56,6 +56,11 @@ E.BOUNDARY_ORIGIN = { 675840, 4096, 2048 }
 -- (92, 0), east of the boundary's cells, as high above the water as the valley.
 E.BREACH_ORIGIN = { 757760, 4096, 2048 }
 
+-- Engine position of the divide's ENU origin (B101's mark, by the crest's
+-- pillar, mission 10, specs/divide.md): the middle of exterior cell (102, 0),
+-- east of the lower quarter's cells, as high above the water as the valley.
+E.DIVIDE_ORIGIN = { 839680, 4096, 2048 }
+
 -- The origin of each mission frame (a definition's frameId).
 E.ORIGINS = {
   ['relay-valley-enu'] = E.VALLEY_ORIGIN,
@@ -67,6 +72,7 @@ E.ORIGINS = {
   ['station-enu'] = E.STATION_ORIGIN,
   ['boundary-enu'] = E.BOUNDARY_ORIGIN,
   ['breach-enu'] = E.BREACH_ORIGIN,
+  ['divide-enu'] = E.DIVIDE_ORIGIN,
 }
 
 -- Engine exterior cell size in units.
