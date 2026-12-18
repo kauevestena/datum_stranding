@@ -6,6 +6,11 @@
 -- carries the answer out: walks with AI Travel packages, raises its Speed
 -- while it pursues, plays the attack and sends the Hit.
 --
+-- C5.4: a creature of the breach comes with { raiderId } instead of a patrol
+-- (C.newRaider): it raids the door the mission coordinator names
+-- (DatumRaidTarget), or the Surveyor when it names none. Its id stands where
+-- a patrol's would in the events it sends.
+--
 -- The engine runs creatures at their walk speed whether they walk or run
 -- (M0a.2e), so the Speed attribute sets each mode's speed:
 -- walk = fMinWalkSpeedCreature + Speed / 100 * (fMax - fMin), in units/s.
@@ -39,6 +44,8 @@ local issued = nil          -- the goal of the active Travel package (ENU)
 local retreatHidden = nil   -- whether the chosen retreat node was hidden from the player
 local reportPending = false -- report the mode once after a load or a spawn
 local goneSent = false      -- a dismissed ant told the director it is out of sight
+local raiderId = nil        -- C5.4: a creature of the breach's id
+local target = nil          -- C5.4: the door it raids (ENU), or nil for the Surveyor
 
 local function enu(p) return V.toEnu({ p.x, p.y, p.z }, def) end
 local function engine(x) local p = V.toEngine(x, def) return util.vector3(p[1], p[2], p[3]) end
@@ -171,7 +178,7 @@ local function onUpdate(dt)
   local before = st.mode
   local cmd = C.step(def, level, st, {
     X = X, heading = math.deg(self.rotation:getYaw()), player = Pl, clear = clear,
-    protected = protected, hidden = hidden, hurt = hurt, noise = heard,
+    protected = protected, hidden = hidden, hurt = hurt, noise = heard, target = target,
   }, dt)
   hurt, heard = false, nil
   if st.mode == 'retreat' and before ~= 'retreat' then retreatHidden = hidden and hidden[st.retreat] == true end
@@ -228,8 +235,9 @@ return {
   engineHandlers = {
     onInit = function(data)
       def = Current.fromSave(data)
-      patrolId = data.patrolId
-      st = C.new(def, patrolId, data.node)
+      raiderId = data.raiderId
+      patrolId = data.patrolId or raiderId
+      st = raiderId and C.newRaider(def, raiderId) or C.new(def, patrolId, data.node)
       applyLevel(data.level)
       setSpeed(def.encounter.creatureCommon.patrolMps)
       -- An ant added by a level change tells the director and the probes it
@@ -239,11 +247,12 @@ return {
     end,
     onUpdate = onUpdate,
     onSave = function() return { st = st, level = level, patrolId = patrolId, missionId = def.missionId,
-      baseId = def.chosenBaseId } end,
+      baseId = def.chosenBaseId, raiderId = raiderId, target = target } end,
     onLoad = function(data)
       if not data then return end
       def = Current.fromSave(data)
       st, level, patrolId = data.st, data.level, data.patrolId
+      raiderId, target = data.raiderId, data.target
       reportPending = true   -- the director restarts with every ant on patrol
     end,
   },
@@ -258,13 +267,15 @@ return {
       report()
     end,
     DatumNoise = function(e) heard = e.at end,
+    -- C5.4: the door this creature of the breach raids now (nil: the Surveyor).
+    DatumRaidTarget = function(e) target = e.target end,
     -- Back to patrol from node `node` (the encounter moved the ant).
     DatumCreatureReset = function(e)
       if e.heal then
         local health = Actor.stats.dynamic.health(self)
         health.current = health.base
       end
-      st = C.new(def, patrolId, e.node)
+      st = raiderId and C.newRaider(def, raiderId) or C.new(def, patrolId, e.node)
       issued = nil
       I.AI.removePackages()
       report()

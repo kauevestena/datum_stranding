@@ -480,6 +480,9 @@ end
 -- the native activation again.
 function M.surveyAction(state, def, X)
   if state.phase == "REPORT" then return nil end
+  -- C5.4: during the breach's rescue, E at a door brings its household out.
+  local door = state.rescue and Rs.doorAt(def, state.rescue, X)
+  if door then return "SAVE_HOUSEHOLD", door end
   local dB = S.dist3(X, def.base.markM)
   local p = targetPoint(def, X)
   local atBase = dB <= def.rover.targetRadiusM

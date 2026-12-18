@@ -210,6 +210,10 @@ jobs:
   # C4.7b: mission 8, the old boundary, from each of its two marks, its
   # contradictions seen at the fence's corners (BD03 to BD06, BD08), and on
   # Medium from B81 with W81 and A81 (BD07).
+  # C5.4a: mission 9, the breach, from B91 on Medium: the fall and its props,
+  # the creatures over the bridge and through the gap, the doors, the
+  # checkpoints and the rescue's failure, its end and the gap's marks (BR02
+  # to BR09).
   quarry:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -291,6 +295,10 @@ jobs:
             locale: pt_BR
           - mission: boundary
             base: B81
+            level: medium
+            locale: en
+          - mission: breach
+            base: B91
             level: medium
             locale: en
     steps:

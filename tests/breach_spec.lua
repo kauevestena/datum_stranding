@@ -555,3 +555,116 @@ describe("mission 9's rescue (C5.2, domain/rescue.lua)", function()
     assert.are.equal("BREACH", loaded.checkpointName)
   end)
 end)
+
+describe("mission 9's creatures and doors (C5.4a)", function()
+  local Cr = require("domain.creature")
+  local def
+  before_each(function() def = breach() end)
+
+  local function fallen()
+    local state = M.new(def, { difficulty = "medium" })
+    local B = def.base.markM
+    assert(M.command(state, def, H.cmd(state, "INSTALL"), { X = B }).ok)
+    H.run(state, def, def.base.setupSeconds, 30, { X = B })
+    for _, id in ipairs({ "R01", "R02", "R03" }) do assert(H.observe(state, def, id).ok, id) end
+    return state
+  end
+  local function door(id)
+    for _, h in ipairs(def.rescue.households) do if h.id == id then return h.doorM end end
+  end
+
+  -- A creature walking straight at 0.5 m a step to each goal C.breachWay
+  -- gives: its path, until it is within 1 m of goal (or 2000 steps).
+  local function walk(from, goal)
+    local X, path = { from[1], from[2], from[3] or 0 }, {}
+    for _ = 1, 2000 do
+      path[#path + 1] = X
+      if S.distH(X, goal) <= 1.0 then return path, true end
+      local g = Cr.breachWay(def, X, goal)
+      local dx, dy = g[1] - X[1], g[2] - X[2]
+      local d = math.sqrt(dx * dx + dy * dy)
+      local k = math.min(0.5, d) / math.max(d, 1e-9)
+      X = { X[1] + dx * k, X[2] + dy * k, X[3] }
+    end
+    return path, false
+  end
+  -- Whether a walk crosses the fence outside the gap or the ravine off the bridge.
+  local function crossings(path)
+    local fenceE = def.layout.fenceEN[1][1]
+    local a, b = def.rescue.breachEndsEN[1][2], def.rescue.breachEndsEN[2][2]
+    local bad = {}
+    for i = 2, #path do
+      local p, q = path[i - 1], path[i]
+      if (p[1] - fenceE) * (q[1] - fenceE) < 0 then
+        local n = p[2] + (q[2] - p[2]) * (fenceE - p[1]) / (q[1] - p[1])
+        if n < a or n > b then bad[#bad + 1] = ("fence at n=%.1f"):format(n) end
+      end
+      if q[1] > 143.5 and q[1] < 148.5 and math.abs(q[2] - def.rescue.bridgeM[1][2]) > 1.5 then
+        bad[#bad + 1] = ("ravine at %.1f,%.1f"):format(q[1], q[2])
+      end
+    end
+    return bad
+  end
+
+  it("offers E at a household's door during the rescue, and only then", function()
+    local before = M.new(def, { difficulty = "medium" })
+    assert.are_not.equal("SAVE_HOUSEHOLD", (M.surveyAction(before, def, door("H91"))))
+    local state = fallen()
+    assert.are.same({ "SAVE_HOUSEHOLD", "H91" }, { M.surveyAction(state, def, door("H91")) })
+    assert.are_not.equal("SAVE_HOUSEHOLD", (M.surveyAction(state, def, { 0, 30, 0 })))
+    local action, id = M.surveyAction(state, def, door("H91"))
+    assert(M.command(state, def, H.cmd(state, action, id), { X = door("H91"), breach = {} }).ok)
+    assert.are_not.equal("SAVE_HOUSEHOLD", (M.surveyAction(state, def, door("H91"))))
+  end)
+
+  it("brings a creature over the bridge and through the gap to every door, never over the ravine or the fence", function()
+    for _, h in ipairs(def.rescue.households) do
+      local path, arrived = walk(def.rescue.bridgeM[1], h.doorM)
+      assert.is_true(arrived, h.id)
+      assert.are.same({}, crossings(path), h.id)
+    end
+    -- From a spawn node past the ravine too.
+    local path, arrived = walk(def.layout.spawnNodesM[2], door("H94"))
+    assert.is_true(arrived)
+    assert.are.same({}, crossings(path))
+  end)
+
+  it("takes a leaving creature back the same way, to the spawn and retreat nodes past the ravine", function()
+    for _, node in ipairs({ def.layout.spawnNodesM[1], def.layout.spawnNodesM[2], def.layout.spawnNodesM[3],
+                            def.layout.retreatNodesM[1], def.layout.retreatNodesM[2] }) do
+      for _, h in ipairs(def.rescue.households) do
+        local path, arrived = walk(h.doorM, node)
+        assert.is_true(arrived, h.id)
+        assert.are.same({}, crossings(path), h.id)
+      end
+    end
+  end)
+
+  it("raids its door, fights a Surveyor it sees, then raids again; a mission without a rescue walks straight", function()
+    local st = Cr.newRaider(def, "A91")
+    assert.are.equal("raid", st.mode)
+    local far = { 20, -60, 0 }
+    local cmd = Cr.step(def, "medium", st, { X = def.rescue.bridgeM[1], heading = 270, player = far, clear = false,
+      target = door("H91") }, 0.1)
+    assert.are.same(def.rescue.bridgeM[2], cmd.goal, "first along the bridge")
+    assert.are.equal(def.encounter.creatureCommon.patrolMps, cmd.speed)
+    -- Inside the quarter, a Surveyor in sight is chased.
+    local X = { 120, 20, 1 }
+    cmd = Cr.step(def, "medium", st, { X = X, heading = 0, player = { 120, 30, 1 }, clear = true,
+      target = door("H91") }, 0.1)
+    assert.is_true(cmd.sighted)
+    assert.are.equal("pursue", st.mode)
+    -- Out of sight: it runs on, searches, then raids again.
+    for _ = 1, 400 do
+      Cr.step(def, "medium", st, { X = { 120, 30, 1 }, heading = 180, player = far, clear = false,
+        target = door("H91") }, 0.1)
+    end
+    assert.are.equal("raid", st.mode)
+    -- No door left: it heads for the Surveyor.
+    cmd = Cr.step(def, "medium", st, { X = X, heading = 180, player = far, clear = false }, 0.1)
+    assert.are.same(far, { cmd.goal[1], cmd.goal[2], cmd.goal[3] })
+    -- Without a rescue the way is the goal.
+    local relay = require("domain.fixtures.relay_01")
+    assert.are.same({ 500, 0, 0 }, Cr.breachWay(relay, { -500, 0, 0 }, { 500, 0, 0 }))
+  end)
+end)

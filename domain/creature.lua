@@ -13,6 +13,11 @@
 --                from the player, ignoring damage and noise on the way
 --   search       wait at the last known position for the level's search
 --                time, then patrol again from the nearest node
+--   raid         (C5.4, a creature of the breach, specs/breach.md) walk to
+--                the door the rescue names (sense.target), or to the
+--                Surveyor when it names none; over the bridge and through
+--                the gap, never across the ravine (C.breachWay). It has no
+--                patrol: a search ends in a raid again.
 --
 -- A pursuer that loses sight runs on to the last position it saw the player
 -- at before it searches, so a line of sight that flickers over uneven ground
@@ -22,7 +27,7 @@ local P = require("domain.perils")
 
 local C = {}
 
-C.MODES = { "patrol", "investigate", "pursue", "attack", "retreat", "search" }
+C.MODES = { "patrol", "investigate", "pursue", "attack", "retreat", "search", "raid" }
 
 -- Distance at which a goal counts as reached, and how far outside the
 -- tolerance edge a creature stops.
@@ -182,6 +187,53 @@ function C.new(def, patrolId, node)
   return { patrolId = patrolId, mode = "patrol", node = node or 1, timer = 0 }
 end
 
+-- A creature of the breach (C5.4): no patrol, raiding from the start.
+function C.newRaider(def, raiderId)
+  assert(def.rescue, "a raider needs a rescue section")
+  return { raiderId = raiderId, mode = "raid", timer = 0 }
+end
+
+-- The way a creature of the breach takes to goal from X (C5.4): the quarter
+-- lies west of the fence, the ravine east of it, crossed only by the bridge
+-- (rescue.bridgeM: its far end, then the end at the gap). Inside, or with
+-- goal on its own side, it walks straight; otherwise to the next stop: the
+-- far end, the bridge's end at the gap, a point just inside the gap.
+-- Stateless: the stop follows from where it stands. Without a rescue, goal.
+C.GAP_IN_M = 2.0     -- the stop inside the gap, this far west of the fence
+C.ON_BRIDGE_M = 1.5  -- off the bridge's line by less than this is on it
+function C.breachWay(def, X, goal)
+  local r = def.rescue
+  if not r then return goal end
+  local fenceE = math.min(def.layout.fenceEN[1][1], def.layout.fenceEN[#def.layout.fenceEN][1])
+  local far, near = r.bridgeM[1], r.bridgeM[2]
+  local gapN = (r.breachEndsEN[1][2] + r.breachEndsEN[2][2]) / 2
+  local inside = { fenceE - C.GAP_IN_M, gapN, near[3] }
+  local function zone(p)
+    if p[1] < fenceE then return 0 end
+    if p[1] >= far[1] - C.ARRIVE_M then return 2 end
+    return 1
+  end
+  local zx, zg = zone(X), zone(goal)
+  if zx == zg then return goal end
+  local onBridge = X[1] >= near[1] - C.ARRIVE_M and X[1] <= far[1] + C.ARRIVE_M
+                   and math.abs(X[2] - near[2]) < C.ON_BRIDGE_M
+  -- In the gap's own band, between the stop inside it and the bridge's end.
+  local inGap = math.abs(X[2] - gapN) <= math.abs(r.breachEndsEN[2][2] - r.breachEndsEN[1][2]) / 2
+                and X[1] >= inside[1] - C.ARRIVE_M and X[1] <= near[1] + C.ARRIVE_M
+  if zg < zx then
+    -- Inward: to the far end, along the bridge, then into the gap.
+    if zx == 2 then return S.distH(X, far) > C.ARRIVE_M and far or near end
+    if inGap and X[1] <= near[1] + C.ARRIVE_M and (X[1] < near[1] - C.ARRIVE_M or S.distH(X, near) <= C.ARRIVE_M) then
+      return inside
+    end
+    return near
+  end
+  -- Outward: to the gap, the bridge's end there, along it, then on.
+  if zx == 0 then return inGap and near or inside end
+  if onBridge then return S.distH(X, far) > C.ARRIVE_M and far or goal end
+  return near
+end
+
 local function enter(st, mode)
   st.mode, st.timer, st.phase = mode, 0, nil
   st.stallAt, st.stallT = nil, 0
@@ -252,6 +304,11 @@ function C.dismiss(def, st, X, Pl)
   st.lastSeen = nil
 end
 
+-- A walk's next goal: around the refuge, and over the bridge for the breach.
+local function route(def, level, X, goal)
+  return C.waypoint(def, level, X, C.breachWay(def, X, goal))
+end
+
 -- One decision step. st: the creature's state (C.new), mutated in place.
 -- sense:
 --   X           creature position
@@ -263,6 +320,8 @@ end
 --               (needed only when a retreat may start)
 --   noise       position of a noise heard this step, or nil
 --   hurt        the creature took damage from the player this step
+--   target      a raider's goal (C5.4): the door the rescue names, or nil
+--               for the Surveyor
 -- dt: seconds since the last step.
 -- Returns the command for the adapter:
 --   goal        where to walk (nil: stand still)
@@ -289,7 +348,7 @@ function C.step(def, level, st, sense, dt)
     end
     local node = def.layout.spawnNodesM[st.leave]
     if S.distH(X, node) > C.ARRIVE_M then
-      local g = C.waypoint(def, level, X, node)
+      local g = route(def, level, X, node)
       local dx, dy = g[1] - X[1], g[2] - X[2]
       local len = math.sqrt(dx * dx + dy * dy)
       if len > C.LEAVE_LEG_M then
@@ -310,7 +369,7 @@ function C.step(def, level, st, sense, dt)
 
   -- Reactions shared by the calm modes: a seen reachable player, damage from
   -- an unprotected player, a noise.
-  local calm = st.mode == "patrol" or st.mode == "investigate" or st.mode == "search"
+  local calm = st.mode == "patrol" or st.mode == "investigate" or st.mode == "search" or st.mode == "raid"
   if calm and aware and reachable then
     startPursuit(st, Pl)
     cmd.sighted = true
@@ -336,7 +395,7 @@ function C.step(def, level, st, sense, dt)
         -- Stopped at the edge with the target beyond it: unreachable.
         startSearch(st, X)
       else
-        cmd.goal, cmd.speed = C.waypoint(def, level, X, goal), d.pursueMps
+        cmd.goal, cmd.speed = route(def, level, X, goal), d.pursueMps
         return cmd
       end
     else
@@ -345,7 +404,7 @@ function C.step(def, level, st, sense, dt)
       if S.distH(X, at) <= C.ARRIVE_M then
         startSearch(st, X)
       else
-        cmd.goal, cmd.speed = C.waypoint(def, level, X, at), d.pursueMps
+        cmd.goal, cmd.speed = route(def, level, X, at), d.pursueMps
         return cmd
       end
     end
@@ -379,7 +438,7 @@ function C.step(def, level, st, sense, dt)
     if reached(st, X, node, dt) then
       startSearch(st, nil)
     else
-      cmd.goal = C.waypoint(def, level, X, node)
+      cmd.goal = route(def, level, X, node)
       return cmd
     end
   end
@@ -388,27 +447,39 @@ function C.step(def, level, st, sense, dt)
     if reached(st, X, st.noiseAt, dt) then
       startSearch(st, nil)
     else
-      cmd.goal = C.waypoint(def, level, X, st.noiseAt)
+      cmd.goal = route(def, level, X, st.noiseAt)
       return cmd
     end
   end
 
   if st.mode == "search" then
     if st.searchAt and not reached(st, X, st.searchAt, dt) then
-      cmd.goal = C.waypoint(def, level, X, st.searchAt)
+      cmd.goal = route(def, level, X, st.searchAt)
       st.timer = 0 -- the search time starts on arrival
       return cmd
     end
     st.searchAt = nil
     if st.timer < d.searchSeconds then return cmd end
-    enter(st, "patrol")
-    st.node = C.nearestNode(def, st.patrolId, X)
+    if st.raiderId then
+      enter(st, "raid")
+    else
+      enter(st, "patrol")
+      st.node = C.nearestNode(def, st.patrolId, X)
+    end
+  end
+
+  if st.mode == "raid" then
+    -- Its door, else the Surveyor (where it can reach them: the refuge's
+    -- edge when they are protected).
+    local goal = sense.target or (Pl and C.clampToEdge(def, level, Pl)) or nil
+    if goal and S.distH(X, goal) > C.ARRIVE_M then cmd.goal = route(def, level, X, goal) end
+    return cmd
   end
 
   if st.mode == "patrol" then
     local nodes = patrol(def, st.patrolId).nodesM
     if reached(st, X, nodes[st.node], dt) then st.node = st.node % #nodes + 1 end
-    cmd.goal = C.waypoint(def, level, X, nodes[st.node])
+    cmd.goal = route(def, level, X, nodes[st.node])
   end
   -- Otherwise a mode entered this step (a pursuit after recovery) stands
   -- still until the next step.

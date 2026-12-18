@@ -151,6 +151,20 @@ function Rs.save(def, rs, id, X, positions, events)
   return true
 end
 
+-- The door E would act on from X (C5.4): a household still inside, during the
+-- rescue, whose door is within the rover's target radius; the nearest, or nil.
+function Rs.doorAt(def, rs, X)
+  if not rs or not rs.started or rs.ended then return nil end
+  local best, bestD = nil, nil
+  for _, h in ipairs(def.rescue.households) do
+    local d = S.dist3(X, h.doorM)
+    if not rs.households[h.id] and d <= def.rover.targetRadiusM and (not bestD or d < bestD) then
+      best, bestD = h.id, d
+    end
+  end
+  return best
+end
+
 -- The engine reports a creature of the breach defeated.
 function Rs.defeat(def, rs, id, events)
   local c = creature(def, id)

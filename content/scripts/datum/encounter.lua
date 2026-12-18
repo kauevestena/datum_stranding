@@ -11,6 +11,11 @@
 -- C1.3b: the ants walk the current mission's patrols; a new mission removes
 -- them all and populates its own (DatumMissionSet). C2.4: a patrol of the
 -- crooked-winged mutants (the quarry's rim) gets one of those instead.
+-- C5.4: the creatures of the breach (specs/breach.md) are no patrol's: the
+-- mission coordinator releases each at the bridge's far end when the rescue
+-- says (CREATURE_RELEASED), withdraws them at a restore (CREATURES_WITHDRAWN)
+-- and, at the rescue's end, sends the living back over the bridge, dismissed
+-- like a level change's surplus. Each runs creature.lua as a raider.
 local types = require('openmw.types')
 local world = require('openmw.world')
 local util = require('openmw.util')
@@ -37,6 +42,7 @@ local dismissed = {} -- ants walking away after a level change, until out of sig
 local pending = {}   -- patrol ids added by a level change, waiting for a spawn node
 local sight = nil    -- spawn node index -> seen by the player (the player script's last report)
 local retry = 0      -- seconds until the next spawn attempt
+local raiders = {}   -- C5.4: creature of the breach id -> ant object
 
 local function patrol(id)
   for _, p in ipairs(def.layout.patrols) do if p.id == id then return p end end
@@ -178,6 +184,41 @@ local function removeInactive(dt)
   removeWhenPlaced()
 end
 
+-- C5.4: a creature of the breach, released at fromM facing along the bridge.
+local function releaseRaider(id, fromM)
+  if raiders[id] then return end
+  local r = def.rescue
+  local ant = world.createObject(RECORDS[r.species] or RECORDS['mutant-ant'])
+  ant:addScript(SCRIPT, { raiderId = id, level = level, missionId = def.missionId, baseId = def.chosenBaseId })
+  place(ant, fromM, r.bridgeM[2])
+  raiders[id], modes[id] = ant, 'raid'
+  print(('DATUM_BREACH released id=%s'):format(id))
+end
+
+-- A restore sends them back over the bridge at once: gone, dead or alive.
+local function withdrawRaiders(ids)
+  for _, id in ipairs(ids or {}) do
+    local ant = raiders[id]
+    if ant then leaving[#leaving + 1] = ant end
+    raiders[id], modes[id] = nil, nil
+    print(('DATUM_BREACH withdrawn id=%s'):format(id))
+  end
+  removeWhenPlaced()
+end
+
+-- The rescue's end: the living walk back over the bridge, out of sight.
+local function retireRaiders(ids)
+  for _, id in ipairs(ids or {}) do
+    local ant = raiders[id]
+    raiders[id], modes[id] = nil, nil
+    if ant and ant:isValid() and not types.Actor.isDead(ant) then
+      dismissed[#dismissed + 1] = ant
+      ant:sendEvent('DatumDismiss', {})
+      print(('DATUM_BREACH retired id=%s'):format(id))
+    end
+  end
+end
+
 local function populate()
   populated = true
   for _, id in ipairs(P.population(def, level)) do
@@ -213,6 +254,8 @@ local function setMission(id, baseId)
   local nextDef = Current.load(id, baseId)
   if not nextDef or nextDef == def then return end
   for pid in pairs(ants) do despawn(pid) end
+  for _, ant in pairs(raiders) do leaving[#leaving + 1] = ant end
+  raiders = {}
   for _, ant in ipairs(dismissed) do leaving[#leaving + 1] = ant end
   dismissed, pending, sight, modes = {}, {}, nil, {}
   def = nextDef
@@ -228,8 +271,10 @@ local function setLevel(newLevel)
   for _, id in ipairs(change.remove) do
     if pending[id] then pending[id] = nil else dismiss(id) end
   end
-  for id, ant in pairs(ants) do
-    if ant:isValid() then ant:sendEvent('DatumLevel', { level = level }) end
+  for _, group in ipairs({ ants, raiders }) do
+    for _, ant in pairs(group) do
+      if ant:isValid() then ant:sendEvent('DatumLevel', { level = level }) end
+    end
   end
   for _, id in ipairs(change.add) do
     if not ants[id] then pending[id] = true end
@@ -249,6 +294,22 @@ return {
     dismissed = function() return dismissed end,
     pending = function() return pending end,
     mode = function(id) return modes[id] end,
+    -- C5.4: the creatures of the breach in the world, by id (dead ones too).
+    raiders = function() return raiders end,
+    -- Where the live ones are (ENU), by id: what the rescue's rules need.
+    raiderPositions = function()
+      local out = {}
+      for id, ant in pairs(raiders) do
+        if ant:isValid() and ant.count > 0 and ant.cell and not types.Actor.isDead(ant) then
+          local p = ant.position
+          out[id] = V.toEnu({ p.x, p.y, p.z }, def)
+        end
+      end
+      return out
+    end,
+    releaseRaider = releaseRaider,
+    withdrawRaiders = withdrawRaiders,
+    retireRaiders = retireRaiders,
     -- Move an ant (ENU) facing a point and send it back to patrol from `node`.
     place = function(id, at, towards, node)
       local ant = ants[id]
@@ -268,14 +329,16 @@ return {
     end,
     onSave = function()
       return { level = level, ants = ants, populated = populated, dismissed = dismissed, pending = pending,
-        missionId = def.missionId, baseId = def.chosenBaseId }
+        missionId = def.missionId, baseId = def.chosenBaseId, raiders = raiders }
     end,
     onLoad = function(data)
       if not data then return end
       def = Current.fromSave(data)
       level, ants, populated = data.level or level, data.ants or {}, data.populated == true
       dismissed, pending = data.dismissed or {}, data.pending or {}
+      raiders = data.raiders or {}
       for id in pairs(ants) do modes[id] = 'patrol' end
+      for id in pairs(raiders) do modes[id] = 'raid' end
     end,
   },
   eventHandlers = {
