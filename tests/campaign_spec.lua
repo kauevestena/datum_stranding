@@ -55,7 +55,10 @@ describe("campaign", function()
       assert.is_table(C.LORE[m.id], m.id .. " has a lore list")
       -- Its own checkpoint names, when it has them: one per checkpoint it makes.
       local makes = { ENTRY = true, ACTIVE_BASE = true }
-      for _, cp in ipairs(def.story and def.story.checkpoints or {}) do
+      local own = {}
+      for _, cp in ipairs(def.story and def.story.checkpoints or {}) do own[#own + 1] = cp end
+      for _, cp in ipairs(def.rescue and def.rescue.checkpoints or {}) do own[#own + 1] = cp end
+      for _, cp in ipairs(own) do
         makes[cp.id] = true
         -- A story checkpoint's restore has its own message (domain/hud.lua).
         assert.is_truthy(en["hud.message.checkpointRestored." .. cp.id], "en restore " .. cp.id)

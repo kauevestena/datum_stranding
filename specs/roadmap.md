@@ -99,6 +99,10 @@ The [campaign](world-and-story.md#campaign) is delivered after M6 in these miles
 | C4.7a · The ground | The boundary in the engine: the rise through every anchor's height, the stone wall and its hedgerow, the hamlet, the post, the ditch, the old line's holes, the boundary stone and the map. | **Done** ([results](openmw.md#c47a-the-old-boundary-18-december-2026)): `tools/gen_boundary.py` (seed 8103), cells x 80 to 85, `E.BOUNDARY_ORIGIN`, 51 anchors on their pads, 65 wall bays and 96 hedge bushes, eight new meshes, `map_boundary.png`, `DATUM_TERRAIN_BOUNDARY` and four views. |
 | C4.7b · Along the wall | Mission 8 joining the campaign after the station, the contradictions in the engine, and the probes for BD01 to BD09. | **Done** ([results](openmw.md#c47b-along-the-wall-18-december-2026)): mission 8 is built; `tools/omw_probe.sh --boundary` from B81 or B82, on Easy and Medium, in CI (BD03 to BD08); the campaign's load run on through the boundary from B82 and home an eighth time (BD01, BD02, BD09). |
 | C5 · Missions 9 and 10 | The breach rescue, then the final confrontation and Kauê's last account, each with extra checkpoints. The finale evidence named above. |
+| C5.1 · Mission 9 definition | [The breach spec](breach.md), its definition with a `rescue` section and its validation, its texts in both languages and its domain tests. | **Done**: [breach-09.json](fixtures/breach-09.json) (B91 in the hall's yard; R01 to R03 the strip's corners, R04 and R05 the gap's posts; six households and seven creatures of the breach by level), `tests/breach_spec.lua`, 20 texts in each language and two restore lines; listed with `built = false` ([Q28](open-questions.md#pending)). |
+| C5.2 · The rescue | The fall, the households, the rescue's end and failure, the gap's marks waiting for it, BREACH and HALF, and the debrief's households in the domain (`domain/rescue.lua`). |
+| C5.3 · The lower quarter | Its ground, props and map in the engine. |
+| C5.4 · Into the breach | The creatures of the breach and the doors in the engine, mission 9 joining the campaign after the old boundary, and the probes for BR01 to BR09. |
 
 ## Parallel asset workstream
 
