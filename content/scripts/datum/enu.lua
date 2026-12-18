@@ -41,6 +41,11 @@ E.WATCHPOST_ORIGIN = { 430080, 4096, 2048 }
 -- (62, 0), east of the watchpost's cells, as high above the water as the valley.
 E.ORCHARD_ORIGIN = { 512000, 4096, 2048 }
 
+-- Engine position of the monitor station's ENU origin (B71's mark, at the
+-- hill's lower gate, mission 7, specs/station.md): the middle of exterior
+-- cell (72, 0), east of the orchard's cells, as high above the water as the valley.
+E.STATION_ORIGIN = { 593920, 4096, 2048 }
+
 -- The origin of each mission frame (a definition's frameId).
 E.ORIGINS = {
   ['relay-valley-enu'] = E.VALLEY_ORIGIN,
@@ -49,6 +54,7 @@ E.ORIGINS = {
   ['flats-enu'] = E.FLATS_ORIGIN,
   ['watchpost-enu'] = E.WATCHPOST_ORIGIN,
   ['orchard-enu'] = E.ORCHARD_ORIGIN,
+  ['station-enu'] = E.STATION_ORIGIN,
 }
 
 -- Engine exterior cell size in units.

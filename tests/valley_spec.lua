@@ -200,6 +200,27 @@ describe("the basement and the new game (C1.5)", function()
     assert.are.equal(4, #V.views(or6))
   end)
 
+  it("puts the monitor station in its own frame, with its candidates, records and hill track among its anchors (C4.5a)", function()
+    local st7 = require("domain.fixtures.station_07")
+    local b = V.toEngine(st7.base.markM, st7)
+    assert.are.same(E.STATION_ORIGIN, b)
+    assert.are.same({ 72, 0 }, { E.cellOf(b) })
+    local seen, n = {}, 0
+    for _, a in ipairs(V.anchors(st7)) do
+      assert.is_nil(seen[a.id], a.id)
+      seen[a.id] = a.enu
+      n = n + 1
+      assert.is_true(V.toEngine(a.enu, st7)[3] > 0, a.id .. " above the water")
+    end
+    -- tools/gen_station.py anchors() lists the same 51.
+    assert.are.equal(51, n)
+    for _, id in ipairs({ "B71", "B72", "H01", "H05", "K71", "K72", "S71", "S73", "T78", "A71.1", "W72.3",
+                          "spawnNode4", "retreat3", "pathM.3", "trackM.5" }) do
+      assert.is_not_nil(seen[id], id)
+    end
+    assert.are.equal(4, #V.views(st7))
+  end)
+
   it("loads a mission from its chosen base mark, the same table each time (C2.2)", function()
     local C = require("scripts.datum.current")
     local plain = C.load("quarry-03")

@@ -86,10 +86,10 @@ function V.anchors(def)
   for k, n in ipairs(lay.spawnNodesM) do add('spawnNode' .. k, n) end
   for k, n in ipairs(lay.retreatNodesM) do add('retreat' .. k, n) end
   -- Relay Valley's road and paths, the home field's path (mission 1), the
-  -- quarry's haul road and ramp (mission 3), the flats' causeway (mission 4)
-  -- and the orchard's south lane (mission 6).
+  -- quarry's haul road and ramp (mission 3), the flats' causeway (mission 4),
+  -- the orchard's south lane (mission 6) and the station's hill track (mission 7).
   for _, name in ipairs({ 'roadM', 'shelteredPathM', 'weedCutPathM', 'finalLegM', 'repeaterPathM', 'pathM', 'rampM',
-                          'causewayM', 'laneM' }) do
+                          'causewayM', 'laneM', 'trackM' }) do
     for k, n in ipairs(lay[name] or {}) do add(name .. '.' .. k, n) end
   end
   return out
@@ -149,6 +149,21 @@ function V.views(def)
       { id = 'orchard-rows', at = def.clearing.centerM, towards = p.G03 },
       { id = 'orchard-fence', at = p.G03, towards = s.S61 },
       { id = 'orchard-shelter', at = p.G04, towards = s.S63 },
+    }
+  end
+  if def.frameId == 'station-enu' then
+    -- Mission 7's monitor station (C4.5a): the track in to the lower gate,
+    -- the panel field up to the windbreak, the crest from H03 to the mast,
+    -- and the lab and its window from S72.
+    local p = {}
+    for _, pt in ipairs(def.points) do p[pt.id] = pt.markM end
+    local s = {}
+    for _, site in ipairs(def.truths.sites) do s[site.id] = site.positionM end
+    return {
+      { id = 'station-track', at = def.spawnM, towards = def.clearing.centerM },
+      { id = 'station-field', at = def.clearing.centerM, towards = p.H03 },
+      { id = 'station-crest', at = p.H03, towards = lay.mastM },
+      { id = 'station-lab', at = s.S72, towards = lay.labM },
     }
   end
   if def.frameId == 'flats-enu' then

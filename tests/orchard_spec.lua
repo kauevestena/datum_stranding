@@ -249,7 +249,7 @@ describe("mission 6 in the campaign (C4.1, C4.3b)", function()
     assert.is_nil(m.built)
     assert.are.same({ "OUTSIDERS" }, C.LORE["orchard-06"])
     assert.are.equal("orchard-06", C.next({ missionIndex = 5 }).id)
-    assert.is_nil(C.next({ missionIndex = 6 }), "mission 7 is not yet defined")
+    assert.is_nil(C.next({ missionIndex = 6 }), "mission 7 is not yet built")
     assert.are.equal("report.orchard.truth", m.texts.truthKey)
   end)
 
