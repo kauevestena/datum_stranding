@@ -233,6 +233,16 @@ function Du.newKaue(def)
   return { node = 1, phase = "walk", timer = 0 }
 end
 
+-- Whether Kauê at X is past node i of his way up: within ARRIVE_M of it, or
+-- already nearer the next node than it is. So he joins his way where he
+-- stands, and a figure moved on along it (C5.8b: the engine walks him while
+-- his cell is not loaded) never turns back to a node behind him.
+function Du.pastNode(def, i, X)
+  local a = def.duel.approachM
+  if S.distH(X, a[i]) <= Du.ARRIVE_M then return true end
+  return a[i + 1] ~= nil and S.distH(X, a[i + 1]) < S.distH(a[i], a[i + 1])
+end
+
 function Du.step(def, level, ks, sense, dt)
   local d = def.duel
   local lv = Du.level(def, level)
@@ -265,7 +275,7 @@ function Du.step(def, level, ks, sense, dt)
     return cmd
   end
   if ks.phase == "walk" then
-    while ks.node <= #d.approachM and S.distH(X, d.approachM[ks.node]) <= Du.ARRIVE_M do ks.node = ks.node + 1 end
+    while ks.node <= #d.approachM and Du.pastNode(def, ks.node, X) do ks.node = ks.node + 1 end
     if ks.node > #d.approachM or (P and S.distH(X, P) <= d.speakRadiusM) then
       ks.phase = "close"
     else

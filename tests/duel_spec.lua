@@ -347,6 +347,21 @@ describe("Kauê's conduct (Du.step)", function()
     assert.is_nil(cmd.windup)
   end)
 
+  it("joins his way up where he stands, never turning back to a node behind him", function()
+    local a = def.duel.approachM
+    -- A third of the way from the second node to the third, a little off the track.
+    local X = { a[2][1] + (a[3][1] - a[2][1]) / 3, a[2][2] + (a[3][2] - a[2][2]) / 3 + 2, a[2][3] }
+    local ks = Du.newKaue(def)
+    local cmd = Du.step(def, "medium", ks, sense(X, nil), 0.1)
+    assert.are.same(a[3], cmd.goal)
+    assert.are.equal(3, ks.node)
+    -- Short of a node, and no nearer the next than it is: that node first.
+    assert.is_false(Du.pastNode(def, 2, { a[2][1] + 5, a[2][2], a[2][3] }))
+    assert.is_true(Du.pastNode(def, 2, { a[2][1] + 0.5, a[2][2], a[2][3] }))
+    -- The last node has no next: only arriving passes it.
+    assert.is_false(Du.pastNode(def, #a, { a[#a][1] - 3, a[#a][2], a[#a][3] }))
+  end)
+
   it("closes as soon as the Surveyor is within the speaking radius", function()
     local ks = Du.newKaue(def)
     local X = def.duel.entryM

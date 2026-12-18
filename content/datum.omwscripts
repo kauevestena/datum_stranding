@@ -1,6 +1,7 @@
 GLOBAL: scripts/datum/bootstrap.lua
 GLOBAL: scripts/datum/encounter.lua
 GLOBAL: scripts/datum/field.lua
+GLOBAL: scripts/datum/divide.lua
 GLOBAL: scripts/datum/mission.lua
 GLOBAL: scripts/datum/campaign.lua
 GLOBAL: scripts/datum/breach.lua
@@ -13,4 +14,5 @@ PLAYER: scripts/datum/basechoice.lua
 PLAYER: scripts/datum/video.lua
 PLAYER: scripts/datum/settings.lua
 CUSTOM: scripts/datum/creature.lua
+CUSTOM: scripts/datum/kaue.lua
 MENU: scripts/datum/menu.lua

@@ -72,6 +72,15 @@
 #                     others shot down, the rescue's end with the guards'
 #                     cart and lamps, the gap's marks and the report
 #                     (BR02 to BR09); --level, if given, must be medium
+#   --divide BASE     run the mission 10 probe instead (C5.8b): a new game,
+#                     then the divide started from BASE (B101, its one mark),
+#                     on Medium: the crest, Kauê's coming and his way up, the
+#                     jam on an occupation and the RTK panel, his lines and
+#                     hold, the bash and a dodge, rounds blocked, the KAUE
+#                     restore and his coming again, the shield broken by the
+#                     facão, the fix back and the name, his backing away, the
+#                     SHIELD restore, his fall and the kneel (DV02 to DV08);
+#                     --level, if given, must be medium
 #   --watchpost BASE  run the mission 5 probe instead (C3.4): a new game, then
 #                     the silent watchpost started from BASE (B51, its one
 #                     mark). On Easy (the default) its
@@ -130,7 +139,7 @@ else
   engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd)
 fi
 shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; kaue=""; mission1=0; m1level=""; campaign=0; quarry=""; qmission=quarry-03; watchpost=0; breach=0
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; kaue=""; mission1=0; m1level=""; campaign=0; quarry=""; qmission=quarry-03; watchpost=0; breach=0; divide=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -154,6 +163,7 @@ while [ $# -gt 0 ]; do
     --boundary) quarry=$2; qmission=boundary-08; shift 2 ;;
     --watchpost) watchpost=1; wbase=$2; shift 2 ;;
     --breach) breach=1; bbase=$2; shift 2 ;;
+    --divide) divide=1; dbase=$2; shift 2 ;;
     --face) face=$(cd "$2" && pwd); shift 2 ;;
     --kaue) kaue=$(cd "$2" && pwd); shift 2 ;;
     --load) load=$2; shift 2 ;;
@@ -262,7 +272,7 @@ if [ "$perf" = 1 ]; then
 fi
 # C3.4b: the watchpost on Medium is the quarry probe's, for mission 5.
 if [ "$watchpost" = 1 ] && [ "${m1level:-easy}" = medium ]; then quarry=$wbase; qmission=watchpost-05; watchpost=0; fi
-[ -z "$m1level" ] || [ "$mission1" = 1 ] || [ -n "$quarry" ] || [ "$watchpost" = 1 ] || [ "$breach" = 1 ] || { echo "--level needs --mission1, --quarry, --flats, --watchpost, --orchard, --station, --boundary or --breach"; exit 2; }
+[ -z "$m1level" ] || [ "$mission1" = 1 ] || [ -n "$quarry" ] || [ "$watchpost" = 1 ] || [ "$breach" = 1 ] || [ "$divide" = 1 ] || { echo "--level needs --mission1, --quarry, --flats, --watchpost, --orchard, --station, --boundary, --breach or --divide"; exit 2; }
 if [ -n "$quarry" ]; then
   case "$qmission:$quarry:${m1level:-easy}" in quarry-03:B3[12]:*|flats-04:B4[123]:*|watchpost-05:B51:medium|orchard-06:B6[12]:*|station-07:B7[12]:*|boundary-08:B8[12]:*) ;; *) usage ;; esac
   case "${m1level:-easy}" in easy|medium) ;; *) usage ;; esac
@@ -277,6 +287,10 @@ fi
 if [ "$breach" = 1 ]; then
   [ "$bbase" = B91 ] && [ "${m1level:-medium}" = medium ] || usage
   sed -i 's/^content=probe.omwscripts$/content=breach.omwscripts/' "$out/config/openmw/openmw.cfg"
+fi
+if [ "$divide" = 1 ]; then
+  [ "$dbase" = B101 ] && [ "${m1level:-medium}" = medium ] || usage
+  sed -i 's/^content=probe.omwscripts$/content=divide.omwscripts/' "$out/config/openmw/openmw.cfg"
 fi
 if [ "$mission1" = 1 ]; then
   sed -i 's/^content=probe.omwscripts$/content=mission1.omwscripts/' "$out/config/openmw/openmw.cfg"
@@ -425,6 +439,7 @@ if [ -n "$package" ]; then
   [ -n "$quarry" ] && probe_scripts=quarry.omwscripts
   [ "$watchpost" = 1 ] && probe_scripts=watchpost.omwscripts
   [ "$breach" = 1 ] && probe_scripts=breach.omwscripts
+  [ "$divide" = 1 ] && probe_scripts=divide.omwscripts
   loaded=$(sed -n 's/.*Loading content file \(.*\)$/\1/p' "$log" | tr '\n' ' ')
   want="builtin.omwscripts template.omwgame datum.omwaddon datum.omwscripts $probe_scripts "
   echo "content:         $loaded"
@@ -580,6 +595,13 @@ if [ "$breach" = 1 ]; then
   # C5.4a: mission 9 on Medium, its strip, the fall, the rescue and the gap (BR02 to BR08).
   grep "DATUM_BR \|DATUM_BREACH " "$log" || true
   grep -q "DATUM_BR done ok=true level=medium " "$log" || { echo "MISSION PROBE FAILED: breach-09"; exit 1; }
+  exit 0
+fi
+
+if [ "$divide" = 1 ]; then
+  # C5.8b: mission 10 on Medium, the crest and the duel up to his fall (DV02 to DV08).
+  grep "DATUM_DV \|DATUM_DIVIDE " "$log" || true
+  grep -q "DATUM_DV done ok=true level=medium " "$log" || { echo "MISSION PROBE FAILED: divide-10"; exit 1; }
   exit 0
 fi
 

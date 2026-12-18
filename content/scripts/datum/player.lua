@@ -227,7 +227,9 @@ local incapacitated = false
 I.Combat.addOnHitHandler(function(attack)
   local a = attack.attacker
   if not (a and types.Creature.objectIsInstance(a)) then return end
-  if attack.successful and not incapacitated and not protected() and not invulnerable() then
+  -- C5.8b: Kauê is a man, not a creature: the refuge does not keep his bash off.
+  local kaue = a.recordId == 'ds_kaue' or a.recordId == 'ds_kaue_bare'
+  if attack.successful and not incapacitated and (kaue or not protected()) and not invulnerable() then
     local damage = attack.damage and attack.damage.health or 0
     local health = types.Actor.stats.dynamic.health(self)
     if damage > 0 and health.current - damage <= 0 then
