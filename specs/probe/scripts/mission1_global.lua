@@ -21,6 +21,7 @@ local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
 local P = require('domain.perils')
 local M = require('domain.mission')
+local Campaign = require('domain.campaign')
 
 local function player() return world.players[1] end
 
@@ -147,6 +148,8 @@ local function report(e)
     out.campaign = { stage = c.stage, missionIndex = c.missionIndex, visits = c.visits, lore = #c.lore,
                      theory = #c.theory, delivered = #c.completed,
                      bases = {} }
+    -- C5.9: the next commission, if any.
+    out.campaign.next = Campaign.next(c) and Campaign.next(c).id or nil
     -- C2.7b: every mission's chosen mark, copied for the event.
     for id, base in pairs(c.bases or {}) do out.campaign.bases[id] = base end
   end

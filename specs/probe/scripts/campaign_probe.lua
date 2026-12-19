@@ -58,8 +58,9 @@
 --     the six households are brought to the hall before the first creature
 --     of the breach reaches a door, the rescue ends, the gap's two posts are
 --     measured and the report filed; closing its debrief takes the Surveyor
---     home, the ninth visit, with “The breach” in the journal (BR09); the
---     register holds no new commission, and the stairs say so and stay shut.
+--     home, the ninth visit, with “The breach” in the journal (BR09);
+--   - (C5.9) the register hands over the divide (DV01), and a save is made
+--     in the basement for the --campaign-end run.
 local core = require('openmw.core')
 local self = require('openmw.self')
 local types = require('openmw.types')
@@ -689,16 +690,17 @@ local function loadSteps()
       and keepsCampaign(jv.entries), 'entries=' .. table.concat(jv.entries, ','))
     shot('home-9')
   end)
-  -- The refusal's line shows for three seconds (domain/hud.lua): read it
-  -- within that.
-  add(1.0, function() use('stairs') end, function() ask('no-commission') end)
-  add(1.0, nil, function()
-    local r, c = report or {}, camp()
-    local hv = interfaces.DatumHud.view()
-    check('no-commission', inBasement(r) and c.stage == 'BASEMENT' and c.missionIndex == 9
-      and hv.messageKey == 'basement.none',
-      ('stage=%s index=%s message=%s'):format(tostring(c.stage), tostring(c.missionIndex), tostring(hv.messageKey)))
+  -- C5.9 (DV01): the register hands over the divide, and a save is made
+  -- in the basement for the --campaign-end run, which takes the stairs.
+  add(2.0, function() use('register') end, function() ask('divide-commission') end)
+  add(1.5, nil, function()
+    local r, c, jv = report or {}, camp(), journal()
+    check('divide-commission', inBasement(r) and c.stage == 'BASEMENT' and c.next == 'divide-10'
+      and jv.selected == 'commission' and has(jv.entries, 'commission'),
+      ('stage=%s next=%s selected=%s'):format(tostring(c.stage), tostring(c.next), tostring(jv.selected)))
+    shot('divide-commission')
   end)
+  add(3.0, function() types.Player.sendMenuEvent(self, 'DatumAutosave', { checkpoint = 'BASEMENT' }) end)
   add(2.0)   -- the capture, before the probe quits
 end
 
@@ -710,6 +712,8 @@ end
 
 local journalOpen, debriefAt = nil, nil
 local function onFrame()
+  -- C5.9: the campaign's end probe drives the run when it is loaded.
+  if interfaces.DatumCampaignEnd then return end
   -- C3.4: the watchpost's video plays to its end (the game paused), then
   -- is closed as Space closes it.
   local VV = interfaces.DatumVideo and interfaces.DatumVideo.view()
@@ -759,7 +763,7 @@ local function onFrame()
 end
 
 local function onUpdate(dt)
-  if dt <= 0 then return end
+  if dt <= 0 or interfaces.DatumCampaignEnd then return end
   t = t + dt
   if not built then
     if t < 1.0 or interfaces.UI.getMode() ~= nil then return end

@@ -162,6 +162,23 @@ local function stairs(p)
   return true
 end
 
+-- C5.9: the end of the final mission. Once Kauê's account is over (the
+-- mission's FINALE), the campaign ends (Campaign.finish) and the game saves
+-- it (the ENDED checkpoint), so a load of that save goes to the title screen
+-- (scripts/datum/mission.lua asks for it, scripts/datum/ending.lua shows it).
+-- The divide run on its own (a campaign begun elsewhere) is refused here and
+-- saves nothing.
+local function finish()
+  local c = ensure()
+  local state = I.DatumMission and I.DatumMission.state()
+  if not state then return false end
+  local r = Campaign.finish(c, state)
+  print(('DATUM_CAMPAIGN finish ok=%s reason=%s missions=%d'):format(tostring(r.ok), tostring(r.reason),
+    #c.completed))
+  if r.ok then I.DatumMission.autosave('ENDED') end
+  return r.ok
+end
+
 local USE = { hatch = hatch, register = register, stairs = stairs }
 local BY_RECORD = { [B.hatchId] = hatch, [B.registerId] = register, [B.stairsId] = stairs }
 
@@ -177,6 +194,8 @@ return {
   interface = {
     -- The campaign record, for probes: read it, never change it.
     record = function() return ensure() end,
+    -- The mission's account is over: the campaign's end (C5.9).
+    finish = finish,
   },
   engineHandlers = {
     onUpdate = function()
@@ -191,7 +210,12 @@ return {
       camp, sent = nil, false
       if data and data.campaign then
         local loaded, why = Campaign.load(data.campaign)
-        if loaded then camp = loaded else print('DATUM_CAMPAIGN load refused reason=' .. tostring(why)) end
+        if loaded then
+          camp = loaded
+          print(('DATUM_CAMPAIGN loaded stage=%s mission=%s'):format(camp.stage, Campaign.current(camp).id))
+        else
+          print('DATUM_CAMPAIGN load refused reason=' .. tostring(why))
+        end
       end
     end,
   },

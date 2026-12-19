@@ -443,8 +443,15 @@ local function sendEnding(player)
   end
   if state.phase == 'FINALE' and not finaleSent then
     finaleSent = true
-    player:sendEvent('DatumFinale', {})
-    print('DATUM_DIVIDE finale asked')
+    -- C5.9: a save made once the campaign is over goes to the title screen.
+    local camp = I.DatumCampaign and I.DatumCampaign.record()
+    if camp and camp.stage == 'ENDED' then
+      player:sendEvent('DatumTitle', {})
+      print('DATUM_DIVIDE title asked')
+    else
+      player:sendEvent('DatumFinale', {})
+      print('DATUM_DIVIDE finale asked')
+    end
   end
 end
 
@@ -679,6 +686,11 @@ return {
     definition = function() return def end,
     -- The theory panels shown in this mission, in definition order (C1.5).
     theoryShown = function() return T.shownIds(teach, def) end,
+    -- C5.9: a checkpoint autosave asked by the campaign (ENDED).
+    autosave = function(checkpoint)
+      local player = world.players[1]
+      if player and state then requestAutosave(player, checkpoint) end
+    end,
   },
   engineHandlers = {
     onInit = function() if contentOk then state = M.new(def) end end,
@@ -754,6 +766,16 @@ return {
       local result = command({ action = 'ACCOUNT_ENDED' })
       for _, e in ipairs(result and result.events or {}) do print('DATUM_DIVIDE event=' .. e.type) end
       print(('DATUM_DIVIDE account ended ok=%s phase=%s'):format(tostring(result and result.ok), state.phase))
+      -- The end, asked for now: the campaign ends with it (C5.9,
+      -- scripts/datum/campaign.lua), and once it has, only a load of its save
+      -- goes to the title screen alone.
+      local player = world.players[1]
+      if result and result.ok and player and not finaleSent then
+        finaleSent = true
+        player:sendEvent('DatumFinale', {})
+        print('DATUM_DIVIDE finale asked')
+      end
+      if result and result.ok and I.DatumCampaign then I.DatumCampaign.finish() end
     end,
     -- C3.4: the video's window closed after its last frame (scripts/datum/video.lua).
     DatumVideoEnded = function()

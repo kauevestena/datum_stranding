@@ -63,14 +63,18 @@ C.MISSIONS = {
                                  BREACH = "save.checkpoint.breach.BREACH",
                                  HALF = "save.checkpoint.breach.HALF" } } },
   -- C5.5: the final mission (specs/divide.md). It files no report: it ends
-  -- with Kauê's last account and the game's last frame (endKey).
-  { id = "divide-10", number = 10, fixture = "divide_10", nameKey = "mission.divide.name", built = false,
+  -- with Kauê's last account and the game's last frame (endKey). Built and
+  -- handed over after the breach since C5.9; its ENDED checkpoint is the
+  -- save made once the campaign is over (C.finish), whose load goes to the
+  -- title screen.
+  { id = "divide-10", number = 10, fixture = "divide_10", nameKey = "mission.divide.name",
     briefingKeys = { "story.briefing.greeting", "story.divide.briefing.body" },
     texts = { endKey = "story.divide.end",
               checkpointKeys = { ENTRY = "save.checkpoint.divide.ENTRY",
                                  ACTIVE_BASE = "save.checkpoint.divide.ACTIVE_BASE",
                                  KAUE = "save.checkpoint.divide.KAUE",
-                                 SHIELD = "save.checkpoint.divide.SHIELD" } } },
+                                 SHIELD = "save.checkpoint.divide.SHIELD",
+                                 ENDED = "save.checkpoint.divide.ENDED" } } },
 }
 
 -- What the basement visit after each mission reveals, in journal order

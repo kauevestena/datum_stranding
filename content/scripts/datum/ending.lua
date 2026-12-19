@@ -10,7 +10,8 @@
 -- tool), its title drawn in the top band, clear of the menu the engine
 -- centres in the game. Return there does not go back to the game: the menu opens again.
 -- scripts/datum/mission.lua asks for the end (DatumFinale) once per load of
--- a finished mission. The frame and the roll open in the engine's Interface
+-- a finished mission, or, once the campaign is over (C5.9), for the title
+-- screen alone (DatumTitle): a load of the save made at the end. The frame and the roll open in the engine's Interface
 -- mode with none of its own windows, so the game pauses; they are timed on
 -- the real clock.
 local core = require('openmw.core')
@@ -173,6 +174,12 @@ return {
     onLoad = function() ending = nil if element then element:destroy() element = nil end end,
   },
   eventHandlers = {
+    DatumTitle = function()
+      if ending and ending.stage == 'title' then return end
+      ending = ending or {}
+      print('DATUM_ENDING title after load')
+      stage('title', core.getRealTime())
+    end,
     DatumFinale = function()
       if ending then return end
       ending = { stage = 'frame' }

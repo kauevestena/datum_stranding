@@ -1,0 +1,2 @@
+PLAYER: scripts/campaign_end.lua
+GLOBAL: scripts/divide_global.lua

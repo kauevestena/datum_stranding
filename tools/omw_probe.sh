@@ -117,6 +117,12 @@
 #                     the basement save loaded and checked. Every other mode
 #                     starts a new game in the standalone Relay Valley slice
 #                     (specs/probe/standalone)
+#   --campaign-end    with --load SAVE (C5.9): the campaign carried on to its
+#                     end. From the basement save of the --campaign --load
+#                     run (the ninth visit), the stairs to the divide, on
+#                     the campaign's level, Kauê brought down, his account,
+#                     the last frame, the credits and the title screen, and
+#                     the ENDED save; from that save, the title screen alone
 #   --face DIR        run the facial feasibility probe instead (asset pipeline
 #                     A02; needs xvfb): DIR from tools/gen_face_test.py holds a
 #                     generic rigged head and a morph-target head, loaded with
@@ -132,7 +138,7 @@
 # DATUM_* marker the probe promises is present and the domain self-test passed.
 set -euo pipefail
 
-usage() { sed -n '2,96p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,/^set -euo pipefail/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; exit 2; }
 [ $# -ge 2 ] || usage
 package=""
 if [ "$1" = --package ]; then
@@ -141,7 +147,7 @@ else
   engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd)
 fi
 shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; kaue=""; mission1=0; m1level=""; campaign=0; quarry=""; qmission=quarry-03; watchpost=0; breach=0; divide=0
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; kaue=""; mission1=0; m1level=""; campaign=0; cend=0; quarry=""; qmission=quarry-03; watchpost=0; breach=0; divide=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -158,6 +164,7 @@ while [ $# -gt 0 ]; do
     --mission1) mission1=1; shift ;;
     --level) m1level=$2; shift 2 ;;
     --campaign) campaign=1; shift ;;
+    --campaign-end) campaign=1; cend=1; shift ;;
     --quarry) quarry=$2; qmission=quarry-03; shift 2 ;;
     --flats) quarry=$2; qmission=flats-04; shift 2 ;;
     --orchard) quarry=$2; qmission=orchard-06; shift 2 ;;
@@ -302,7 +309,12 @@ if [ "$mission1" = 1 ]; then
     echo "return '$m1level'" > "$out/stage/scripts/mission1_level.lua"
   fi
 fi
-if [ "$campaign" = 1 ]; then
+if [ "$cend" = 1 ]; then
+  # The campaign's saves name campaign.omwscripts: it stays, and stands
+  # aside for campaign_end.omwscripts (C5.9).
+  [ -n "$load" ] || { echo "--campaign-end needs --load"; exit 2; }
+  sed -i 's/^content=probe.omwscripts$/content=campaign.omwscripts\ncontent=campaign_end.omwscripts/' "$out/config/openmw/openmw.cfg"
+elif [ "$campaign" = 1 ]; then
   sed -i 's/^content=probe.omwscripts$/content=campaign.omwscripts/' "$out/config/openmw/openmw.cfg"
 else
   # C1.5: a new game starts the campaign in mission 1; every probe but the
@@ -438,6 +450,7 @@ if [ -n "$package" ]; then
   [ "$perf" = 1 ] && probe_scripts=perf.omwscripts
   [ "$mission1" = 1 ] && probe_scripts=mission1.omwscripts
   [ "$campaign" = 1 ] && probe_scripts=campaign.omwscripts
+  [ "$cend" = 1 ] && probe_scripts="campaign.omwscripts campaign_end.omwscripts"
   [ -n "$quarry" ] && probe_scripts=quarry.omwscripts
   [ "$watchpost" = 1 ] && probe_scripts=watchpost.omwscripts
   [ "$breach" = 1 ] && probe_scripts=breach.omwscripts
@@ -612,6 +625,21 @@ if [ "$watchpost" = 1 ]; then
   # C3.4: mission 5 on Easy, its fence and its story (WP01 to WP05).
   grep "DATUM_WP \|DATUM_VIDEO \|DATUM_STORY " "$log" || true
   grep -q "DATUM_WP done ok=true level=easy " "$log" || { echo "MISSION PROBE FAILED: watchpost-05"; exit 1; }
+  exit 0
+fi
+
+if [ "$cend" = 1 ]; then
+  # C5.9: from the ninth visit, the divide to the title screen and the ENDED
+  # save; from that save, the title screen alone.
+  grep "DATUM_CE \|DATUM_CAMPAIGN \(finish\|loaded\)\|DATUM_ENDING " "$log" || true
+  if grep -q "DATUM_CE done ok=true part=divide " "$log"; then
+    grep -q "DATUM_CAMPAIGN finish ok=true" "$log" || { echo "CAMPAIGN NOT ENDED"; exit 1; }
+    grep -q "DATUM_CHECKPOINT request checkpoint=ENDED" "$log" || { echo "END NOT SAVED"; exit 1; }
+  elif grep -q "DATUM_CE done ok=true part=title " "$log"; then
+    grep -q "DATUM_CAMPAIGN loaded stage=ENDED" "$log" || { echo "NOT THE END'S SAVE"; exit 1; }
+  else
+    echo "CAMPAIGN END NOT COMPLETED"; exit 1
+  fi
   exit 0
 fi
 

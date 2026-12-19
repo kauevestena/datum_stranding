@@ -177,13 +177,15 @@ describe("mission 10's duel", function()
 end)
 
 describe("mission 10 in the campaign (C5.5)", function()
-  it("is listed last, not yet built, with no basement after it", function()
+  it("is listed last, built, handed over after the breach, with no basement after it (C5.9)", function()
     local m = C.MISSIONS[10]
     assert.are.equal("divide-10", m.id)
     assert.are.equal(10, m.number)
     assert.are.equal(C.TOTAL_MISSIONS, #C.MISSIONS, "the campaign is all listed")
-    assert.is_false(m.built)
-    assert.is_nil(C.next({ missionIndex = 9 }), "not handed over until it is built")
+    assert.is_nil(m.built)
+    assert.are.equal("divide-10", C.next({ missionIndex = 9 }).id, "handed over after the breach")
+    assert.is_nil(C.next({ missionIndex = 10 }), "nothing after it")
+    assert.are.equal("save.checkpoint.divide.ENDED", m.texts.checkpointKeys.ENDED)
     assert.are.same({}, C.LORE["divide-10"])
     assert.are.equal("story.divide.end", m.texts.endKey)
     assert.is_nil(m.texts.reportTitleKey, "it files no report")
@@ -216,8 +218,9 @@ describe("mission 10's texts", function()
       for key in pairs(t) do if missionText(key) then seen = seen + 1 end end
       -- name, briefing, eleven HUD lines, unfinished, seven pages, the
       -- account's speaker and its two hints, the end, the credits' skip
-      -- hint, four checkpoint labels and two restore lines
-      assert.are.equal(32, seen, lang .. " mission 10 keys")
+      -- hint, five checkpoint labels (the end's own since C5.9) and two
+      -- restore lines
+      assert.are.equal(33, seen, lang .. " mission 10 keys")
       for _, id in ipairs(divide().duel.lineIds) do
         assert.is_truthy(t["story.divide.hud.kaue." .. id], lang .. " line " .. id)
       end
