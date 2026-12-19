@@ -16,7 +16,7 @@
     </div>
   </header>
   <div class="layout">
-    <nav class="contents" aria-label="On this page"><h2>Contents</h2><ol><li><a href="#base">Set up the reference station</a></li><li><a href="#rover">Record a point with the rover</a></li><li><a href="#readout">Read the solution</a></li></ol></nav>
+    <nav class="contents" aria-label="On this page"><h2>Contents</h2><ol><li><a href="#base">Set up the reference station</a></li><li><a href="#rover">Record a point with the rover</a></li><li><a href="#precision">Millimetre precision</a></li><li><a href="#readout">Read the solution</a></li></ol></nav>
     <main id="main">
       <article>
         <header class="article-head"><p class="category">Surveying</p><h1>RTK field kit</h1></header>
@@ -26,7 +26,10 @@
 <p>Install the base at B01, using the monument’s registered coordinates. The player must remain within three metres of the base for 30 continuous seconds of active play. Leaving that radius restarts setup. The full sun of the refuge protects the player before corrections become available.</p><p>The base provides corrections within the mission’s 250-metre 3D range. Outside that range, the field HUD shows the loss of coverage. Moving back within range restores the correction link automatically. The range applies to this scenario’s game model.</p>
 </section>
 <section aria-labelledby="rover"><h2 id="rover">Record a point with the rover</h2>
-<p>Put away the weapon and use Observe at a mark. Stay inside its occupation tolerance during the two-second dwell. The solution updates automatically and the fictional pack levels the antenna and reduces the measurement to the ground mark. Damage, a dodge, a drawn weapon, excessive movement or a loss of valid coverage can cut the observation short.</p><p>The ledger records the base used along with the point, coordinates, baseline and estimated horizontal and vertical precision. One accepted observation is kept per required point.</p>
+<p>Put away the weapon and use Observe at a mark. Stay inside its occupation tolerance during the two-second dwell. The solution updates automatically. The fictional pack fuses it with an inertial unit (IMU), which tracks the pack’s tilt and motion and carries the solution through a brief loss, and its downward-pointed lasers measure the antenna’s exact offset over the mark, so the measurement is reduced to the ground mark to the millimetre. Damage, a dodge, a drawn weapon, excessive movement or a loss of valid coverage can cut the observation short.</p><p>The ledger records the base used along with the point, coordinates, baseline and estimated horizontal and vertical precision. One accepted observation is kept per required point.</p>
+</section>
+<section aria-labelledby="precision"><h2 id="precision">Millimetre precision</h2>
+<p>The kit is the most advanced technology the survivors keep, and it has to be: Carbolife is too scarce to waste, so a fence is placed to the millimetre. Every accepted reading is within about 3 mm, horizontally and vertically. Distance from the base and cover still matter: a short, open baseline gives a reading under a millimetre, while a long one or one under trees comes closer to the limit, and severe obstruction can still push a reading past it, so that it is refused.</p><p>Real RTK reaches about a centimetre horizontally on a short baseline, and real rovers carry inertial units for tilt compensation. The 3 mm ceiling and the downward lasers are game fiction.</p>
 </section>
 <section aria-labelledby="readout"><h2 id="readout">Read the solution</h2>
 <p>The panel at bottom right is visible while surveying, even when no solution is available. It identifies the active base, baseline and live precision when usable. Initializing, no corrections, a valid reading and the scripted jam have distinct indications. A spoofed fix does not: it looks valid, and only the drifting position gives it away (see <a href='spoofing-and-jamming.html'>spoofing and jamming</a>). A lost fix removes live precision figures from the panel.</p>
