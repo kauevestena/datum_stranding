@@ -240,17 +240,17 @@ return {
       ["markM"] = {40, -80, 1},
     }},
   ["quality"] = {
-    ["goodMaxMm"] = {25, 45},
+    ["goodMaxMm"] = {1, 1.8},
     ["horizontalMm"] = {
-      ["intercept"] = 10,
-      ["perCoverClass"] = 12,
-      ["perMetre"] = 0.06,
+      ["intercept"] = 0.4,
+      ["perCoverClass"] = 0.48,
+      ["perMetre"] = 0.0024,
     },
-    ["usableMaxMm"] = {40, 70},
+    ["usableMaxMm"] = {1.6, 2.8},
     ["verticalMm"] = {
-      ["intercept"] = 18,
-      ["perCoverClass"] = 20,
-      ["perMetre"] = 0.1,
+      ["intercept"] = 0.72,
+      ["perCoverClass"] = 0.8,
+      ["perMetre"] = 0.004,
     },
   },
   ["reductionCases"] = {{

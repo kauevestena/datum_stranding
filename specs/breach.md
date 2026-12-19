@@ -26,11 +26,11 @@ This mission offers one base mark, the hall's own: there is no choice of base.
 | --- | --- | --- | --- |
 | Spawn on the lane from the upper settlement | −45, −20, 0 | — | — |
 | B91 the hall's yard (refuge centre) | 0, 0, 0 | — | — |
-| R01 control, the west lane | −60, 25, 0 | 0 | GOOD · H 13.9 mm (65 m) |
-| R02 strip corner, the fence's north end | 138, 105, 1 | 0 | GOOD · H 20.4 mm (173 m) |
-| R03 strip corner, the fence's south end, under the pear row | 138, −85, 1 | 1 | USABLE · H 31.7 mm (162 m) |
-| R04 the gap's south post | 139, 5, 1 | 0 | GOOD · H 18.3 mm (139 m) |
-| R05 the gap's north post | 139, 15, 1 | 0 | GOOD · H 18.4 mm (140 m) |
+| R01 control, the west lane | −60, 25, 0 | 0 | GOOD · H 0.56 mm (65 m) |
+| R02 strip corner, the fence's north end | 138, 105, 1 | 0 | GOOD · H 0.82 mm (173 m) |
+| R03 strip corner, the fence's south end, under the pear row | 138, −85, 1 | 1 | USABLE · H 1.27 mm (162 m) |
+| R04 the gap's south post | 139, 5, 1 | 0 | GOOD · H 0.73 mm (139 m) |
+| R05 the gap's north post | 139, 15, 1 | 0 | GOOD · H 0.74 mm (140 m) |
 | The gap, `rescue.breachEndsEN` | 140, 5 to 140, 15 | — | — |
 | The fallen post with the inscription | 141, 9, 1 | — | — |
 | The bridge, `rescue.bridgeM` | 150, 10 to 142, 10 | — | — |

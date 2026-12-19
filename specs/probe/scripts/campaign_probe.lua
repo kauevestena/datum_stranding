@@ -251,8 +251,8 @@ local function loadSteps()
     local v = choiceSeen or {}
     local rows = v.rows or {}
     check('choice-window', v.open == true and #rows == 2 and table.concat(v.ids or {}, ',') == 'B31,B32'
-      and rows[1]:find('B31', 1, true) ~= nil and rows[1]:find('33[.,]3') ~= nil
-      and rows[2]:find('B32', 1, true) ~= nil and rows[2]:find('24[.,]8') ~= nil,
+      and rows[1]:find('B31', 1, true) ~= nil and rows[1]:find('1[.,]33 mm') ~= nil
+      and rows[2]:find('B32', 1, true) ~= nil and rows[2]:find('0[.,]99 mm') ~= nil,
       'rows=' .. table.concat(rows, ' | '))
   end)
   add(3.0, function() use('stairs') end, function() ask('unchosen') end)
@@ -317,9 +317,9 @@ local function loadSteps()
     local v = choiceSeen or {}
     local rows = v.rows or {}
     check('flats-choice-window', v.open == true and #rows == 3 and table.concat(v.ids or {}, ',') == 'B41,B42,B43'
-      and rows[1]:find('B41', 1, true) ~= nil and rows[1]:find('36[.,]4') ~= nil
-      and rows[2]:find('B42', 1, true) ~= nil and rows[2]:find('33[.,]0') ~= nil
-      and rows[3]:find('B43', 1, true) ~= nil and rows[3]:find('29[.,]6') ~= nil,
+      and rows[1]:find('B41', 1, true) ~= nil and rows[1]:find('1[.,]46 mm') ~= nil
+      and rows[2]:find('B42', 1, true) ~= nil and rows[2]:find('1[.,]32 mm') ~= nil
+      and rows[3]:find('B43', 1, true) ~= nil and rows[3]:find('1[.,]18 mm') ~= nil,
       'rows=' .. table.concat(rows, ' | '))
   end)
   add(3.0, function() pickBase = 'B43' use('register') end, function() ask('flats-chosen') end)
@@ -433,8 +433,8 @@ local function loadSteps()
     local v = choiceSeen or {}
     local rows = v.rows or {}
     check('orchard-choice-window', v.open == true and #rows == 2 and table.concat(v.ids or {}, ',') == 'B61,B62'
-      and rows[1]:find('B61', 1, true) ~= nil and rows[1]:find('30[.,]5') ~= nil
-      and rows[2]:find('B62', 1, true) ~= nil and rows[2]:find('29[.,]5') ~= nil,
+      and rows[1]:find('B61', 1, true) ~= nil and rows[1]:find('1[.,]22 mm') ~= nil
+      and rows[2]:find('B62', 1, true) ~= nil and rows[2]:find('1[.,]18 mm') ~= nil,
       'rows=' .. table.concat(rows, ' | '))
   end)
   add(3.0, function() pickBase = 'B62' use('register') end, function() ask('orchard-chosen') end)
@@ -498,8 +498,8 @@ local function loadSteps()
     local v = choiceSeen or {}
     local rows = v.rows or {}
     check('station-choice-window', v.open == true and #rows == 2 and table.concat(v.ids or {}, ',') == 'B71,B72'
-      and rows[1]:find('B71', 1, true) ~= nil and rows[1]:find('31[.,]1') ~= nil
-      and rows[2]:find('B72', 1, true) ~= nil and rows[2]:find('27[.,]9') ~= nil,
+      and rows[1]:find('B71', 1, true) ~= nil and rows[1]:find('1[.,]24 mm') ~= nil
+      and rows[2]:find('B72', 1, true) ~= nil and rows[2]:find('1[.,]12 mm') ~= nil,
       'rows=' .. table.concat(rows, ' | '))
   end)
   add(3.0, function() pickBase = 'B72' use('register') end, function() ask('station-chosen') end)
@@ -563,8 +563,8 @@ local function loadSteps()
     local v = choiceSeen or {}
     local rows = v.rows or {}
     check('boundary-choice-window', v.open == true and #rows == 2 and table.concat(v.ids or {}, ',') == 'B81,B82'
-      and rows[1]:find('B81', 1, true) ~= nil and rows[1]:find('30[.,]1') ~= nil
-      and rows[2]:find('B82', 1, true) ~= nil and rows[2]:find('28[.,]8') ~= nil,
+      and rows[1]:find('B81', 1, true) ~= nil and rows[1]:find('1[.,]20 mm') ~= nil
+      and rows[2]:find('B82', 1, true) ~= nil and rows[2]:find('1[.,]15 mm') ~= nil,
       'rows=' .. table.concat(rows, ' | '))
   end)
   add(3.0, function() pickBase = 'B82' use('register') end, function() ask('boundary-chosen') end)

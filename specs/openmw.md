@@ -1413,6 +1413,16 @@ The map window's title was one fixed text, “Map · Relay Valley” (“Mapa ·
 - **Tests.** `tests/campaign_spec.lua` checks the name key of every mission by its id, and both languages' title.
 - **The probe.** The plan window's view gives its map title; the probe of missions 3, 4, 6, 7 and 8 (`--quarry`, `--flats`, `--orchard`, `--station`, `--boundary`) checks that it names the mission and not Relay Valley, in either language (`map-title`).
 
+## P1 Millimetre precision (19 December 2026)
+
+The kit is millimetric ([Q32](open-questions.md#decided)): the [survey model](survey-model.md#geometry-and-decision-rules) is the earlier one scaled by 1/25, H = 0.4 + 0.0024d + 0.48c mm and V = 0.72 + 0.004d + 0.8c mm, GOOD up to 1.0/1.8 mm and USABLE up to 1.6/2.8 mm. Every class, range and boundary falls where it did, so no route, base choice or consequence changes; only the millimetres do. The numbers in the sections above are the ones recorded before P1.
+
+- **Fixtures.** Every `specs/fixtures/*.json` takes the scale in its `quality`, its golden, planning and base-choice cases and its expected precisions (`expectedMm`, `expectedFenceWorstHMm`), and `tools/gen_fixture.lua` regenerates `domain/fixtures/`. P01 is now H 0.52 mm and V 0.92 mm at 50 m.
+- **Tests.** The tests that name millimetres take the same scale, and N02's tolerance is 0.001 mm (it was 0.01 mm). `tests/hud_spec.lua` checks the RTK panel's H/V at P01 in hundredths.
+- **Display.** Every H and V is shown to a hundredth of a millimetre in both languages ([L06](localization.md)): the RTK panel, the map's ledger and worst line, the base-choice window, the debrief and the sample report (`::.00 group-off`). `domain/hud.lua` had rounded the panel's H and V to whole millimetres, which would have shown every reading as 1 mm; it now rounds to hundredths. Tenths would not do: the base-choice rows differ by as little as 0.04 mm (B61 and B62, 1.22 and 1.18 mm).
+- **Fiction.** The field note, the base-and-rover and canopy panels name the pack's inertial unit (IMU) and downward-pointed lasers and the 3 mm ceiling, labelled game fiction, in both languages.
+- **Probes.** Their tolerances on H take the same scale: `DATUM_OBS` within 0.004 mm (it was 0.1 mm), the in-engine golden cases within 0.001 mm, the quarry's, the watchpost's and the breach's grades and fence worst H within 0.02 mm (it was 0.5 mm). The campaign probe reads each base-choice window's rows for the new worst H, in hundredths (B31 1.33 mm and B32 0.99 mm; B41 to B43 1.46, 1.32 and 1.18; B61 and B62 1.22 and 1.18; B71 and B72 1.24 and 1.12; B81 and B82 1.20 and 1.15).
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

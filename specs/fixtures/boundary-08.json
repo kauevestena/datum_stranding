@@ -96,22 +96,22 @@
   },
   "quality": {
     "horizontalMm": {
-      "intercept": 10,
-      "perMetre": 0.06,
-      "perCoverClass": 12
+      "intercept": 0.4,
+      "perMetre": 0.0024,
+      "perCoverClass": 0.48
     },
     "verticalMm": {
-      "intercept": 18,
-      "perMetre": 0.1,
-      "perCoverClass": 20
+      "intercept": 0.72,
+      "perMetre": 0.004,
+      "perCoverClass": 0.8
     },
     "goodMaxMm": [
-      25,
-      45
+      1,
+      1.8
     ],
     "usableMaxMm": [
-      40,
-      70
+      1.6,
+      2.8
     ]
   },
   "points": [
@@ -731,8 +731,8 @@
           "pointId": "J01",
           "expectedBaselineM": 65.192024,
           "expectedMm": [
-            13.911521,
-            24.519202
+            0.55646084,
+            0.98076808
           ],
           "expected": "GOOD"
         },
@@ -740,8 +740,8 @@
           "pointId": "J02",
           "expectedBaselineM": 134.561361,
           "expectedMm": [
-            30.073682,
-            51.456136
+            1.20294728,
+            2.05824544
           ],
           "expected": "USABLE"
         },
@@ -749,8 +749,8 @@
           "pointId": "J03",
           "expectedBaselineM": 118.157734,
           "expectedMm": [
-            29.089464,
-            49.815773
+            1.16357856,
+            1.99263092
           ],
           "expected": "USABLE"
         },
@@ -758,8 +758,8 @@
           "pointId": "J04",
           "expectedBaselineM": 123.431155,
           "expectedMm": [
-            29.405869,
-            50.343115
+            1.17623476,
+            2.0137246
           ],
           "expected": "USABLE"
         },
@@ -767,14 +767,14 @@
           "pointId": "J05",
           "expectedBaselineM": 83.815273,
           "expectedMm": [
-            15.028916,
-            26.381527
+            0.60115664,
+            1.05526108
           ],
           "expected": "GOOD"
         }
       ],
       "expectedGoodCount": 2,
-      "expectedFenceWorstHMm": 30.073682
+      "expectedFenceWorstHMm": 1.20294728
     },
     {
       "baseId": "B82",
@@ -784,8 +784,8 @@
           "pointId": "J01",
           "expectedBaselineM": 221.959456,
           "expectedMm": [
-            23.317567,
-            40.195946
+            0.93270268,
+            1.60783784
           ],
           "expected": "GOOD"
         },
@@ -793,8 +793,8 @@
           "pointId": "J02",
           "expectedBaselineM": 92.206074,
           "expectedMm": [
-            27.532364,
-            47.220607
+            1.10129456,
+            1.88882428
           ],
           "expected": "USABLE"
         },
@@ -802,8 +802,8 @@
           "pointId": "J03",
           "expectedBaselineM": 44.601009,
           "expectedMm": [
-            24.676061,
-            42.460101
+            0.98704244,
+            1.69840404
           ],
           "expected": "GOOD"
         },
@@ -811,8 +811,8 @@
           "pointId": "J04",
           "expectedBaselineM": 113.451532,
           "expectedMm": [
-            28.807092,
-            49.345153
+            1.15228368,
+            1.97380612
           ],
           "expected": "USABLE"
         },
@@ -820,14 +820,14 @@
           "pointId": "J05",
           "expectedBaselineM": 147.787009,
           "expectedMm": [
-            18.867221,
-            32.778701
+            0.75468884,
+            1.31114804
           ],
           "expected": "GOOD"
         }
       ],
       "expectedGoodCount": 3,
-      "expectedFenceWorstHMm": 28.807092
+      "expectedFenceWorstHMm": 1.15228368
     }
   ],
   "reductionCases": [

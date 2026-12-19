@@ -5,7 +5,7 @@ local U = require("domain.util")
 local H = {}
 
 H.M_TOL = 0.001   -- metres (N02)
-H.MM_TOL = 0.01   -- millimetres (N02)
+H.MM_TOL = 0.001  -- millimetres (N02)
 
 function H.def()
   return U.deepcopy(require("domain.fixtures.relay_01"))

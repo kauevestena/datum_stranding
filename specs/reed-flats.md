@@ -14,11 +14,11 @@ The flats are an east-north-up frame (`flats-enu`) centred on B41, beside the fi
 | B41 hut mark (refuge centre) | 0, 0, 0 | — | — | — | — |
 | B42 pump house mark | 40, 40, 1 | — | — | — | — |
 | B43 causeway mark | 150, 128, 0.5 | — | — | — | — |
-| M01 control, west levee | −60, 40, 1.5 | 0 | GOOD · H 14.3 mm (72 m) | GOOD · H 16.0 mm (100 m) | GOOD · H 23.7 mm (228 m) |
-| M02 fence corner, willow ditch | 35, 75, −0.5 | 1 | USABLE · H 27.0 mm (83 m) | GOOD · H 24.1 mm (35 m) | USABLE · H 29.6 mm (127 m) |
-| M03 fence corner, willow ditch | 115, 160, −0.5 | 1 | USABLE · H 33.8 mm (197 m) | USABLE · H 30.5 mm (141 m) | GOOD · H 24.8 mm (47 m) |
-| M04 fence corner, willow ditch | 175, 165, −0.3 | 1 | USABLE · H 36.4 mm (240 m) | USABLE · H 33.0 mm (184 m) | GOOD · H 24.7 mm (45 m) |
-| M05 control, east bank | 200, 30, 1 | 0 | GOOD · H 22.1 mm (202 m) | GOOD · H 19.6 mm (160 m) | GOOD · H 16.6 mm (110 m) |
+| M01 control, west levee | −60, 40, 1.5 | 0 | GOOD · H 0.57 mm (72 m) | GOOD · H 0.64 mm (100 m) | GOOD · H 0.95 mm (228 m) |
+| M02 fence corner, willow ditch | 35, 75, −0.5 | 1 | USABLE · H 1.08 mm (83 m) | GOOD · H 0.96 mm (35 m) | USABLE · H 1.18 mm (127 m) |
+| M03 fence corner, willow ditch | 115, 160, −0.5 | 1 | USABLE · H 1.35 mm (197 m) | USABLE · H 1.22 mm (141 m) | GOOD · H 0.99 mm (47 m) |
+| M04 fence corner, willow ditch | 175, 165, −0.3 | 1 | USABLE · H 1.46 mm (240 m) | USABLE · H 1.32 mm (184 m) | GOOD · H 0.99 mm (45 m) |
+| M05 control, east bank | 200, 30, 1 | 0 | GOOD · H 0.88 mm (202 m) | GOOD · H 0.78 mm (160 m) | GOOD · H 0.66 mm (110 m) |
 | Beyond the range | 251 m from the base | — | OUT_OF_RANGE | OUT_OF_RANGE | OUT_OF_RANGE |
 
 The willows along the ditch (the `WILLOWS` cover region) are cover class 1: their crowns hide part of the sky over M02 to M04. Every candidate stands in the open. The fence line M02–M03–M04 is 176.9 m from reduced coordinates. The register gives B41 at (3800, 1200, 4), B42 at (3840, 1240, 5) and B43 at (3950, 1328, 4.5), in one frame, so a point reduces to the same ground from any mark: M01 reduces to (3740, 1240, 5.5). These values are the definition's golden, reduction and base-choice cases, and the domain tests check them.
@@ -29,9 +29,9 @@ The register lists three candidates (`BC.compare`):
 
 | Mark | Setup | Grades | Fence worst H |
 | --- | --- | --- | --- |
-| B41 · the fishing hut | In the light: installation, setup and submission inside the refuge. | 2 of 5 GOOD; the three fence corners USABLE | 36.4 mm |
-| B42 · the pump house | In the open, 35 m beyond the bright ring: a short run back to the light. | 3 of 5 GOOD; M03 and M04 USABLE | 33.0 mm |
-| B43 · the causeway | In the open, 175 m beyond the bright ring, past the two reed beds, beside the willows where the winged mutant walks. | 4 of 5 GOOD; M02 USABLE | 29.6 mm |
+| B41 · the fishing hut | In the light: installation, setup and submission inside the refuge. | 2 of 5 GOOD; the three fence corners USABLE | 1.46 mm |
+| B42 · the pump house | In the open, 35 m beyond the bright ring: a short run back to the light. | 3 of 5 GOOD; M03 and M04 USABLE | 1.32 mm |
+| B43 · the causeway | In the open, 175 m beyond the bright ring, past the two reed beds, beside the willows where the winged mutant walks. | 4 of 5 GOOD; M02 USABLE | 1.18 mm |
 
 Each step farther from the light grades one more mark GOOD and the fence better, and no mark grades all five: the willow corners lie too far apart for any one base to reach all three within 50 m, the distance at which a cover 1 point stays GOOD. Every choice completes the mission: USABLE points are accepted. The quarry's rules hold:
 - the choice is made at the register and kept in the campaign record;
@@ -91,9 +91,9 @@ Unless a row says otherwise, run its check on Medium.
 | --- | --- | --- |
 | RF01 · Commission | After the quarry's debrief the basement hands over the reed flats' briefing. | The briefing reads in both languages and names the three candidate marks. |
 | RF02 · Choice | At the register the Surveyor compares the three marks and chooses one. | Three rows, as `BC.compare` gives them: setup, GOOD count and fence worst H. Keys 1 to 3 pick them. The choice survives a reload. |
-| RF03 · From the hut | Choose B41: install and set up in the refuge, measure the five marks. | M01 and M05 GOOD, M02 to M04 USABLE; the fence worst H is 36.4 mm. |
-| RF04 · From the pump house | Choose B42: set up 35 m beyond the bright ring. | M01, M02 and M05 GOOD; the fence worst H is 33.0 mm. |
-| RF05 · From the causeway | Choose B43: cut through the reed beds, set up on the causeway. | All but M02 GOOD; the fence worst H is 29.6 mm. BR41 and BR42 block the causeway until cut. |
+| RF03 · From the hut | Choose B41: install and set up in the refuge, measure the five marks. | M01 and M05 GOOD, M02 to M04 USABLE; the fence worst H is 1.46 mm. |
+| RF04 · From the pump house | Choose B42: set up 35 m beyond the bright ring. | M01, M02 and M05 GOOD; the fence worst H is 1.32 mm. |
+| RF05 · From the causeway | Choose B43: cut through the reed beds, set up on the causeway. | All but M02 GOOD; the fence worst H is 1.18 mm. BR41 and BR42 block the causeway until cut. |
 | RF06 · Unchosen mark | Read the debrief. | It names B43 after B41 or B42, and B42 after B43, with its grades, as a choice and not a lost mark. |
 | RF07 · Creatures | On Medium, W1 walks the willow ditch and A1 the reeds. | Both stay on the ground and out of the refuge, W1 rattles on sighting and in its wind-up, and both can be dodged. |
 | RF08 · Clues | Find K41 to K43. | Each is added to the journal; the report shows clues found out of three. |

@@ -71,14 +71,14 @@ describe("mission 10 definition", function()
   end)
 
   it("grades D03 in the thorn scrub USABLE and the other marks GOOD, as the spec's table says", function()
-    local want = { D01 = { "GOOD", 13.8 }, D02 = { "GOOD", 17.2 }, D03 = { "USABLE", 29.1 } }
+    local want = { D01 = { "GOOD", 0.552 }, D02 = { "GOOD", 0.688 }, D03 = { "USABLE", 1.164 } }
     local base = { id = def.base.id, markM = def.base.markM, rangeM = def.base.rangeM, active = true }
     for _, p in ipairs(def.points) do
       local cover = S.coverAt(def, p.markM, p.id)
       assert.are.equal(p.id == "D03" and 1 or 0, cover, p.id .. " cover")
       local r = S.grade({ base }, p.markM, cover, def.quality)
       assert.are.equal(want[p.id][1], r.status, p.id)
-      H.near(r.H, want[p.id][2], 0.05, p.id .. " H")
+      H.near(r.H, want[p.id][2], 0.002, p.id .. " H")
     end
     H.near(S.distH(def.points[2].markM, def.points[3].markM), def.boundaryLine.expectedLengthM, 0.001, "the crest's line")
   end)

@@ -164,6 +164,11 @@ describe("hud panels", function()
     assert.are.equal("corrected", p.icon)
     assert.are.equal("B01", p.base.args.base)
     assert.is_number(p.args.h)
+    -- In hundredths of a millimetre (L06, P1): at P01, 50 m out, H 0.52 and V 0.92.
+    p = panelAt(state, H.point(def, "P01").markM)
+    assert.are.equal("GOOD", p.status)
+    H.near(p.args.h, 0.52, 1e-9, "P01 h")
+    H.near(p.args.v, 0.92, 1e-9, "P01 v")
     local P05 = H.point(def, "P05").markM
     p = panelAt(state, P05)
     assert.is_true(p.status == "GOOD" or p.status == "USABLE")

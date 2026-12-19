@@ -23,11 +23,11 @@ The orchard is an east-north-up frame (`orchard-enu`) centred on B61, the mark a
 | Spawn on the track | −40, −60, 0 | — | — | — |
 | B61 gate mark (refuge centre) | 0, 0, 0 | — | — | — |
 | B62 windmill mark | 145, 60, 5 | — | — | — |
-| G01 control, the west track | −70, 20, 1 | 0 | GOOD · H 14.4 mm (73 m) | GOOD · H 23.1 mm (219 m) |
-| G02 fence corner, the north-east rows | 110, 90, 3 | 1 | USABLE · H 30.5 mm (142 m) | GOOD · H 24.8 mm (46 m) |
-| G03 fence corner, the stream bend | 140, 20, 4 | 1 | USABLE · H 30.5 mm (141 m) | GOOD · H 24.4 mm (40 m) |
-| G04 fence corner, the south-east rows | 110, −60, 3 | 1 | USABLE · H 29.5 mm (125 m) | USABLE · H 29.5 mm (125 m) |
-| G05 control, the south lane | 20, −90, 0 | 0 | GOOD · H 15.5 mm (92 m) | GOOD · H 21.7 mm (195 m) |
+| G01 control, the west track | −70, 20, 1 | 0 | GOOD · H 0.58 mm (73 m) | GOOD · H 0.92 mm (219 m) |
+| G02 fence corner, the north-east rows | 110, 90, 3 | 1 | USABLE · H 1.22 mm (142 m) | GOOD · H 0.99 mm (46 m) |
+| G03 fence corner, the stream bend | 140, 20, 4 | 1 | USABLE · H 1.22 mm (141 m) | GOOD · H 0.98 mm (40 m) |
+| G04 fence corner, the south-east rows | 110, −60, 3 | 1 | USABLE · H 1.18 mm (125 m) | USABLE · H 1.18 mm (125 m) |
+| G05 control, the south lane | 20, −90, 0 | 0 | GOOD · H 0.62 mm (92 m) | GOOD · H 0.87 mm (195 m) |
 | Beyond the range | 251 m from the base | — | OUT_OF_RANGE | OUT_OF_RANGE |
 
 The last rows of trees along the east edge (the `ORCHARD_EDGE` cover region) are cover class 1: their crowns hide part of the sky over G02 to G04. Both candidates stand in the open. The fence line G02–G03–G04 is 161.60 m from reduced coordinates. The register gives B61 at (6100, 2600, 30) and B62 at (6245, 2660, 35), in one frame, so a point reduces to the same ground from either mark: G01 reduces to (6030, 2620, 31). These values are the definition's golden, reduction and base-choice cases, and the domain tests check them.
@@ -41,8 +41,8 @@ The register lists two candidates (`BC.compare`), with the quarry's rules:
 
 | Mark | Setup | Grades | Fence worst H |
 | --- | --- | --- | --- |
-| B61 · the orchard gate | In the light: installation, setup and submission inside the refuge. | 2 of 5 GOOD; the three fence corners USABLE | 30.5 mm |
-| B62 · the old windmill | In the open, 134 m beyond the bright ring, by the east rows where the winged mutant walks. | 4 of 5 GOOD; G04 USABLE | 29.5 mm |
+| B61 · the orchard gate | In the light: installation, setup and submission inside the refuge. | 2 of 5 GOOD; the three fence corners USABLE | 1.22 mm |
+| B62 · the old windmill | In the open, 134 m beyond the bright ring, by the east rows where the winged mutant walks. | 4 of 5 GOOD; G04 USABLE | 1.18 mm |
 
 The windmill grades two more marks GOOD, at the cost of a setup far from the light; neither grades all five, because G04 lies 125 m from both. The debrief names the other mark (`BC.unchosen`).
 
@@ -112,8 +112,8 @@ Unless a row says otherwise, run its check on Medium.
 | --- | --- | --- |
 | OR01 · Commission | After the watchpost's debrief the basement hands over the orchard's briefing. | The briefing reads in both languages and names both candidate marks and the fence's corners. |
 | OR02 · Choice | At the register the Surveyor compares the two marks and chooses one. | Two rows, as `BC.compare` gives them. Keys 1 and 2 pick them. The choice survives a reload. |
-| OR03 · From the gate | Choose B61: install and set up in the refuge, measure the five marks. | G01 and G05 GOOD, G02 to G04 USABLE; the fence worst H is 30.5 mm. |
-| OR04 · From the windmill | Choose B62: set up 134 m beyond the bright ring. | All but G04 GOOD; the fence worst H is 29.5 mm. |
+| OR03 · From the gate | Choose B61: install and set up in the refuge, measure the five marks. | G01 and G05 GOOD, G02 to G04 USABLE; the fence worst H is 1.22 mm. |
+| OR04 · From the windmill | Choose B62: set up 134 m beyond the bright ring. | All but G04 GOOD; the fence worst H is 1.18 mm. |
 | OR05 · Unchosen mark | Read the debrief. | It names the other mark with its grades, as a choice and not a lost mark. |
 | OR06 · The truths | Measure the fence corners. | At each, the truth site beyond the stream comes into sight: its HUD line once and its journal entry. Any complete survey shows all three; a restore or a load keeps them. |
 | OR07 · Creatures | On Medium, W61 walks the east rows and A61 the far bank. | Both stay on the ground and out of the refuge, W61 rattles on sighting and in its wind-up, and both can be dodged. |

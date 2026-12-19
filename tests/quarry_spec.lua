@@ -128,7 +128,7 @@ describe("the choice of base mark", function()
     local yard, rim = BC.compare(def)[1], BC.compare(def)[2]
     assert.is_true(yard.protected and not rim.protected)
     assert.is_true(rim.goodCount > yard.goodCount)
-    assert.is_true(yard.fenceWorstHMm > 25 and rim.fenceWorstHMm <= 25)
+    assert.is_true(yard.fenceWorstHMm > 1 and rim.fenceWorstHMm <= 1)
     -- The rim is a long walk out of the light.
     assert.is_true(S.distH(BC.find(def, "B32").markM, def.clearing.centerM) > 100)
   end)

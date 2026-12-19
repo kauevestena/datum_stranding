@@ -12,9 +12,9 @@ The home field is an east-north-up frame (`home-field-enu`) centred on B00 at th
 | --- | --- | --- | --- |
 | Spawn on the settlement path | −8, −60, 0 | 6 | — |
 | B00 gate benchmark (refuge centre) | 0, 0, 0 | 7 | — |
-| E01 control mark, in the meadow | 30, −20, 0 | 6 | GOOD · H 12 mm · V 22 mm (36 m) |
-| E02 fence corner, open ground | 170, 100, 0 | 6 | GOOD · H 22 mm · V 38 mm (197 m) |
-| E03 fence corner, at the woodlot edge | 110, 128, 0 | 5 | USABLE under light canopy · H 32 mm · V 55 mm (169 m) |
+| E01 control mark, in the meadow | 30, −20, 0 | 6 | GOOD · H 0.48 mm · V 0.88 mm (36 m) |
+| E02 fence corner, open ground | 170, 100, 0 | 6 | GOOD · H 0.88 mm · V 1.52 mm (197 m) |
+| E03 fence corner, at the woodlot edge | 110, 128, 0 | 5 | USABLE under light canopy · H 1.28 mm · V 2.20 mm (169 m) |
 | E03 obstructed stance, half a step aside | 110.5, 128, 0 | 5 | Rejected LOW_QUALITY (heavy canopy) |
 | Beyond the range | 251 m from B00 | — | OUT_OF_RANGE |
 
