@@ -1421,7 +1421,7 @@ The kit is millimetric ([Q32](open-questions.md#decided)): the [survey model](su
 - **Tests.** The tests that name millimetres take the same scale, and N02's tolerance is 0.001 mm (it was 0.01 mm). `tests/hud_spec.lua` checks the RTK panel's H/V at P01 in hundredths.
 - **Display.** Every H and V is shown to a hundredth of a millimetre in both languages ([L06](localization.md)): the RTK panel, the map's ledger and worst line, the base-choice window, the debrief and the sample report (`::.00 group-off`). `domain/hud.lua` had rounded the panel's H and V to whole millimetres, which would have shown every reading as 1 mm; it now rounds to hundredths. Tenths would not do: the base-choice rows differ by as little as 0.04 mm (B61 and B62, 1.22 and 1.18 mm).
 - **Fiction.** The field note, the base-and-rover and canopy panels name the pack's inertial unit (IMU) and downward-pointed lasers and the 3 mm ceiling, labelled game fiction, in both languages.
-- **Probes.** Their tolerances on H take the same scale: `DATUM_OBS` within 0.004 mm (it was 0.1 mm), the in-engine golden cases within 0.001 mm, the quarry's, the watchpost's and the breach's grades and fence worst H within 0.02 mm (it was 0.5 mm).
+- **Probes.** Their tolerances on H take the same scale: `DATUM_OBS` within 0.004 mm (it was 0.1 mm), the in-engine golden cases within 0.001 mm, the quarry's, the watchpost's and the breach's grades and fence worst H within 0.02 mm (it was 0.5 mm). The campaign probe reads each base-choice window's rows for the new worst H, in hundredths (B31 1.33 mm and B32 0.99 mm; B41 to B43 1.46, 1.32 and 1.18; B61 and B62 1.22 and 1.18; B71 and B72 1.24 and 1.12; B81 and B82 1.20 and 1.15).
 
 ## Candidate interfaces and required proofs
 
