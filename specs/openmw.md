@@ -1372,7 +1372,7 @@ Kauê comes into mission 10 ([the divide](divide.md#kauê-and-the-duel)) and the
 
 ## C5.8c The account and the end (18 December 2026)
 
-Once Kauê is down and the Surveyor kneels by him, his account, the last frame, the credits and the title screen run in the engine ([the divide](divide.md#ground-and-engine-placement)). Mission 10 does not yet join the campaign (C5.9).
+Once Kauê is down and the Surveyor kneels by him, his account, the last frame, the credits and the title screen run in the engine ([the divide](divide.md#ground-and-engine-placement)). Mission 10 joins the campaign in [C5.9](#c59-mission-10-in-the-campaign-19-december-2026).
 
 - **The account.** `scripts/datum/account.lua` (player) opens on `DatumAccount`, which `mission.lua` sends once per load while the Surveyor kneels and the account is not over. It opens in the engine's Interface mode with none of its own windows, as the video's window does, so the game pauses.
   - The window shows his name, the page's number and the page in the player's language, with the Surveyor's gender for any form that needs it. After two real seconds on a page it gives its hint ("Space: read on", or "Space: close" on the last page).
@@ -1389,6 +1389,22 @@ Once Kauê is down and the Surveyor kneels by him, his account, the last frame, 
   - **The roll and the title.** The roll's 22 lines in each language; the skip; the main menu over the end's title. Return clears it, and the menu is back a second later.
 
   The first run's capture of the roll was taken after its skip, and its account capture after the page had turned: the probe now captures one step before it acts. The full probe is unchanged with the two new player scripts.
+
+## C5.9 Mission 10 in the campaign (19 December 2026)
+
+Mission 10 is built: `built = false` is gone from `Campaign.MISSIONS`, so after the breach's debrief the basement hands the divide over, and the campaign ends with it ([the divide](divide.md#delivery)).
+
+- **The end's save.** When the account's last page closes, `mission.lua` sends `DatumFinale` at once and then calls the campaign's new `finish()`: `Campaign.finish` records the stage `ENDED` with the ten missions delivered, and the mission's autosave writes the checkpoint `ENDED` ("Checkpoint: the end of the campaign"; "Ponto de controle: o fim da campanha").
+  - The finale is sent from that handler and not on the next update: the next update would find the campaign already `ENDED` and go straight to the title screen. The first run did that, without the last frame or the credits.
+  - The save is made while the game is paused under the end: global handlers run in Interface mode.
+- **Its load.** A save in `FINALE` whose campaign is `ENDED` asks `ending.lua` for the title screen alone (`DatumTitle`): no account, no last frame, no credits.
+- **The probe.** `tools/omw_probe.sh --campaign-end --load DIR` loads the newest save in DIR with the campaign's own scripts and `specs/probe/scripts/campaign_end.lua`, which the campaign probe stands aside for. It needs the campaign's scripts too: a save whose content names a script file that is not loaded stops on the engine's prompt. The campaign probe's load run now ends at the ninth visit home with mission 10's commission (DV01) and saves there ([contact sheet](evidence/c5/campaign-end.jpg)):
+  - **From the basement.** The tenth mission from the stairs, at B101 in cell (101, 0) at 07:30, on Easy, with nine delivered. The base is installed and active; D01 and D02 are observed; Kauê comes; three strikes break the shield and the pistol brings him down. On the kneel, the seven pages, the finale, the last frame in the player's gender form, the skip of the roll and the main menu. `Campaign.finish` ok with ten missions, and the `ENDED` autosave ok.
+  - **Debriefs on load.** The breach's debrief opens again on load and pauses the game; the probe closes the game's windows until the kneel.
+  - **From the end's save.** The campaign is `ENDED`, the title screen opens over the game without the last frame, the credits or the account, and Return clears the menu until it comes back.
+- **CI.** The probe job runs both after the campaign's load run, in English and Portuguese, and its limit goes from 45 to 60 minutes.
+- **The divide's own probe** (`--divide B101`, Medium) passes unchanged with the finale sent from the handler.
+- **`omw_probe.sh --help`** printed its usage only up to line 96; it now prints all of it.
 
 ## Candidate interfaces and required proofs
 

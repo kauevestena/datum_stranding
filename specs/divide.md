@@ -114,10 +114,10 @@ Unless a row says otherwise, run its check on Medium.
 
 Mission 10 is built in milestone C5 of the [roadmap](roadmap.md#campaign-after-the-slice):
 
-- **C5.5 (done):** the definition with its `duel` section and its validation, the texts in both languages and the domain tests (`tests/divide_spec.lua`): the golden and reduction cases, the grades, the duel's data by level, the refusals of a broken duel, and DV10's spoiler rules. Mission 10 is listed in `Campaign.MISSIONS` with `built = false`, last, and no lore entry after it.
+- **C5.5 (done):** the definition with its `duel` section and its validation, the texts in both languages and the domain tests (`tests/divide_spec.lua`): the golden and reduction cases, the grades, the duel's data by level, the refusals of a broken duel, and DV10's spoiler rules. Mission 10 is listed in `Campaign.MISSIONS` with `built = false` (until C5.9), last, and no lore entry after it.
 - **C5.6 (done):** the duel in the domain (`domain/duel.lua`): his coming, the jam, his lines, the shield, his conduct and the bash, the wound, the account and the end, KAUE and SHIELD, the objectives and the campaign's end, with their tests in `tests/duel_spec.lua` (DV03 to DV09 in the domain).
 - **C5.7 (done):** the divide's ground, props and map in the engine ([results](openmw.md#c57-the-divide-18-december-2026)).
 - **C5.8a (done):** Kauê's figure: with his shield and without it, the shield's broken halves, his groups, driven by his own controls ([results](openmw.md#c58a-kauês-figure-18-december-2026)).
 - **C5.8b (done):** Kauê in the mission (his script, his coming, the shield's break and his fall), the jam on the RTK panel, and the probe for DV02 to DV08 ([results](openmw.md#c58b-kauê-in-the-mission-18-december-2026)).
 - **C5.8c (done):** the account window, the last frame, the credits and the title screen, and the probe for DV09 in both languages ([results](openmw.md#c58c-the-account-and-the-end-18-december-2026)).
-- **C5.9:** mission 10 joining the campaign after the breach (DV01), and the campaign probe to the end.
+- **C5.9 (done):** mission 10 joining the campaign after the breach (DV01), the end's save (`ENDED`), whose load goes to the title screen, and the campaign probe to the end in both languages ([results](openmw.md#c59-mission-10-in-the-campaign-19-december-2026)).
