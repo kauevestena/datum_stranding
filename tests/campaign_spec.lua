@@ -86,6 +86,19 @@ describe("campaign", function()
     assert.are.equal("relay-01", C.MISSIONS[2].id)
   end)
 
+  it("names each mission by its id, for the map window's title", function()
+    for _, m in ipairs(C.MISSIONS) do
+      local def = require("domain.fixtures." .. m.fixture)
+      assert.are.equal(m.nameKey, C.nameKey(def.missionId))
+    end
+    assert.are.equal("mission.name", C.nameKey("relay-01"))
+    assert.are.equal("mission.divide.name", C.nameKey("divide-10"))
+    assert.is_nil(C.nameKey("nowhere-99"))
+    local en, pt = strings("en"), strings("pt_BR")
+    assert.are.equal("Map · {name}", en["plan.map.title"])
+    assert.are.equal("Mapa · {name}", pt["plan.map.title"])
+  end)
+
   it("starts a new game in mission 1 with the chosen surveyor and level", function()
     local camp = C.new({ protagonist = "fem", difficulty = "hard" })
     assert.are.equal("MISSION", camp.stage)

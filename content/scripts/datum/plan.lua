@@ -17,6 +17,7 @@ local util = require('openmw.util')
 local I = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local P = require('domain.plan')
+local Campaign = require('domain.campaign')
 local D = require('domain.debrief')
 local V = require('scripts.datum.valley')
 local Current = require('scripts.datum.current')
@@ -93,10 +94,10 @@ local function image(res, x, y, w, h, color, alpha)
     size = util.vector2(w, h), color = color or WHITE, alpha = alpha or 1 } }
 end
 
-local function frame(w, h, titleKey, closeKey, content, alpha)
+local function frame(w, h, titleKey, closeKey, content, alpha, titleArgs)
   local items = {
     image(white, 0, 0, w, h, PAPER, alpha or 0.92),
-    text { text = L(titleKey), textSize = 24, position = util.vector2(PAD, PAD) },
+    text { text = L(titleKey, titleArgs), textSize = 24, position = util.vector2(PAD, PAD) },
     text { text = L(closeKey), textSize = 18, textColor = MUTED,
       relativePosition = util.vector2(1, 0), anchor = util.vector2(1, 0), position = util.vector2(-PAD, h - PAD - 22) },
   }
@@ -106,6 +107,12 @@ local function frame(w, h, titleKey, closeKey, content, alpha)
     props = { relativePosition = util.vector2(0.5, 0.5), anchor = util.vector2(0.5, 0.5), size = util.vector2(w, h) },
     content = ui.content(items),
   }
+end
+
+-- The map window's title names the mission's own ground: until C5.9's fix
+-- every map read “Relay Valley”.
+local function mapTitleArgs()
+  return { name = L(Campaign.nameKey(def.missionId) or 'mission.name') }
 end
 
 local function packView()
@@ -247,7 +254,7 @@ local function mapLayout()
       textColor = o.status == 'PENDING' and MUTED or WHITE, multiline = true, wordWrap = true, autoSize = false,
       size = util.vector2(SIDE_W, 60), position = util.vector2(sx, oy + 6 + i * 64 - 30) }
   end
-  return frame(MAP_WIN_W, MAP_WIN_H, 'plan.map.title', 'plan.close.map', content)
+  return frame(MAP_WIN_W, MAP_WIN_H, 'plan.map.title', 'plan.close.map', content, nil, mapTitleArgs())
 end
 
 -- Show what the engine asked for: the map wins when both are asked.
@@ -363,7 +370,7 @@ return {
         end
       end
       return { showing = showing, pack = pack, objectives = objectives, marks = marks,
-               coverageActive = map.coverage.active, debrief = lines,
+               coverageActive = map.coverage.active, debrief = lines, mapTitle = L('plan.map.title', mapTitleArgs()),
                debriefTitle = debrief and L(debrief.title.key) or nil, debriefTitleKey = debrief and debrief.title.key or nil }
     end,
   },

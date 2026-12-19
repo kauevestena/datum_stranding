@@ -181,6 +181,11 @@ local function startSteps()
     check('spawn', r.here and near(r.here, quarry.spawnM, 3.0) and r.cellX == SPAWN_CELL[1] and r.cellY == SPAWN_CELL[2],
       ('cell=%s,%s'):format(tostring(r.cellX), tostring(r.cellY)))
     check('hour', r.hour and math.abs(r.hour - HOUR[MISSION]) < 0.05, ('hour=%.2f'):format(r.hour or -1))
+    -- The map window names this mission's ground, not Relay Valley's.
+    local L = core.l10n('DS')
+    local title = interfaces.DatumPlan.view().mapTitle
+    check('map-title', title == L('plan.map.title', { name = L(ENTRY.nameKey) })
+      and not title:find(L('mission.name'), 1, true), 'title=' .. tostring(title))
     local want = quarry.encounter.difficulties[LEVEL].creatures
     check('encounter', r.encounter == quarry.missionId and r.ants == want and r.level == LEVEL,
       ('encounter=%s creatures=%s level=%s'):format(tostring(r.encounter), tostring(r.ants), tostring(r.level)))
