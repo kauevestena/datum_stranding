@@ -1403,7 +1403,7 @@ Mission 10 is built: `built = false` is gone from `Campaign.MISSIONS`, so after 
   - **Debriefs on load.** The breach's debrief opens again on load and pauses the game; the probe closes the game's windows until the kneel.
   - **From the end's save.** The campaign is `ENDED`, the title screen opens over the game without the last frame, the credits or the account, and Return clears the menu until it comes back.
 - **CI.** The probe job runs both after the campaign's load run, in English and Portuguese, and its limit goes from 45 to 60 minutes.
-- **The divide's own probe** (`--divide B101`, Medium) passes unchanged with the finale sent from the handler.
+- **The divide's own probe** (`--divide B101`, Medium) passes with the finale sent from the handler. On CI in Portuguese its DV06 check of the blocked rounds failed once: the rounds' line came 1.2 s after the check, queued behind one of Kauê's lines on screen (the HUD's story queue, C5.4a). The check now waits up to a line's time for it, as the check of his fall's line does, and logs each of its parts.
 - **`omw_probe.sh --help`** printed its usage only up to line 96; it now prints all of it.
 
 ## Candidate interfaces and required proofs

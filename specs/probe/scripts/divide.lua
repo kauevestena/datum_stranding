@@ -354,10 +354,15 @@ local function build()
   -- DV06: rounds, blocked.
   add(LV.recoverySeconds + 1.0, function() go(offKaue(8), kaueAt()) end)
   for i = 1, 2 do add(0.8, function() shoot() end) end
+  -- Its line can wait behind one of his on screen (the HUD's story queue,
+  -- C5.4a): up to a line's time.
+  add(3.0 + 1.0, nil, nil, function() return hasHud('story.divide.hud.blocked') end)
   askStep('blocked', function()
     check('blocked', counts.KAUE_BLOCKED == 2 and hasHud('story.divide.hud.blocked') and duel.duel.strikes == 0
       and not duel.duel.broken and duel.kaue.record == 'ds_kaue',
-      ('blocked=%s strikes=%s'):format(tostring(counts.KAUE_BLOCKED), tostring(duel.duel.strikes)))
+      ('blocked=%s line=%s strikes=%s broken=%s record=%s'):format(tostring(counts.KAUE_BLOCKED),
+        tostring(hasHud('story.divide.hud.blocked')), tostring(duel.duel.strikes), tostring(duel.duel.broken),
+        tostring(duel.kaue.record)))
   end)
   -- DV08: a knockout before the break.
   knockoutSteps('KAUE')
