@@ -222,7 +222,7 @@ protagonist.fem: "2 · A Agrimensora"
 protagonist.hint: "Clique em quem vai ou tecle 1 ou 2. Só um novo jogo muda a escolha."
 
 # Missão 1, o tutorial de medição (specs/measurement-tutorial.md)
-mission.tutorial.name: "Tutorial de medição"
+mission.tutorial.name: "Primeira luz"
 story.tutorial.briefing.body: "Antes de ir mais longe, meça o nosso campo. O registro dá o B00 junto ao portão. Coloque a base em operação ali, registre os três marcos e entregue o seu relatório. A nova cerca da horta vai do E02 ao E03, e cortamos o arame pelos seus números. Fique no sol: eles não seguem ninguém até lá.\n— Pombas Brancas"
 journal.theory: "Teoria"
 journal.sampleReport: "Relatório de exemplo"
