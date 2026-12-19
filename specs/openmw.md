@@ -1370,6 +1370,26 @@ Kauê comes into mission 10 ([the divide](divide.md#kauê-and-the-duel)) and the
 
   Two checks failed on the first run and were the probe's own: one asked for the duel's state again before reading the answer, so it never saw the windup; the other cleared his lines one step after the first was spoken. The full probe is otherwise unchanged: EXIT 0.
 
+## C5.8c The account and the end (18 December 2026)
+
+Once Kauê is down and the Surveyor kneels by him, his account, the last frame, the credits and the title screen run in the engine ([the divide](divide.md#ground-and-engine-placement)). Mission 10 does not yet join the campaign (C5.9).
+
+- **The account.** `scripts/datum/account.lua` (player) opens on `DatumAccount`, which `mission.lua` sends once per load while the Surveyor kneels and the account is not over. It opens in the engine's Interface mode with none of its own windows, as the video's window does, so the game pauses.
+  - The window shows his name, the page's number and the page in the player's language, with the Surveyor's gender for any form that needs it. After two real seconds on a page it gives its hint ("Space: read on", or "Space: close" on the last page).
+  - Esc clears the mode; the window puts it back the next frame, on the same page.
+  - The last page's close sends `DatumAccountEnded`. `mission.lua` runs `ACCOUNT_ENDED`: `KAUE_DIED` and `FINALE`, and the mission's phase is `FINALE`.
+- **The end.** `scripts/datum/ending.lua` (player) opens on `DatumFinale`, which `mission.lua` sends once per load in `FINALE`. Both go out before the update's early return on a paused frame, as the windows pause the game.
+  - **The last frame.** `textures/datum/divide_end.png`, drawn by `tools/gen_video.py` as the video's frames are, without their scan lines, with `story.divide.end` under it, for nine real seconds.
+  - **The credits.** The engine plays its credits video only from its own menu, and a script cannot play it. So the roll is drawn in Lua over black at the video's speed (60 px/s), from `scripts/datum/credits_roll.lua`. `tools/gen_menu.py --roll` writes that file from the same roll as the video, in each language's menu directory, so the roll follows the language the game starts in, as the title art does. `--roll --check` runs in CI. Space skips the roll.
+  - **The title screen.** `I.UI.setMode('MainMenu')` from a player script opens the engine's main menu over the game. Lua has no call to return to the start-up title (`openmw.menu` can only start a new game, load or quit), so this menu is the end's title screen. In the game the engine centres the menu's six buttons (Return, New game, Save, Load, Options, Exit), where on the start-up screen they sit at the bottom, and they covered the title art's title. `gen_menu.py --end-title` draws the end's own art (`textures/datum/title_end.dds`), with the title smaller in the top band, and `ending.lua` puts it on the `MainMenuBackground` layer at 4:3 on black. Return clears the menu; `ending.lua` opens it again.
+- **The probe.** `tools/omw_probe.sh --divide B101` goes on past the kneel (DV09). Its CI matrix now runs it in English and in Portuguese. Every check passes in both languages ([captures](evidence/c5/divide-end.jpg)):
+  - **The account.** Open over the game in Interface mode, page 1 of 7 under "Kauê". It cannot be turned before its two seconds. Each page is checked in order against the player's language, with no form left unresolved. Esc on page 2 brings it back on page 2. The simulation clock moves 0.04 s across all seven pages: the game is paused.
+  - **His death.** The last page's close: `KAUE_DIED`, `FINALE`, the window shut.
+  - **The last frame.** Its line in the language's gender form ("abraçado" for a man in Portuguese), with the name.
+  - **The roll and the title.** The roll's 22 lines in each language; the skip; the main menu over the end's title. Return clears it, and the menu is back a second later.
+
+  The first run's capture of the roll was taken after its skip, and its account capture after the page had turned: the probe now captures one step before it acts. The full probe is unchanged with the two new player scripts.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

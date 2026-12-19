@@ -28,6 +28,13 @@
 --   pillar with D01 and D02 kept, and Kauê at his hold, the shield broken.
 -- - Three rounds bring him down (75 on Medium): KAUE_DOWN and its line, his
 --   figure dead; E by him kneels (KNEEL, ACCOUNT_STARTED with seven pages).
+-- - DV09 (C5.8c): his account opens over the paused game, under his name,
+--   page 1 of 7; a page cannot be turned before it is read; Esc does not
+--   close it; each page in order in the player's language; the last page's
+--   close ends it: KAUE_DIED and FINALE. Then the last frame with its line
+--   (the Surveyor's gender form), the credits roll of the language's menu
+--   directory, skipped, and the title screen: the engine's main menu over
+--   the title art, which Return does not close.
 -- Its lines are DATUM_DV.
 local core = require('openmw.core')
 local self = require('openmw.self')
@@ -37,6 +44,9 @@ local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
 local Campaign = require('domain.campaign')
 local Du = require('domain.duel')
+
+local L = core.l10n('DS')
+local okRoll, ROLL = pcall(require, 'scripts.datum.credits_roll')
 
 local MISSION = 'divide-10'
 local ENTRY
@@ -138,6 +148,86 @@ local function knockoutSteps(name)
 end
 
 local bashes0, windups0, health0 = 0, 0, 0
+local accountSteps
+
+-- DV09: the account, the last frame, the credits and the title screen.
+local function account() return interfaces.DatumAccount.view() end
+local function ending() return interfaces.DatumEnding.view() end
+local function mode() return interfaces.UI.getMode() end
+local sim0 = 0
+accountSteps = function()
+  add(4.0, nil, function()
+    local a = account()
+    check('account-open', a.open and a.at == 1 and a.pages == D.accountPages and a.speaker == L('story.divide.account.speaker')
+      and mode() == 'Interface', ('open=%s at=%s pages=%s mode=%s'):format(tostring(a.open), tostring(a.at),
+      tostring(a.pages), tostring(mode())))
+    check('account-unread', not a.ready and interfaces.DatumAccount.next() == false and account().at == 1,
+      'ready=' .. tostring(a.ready))
+    sim0 = core.getSimulationTime()
+  end, function() return account().open end)
+  for k = 1, D.accountPages do
+    add(5.0, nil, function()
+      local a = account()
+      local want = L('story.divide.account.' .. k, { gender = 'masc' })
+      check('account-page-' .. k, a.open and a.at == k and a.ready and a.text == want and not a.text:find('{', 1, true),
+        ('at=%s ready=%s text=%s'):format(tostring(a.at), tostring(a.ready), tostring(a.text):sub(1, 40)))
+      if k == 1 then
+        -- The capture first; the page is turned in the next step.
+        shot('account')
+      elseif k == 2 then
+        -- Esc: the window comes back on the same page.
+        interfaces.UI.removeMode('Interface')
+      elseif k == D.accountPages then
+        check('account-paused', core.getSimulationTime() - sim0 < 0.5,
+          ('sim=%.2f'):format(core.getSimulationTime() - sim0))
+        interfaces.DatumAccount.next()
+      else
+        interfaces.DatumAccount.next()
+      end
+    end, function() return account().ready end)
+    if k == 1 then add(1.0, nil, function() interfaces.DatumAccount.next() end) end
+    if k == 2 then
+      add(3.0, nil, function()
+        local a = account()
+        check('account-esc', a.open and a.at == 2 and mode() == 'Interface', ('at=%s mode=%s'):format(tostring(a.at),
+          tostring(mode())))
+        interfaces.DatumAccount.next()
+      end, function() return mode() == 'Interface' and t - stepStart > 1.0 end)
+    end
+  end
+  add(4.0, nil, function()
+    check('account-ended', not account().open and events.KAUE_DIED ~= nil and events.FINALE ~= nil,
+      ('open=%s died=%s finale=%s'):format(tostring(account().open), tostring(events.KAUE_DIED ~= nil),
+      tostring(events.FINALE ~= nil)))
+  end, function() return events.FINALE ~= nil end)
+  add(4.0, nil, function()
+    local e = ending()
+    local want = L('story.divide.end', { gender = 'masc' })
+    check('end-frame', e.stage == 'frame' and e.open and e.line == want and want:find('Luan', 1, true)
+      and not want:find('{', 1, true) and mode() == 'Interface',
+      ('stage=%s mode=%s line=%s'):format(tostring(e.stage), tostring(mode()), tostring(e.line):sub(1, 40)))
+    shot('end')
+  end, function() return ending().stage == 'frame' and t - stepStart > 2.0 end)
+  add(14.0, nil, nil, function() return ending().stage == 'credits' end)
+  add(4.0, nil, function()
+    local e = ending()
+    check('credits', e.stage == 'credits' and okRoll and type(ROLL) == 'table' and #ROLL > 10 and e.lines == #ROLL,
+      ('stage=%s lines=%s roll=%s'):format(tostring(e.stage), tostring(e.lines), tostring(okRoll and #ROLL)))
+    shot('credits')
+  end)
+  add(1.0, nil, function() check('credits-skip', interfaces.DatumEnding.skip() == true) end)
+  add(3.0, nil, function()
+    local e = ending()
+    check('title', e.stage == 'title' and mode() == 'MainMenu', ('stage=%s mode=%s'):format(tostring(e.stage),
+      tostring(mode())))
+    shot('title')
+    -- Return: the menu opens again.
+    interfaces.UI.removeMode('MainMenu')
+  end, function() return mode() == 'MainMenu' and t - stepStart > 1.5 end)
+  add(2.0, nil, function()
+    check('title-return', mode() == 'MainMenu', 'mode=' .. tostring(mode()))
+  end, function() return mode() == 'MainMenu' and t - stepStart > 1.0 end)
+end
 
 local function build()
   add(1.5, function() interfaces.DatumSettings.setLevel('medium') end)
@@ -354,6 +444,7 @@ local function build()
       ('result=%s pages=%s'):format(tostring(lastResult and lastResult.reason),
         tostring(events.ACCOUNT_STARTED and events.ACCOUNT_STARTED.pages)))
   end, function() return lastResult ~= nil end)
+  accountSteps()
   add(1.0)
 end
 

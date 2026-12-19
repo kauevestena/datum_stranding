@@ -80,6 +80,8 @@
 #                     restore and his coming again, the shield broken by the
 #                     facão, the fix back and the name, his backing away, the
 #                     SHIELD restore, his fall and the kneel (DV02 to DV08);
+#                     then (C5.8c) his account page by page, his death, the
+#                     last frame, the credits and the title screen (DV09);
 #                     --level, if given, must be medium
 #   --watchpost BASE  run the mission 5 probe instead (C3.4): a new game, then
 #                     the silent watchpost started from BASE (B51, its one
@@ -599,8 +601,9 @@ if [ "$breach" = 1 ]; then
 fi
 
 if [ "$divide" = 1 ]; then
-  # C5.8b: mission 10 on Medium, the crest and the duel up to his fall (DV02 to DV08).
-  grep "DATUM_DV \|DATUM_DIVIDE " "$log" || true
+  # C5.8b: mission 10 on Medium, the crest and the duel up to his fall (DV02 to DV08);
+  # C5.8c: his account, the last frame, the credits and the title screen (DV09).
+  grep "DATUM_DV \|DATUM_DIVIDE \|DATUM_ACCOUNT \|DATUM_ENDING " "$log" || true
   grep -q "DATUM_DV done ok=true level=medium " "$log" || { echo "MISSION PROBE FAILED: divide-10"; exit 1; }
   exit 0
 fi

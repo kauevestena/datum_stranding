@@ -455,3 +455,7 @@ story.divide.account.5: "Ontem de manhã eles vieram atrás da minha gente. Pert
 story.divide.account.6: "Naquela noite eu abri a cerca deles. Queria que soubessem o que é não ter muro. As famílias lá dentro pagaram por isso. Eu sei agora. Eu sabia naquela hora."
 story.divide.account.7: "Vim mostrar o que eles fizeram e pedir que você me ajude a detê-los. Você olha uma linha do jeito que ele olhava. Conte a eles a verdade sobre esta, Luan."
 story.divide.end: "Luan se ajoelha na grama do divisor e chora, {gender, select, masc {abraçado} fem {abraçada} other {abraçado}} ao corpo do melhor amigo do pai."
+story.divide.account.speaker: "Kauê"
+story.divide.account.next: "Espaço: continuar"
+story.divide.account.close: "Espaço: fechar"
+story.divide.credits.skip: "Espaço: pular"

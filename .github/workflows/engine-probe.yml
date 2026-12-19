@@ -218,7 +218,9 @@ jobs:
   # to BR09).
   # C5.8b: mission 10, the divide, from B101 on Medium: the crest, Kauê's
   # coming, the jam, his lines and hold, the bash and a dodge, the shield's
-  # break, the KAUE and SHIELD restores and his fall (DV02 to DV08).
+  # break, the KAUE and SHIELD restores and his fall (DV02 to DV08); C5.8c:
+  # his account, the last frame, the credits and the title screen (DV09), in
+  # both languages.
   quarry:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -310,6 +312,10 @@ jobs:
             base: B101
             level: medium
             locale: en
+          - mission: divide
+            base: B101
+            level: medium
+            locale: pt_BR
     steps:
       - uses: actions/checkout@v4
       - name: Install Mesa (software OpenGL/EGL) and Git LFS
