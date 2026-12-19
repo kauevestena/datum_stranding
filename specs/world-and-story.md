@@ -32,7 +32,8 @@ Only a surveyor can put a line on the ground that everyone accepts. Surveyors ar
 | Mechanic | Explanation in the world |
 | --- | --- |
 | Carrying a base receiver | The relay networks are dead, so no corrections arrive from outside. A surveyor must re-occupy an old mark with registered coordinates and run their own reference station. |
-| Satellite-only positioning is not enough | Precise point positioning still works from the satellites alone (the field note's Galileo HAS reference), but it needs time to converge and reaches only decimetre level. A fence line needs centimetres, so a short-baseline local base is required. |
+| Satellite-only positioning is not enough | Precise point positioning still works from the satellites alone (the field note's Galileo HAS reference), but it needs time to converge and reaches only decimetre level. A Carbolife fence line needs millimetres, so a short-baseline local base is required. |
+| Millimetric precision | Carbolife is too scarce to waste: a fence placed to the millimetre uses no more of it than the boundary needs. The surveyors' kit is the most advanced technology the survivors keep: an RTK rover fused with an inertial unit (IMU) that tracks its tilt and motion and carries the solution through brief losses, and downward-pointed lasers that measure the antenna's exact offset over the mark and correct large positional errors. Every accepted reading is within 3 mm. |
 | Boundary and control points | Boundary points (P02, P03, P05) define the valley's fence line. Control points (P01, P04) tie the survey to the reference. The debrief turns the boundary into a fence length. |
 | Precision matters | Every millimetre of doubt along a boundary is wire a community must buy or a dispute it must settle. The debrief states the fence length the community can now order. |
 | The old crew's register | The previous survey crew left the registered coordinates of B01 and the five marks before they disappeared. |
@@ -49,7 +50,8 @@ Educational panels and the field note label each statement as real practice or g
 | Satellites broadcast orbit and clock predictions uploaded by a ground control segment. Without fresh uploads those predictions age and positioning gets worse. | The control centres run with no human operators. |
 | Satellites have finite design lives and constellations are maintained by launching replacements. | Nobody can launch or repair anything any more. |
 | A base on a known point sends corrections to a rover (RTK). Accuracy falls as the baseline grows. | The short ranges, precision bands and two-second dwell are authored game rules. |
-| Precise point positioning reaches decimetre level after a convergence period. | The self-levelling pack and its assistance under canopy. |
+| Precise point positioning reaches decimetre level after a convergence period. | The pack's IMU and downward lasers, its assistance under canopy, and a precision never worse than 3 mm. |
+| RTK on a short baseline reaches about a centimetre horizontally and two vertically. Modern rovers use an IMU for tilt compensation. | A rover that holds every reading within 3 mm. |
 | Tree canopy blocks and reflects satellite signals. | The sunlit refuge, the creatures, their traps and the hunch. |
 | Insect populations have declined in many regions, with pollution and pesticides among the reported causes *(needs a citation before shipping, N09)*. | Dead insects rising as mutant creatures, and the Earth withdrawing its abundance. |
 | A reference error shifts every coordinate surveyed from it. | Carbolife and the scarcity of protective fence material as the reason surveying decides survival. |

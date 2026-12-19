@@ -828,12 +828,12 @@
       [
         "base-and-rover",
         "The base and rover",
-        "<p>The Surveyor reoccupies a known mark with a GNSS base and uses its corrections with a rover for real-time kinematic positioning (RTK). Baseline length and tree cover affect survey quality. Satellite-only positioning can take longer to converge. The fence commission needs centimetre-level results.</p><p>The HUD’s bottom-right RTK panel automatically tracks the live solution throughout surveying. It stays visible when the fix is unavailable, shows the spoofing and the jamming of the final mission and hides during non-survey scenes.</p>"
+        "<p>The Surveyor reoccupies a known mark with a GNSS base and uses its corrections with a rover for real-time kinematic positioning (RTK). Baseline length and tree cover affect survey quality. Satellite-only positioning can take longer to converge. A Carbolife fence needs millimetre-level results: the scarce material is placed to the millimetre so that none is wasted, and no accepted reading is worse than about 3 mm.</p><p>The HUD’s bottom-right RTK panel automatically tracks the live solution throughout surveying. It stays visible when the fix is unavailable, shows the spoofing and the jamming of the final mission and hides during non-survey scenes.</p>"
       ],
       [
         "learning",
         "Real fieldwork and game rules",
-        "<p>A known base and short baseline are real surveying concepts. A wrong reference coordinate shifts the survey tied to it. Spoofing and jamming are real threats to satellite positioning (see <a href='spoofing-and-jamming.html'>spoofing and jamming</a>). The game’s exact ranges, simplified precision bands, short rover dwell and self-levelling pack are mission rules. The autonomous infrastructure and Carbolife are part of the setting.</p>"
+        "<p>A known base and short baseline are real surveying concepts. A wrong reference coordinate shifts the survey tied to it. Spoofing and jamming are real threats to satellite positioning (see <a href='spoofing-and-jamming.html'>spoofing and jamming</a>). Real RTK on a short baseline reaches about a centimetre horizontally and two vertically, and modern rovers use an inertial unit for tilt compensation. The game’s exact ranges, simplified precision bands, 3 mm ceiling, short rover dwell and the pack’s inertial unit and downward lasers are game rules. The autonomous infrastructure and Carbolife are part of the setting.</p>"
       ],
       [
         "precision",
@@ -1459,7 +1459,12 @@
       [
         "rover",
         "Record a point with the rover",
-        "<p>Put away the weapon and use Observe at a mark. Stay inside its occupation tolerance during the two-second dwell. The solution updates automatically and the fictional pack levels the antenna and reduces the measurement to the ground mark. Damage, a dodge, a drawn weapon, excessive movement or a loss of valid coverage can cut the observation short.</p><p>The ledger records the base used along with the point, coordinates, baseline and estimated horizontal and vertical precision. One accepted observation is kept per required point.</p>"
+        "<p>Put away the weapon and use Observe at a mark. Stay inside its occupation tolerance during the two-second dwell. The solution updates automatically. The fictional pack fuses it with an inertial unit (IMU), which tracks the pack’s tilt and motion and carries the solution through a brief loss, and its downward-pointed lasers measure the antenna’s exact offset over the mark, so the measurement is reduced to the ground mark to the millimetre. Damage, a dodge, a drawn weapon, excessive movement or a loss of valid coverage can cut the observation short.</p><p>The ledger records the base used along with the point, coordinates, baseline and estimated horizontal and vertical precision. One accepted observation is kept per required point.</p>"
+      ],
+      [
+        "precision",
+        "Millimetre precision",
+        "<p>The kit is the most advanced technology the survivors keep, and it has to be: Carbolife is too scarce to waste, so a fence is placed to the millimetre. Every accepted reading is within about 3 mm, horizontally and vertically. Distance from the base and cover still matter: a short, open baseline gives a reading under a millimetre, while a long one or one under trees comes closer to the limit, and severe obstruction can still push a reading past it, so that it is refused.</p><p>Real RTK reaches about a centimetre horizontally on a short baseline, and real rovers carry inertial units for tilt compensation. The 3 mm ceiling and the downward lasers are game fiction.</p>"
       ],
       [
         "readout",

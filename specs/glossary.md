@@ -12,7 +12,7 @@ The specs use these terms with one meaning each. Player-facing text may use plai
 | Registered coordinate | coordenada cadastrada | A mark's coordinate in the survey grid (fixture `registeredM`), which may contain a reference error. | |
 | Register | registro | The old crew's list of registered coordinates. | |
 | Base (reference station) | estação base | The receiver installed on B01. Carried → Deployed → Initializing → Active. | |
-| Rover | rover (receptor móvel) | The self-leveling backpack receiver that the player carries. | |
+| Rover | rover (receptor móvel) | The backpack receiver that the player carries, with its inertial unit (IMU) and downward-pointed lasers. | |
 | Control centre | centro de controle | An automated ground station that keeps the satellites updated. In the fiction it runs without operators. | |
 | Refuge | refúgio | The sunlit clearing around B01 (horizontal radius 18 m) where the player is protected from all perils. | “safe zone” |
 | Protected / exposed | no refúgio / sem proteção | Inside / outside the refuge, by horizontal distance. Protection depends only on position. | gendered adjectives in pt-BR |
