@@ -1406,6 +1406,13 @@ Mission 10 is built: `built = false` is gone from `Campaign.MISSIONS`, so after 
 - **The divide's own probe** (`--divide B101`, Medium) passes with the finale sent from the handler. On CI in Portuguese its DV06 check of the blocked rounds failed once: the rounds' line came 1.2 s after the check, queued behind one of Kauê's lines on screen (the HUD's story queue, C5.4a). The check now waits up to a line's time for it, as the check of his fall's line does, and logs each of its parts.
 - **`omw_probe.sh --help`** printed its usage only up to line 96; it now prints all of it.
 
+## The map window's title (19 December 2026)
+
+The map window's title was one fixed text, “Map · Relay Valley” (“Mapa · Vale da Repetidora”), on every mission since the campaign began. `plan.map.title` now takes the mission's name (“Map · {name}”), from `Campaign.nameKey`, by the definition's `missionId`; Relay Valley keeps its own name (`mission.name`).
+
+- **Tests.** `tests/campaign_spec.lua` checks the name key of every mission by its id, and both languages' title.
+- **The probe.** The plan window's view gives its map title; the probe of missions 3, 4, 6, 7 and 8 (`--quarry`, `--flats`, `--orchard`, `--station`, `--boundary`) checks that it names the mission and not Relay Valley, in either language (`map-title`).
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

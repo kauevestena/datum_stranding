@@ -145,6 +145,13 @@ end
 
 function C.current(camp) return C.MISSIONS[camp.missionIndex] end
 
+-- A mission's name key, by its id (the map window's title); nil for an
+-- unknown id.
+function C.nameKey(missionId)
+  local i = indexOf(missionId)
+  return i and C.MISSIONS[i].nameKey or nil
+end
+
 -- The next commission: the next mission, if it is built.
 function C.next(camp)
   local m = C.MISSIONS[camp.missionIndex + 1]
