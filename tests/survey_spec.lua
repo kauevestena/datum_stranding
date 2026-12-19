@@ -28,12 +28,12 @@ describe("survey rules", function()
 
     it("passes exact boundaries and fails an epsilon beyond them", function()
       local q = def.quality
-      assert.are.equal("GOOD", S.classify(25, 45, q))
-      assert.are.equal("USABLE", S.classify(25 + 1e-9, 45, q))
-      assert.are.equal("USABLE", S.classify(25, 45 + 1e-9, q))
-      assert.are.equal("USABLE", S.classify(40, 70, q))
-      assert.are.equal("LOW_QUALITY", S.classify(40 + 1e-9, 70, q))
-      assert.are.equal("LOW_QUALITY", S.classify(40, 70 + 1e-9, q))
+      assert.are.equal("GOOD", S.classify(1, 1.8, q))
+      assert.are.equal("USABLE", S.classify(1 + 1e-9, 1.8, q))
+      assert.are.equal("USABLE", S.classify(1, 1.8 + 1e-9, q))
+      assert.are.equal("USABLE", S.classify(1.6, 2.8, q))
+      assert.are.equal("LOW_QUALITY", S.classify(1.6 + 1e-9, 2.8, q))
+      assert.are.equal("LOW_QUALITY", S.classify(1.6, 2.8 + 1e-9, q))
       local base = { b01(def, true) }
       assert.are.equal("GOOD", S.grade(base, { 250, 0, 0 }, 0, q).status)
       assert.are.equal("OUT_OF_RANGE", S.grade(base, { 250 + 1e-9, 0, 0 }, 0, q).status)
@@ -119,8 +119,8 @@ describe("survey rules", function()
       end
       H.near(plan.longestBaselineM, pc.expectedLongestBaselineM, H.M_TOL, "longest")
       assert.are.equal(pc.expectedGoodCount, plan.goodCount)
-      -- P02 is GOOD by 0.03 mm (horizontal).
-      H.near(25 - plan.points[2].H, 0.03, H.MM_TOL, "P02 margin")
+      -- P02 is GOOD by 0.0012 mm (horizontal).
+      H.near(1 - plan.points[2].H, 0.0012, 0.0001, "P02 margin")
     end)
 
     it("from B01 two points are GOOD with a 192.354 m longest baseline", function()

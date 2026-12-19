@@ -27,9 +27,9 @@ This mission offers one base mark, the pillar: there is no choice of base.
 | --- | --- | --- | --- |
 | Spawn on the track up from the settlement | −60, −10, −6 | — | — |
 | B101 the crest's pillar (refuge centre) | 0, 0, 0 | — | — |
-| D01 control, the old cairn on the west shoulder | −55, 30, −4 | 0 | GOOD · H 13.8 mm (63 m) |
-| D02 the crest's north corner | 90, 80, 3 | 0 | GOOD · H 17.2 mm (120 m) |
-| D03 the crest's south corner, in the thorn scrub | 95, −70, 2 | 1 | USABLE · H 29.1 mm (118 m) |
+| D01 control, the old cairn on the west shoulder | −55, 30, −4 | 0 | GOOD · H 0.55 mm (63 m) |
+| D02 the crest's north corner | 90, 80, 3 | 0 | GOOD · H 0.69 mm (120 m) |
+| D03 the crest's south corner, in the thorn scrub | 95, −70, 2 | 1 | USABLE · H 1.16 mm (118 m) |
 | Kauê's way in, `duel.entryM` | 200, −20, −14 | — | 201 m |
 | Beyond the range | 252 m from the base | — | OUT_OF_RANGE |
 

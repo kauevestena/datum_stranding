@@ -68,14 +68,14 @@ describe("mission 1 definition", function()
       local r = S.grade({ base(def, c.active) }, c.offsetM, c.coverClass, def.quality)
       assert.are.equal(c.expected, r.status, label)
       if c.expectedMm then
-        H.near(r.H, c.expectedMm[1], 0.5, label .. " H")
-        H.near(r.V, c.expectedMm[2], 0.5, label .. " V")
+        H.near(r.H, c.expectedMm[1], 0.02, label .. " H")
+        H.near(r.V, c.expectedMm[2], 0.02, label .. " V")
       end
     end
     -- The baseline lesson: precision falls from E01 to E02, both still GOOD.
     local e1 = S.grade({ base(def, true) }, H.point(def, "E01").markM, 0, def.quality)
     local e2 = S.grade({ base(def, true) }, H.point(def, "E02").markM, 0, def.quality)
-    assert.is_true(e2.H > e1.H + 9 and e2.V > e1.V + 15)
+    assert.is_true(e2.H > e1.H + 0.36 and e2.V > e1.V + 0.6)
   end)
 
   it("reduces E01 through the registered value of B00", function()

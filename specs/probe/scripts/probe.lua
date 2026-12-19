@@ -114,7 +114,7 @@ local function l10nReport()
     'difficulty=' .. l('difficulty.survival'),
     'title=' .. l('game.title'),
     'closingFem=' .. l('story.closing', { gender = 'fem', length = 110.04 }),
-    'fenceLine=' .. l('report.fenceLine', { length = 110.04, worstH = 33.54 }),
+    'fenceLine=' .. l('report.fenceLine', { length = 110.04, worstH = 1.34 }),
     'greetingMasc=' .. l('story.briefing.greeting', { gender = 'masc' }),
     'greetingFem=' .. l('story.briefing.greeting', { gender = 'fem' }),
     'apostrophe=' .. l('hud.reason.OUTSIDE_TOLERANCE', { point = 'P04' }),

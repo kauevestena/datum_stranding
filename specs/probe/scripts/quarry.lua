@@ -277,8 +277,8 @@ local function surveySteps()
     end)
     add(1.0, nil, function()
       local o = report and report.points and report.points[id]
-      check('grade-' .. id, o and o.class == row.expected and o.baseId == BASE and math.abs(o.H - row.expectedMm[1]) < 0.5,
-        ('class=%s want=%s H=%s want=%.1f'):format(tostring(o and o.class), row.expected, tostring(o and o.H), row.expectedMm[1]))
+      check('grade-' .. id, o and o.class == row.expected and o.baseId == BASE and math.abs(o.H - row.expectedMm[1]) < 0.02,
+        ('class=%s want=%s H=%s want=%.3f'):format(tostring(o and o.class), row.expected, tostring(o and o.H), row.expectedMm[1]))
       shot(id:lower())
     end)
   end
@@ -301,8 +301,8 @@ local function surveySteps()
   add(2.0, nil, function()
     local r = report or {}
     check('report', r.completionPct == 100 and r.fenceM and math.abs(r.fenceM - quarry.boundaryLine.expectedLengthM) < 0.5
-      and r.fenceWorstHMm and math.abs(r.fenceWorstHMm - want.expectedFenceWorstHMm) < 0.5 and r.goodCount == want.expectedGoodCount,
-      ('completion=%s fence=%s worstH=%s want=%.1f good=%s'):format(tostring(r.completionPct), tostring(r.fenceM),
+      and r.fenceWorstHMm and math.abs(r.fenceWorstHMm - want.expectedFenceWorstHMm) < 0.02 and r.goodCount == want.expectedGoodCount,
+      ('completion=%s fence=%s worstH=%s want=%.3f good=%s'):format(tostring(r.completionPct), tostring(r.fenceM),
         tostring(r.fenceWorstHMm), want.expectedFenceWorstHMm, tostring(r.goodCount)))
     local NK = #quarry.clues
     check('clues', r.cluesFound == NK and r.cluesTotal == NK, ('found=%s/%s'):format(tostring(r.cluesFound), tostring(r.cluesTotal)))

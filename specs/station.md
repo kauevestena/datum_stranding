@@ -26,11 +26,11 @@ The station is an east-north-up frame (`station-enu`) centred on B71, the mark a
 | Spawn on the track | −45, −55, 0 | — | — | — |
 | B71 lower gate mark (refuge centre) | 0, 0, 0 | — | — | — |
 | B72 the station's pillar | 150, −15, 14 | — | — | — |
-| H01 control, the west road | −60, 30, 0 | 0 | GOOD · H 14.0 mm (67 m) | GOOD · H 22.9 mm (215 m) |
-| H02 fence corner, the north windbreak | 100, 70, 9.4 | 1 | USABLE · H 29.3 mm (122 m) | USABLE · H 27.9 mm (99 m) |
-| H03 fence corner, below the mast | 150, 15, 14 | 1 | USABLE · H 31.1 mm (151 m) | GOOD · H 23.8 mm (30 m) |
-| H04 fence corner, the south windbreak | 105, −55, 10.1 | 1 | USABLE · H 29.1 mm (119 m) | USABLE · H 25.6 mm (60 m) |
-| H05 control, the lower track | 30, −80, 0.2 | 0 | GOOD · H 15.1 mm (85 m) | GOOD · H 18.2 mm (137 m) |
+| H01 control, the west road | −60, 30, 0 | 0 | GOOD · H 0.56 mm (67 m) | GOOD · H 0.92 mm (215 m) |
+| H02 fence corner, the north windbreak | 100, 70, 9.4 | 1 | USABLE · H 1.17 mm (122 m) | USABLE · H 1.12 mm (99 m) |
+| H03 fence corner, below the mast | 150, 15, 14 | 1 | USABLE · H 1.24 mm (151 m) | GOOD · H 0.95 mm (30 m) |
+| H04 fence corner, the south windbreak | 105, −55, 10.1 | 1 | USABLE · H 1.16 mm (119 m) | USABLE · H 1.02 mm (60 m) |
+| H05 control, the lower track | 30, −80, 0.2 | 0 | GOOD · H 0.60 mm (85 m) | GOOD · H 0.73 mm (137 m) |
 | Beyond the range | 251 m from the base | — | OUT_OF_RANGE | OUT_OF_RANGE |
 
 The windbreak along the crest (the `WINDBREAK` cover region) is cover class 1: its cypresses hide part of the sky over H02 to H04. Both candidates stand in the open.
@@ -48,10 +48,10 @@ The register lists two candidates (`BC.compare`), with the quarry's rules:
 
 | Mark | Setup | Grades | Fence worst H |
 | --- | --- | --- | --- |
-| B71 · the lower gate | In the light: installation, setup and submission inside the refuge. | 2 of 5 GOOD; the three fence corners USABLE | 31.1 mm |
-| B72 · the station's pillar | In the open on the crest, 129 m beyond the bright ring, where the ant walks. | 3 of 5 GOOD; H02 and H04 USABLE | 27.9 mm |
+| B71 · the lower gate | In the light: installation, setup and submission inside the refuge. | 2 of 5 GOOD; the three fence corners USABLE | 1.24 mm |
+| B72 · the station's pillar | In the open on the crest, 129 m beyond the bright ring, where the ant walks. | 3 of 5 GOOD; H02 and H04 USABLE | 1.12 mm |
 
-The pillar is the station's own monument, its coordinates in the register from before the Waking. It grades one more mark GOOD and tightens the fence's worst H by 3 mm, at the cost of a setup on the crest. Neither mark grades all five, because the windbreak covers all three corners. The debrief names the other mark (`BC.unchosen`).
+The pillar is the station's own monument, its coordinates in the register from before the Waking. It grades one more mark GOOD and tightens the fence's worst H by 0.12 mm, at the cost of a setup on the crest. Neither mark grades all five, because the windbreak covers all three corners. The debrief names the other mark (`BC.unchosen`).
 
 ## The records
 
@@ -110,8 +110,8 @@ Unless a row says otherwise, run its check on Medium.
 | --- | --- | --- |
 | MS01 · Commission | After the orchard's debrief the basement hands over the station's briefing. | The briefing reads in both languages and names both candidate marks and the fence's corners. |
 | MS02 · Choice | At the register the Surveyor compares the two marks and chooses one. | Two rows, as `BC.compare` gives them. Keys 1 and 2 pick them. The choice survives a reload. |
-| MS03 · From the lower gate | Choose B71: install and set up in the refuge, measure the five marks. | H01 and H05 GOOD, H02 to H04 USABLE; the fence worst H is 31.1 mm. |
-| MS04 · From the pillar | Choose B72: set up on the crest, 129 m beyond the bright ring. | H01, H03 and H05 GOOD; the fence worst H is 27.9 mm. |
+| MS03 · From the lower gate | Choose B71: install and set up in the refuge, measure the five marks. | H01 and H05 GOOD, H02 to H04 USABLE; the fence worst H is 1.24 mm. |
+| MS04 · From the pillar | Choose B72: set up on the crest, 129 m beyond the bright ring. | H01, H03 and H05 GOOD; the fence worst H is 1.12 mm. |
 | MS05 · Unchosen mark | Read the debrief. | It names the other mark with its grades, as a choice and not a lost mark. |
 | MS06 · The records | Measure the fence corners. | At each, a record on the crest comes into sight: its HUD line once and its journal entry. Any complete survey shows all three; a restore or a load keeps them. |
 | MS07 · Creatures | On Medium, W71 walks below the windbreak and A71 the crest. | Both stay on the ground and out of the refuge, both walk while the Surveyor is at the gate, W71 rattles on sighting and in its wind-up, and both can be dodged. |

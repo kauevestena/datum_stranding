@@ -7,7 +7,7 @@
 --   base installed on B51 and active after its setup. (The briefing handed
 --   over by the basement is the campaign's, tests/watchpost_spec.lua.)
 -- - WP02: the five marks, W03 USABLE and the others GOOD, the fence's worst
---   H 33.2 mm, checked in the filed report.
+--   H 1.33 mm, checked in the filed report.
 -- - W01 and W02 measured, and WEST_FENCE made the moment both are;
 --   a knockout then (the lethal hurt the player script sends) restores the
 --   Surveyor at the clearing with W01 and W02 kept (WP05).
@@ -37,7 +37,7 @@ for _, m in ipairs(Campaign.MISSIONS) do if m.id == MISSION then ENTRY = m end e
 local wp = require('domain.fixtures.' .. ENTRY.fixture)
 local STORY = wp.story
 local HOUR = 16.5
-local FENCE_WORST_H_MM = 33.2   -- specs/watchpost.md WP02
+local FENCE_WORST_H_MM = 1.33   -- specs/watchpost.md WP02
 local L = core.l10n('DS')
 
 local t = 0
@@ -231,7 +231,7 @@ local function surveySteps()
   add(2.0, nil, function()
     local r = report or {}
     check('report', r.completionPct == 100 and r.fenceM and math.abs(r.fenceM - wp.boundaryLine.expectedLengthM) < 0.5
-      and r.fenceWorstHMm and math.abs(r.fenceWorstHMm - FENCE_WORST_H_MM) < 0.5,
+      and r.fenceWorstHMm and math.abs(r.fenceWorstHMm - FENCE_WORST_H_MM) < 0.02,
       ('completion=%s fence=%s worstH=%s'):format(tostring(r.completionPct), tostring(r.fenceM), tostring(r.fenceWorstHMm)))
     -- WP02: W03 on the crest USABLE, the others GOOD.
     local grades, ok = {}, true

@@ -24,11 +24,11 @@ This mission offers one base mark, the watchpost's own: there is no choice of ba
 | --- | --- | --- | --- |
 | Spawn on the cart track | −30, −70, 0 | — | — |
 | B51 post benchmark (refuge centre) | 0, 0, 0 | — | — |
-| W01 control, west pasture | −70, 30, 2 | 0 | GOOD · H 14.6 mm (76 m) |
-| W02 fence corner, the ridge's west end | 60, 90, 6 | 0 | GOOD · H 16.5 mm (108 m) |
-| W03 fence corner, the scrub on the crest | 150, 110, 9 | 1 | USABLE · H 33.2 mm (186 m) |
-| W04 fence corner, the ridge's east end | 175, 40, 7 | 0 | GOOD · H 20.8 mm (180 m) |
-| W05 control, the track's ford | 40, −80, 1 | 0 | GOOD · H 15.4 mm (89 m) |
+| W01 control, west pasture | −70, 30, 2 | 0 | GOOD · H 0.58 mm (76 m) |
+| W02 fence corner, the ridge's west end | 60, 90, 6 | 0 | GOOD · H 0.66 mm (108 m) |
+| W03 fence corner, the scrub on the crest | 150, 110, 9 | 1 | USABLE · H 1.33 mm (186 m) |
+| W04 fence corner, the ridge's east end | 175, 40, 7 | 0 | GOOD · H 0.83 mm (180 m) |
+| W05 control, the track's ford | 40, −80, 1 | 0 | GOOD · H 0.62 mm (89 m) |
 | The crew's bodies, D1 to D5 | 140, 118, 8.5 to 163, 138, 6.5 | — | — |
 | The watchpost hut and its terminal | 168, 146, 6 | — | 223 m |
 | Beyond the range | 251 m from the base | — | OUT_OF_RANGE |
@@ -110,7 +110,7 @@ Unless a row says otherwise, run its check on Medium.
 | ID | What the player does or sees | Acceptance check |
 | --- | --- | --- |
 | WP01 · Commission | After the reed flats' debrief the basement hands over the watchpost's briefing. | The briefing reads in both languages, names B51 and says the crew will meet the Surveyor there. |
-| WP02 · Survey | Set up at B51 and measure the five marks. | W03 USABLE, the others GOOD; the fence worst H is 33.2 mm. |
+| WP02 · Survey | Set up at B51 and measure the five marks. | W03 USABLE, the others GOOD; the fence worst H is 1.33 mm. |
 | WP03 · The crew | Cross the crest and find the five bodies. | Each found by E adds its HUD line in order; the fifth gives the drive. |
 | WP04 · The video | Use the terminal in the hut. | The four frames and their subtitles show in both languages; the journal gains the flash drive and Kauê's name; the report can then be filed, and not before. |
 | WP05 · Checkpoints | Be brought down after WEST_FENCE, and again after DRIVE. | Each restore puts the Surveyor at that checkpoint with its points (and the drive) kept. |

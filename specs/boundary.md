@@ -26,11 +26,11 @@ The boundary is an east-north-up frame (`boundary-enu`) centred on B81, the mark
 | Spawn on the west road | −50, 45, 0 | — | — | — |
 | B81 crossroads mark (refuge centre) | 0, 0, 0 | — | — | — |
 | B82 the old boundary stone | 160, 20, 4 | — | — | — |
-| J01 control, the south-west road | −55, −35, 0 | 0 | GOOD · H 13.9 mm (65 m) | GOOD · H 23.3 mm (222 m) |
-| J02 fence corner, the north end of the wall | 100, 90, 2.6 | 1 | USABLE · H 30.1 mm (135 m) | USABLE · H 27.5 mm (92 m) |
-| J03 fence corner, the lane's gap | 118, 5, 3.5 | 1 | USABLE · H 29.1 mm (118 m) | GOOD · H 24.7 mm (45 m) |
-| J04 fence corner, the south gap | 98, −75, 2.5 | 1 | USABLE · H 29.4 mm (123 m) | USABLE · H 28.8 mm (113 m) |
-| J05 control, the north road | 25, 80, 0 | 0 | GOOD · H 15.0 mm (84 m) | GOOD · H 18.9 mm (148 m) |
+| J01 control, the south-west road | −55, −35, 0 | 0 | GOOD · H 0.56 mm (65 m) | GOOD · H 0.93 mm (222 m) |
+| J02 fence corner, the north end of the wall | 100, 90, 2.6 | 1 | USABLE · H 1.20 mm (135 m) | USABLE · H 1.10 mm (92 m) |
+| J03 fence corner, the lane's gap | 118, 5, 3.5 | 1 | USABLE · H 1.16 mm (118 m) | GOOD · H 0.99 mm (45 m) |
+| J04 fence corner, the south gap | 98, −75, 2.5 | 1 | USABLE · H 1.18 mm (123 m) | USABLE · H 1.15 mm (113 m) |
+| J05 control, the north road | 25, 80, 0 | 0 | GOOD · H 0.60 mm (84 m) | GOOD · H 0.76 mm (148 m) |
 | Beyond the range | 251 m from the base | — | OUT_OF_RANGE | OUT_OF_RANGE |
 
 The hedgerow over the wall (the `HEDGEROW` cover region) is cover class 1: it hides part of the sky over J02 to J04. Both candidates stand in the open.
@@ -48,10 +48,10 @@ The register lists two candidates (`BC.compare`), with the quarry's rules:
 
 | Mark | Setup | Grades | Fence worst H |
 | --- | --- | --- | --- |
-| B81 · the crossroads | In the light: installation, setup and submission inside the refuge. | 2 of 5 GOOD; the three fence corners USABLE | 30.1 mm |
-| B82 · the old boundary stone | In the open past the wall, 139 m beyond the bright ring, where the ant walks. | 3 of 5 GOOD; J02 and J04 USABLE | 28.8 mm |
+| B81 · the crossroads | In the light: installation, setup and submission inside the refuge. | 2 of 5 GOOD; the three fence corners USABLE | 1.20 mm |
+| B82 · the old boundary stone | In the open past the wall, 139 m beyond the bright ring, where the ant walks. | 3 of 5 GOOD; J02 and J04 USABLE | 1.15 mm |
 
-The boundary stone is one of the old register's own monuments, on the old line, its coordinates from before the Waking. It grades one more mark GOOD and tightens the fence's worst H by 1.3 mm, at the cost of a setup past the wall. Neither mark grades all five, because the hedgerow covers all three corners. The debrief names the other mark (`BC.unchosen`).
+The boundary stone is one of the old register's own monuments, on the old line, its coordinates from before the Waking. It grades one more mark GOOD and tightens the fence's worst H by 0.05 mm, at the cost of a setup past the wall. Neither mark grades all five, because the hedgerow covers all three corners. The debrief names the other mark (`BC.unchosen`).
 
 ## The contradictions
 
@@ -109,8 +109,8 @@ Unless a row says otherwise, run its check on Medium.
 | --- | --- | --- |
 | BD01 · Commission | After the station's debrief the basement hands over the boundary's briefing. | The briefing reads in both languages and names both candidate marks and the fence's corners. |
 | BD02 · Choice | At the register the Surveyor compares the two marks and chooses one. | Two rows, as `BC.compare` gives them. Keys 1 and 2 pick them. The choice survives a reload. |
-| BD03 · From the crossroads | Choose B81: install and set up in the refuge, measure the five marks. | J01 and J05 GOOD, J02 to J04 USABLE; the fence worst H is 30.1 mm. |
-| BD04 · From the stone | Choose B82: set up past the wall, 139 m beyond the bright ring. | J01, J03 and J05 GOOD; the fence worst H is 28.8 mm. |
+| BD03 · From the crossroads | Choose B81: install and set up in the refuge, measure the five marks. | J01 and J05 GOOD, J02 to J04 USABLE; the fence worst H is 1.20 mm. |
+| BD04 · From the stone | Choose B82: set up past the wall, 139 m beyond the bright ring. | J01, J03 and J05 GOOD; the fence worst H is 1.15 mm. |
 | BD05 · Unchosen mark | Read the debrief. | It names the other mark with its grades, as a choice and not a lost mark. |
 | BD06 · The contradictions | Measure the fence corners. | At each, a site past the wall comes into sight: its HUD line once and its journal entry. Any complete survey shows all three; a restore or a load keeps them. |
 | BD07 · Creatures | On Medium, W81 walks along the wall and A81 the old line. | Both stay on the ground and out of the refuge, both walk while the Surveyor is at the crossroads, W81 rattles on sighting and in its wind-up, and both can be dodged. |

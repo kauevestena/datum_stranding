@@ -41,7 +41,7 @@ for _, m in ipairs(Campaign.MISSIONS) do if m.id == MISSION then ENTRY = m end e
 local br = require('domain.fixtures.' .. ENTRY.fixture)
 local RS = br.rescue
 local HOUR = 22.0
-local GAP_M, GAP_WORST_H_MM = 10.0, 18.4   -- specs/breach.md BR08, tests/breach_spec.lua
+local GAP_M, GAP_WORST_H_MM = 10.0, 0.74   -- specs/breach.md BR08, tests/breach_spec.lua
 
 local t = 0
 local steps, current, stepStart = {}, 0, 0
@@ -345,7 +345,7 @@ local function build()
   add(2.0, nil, function()
     local r = report or {}
     check('report', r.completionPct == 100 and r.fenceM and math.abs(r.fenceM - GAP_M) < 0.005
-      and r.fenceWorstHMm and math.abs(r.fenceWorstHMm - GAP_WORST_H_MM) < 0.5,
+      and r.fenceWorstHMm and math.abs(r.fenceWorstHMm - GAP_WORST_H_MM) < 0.02,
       ('completion=%s gap=%s worstH=%s'):format(tostring(r.completionPct), tostring(r.fenceM), tostring(r.fenceWorstHMm)))
     local grades, ok = {}, true
     for _, p in ipairs(br.points) do

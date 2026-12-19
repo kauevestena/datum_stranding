@@ -150,7 +150,8 @@ function H.rtkPanel(state, def, coverage, jammed)
   local r = RTK[status]
   local panel = { status = status, icon = r.icon, key = r.key, args = {} }
   if status == "GOOD" or status == "USABLE" then
-    panel.args = { h = math.floor(coverage.H + 0.5), v = math.floor(coverage.V + 0.5) }
+    -- Hundredths of a millimetre, as the strings show them (L06, P1).
+    panel.args = { h = math.floor(coverage.H * 100 + 0.5) / 100, v = math.floor(coverage.V * 100 + 0.5) / 100 }
   end
   if status == "NO_BASE" then
     panel.base = { key = "hud.rtk.noBase", args = {} }

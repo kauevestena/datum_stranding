@@ -97,25 +97,25 @@ describe("mission 9 definition", function()
   end)
 
   it("grades R03 under the pear row USABLE and the other marks GOOD, as the spec's table says", function()
-    local want = { R01 = { "GOOD", 13.9 }, R02 = { "GOOD", 20.4 }, R03 = { "USABLE", 31.7 },
-                   R04 = { "GOOD", 18.3 }, R05 = { "GOOD", 18.4 } }
+    local want = { R01 = { "GOOD", 0.556 }, R02 = { "GOOD", 0.816 }, R03 = { "USABLE", 1.268 },
+                   R04 = { "GOOD", 0.732 }, R05 = { "GOOD", 0.736 } }
     local base = { id = def.base.id, markM = def.base.markM, rangeM = def.base.rangeM, active = true }
     for _, p in ipairs(def.points) do
       local cover = S.coverAt(def, p.markM, p.id)
       assert.are.equal(p.id == "R03" and 1 or 0, cover, p.id .. " cover")
       local r = S.grade({ base }, p.markM, cover, def.quality)
       assert.are.equal(want[p.id][1], r.status, p.id)
-      H.near(r.H, want[p.id][2], 0.05, p.id .. " H")
+      H.near(r.H, want[p.id][2], 0.002, p.id .. " H")
     end
   end)
 
-  it("completes with the gap R04-R05 at 10.00 m, its worst H 18.4 mm", function()
+  it("completes with the gap R04-R05 at 10.00 m, its worst H 0.74 mm", function()
     local state = complete(def)
     assert.are.equal("REPORT", state.phase)
     local fence = state.report.fenceLine
     H.near(fence.lengthM, def.boundaryLine.expectedLengthM, H.M_TOL, "gap length")
     H.near(fence.lengthM, def.rescue.breachWidthM, H.M_TOL, "the gap is the breach")
-    H.near(fence.worstHMm, 18.39, 0.05, "gap worst H")
+    H.near(fence.worstHMm, 0.7356, 0.002, "gap worst H")
     local v = D.view(state.report, def, "masc", entry().texts)
     assert.are.equal("report.breach.title", v.title.key)
     local closing

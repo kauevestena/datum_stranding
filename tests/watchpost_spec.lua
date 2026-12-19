@@ -96,25 +96,25 @@ describe("mission 5 definition", function()
   end)
 
   it("grades W03 in the scrub USABLE and the other marks GOOD, as the spec's table says", function()
-    local want = { W01 = { "GOOD", 14.6 }, W02 = { "GOOD", 16.5 }, W03 = { "USABLE", 33.2 },
-                   W04 = { "GOOD", 20.8 }, W05 = { "GOOD", 15.4 } }
+    local want = { W01 = { "GOOD", 0.584 }, W02 = { "GOOD", 0.66 }, W03 = { "USABLE", 1.328 },
+                   W04 = { "GOOD", 0.832 }, W05 = { "GOOD", 0.616 } }
     local base = { id = def.base.id, markM = def.base.markM, rangeM = def.base.rangeM, active = true }
     for _, p in ipairs(def.points) do
       local cover = S.coverAt(def, p.markM, p.id)
       assert.are.equal(p.id == "W03" and 1 or 0, cover, p.id .. " cover")
       local r = S.grade({ base }, p.markM, cover, def.quality)
       assert.are.equal(want[p.id][1], r.status, p.id)
-      H.near(r.H, want[p.id][2], 0.05, p.id .. " H")
+      H.near(r.H, want[p.id][2], 0.002, p.id .. " H")
     end
   end)
 
-  it("completes with the ridge fence W02-W03-W04 at 166.53 m, worst H 33.2 mm", function()
+  it("completes with the ridge fence W02-W03-W04 at 166.53 m, worst H 1.33 mm", function()
     local state = complete(def)
     assert.are.equal("REPORT", state.phase)
     local fence = state.report.fenceLine
     H.near(fence.lengthM, def.boundaryLine.expectedLengthM, H.M_TOL, "fence length")
     H.near(fence.lengthM, 166.53, 0.005, "spec fence length")
-    H.near(fence.worstHMm, 33.17, 0.05, "fence worst H")
+    H.near(fence.worstHMm, 1.3268, 0.002, "fence worst H")
     local v = D.view(state.report, def, "masc", entry().texts)
     assert.are.equal("report.watchpost.title", v.title.key)
     local closing

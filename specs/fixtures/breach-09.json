@@ -66,22 +66,22 @@
   },
   "quality": {
     "horizontalMm": {
-      "intercept": 10,
-      "perMetre": 0.06,
-      "perCoverClass": 12
+      "intercept": 0.4,
+      "perMetre": 0.0024,
+      "perCoverClass": 0.48
     },
     "verticalMm": {
-      "intercept": 18,
-      "perMetre": 0.1,
-      "perCoverClass": 20
+      "intercept": 0.72,
+      "perMetre": 0.004,
+      "perCoverClass": 0.8
     },
     "goodMaxMm": [
-      25,
-      45
+      1,
+      1.8
     ],
     "usableMaxMm": [
-      40,
-      70
+      1.6,
+      2.8
     ]
   },
   "points": [

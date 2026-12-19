@@ -15,9 +15,9 @@
   "rover": {"targetRadiusM": 3, "occupyRadiusM": 0.75, "dwellSeconds": 2, "antennaHeightM": 1.8},
   "timing": {"maxStepSeconds": 0.25, "completionEpsilonSeconds": 1e-9},
   "quality": {
-    "horizontalMm": {"intercept": 10, "perMetre": 0.06, "perCoverClass": 12},
-    "verticalMm": {"intercept": 18, "perMetre": 0.10, "perCoverClass": 20},
-    "goodMaxMm": [25, 45], "usableMaxMm": [40, 70]
+    "horizontalMm": {"intercept": 0.4, "perMetre": 0.0024, "perCoverClass": 0.48},
+    "verticalMm": {"intercept": 0.72, "perMetre": 0.004, "perCoverClass": 0.8},
+    "goodMaxMm": [1, 1.8], "usableMaxMm": [1.6, 2.8]
   },
   "points": [
     {"id": "P01", "kind": "control", "markM": [30, 40, 0], "coverClass": 0},
@@ -38,11 +38,11 @@
   "planningCases": {
     "baseId": "A01",
     "points": [
-      {"pointId": "P01", "expectedBaselineM": 96.17692, "expectedMm": [15.770615, 27.617692], "expected": "GOOD"},
-      {"pointId": "P02", "expectedBaselineM": 49.497475, "expectedMm": [24.969848, 42.949747], "expected": "GOOD"},
-      {"pointId": "P03", "expectedBaselineM": 25.495098, "expectedMm": [23.529706, 40.54951], "expected": "GOOD"},
-      {"pointId": "P04", "expectedBaselineM": 18.275667, "expectedMm": [11.09654, 19.827567], "expected": "GOOD"},
-      {"pointId": "P05", "expectedBaselineM": 49.497475, "expectedMm": [24.969848, 42.949747], "expected": "GOOD"}
+      {"pointId": "P01", "expectedBaselineM": 96.17692, "expectedMm": [0.6308246, 1.10470768], "expected": "GOOD"},
+      {"pointId": "P02", "expectedBaselineM": 49.497475, "expectedMm": [0.99879392, 1.71798988], "expected": "GOOD"},
+      {"pointId": "P03", "expectedBaselineM": 25.495098, "expectedMm": [0.94118824, 1.6219804], "expected": "GOOD"},
+      {"pointId": "P04", "expectedBaselineM": 18.275667, "expectedMm": [0.4438616, 0.79310268], "expected": "GOOD"},
+      {"pointId": "P05", "expectedBaselineM": 49.497475, "expectedMm": [0.99879392, 1.71798988], "expected": "GOOD"}
     ],
     "expectedLongestBaselineM": 96.17692, "expectedGoodCount": 5,
     "fromRealBase": {"baseId": "B01", "expectedLongestBaselineM": 192.353841, "expectedGoodCount": 2}
@@ -109,16 +109,16 @@
   },
   "goldenCases": [
     {"offsetM": [0, 0, 0], "coverClass": 0, "active": false, "expected": "NO_BASE"},
-    {"offsetM": [30, 40, 0], "coverClass": 0, "active": true, "expected": "GOOD", "expectedMm": [13, 23]},
-    {"offsetM": [60, 80, 0], "coverClass": 1, "active": true, "expected": "USABLE", "expectedMm": [28, 48]},
-    {"offsetM": [90, 120, 0], "coverClass": 2, "active": true, "expected": "LOW_QUALITY", "expectedMm": [43, 73]},
-    {"offsetM": [250, 0, 0], "coverClass": 0, "active": true, "expected": "GOOD", "expectedMm": [25, 43]},
+    {"offsetM": [30, 40, 0], "coverClass": 0, "active": true, "expected": "GOOD", "expectedMm": [0.52, 0.92]},
+    {"offsetM": [60, 80, 0], "coverClass": 1, "active": true, "expected": "USABLE", "expectedMm": [1.12, 1.92]},
+    {"offsetM": [90, 120, 0], "coverClass": 2, "active": true, "expected": "LOW_QUALITY", "expectedMm": [1.72, 2.92]},
+    {"offsetM": [250, 0, 0], "coverClass": 0, "active": true, "expected": "GOOD", "expectedMm": [1, 1.72]},
     {"offsetM": [250.01, 0, 0], "coverClass": 0, "active": true, "expected": "OUT_OF_RANGE"},
     {"offsetM": [0, 0, 251], "coverClass": 0, "active": true, "expected": "OUT_OF_RANGE"},
-    {"label": "P03 nominal", "offsetM": [90, 120, 0], "coverClass": 1, "active": true, "expected": "USABLE", "expectedBaselineM": 150, "expectedMm": [31, 53]},
-    {"label": "P04 nominal", "offsetM": [120, 90, 8], "coverClass": 0, "active": true, "expected": "GOOD", "expectedBaselineM": 150.213182, "expectedMm": [19.012791, 33.021318]},
-    {"label": "P04 patch", "offsetM": [120.5, 90, 8], "coverClass": 2, "active": true, "expected": "LOW_QUALITY", "expectedBaselineM": 150.612914, "expectedMm": [43.036775, 73.061291]},
-    {"label": "P05 nominal", "offsetM": [150, 120, 10], "coverClass": 1, "active": true, "expected": "USABLE", "expectedBaselineM": 192.353841, "expectedMm": [33.54123, 57.235384]},
+    {"label": "P03 nominal", "offsetM": [90, 120, 0], "coverClass": 1, "active": true, "expected": "USABLE", "expectedBaselineM": 150, "expectedMm": [1.24, 2.12]},
+    {"label": "P04 nominal", "offsetM": [120, 90, 8], "coverClass": 0, "active": true, "expected": "GOOD", "expectedBaselineM": 150.213182, "expectedMm": [0.76051164, 1.32085272]},
+    {"label": "P04 patch", "offsetM": [120.5, 90, 8], "coverClass": 2, "active": true, "expected": "LOW_QUALITY", "expectedBaselineM": 150.612914, "expectedMm": [1.721471, 2.92245164]},
+    {"label": "P05 nominal", "offsetM": [150, 120, 10], "coverClass": 1, "active": true, "expected": "USABLE", "expectedBaselineM": 192.353841, "expectedMm": [1.3416492, 2.28941536]},
     {"label": "repeater", "offsetM": [205, 165, 12], "coverClass": 0, "active": true, "expected": "OUT_OF_RANGE", "expectedBaselineM": 263.427409}
   ],
   "reductionCases": [

@@ -31,7 +31,7 @@ local function domainSelfTest()
     local r = S.grade(base, c.offsetM, c.coverClass, def.quality)
     local ok = r.status == c.expected
     if ok and c.expectedMm then
-      ok = math.abs(r.H - c.expectedMm[1]) <= 0.01 and math.abs(r.V - c.expectedMm[2]) <= 0.01
+      ok = math.abs(r.H - c.expectedMm[1]) <= 0.001 and math.abs(r.V - c.expectedMm[2]) <= 0.001
     end
     check(ok, 'golden ' .. i)
   end
@@ -497,7 +497,7 @@ local function surveyCommand(e)
     if ok then
       local function check(cond, what) if not cond then ok, why = false, why .. what .. ';' end end
       check(o.class == g.expected, 'class')
-      check(math.abs(o.H - g.expectedMm[1]) < 0.1 and math.abs(o.V - g.expectedMm[2]) < 0.1, 'H/V')
+      check(math.abs(o.H - g.expectedMm[1]) < 0.004 and math.abs(o.V - g.expectedMm[2]) < 0.004, 'H/V')
       check(not g.expectedBaselineM or math.abs(o.baselineM - g.expectedBaselineM) < 0.1, 'baseline')
       check(o.baseId == def.base.id, 'base')
       local reg, b = def.base.registeredM, def.base.markM
