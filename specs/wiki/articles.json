@@ -110,7 +110,7 @@
       [
         "finale",
         "Final confrontation",
-        "<p>In mission 10, Kauê’s shield jams the Surveyor’s RTK during fieldwork. He approaches to tell Luan the truth and ask for help. Luan, enraged by the breach, attacks him. Kauê calls the Surveyor Luan before the story is over, revealing the name to the player. Once Luan breaks the shield and mortally wounds Kauê, Kauê explains the old friendship, the genocide, and the later raid. Luan ends the game kneeling with Kauê’s body in his arms.</p><p>The <a href='final-confrontation.html'>final mission</a> article follows the reveal, testimony and ending in order.</p>"
+        "<p>In mission 10, during fieldwork, Kauê’s shield first spoofs the Surveyor’s satellite fix from out of sight, then jams every signal once the Surveyor’s anti-spoofing filter sees through the spoof. He approaches to tell Luan the truth and ask for help. Luan, enraged by the breach, attacks him. Kauê calls the Surveyor Luan before the story is over, revealing the name to the player. Once Luan breaks the shield and mortally wounds Kauê, Kauê explains the old friendship, the genocide, and the later raid. Luan ends the game kneeling with Kauê’s body in his arms.</p><p>The <a href='final-confrontation.html'>final mission</a> article follows the reveal, testimony and ending in order.</p>"
       ]
     ],
     "facts": [],
@@ -324,7 +324,7 @@
       [
         "confrontation",
         "Confrontation with the Surveyor",
-        "<p>Kauê looks for Luan to show him what the White Dovers have done and ask for his help in stopping them. As he approaches, his shield jams Luan’s RTK solution. Luan attacks, breaks Kauê’s shield and mortally wounds him. Before he dies, Kauê finishes recounting his friendship with Luan’s father, the father’s involvement in the genocide and the expulsion that would have threatened his family had he refused. He also explains the morning raid and his retaliation that night.</p>"
+        "<p>Kauê looks for Luan to show him what the White Dovers have done and ask for his help in stopping them. Before showing himself, he uses the spoofer and jammer in his shield: first he feeds Luan a false fix, hoping the outer line will be marked in the wrong place, and when Luan’s filter sees through it, he jams every signal. Luan attacks, breaks Kauê’s shield and mortally wounds him. Before he dies, Kauê finishes recounting his friendship with Luan’s father, the father’s involvement in the genocide and the expulsion that would have threatened his family had he refused. He also explains the morning raid and his retaliation that night.</p>"
       ],
       [
         "purpose",
@@ -828,12 +828,12 @@
       [
         "base-and-rover",
         "The base and rover",
-        "<p>The Surveyor reoccupies a known mark with a GNSS base and uses its corrections with a rover for real-time kinematic positioning (RTK). Baseline length and tree cover affect survey quality. Satellite-only positioning can take longer to converge. The fence commission needs centimetre-level results.</p><p>The HUD’s bottom-right RTK panel automatically tracks the live solution throughout surveying. It stays visible when the fix is unavailable, shows the interference caused by Kauê’s shield when he approaches at the start of the finale and hides during non-survey scenes.</p>"
+        "<p>The Surveyor reoccupies a known mark with a GNSS base and uses its corrections with a rover for real-time kinematic positioning (RTK). Baseline length and tree cover affect survey quality. Satellite-only positioning can take longer to converge. The fence commission needs centimetre-level results.</p><p>The HUD’s bottom-right RTK panel automatically tracks the live solution throughout surveying. It stays visible when the fix is unavailable, shows the spoofing and the jamming of the final mission and hides during non-survey scenes.</p>"
       ],
       [
         "learning",
         "Real fieldwork and game rules",
-        "<p>A known base and short baseline are real surveying concepts. A wrong reference coordinate shifts the survey tied to it. The game’s exact ranges, simplified precision bands, short rover dwell and self-levelling pack are mission rules. The autonomous infrastructure and Carbolife are part of the setting.</p>"
+        "<p>A known base and short baseline are real surveying concepts. A wrong reference coordinate shifts the survey tied to it. Spoofing and jamming are real threats to satellite positioning (see <a href='spoofing-and-jamming.html'>spoofing and jamming</a>). The game’s exact ranges, simplified precision bands, short rover dwell and self-levelling pack are mission rules. The autonomous infrastructure and Carbolife are part of the setting.</p>"
       ],
       [
         "precision",
@@ -865,7 +865,8 @@
       "reference-marks",
       "rtk-field-kit",
       "field-controls",
-      "development-status"
+      "development-status",
+      "spoofing-and-jamming"
     ]
   },
   "articles": {
@@ -1347,17 +1348,17 @@
   "final-confrontation": {
     "title": "Final confrontation",
     "category": "Campaign events",
-    "intro": "<p>Mission 10, the final mission, starts while the Surveyor is working. It ends the conflict between Luan and Kauê and reveals both Luan’s given name and his father’s role in the genocide.</p>",
+    "intro": "<p>Mission 10, the final mission, starts while the Surveyor is working. Kauê first corrupts and then cuts off the Surveyor’s positioning. The mission ends the conflict between Luan and Kauê and reveals both Luan’s given name and his father’s role in the genocide.</p>",
     "sections": [
       [
         "place",
         "The divide",
-        "<p>The working setting is the divide, the bare grass ridge between the White Dovers’ land and the outsiders’ valley, on the morning after the breach. The White Dovers send the Surveyor to mark the crest’s corners for an outer line from its survey pillar. No creature comes onto the ridge in the early sun. Halfway through the job, Kauê walks up alone from the valley.</p>"
+        "<p>The working setting is the divide, the bare grass ridge between the White Dovers’ land and the outsiders’ valley, on the morning after the breach. The White Dovers send the Surveyor to mark the crest’s corners for an outer line from its survey pillar. No creature comes onto the ridge in the early sun. Halfway through the job, the Surveyor’s positioning is spoofed and then jammed, and Kauê walks up alone from the valley.</p>"
       ],
       [
         "signal",
-        "The lost RTK solution",
-        "<p>Kauê’s shield jams Luan’s RTK solution as he approaches. The bottom-right survey display shows the lost fix and stops showing live precision values. Kauê has been looking for Luan to tell him what the White Dovers have done and to ask for help stopping them.</p>"
+        "Spoofed, then jammed",
+        "<p>Kauê’s shield carries a spoofer and a jammer, and he hinders Luan’s positioning twice before he shows himself. First, from out of sight below the skyline, he spoofs the satellites. The RTK panel still shows a good fix, but the position behind it drifts away from where Luan stands. Kauê hopes the outer line will be marked off the crest’s true corners, where the White Dovers could not build on it. Luan notices the drift, stops to check the solution and locks the pack’s anti-spoofing filter on the true signals.</p><p>Kauê then jams every signal. The satellites drop to none, the panel shows the jam, and nothing more can be measured anywhere on the crest. Only then does Kauê walk up from the valley into sight. He has been looking for Luan to tell him what the White Dovers have done and to ask for help stopping them.</p>"
       ],
       [
         "combat",
@@ -1388,6 +1389,10 @@
       [
         "Controls and HUD",
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/controls-and-hud.md"
+      ],
+      [
+        "The divide (mission 10)",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/divide.md"
       ]
     ],
     "spoiler": true,
@@ -1396,7 +1401,8 @@
       "kaue",
       "luans-father",
       "perimeter-breach",
-      "field-controls"
+      "field-controls",
+      "spoofing-and-jamming"
     ]
   },
   "satellite-network": {
@@ -1436,7 +1442,8 @@
       "the-waking",
       "relay-valley-clues",
       "surveying",
-      "rtk-field-kit"
+      "rtk-field-kit",
+      "spoofing-and-jamming"
     ]
   },
   "rtk-field-kit": {
@@ -1457,7 +1464,7 @@
       [
         "readout",
         "Read the solution",
-        "<p>The panel at bottom right is visible while surveying, even when no solution is available. It identifies the active base, baseline and live precision when usable. Initializing, no corrections, a valid reading and the scripted jam have distinct indications. A lost fix removes live precision figures from the panel.</p>"
+        "<p>The panel at bottom right is visible while surveying, even when no solution is available. It identifies the active base, baseline and live precision when usable. Initializing, no corrections, a valid reading and the scripted jam have distinct indications. A spoofed fix does not: it looks valid, and only the drifting position gives it away (see <a href='spoofing-and-jamming.html'>spoofing and jamming</a>). A lost fix removes live precision figures from the panel.</p>"
       ]
     ],
     "facts": [],
@@ -1485,7 +1492,56 @@
       "reference-marks",
       "field-controls",
       "relay-valley",
-      "luans-uncle"
+      "luans-uncle",
+      "spoofing-and-jamming"
+    ]
+  },
+  "spoofing-and-jamming": {
+    "title": "Spoofing and jamming",
+    "category": "Surveying",
+    "intro": "<p>Satellite signals reach the ground very faint, which makes them easy to drown or to counterfeit. The final mission teaches both threats in the field: first a spoofed fix, then a jam.</p>",
+    "sections": [
+      [
+        "spoofing",
+        "Spoofing",
+        "<p>A spoofer broadcasts counterfeit satellite signals, usually a little stronger than the real ones, so that a receiver locks onto them. The receiver then reports what looks like a good fix, but at a false position or time. That makes spoofing hard to notice. The signs are a position that drifts or jumps while the antenna stands still, every signal arriving at the same unusual strength, and a clock that jumps.</p><p>Real defences include authenticating the signals themselves, as Galileo’s Open Service Navigation Message Authentication (OSNMA) does, cross-checking several constellations and other sensors against each other, and monitoring the correlation the receiver uses to track each signal, where a counterfeit shows up as a second peak.</p>"
+      ],
+      [
+        "jamming",
+        "Jamming",
+        "<p>A jammer transmits noise on the satellites’ frequencies. The receiver tracks fewer and fewer satellites, then none, and has no position at all. Unlike a spoof, a jam is plain to see, but nothing can be measured until it stops or the receiver gets out of its reach. Operating a jammer is illegal in most countries.</p>"
+      ],
+      [
+        "in-game",
+        "In the game",
+        "<p>In the final mission the Surveyor’s fix is spoofed partway through the job. The RTK panel keeps showing a valid fix while the position behind it drifts: the map marker slides away and the baseline length changes while the Surveyor stands still, and every observation is refused. Standing still opens a solution check, which shows the fix against the ground, the too-even signal strengths and the correlation with its two peaks. Pressing Space while the sweep crosses the true signals’ peak locks the anti-spoofing filter. The band is narrower on harder levels, and a miss only costs a moment.</p><p>Then the jam begins: the satellite count falls to none, the panel reads RTK JAMMED and nothing can be measured anywhere on the crest. A theory panel explains each threat, labelling real practice, game fiction and its sources. The one-key filter, the band and the reach of the jam are game rules.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "The divide (mission 10)",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/divide.md"
+      ],
+      [
+        "Controls and HUD",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/controls-and-hud.md"
+      ],
+      [
+        "World and story",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ],
+      [
+        "Survey model",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/survey-model.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "surveying",
+      "rtk-field-kit",
+      "satellite-network",
+      "field-controls"
     ]
   },
   "reference-marks": {
@@ -1763,7 +1819,7 @@
       [
         "campaign",
         "Beyond the first build",
-        "<p>The built slice is Relay Valley, mission 2 of the ten-mission <a href='campaign.html'>campaign</a>. The measurement tutorial, the White Dovers’ basement and the later missions are specified separately. A new game now starts the campaign in the tutorial: its home field, a sunlit meadow beside the White Dovers’ settlement with a shaded woodlot, with its theory panels and its own survey report. On the medium level one slow ant keeps to the woodlot's shade: it gives up a chase at the woodlot's edge, never setting foot in the sunlit meadow. Once the report is filed, a hatch in the settlement yard leads down to the White Dovers’ basement, a lamplit room where the journal gathers what the survivors know and the register gives the next commission; its stairs lead up to Relay Valley. Once Relay Valley's report is filed and its debrief read, the Surveyor goes home to the basement. There the register offers mission 3, the old quarry, with two base marks to choose between: one in the sunlit quarry yard and one on the open rim. The player trades shelter for precision before setting out, and the stairs lead up into the quarry from the chosen mark. The quarry stands under a grey sky, its floor climbing in terraces from the sunlit yard to the rim, with a ramp up to the rim mark. Its second creature is ready: a man-sized, wasp-like mutant whose crooked wings cannot lift it. On catching sight of the Surveyor, and as it winds up a strike, it buzzes and rattles them in a failed take-off, a sound that carries farther than it can see, while it keeps walking. On the medium level it patrols the terraces and the rim, and an ant patrols the pit floor. Both stay on the ground, give up at the edge of the sunlit yard, and can be dodged. The whole quarry has been played through in the engine from each base mark, and the campaign from the basement through Relay Valley and the quarry and home again. Mission 4, the reed flats, is specified: a fence along a willow ditch, three base marks to choose between, from the fishing hut in the light to a causeway past two reed beds that must be cut. Its ground now stands in the engine: a misty marsh where shallow pools of open water lie between the levee road, the causeway and the willow ditch, with the fishing hut on its sunlit sandbank and a crop-sprayer nose-down in the reeds. It now follows the quarry in the campaign, and has been played through in the engine from each of its three marks, its reed beds blocking the causeway until cut; the register has no further commission after it yet. Mission 5, the silent watchpost, is specified: a fence on a grass ridge, the post's crew of five found shot beyond the crest, and the recording on one of them, with checkpoints between its stages. Its rules are in place, and its ground now stands in the engine: a grass ridge under an overcast late-afternoon sky, the post's hut just over its scrubby crest, out of sight from the sunlit clearing below. The recording's four frames are drawn too, as grainy handheld stills that end on a man's face close to the camera. The mission now follows the reed flats in the campaign and has been played through in the engine on its easy level: the fence, the crew found one by one, the drive, the recording on the crew's terminal and the checkpoints between them, and on its medium level too, an ant in the west pasture and a winged mutant along the ridge, neither coming near the crew. Mission 6, the far orchard, is specified: a fence along the east rows of an orchard beyond a stream, two base marks to choose between, and across the stream the outsiders' broken fence, empty houses and shelter, each in sight of a fence corner. Its ground now stands in the engine: a cloudy plain rising to rows of fruit trees, a windmill past the ring, a stream along the orchard's east edge, and beyond it the outsiders' fence, their houses and a shelter in the culvert's mouth. The mission now follows the watchpost in the campaign and has been played through in the engine from each of its marks: at each corner of the fence, something beyond the stream comes into sight, on the screen and in the journal. Mission 7, the monitor station, is specified: a fence along the panel field of an old satellite monitor station on a hill, two base marks to choose between, from the gate in the light to the station's own pillar on the crest, and the station's records read beside the fence's corners. Its hill, panel field, windbreak and buildings stand in the engine; the mission follows the orchard in the campaign and has been played through from each of its marks, the records coming into sight at the fence's corners. Mission 8, the old boundary, is specified: a fence along an old stone wall east of a crossroads, two base marks to choose between, from the crossroads in the light to an old boundary stone past the wall, and what lies past the wall seen from the fence's corners. Its ground now stands in the engine: an old dry-stone wall under a hedgerow at noon under cloud, the lane through its gap, and past it a ditch, a hamlet round a capped well and a fallen-in patrol post. It now follows the station in the campaign and has been played through from each of its marks, what lies past the wall coming into sight at the fence's corners. Mission 9, the breach, is specified: a night job measuring the glowing strip along the lower quarter's east fence, broken off when ten metres of the fence come down, then the households brought to the hall under the lamps while the creatures come over the bridge, and the gap's two posts marked for the repair. Its rules are in place, and its ground now stands in the engine: a lamplit hall at the foot of a quarter of six cottages on a gentle rise, the Carbolife fence glowing along its east edge under a clear night sky, and past the fence a ravine crossed by a plank bridge. The mission now follows the old boundary in the campaign, and its rescue has been played through in the engine on its medium level: the fence coming down at the gap, the creatures over the bridge and through it for the households' doors, the households brought to the hall, their lamps going out when they are lost, and the guards closing the gap once it is over. Mission 10, the divide, is specified: an outer line on the bare crest between the White Dovers’ land and the outsiders’ valley, in the early sun, broken off by the confrontation that ends the campaign. Its rules are in place, and its ground now stands in the engine: a broad grass top under a clear morning sky, an old survey pillar and a cairn on it, thorn scrub at its south corner, and the ground falling away east to the valley. The man who comes up from the valley is built too, in worn clothes, with a round shield on his left arm, and he now walks up onto the crest of the last mission and stands his ground there. The game's end plays in the engine as well: a last still at sunrise, the credits and the title screen. The mission now follows the breach in the campaign, and the whole campaign has been played through to its end in the engine; a save made after the end opens on the title screen. Later content includes the story missions, additional creature types, possible reference network expansion and later settlement surveys. The lore pages describe the campaign as specified. The installation guide follows releases and contains the documented Linux probe.</p>"
+        "<p>The built slice is Relay Valley, mission 2 of the ten-mission <a href='campaign.html'>campaign</a>. The measurement tutorial, the White Dovers’ basement and the later missions are specified separately. A new game now starts the campaign in the tutorial: its home field, a sunlit meadow beside the White Dovers’ settlement with a shaded woodlot, with its theory panels and its own survey report. On the medium level one slow ant keeps to the woodlot's shade: it gives up a chase at the woodlot's edge, never setting foot in the sunlit meadow. Once the report is filed, a hatch in the settlement yard leads down to the White Dovers’ basement, a lamplit room where the journal gathers what the survivors know and the register gives the next commission; its stairs lead up to Relay Valley. Once Relay Valley's report is filed and its debrief read, the Surveyor goes home to the basement. There the register offers mission 3, the old quarry, with two base marks to choose between: one in the sunlit quarry yard and one on the open rim. The player trades shelter for precision before setting out, and the stairs lead up into the quarry from the chosen mark. The quarry stands under a grey sky, its floor climbing in terraces from the sunlit yard to the rim, with a ramp up to the rim mark. Its second creature is ready: a man-sized, wasp-like mutant whose crooked wings cannot lift it. On catching sight of the Surveyor, and as it winds up a strike, it buzzes and rattles them in a failed take-off, a sound that carries farther than it can see, while it keeps walking. On the medium level it patrols the terraces and the rim, and an ant patrols the pit floor. Both stay on the ground, give up at the edge of the sunlit yard, and can be dodged. The whole quarry has been played through in the engine from each base mark, and the campaign from the basement through Relay Valley and the quarry and home again. Mission 4, the reed flats, is specified: a fence along a willow ditch, three base marks to choose between, from the fishing hut in the light to a causeway past two reed beds that must be cut. Its ground now stands in the engine: a misty marsh where shallow pools of open water lie between the levee road, the causeway and the willow ditch, with the fishing hut on its sunlit sandbank and a crop-sprayer nose-down in the reeds. It now follows the quarry in the campaign, and has been played through in the engine from each of its three marks, its reed beds blocking the causeway until cut; the register has no further commission after it yet. Mission 5, the silent watchpost, is specified: a fence on a grass ridge, the post's crew of five found shot beyond the crest, and the recording on one of them, with checkpoints between its stages. Its rules are in place, and its ground now stands in the engine: a grass ridge under an overcast late-afternoon sky, the post's hut just over its scrubby crest, out of sight from the sunlit clearing below. The recording's four frames are drawn too, as grainy handheld stills that end on a man's face close to the camera. The mission now follows the reed flats in the campaign and has been played through in the engine on its easy level: the fence, the crew found one by one, the drive, the recording on the crew's terminal and the checkpoints between them, and on its medium level too, an ant in the west pasture and a winged mutant along the ridge, neither coming near the crew. Mission 6, the far orchard, is specified: a fence along the east rows of an orchard beyond a stream, two base marks to choose between, and across the stream the outsiders' broken fence, empty houses and shelter, each in sight of a fence corner. Its ground now stands in the engine: a cloudy plain rising to rows of fruit trees, a windmill past the ring, a stream along the orchard's east edge, and beyond it the outsiders' fence, their houses and a shelter in the culvert's mouth. The mission now follows the watchpost in the campaign and has been played through in the engine from each of its marks: at each corner of the fence, something beyond the stream comes into sight, on the screen and in the journal. Mission 7, the monitor station, is specified: a fence along the panel field of an old satellite monitor station on a hill, two base marks to choose between, from the gate in the light to the station's own pillar on the crest, and the station's records read beside the fence's corners. Its hill, panel field, windbreak and buildings stand in the engine; the mission follows the orchard in the campaign and has been played through from each of its marks, the records coming into sight at the fence's corners. Mission 8, the old boundary, is specified: a fence along an old stone wall east of a crossroads, two base marks to choose between, from the crossroads in the light to an old boundary stone past the wall, and what lies past the wall seen from the fence's corners. Its ground now stands in the engine: an old dry-stone wall under a hedgerow at noon under cloud, the lane through its gap, and past it a ditch, a hamlet round a capped well and a fallen-in patrol post. It now follows the station in the campaign and has been played through from each of its marks, what lies past the wall coming into sight at the fence's corners. Mission 9, the breach, is specified: a night job measuring the glowing strip along the lower quarter's east fence, broken off when ten metres of the fence come down, then the households brought to the hall under the lamps while the creatures come over the bridge, and the gap's two posts marked for the repair. Its rules are in place, and its ground now stands in the engine: a lamplit hall at the foot of a quarter of six cottages on a gentle rise, the Carbolife fence glowing along its east edge under a clear night sky, and past the fence a ravine crossed by a plank bridge. The mission now follows the old boundary in the campaign, and its rescue has been played through in the engine on its medium level: the fence coming down at the gap, the creatures over the bridge and through it for the households' doors, the households brought to the hall, their lamps going out when they are lost, and the guards closing the gap once it is over. Mission 10, the divide, is specified: an outer line on the bare crest between the White Dovers’ land and the outsiders’ valley, in the early sun, broken off by the confrontation that ends the campaign. Its spoofing and jamming, which the owner added on 19 December 2026, are specified and not yet built: the Surveyor’s fix turns false, the Surveyor locks an anti-spoofing filter, then every signal is jammed before the man shows himself. Its rules are in place, and its ground now stands in the engine: a broad grass top under a clear morning sky, an old survey pillar and a cairn on it, thorn scrub at its south corner, and the ground falling away east to the valley. The man who comes up from the valley is built too, in worn clothes, with a round shield on his left arm, and he now walks up onto the crest of the last mission and stands his ground there. The game's end plays in the engine as well: a last still at sunrise, the credits and the title screen. The mission now follows the breach in the campaign, and the whole campaign has been played through to its end in the engine; a save made after the end opens on the title screen. Later content includes the story missions, additional creature types, possible reference network expansion and later settlement surveys. The lore pages describe the campaign as specified. The installation guide follows releases and contains the documented Linux probe.</p>"
       ]
     ],
     "facts": [],
