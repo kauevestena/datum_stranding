@@ -1,8 +1,8 @@
-# Measurement tutorial (mission 1)
+# First light: the measurement tutorial (mission 1)
 
 The first mission of the [ten-mission campaign](world-and-story.md#campaign). The Surveyor already holds the White Dovers' commission and starts in the field, by daylight, beside their settlement: measure the home field. This is a short survey job, more teaching than danger. A base on the gate benchmark B00, three marks to record, and a new garden fence from E02 to E03 whose wire is cut to the reported length. Between the steps, GNSS theory panels explain what the kit does, and the job is framed by two technical reports: a sample report from the register read before setting out, and the player's own report filed at the end. Afterwards the Surveyor goes down to the [White Dovers' basement](world-and-story.md#the-white-dovers-basement). The premise and its limits are in [campaign opening](world-and-story.md#campaign-opening).
 
-The definition is [specs/fixtures/tutorial-01.json](fixtures/tutorial-01.json). It uses the same schema and rules as [Relay Valley](field-mission.md) (the [survey model](survey-model.md), [difficulty](difficulty.md), [controls and HUD](controls-and-hud.md)), plus the shade regions and teaching panels described here. Its numbers are prototype defaults. The title is still to be named ([Q21](open-questions.md)); "Measurement tutorial" is the working name.
+The definition is [specs/fixtures/tutorial-01.json](fixtures/tutorial-01.json). It uses the same schema and rules as [Relay Valley](field-mission.md) (the [survey model](survey-model.md), [difficulty](difficulty.md), [controls and HUD](controls-and-hud.md)), plus the shade regions and teaching panels described here. Its numbers are prototype defaults. Its title is “First light” (“Primeira luz”; [Q21](open-questions.md)).
 
 ## Layout
 

@@ -223,7 +223,7 @@ protagonist.fem: "2 · The Surveyor (she)"
 protagonist.hint: "Click a surveyor or press 1 or 2. Only a new game changes the choice."
 
 # Mission 1, the measurement tutorial (specs/measurement-tutorial.md)
-mission.tutorial.name: "Measurement tutorial"
+mission.tutorial.name: "First light"
 story.tutorial.briefing.body: "Before you go farther afield, measure our home field. The register gives B00 at the gate. Bring the base online there, record the three marks and file your report. The new garden fence runs from E02 to E03, and we cut its wire from your numbers. Keep to the sun: they do not follow anyone into it.\n— The White Dovers"
 journal.theory: "Theory"
 journal.sampleReport: "Sample report"

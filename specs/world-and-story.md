@@ -62,7 +62,7 @@ The campaign has ten missions ([Q18](open-questions.md), decided 14 December 202
 
 | Mission | Kind | What happens | What the Surveyor learns |
 | --- | --- | --- | --- |
-| 1 · Measurement tutorial | Teaching | A first measurement [in the field](#campaign-opening), with GNSS theory and technical reports. Ends with the first visit to the basement. | What survivors already know (see [the basement](#the-white-dovers-basement)). |
+| 1 · First light (the measurement tutorial) | Teaching | A first measurement [in the field](#campaign-opening), with GNSS theory and technical reports. Ends with the first visit to the basement. | What survivors already know (see [the basement](#the-white-dovers-basement)). |
 | 2 · Relay Valley | Survey | The [built slice](field-mission.md): the base on B01, five points and the debrief. | Hints that the creatures were dead insects before they walked and that the land was poisoned (the [clue-writing rule](#the-mystery)). |
 | 3 · The old quarry | Survey | [Terraces to fence](quarry.md) in an abandoned quarry. From here the register offers candidate base marks to choose between, and mutants descended from winged insects appear. | Clues only: insects killed by spraying, poisoned water. |
 | 4 · The reed flats | Survey | [A fence along a willow ditch](reed-flats.md) across marshy flats, with three candidate base marks and reed beds to cut. | Clues only: poisoned water, insects killed by spraying. |
@@ -83,7 +83,7 @@ The game starts in the field. Mission 1 is a measurement tutorial: a first, shor
 
 Have the player practise the controls they need to move, interact and handle the survey kit. Teach the base and rover, initialization on a known mark, occupation, precision and what counts as a completed job. Between the steps, short **GNSS theory** panels explain the satellites and the ground control segment, the base, the rover and RTK corrections, initialization, how precision falls as the baseline grows, and why canopy and obstruction matter. Each panel labels its statements as [real practice or game fiction](#real-versus-fictional) and cites its sources (N09). **Technical reports** frame the job: before setting out, the player reads a sample survey report from the register, and the mission ends with the player filing their own, the debrief laid out as a survey report.
 
-Mission 1 takes place in daytime, on sunlit open ground near the settlement ([Q19](open-questions.md)). Its perils are very few creatures, all slow enough to outrun easily: they patrol and pursue well below the Surveyor's run, so running away always works (a working value for C1: pursuit no faster than 3.0 m/s, against the 5.0 m/s run). Easy has none, as on every mission. Its title is still to be named ([Q21](open-questions.md)). The layout, panels, reports and feature checks are in the [measurement tutorial](measurement-tutorial.md) spec.
+Mission 1 takes place in daytime, on sunlit open ground near the settlement ([Q19](open-questions.md)). Its perils are very few creatures, all slow enough to outrun easily: they patrol and pursue well below the Surveyor's run, so running away always works (a working value for C1: pursuit no faster than 3.0 m/s, against the 5.0 m/s run). Easy has none, as on every mission. Its title is “First light” (“Primeira luz”; [Q21](open-questions.md)). The layout, panels, reports and feature checks are in the [measurement tutorial](measurement-tutorial.md) spec.
 
 ### The White Dovers' basement
 
