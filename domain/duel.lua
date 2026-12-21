@@ -1,6 +1,8 @@
--- The duel of the final mission (specs/divide.md, mission 10): Kauê comes
--- once given points are accepted, his shield jams the RTK solution near him,
--- he talks, blocks every round and bashes while the shield holds, facão
+-- The duel of the final mission (specs/divide.md, mission 10): once given
+-- points are accepted his shield's spoofer takes the fix (domain/spoof.lua);
+-- when the Surveyor's filter locks, its jammer drowns every signal, the
+-- satellites falling to none; a few seconds after the jam's lesson Kauê
+-- comes. He talks, blocks every round and bashes while the shield holds, facão
 -- strikes break it, then hits wound him; he falls, the Surveyor kneels by
 -- him for his account, and the game ends. Pure data and rules;
 -- domain/mission.lua calls these from its commands and its update. The
@@ -20,8 +22,12 @@ function Du.level(def, level)
 end
 
 -- The duel state of a definition with a `duel` section, else nil.
---   came      Kauê has come (afterPointIds accepted)
---   jamSeen   the jam has reached the Surveyor once (its HUD line shown)
+--   spoofed   afterPointIds accepted: the spoof has been started
+--   jamStarted the filter locked: the jam holds the whole divide until the break
+--   jamClock  seconds of the jam's lesson so far
+--   jamSeen   the satellites are down to none (KAUE_JAMMED, its line shown)
+--   revealClock seconds since then, until he comes
+--   came      Kauê has come, revealSeconds after the jam's lesson
 --   jamming   the jam holds the Surveyor now (the last update's reading)
 --   broken    his shield is broken
 --   strikes   facão strikes on the shield so far
@@ -32,48 +38,81 @@ end
 --   line      the last of duel.lineIds he said (0: none yet)
 function Du.new(def)
   if not def.duel then return nil end
-  return { came = false, jamSeen = false, jamming = false, broken = false, strikes = 0, wounds = 0,
+  return { spoofed = false, jamStarted = false, jamClock = 0, jamSeen = false, revealClock = 0,
+           came = false, jamming = false, broken = false, strikes = 0, wounds = 0,
            down = false, kneeled = false, ended = false, line = 0, speakClock = 0, checkpoints = {} }
 end
 
 local function copy3(X) return { X[1], X[2], X[3] or 0 } end
 
--- Once every point of afterPointIds is accepted, Kauê comes: true when he
--- came now. observations: the mission's accepted observations by ID.
+-- Once every point of afterPointIds is accepted, the spoof is due: true
+-- when it is due now (domain/mission.lua starts it, domain/spoof.lua).
+-- observations: the mission's accepted observations by ID.
 function Du.afterObservation(def, du, observations, events)
-  if du.came then return false end
+  if du.spoofed or du.came then return false end
   for _, id in ipairs(def.duel.afterPointIds) do
     if not observations[id] then return false end
   end
-  du.came = true
-  events[#events + 1] = { type = "KAUE_CAME", duel = def.duel.kind, atM = copy3(def.duel.entryM) }
+  du.spoofed = true
   return true
 end
 
--- Whether the jam holds the Surveyor at X, with Kauê at kaueX (nil while
--- the engine has not placed him): he has come, his shield holds, and he is
--- within jamRadiusM.
-function Du.jammed(def, du, X, kaueX)
-  return du.came and not du.broken and kaueX ~= nil and S.distH(X, kaueX) <= def.duel.jamRadiusM
+-- The filter has locked (FILTER_LOCKED): at once the jam drowns every
+-- signal, and its lesson begins, the satellites falling to none.
+function Du.filterLocked(def, du, events)
+  if du.jamStarted then return false end
+  du.jamStarted, du.jamClock = true, 0
+  events[#events + 1] = { type = "JAM_STARTED", duel = def.duel.kind, satellites = def.duel.jam.satellites }
+  return true
 end
 
--- One update at X, dt seconds on, with Kauê at kaueX. The jam's first reach
--- shows its line and the objective; within speakRadiusM, until he falls, he
--- says the next of his lines every speakSeconds, the first at once, in order
--- and then from the start again. Returns whether the jam holds now.
+-- Whether the jam holds the Surveyor: from the filter's lock until the
+-- shield breaks, anywhere on the divide (his shield's jammer covers the
+-- crest). The refuge does not keep it off: he is a man, not a creature.
+function Du.jammed(def, du)
+  return du.jamStarted and not du.broken
+end
+
+-- The satellites the pack tracks while the jam holds: from duel.jam's
+-- count down to none over its lesson. nil when no jam holds.
+function Du.satellites(def, du)
+  if not du or not Du.jammed(def, du) then return nil end
+  local j = def.duel.jam
+  local left = 1 - du.jamClock / j.lessonSeconds
+  if left <= 1e-9 then return 0 end
+  return math.ceil(j.satellites * left - 1e-9)
+end
+
+-- One update at X, dt seconds on, with Kauê at kaueX. The jam's lesson runs
+-- to none (KAUE_JAMMED, its line; the JAMMING panel's trigger); then, after
+-- revealSeconds of running time (the panel pauses the game, so they count
+-- from its close), he comes (KAUE_CAME, DUEL_OBJECTIVE). Within
+-- speakRadiusM, until he falls, he says the next of his lines every
+-- speakSeconds, the first at once, in order and then from the start again.
+-- Returns whether the jam holds now.
 function Du.update(def, du, dt, X, kaueX, events)
   local d = def.duel
-  if not du.came or du.ended then
+  if du.ended then
     du.jamming = false
     return false
   end
-  local jam = Du.jammed(def, du, X, kaueX)
+  local jam = Du.jammed(def, du)
   du.jamming = jam
   if jam and not du.jamSeen then
-    du.jamSeen = true
-    events[#events + 1] = { type = "KAUE_JAMMED", duel = d.kind }
-    events[#events + 1] = { type = "DUEL_OBJECTIVE", duel = d.kind }
+    du.jamClock = du.jamClock + dt
+    if du.jamClock >= d.jam.lessonSeconds - 1e-9 then
+      du.jamSeen, du.revealClock = true, 0
+      events[#events + 1] = { type = "KAUE_JAMMED", duel = d.kind }
+    end
+  elseif du.jamSeen and not du.came then
+    du.revealClock = du.revealClock + dt
+    if du.revealClock >= d.revealSeconds - 1e-9 then
+      du.came = true
+      events[#events + 1] = { type = "KAUE_CAME", duel = d.kind, atM = copy3(d.entryM) }
+      events[#events + 1] = { type = "DUEL_OBJECTIVE", duel = d.kind }
+    end
   end
+  if not du.came then return jam end
   if not du.down and kaueX and S.distH(X, kaueX) <= d.speakRadiusM then
     du.speakClock = du.speakClock + dt
     if du.line == 0 or du.speakClock >= d.speakSeconds then
@@ -193,14 +232,16 @@ end
 -- A checkpoint's restore, until he has fallen. Before the break he goes back
 -- to his way in, his shield whole and his strikes uncounted; after it, to
 -- his hold off the checkpoint's spawn, the shield broken and his health
--- whole. A checkpoint made before he came sends him away. The jam's line
--- and the checkpoints made are kept.
+-- whole. A checkpoint made before he came sends him away. The spoof's
+-- start, the jam and its lesson, the jam's line and the checkpoints made
+-- are kept: the filter stays locked and the jam on.
 function Du.restore(def, du, snap, events)
   if not du or du.down or du.ended then return end
   snap = snap or {}
   local was = du.came
   du.came, du.broken = snap.came == true, snap.broken == true
   du.strikes, du.wounds, du.line, du.speakClock, du.jamming = 0, 0, 0, 0, false
+  if not du.came then du.revealClock = 0 end
   if du.came then
     local at = du.broken and Du.holdPoint(def, def.checkpointSpawnM, def.duel.entryM) or copy3(def.duel.entryM)
     events[#events + 1] = { type = "KAUE_RESET", duel = def.duel.kind, atM = at, broken = du.broken }

@@ -11,6 +11,13 @@
 -- - W01 and W02 measured, and WEST_FENCE made the moment both are;
 --   a knockout then (the lethal hurt the player script sends) restores the
 --   Surveyor at the clearing with W01 and W02 kept (WP05).
+-- - WP09 (C5.10): within the planted spoofer's reach the fix is spoofed: W04
+--   refused as spoofed, the doubt and then how to check on the HUD, the
+--   SPOOFING panel once as the check opens.
+-- - WP10 (C5.10): a press off the true peak misses, one on it locks the
+--   filter and the HUD says so; W04 then accepted. (C5.11 draws the check.)
+-- - WP11 (C5.10): E on the spoofer after the lock finds it, its line on the
+--   HUD. (C5.11 puts its prop and map mark in the world.)
 -- - The rest of the fence, W03 to W05; the report refused before the video
 --   (STORY_UNFINISHED).
 -- - WP03: over the crest, the crew sighted within 15 m; the terminal with
@@ -56,6 +63,8 @@ local restored = nil    -- the last DatumRestored
 local frames = {}       -- the video frames seen, in order
 local subtitles = {}    -- frame id -> its subtitle as shown
 local fails = {}
+local panels = {}       -- the theory panels opened, in order (C5.10)
+local counts = {}       -- mission events seen, by type: how many
 
 local function log(fmt, ...) print(('DATUM_WP ' .. fmt):format(...)) end
 local function check(label, ok, detail)
@@ -70,6 +79,7 @@ local SPAWN_CELL = { ENU.cellOf(V.toEngine(wp.spawnM, wp)) }
 local function ask(label) report = nil core.sendGlobalEvent('DatumM1Ask', { label = label }) end
 local function go(at, towards) core.sendGlobalEvent('DatumM1Teleport', { at = at, towards = towards }) end
 local function act() lastResult = nil core.sendGlobalEvent('DatumSurveyAction', {}) end
+local function send(e) lastResult = nil core.sendGlobalEvent('DatumCommand', e) end
 local function activate(at) lastResult = nil core.sendGlobalEvent('DatumM1Activate', { at = at }) end
 local function knockout() restored = nil core.sendGlobalEvent('DatumPlayerHurt', { damage = 500, lethal = true }) end
 local function shot(name) print('DATUM_SHOT wp-' .. name) end
@@ -77,6 +87,7 @@ local function near(a, b, tol) return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]
 local function beside(p, d) return { p[1] - d, p[2] - d * 0.5, p[3] } end
 local function count(set) local n = 0 for _ in pairs(set) do n = n + 1 end return n end
 local function hasHud(key) for _, k in ipairs(hudLines) do if k == key then return true end end return false end
+local function hudAt(key) for i, k in ipairs(hudLines) do if k == key then return i end end return 0 end
 
 local function add(dur, start, finish, until_)
   steps[#steps + 1] = { dur = dur, start = start, finish = finish, until_ = until_ }
@@ -142,7 +153,53 @@ local function surveySteps()
   end)
   add(1.0)
   knockoutSteps('WEST_FENCE', { points = 2, drive = false, watched = false, found = 0 })
-  for _, id in ipairs({ 'W03', 'W04', 'W05' }) do observeSteps(id) end
+  observeSteps('W03')
+  -- WP09: the planted spoofer's reach takes in W04.
+  add(2.0, function() go(point('W04'), B) end, function()
+    check('spoofed', events.SPOOF_STARTED ~= nil and events.SPOOF_STARTED.spoof == 'watchpost',
+      'event=' .. tostring(events.SPOOF_STARTED ~= nil))
+  end, function() return events.SPOOF_STARTED ~= nil and t - stepStart > 1.0 end)
+  add(2.0, function() act() end, function()
+    check('w04-spoofed', lastResult and lastResult.reason == 'SPOOFED' and hasHud('story.watchpost.spoofed')
+      and not accepted.W04, 'result=' .. tostring(lastResult and lastResult.reason))
+  end, function() return lastResult ~= nil and t - stepStart > 1.0 end)
+  add(12.0, nil, function()
+    check('spoof-lines', counts.SPOOF_HINT == 1 and hudAt('story.watchpost.hud.spoofed') > 0
+      and hudAt('story.watchpost.hud.spoofed') < hudAt('story.watchpost.hud.check'),
+      ('hint=%s at=%d,%d'):format(tostring(counts.SPOOF_HINT), hudAt('story.watchpost.hud.spoofed'),
+        hudAt('story.watchpost.hud.check')))
+  end, function() return hasHud('story.watchpost.hud.check') end)
+  add(8.0, nil, function()
+    local e = events.CHECK_OPENED
+    check('check-open', e ~= nil and e.first == true and e.tutorial == true and panels[1] == 'SPOOFING',
+      ('open=%s panels=%s'):format(tostring(e ~= nil), table.concat(panels, ',')))
+  end, function() return events.CHECK_OPENED ~= nil and #panels > 0 end)
+  -- WP10: a miss, then the true peak.
+  local F = STORY.filter
+  add(1.0, function() send({ action = 'FILTER_PRESS', at = F.truePeak + F.band.easy / 2 + 0.1, t = 0.3 }) end, function()
+    check('filter-miss', lastResult and lastResult.ok == true and events.FILTER_MISSED ~= nil and events.FILTER_LOCKED == nil,
+      'result=' .. tostring(lastResult and lastResult.reason))
+  end, function() return lastResult ~= nil end)
+  add(1.0, function() send({ action = 'FILTER_PRESS', at = F.truePeak, t = 0.3 + F.retrySeconds + 0.2 }) end, function()
+    local e = events.FILTER_LOCKED
+    check('filter-locked', lastResult and lastResult.ok == true and e ~= nil and e.misses == 1 and events.JAM_STARTED == nil,
+      'result=' .. tostring(lastResult and lastResult.reason))
+  end, function() return lastResult ~= nil end)
+  add(4.0, nil, function() check('filter-line', hasHud('story.watchpost.hud.filter')) end,
+    function() return hasHud('story.watchpost.hud.filter') end)
+  observeSteps('W04')
+  -- WP11: the spoofer, found after the lock.
+  add(2.0, function() go(STORY.spoofer.positionM, point('W04')) end)
+  add(2.0, function() send({ action = 'FIND_SPOOFER', targetId = STORY.spoofer.id }) end, function()
+    local e = events.SPOOFER_FOUND
+    check('spoofer-found', lastResult and lastResult.ok == true and e ~= nil and e.loreId == STORY.spoofer.loreId,
+      'result=' .. tostring(lastResult and lastResult.reason))
+  end, function() return lastResult ~= nil end)
+  add(4.0, nil, function()
+    check('spoofer-line', hasHud('story.watchpost.hud.spoofer') and counts.SPOOF_STARTED == 1 and #panels == 1,
+      ('starts=%s panels=%s'):format(tostring(counts.SPOOF_STARTED), table.concat(panels, ',')))
+  end, function() return hasHud('story.watchpost.hud.spoofer') end)
+  observeSteps('W05')
   -- The report waits for the video.
   add(2.0, function() go(B, point('W01')) end)
   add(2.0, function() act() end, function()
@@ -274,7 +331,16 @@ local function onFrame()
   local P = interfaces.DatumProtagonist
   local v = P and P.view()
   if v and v.open then P.choose('fem') end
-  if interfaces.UI.getMode() == 'Journal' then interfaces.UI.removeMode('Journal') end
+  if interfaces.UI.getMode() == 'Journal' then
+    -- A theory panel (C5.10: SPOOFING) is recorded, then closed.
+    -- Its window is made a frame after the mode: closed once it is open.
+    local jv = interfaces.DatumJournal and interfaces.DatumJournal.view()
+    if jv and jv.panel and panels[#panels] ~= jv.panel then
+      panels[#panels + 1] = jv.panel
+      log('panel %d %s', #panels, jv.panel)
+    end
+    if not jv or jv.open then interfaces.UI.removeMode('Journal') end
+  end
 end
 
 -- The steps run on the real clock: the video's window pauses the game.
@@ -315,6 +381,7 @@ return {
     DatumMissionEvents = function(e)
       for _, ev in ipairs(e.events) do
         events[ev.type] = ev
+        counts[ev.type] = (counts[ev.type] or 0) + 1
         if ev.type == 'OBSERVATION_ACCEPTED' then accepted[ev.pointId] = true end
         if ev.type == 'CHECKPOINT_CREATED' then created[ev.checkpoint] = true log('checkpoint %s', ev.checkpoint) end
         if ev.type == 'BODY_FOUND' then found[ev.bodyId] = ev end

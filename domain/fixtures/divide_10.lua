@@ -44,8 +44,22 @@ return {
         ["id"] = "SHIELD",
       }},
     ["entryM"] = {200, -20, -14},
+    ["filter"] = {
+      ["band"] = {
+        ["easy"] = 0.2,
+        ["hard"] = 0.1,
+        ["medium"] = 0.14,
+        ["survival"] = 0.08,
+      },
+      ["retrySeconds"] = 1,
+      ["sweepSeconds"] = 2.5,
+      ["truePeak"] = 0.38,
+    },
     ["holdM"] = 6,
-    ["jamRadiusM"] = 60,
+    ["jam"] = {
+      ["lessonSeconds"] = 3,
+      ["satellites"] = 9,
+    },
     ["kind"] = "divide",
     ["kneelReachM"] = 2,
     ["levels"] = {
@@ -79,8 +93,17 @@ return {
       },
     },
     ["lineIds"] = {"wait", "look", "help"},
+    ["revealSeconds"] = 2,
     ["speakRadiusM"] = 20,
     ["speakSeconds"] = 6,
+    ["spoof"] = {
+      ["bearingDeg"] = 96,
+      ["driftMps"] = 1,
+      ["hintSeconds"] = 4,
+      ["maxOffsetM"] = 35,
+      ["stillMps"] = 0.3,
+      ["stillSeconds"] = 2,
+    },
     ["walkMps"] = 1.4,
   },
   ["encounter"] = {
@@ -277,6 +300,12 @@ return {
   ["schemaVersion"] = 1,
   ["spawnM"] = {-60, -10, -6},
   ["sunLevels"] = {"0", "1", "2", "3", "4", "5", "6", "6K", "7"},
+  ["teaching"] = {
+    ["panels"] = {{
+        ["id"] = "JAMMING",
+        ["trigger"] = "KAUE_JAMMED",
+      }},
+  },
   ["timing"] = {
     ["completionEpsilonSeconds"] = 1e-09,
     ["maxStepSeconds"] = 0.25,

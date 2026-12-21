@@ -27,6 +27,12 @@ local RESCUE_MESSAGES = { RESCUE_UNFINISHED = "unfinished", CREATURE_AT_DOOR = "
 -- The final mission's reasons (domain/duel.lua): story.<kind>.<name>.
 local DUEL_MESSAGES = { JAMMED = "unfinished" }
 
+-- The spoof's events (domain/spoof.lua), missions 5 and 10:
+-- story.<kind>.hud.<name>. The start shows nothing, as a deceived receiver
+-- does; a miss is the check window's own line (check.missed).
+local SPOOF_EVENTS = { SPOOF_HINT = "spoofed", CHECK_HINT = "check", FILTER_LOCKED = "filter",
+                       SPOOFER_FOUND = "spoofer" }
+
 -- The duel's events: story.<kind>.hud.<name>; his lines are
 -- story.<kind>.hud.kaue.<lineId>.
 local DUEL_EVENTS = { KAUE_CAME = "approach", KAUE_JAMMED = "jammed", DUEL_OBJECTIVE = "objective",
@@ -56,6 +62,10 @@ function H.commandMessage(def, result)
   end
   if RESCUE_MESSAGES[result.reason] and def.rescue then
     return "story." .. def.rescue.kind .. "." .. RESCUE_MESSAGES[result.reason], {}
+  end
+  -- A counterfeit holds the fix (domain/spoof.lua): story.<kind>.spoofed.
+  if result.reason == "SPOOFED" and (def.story or def.duel) then
+    return "story." .. (def.story or def.duel).kind .. ".spoofed", {}
   end
   if DUEL_MESSAGES[result.reason] and def.duel then
     return "story." .. def.duel.kind .. "." .. DUEL_MESSAGES[result.reason], {}
@@ -88,6 +98,8 @@ function H.eventMessage(e)
   if e.type == "TRUTH_SEEN" then return "story.truth." .. e.siteId .. ".seen", {} end
   -- The breach's rescue (domain/rescue.lua).
   if RESCUE_EVENTS[e.type] and e.rescue then return "story." .. e.rescue .. ".hud." .. RESCUE_EVENTS[e.type], {} end
+  -- The spoof and the filter (domain/spoof.lua).
+  if SPOOF_EVENTS[e.type] and e.spoof then return "story." .. e.spoof .. ".hud." .. SPOOF_EVENTS[e.type], {} end
   -- The final mission's duel (domain/duel.lua).
   if e.type == "KAUE_SPOKE" and e.duel then return "story." .. e.duel .. ".hud.kaue." .. e.lineId, {} end
   if DUEL_EVENTS[e.type] and e.duel then return "story." .. e.duel .. ".hud." .. DUEL_EVENTS[e.type], {} end
@@ -131,7 +143,9 @@ end
 
 -- The bottom-right RTK solution panel (specs/controls-and-hud.md#rtk-solution-panel)
 -- for one passive coverage sample (domain/mission.lua M.update's second
--- result). jammed: the scripted interference of the finale. Returns
+-- result). jammed: the scripted interference of the finale; satellites:
+-- while it holds, the count the pack still tracks (domain/mission.lua
+-- M.satellites), which the base line shows falling to none. Returns
 -- { status, icon, key, args, base = { key, args } or nil }, or nil when the
 -- panel hides (after the report). Live H/V shows only for a valid solution.
 local RTK = {
@@ -144,7 +158,7 @@ local RTK = {
 }
 H.RTK = RTK
 
-function H.rtkPanel(state, def, coverage, jammed)
+function H.rtkPanel(state, def, coverage, jammed, satellites)
   if state.phase == "REPORT" or state.phase == "FINALE" or not coverage then return nil end
   local status = jammed and "JAMMED" or coverage.status
   local r = RTK[status]
@@ -153,7 +167,10 @@ function H.rtkPanel(state, def, coverage, jammed)
     -- Hundredths of a millimetre, as the strings show them (L06, P1).
     panel.args = { h = math.floor(coverage.H * 100 + 0.5) / 100, v = math.floor(coverage.V * 100 + 0.5) / 100 }
   end
-  if status == "NO_BASE" then
+  if jammed and satellites ~= nil then
+    panel.base = satellites > 0 and { key = "hud.rtk.satellites", args = { n = satellites } }
+      or { key = "hud.rtk.noSatellites", args = {} }
+  elseif status == "NO_BASE" then
     panel.base = { key = "hud.rtk.noBase", args = {} }
   elseif status == "OUT_OF_RANGE" then
     panel.base = { key = "hud.rtk.outOfRange", args = { base = def.base.id, range = def.base.rangeM } }

@@ -30,7 +30,7 @@ local function complete(state, def)
         assert(s.ok, h.id .. " " .. tostring(s.reason))
       end
     end
-    local r = H.observe(state, def, p.id)
+    local r = H.observeThrough(state, def, p.id)
     assert(r.ok, p.id .. " " .. tostring(r.reason))
   end
   -- A special mission's story (C3.4): every body, the drive, the video.

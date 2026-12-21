@@ -294,10 +294,11 @@ end
 -- The RTK panel and the pending IDs (M2.2): sent when what they show changes.
 -- C5.8b: JAMMED while Kauê's shield jams the solution.
 local function sendPanel(player, coverage)
-  local rtk = HUD.rtkPanel(state, def, coverage, M.jammed(state))
+  local rtk = HUD.rtkPanel(state, def, coverage, M.jammed(state), M.satellites(state, def))
   local pendingKey, pendingArgs = HUD.pending(state, def)
   local sig = rtk and table.concat({ rtk.status, tostring(rtk.args.h), tostring(rtk.args.v),
-    rtk.base and rtk.base.key or '-', rtk.base and rtk.base.args.d and ('%.1f'):format(rtk.base.args.d) or '-' }, '|')
+    rtk.base and rtk.base.key or '-', rtk.base and rtk.base.args.d and ('%.1f'):format(rtk.base.args.d) or '-',
+    rtk.base and tostring(rtk.base.args.n) or '-' }, '|')
     or 'hidden'
   sig = sig .. '|' .. pendingKey .. '|' .. tostring(pendingArgs.ids)
   if sig == panelSent then return end
@@ -423,8 +424,20 @@ local function duelEvents(events)
   I.DatumDivide.events(def, events)
   for _, e in ipairs(events) do
     if e.type == 'KAUE_CAME' or e.type == 'KAUE_JAMMED' or e.type == 'SHIELD_BROKEN' or e.type == 'KAUE_DOWN'
-      or e.type == 'KAUE_RESET' or e.type == 'KAUE_WITHDRAWN' or e.type == 'ACCOUNT_STARTED' then
+      or e.type == 'KAUE_RESET' or e.type == 'KAUE_WITHDRAWN' or e.type == 'ACCOUNT_STARTED' or e.type == 'JAM_STARTED' then
       print(('DATUM_DIVIDE event=%s%s'):format(e.type, e.broken ~= nil and (' broken=' .. tostring(e.broken)) or ''))
+    end
+  end
+end
+
+-- C5.10: the spoof and the filter (domain/spoof.lua), missions 5 and 10, for
+-- the probes; C5.11 draws them.
+local function spoofEvents(events)
+  if not (state and state.spoof) then return end
+  for _, e in ipairs(events) do
+    if e.type == 'SPOOF_STARTED' or e.type == 'SPOOF_HINT' or e.type == 'CHECK_OPENED' or e.type == 'CHECK_CLOSED'
+      or e.type == 'FILTER_LOCKED' or e.type == 'FILTER_MISSED' or e.type == 'SPOOFER_FOUND' or e.type == 'SPOOF_RESET' then
+      print(('DATUM_SPOOF event=%s%s'):format(e.type, e.misses ~= nil and (' misses=' .. e.misses) or ''))
     end
   end
 end
@@ -528,6 +541,7 @@ local function onUpdate(dt)
   rescueEvents(events)
   sendRaidTargets(breach)
   duelEvents(events)
+  spoofEvents(events)
   if I.DatumDivide then I.DatumDivide.sync(def, state.duel, state.difficulty, dt) end
   if restoredNow and state.difficulty == 'survival' then printTraps('restore') end
   -- After the report there is no checkpoint to return to (M5): the player
@@ -550,13 +564,15 @@ function command(e)
   if not player or not state then return end
   commandId = commandId + 1
   local result = M.command(state, def,
-    { missionId = state.missionId, epoch = state.epoch, id = commandId, action = e.action, targetId = e.targetId },
+    { missionId = state.missionId, epoch = state.epoch, id = commandId, action = e.action, targetId = e.targetId,
+      at = e.at, t = e.t },
     { X = V.enuOf(player, def), weaponDrawn = weaponDrawn(player), running = isRunning(player), dodging = dodging,
       breach = breachPositions(), kaue = kaueAt() })
   print(('DATUM_MISSION command=%s ok=%s reason=%s'):format(e.action, tostring(result.ok), tostring(result.reason)))
   publish(player, result.events)
   rescueEvents(result.events)
   duelEvents(result.events)
+  spoofEvents(result.events)
   noteTeaching(e.action, result)
   syncStation()
   player:sendEvent('DatumCommandResult', { action = e.action, ok = result.ok, reason = result.reason,

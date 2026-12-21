@@ -68,6 +68,32 @@ function H.observe(state, def, id, hz)
   return r
 end
 
+-- Beat a spoof that holds the fix (domain/spoof.lua): stand still at X
+-- until the solution check opens, then press Space on the true peak.
+-- Returns the events of the press.
+function H.beatSpoof(state, def, X)
+  assert(M.spoofed(state), "no spoof holds the fix")
+  local cfg = (def.story and def.story.spoof) and def.story or def.duel
+  local wait = cfg.spoof.hintSeconds + cfg.spoof.stillSeconds + 0.5
+  H.run(state, def, wait, 30, { X = X, velocityEN = { 0, 0 } })
+  assert(state.spoof.checkOpen, "the solution check did not open")
+  local c = H.cmd(state, "FILTER_PRESS")
+  c.at, c.t = cfg.filter.truePeak, 0
+  local r = M.command(state, def, c, { X = X })
+  assert(r.ok, tostring(r.reason))
+  return r.events
+end
+
+-- Observe a point; if a spoof took the fix there, beat it and observe again.
+function H.observeThrough(state, def, id, hz)
+  local r = H.observe(state, def, id, hz)
+  if r.ok and M.spoofed(state) then
+    H.beatSpoof(state, def, H.point(def, id).markM)
+    if not state.observations[id] then r = H.observe(state, def, id, hz) end
+  end
+  return r
+end
+
 -- Deep equality that ignores metatables (dkjson tags arrays and objects).
 function H.deepEqual(a, b, path)
   path = path or "root"

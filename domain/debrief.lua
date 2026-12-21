@@ -120,6 +120,14 @@ function D.view(report, def, gender, texts)
     add(right, "report.planning", { alt = pl.baseId, altGood = pl.goodCount, altLongest = pl.longestBaselineM,
                                     longest = report.longestBaselineM })
   end
+  -- C5.10: mission 5's counterfeit, beaten by the filter, and its planted
+  -- spoofer, found and switched off or left broadcasting (domain/spoof.lua).
+  local sp = report.spoof
+  if sp and sp.spoofer and def.story then
+    local kind = def.story.kind
+    if sp.locked then add(right, "report." .. kind .. ".spoofed", { misses = sp.misses }) end
+    add(right, "report." .. kind .. (sp.spooferFound and ".spoofer" or ".spooferLeft"))
+  end
   add(right, "report.closing", nil, nil, "heading")
   add(right, texts.closingKey or "story.closing",
     { length = report.fenceLine and report.fenceLine.lengthM or 0, gender = gender or report.protagonist or "other" })

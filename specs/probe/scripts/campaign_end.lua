@@ -131,7 +131,17 @@ local function divideSteps()
     function() return events.BASE_ACTIVE ~= nil end)
   observeSteps('D01')
   observeSteps('D02')
-  waitDuel(4.0, 'came', function(d) return d.kaue ~= nil and d.kaue.at ~= nil end, function()
+  -- C5.10: the spoof; standing still opens the check; Space on the true
+  -- peak locks the filter; the jam's lesson (its JAMMING panel closed), and
+  -- a few seconds later Kauê.
+  add(20.0, nil, function() check('check-open', events.CHECK_OPENED ~= nil and events.KAUE_CAME == nil) end,
+    function() return events.CHECK_OPENED ~= nil end)
+  add(2.0, function()
+    lastResult = nil
+    core.sendGlobalEvent('DatumCommand', { action = 'FILTER_PRESS', at = dv.duel.filter.truePeak, t = 0 })
+  end, function() check('filter-locked', events.FILTER_LOCKED ~= nil and events.JAM_STARTED ~= nil) end,
+    function() return events.FILTER_LOCKED ~= nil end)
+  waitDuel(12.0, 'came', function(d) return d.kaue ~= nil and d.kaue.at ~= nil end, function()
     local k = duel and duel.kaue or {}
     check('came', events.KAUE_CAME ~= nil and k.record == 'ds_kaue', 'record=' .. tostring(k.record))
   end)

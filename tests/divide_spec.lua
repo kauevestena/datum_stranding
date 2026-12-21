@@ -97,17 +97,31 @@ describe("mission 10's duel", function()
   local def, du
   before_each(function() def = divide() du = def.duel end)
 
-  it("brings Kauê after D01 and D02, from beyond his jam's reach, up the valley track", function()
+  it("brings Kauê after D01 and D02, from beyond his voice's reach, up the valley track", function()
     assert.are.equal("divide", du.kind)
     assert.are.same({ "D01", "D02" }, du.afterPointIds)
-    assert.is_true(S.distH(du.entryM, def.base.markM) > du.jamRadiusM)
+    assert.is_nil(du.jamRadiusM, "retired: the jam covers the crest (C5.10)")
+    assert.is_true(S.distH(du.entryM, def.base.markM) > du.speakRadiusM)
     assert.are.same(du.entryM, du.approachM[1])
-    -- The walk ends within his jam's reach of the base: the crest goes dark.
-    assert.is_true(S.distH(du.approachM[#du.approachM], def.base.markM) < du.jamRadiusM)
+    -- The walk ends nearer the base than it starts.
+    assert.is_true(S.distH(du.approachM[#du.approachM], def.base.markM) < S.distH(du.entryM, def.base.markM))
     -- D03, the crest's other corner, is left after he comes.
     local after = {}
     for _, id in ipairs(du.afterPointIds) do after[id] = true end
     assert.is_nil(after.D03)
+  end)
+
+  it("spoofs, then jams, as the spec gives it on every level (Q31's defaults)", function()
+    assert.are.same({ 1.0, 35, 4, 2 }, { du.spoof.driftMps, du.spoof.maxOffsetM, du.spoof.hintSeconds, du.spoof.stillSeconds })
+    -- Towards the valley: the way he comes from, east of the crest.
+    local b = math.rad(du.spoof.bearingDeg)
+    local towards = { du.entryM[1] - def.base.markM[1], du.entryM[2] - def.base.markM[2] }
+    assert.is_true(math.sin(b) * towards[1] + math.cos(b) * towards[2] > 0)
+    assert.are.same({ 2.5, 1.0 }, { du.filter.sweepSeconds, du.filter.retrySeconds })
+    assert.are.same({ 0.20, 0.14, 0.10, 0.08 }, { du.filter.band.easy, du.filter.band.medium, du.filter.band.hard, du.filter.band.survival })
+    assert.are.same({ 3, 2 }, { du.jam.lessonSeconds, du.revealSeconds })
+    -- Only the JAMMING panel: SPOOFING was taught at the watchpost.
+    assert.are.same({ { id = "JAMMING", trigger = "KAUE_JAMMED" } }, def.teaching.panels)
   end)
 
   it("holds off out of his shield's reach and speaks from further", function()
@@ -146,8 +160,20 @@ describe("mission 10's duel", function()
     assert.is_truthy(errorsOf(d):find("one of story, rescue or duel", 1, true))
     d = divide(); d.duel.afterPointIds = { "D09" }
     assert.is_truthy(errorsOf(d):find("duel.afterPointIds[1]: unknown point D09", 1, true))
-    d = divide(); d.duel.entryM = { 40, 0, 1 }; d.duel.approachM[1] = { 40, 0, 1 }
-    assert.is_truthy(errorsOf(d):find("duel.entryM: within duel.jamRadiusM", 1, true))
+    d = divide(); d.duel.entryM = { 10, 0, 0 }; d.duel.approachM[1] = { 10, 0, 0 }
+    assert.is_truthy(errorsOf(d):find("duel.entryM: within duel.speakRadiusM", 1, true))
+    d = divide(); d.duel.spoof = nil
+    assert.is_truthy(errorsOf(d):find("duel.spoof: required", 1, true))
+    d = divide(); d.duel.spoof.bearingDeg = 360
+    assert.is_truthy(errorsOf(d):find("duel.spoof.bearingDeg", 1, true))
+    d = divide(); d.duel.filter.truePeak = 0.05
+    assert.is_truthy(errorsOf(d):find("duel.filter.band.easy: the band runs off the sweep", 1, true))
+    d = divide(); d.duel.filter.band.hard = nil
+    assert.is_truthy(errorsOf(d):find("duel.filter.band.hard", 1, true))
+    d = divide(); d.duel.jam.satellites = 0
+    assert.is_truthy(errorsOf(d):find("duel.jam.satellites", 1, true))
+    d = divide(); d.duel.revealSeconds = nil
+    assert.is_truthy(errorsOf(d):find("duel.revealSeconds", 1, true))
     d = divide(); d.duel.approachM[1] = { 0, 0, 0 }
     assert.is_truthy(errorsOf(d):find("duel.approachM: does not start at duel.entryM", 1, true))
     d = divide(); d.duel.holdM = 2
@@ -219,8 +245,16 @@ describe("mission 10's texts", function()
       -- name, briefing, eleven HUD lines, unfinished, seven pages, the
       -- account's speaker and its two hints, the end, the credits' skip
       -- hint, five checkpoint labels (the end's own since C5.9) and two
-      -- restore lines
-      assert.are.equal(33, seen, lang .. " mission 10 keys")
+      -- restore lines; the spoof's refusal and its three HUD lines (C5.10)
+      assert.are.equal(37, seen, lang .. " mission 10 keys")
+      -- DV10: no line before he shows himself speaks of him.
+      local who = lang == "en" and { "he", "him", "his", "Kauê" } or { "ele", "dele", "Kauê" }
+      for _, key in ipairs({ "story.divide.spoofed", "story.divide.hud.spoofed", "story.divide.hud.check",
+                             "story.divide.hud.filter", "story.divide.hud.jammed", "story.divide.unfinished" }) do
+        for _, w in ipairs(who) do
+          assert.is_falsy(t[key]:lower():find("%f[%w]" .. w:lower() .. "%f[%W]"), lang .. " " .. key .. " says " .. w)
+        end
+      end
       for _, id in ipairs(divide().duel.lineIds) do
         assert.is_truthy(t["story.divide.hud.kaue." .. id], lang .. " line " .. id)
       end
