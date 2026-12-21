@@ -354,6 +354,30 @@
       "D01",
       "D02"
     ],
+    "spoof": {
+      "driftMps": 1.0,
+      "maxOffsetM": 35,
+      "bearingDeg": 96,
+      "hintSeconds": 4,
+      "stillSeconds": 2,
+      "stillMps": 0.3
+    },
+    "filter": {
+      "truePeak": 0.38,
+      "sweepSeconds": 2.5,
+      "retrySeconds": 1.0,
+      "band": {
+        "easy": 0.2,
+        "medium": 0.14,
+        "hard": 0.1,
+        "survival": 0.08
+      }
+    },
+    "jam": {
+      "satellites": 9,
+      "lessonSeconds": 3
+    },
+    "revealSeconds": 2,
     "entryM": [
       200,
       -20,
@@ -383,7 +407,6 @@
     ],
     "walkMps": 1.4,
     "holdM": 6,
-    "jamRadiusM": 60,
     "speakRadiusM": 20,
     "speakSeconds": 6,
     "lineIds": [
@@ -435,6 +458,14 @@
       {
         "id": "SHIELD",
         "afterShield": true
+      }
+    ]
+  },
+  "teaching": {
+    "panels": [
+      {
+        "id": "JAMMING",
+        "trigger": "KAUE_JAMMED"
       }
     ]
   },

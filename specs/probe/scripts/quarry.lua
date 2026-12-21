@@ -264,12 +264,29 @@ brushSteps = function(b)
   brushWalk(b, 'cut-' .. b.id, true)
 end
 
+-- C5.10: the planted spoofer's reach (mission 5): standing on the mark until
+-- the solution check opens, then Space on the true peak.
+local Sp = require('domain.spoof')
+local function spoofSteps(id)
+  add(2.0, function() go(point(id), B) end)
+  add(20.0, nil, function()
+    check('check-open-' .. id, events.CHECK_OPENED ~= nil, 'started=' .. tostring(events.SPOOF_STARTED ~= nil))
+  end, function() return events.CHECK_OPENED ~= nil end)
+  add(2.0, function()
+    lastResult = nil
+    core.sendGlobalEvent('DatumCommand', { action = 'FILTER_PRESS', at = quarry.story.filter.truePeak, t = 0 })
+  end, function()
+    check('filter-locked', events.FILTER_LOCKED ~= nil, 'result=' .. tostring(lastResult and lastResult.reason))
+  end, function() return events.FILTER_LOCKED ~= nil end)
+end
+
 local function surveySteps()
   startSteps()
   baseSteps()
   local want = case(BASE)
   for _, row in ipairs(want.points) do
     local id = row.pointId
+    if quarry.story and quarry.story.spoofer and Sp.withinReach(quarry, point(id)) then spoofSteps(id) end
     add(2.0, function() go(point(id), B) end)
     add(quarry.rover.dwellSeconds + 2.0, function() act() end, function()
       check('observe-' .. id, accepted[id] == true, 'result=' .. tostring(lastResult and lastResult.reason))

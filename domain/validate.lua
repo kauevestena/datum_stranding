@@ -30,6 +30,36 @@ local function coverClass(errs, field, c)
   if c ~= 0 and c ~= 1 and c ~= 2 then errs[#errs + 1] = field .. ": unknown cover class " .. tostring(c) end
 end
 
+-- The spoof's drift, hint and standing still, and the filter's check
+-- (domain/spoof.lua), under the field prefixes fs and ff: a true peak whose
+-- band on every level lies within the sweep.
+local function spoofRules(errs, fs, sp, ff, fl)
+  if type(sp) ~= "table" then errs[#errs + 1] = fs .. ": required" sp = {} end
+  for _, k in ipairs({ "driftMps", "maxOffsetM", "hintSeconds", "stillSeconds", "stillMps" }) do
+    positive(errs, fs .. "." .. k, sp[k])
+  end
+  if not (isFinite(sp.bearingDeg) and sp.bearingDeg >= 0 and sp.bearingDeg < 360) then
+    errs[#errs + 1] = fs .. ".bearingDeg: expected degrees from 0 to under 360"
+  end
+  if type(fl) ~= "table" then errs[#errs + 1] = ff .. ": required" fl = {} end
+  positive(errs, ff .. ".sweepSeconds", fl.sweepSeconds)
+  positive(errs, ff .. ".retrySeconds", fl.retrySeconds)
+  local peak = fl.truePeak
+  if not (isFinite(peak) and peak > 0 and peak < 1) then
+    errs[#errs + 1] = ff .. ".truePeak: expected a share of the sweep between 0 and 1"
+    peak = nil
+  end
+  for _, level in ipairs(P.LEVELS) do
+    local b = type(fl.band) == "table" and fl.band[level] or nil
+    local f = ff .. ".band." .. level
+    if not (isFinite(b) and b > 0 and b < 1) then
+      errs[#errs + 1] = f .. ": expected a share of the sweep between 0 and 1"
+    elseif peak and (peak - b / 2 < 0 or peak + b / 2 > 1) then
+      errs[#errs + 1] = f .. ": the band runs off the sweep"
+    end
+  end
+end
+
 -- Returns true, or false and the list of errors (first is the most useful).
 function V.validate(def)
   local errs = {}
@@ -100,7 +130,9 @@ function V.validate(def)
         need(ids[panel.pointId], f .. ".pointId: unknown point " .. tostring(panel.pointId))
       end
     end
-    if T.panels(def)[1] then positive(errs, "teaching.nearBaseM", def.teaching.nearBaseM) end
+    local nearBase = false
+    for _, panel in ipairs(T.panels(def)) do nearBase = nearBase or panel.trigger == "NEAR_BASE" end
+    if nearBase then positive(errs, "teaching.nearBaseM", def.teaching.nearBaseM) end
   end
   for i, id in ipairs(def.boundaryLine.pointIds) do
     need(ids[id], "boundaryLine.pointIds[" .. i .. "]: unknown point " .. tostring(id))
@@ -184,6 +216,28 @@ function V.validate(def)
     triple(errs, "story.terminalM", st.terminalM)
     need(type(st.videoFrames) == "table" and #st.videoFrames >= 1, "story.videoFrames: expected a list")
     need(type(st.loreId) == "string" and st.loreId ~= "", "story.loreId: required")
+    -- The planted spoofer (specs/watchpost.md#the-planted-spoofer): its
+    -- reach takes in a mark, which waits for the filter; it is no point's,
+    -- crew member's or clue's.
+    if st.spoofer ~= nil or st.spoof ~= nil or st.filter ~= nil then
+      local sf = type(st.spoofer) == "table" and st.spoofer or {}
+      need(type(st.spoofer) == "table", "story.spoofer: required with story.spoof")
+      local taken = {}
+      for _, k in ipairs(def.clues) do taken[k.id] = true end
+      need(type(sf.id) == "string" and sf.id ~= "" and not ids[sf.id] and not crew[sf.id] and not taken[sf.id],
+           "story.spoofer.id: missing, or a point's, crew member's or clue's id")
+      need(type(sf.loreId) == "string" and sf.loreId ~= "" and sf.loreId ~= st.loreId,
+           "story.spoofer.loreId: required, and not the story's own")
+      if triple(errs, "story.spoofer.positionM", sf.positionM) and positive(errs, "story.spoofer.reachM", sf.reachM) then
+        local within = false
+        for _, p in ipairs(def.points) do
+          if S.distH(p.markM, sf.positionM) <= sf.reachM then within = true end
+        end
+        need(within, "story.spoofer.reachM: takes in no survey mark")
+        need(S.distH(def.base.markM, sf.positionM) > sf.reachM, "story.spoofer.reachM: takes in the base mark")
+      end
+      spoofRules(errs, "story.spoof", st.spoof, "story.filter", st.filter)
+    end
     local cpSeen = { ENTRY = true, ACTIVE_BASE = true }
     for i, cp in ipairs(type(st.checkpoints) == "table" and st.checkpoints or {}) do
       local f = "story.checkpoints[" .. i .. "]"
@@ -323,7 +377,7 @@ function V.validate(def)
     for j, id in ipairs(type(du.afterPointIds) == "table" and du.afterPointIds or {}) do
       need(ids[id], "duel.afterPointIds[" .. j .. "]: unknown point " .. tostring(id))
     end
-    for _, k in ipairs({ "walkMps", "holdM", "jamRadiusM", "speakRadiusM", "speakSeconds", "bashReachM", "kneelReachM" }) do
+    for _, k in ipairs({ "walkMps", "holdM", "speakRadiusM", "speakSeconds", "bashReachM", "kneelReachM", "revealSeconds" }) do
       positive(errs, "duel." .. k, du[k])
     end
     if isFinite(du.holdM) and isFinite(du.bashReachM) then
@@ -332,9 +386,17 @@ function V.validate(def)
     if isFinite(du.speakRadiusM) and isFinite(du.holdM) then
       need(du.speakRadiusM > du.holdM, "duel.speakRadiusM: must exceed duel.holdM")
     end
-    if triple(errs, "duel.entryM", du.entryM) and isFinite(du.jamRadiusM) then
-      need(S.distH(du.entryM, b.markM) > du.jamRadiusM, "duel.entryM: within duel.jamRadiusM of the base")
+    -- He enters out of sight, beyond his voice's reach of the base.
+    if triple(errs, "duel.entryM", du.entryM) and isFinite(du.speakRadiusM) then
+      need(S.distH(du.entryM, b.markM) > du.speakRadiusM, "duel.entryM: within duel.speakRadiusM of the base")
     end
+    -- His shield's spoof, then its jam (domain/spoof.lua, domain/duel.lua).
+    spoofRules(errs, "duel.spoof", du.spoof, "duel.filter", du.filter)
+    local jam = type(du.jam) == "table" and du.jam or {}
+    need(type(du.jam) == "table", "duel.jam: required")
+    need(type(jam.satellites) == "number" and jam.satellites >= 1 and jam.satellites % 1 == 0,
+         "duel.jam.satellites: expected a whole number from 1")
+    positive(errs, "duel.jam.lessonSeconds", jam.lessonSeconds)
     need(type(du.approachM) == "table" and #du.approachM >= 2, "duel.approachM: expected a walk of two or more nodes")
     for j, n in ipairs(type(du.approachM) == "table" and du.approachM or {}) do triple(errs, "duel.approachM[" .. j .. "]", n) end
     if type(du.approachM) == "table" and type(du.approachM[1]) == "table" and type(du.entryM) == "table" then

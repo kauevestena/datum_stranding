@@ -5,12 +5,19 @@
 -- - The spawn on the track at 07:30, no creature and no Kauê; the base
 --   installed on B101 and set up.
 -- - DV02: D01 and D02 measured, both GOOD.
--- - DV03: the moment D02 is accepted, Kauê comes: KAUE_CAME and its HUD line,
---   the KAUE checkpoint, his figure with the shield at his way in, and then
---   up the valley track on his own.
--- - DV04: an occupation at D03 is interrupted when he is put within 60 m of
---   it (JAMMED); the RTK panel reads RTK JAMMED with no H/V; the jam's line
---   once, then “Defeat Kauê”; D03 refused with the duel's line.
+-- - DV11 (C5.10): the moment D02 is accepted the fix is spoofed, with no
+--   Kauê in the world: the panel keeps a valid class while its base line
+--   drifts, D03 refused as spoofed, the Surveyor's doubt and then how to
+--   check, on the HUD.
+-- - DV12 (C5.10): standing still opens the check with no theory panel; a
+--   press off the true peak misses, one within the retry is refused, one on
+--   it locks the filter and the HUD says so. (C5.11 draws the check.)
+-- - DV04: at once the jam: the panel reads RTK JAMMED with no H/V, its base
+--   line counting the satellites down to none; D03 refused with the duel's
+--   line; the jam's line once and the JAMMING panel once.
+-- - DV03: a few seconds after it Kauê comes: KAUE_CAME and its HUD line, then
+--   “Defeat Kauê”, the KAUE checkpoint, his figure with the shield at his way
+--   in, and then up the valley track on his own.
 -- - DV05: within 20 m he closes to his hold, 6 m off, and stands there; his
 --   three lines in order, 6 s apart; no hit on the Surveyor.
 -- - DV07: within reach he bashes after the level's windup, for its damage;
@@ -70,6 +77,7 @@ local missionSet = nil
 local hudLines = {}
 local restored = nil
 local resetAt = nil     -- when the last KAUE_RESET came (probe time)
+local panels = {}       -- the theory panels opened, in order (C5.10)
 local fails = {}
 
 local function log(fmt, ...) print(('DATUM_DV ' .. fmt):format(...)) end
@@ -87,6 +95,11 @@ local function ask(label) report = nil core.sendGlobalEvent('DatumM1Ask', { labe
 local function askDuel(label) duel = nil core.sendGlobalEvent('DatumDivideAsk', { label = label }) end
 local function go(at, towards) core.sendGlobalEvent('DatumM1Teleport', { at = at, towards = towards }) end
 local function act() lastResult = nil core.sendGlobalEvent('DatumSurveyAction', {}) end
+-- C5.10: Space in the solution check, the sweep at `at`, `tc` seconds into it.
+local function press(at, tc)
+  lastResult = nil
+  core.sendGlobalEvent('DatumCommand', { action = 'FILTER_PRESS', at = at, t = tc })
+end
 local function knockout() restored = nil core.sendGlobalEvent('DatumPlayerHurt', { damage = 500, lethal = true }) end
 local function shoot() core.sendGlobalEvent('DatumDivideShoot', {}) end
 local function strike() core.sendGlobalEvent('DatumDivideStrike', {}) end
@@ -253,8 +266,78 @@ local function build()
   observeSteps('D01')
   add(0.5, nil, function() check('not-yet', events.KAUE_CAME == nil) end)
   observeSteps('D02')
+  -- DV11: the spoof, with no Kauê in the world.
+  local base0
+  add(1.0, function() askDuel('spoofed') end, function()
+    local v = hud()
+    base0 = v.rtkBase
+    check('spoofed', events.SPOOF_STARTED ~= nil and events.SPOOF_STARTED.spoof == 'divide'
+      and duel and duel.kaue == nil and duel.spoofed == true and events.KAUE_CAME == nil
+      and (v.rtkStatus == 'GOOD' or v.rtkStatus == 'USABLE'),
+      ('event=%s kaue=%s rtk=%s'):format(tostring(events.SPOOF_STARTED ~= nil), tostring(duel and duel.kaue ~= nil),
+        tostring(v.rtkStatus)))
+  end, function() return duel ~= nil end)
+  add(2.0, function() go(point('D03'), point('D02')) end, function()
+    local v = hud()
+    check('spoof-drift', (v.rtkStatus == 'GOOD' or v.rtkStatus == 'USABLE') and (v.rtkText or ''):find('%d')
+      and v.rtkBase ~= '' and v.rtkBase ~= base0, ('rtk=%s base=%s was=%s'):format(tostring(v.rtkStatus),
+        tostring(v.rtkBase), tostring(base0)))
+    shot('spoofed')
+  end)
+  add(2.0, function() act() end, function()
+    check('d03-spoofed', lastResult and lastResult.reason == 'SPOOFED' and hasHud('story.divide.spoofed')
+      and not accepted.D03, 'result=' .. tostring(lastResult and lastResult.reason))
+  end, function() return lastResult ~= nil and t - stepStart > 1.0 end)
+  add(12.0, nil, function()
+    check('spoof-lines', counts.SPOOF_HINT == 1 and hasHud('story.divide.hud.spoofed') and hasHud('story.divide.hud.check')
+      and hudAt('story.divide.hud.spoofed') < hudAt('story.divide.hud.check'),
+      ('hint=%s at=%d,%d'):format(tostring(counts.SPOOF_HINT), hudAt('story.divide.hud.spoofed'),
+        hudAt('story.divide.hud.check')))
+  end, function() return hasHud('story.divide.hud.check') end)
+  -- DV12: standing still opens the check, with no theory panel.
+  add(6.0, nil, function()
+    local e = events.CHECK_OPENED
+    check('check-open', e ~= nil and e.first == true and e.tutorial == false and #panels == 0,
+      ('open=%s panels=%s'):format(tostring(e ~= nil), table.concat(panels, ',')))
+  end, function() return events.CHECK_OPENED ~= nil end)
+  local F = D.filter
+  add(1.0, function() press(F.truePeak + F.band.medium / 2 + 0.1, 0.3) end, function()
+    check('filter-miss', lastResult and lastResult.ok == true and events.FILTER_MISSED ~= nil and events.FILTER_LOCKED == nil,
+      'result=' .. tostring(lastResult and lastResult.reason))
+  end, function() return lastResult ~= nil end)
+  add(1.0, function() press(F.truePeak, 0.3 + F.retrySeconds - 0.2) end, function()
+    check('filter-retry', lastResult and lastResult.reason == 'RETRY', 'result=' .. tostring(lastResult and lastResult.reason))
+  end, function() return lastResult ~= nil end)
+  add(1.0, function() press(F.truePeak, 0.3 + F.retrySeconds + 0.2) end, function()
+    local e = events.FILTER_LOCKED
+    check('filter-locked', lastResult and lastResult.ok == true and e ~= nil and e.misses == 1
+      and events.JAM_STARTED ~= nil, 'result=' .. tostring(lastResult and lastResult.reason))
+  end, function() return lastResult ~= nil end)
+  -- DV04: at once the jam, its satellites falling to none.
+  add(0.6, nil, function()
+    local v = hud()
+    check('rtk-jammed', v.rtkStatus == 'JAMMED' and v.rtkIcon == 'jammed' and not (v.rtkText or ''):find('%d')
+      and (v.rtkBase or ''):find('%d') ~= nil, ('rtk=%s text=%s base=%s'):format(tostring(v.rtkStatus),
+        tostring(v.rtkText), tostring(v.rtkBase)))
+    shot('jamming')
+  end)
+  add(2.0, function() act() end, function()
+    check('d03-refused', lastResult and lastResult.reason == 'JAMMED' and hasHud('story.divide.unfinished')
+      and not accepted.D03, 'result=' .. tostring(lastResult and lastResult.reason))
+  end, function() return lastResult ~= nil and t - stepStart > 1.0 end)
+  -- The filter's line waits behind the story lines on screen.
+  add(6.0, nil, function() check('filter-line', hasHud('story.divide.hud.filter')) end,
+    function() return hasHud('story.divide.hud.filter') end)
+  add(6.0, nil, function()
+    local v = hud()
+    check('no-satellites', events.KAUE_JAMMED ~= nil and v.rtkStatus == 'JAMMED'
+      and v.rtkBase == L('hud.rtk.noSatellites') and panels[1] == 'JAMMING',
+      ('jammed=%s base=%s panels=%s'):format(tostring(events.KAUE_JAMMED ~= nil), tostring(v.rtkBase),
+        table.concat(panels, ',')))
+    shot('jammed')
+  end, function() return events.KAUE_JAMMED ~= nil and #panels > 0 end)
   -- DV03: he comes, at his way in, and walks up the track.
-  waitDuel(4.0, 'came', function(d) return d.kaue ~= nil and d.kaue.at ~= nil end, function()
+  waitDuel(8.0, 'came', function(d) return d.kaue ~= nil and d.kaue.at ~= nil end, function()
     local k = duel.kaue
     check('came', events.KAUE_CAME ~= nil and created.KAUE == true and k.record == 'ds_kaue'
       and near(k.at, D.entryM, 3.0),
@@ -269,37 +352,13 @@ local function build()
       and dist(k.at, D.entryM) > 3.0 and dist(k.at, D.approachM[2]) < dist(D.entryM, D.approachM[2]),
       ('active=%s at=%s line=%s'):format(tostring(k.active), fmt2(k.at), tostring(hasHud('story.divide.hud.approach'))))
   end)
-  -- DV04: the jam reaches an occupation at D03.
-  add(2.0, function() go(point('D03'), point('D02')) end, function()
-    local v = hud()
-    check('fix-before', v.rtkStatus ~= 'JAMMED' and events.KAUE_JAMMED == nil, 'rtk=' .. tostring(v.rtkStatus))
-  end)
-  add(0.3, function() act() end, function()
-    check('dwell', events.DWELL_STARTED ~= nil and events.DWELL_STARTED.pointId == 'D03',
-      'result=' .. tostring(lastResult and lastResult.reason))
-  end, function() return events.DWELL_STARTED ~= nil end)
-  add(2.0, function()
-    local p = point('D03')
-    place({ p[1], p[2] + 40, p[3] })
-  end, function()
-    local e = events.DWELL_INTERRUPTED
-    local v = hud()
-    check('jam-interrupts', e ~= nil and e.pointId == 'D03' and e.cause == 'JAMMED' and not accepted.D03,
-      'cause=' .. tostring(e and e.cause))
-    check('rtk-jammed', v.rtkStatus == 'JAMMED' and v.rtkIcon == 'jammed' and v.rtkBase == ''
-      and not (v.rtkText or ''):find('%d'), ('rtk=%s text=%s base=%s'):format(tostring(v.rtkStatus),
-        tostring(v.rtkText), tostring(v.rtkBase)))
-    shot('jammed')
-  end)
-  add(2.5, function() act() end, function()
-    check('d03-refused', lastResult and lastResult.reason == 'JAMMED' and hasHud('story.divide.unfinished')
-      and not accepted.D03, 'result=' .. tostring(lastResult and lastResult.reason))
-  end, function() return lastResult ~= nil and t - stepStart > 1.0 end)
   add(4.0, nil, function()
     check('jam-lines', counts.KAUE_JAMMED == 1 and counts.DUEL_OBJECTIVE == 1 and hasHud('story.divide.hud.jammed')
-      and hudAt('story.divide.hud.jammed') < hudAt('story.divide.hud.objective'),
-      ('jammed=%s objective=%s at=%d,%d'):format(tostring(counts.KAUE_JAMMED), tostring(counts.DUEL_OBJECTIVE),
-        hudAt('story.divide.hud.jammed'), hudAt('story.divide.hud.objective')))
+      and hudAt('story.divide.hud.jammed') < hudAt('story.divide.hud.approach')
+      and hudAt('story.divide.hud.approach') < hudAt('story.divide.hud.objective') and #panels == 1,
+      ('jammed=%s objective=%s at=%d,%d,%d panels=%s'):format(tostring(counts.KAUE_JAMMED), tostring(counts.DUEL_OBJECTIVE),
+        hudAt('story.divide.hud.jammed'), hudAt('story.divide.hud.approach'), hudAt('story.divide.hud.objective'),
+        table.concat(panels, ',')))
   end, function() return hudAt('story.divide.hud.objective') > 0 end)
   -- DV05: within 20 m, he closes to his hold and talks.
   askStep('before-talk', function() health0 = health() spoken = {} end)
@@ -463,7 +522,16 @@ local function onFrame()
   local P = interfaces.DatumProtagonist
   local v = P and P.view()
   if v and v.open then P.choose('masc') end
-  if interfaces.UI.getMode() == 'Journal' then interfaces.UI.removeMode('Journal') end
+  if interfaces.UI.getMode() == 'Journal' then
+    -- A theory panel (C5.10: JAMMING) is recorded, then closed.
+    -- Its window is made a frame after the mode: closed once it is open.
+    local jv = interfaces.DatumJournal and interfaces.DatumJournal.view()
+    if jv and jv.panel and panels[#panels] ~= jv.panel then
+      panels[#panels + 1] = jv.panel
+      log('panel %d %s', #panels, jv.panel)
+    end
+    if not jv or jv.open then interfaces.UI.removeMode('Journal') end
+  end
 end
 
 local last = nil

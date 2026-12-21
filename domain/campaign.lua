@@ -228,7 +228,11 @@ function C.deliver(camp, state)
   camp.protagonist = camp.protagonist or state.protagonist
   camp.stage = "BASEMENT"
   camp.visits = camp.visits + 1
-  local revealed = appendUnique(camp.lore, C.LORE[current.id] or {})
+  local ids = U.deepcopy(C.LORE[current.id] or {})
+  -- C5.10: mission 5's planted spoofer, when found, adds its own entry.
+  local sp = state.report.spoof
+  if sp and sp.spooferFound and sp.loreId then ids[#ids + 1] = sp.loreId end
+  local revealed = appendUnique(camp.lore, ids)
   return { ok = true, events = {
     { type = "BASEMENT_ENTERED", visit = camp.visits, missionId = current.id },
     { type = "LORE_REVEALED", ids = revealed },

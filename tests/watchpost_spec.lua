@@ -44,7 +44,7 @@ local function complete(def)
   assert(M.command(state, def, H.cmd(state, "INSTALL"), { X = B }).ok)
   H.run(state, def, def.base.setupSeconds, 30, { X = B })
   for _, p in ipairs(def.points) do
-    local r = H.observe(state, def, p.id)
+    local r = H.observeThrough(state, def, p.id)
     assert(r.ok, p.id .. " " .. tostring(r.reason))
   end
   playStory(state, def)
@@ -228,7 +228,7 @@ end)
 
 describe("mission 5's texts (WP08)", function()
   local function missionText(key)
-    return key:match("%.watchpost%.") or key:match("^lore%.FLASH_DRIVE%.")
+    return key:match("%.watchpost%.") or key:match("^lore%.FLASH_DRIVE%.") or key:match("^lore%.PLANTED_SPOOFER%.")
   end
   -- Kauê names himself in the video's last frame; only that frame and the
   -- lore entry that retells it may name him.
@@ -261,8 +261,18 @@ describe("mission 5's texts (WP08)", function()
       end
       -- name, briefing, 5 crew, drive, terminal, sighted, no drive, 4 frames,
       -- close, unfinished, report title and crew line, closing, 4 checkpoint
-      -- labels, lore title and text
-      assert.are.equal(26, seen, lang .. " mission 5 keys")
+      -- labels, lore title and text; the spoof's refusal, its four HUD lines,
+      -- its three report remarks and the spoofer's lore title and text (C5.10)
+      assert.are.equal(36, seen, lang .. " mission 5 keys")
+      -- WP08: the spoofer's texts name no one; who planted it is never told.
+      for _, key in ipairs({ "story.watchpost.hud.spoofer", "report.watchpost.spoofer", "report.watchpost.spooferLeft",
+                             "lore.PLANTED_SPOOFER.text", "theory.SPOOFING.real", "theory.SPOOFING.fiction" }) do
+        local v = t[key]
+        assert.is_truthy(v, lang .. " " .. key)
+        for _, who in ipairs({ "Kauê", "Kaue", "White Dovers", "Pombas Brancas", "outsider", "forasteir" }) do
+          assert.is_falsy(v:find(who, 1, true), lang .. " " .. key .. " names " .. who)
+        end
+      end
       for _, c in ipairs(def.story.crew) do
         assert.is_truthy(t["story.watchpost.crew." .. c.id], lang .. " " .. c.id)
       end
@@ -374,7 +384,7 @@ describe("mission 5's story stages (C3.2, domain/story.lua)", function()
     local state = H.surveying(def)
     local B = def.base.markM
     assert.are.equal("MISSING_POINTS", M.command(state, def, H.cmd(state, "SUBMIT"), { X = B }).reason)
-    for _, p in ipairs(def.points) do assert.is_true(H.observe(state, def, p.id).ok) end
+    for _, p in ipairs(def.points) do assert.is_true(H.observeThrough(state, def, p.id).ok) end
     local r = M.command(state, def, H.cmd(state, "SUBMIT"), { X = B })
     assert.are.equal("STORY_UNFINISHED", r.reason)
     assert.are.same({ "story.watchpost.unfinished", {} }, { HUD.commandMessage(def, r) })
@@ -420,7 +430,7 @@ describe("mission 5's story stages (C3.2, domain/story.lua)", function()
     local state = H.surveying(def)
     assert.is_true(H.observe(state, def, "W03").ok)
     assert.is_true(find(state, "D5").ok)
-    assert.is_true(H.observe(state, def, "W04").ok)
+    assert.is_true(H.observeThrough(state, def, "W04").ok)
     assert.is_true(play(state).ok)
     local events = knockout(state)
     assert.is_truthy(H.hasEvent(events, "VIDEO_INTERRUPTED", "cause", "INCAPACITATED"))

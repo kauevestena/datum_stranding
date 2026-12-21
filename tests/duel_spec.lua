@@ -5,6 +5,7 @@
 local H = require("tests.helpers")
 local M = require("domain.mission")
 local Du = require("domain.duel")
+local Sp = require("domain.spoof")
 local HUD = require("domain.hud")
 local C = require("domain.campaign")
 local S = require("domain.survey")
@@ -18,13 +19,24 @@ local function types(events)
   return table.concat(out, " ")
 end
 
--- A mission with the base active and D01 and D02 accepted: Kauê has come.
-local function came(def, opts)
+-- A mission with the base active and D01 and D02 accepted, the spoof
+-- beaten, the jam's lesson over and Kauê come (C5.10).
+local function spoofed(def, opts)
   local state = H.surveying(def, opts)
   assert.is_true(H.observe(state, def, "D01").ok)
+  assert.is_false(M.spoofed(state))
+  assert.is_true(H.observe(state, def, "D02").ok)
+  assert.is_truthy(state.observations.D02)
+  assert.is_true(M.spoofed(state))
+  return state
+end
+
+local function came(def, opts)
+  local state = spoofed(def, opts)
+  local X = H.point(def, "D02").markM
+  H.beatSpoof(state, def, X)
   assert.is_false(state.duel.came)
-  local r = H.observe(state, def, "D02")
-  assert.is_true(r.ok)
+  H.run(state, def, def.duel.jam.lessonSeconds + def.duel.revealSeconds + 0.2, 30, { X = X })
   assert.is_true(state.duel.came)
   return state
 end
@@ -53,73 +65,191 @@ describe("mission 10's duel (C5.6, domain/duel.lua)", function()
   local def
   before_each(function() def = divide() end)
 
-  it("brings Kauê when D01 and D02 are accepted, with the KAUE checkpoint (DV03)", function()
+  it("spoofs the fix when D01 and D02 are accepted, with no Kauê in the world (DV11)", function()
     local state = H.surveying(def)
     H.observe(state, def, "D01")
     local X = H.point(def, "D02").markM
     M.command(state, def, H.cmd(state, "OBSERVE"), { X = X })
     local events = H.run(state, def, def.rover.dwellSeconds, 30, { X = X })
-    local e = H.hasEvent(events, "KAUE_CAME")
+    assert.is_truthy(H.hasEvent(events, "OBSERVATION_ACCEPTED", "pointId", "D02"))
+    local e = H.hasEvent(events, "SPOOF_STARTED")
     assert.is_truthy(e)
-    assert.are.same(def.duel.entryM, e.atM)
-    assert.is_truthy(H.hasEvent(events, "CHECKPOINT_CREATED", "checkpoint", "KAUE"))
-    assert.are.equal("KAUE", state.checkpointName)
-    assert.are.equal("story.divide.hud.approach", (HUD.eventMessage(e)))
+    assert.are.equal("divide", e.spoof)
+    assert.is_nil(HUD.eventMessage(e), "a deceived receiver shows nothing")
+    assert.is_nil(H.hasEvent(events, "KAUE_CAME"))
+    assert.is_true(M.spoofed(state))
+    assert.is_false(M.jammed(state))
+    assert.is_false(state.duel.came)
     -- Once only.
     assert.is_false(Du.afterObservation(def, state.duel, state.observations, {}))
   end)
 
-  it("does not come for D03 alone", function()
+  it("does not spoof for D03 alone", function()
     local state = H.surveying(def)
     H.observe(state, def, "D03")
     H.observe(state, def, "D01")
+    assert.is_false(M.spoofed(state))
     assert.is_false(state.duel.came)
   end)
 
-  it("jams the solution within the jam radius while the shield holds (DV04)", function()
-    local state = came(def)
-    local X = H.point(def, "D03").markM
-    local far = { X[1] + def.duel.jamRadiusM + 5, X[2], X[3] }
-    local events = M.update(state, def, { dt = 0.1, X = X, kaue = far })
-    assert.is_false(M.jammed(state))
-    assert.is_nil(H.hasEvent(events, "KAUE_JAMMED"))
-    local near = { X[1] + def.duel.jamRadiusM - 1, X[2], X[3] }
-    events = M.update(state, def, { dt = 0.1, X = X, kaue = near })
-    assert.is_true(M.jammed(state))
-    assert.are.equal("KAUE_JAMMED DUEL_OBJECTIVE", types(events))
-    assert.are.equal("story.divide.hud.jammed", (HUD.eventMessage(events[1])))
-    assert.are.equal("story.divide.hud.objective", (HUD.eventMessage(events[2])))
-    -- The panel reads JAMMED, without H/V or a base line.
-    local _, coverage = M.update(state, def, { dt = 0.1, X = X, kaue = near })
-    local panel = HUD.rtkPanel(state, def, coverage, M.jammed(state))
-    assert.are.equal("JAMMED", panel.status)
-    assert.are.equal("hud.rtk.JAMMED", panel.key)
-    assert.are.same({}, panel.args)
-    assert.is_nil(panel.base)
-    -- Its line shows once.
-    events = H.run(state, def, 2, 10, { X = X, kaue = near })
-    assert.is_nil(H.hasEvent(events, "KAUE_JAMMED"))
+  it("drifts the reported position towards the valley while the panel keeps its class (DV11)", function()
+    local state = spoofed(def)
+    local X = H.point(def, "D02").markM
+    local sp = def.duel.spoof
+    -- Half the hint's time: no doubt yet, the offset growing at driftMps.
+    local events = H.run(state, def, 2, 30, { X = X, velocityEN = { 0, 0 } })
+    assert.is_nil(H.hasEvent(events, "SPOOF_HINT"))
+    local R = M.reported(state, def, X)
+    H.near(S.distH(R, X), 2 * sp.driftMps, 0.05, "offset after 2 s")
+    assert.is_true(R[1] > X[1], "towards the valley, east")
+    local _, coverage = M.update(state, def, { dt = 0.01, X = X })
+    local panel = HUD.rtkPanel(state, def, coverage, M.jammed(state), M.satellites(state, def))
+    assert.is_true(panel.status == "GOOD" or panel.status == "USABLE", panel.status)
+    assert.is_truthy(panel.args.h)
+    H.near(panel.base.args.d, S.dist3(R, def.base.markM), 0.1, "the baseline follows the false position")
+    -- The doubt, then how to check it, after hintSeconds.
+    events = H.run(state, def, sp.hintSeconds - 2 + 0.1, 30, { X = X, velocityEN = { 0, 0 } })
+    local hint = H.hasEvent(events, "SPOOF_HINT")
+    assert.is_truthy(hint)
+    assert.are.equal("story.divide.hud.spoofed", (HUD.eventMessage(hint)))
+    assert.are.equal("story.divide.hud.check", (HUD.eventMessage(H.hasEvent(events, "CHECK_HINT"))))
+    -- Up to maxOffsetM, not beyond.
+    H.run(state, def, 60, 10, { X = { X[1], X[2], X[3] }, velocityEN = { 2, 0 } })
+    H.near(S.distH(M.reported(state, def, X), X), sp.maxOffsetM, 1e-6, "the most offset")
+    -- D03 refused as spoofed.
+    local D03 = H.point(def, "D03").markM
+    local r = M.command(state, def, H.cmd(state, "OBSERVE"), { X = D03 })
+    assert.is_false(r.ok)
+    assert.are.equal("SPOOFED", r.reason)
+    assert.are.equal("story.divide.spoofed", (HUD.commandMessage(def, r)))
   end)
 
-  it("refuses observations while jammed and interrupts one in progress", function()
-    local state = came(def)
+  it("opens the check standing still, without a panel; a miss waits for the retry; Space in the band locks (DV12)", function()
+    local state = spoofed(def)
+    local X = H.point(def, "D02").markM
+    local sp, f = def.duel.spoof, def.duel.filter
+    H.run(state, def, sp.hintSeconds + 0.1, 30, { X = X, velocityEN = { 0, 0 } })
+    -- Walking keeps it shut.
+    local events = H.run(state, def, sp.stillSeconds + 1, 30, { X = X, velocityEN = { 1.5, 0 } })
+    assert.is_nil(H.hasEvent(events, "CHECK_OPENED"))
+    events = H.run(state, def, sp.stillSeconds + 0.1, 30, { X = X, velocityEN = { 0, 0 } })
+    local open = H.hasEvent(events, "CHECK_OPENED")
+    assert.is_truthy(open)
+    assert.is_true(open.first)
+    assert.is_false(open.tutorial)
+    -- No theory panel opens for it: the divide teaches only the jam.
+    local T = require("domain.teaching")
+    assert.are.same({}, T.step(T.new(), def, { X = X, events = events }))
+    -- Esc closes it, the spoof going on; standing still opens it again.
+    local r = M.command(state, def, H.cmd(state, "CHECK_CLOSED"), { X = X })
+    assert.is_true(r.ok)
+    assert.is_true(M.spoofed(state))
+    events = H.run(state, def, sp.stillSeconds + 0.1, 30, { X = X, velocityEN = { 0, 0 } })
+    open = H.hasEvent(events, "CHECK_OPENED")
+    assert.is_truthy(open)
+    assert.is_false(open.first)
+    -- A miss, outside the level's band.
+    local band = f.band[state.difficulty]
+    local c = H.cmd(state, "FILTER_PRESS")
+    c.at, c.t = f.truePeak + band / 2 + 0.05, 0.4
+    r = M.command(state, def, c, { X = X })
+    assert.is_true(r.ok)
+    assert.is_truthy(H.hasEvent(r.events, "FILTER_MISSED"))
+    assert.is_true(M.spoofed(state))
+    -- Within the retry time a press is refused, even in the band.
+    c = H.cmd(state, "FILTER_PRESS")
+    c.at, c.t = f.truePeak, 0.4 + f.retrySeconds - 0.1
+    r = M.command(state, def, c, { X = X })
+    assert.is_false(r.ok)
+    assert.are.equal("RETRY", r.reason)
+    -- After it, in the band at its edge: the filter locks and the jam begins.
+    c = H.cmd(state, "FILTER_PRESS")
+    c.at, c.t = f.truePeak - band / 2 + 0.001, 0.4 + f.retrySeconds + 0.1
+    r = M.command(state, def, c, { X = X })
+    assert.is_true(r.ok, r.reason)
+    assert.are.equal("FILTER_LOCKED JAM_STARTED", types(r.events))
+    assert.are.equal("story.divide.hud.filter", (HUD.eventMessage(r.events[1])))
+    assert.is_false(M.spoofed(state))
+    assert.are.same({ X[1], X[2], X[3] }, M.reported(state, def, X))
+    assert.is_true(M.jammed(state))
+    assert.are.equal(1, state.spoof.misses)
+  end)
+
+  it("drowns every signal from the lock, the satellites falling to none, then Kauê comes (DV03, DV04)", function()
+    local state = spoofed(def)
     local X = H.point(def, "D03").markM
-    local near = { X[1] + 30, X[2], X[3] }
-    M.update(state, def, { dt = 0.1, X = X, kaue = near })
+    H.beatSpoof(state, def, H.point(def, "D02").markM)
+    local j = def.duel.jam
+    assert.are.equal(j.satellites, M.satellites(state, def))
+    -- Anywhere on the divide, the refuge included.
+    local _, coverage = M.update(state, def, { dt = 0.01, X = def.base.markM })
+    local panel = HUD.rtkPanel(state, def, coverage, M.jammed(state), M.satellites(state, def))
+    assert.are.equal("JAMMED", panel.status)
+    assert.are.same({}, panel.args)
+    assert.are.equal("hud.rtk.satellites", panel.base.key)
+    -- Half the lesson: half the satellites.
+    local events = H.run(state, def, j.lessonSeconds / 2, 30, { X = X })
+    assert.are.equal(math.ceil(j.satellites / 2), M.satellites(state, def))
+    assert.is_nil(H.hasEvent(events, "KAUE_JAMMED"))
+    events = H.run(state, def, j.lessonSeconds / 2 + 0.1, 30, { X = X })
+    assert.are.equal(0, M.satellites(state, def))
+    local e = H.hasEvent(events, "KAUE_JAMMED")
+    assert.is_truthy(e)
+    assert.are.equal("story.divide.hud.jammed", (HUD.eventMessage(e)))
+    assert.is_nil(H.hasEvent(events, "KAUE_CAME"))
+    _, coverage = M.update(state, def, { dt = 0.01, X = X })
+    panel = HUD.rtkPanel(state, def, coverage, M.jammed(state), M.satellites(state, def))
+    assert.are.equal("hud.rtk.noSatellites", panel.base.key)
+    -- The JAMMING panel is due on it, once.
+    local T = require("domain.teaching")
+    local teach = T.new()
+    assert.are.same({ "JAMMING" }, T.step(teach, def, { X = X, events = events }))
+    assert.are.same({}, T.step(teach, def, { X = X, events = events }))
+    -- revealSeconds later he comes, with the objective and the checkpoint.
+    events = H.run(state, def, def.duel.revealSeconds + 0.1, 30, { X = X })
+    local came_ = H.hasEvent(events, "KAUE_CAME")
+    assert.is_truthy(came_)
+    assert.are.same(def.duel.entryM, came_.atM)
+    assert.are.equal("story.divide.hud.approach", (HUD.eventMessage(came_)))
+    assert.are.equal("story.divide.hud.objective", (HUD.eventMessage(H.hasEvent(events, "DUEL_OBJECTIVE"))))
+    assert.is_truthy(H.hasEvent(events, "CHECKPOINT_CREATED", "checkpoint", "KAUE"))
+    assert.are.equal("KAUE", state.checkpointName)
+    assert.is_true(M.jammed(state))
+  end)
+
+  it("refuses observations while jammed and interrupts one in progress (DV04)", function()
+    local state = spoofed(def)
+    local X = H.point(def, "D03").markM
+    -- An occupation of D03 is refused as spoofed; then the lock jams.
+    H.beatSpoof(state, def, H.point(def, "D02").markM)
     local r = M.command(state, def, H.cmd(state, "OBSERVE"), { X = X })
     assert.is_false(r.ok)
     assert.are.equal("JAMMED", r.reason)
     assert.are.equal("story.divide.unfinished", (HUD.commandMessage(def, r)))
-    -- Out of reach, the occupation starts; his coming interrupts it.
-    local away = { X[1] + 200, X[2], X[3] }
-    M.update(state, def, { dt = 0.1, X = X, kaue = away })
-    assert.is_true(M.command(state, def, H.cmd(state, "OBSERVE"), { X = X }).ok)
-    local events = M.update(state, def, { dt = 0.1, X = X, kaue = near })
+    -- One in progress when the jam begins is interrupted.
+    local fresh = spoofed(divide())
+    local d2 = divide()
+    fresh.spoof.locked, fresh.spoof.started = false, false
+    fresh.dwell = { pointId = "D03", baseId = d2.base.id, elapsed = 0, worstH = 0.5, worstV = 0.9, lastD = 100 }
+    Du.filterLocked(d2, fresh.duel, {})
+    local events = M.update(fresh, d2, { dt = 0.1, X = X })
     local e = H.hasEvent(events, "DWELL_INTERRUPTED")
     assert.is_truthy(e)
     assert.are.equal("JAMMED", e.cause)
-    assert.is_nil(state.dwell)
-    assert.is_nil(state.observations.D03)
+    assert.is_nil(fresh.dwell)
+    assert.is_nil(fresh.observations.D03)
+  end)
+
+  it("interrupts an occupation in progress when the spoof takes the fix", function()
+    local state = H.surveying(def)
+    H.observe(state, def, "D01")
+    local X = H.point(def, "D03").markM
+    assert.is_true(M.command(state, def, H.cmd(state, "OBSERVE"), { X = X }).ok)
+    Sp.start(def, state.spoof, {})
+    local events = M.update(state, def, { dt = 0.1, X = X })
+    local e = H.hasEvent(events, "DWELL_INTERRUPTED")
+    assert.is_truthy(e)
+    assert.are.equal("SPOOFED", e.cause)
   end)
 
   it("says his lines within the speaking radius, in order, every speakSeconds (DV05)", function()

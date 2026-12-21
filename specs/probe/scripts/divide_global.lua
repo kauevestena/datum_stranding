@@ -28,6 +28,8 @@ local function ask(e)
     out.duel = { came = du.came, broken = du.broken, strikes = du.strikes, wounds = du.wounds, down = du.down,
                  kneeled = du.kneeled, line = du.line, jamming = du.jamming }
     out.jammed = M.jammed(state)
+    out.spoofed = M.spoofed(state)
+    out.satellites = M.satellites(state, def)
   end
   local k = I.DatumDivide.kaue()
   if k then

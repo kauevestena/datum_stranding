@@ -70,6 +70,7 @@ local relay = require('domain.fixtures.relay_01')
 local quarry = require('domain.fixtures.quarry_03')
 local flats = require('domain.fixtures.flats_04')
 local watchpost = require('domain.fixtures.watchpost_05')
+local Sp = require('domain.spoof')
 local orchard = require('domain.fixtures.orchard_06')
 local station = require('domain.fixtures.station_07')
 local boundary = require('domain.fixtures.boundary_08')
@@ -393,6 +394,19 @@ local function loadSteps()
   add(2.0, function() act() end)
   add(watchpost.base.setupSeconds + 2.0, nil, function() check('watchpost-active', events.BASE_ACTIVE ~= nil) end)
   for _, p in ipairs(watchpost.points) do
+    -- C5.10: the planted spoofer's reach takes in W04: stand on it until
+    -- the solution check opens (its SPOOFING panel closed), then Space on
+    -- the true peak.
+    if Sp.withinReach(watchpost, p.markM) then
+      add(2.0, function() go(p.markM, WB) end)
+      add(20.0, nil, function() check('watchpost-check', events.CHECK_OPENED == true) end,
+        function() return events.CHECK_OPENED == true and interfaces.UI.getMode() == nil end)
+      add(2.0, function()
+        lastResult = nil
+        core.sendGlobalEvent('DatumCommand', { action = 'FILTER_PRESS', at = watchpost.story.filter.truePeak, t = 0 })
+      end, function() check('watchpost-filter', events.FILTER_LOCKED == true) end,
+        function() return events.FILTER_LOCKED == true end)
+    end
     add(2.0, function() go(p.markM, WB) end)
     add(watchpost.rover.dwellSeconds + 2.0, function() act() end, function()
       check('observe-' .. p.id, accepted[p.id] == true, 'result=' .. tostring(lastResult and lastResult.reason))

@@ -9,6 +9,7 @@ local St = require("domain.story")
 local Tr = require("domain.truths")
 local Rs = require("domain.rescue")
 local Du = require("domain.duel")
+local Sp = require("domain.spoof")
 
 local M = {}
 
@@ -106,6 +107,9 @@ function M.new(def, opts)
     rescue = Rs.new(def),
     -- The final mission's duel (domain/duel.lua); nil without one.
     duel = Du.new(def),
+    -- The spoof and the anti-spoofing filter of missions 5 and 10
+    -- (domain/spoof.lua); nil without one.
+    spoof = Sp.new(def),
   }
   if def.base.permanent then
     state.base.state = "ACTIVE"
@@ -300,6 +304,7 @@ function M.restoreCheckpoint(state, def, events)
   St.interrupt(def, state.story, events, "RESTORE")
   Rs.restore(def, state.rescue, cp.rescue, events)
   Du.restore(def, state.duel, cp.duel, events)
+  Sp.restore(def, state.spoof, events)
   if state.difficulty == "survival" then
     selectTraps(state, def)
   else
@@ -361,8 +366,14 @@ function M.update(state, def, input)
       return events, nil
     end
   end
-  -- The duel: Kauê's jam, his lines (domain/duel.lua).
-  local jammed = state.duel ~= nil and Du.update(def, state.duel, dt, X, input.kaue, events)
+  -- The duel: the jam's lesson, Kauê's coming, his lines (domain/duel.lua).
+  local jammed = false
+  if state.duel then
+    local had = state.duel.came
+    jammed = Du.update(def, state.duel, dt, X, input.kaue, events)
+    -- He comes a few seconds after the jam's lesson: the KAUE checkpoint.
+    if state.duel.came and not had then storyCheckpoints(state, def, events) end
+  end
 
   -- Traps: out-of-sight sites are set, a trigger is damage this update,
   -- the hunch spots traps.
@@ -398,6 +409,21 @@ function M.update(state, def, input)
     state.history.outOfRange = true
   end
 
+  -- The spoof (domain/spoof.lua): mission 5's planted spoofer takes the fix
+  -- within its reach; while it holds, the reported position drifts off, the
+  -- panel keeping its class and H/V while its baseline follows the false
+  -- position.
+  local spoofed = false
+  if state.spoof and not input.indoors then
+    if ACCEPTED_PHASES[state.phase] then Sp.approach(def, state.spoof, X, coverage.status, events) end
+    local v = input.velocityEN or { 0, 0 }
+    spoofed = Sp.update(def, state.spoof, dt, math.sqrt(v[1] * v[1] + v[2] * v[2]), events)
+    if spoofed and coverage.baseId then
+      local base = findBase(state, def, coverage.baseId)
+      coverage.d = S.dist3(Sp.reported(def, state.spoof, X), base.markM)
+    end
+  end
+
   -- Occupation: interruptions first, then the sample, then completion.
   if state.dwell then
     local dw = state.dwell
@@ -405,6 +431,7 @@ function M.update(state, def, input)
     local cause = nil
     if damaged then cause = "DAMAGE"
     elseif jammed then cause = "JAMMED"
+    elseif spoofed then cause = "SPOOFED"
     elseif input.running or input.dodging then cause = "RUNNING"
     elseif input.weaponDrawn then cause = "WEAPON"
     elseif S.dist3(X, p.markM) > def.rover.occupyRadiusM then cause = "LEFT_TOLERANCE"
@@ -425,7 +452,9 @@ function M.update(state, def, input)
         if T.isComplete(dw.elapsed, def.rover.dwellSeconds, def.timing.completionEpsilonSeconds) then
           commitObservation(state, def, events)
           if state.rescue then Rs.afterObservation(def, state.rescue, state.observations, events) end
-          if state.duel then Du.afterObservation(def, state.duel, state.observations, events) end
+          if state.duel and Du.afterObservation(def, state.duel, state.observations, events) then
+            Sp.start(def, state.spoof, events)
+          end
           storyCheckpoints(state, def, events)
         end
       end
@@ -473,10 +502,30 @@ function M.update(state, def, input)
   return events, coverage
 end
 
--- Whether Kauê's shield jams the RTK solution now (domain/duel.lua): the
--- RTK panel reads JAMMED (domain/hud.lua H.rtkPanel).
+-- Whether Kauê's shield jams the RTK solution now (domain/duel.lua): from
+-- the filter's lock until the shield breaks. The RTK panel reads JAMMED once
+-- the satellites are down to none (domain/hud.lua H.rtkPanel).
 function M.jammed(state)
-  return state.duel ~= nil and state.duel.jamming == true
+  local du = state.duel
+  return du ~= nil and du.jamStarted == true and not du.broken and not du.ended
+end
+
+-- The satellites the pack tracks while the jam holds, falling to none over
+-- its lesson; nil when no jam holds (domain/duel.lua).
+function M.satellites(state, def)
+  if not M.jammed(state) then return nil end
+  return Du.satellites(def, state.duel)
+end
+
+-- Whether a counterfeit holds the fix now (domain/spoof.lua).
+function M.spoofed(state)
+  return Sp.spoofed(state.spoof)
+end
+
+-- The position the fix reports for a Surveyor at X: X itself unless spoofed.
+function M.reported(state, def, X)
+  if not M.spoofed(state) then return { X[1], X[2], X[3] or 0 } end
+  return Sp.reported(def, state.spoof, X)
 end
 
 -- The nearest required point within the target radius, or nil.
@@ -500,6 +549,9 @@ function M.surveyAction(state, def, X, kaueX)
   if state.phase == "REPORT" or state.phase == "FINALE" then return nil end
   -- C5.6: once Kauê is down, E by him kneels (domain/duel.lua).
   if state.duel and Du.kneelAt(def, state.duel, X, kaueX) then return "KNEEL", "KAUE" end
+  -- C5.10: once the filter has locked, E on mission 5's planted spoofer
+  -- finds it (domain/spoof.lua).
+  if state.spoof and Sp.spooferAt(def, state.spoof, X) then return "FIND_SPOOFER", def.story.spoofer.id end
   -- C5.4: during the breach's rescue, E at a door brings its household out.
   local door = state.rescue and Rs.doorAt(def, state.rescue, X)
   if door then return "SAVE_HOUSEHOLD", door end
@@ -525,6 +577,8 @@ function M.observeReason(state, def, ctx)
   if state.rescue and Rs.waits(def, state.rescue, p.id) then return "RESCUE_UNFINISHED", p end
   -- No observation while Kauê's shield jams the solution (domain/duel.lua).
   if M.jammed(state) then return "JAMMED", p end
+  -- Nor while a counterfeit holds the fix (domain/spoof.lua).
+  if M.spoofed(state) then return "SPOOFED", p end
   if ctx.weaponDrawn then return "HANDS_BUSY", p end
   if ctx.running or ctx.dodging then return "RUNNING", p end
   if S.dist3(ctx.X, p.markM) > def.rover.occupyRadiusM then return "OUTSIDE_TOLERANCE", p end
@@ -595,10 +649,13 @@ local function buildReport(state, def)
     story = St.summary(def, state.story),
     truths = Tr.summary(def, state.truths),
     rescue = Rs.summary(def, state.rescue),
+    spoof = Sp.summary(def, state.spoof),
   }
 end
 
--- Execute one command. cmd: {missionId, epoch, id, action, targetId}.
+-- Execute one command. cmd: {missionId, epoch, id, action, targetId}, and
+-- for FILTER_PRESS `at` (where the check's sweep was, 0 to 1) and `t` (the
+-- check's own seconds, the game being paused while it is open).
 -- ctx: {X, weaponDrawn, running, dodging, incapacitated}.
 -- Returns {ok, reason, ignored, events, ...}.
 function M.command(state, def, cmd, ctx)
@@ -741,6 +798,27 @@ function M.command(state, def, cmd, ctx)
     end
     return { ok = ok, reason = reason, ignored = not ok or nil, events = events }
 
+  elseif cmd.action == "FILTER_PRESS" then
+    -- Space in the solution check (domain/spoof.lua). A lock in the
+    -- divide starts the jam (domain/duel.lua).
+    if not state.spoof then return { ok = false, reason = "NO_TARGET", ignored = true, events = events } end
+    local ok, reason = Sp.press(def, state.spoof, state.difficulty, cmd.at, cmd.t, events)
+    if ok and state.spoof.locked and state.duel then Du.filterLocked(def, state.duel, events) end
+    return { ok = ok, reason = reason, ignored = not ok or nil, events = events }
+
+  elseif cmd.action == "CHECK_CLOSED" then
+    -- The engine reports the solution check closed with the spoof on.
+    if not state.spoof then return { ok = false, reason = "NO_TARGET", ignored = true, events = events } end
+    local ok, reason = Sp.close(def, state.spoof, events)
+    return { ok = ok, reason = reason, ignored = not ok or nil, events = events }
+
+  elseif cmd.action == "FIND_SPOOFER" then
+    -- E on mission 5's planted spoofer, once the filter has locked.
+    if not state.spoof then return { ok = false, reason = "NO_TARGET", events = events } end
+    if ctx.incapacitated then return { ok = false, reason = "INCAPACITATED", events = events } end
+    local ok, reason = Sp.find(def, state.spoof, cmd.targetId, X, events)
+    return { ok = ok, reason = reason, events = events }
+
   elseif cmd.action == "DISARM" then
     if ctx.incapacitated then return { ok = false, reason = "INCAPACITATED", events = events } end
     local id = disarmTarget(state, def, X)
@@ -826,6 +904,23 @@ function M.load(def, data)
     state.disarm = nil
   end
   St.interrupt(def, state.story, events, "LOAD")
+  -- A save from before the spoof (C5.10): mission 5's spoof is already beaten
+  -- when a mark within the spoofer's reach is recorded; mission 10's once
+  -- Kauê has come, and his jam is on.
+  if state.spoof == nil then
+    state.spoof = Sp.new(def)
+    if state.spoof then
+      for _, o in pairs(state.observations) do
+        local p = S.findPoint(def, o.pointId)
+        if p and Sp.withinReach(def, p.markM) then state.spoof.started, state.spoof.locked = true, true end
+      end
+    end
+  end
+  local du = state.duel
+  if du and du.came and du.jamStarted == nil then
+    du.spoofed, du.jamStarted, du.jamClock, du.jamSeen, du.revealClock = true, true, def.duel.jam.lessonSeconds, true, 0
+    if state.spoof then state.spoof.started, state.spoof.locked = true, true end
+  end
   state.epoch = state.epoch + 1
   return state, events
 end

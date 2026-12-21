@@ -16,9 +16,15 @@ local T = {}
 --   NEAR_POINT            within rover.targetRadiusM of pointId's mark (3D)
 --   REJECTED              an Observe rejected with `reason`, if given
 --   REPORT_READY          the REPORT_READY event
+--   SPOOF_CHECK           the solution check's first opening (CHECK_OPENED,
+--                         first; domain/spoof.lua): the engine shows the
+--                         panel before the check
+--   KAUE_JAMMED           the KAUE_JAMMED event: the jam's satellites down to
+--                         none (domain/duel.lua)
 T.TRIGGERS = {
   START = true, NEAR_BASE = true, BASE_DEPLOYED = true, BASE_ACTIVE = true,
   OBSERVATION_ACCEPTED = true, NEAR_POINT = true, REJECTED = true, REPORT_READY = true,
+  SPOOF_CHECK = true, KAUE_JAMMED = true,
 }
 
 function T.new()
@@ -45,6 +51,12 @@ local function fires(def, panel, input)
   if t == "NEAR_POINT" then
     local p = S.findPoint(def, panel.pointId)
     return input.X ~= nil and p ~= nil and S.dist3(input.X, p.markM) <= def.rover.targetRadiusM
+  end
+  if t == "SPOOF_CHECK" then
+    for _, e in ipairs(input.events or {}) do
+      if e.type == "CHECK_OPENED" and e.first then return true end
+    end
+    return false
   end
   if t == "REJECTED" then
     for _, r in ipairs(input.rejections or {}) do

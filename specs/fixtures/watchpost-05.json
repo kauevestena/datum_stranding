@@ -587,7 +587,44 @@
       }
     ],
     "creatureClearM": 25,
-    "loreId": "FLASH_DRIVE"
+    "loreId": "FLASH_DRIVE",
+    "spoofer": {
+      "id": "S51",
+      "positionM": [
+        186,
+        52,
+        6.5
+      ],
+      "reachM": 45,
+      "loreId": "PLANTED_SPOOFER"
+    },
+    "spoof": {
+      "driftMps": 0.8,
+      "maxOffsetM": 20,
+      "bearingDeg": 300,
+      "hintSeconds": 3,
+      "stillSeconds": 2,
+      "stillMps": 0.3
+    },
+    "filter": {
+      "truePeak": 0.62,
+      "sweepSeconds": 3.0,
+      "retrySeconds": 1.0,
+      "band": {
+        "easy": 0.3,
+        "medium": 0.24,
+        "hard": 0.18,
+        "survival": 0.14
+      }
+    }
+  },
+  "teaching": {
+    "panels": [
+      {
+        "id": "SPOOFING",
+        "trigger": "SPOOF_CHECK"
+      }
+    ]
   },
   "goldenCases": [
     {
