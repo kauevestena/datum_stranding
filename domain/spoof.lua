@@ -133,6 +133,43 @@ function Sp.band(def, level)
   return f.band[level] or f.band.medium
 end
 
+-- The satellites tracked where the definition names no count.
+Sp.SATELLITES = 9
+-- How far along the scale the counterfeit's peak is from the true one, on
+-- the side with room for it; and the peaks' width and the true one's height.
+local PEAK_APART, PEAK_WIDTH, TRUE_HEIGHT = 0.28, 0.045, 0.55
+
+-- Where the counterfeit's peak is on the check's scale (0 to 1).
+function Sp.falsePeak(def)
+  local at = Sp.config(def).filter.truePeak
+  return at >= 0.5 and at - PEAK_APART or at + PEAK_APART
+end
+
+-- The correlation the check draws, at x on its scale (0 to 1): the
+-- counterfeit's tall peak and the true signals' lower one.
+function Sp.correlation(def, x)
+  local function peak(at) return math.exp(-((x - at) / PEAK_WIDTH) ^ 2) end
+  return math.max(peak(Sp.falsePeak(def)), TRUE_HEIGHT * peak(Sp.config(def).filter.truePeak))
+end
+
+-- Where the check's line is, `seconds` after its sweep started (0 to 1): it
+-- crosses the scale in sweepSeconds and starts again.
+function Sp.sweepAt(def, seconds)
+  local s = Sp.config(def).filter.sweepSeconds
+  return (seconds % s) / s
+end
+
+-- What the solution check's window draws (scripts/datum/check.lua) while it
+-- is open, else nil.
+function Sp.check(def, sp, level)
+  if not sp or not sp.checkOpen then return nil end
+  local c = Sp.config(def)
+  return { kind = c.kind, tutorial = c.tutorial, offsetM = sp.offsetM, driftMps = c.spoof.driftMps,
+           maxOffsetM = c.spoof.maxOffsetM, truePeak = c.filter.truePeak, band = Sp.band(def, level),
+           retrySeconds = c.filter.retrySeconds,
+           satellites = def.duel and def.duel.jam and def.duel.jam.satellites or Sp.SATELLITES }
+end
+
 -- A press of Space in the check, the sweep at `at` (0 to 1) and `t` seconds
 -- after the check opened. Inside the level's band around the true peak the
 -- filter locks: the spoof is over and the fix is the Surveyor's again.

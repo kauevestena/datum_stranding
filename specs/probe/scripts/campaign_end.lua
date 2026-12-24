@@ -136,10 +136,7 @@ local function divideSteps()
   -- a few seconds later Kauê.
   add(20.0, nil, function() check('check-open', events.CHECK_OPENED ~= nil and events.KAUE_CAME == nil) end,
     function() return events.CHECK_OPENED ~= nil end)
-  add(2.0, function()
-    lastResult = nil
-    core.sendGlobalEvent('DatumCommand', { action = 'FILTER_PRESS', at = dv.duel.filter.truePeak, t = 0 })
-  end, function() check('filter-locked', events.FILTER_LOCKED ~= nil and events.JAM_STARTED ~= nil) end,
+  add(15.0, nil, function() check('filter-locked', events.FILTER_LOCKED ~= nil and events.JAM_STARTED ~= nil) end,
     function() return events.FILTER_LOCKED ~= nil end)
   waitDuel(12.0, 'came', function(d) return d.kaue ~= nil and d.kaue.at ~= nil end, function()
     local k = duel and duel.kaue or {}
@@ -214,7 +211,18 @@ local function build()
 end
 
 local built = false
+-- C5.11: plays the solution check's window as Space does: a press while the
+-- line is in the true peak's band. Whether the window is open.
+local function playCheck()
+  local C = interfaces.DatumCheck
+  local v = C and C.view()
+  if not (v and v.open) then return false end
+  if v.inBand then C.press() end
+  return true
+end
+
 local function onFrame()
+  if playCheck() then return end
   local P = interfaces.DatumProtagonist
   local v = P and P.view()
   if v and v.open then P.choose('masc') end

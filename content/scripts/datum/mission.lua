@@ -77,6 +77,7 @@ local HUD = require('domain.hud')
 local T = require('domain.teaching')
 local Tr = require('domain.truths')
 local Rs = require('domain.rescue')
+local Sp = require('domain.spoof')
 local Current = require('scripts.datum.current')
 local Content = require('domain.validate')
 local def = Current.default()
@@ -431,7 +432,17 @@ local function duelEvents(events)
 end
 
 -- C5.10: the spoof and the filter (domain/spoof.lua), missions 5 and 10, for
--- the probes; C5.11 draws them.
+-- the probes. The solution check's window (scripts/datum/check.lua, C5.11)
+-- is asked for while the check is open, once per opening and per load, and
+-- told when it is over. The window pauses the game, so this runs whatever
+-- the frame's time.
+local checkSent = false
+local function sendCheck(player)
+  local open = state.spoof ~= nil and state.spoof.checkOpen == true
+  if open == checkSent then return end
+  checkSent = open
+  player:sendEvent('DatumCheck', { missionId = state.missionId, check = Sp.check(def, state.spoof, state.difficulty) })
+end
 local function spoofEvents(events)
   if not (state and state.spoof) then return end
   for _, e in ipairs(events) do
@@ -492,6 +503,7 @@ local function onUpdate(dt)
   syncStation()
   syncPack(player)
   sendEnding(player)
+  sendCheck(player)
   if dt <= 0 then return end
   if I.DatumField then M.syncKit(state, I.DatumField.rounds(player), I.DatumField.clearedSet()) end
   local X = V.enuOf(player, def)
@@ -651,7 +663,7 @@ local function resetSync()
   seenTraps, lastX = nil, nil
   teachEvents, teachRejections, theorySent = {}, {}, nil
   raidTargets = {}
-  accountSent, finaleSent = false, false
+  accountSent, finaleSent, checkSent = false, false, false
 end
 
 -- A new mission (C1.3b): its definition, checked before play, and a fresh

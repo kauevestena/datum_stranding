@@ -63,6 +63,7 @@ local restored = nil    -- the last DatumRestored
 local frames = {}       -- the video frames seen, in order
 local subtitles = {}    -- frame id -> its subtitle as shown
 local fails = {}
+local walking = false   -- walks to and fro (C5.11)
 local panels = {}       -- the theory panels opened, in order (C5.10)
 local counts = {}       -- mission events seen, by type: how many
 
@@ -163,28 +164,85 @@ local function surveySteps()
     check('w04-spoofed', lastResult and lastResult.reason == 'SPOOFED' and hasHud('story.watchpost.spoofed')
       and not accepted.W04, 'result=' .. tostring(lastResult and lastResult.reason))
   end, function() return lastResult ~= nil and t - stepStart > 1.0 end)
-  add(12.0, nil, function()
+  -- The Surveyor walks about until the line that says how to check has
+  -- shown: standing still would open the check before it.
+  add(12.0, function() walking = true end, function()
+    walking = false
     check('spoof-lines', counts.SPOOF_HINT == 1 and hudAt('story.watchpost.hud.spoofed') > 0
       and hudAt('story.watchpost.hud.spoofed') < hudAt('story.watchpost.hud.check'),
       ('hint=%s at=%d,%d'):format(tostring(counts.SPOOF_HINT), hudAt('story.watchpost.hud.spoofed'),
         hudAt('story.watchpost.hud.check')))
   end, function() return hasHud('story.watchpost.hud.check') end)
+  add(1.0, function() go(point('W04'), B) end, function() check('walking-no-check', counts.CHECK_OPENED == nil) end)
   add(8.0, nil, function()
     local e = events.CHECK_OPENED
     check('check-open', e ~= nil and e.first == true and e.tutorial == true and panels[1] == 'SPOOFING',
       ('open=%s panels=%s'):format(tostring(e ~= nil), table.concat(panels, ',')))
   end, function() return events.CHECK_OPENED ~= nil and #panels > 0 end)
-  -- WP10: a miss, then the true peak.
+  -- C5.11: its window, after the panel, with the tutorial's steps; the
+  -- fix goes on walking away in it.
   local F = STORY.filter
-  add(1.0, function() send({ action = 'FILTER_PRESS', at = F.truePeak + F.band.easy / 2 + 0.1, t = 0.3 }) end, function()
-    check('filter-miss', lastResult and lastResult.ok == true and events.FILTER_MISSED ~= nil and events.FILTER_LOCKED == nil,
-      'result=' .. tostring(lastResult and lastResult.reason))
-  end, function() return lastResult ~= nil end)
-  add(1.0, function() send({ action = 'FILTER_PRESS', at = F.truePeak, t = 0.3 + F.retrySeconds + 0.2 }) end, function()
+  local firstOffset = nil
+  local function view() return interfaces.DatumCheck.view() end
+  add(6.0, nil, function()
+    local v = view()
+    check('check-window', v.open and v.kind == 'watchpost' and v.tutorial == true and v.line == 'check.hint'
+      and interfaces.UI.getMode() == 'Interface', ('open=%s line=%s'):format(tostring(v.open), tostring(v.line)))
+    firstOffset = v.offsetM
+    shot('check')
+  end, function() return view().open and t - stepStart > 0.5 end)
+  add(1.5, nil, function()
+    local v = view()
+    check('check-drifts', v.open and firstOffset and v.offsetM > firstOffset + 0.5,
+      ('offset=%.1f..%.1f'):format(firstOffset or -1, v.offsetM or -1))
+  end)
+  -- Esc, the real key: the check closes, the spoof goes on, and standing
+  -- still opens it again without the panel.
+  add(4.0, function() events.CHECK_OPENED = nil print('DATUM_KEY Escape') end, function()
+    check('check-esc', events.CHECK_CLOSED ~= nil and events.FILTER_LOCKED == nil and not view().open,
+      'closed=' .. tostring(events.CHECK_CLOSED ~= nil))
+  end, function() return events.CHECK_CLOSED ~= nil and not view().open end)
+  add(8.0, nil, function()
+    check('check-again', view().open and events.CHECK_OPENED ~= nil and events.CHECK_OPENED.first == false and #panels == 1,
+      'panels=' .. table.concat(panels, ','))
+  end, function() return view().open and t - stepStart > 0.5 end)
+  -- WP10: a miss, with the line off the band.
+  add(6.0, function() lastResult = nil end, function()
+    check('filter-miss', lastResult and lastResult.ok == true and events.FILTER_MISSED ~= nil and events.FILTER_LOCKED == nil
+      and view().line == 'check.missed', ('result=%s line=%s'):format(tostring(lastResult and lastResult.reason), tostring(view().line)))
+    shot('check-missed')
+  end, function()
+    local v = view()
+    if v.at and not v.missed and not v.inBand then interfaces.DatumCheck.press() end
+    return events.FILTER_MISSED ~= nil and lastResult ~= nil and view().line == 'check.missed'
+  end)
+  -- Then the true peak, with the real Space key, as a player presses it: the
+  -- key is asked for ahead of the line by the time the last one took.
+  local lead, asked, tries = 0.4, nil, 0
+  local sweepS = F.sweepSeconds
+  add(40.0, nil, function()
     local e = events.FILTER_LOCKED
-    check('filter-locked', lastResult and lastResult.ok == true and e ~= nil and e.misses == 1 and events.JAM_STARTED == nil,
-      'result=' .. tostring(lastResult and lastResult.reason))
-  end, function() return lastResult ~= nil end)
+    check('filter-locked', e ~= nil and e.misses >= 1 and events.JAM_STARTED == nil,
+      ('keys=%d lead=%.2f misses=%s'):format(tries, lead, tostring(e and e.misses)))
+    shot('check-locked')
+  end, function()
+    local v, now = view(), core.getRealTime()
+    if events.FILTER_LOCKED then return true end
+    if asked then
+      if v.pressedAt and v.pressedAt > asked then lead, asked = v.pressedAt - asked, nil
+      elseif now - asked > 4.0 then asked = nil end
+    elseif v.at and tries < 8 then
+      -- Asked for as the line, `lead` seconds from now, reaches the peak.
+      local ahead = (v.at + lead / sweepS) % 1
+      if math.abs(ahead - F.truePeak) < 0.04 then
+        tries, asked = tries + 1, now
+        print('DATUM_KEY space')
+      end
+    end
+    return false
+  end)
+  add(4.0, nil, function() check('check-closed', not view().open and interfaces.UI.getMode() == nil) end,
+    function() return not view().open end)
   add(4.0, nil, function() check('filter-line', hasHud('story.watchpost.hud.filter')) end,
     function() return hasHud('story.watchpost.hud.filter') end)
   observeSteps('W04')
@@ -312,7 +370,16 @@ end
 
 local built = false
 local debriefAt = nil
+local walked = false
 local function onFrame()
+  if walking then
+    interfaces.Controls.overrideMovementControls(true)
+    self.controls.movement, self.controls.run = core.getRealTime() % 4 < 2 and 1 or -1, false
+    walked = true
+  elseif walked then
+    self.controls.movement, walked = 0, false
+    interfaces.Controls.overrideMovementControls(false)
+  end
   -- The HUD's message line, each new key in order.
   local key = interfaces.DatumHud and interfaces.DatumHud.view().messageKey
   if key and key ~= hudLines[#hudLines] then

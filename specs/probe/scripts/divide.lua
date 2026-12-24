@@ -95,7 +95,8 @@ local function ask(label) report = nil core.sendGlobalEvent('DatumM1Ask', { labe
 local function askDuel(label) duel = nil core.sendGlobalEvent('DatumDivideAsk', { label = label }) end
 local function go(at, towards) core.sendGlobalEvent('DatumM1Teleport', { at = at, towards = towards }) end
 local function act() lastResult = nil core.sendGlobalEvent('DatumSurveyAction', {}) end
--- C5.10: Space in the solution check, the sweep at `at`, `tc` seconds into it.
+local function checkView() return interfaces.DatumCheck.view() end
+-- C5.10: a filter press sent past the window, the sweep at `at`, `tc` seconds into the check.
 local function press(at, tc)
   lastResult = nil
   core.sendGlobalEvent('DatumCommand', { action = 'FILTER_PRESS', at = at, t = tc })
@@ -288,31 +289,52 @@ local function build()
     check('d03-spoofed', lastResult and lastResult.reason == 'SPOOFED' and hasHud('story.divide.spoofed')
       and not accepted.D03, 'result=' .. tostring(lastResult and lastResult.reason))
   end, function() return lastResult ~= nil and t - stepStart > 1.0 end)
+  -- Standing still already, the Surveyor needs no line on how to check: the
+  -- check opens over the doubt's (the watchpost's probe walks to see it).
   add(12.0, nil, function()
-    check('spoof-lines', counts.SPOOF_HINT == 1 and hasHud('story.divide.hud.spoofed') and hasHud('story.divide.hud.check')
-      and hudAt('story.divide.hud.spoofed') < hudAt('story.divide.hud.check'),
-      ('hint=%s at=%d,%d'):format(tostring(counts.SPOOF_HINT), hudAt('story.divide.hud.spoofed'),
-        hudAt('story.divide.hud.check')))
-  end, function() return hasHud('story.divide.hud.check') end)
-  -- DV12: standing still opens the check, with no theory panel.
+    check('spoof-lines', counts.SPOOF_HINT == 1 and hasHud('story.divide.hud.spoofed'),
+      ('hint=%s at=%d'):format(tostring(counts.SPOOF_HINT), hudAt('story.divide.hud.spoofed')))
+  end, function() return hasHud('story.divide.hud.spoofed') end)
+  -- DV12: standing still opens the check, with no theory panel, and its
+  -- window (C5.11), without the tutorial's steps.
   add(6.0, nil, function()
     local e = events.CHECK_OPENED
     check('check-open', e ~= nil and e.first == true and e.tutorial == false and #panels == 0,
       ('open=%s panels=%s'):format(tostring(e ~= nil), table.concat(panels, ',')))
   end, function() return events.CHECK_OPENED ~= nil end)
   local F = D.filter
-  add(1.0, function() press(F.truePeak + F.band.medium / 2 + 0.1, 0.3) end, function()
+  add(4.0, nil, function()
+    local v = checkView()
+    check('check-window', v.open and v.kind == 'divide' and v.tutorial == false and v.line == 'check.hint'
+      and interfaces.UI.getMode() == 'Interface', ('open=%s kind=%s'):format(tostring(v.open), tostring(v.kind)))
+    shot('check')
+  end, function() return checkView().open and t - stepStart > 0.5 end)
+  add(1.0)
+  -- A miss: Space with the line off the band.
+  add(6.0, function() lastResult = nil end, function()
     check('filter-miss', lastResult and lastResult.ok == true and events.FILTER_MISSED ~= nil and events.FILTER_LOCKED == nil,
       'result=' .. tostring(lastResult and lastResult.reason))
-  end, function() return lastResult ~= nil end)
-  add(1.0, function() press(F.truePeak, 0.3 + F.retrySeconds - 0.2) end, function()
+  end, function()
+    local v = checkView()
+    if v.at and not v.missed and not v.inBand then interfaces.DatumCheck.press() end
+    return events.FILTER_MISSED ~= nil and lastResult ~= nil
+  end)
+  add(1.0, function() press(F.truePeak, checkView().seconds) end, function()
     check('filter-retry', lastResult and lastResult.reason == 'RETRY', 'result=' .. tostring(lastResult and lastResult.reason))
   end, function() return lastResult ~= nil end)
-  add(1.0, function() press(F.truePeak, 0.3 + F.retrySeconds + 0.2) end, function()
+  -- Space again with the line on the true peak, once it sweeps again.
+  add(10.0, nil, function()
     local e = events.FILTER_LOCKED
+    local v = checkView()
     check('filter-locked', lastResult and lastResult.ok == true and e ~= nil and e.misses == 1
-      and events.JAM_STARTED ~= nil, 'result=' .. tostring(lastResult and lastResult.reason))
-  end, function() return lastResult ~= nil end)
+      and events.JAM_STARTED ~= nil and v.locked and v.line == 'check.locked',
+      ('result=%s line=%s'):format(tostring(lastResult and lastResult.reason), tostring(v.line)))
+  end, function()
+    if checkView().inBand then interfaces.DatumCheck.press() end
+    return events.FILTER_LOCKED ~= nil and checkView().line == 'check.locked'
+  end)
+  add(4.0, nil, function() check('check-closed', not checkView().open and interfaces.UI.getMode() == nil) end,
+    function() return not checkView().open end)
   -- DV04: at once the jam, its satellites falling to none.
   add(0.6, nil, function()
     local v = hud()
@@ -353,6 +375,7 @@ local function build()
       ('active=%s at=%s line=%s'):format(tostring(k.active), fmt2(k.at), tostring(hasHud('story.divide.hud.approach'))))
   end)
   add(4.0, nil, function()
+    check('no-stale-line', not hasHud('story.divide.hud.check'))
     check('jam-lines', counts.KAUE_JAMMED == 1 and counts.DUEL_OBJECTIVE == 1 and hasHud('story.divide.hud.jammed')
       and hudAt('story.divide.hud.jammed') < hudAt('story.divide.hud.approach')
       and hudAt('story.divide.hud.approach') < hudAt('story.divide.hud.objective') and #panels == 1,

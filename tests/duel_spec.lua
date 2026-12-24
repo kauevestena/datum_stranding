@@ -113,6 +113,11 @@ describe("mission 10's duel (C5.6, domain/duel.lua)", function()
     assert.is_truthy(hint)
     assert.are.equal("story.divide.hud.spoofed", (HUD.eventMessage(hint)))
     assert.are.equal("story.divide.hud.check", (HUD.eventMessage(H.hasEvent(events, "CHECK_HINT"))))
+    -- The check open, the line on how to open it is out of date; closed with
+    -- the spoof on, it shows again (C5.11).
+    assert.are.equal("story.divide.hud.check", HUD.supersededMessage({ type = "CHECK_OPENED", spoof = "divide" }))
+    assert.is_nil(HUD.supersededMessage(hint))
+    assert.are.equal("story.divide.hud.check", (HUD.eventMessage({ type = "CHECK_CLOSED", spoof = "divide" })))
     -- Up to maxOffsetM, not beyond.
     H.run(state, def, 60, 10, { X = { X[1], X[2], X[3] }, velocityEN = { 2, 0 } })
     H.near(S.distH(M.reported(state, def, X), X), sp.maxOffsetM, 1e-6, "the most offset")

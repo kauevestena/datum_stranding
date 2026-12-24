@@ -29,8 +29,9 @@ local DUEL_MESSAGES = { JAMMED = "unfinished" }
 
 -- The spoof's events (domain/spoof.lua), missions 5 and 10:
 -- story.<kind>.hud.<name>. The start shows nothing, as a deceived receiver
--- does; a miss is the check window's own line (check.missed).
-local SPOOF_EVENTS = { SPOOF_HINT = "spoofed", CHECK_HINT = "check", FILTER_LOCKED = "filter",
+-- does; a miss is the check window's own line (check.missed). Closing the
+-- check with the spoof still on says how to open it again.
+local SPOOF_EVENTS = { SPOOF_HINT = "spoofed", CHECK_HINT = "check", CHECK_CLOSED = "check", FILTER_LOCKED = "filter",
                        SPOOFER_FOUND = "spoofer" }
 
 -- The duel's events: story.<kind>.hud.<name>; his lines are
@@ -77,6 +78,13 @@ function H.commandMessage(def, result)
   end
   if not REASONS[result.reason] then return nil end
   return "hud.reason." .. result.reason, { point = result.pointId or "", base = def.base.id }
+end
+
+-- The message a mission event makes out of date, or nil: a Surveyor already
+-- standing still opens the check before the line that says how has shown.
+function H.supersededMessage(e)
+  if e.type == "CHECK_OPENED" and e.spoof then return "story." .. e.spoof .. ".hud." .. SPOOF_EVENTS.CHECK_HINT end
+  return nil
 end
 
 -- The message for a mission event, or nil.

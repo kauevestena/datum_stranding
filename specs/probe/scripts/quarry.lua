@@ -265,17 +265,15 @@ brushSteps = function(b)
 end
 
 -- C5.10: the planted spoofer's reach (mission 5): standing on the mark until
--- the solution check opens, then Space on the true peak.
+-- the solution check opens; its window is played in onFrame (playCheck), the
+-- game paused under it.
 local Sp = require('domain.spoof')
 local function spoofSteps(id)
   add(2.0, function() go(point(id), B) end)
   add(20.0, nil, function()
     check('check-open-' .. id, events.CHECK_OPENED ~= nil, 'started=' .. tostring(events.SPOOF_STARTED ~= nil))
   end, function() return events.CHECK_OPENED ~= nil end)
-  add(2.0, function()
-    lastResult = nil
-    core.sendGlobalEvent('DatumCommand', { action = 'FILTER_PRESS', at = quarry.story.filter.truePeak, t = 0 })
-  end, function()
+  add(4.0, nil, function()
     check('filter-locked', events.FILTER_LOCKED ~= nil, 'result=' .. tostring(lastResult and lastResult.reason))
   end, function() return events.FILTER_LOCKED ~= nil end)
 end
@@ -463,7 +461,18 @@ end
 
 local built = false
 local debriefAt = nil
+-- C5.11: plays the solution check's window as Space does: a press while the
+-- line is in the true peak's band. Whether the window is open.
+local function playCheck()
+  local C = interfaces.DatumCheck
+  local v = C and C.view()
+  if not (v and v.open) then return false end
+  if v.inBand then C.press() end
+  return true
+end
+
 local function onFrame()
+  if playCheck() then return end
   if interfaces.UI.getMode() == 'Interface' and submitted then
     if not debriefAt then
       debriefAt = core.getRealTime()
