@@ -18,9 +18,34 @@ The voices sing vowels only, so no text needs translating and nothing is told th
 | `crepusculo` | The title screen | Draft, for the owner to hear |
 | `casca` | A creature pursues the Surveyor | Draft, for the owner to hear |
 | `nevoa` | In the field, outside the refuge | Draft, for the owner to hear |
-| To write | The basement; the refuge; the breach; Kauê; his last account and the credits | Once the drafts are approved |
+| To write: `porao`, `refugio`, `brecha`, `kaue`, `relato`, `creditos` | The basement; the refuge; the breach; Kauê; his last account; the credits | Once the drafts are approved |
 
-Nothing plays in the game yet. When it does, music is optional reinforcement like every sound ([feedback states](controls-and-hud.md#feedback-states)): it must never be the only sign of a creature, and it must not cover the hunch's hiss or the wing rattle.
+Music is optional reinforcement like every sound ([feedback states](controls-and-hud.md#feedback-states)): it must never be the only sign of a creature, and it must not cover the hunch's hiss or the wing rattle.
+
+## In the game
+
+The game chooses the music already (S2, [results](openmw.md#s2-the-soundtracks-cues-24-december-2026)), but no piece ships until the owner approves it. A moment whose file is missing is silent. An approved piece needs only its file, `content/music/datum/<piece>.ogg`, and its ledger row.
+
+`domain/music.lua` names the cue of each moment. The first that holds wins:
+
+| Moment | Cue | Piece |
+| --- | --- | --- |
+| The title screen, before a game | `title` | `crepusculo` |
+| The game's end | `credits` | `creditos` |
+| The basement | `basement` | `porao` |
+| Mission 10: the Surveyor kneels by Kauê | `account` | `relato` |
+| Kauê has fallen, until they kneel | silence | |
+| Kauê is there | `kaue` | `kaue` |
+| The jam, until he comes: the music goes with the satellites | silence | |
+| Mission 9: the breach, while it lasts | `breach` | `brecha` |
+| A creature pursues or attacks, and 6 s after the last gives up | `pursuit` | `casca` |
+| In the refuge | `refuge` | `refugio` |
+| Anywhere else in the field | `field` | `nevoa` |
+
+- **It tells nothing early.** Only a creature that has seen the Surveyor changes the music, not one that searches or listens, and the spoof changes nothing.
+- **Changes.** The piece before fades over 2 s, or 0.5 s into a pursuit or Kauê's coming. A restored checkpoint ends the pursuit's music at once.
+- **Repeats.** The field's and the refuge's pieces rest 45 s before they start again and the basement's 20 s; the others start again at once.
+- **Volume.** The engine's Audio options have the music's own slider. These times are prototype values, to be tuned by ear.
 
 ## Production
 

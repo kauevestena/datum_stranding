@@ -128,6 +128,8 @@
 #                     generic rigged head and a morph-target head, loaded with
 #                     their test addon; each facial group is played, frozen
 #                     and captured. Not part of the game or of CI
+#   --sound           with the sound on (S2): what the game plays goes to
+#                     <out>/sound.wav (OpenAL's file writer), no sound card
 #   --kaue DIR        capture Kauê's frame instead (C3.3b; needs xvfb): DIR
 #                     from tools/gen_kaue.py holds his bust and its addon; it
 #                     is captured straight on (kaue-frame.png, kept as
@@ -147,7 +149,7 @@ else
   engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd)
 fi
 shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; kaue=""; mission1=0; m1level=""; campaign=0; cend=0; quarry=""; qmission=quarry-03; watchpost=0; breach=0; divide=0
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; kaue=""; mission1=0; m1level=""; campaign=0; cend=0; quarry=""; qmission=quarry-03; watchpost=0; breach=0; divide=0; sound=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -176,6 +178,7 @@ while [ $# -gt 0 ]; do
     --face) face=$(cd "$2" && pwd); shift 2 ;;
     --kaue) kaue=$(cd "$2" && pwd); shift 2 ;;
     --load) load=$2; shift 2 ;;
+    --sound) sound=1; shift ;;
     *) usage ;;
   esac
 done
@@ -369,9 +372,14 @@ if [ -n "$load" ]; then
   cp "$load" "$out/load.omwsave"
   skipmenu="--load-savegame $out/load.omwsave"
 fi
+# --sound: OpenAL's own file writer in place of a sound card.
+if [ "$sound" = 1 ]; then
+  export nosound= ALSOFT_DRIVERS=wave ALSOFT_CONF="$out/alsoft.conf"
+  printf '[wave]\nfile = %s\n' "$out/sound.wav" > "$ALSOFT_CONF"
+fi
 run_engine() {
   XDG_CONFIG_HOME="$out/config" XDG_DATA_HOME="$out/data" LIBGL_ALWAYS_SOFTWARE=1 \
-    timeout -k 5 "$seconds" $netns "$engine/openmw" $skipmenu --no-sound --no-grab > "$log" 2>&1 || true
+    timeout -k 5 "$seconds" $netns "$engine/openmw" $skipmenu ${nosound---no-sound} --no-grab > "$log" 2>&1 || true
 }
 # The reference desktop: its own graphics driver and its sound, as a player has them.
 run_native() {

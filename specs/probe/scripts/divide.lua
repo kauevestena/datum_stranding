@@ -65,6 +65,7 @@ local HOUR = 7.5
 
 local t = 0
 local steps, current, stepStart = {}, 0, 0
+local cues = {}          -- the soundtrack's cues, in order (S2)
 local events = {}       -- mission events seen, by type: the last of each
 local counts = {}       -- mission events seen, by type: how many
 local spoken = {}       -- { lineId, t } of each KAUE_SPOKE
@@ -254,6 +255,9 @@ accountSteps = function()
   end, function() return mode() == 'MainMenu' and t - stepStart > 1.5 end)
   add(2.0, nil, function()
     check('title-return', mode() == 'MainMenu', 'mode=' .. tostring(mode()))
+    -- S2: the soundtrack's cues from the field on. The spoof changes nothing.
+    local seq = table.concat(cues, ' ')
+    check('music', seq:find('field none kaue none account credits$') ~= nil, 'cues=' .. seq)
   end, function() return mode() == 'MainMenu' and t - stepStart > 1.0 end)
 end
 
@@ -624,6 +628,7 @@ end
 return {
   engineHandlers = { onFrame = function() onFrame() onFrameSteps() end },
   eventHandlers = {
+    DatumMusic = function(e) cues[#cues + 1] = e.cue end,
     DatumMissionEvents = function(e)
       for _, ev in ipairs(e.events) do
         events[ev.type] = ev

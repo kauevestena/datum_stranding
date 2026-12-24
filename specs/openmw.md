@@ -1486,6 +1486,20 @@ The owner asked for Kauê to show himself a few seconds after the jam. As built 
 
 ![Kauê coming over the ridge at dawn a few seconds after the jam, and at his hold](evidence/c5/kaue-reveal.jpg)
 
+## S2 The soundtrack's cues (24 December 2026)
+
+The game's states choose the music ([the rules](soundtrack.md#in-the-game)); the pieces themselves wait for the owner. `scripts/datum/music.lua` (global) reads the campaign, the mission and the creatures four times a second and sends the cue when it changes; `scripts/datum/musicplayer.lua` plays it, for a player script in the game and a menu script at the title screen.
+
+- **The engine's own music script stops ours.** `resources/vfs-mw/scripts/omw/music/music.lua` runs in every game, plays Morrowind's `music/explore` and `music/battle` and, finding no tracks, calls `ambient.stopMusic()` on every frame. It has no interface to register other tracks. The slice's own script at the same path takes its place: later data directories win.
+- **Menu scripts have no `core.sound`**, though the API's reference lists `openmw.core` for them; `ambient` works there.
+- **Heard, not only logged.** `tools/omw_probe.sh --sound` runs the engine with its sound on and OpenAL's file writer in place of a sound card, which leaves what the game played in `<out>/sound.wav`. The first build logged every piece as started and played none.
+
+| Check | Result |
+| --- | --- |
+| `busted` | 499 passed; `tests/music_spec.lua` covers each cue, the pursuit's hold and what the music must not tell. |
+| The recordings, with the three drafts as extra data (`--sound --extra-data`) | Each 3 s window matched against the drafts: `crepusculo` at the title screen, `nevoa` in the field (quarry and divide), `casca` once an ant pursues (correlation up to 1.00); silence in the refuge, in the jam and while Kauê is there, whose pieces are not written. |
+| `--divide B101 --level medium`, `music` | The cues in order from the field on: silence at the jam, `kaue`, silence at his fall, `account`, `credits`. In CI, without sound. |
+
 ## K1 The documented keys (24 December 2026)
 
 The [default bindings](controls-and-hud.md#default-bindings-keyboard-and-mouse) did not work in a fresh profile. The watchpost's probe, the first to press Space in the field, started an occupation with it.
