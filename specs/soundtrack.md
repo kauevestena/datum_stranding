@@ -19,16 +19,16 @@ The voices sing vowels only, so no text needs translating and nothing is told th
 
 | File | Where | State |
 | --- | --- | --- |
-| `crepusculo` | The title screen | Second draft, for the owner to hear |
-| `casca` | A creature pursues the Surveyor | Second draft, for the owner to hear |
-| `nevoa` | In the field, outside the refuge | Second draft, for the owner to hear |
-| To write: `porao`, `refugio`, `brecha`, `kaue`, `relato`, `creditos` | The basement; the refuge; the breach; Kauê; his last account; the credits | Once the drafts are approved |
+| `crepusculo` | The title screen | **In the game**, approved by the owner on 24 December 2026 (second draft) |
+| `casca` | A creature pursues the Surveyor | **In the game**, approved by the owner on 24 December 2026 (second draft) |
+| `nevoa` | In the field, outside the refuge | **In the game**, approved by the owner on 24 December 2026 (second draft) |
+| To write: `porao`, `refugio`, `brecha`, `kaue`, `relato`, `creditos` | The basement; the refuge; the breach; Kauê; his last account; the credits | Asked for by the owner in the same style; each goes in once they have heard it |
 
 Music is optional reinforcement like every sound ([feedback states](controls-and-hud.md#feedback-states)): it must never be the only sign of a creature, and it must not cover the hunch's hiss or the wing rattle.
 
 ## In the game
 
-The game chooses the music already (S2, [results](openmw.md#s2-the-soundtracks-cues-24-december-2026)), but no piece ships until the owner approves it. A moment whose file is missing is silent. An approved piece needs only its file, `content/music/datum/<piece>.ogg`, and its ledger row.
+The game chooses the music (S2, [results](openmw.md#s2-the-soundtracks-cues-24-december-2026)), and no piece ships until the owner approves it. A moment whose file is missing is silent. An approved piece needs only its file, `content/music/datum/<piece>.ogg`, and its ledger row.
 
 `domain/music.lua` names the cue of each moment. The first that holds wins:
 
@@ -54,3 +54,5 @@ The game chooses the music already (S2, [results](openmw.md#s2-the-soundtracks-c
 ## Production
 
 `tools/gen_music.py` holds each piece as data and `tools/synth.py` its instruments, synthesised from nothing: no samples, no recordings, no generated audio from elsewhere, so the music is the project's own under CC-BY-4.0 like its other media. It needs numpy, and ffmpeg for the Ogg Vorbis files. The levels are set by measurement, each instrument brought to its loudness, and each piece to -16 LUFS (-20 for the field, -14.5 for combat). Measurements do not tell whether music is good: the owner's ears accept or refuse each piece.
+
+The warnings stay audible: at the engine's default volumes the hunch's hiss and the wing rattle hold at least 7 dB over `casca`'s loudest tenth in their own band (4 to 8 kHz), and 20 dB over `nevoa`'s. A new piece is measured the same way.
