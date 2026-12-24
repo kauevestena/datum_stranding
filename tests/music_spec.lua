@@ -47,6 +47,15 @@ describe("the soundtrack's cues", function()
     assert.equal("refuge", cue({ refuge = true, rescue = { started = true, ended = true } }))
   end)
 
+  it("have a file for each piece the owner has approved", function()
+    for _, id in ipairs({ "title", "field", "pursuit" }) do
+      local f = io.open("content/" .. Mu.path(id), "rb")
+      assert.is_truthy(f, id)
+      assert.equal("OggS", f:read(4))
+      f:close()
+    end
+  end)
+
   it("give every cue one piece in the game's music folder", function()
     local seen = {}
     for id, piece in pairs(Mu.PIECES) do

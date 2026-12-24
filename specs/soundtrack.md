@@ -4,9 +4,13 @@ The game's original music: dark, heavy and modal, as the owner asked (24 Decembe
 
 ## The sound
 
-- **The weight.** Down-tuned guitars, one take on each side, a driven bass, a kick and a snare, struck iron (rails, tanks and sheet from the abandoned works) and deep impacts.
-- **The place.** Where that style reaches for the Middle East, this one reaches for the Brazilian north-east: the zabumba and the maracatu's alfaias, the berimbau, the viola caipira, the rabeca, the pífano, and a wordless voice after the *aboio*, the cattle herder's call.
-- **The dark.** The Phrygian dominant (D E♭ F♯ G A B♭ C) and its neighbours, a drone under everything, low strings and a low choir.
+After hearing the first three drafts, the owner chose to bring the music closer to that model: more metal and electronics, less Brazilian folk (24 December 2026).
+
+- **The weight.** Four rhythm guitars tuned down to C and B, gated tight, a driven bass, a distorted kick, a gated snare, struck iron (rails, tanks and sheet from the abandoned works) and deep impacts.
+- **The machine.** Sequencers under a moving filter, a growling bass of detuned saws, relays ticking, risers and iron played backwards.
+- **The voices.** An overdriven lead guitar, low strings, a low choir and a wordless voice.
+- **The dark.** The Phrygian dominant (D E♭ F♯ G A B♭ C) and its neighbours, a drone under everything.
+- **The place, a colour only.** The maracatu's alfaias stand in for toms, and the berimbau's buzzing wire is heard in the combat.
 - **The theme.** “The bearing”: a semitone's rise that opens to the major third and falls back. The title states it whole; the field remembers it in fragments.
 
 The voices sing vowels only, so no text needs translating and nothing is told that the story keeps back.
@@ -15,16 +19,16 @@ The voices sing vowels only, so no text needs translating and nothing is told th
 
 | File | Where | State |
 | --- | --- | --- |
-| `crepusculo` | The title screen | Draft, for the owner to hear |
-| `casca` | A creature pursues the Surveyor | Draft, for the owner to hear |
-| `nevoa` | In the field, outside the refuge | Draft, for the owner to hear |
-| To write: `porao`, `refugio`, `brecha`, `kaue`, `relato`, `creditos` | The basement; the refuge; the breach; Kauê; his last account; the credits | Once the drafts are approved |
+| `crepusculo` | The title screen | **In the game**, approved by the owner on 24 December 2026 (second draft) |
+| `casca` | A creature pursues the Surveyor | **In the game**, approved by the owner on 24 December 2026 (second draft) |
+| `nevoa` | In the field, outside the refuge | **In the game**, approved by the owner on 24 December 2026 (second draft) |
+| To write: `porao`, `refugio`, `brecha`, `kaue`, `relato`, `creditos` | The basement; the refuge; the breach; Kauê; his last account; the credits | Asked for by the owner in the same style; each goes in once they have heard it |
 
 Music is optional reinforcement like every sound ([feedback states](controls-and-hud.md#feedback-states)): it must never be the only sign of a creature, and it must not cover the hunch's hiss or the wing rattle.
 
 ## In the game
 
-The game chooses the music already (S2, [results](openmw.md#s2-the-soundtracks-cues-24-december-2026)), but no piece ships until the owner approves it. A moment whose file is missing is silent. An approved piece needs only its file, `content/music/datum/<piece>.ogg`, and its ledger row.
+The game chooses the music (S2, [results](openmw.md#s2-the-soundtracks-cues-24-december-2026)), and no piece ships until the owner approves it. A moment whose file is missing is silent. An approved piece needs only its file, `content/music/datum/<piece>.ogg`, and its ledger row.
 
 `domain/music.lua` names the cue of each moment. The first that holds wins:
 
@@ -49,4 +53,6 @@ The game chooses the music already (S2, [results](openmw.md#s2-the-soundtracks-c
 
 ## Production
 
-`tools/gen_music.py` holds each piece as data and `tools/synth.py` its instruments, synthesised from nothing: no samples, no recordings, no generated audio from elsewhere, so the music is the project's own under CC-BY-4.0 like its other media. It needs numpy, and ffmpeg for the Ogg Vorbis files. The levels are set by measurement, each instrument brought to its loudness, and each piece to -16 LUFS (-20 for the field). Measurements do not tell whether music is good: the owner's ears accept or refuse each piece.
+`tools/gen_music.py` holds each piece as data and `tools/synth.py` its instruments, synthesised from nothing: no samples, no recordings, no generated audio from elsewhere, so the music is the project's own under CC-BY-4.0 like its other media. It needs numpy, and ffmpeg for the Ogg Vorbis files. The levels are set by measurement, each instrument brought to its loudness, and each piece to -16 LUFS (-20 for the field, -14.5 for combat). Measurements do not tell whether music is good: the owner's ears accept or refuse each piece.
+
+The warnings stay audible: at the engine's default volumes the hunch's hiss and the wing rattle hold at least 7 dB over `casca`'s loudest tenth in their own band (4 to 8 kHz), and 20 dB over `nevoa`'s. A new piece is measured the same way.
