@@ -103,6 +103,19 @@ local function bar(name, props, color, width)
   } }
 end
 
+-- The satellites the pack tracks, as one bar each along the panel's title
+-- (C5.11b): lit while tracked, out as the jam drowns them. Hidden otherwise.
+local SAT_W, SAT_H, SAT_STEP, SATS = 10, 14, 14, 9
+local function satelliteBars()
+  local items = {}
+  for i = 1, SATS do
+    items[i] = image('white', { name = 'sat' .. i, position = util.vector2((i - 1) * SAT_STEP, 0),
+      size = util.vector2(SAT_W, SAT_H), color = MUTED })
+  end
+  return { name = 'sats', props = { position = util.vector2(PANEL_W - 10 - SATS * SAT_STEP + SAT_STEP - SAT_W, 9),
+    size = util.vector2(SATS * SAT_STEP, SAT_H), visible = false }, content = ui.content(items) }
+end
+
 local root = ui.create {
   layer = LAYER,
   props = { relativeSize = util.vector2(1, 1) },
@@ -124,6 +137,7 @@ local root = ui.create {
         image('no_corrections', { name = 'icon', position = util.vector2(10, 32), size = util.vector2(26, 26) }),
         text { name = 'status', position = util.vector2(44, 34) },
         text { name = 'base', position = util.vector2(44, 62), textSize = 18, textColor = MUTED },
+        satelliteBars(),
       } },
     -- Bottom left: the drawn tool and the rounds left.
     text { name = 'weapon', relativePosition = util.vector2(0, 1), anchor = util.vector2(0, 1),
@@ -273,6 +287,7 @@ local function view()
     v.rtkStatus, v.rtkIcon = rtk.status, rtk.icon
     v.rtkText = L(rtk.key, rtk.args)
     v.rtkBase = rtk.base and L(rtk.base.key, rtk.base.args) or ''
+    v.rtkSats = rtk.satellites and rtk.satellites.n or nil
   end
   if progress then
     local shown = HUD.shownSeconds(progress.t, progress.total)
@@ -334,7 +349,8 @@ local function draw()
     dirty = true
   end
   local r = find(l, 'rtk')
-  if v.rtkText ~= last.rtkText or v.rtkBase ~= last.rtkBase or v.rtkStatus ~= last.rtkStatus then
+  if v.rtkText ~= last.rtkText or v.rtkBase ~= last.rtkBase or v.rtkStatus ~= last.rtkStatus
+    or v.rtkSats ~= last.rtkSats then
     r.props.visible = v.rtkStatus ~= nil
     if v.rtkStatus then
       find(r, 'title').props.text = L('hud.rtk.title')
@@ -343,6 +359,13 @@ local function draw()
       find(r, 'status').props.text = v.rtkText
       find(r, 'status').props.textColor = RTK_COLOR[v.rtkStatus]
       find(r, 'base').props.text = v.rtkBase
+      local sats = find(r, 'sats')
+      sats.props.visible = v.rtkSats ~= nil
+      for i = 1, SATS do
+        local lit = i <= (v.rtkSats or 0)
+        find(sats, 'sat' .. i).props.color = lit and STATE_COLOR.PROTECTED or MUTED
+        find(sats, 'sat' .. i).props.alpha = lit and 1 or 0.25
+      end
     end
     dirty = true
   end

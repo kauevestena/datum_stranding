@@ -15,7 +15,7 @@ STROKE = 0.13   # outline half-width, in icon units
 
 ICONS = ["protected", "exposed", "initializing", "no_corrections", "corrected", "marginal", "rejected",
          "accepted", "clue", "disarming", "disarmed", "chevron", "out_of_range", "obstructed", "jammed",
-         "map_pending", "map_accepted", "map_base", "map_base_off", "map_you", "map_repeater"]
+         "map_pending", "map_accepted", "map_base", "map_base_off", "map_you", "map_repeater", "map_spoofer"]
 
 
 def tex_path(name):
@@ -115,6 +115,11 @@ def shapes():
         "map_you": union(ring(0.75), lambda x, y: math.hypot(x, y) <= 0.38),
         "map_repeater": union(polyline([(0.0, -0.85), (0.0, 0.85)]), polyline([(-0.6, 0.35), (0.0, 0.85), (0.6, 0.35)]),
                               polyline([(-0.5, -0.85), (0.5, -0.85)])),
+        # The planted spoofer (C5.11b): a box under an antenna, waves either side.
+        "map_spoofer": union(inside([(-0.45, -0.85), (0.45, -0.85), (0.45, -0.25), (-0.45, -0.25)]),
+                             polyline([(0.0, -0.25), (0.0, 0.5)]),
+                             polyline([(-0.4, 0.15), (-0.62, 0.5), (-0.4, 0.85)]),
+                             polyline([(0.4, 0.15), (0.62, 0.5), (0.4, 0.85)])),
     }
 
 

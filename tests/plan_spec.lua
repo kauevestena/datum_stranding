@@ -170,6 +170,7 @@ describe("plan", function()
   it("has every string it uses in both languages", function()
     local keys = { "plan.base.CARRIED", "plan.base.INITIALIZING", "plan.base.ACTIVE", "plan.baseline", "plan.worst",
       "plan.corrections.YES", "plan.corrections.OUT_OF_RANGE", "plan.corrections.NO_BASE",
+      "plan.corrections.JAMMED", "plan.map.youJammed", "plan.map.spoofer", "plan.map.spooferOff",
       "plan.objective.setup", "plan.objective.observe", "plan.objective.submit", "hud.status.noObservations",
       "plan.pack.title", "plan.map.title", "plan.close.pack", "plan.close.map", "plan.ledger.title",
       "plan.ledger.row", "plan.ledger.pending", "plan.objectives", "plan.map.refuge", "plan.map.coverage",

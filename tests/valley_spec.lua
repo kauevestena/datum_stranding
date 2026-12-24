@@ -169,9 +169,9 @@ describe("the basement and the new game (C1.5)", function()
       n = n + 1
       assert.is_true(V.toEngine(a.enu, wp)[3] > 0, a.id .. " above the water")
     end
-    -- tools/gen_watchpost.py anchors() lists the same 47.
-    assert.are.equal(47, n)
-    for _, id in ipairs({ "B51", "W01", "W05", "D1", "D5", "hut", "terminal", "T58", "A51.1", "W52.3",
+    -- tools/gen_watchpost.py anchors() lists the same 48 (C5.11b: the planted spoofer).
+    assert.are.equal(48, n)
+    for _, id in ipairs({ "B51", "S51", "W01", "W05", "D1", "D5", "hut", "terminal", "T58", "A51.1", "W52.3",
                           "spawnNode4", "retreat3", "pathM.3" }) do
       assert.is_not_nil(seen[id], id)
     end

@@ -6,6 +6,7 @@ local M = require("domain.mission")
 local Sp = require("domain.spoof")
 local Du = require("domain.duel")
 local HUD = require("domain.hud")
+local P = require("domain.plan")
 local T = require("domain.teaching")
 local V = require("domain.validate")
 local C = require("domain.campaign")
@@ -176,6 +177,37 @@ describe("mission 5's spoof (WP09 to WP11)", function()
     -- Walking out of the reach does not end it.
     H.run(state, def, 1, 10, { X = def.base.markM })
     assert.is_true(M.spoofed(state))
+  end)
+
+  -- C5.11b: the pack page and the map, as the engine sends them the state.
+  local function plan(state, coverage)
+    return { phase = state.phase, base = state.base, observations = state.observations,
+             observationCount = state.observationCount, coverage = coverage, fix = Sp.fix(def, state.spoof) }
+  end
+
+  it("draws the player and the base line at the false position on the map and the pack page (WP09)", function()
+    local state = spoofed()
+    H.run(state, def, 2, 30, { X = W04(), velocityEN = { 0, 0 } })
+    local _, coverage = M.update(state, def, { dt = 0.01, X = W04() })
+    local p = plan(state, coverage)
+    local map = P.map(p, def, W04())
+    assert.is_true(S.distH(map.you.markM, W04()) > 1.5)
+    assert.are.same(M.reported(state, def, W04()), map.you.markM)
+    assert.are.equal("plan.map.you", map.you.key)
+    assert.is_nil(map.spoofer, "nothing says where the counterfeit comes from before the lock")
+    H.near(P.pack(p, def, coverage, W04()).baseline.args.d, coverage.d, 1e-9, "the panel's base line")
+  end)
+
+  it("marks the spoofer once the filter has locked, then as switched off (WP11)", function()
+    local state = spoofed()
+    H.beatSpoof(state, def, W04())
+    local map = P.map(plan(state), def, W04())
+    assert.are.same(W04(), { map.you.markM[1], map.you.markM[2], map.you.markM[3] })
+    assert.are.same({ id = "S51", positionM = def.story.spoofer.positionM, found = false }, map.spoofer)
+    local c = H.cmd(state, "FIND_SPOOFER")
+    c.targetId = "S51"
+    assert.is_true(M.command(state, def, c, { X = def.story.spoofer.positionM }).ok)
+    assert.is_true(P.map(plan(state), def, W04()).spoofer.found)
   end)
 
   it("shows the doubt and how to check once each, then the SPOOFING panel and the check (WP09)", function()
@@ -407,6 +439,25 @@ describe("the divide's checkpoints and loads after the jam (DV13)", function()
     local n = M.satellites(loaded, def)
     local again = assert(M.load(def, M.save(loaded)))
     assert.are.equal(n, M.satellites(again, def))
+  end)
+
+  it("draws the satellites going out, and the pack page and the map without a fix (C5.11b)", function()
+    local state = came()
+    local X = def.base.markM
+    local _, coverage = M.update(state, def, { dt = 0.01, X = X })
+    local panel = HUD.rtkPanel(state, def, coverage, M.jammed(state), M.satellites(state, def))
+    assert.are.same({ n = 0, total = def.duel.jam.satellites }, panel.satellites)
+    panel = HUD.rtkPanel(state, def, coverage, false)
+    assert.is_nil(panel.satellites)
+    local p = { phase = state.phase, base = state.base, observations = state.observations, duel = state.duel,
+                observationCount = state.observationCount, coverage = { status = "JAMMED" },
+                fix = Sp.fix(def, state.spoof) }
+    local pack = P.pack(p, def, p.coverage, X)
+    assert.are.equal("plan.corrections.JAMMED", pack.corrections.key)
+    assert.is_nil(pack.baseline)
+    local map = P.map(p, def, X)
+    assert.are.equal("plan.map.youJammed", map.you.key)
+    assert.is_nil(map.spoofer, "the divide's counterfeit is in Kauê's shield")
   end)
 
   it("brings an old save made after his coming into the jam, the spoof beaten", function()

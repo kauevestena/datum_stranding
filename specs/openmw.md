@@ -1451,6 +1451,40 @@ The [solution check's](divide.md#the-solution-check) window, so that a player ca
 | `--divide B101 --level medium` (en) | Passed locally: `check-window`, `filter-miss`, `filter-retry`, `filter-locked`, `no-stale-line`. |
 | `--campaign`, its load and `--campaign-end` (en) | Passed locally, each from the last one's save: `watchpost-check`, `watchpost-filter`, `check-open`, `filter-locked`, `came`, to the title screen. |
 
+## C5.11b The spoof and the jam on the pack and the map (24 December 2026)
+
+What the player reads while the [spoof](watchpost.md#the-planted-spoofer) and the [jam](divide.md#kauê-and-the-duel) last, beyond the check's window: the map, the satellite count and the spoofer itself.
+
+- **The map.** `Sp.fix` gives the position the pack reports, and `P.map` puts the player there: walking off the mark while spoofed, back on it once the filter locks, and at the IMU's estimate, labelled so, once jammed. The corrections line of the pack status reads “No corrections: every signal is jammed”.
+- **The spoofer's mark.** Once the filter has locked at the watchpost, the map marks S51 in red as “Counterfeit” / “Sinal falso”; found, it is grey, “Spoofer, off” / “Falsificador desligado”.
+- **The satellites.** Nine bars on the RTK panel's title row while jammed, going out with the count. The unlit bars were first drawn too dark to see on the panel; the captures showed it.
+- **The spoofer.** `ds_wp_spoofer` (`tools/gen_watchpost.py`): a small box with a flat antenna on a short mast, turned towards W04, wired to a battery, within seven shrubs open on W04's side.
+- **The base range label** on the map now goes left of the boundary when the map ends too soon on its right: on the divide it ran over the objectives.
+- **Kauê's coming**, found here and not fixed: at `duel.entryM` he cannot be made out from D03, 110 m away, though nothing on the ground hides him, and he walks all of `duel.approachM` before he turns to a Surveyor who waits there. It is [C5.12](roadmap.md#campaign-after-the-slice).
+
+| Check | Result |
+| --- | --- |
+| `busted` | 493 passed. |
+| `--watchpost B51`, Easy (en and pt-BR) | Passed locally: `map-spoofed` (5.2 m off the mark), `map-locked` (0.0 m, S51 marked), `spoofer-found`, `map-found`. |
+| `--divide B101 --level medium` (en and pt-BR) | Passed locally: `map-spoofed`, `rtk-jammed` (the bars with the count), `no-satellites`. |
+
+![The map while spoofed and once the filter has locked, the planted spoofer in its shrubs, and the satellites going out on the divide](evidence/c5/spoof-map.jpg)
+
+## K1 The documented keys (24 December 2026)
+
+The [default bindings](controls-and-hud.md#default-bindings-keyboard-and-mouse) did not work in a fresh profile. The watchpost's probe, the first to press Space in the field, started an occupation with it.
+
+- **The fault.** OpenMW's defaults are Activate on Space and Jump on E, and the game reads those two actions as the survey action and the dodge: Space surveyed and E dodged, against every text and the package's README. The weapon keys 1, 2 and X did nothing at all: the engine's quick keys are empty until filled from its inventory window, which the game never shows, so only the engine's own F drew the facão or the pistol, and only once equipped. The probes never saw it: they activate the engine's triggers, send the commands and equip the weapons from scripts, and press few keys.
+- **The bindings.** `tools/input_v3.xml` is the file the engine writes for its defaults, with E and Space exchanged. The package carries it and `play.sh` copies it into a profile that has none; it never replaces the player's own. The probes start from the same file.
+- **The weapons.** `scripts/datum/weapons.lua` draws the facão (1) and the pistol with its rounds (2), and stows or draws again (X), with three triggers bound as the map's and the pack's are. They do nothing over a window, where 1 and 2 choose the surveyor and the base.
+- **The probe.** The watchpost's presses the real keys at its start, in a fresh profile: 1, 2, X three times, Space for the dodge, and E to install the base.
+
+| Check | Result |
+| --- | --- |
+| `--watchpost B51`, Easy (en and pt-BR) | Passed locally: `key-facao`, `key-pistol`, `key-stow`, `key-unstow`, `key-stow-again`, `key-dodge`, `install`. |
+| `--watchpost B51 --level medium` and the default probe (en) | Passed locally from the new binding file; neither presses these keys. |
+| `play.sh` | A fresh profile gets the file; a profile with its own keeps it. |
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

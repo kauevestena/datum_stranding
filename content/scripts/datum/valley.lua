@@ -69,6 +69,7 @@ function V.anchors(def)
     for _, c in ipairs(def.story.crew) do add(c.id, c.positionM) end
     add('hut', def.story.hutM)
     add('terminal', def.story.terminalM)
+    if def.story.spoofer then add(def.story.spoofer.id, def.story.spoofer.positionM) end
   end
   -- A truth mission's sites (mission 6): the outsiders' fence, houses and shelter.
   if def.truths then

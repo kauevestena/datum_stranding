@@ -17,7 +17,9 @@
 -- - WP10 (C5.10): a press off the true peak misses, one on it locks the
 --   filter and the HUD says so; W04 then accepted. (C5.11 draws the check.)
 -- - WP11 (C5.10): E on the spoofer after the lock finds it, its line on the
---   HUD. (C5.11 puts its prop and map mark in the world.)
+--   HUD. C5.11b: the map shows the Surveyor off their true position while
+--   spoofed and at it once locked, with the spoofer's mark; the survey
+--   action E finds the box by its prop, and its mark reads switched off.
 -- - The rest of the fence, W03 to W05; the report refused before the video
 --   (STORY_UNFINISHED).
 -- - WP03: over the crest, the crew sighted within 15 m; the terminal with
@@ -64,6 +66,7 @@ local frames = {}       -- the video frames seen, in order
 local subtitles = {}    -- frame id -> its subtitle as shown
 local fails = {}
 local walking = false   -- walks to and fro (C5.11)
+local dodges, dodging = 0, false   -- dodges started; one under way
 local panels = {}       -- the theory panels opened, in order (C5.10)
 local counts = {}       -- mission events seen, by type: how many
 
@@ -92,6 +95,20 @@ local function hudAt(key) for i, k in ipairs(hudLines) do if k == key then retur
 
 local function add(dur, start, finish, until_)
   steps[#steps + 1] = { dur = dur, start = start, finish = finish, until_ = until_ }
+end
+
+local function dist2(a, b) return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) end
+-- C5.11b: the map (M) over the paused game, checked and captured, then closed.
+local function here() return V.enuOf(self, wp) end
+local function mapStep(name, ok)
+  add(1.5, function() interfaces.UI.addMode('Interface', { windows = { 'Map' } }) end, function()
+    local v = interfaces.DatumPlan.view()
+    local you = v.you.markM
+    check(name, v.showing == 'map' and ok(v, dist2(you, here())), ('showing=%s off=%.1f you=%s spoofer=%s'):format(
+      tostring(v.showing), dist2(you, here()), v.youText, v.spoofer and v.spoofer.id .. ':' .. tostring(v.spoofer.found) or '-'))
+    shot(name)
+  end)
+  add(1.0, nil, function() interfaces.UI.removeMode('Interface') end)
 end
 
 local function observeSteps(id)
@@ -138,10 +155,29 @@ local function surveySteps()
       ('found=%s checkpoint=%s'):format(tostring(r.story and r.story.found), tostring(r.checkpoint)))
     shot('spawn')
   end)
+  -- The documented keys, pressed for real in a fresh profile
+  -- (specs/controls-and-hud.md): the weapons, the dodge, then E at the base.
+  local function weapon() return interfaces.DatumHud.view().weaponKey end
+  local function keyStep(label, key, want)
+    add(4.0, function() print('DATUM_KEY ' .. key) end, function()
+      check('key-' .. label, weapon() == want, 'weapon=' .. tostring(weapon()))
+    end, function() return weapon() == want end)
+    add(0.6)
+  end
+  keyStep('facao', '1', 'hud.weapon.facao')
+  keyStep('pistol', '2', 'hud.weapon.pistol')
+  keyStep('stow', 'x', 'hud.weapon.stowed')
+  keyStep('unstow', 'x', 'hud.weapon.pistol')
+  keyStep('stow-again', 'x', 'hud.weapon.stowed')
+  -- Over before the next step: the rest of a dodge carries the Surveyor off the base mark.
+  add(4.0, function() lastResult = nil print('DATUM_KEY space') end, function()
+    check('key-dodge', dodges == 1 and lastResult == nil, ('dodges=%d'):format(dodges))
+  end, function() return dodges > 0 and not dodging end)
   add(2.0, function() go(B, point('W01')) end)
-  add(2.0, function() act() end, function()
-    check('install', events.BASE_DEPLOYED ~= nil, 'result=' .. tostring(lastResult and lastResult.reason))
-  end)
+  add(4.0, function() lastResult = nil print('DATUM_KEY e') end, function()
+    check('install', events.BASE_DEPLOYED ~= nil and dodges == 1,
+      ('result=%s dodges=%d off=%.2f'):format(tostring(lastResult and lastResult.reason), dodges, dist2(here(), B)))
+  end, function() return events.BASE_DEPLOYED ~= nil end)
   add(wp.base.setupSeconds + 1.0, nil, function() check('active', events.BASE_ACTIVE ~= nil) end,
     function() return events.BASE_ACTIVE ~= nil end)
   -- WP02: WEST_FENCE the moment W01 and W02 are both accepted.
@@ -173,6 +209,7 @@ local function surveySteps()
       ('hint=%s at=%d,%d'):format(tostring(counts.SPOOF_HINT), hudAt('story.watchpost.hud.spoofed'),
         hudAt('story.watchpost.hud.check')))
   end, function() return hasHud('story.watchpost.hud.check') end)
+  mapStep('map-spoofed', function(v, off) return off > 3.0 and v.youText == L('plan.map.you') and v.spoofer == nil end)
   add(1.0, function() go(point('W04'), B) end, function() check('walking-no-check', counts.CHECK_OPENED == nil) end)
   add(8.0, nil, function()
     local e = events.CHECK_OPENED
@@ -250,16 +287,28 @@ local function surveySteps()
     function() return hasHud('story.watchpost.hud.filter') end)
   observeSteps('W04')
   -- WP11: the spoofer, found after the lock.
-  add(2.0, function() go(STORY.spoofer.positionM, point('W04')) end)
-  add(2.0, function() send({ action = 'FIND_SPOOFER', targetId = STORY.spoofer.id }) end, function()
+  mapStep('map-locked', function(v, off) return off < 0.5 and v.spoofer and v.spoofer.found == false end)
+  -- Two metres from the box, on the side its shrubs leave open, turned aside
+  -- from it so the figure does not hide it from the camera.
+  add(2.5, function()
+    local s, w = STORY.spoofer.positionM, point('W04')
+    local d = dist2(s, w)
+    local ux, uy = (w[1] - s[1]) / d, (w[2] - s[2]) / d
+    local at = { s[1] + ux * 2, s[2] + uy * 2, s[3] }
+    local c, k = math.cos(math.rad(35)), math.sin(math.rad(35))
+    go(at, { at[1] - (ux * c - uy * k) * 5, at[2] - (ux * k + uy * c) * 5, s[3] })
+  end, function() shot('spoofer') end)
+  add(2.0)   -- the capture, before E
+  add(2.0, function() act() end, function()
     local e = events.SPOOFER_FOUND
-    check('spoofer-found', lastResult and lastResult.ok == true and e ~= nil and e.loreId == STORY.spoofer.loreId,
+    check('spoofer-found', lastResult and lastResult.ok == true and lastResult.action == 'FIND_SPOOFER' and e ~= nil and e.loreId == STORY.spoofer.loreId,
       'result=' .. tostring(lastResult and lastResult.reason))
   end, function() return lastResult ~= nil end)
   add(4.0, nil, function()
     check('spoofer-line', hasHud('story.watchpost.hud.spoofer') and counts.SPOOF_STARTED == 1 and #panels == 1,
       ('starts=%s panels=%s'):format(tostring(counts.SPOOF_STARTED), table.concat(panels, ',')))
   end, function() return hasHud('story.watchpost.hud.spoofer') end)
+  mapStep('map-found', function(v, off) return off < 0.5 and v.spoofer and v.spoofer.found == true end)
   observeSteps('W05')
   -- The report waits for the video.
   add(2.0, function() go(B, point('W01')) end)
@@ -458,6 +507,10 @@ return {
       end
     end,
     DatumCommandResult = function(r) lastResult = r end,
+    DatumDodge = function(e)
+      dodging = e.phase == 'start'
+      if dodging then dodges = dodges + 1 end
+    end,
     DatumMissionSet = function(e) missionSet = e.missionId end,
     DatumM1Report = function(r) report = r end,
     DatumRestored = function(e) if e.checkpoint then restored = e end end,

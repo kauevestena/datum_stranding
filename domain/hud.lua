@@ -178,6 +178,8 @@ function H.rtkPanel(state, def, coverage, jammed, satellites)
   if jammed and satellites ~= nil then
     panel.base = satellites > 0 and { key = "hud.rtk.satellites", args = { n = satellites } }
       or { key = "hud.rtk.noSatellites", args = {} }
+    -- One bar per satellite, lit while it is tracked.
+    panel.satellites = { n = satellites, total = def.duel.jam.satellites }
   elseif status == "NO_BASE" then
     panel.base = { key = "hud.rtk.noBase", args = {} }
   elseif status == "OUT_OF_RANGE" then

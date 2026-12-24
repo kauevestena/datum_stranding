@@ -74,9 +74,15 @@ CREW_PROP = "ds_wp_crew_{id}"
 CREW_NAME = "Watchpost crew"
 TERMINAL_PROP = "ds_wp_terminal"
 TERMINAL_NAME = "Field terminal"
+# The planted spoofer (specs/watchpost.md#the-planted-spoofer), a static: E
+# finds it by where it stands (domain/spoof.lua), and with no tooltip nothing
+# gives it away before the filter locks. Shrubs hide it, but for the side
+# facing the mark it was planted against.
+SPOOFER_PROP = "ds_wp_spoofer"
+SPOOFER_SHRUBS, SPOOFER_SHRUB_M = 7, 1.7
 
 # The watchpost's own statics (their meshes are built here).
-STATICS = ("ds_watchpost_hut",)
+STATICS = ("ds_watchpost_hut", SPOOFER_PROP)
 
 
 class Watchpost:
@@ -338,6 +344,7 @@ class Watchpost:
         e, n, yaw = self.hut()
         out.append(("ds_watchpost_hut", [e, n, st["hutM"][2]], yaw, 1.0))
         out.append((TERMINAL_PROP, st["terminalM"], yaw, 1.0))
+        out += self._spoofer()
         # The crew where they fell, heads toward the hut, as if they ran for it.
         for k, c in enumerate(st["crew"]):
             p = c["positionM"]
@@ -351,6 +358,20 @@ class Watchpost:
         out += self._scrub()
         out += self._scatter()
         return [(pid, (float(p[0]), float(p[1]), float(p[2])), yaw, scale) for pid, p, yaw, scale in out]
+
+    def _spoofer(self):
+        """The planted spoofer, its antenna toward the nearest mark, in its shrubs."""
+        s = self.fx["story"]["spoofer"]["positionM"]
+        mark = min((p["markM"] for p in self.fx["points"]), key=lambda m: (m[0] - s[0]) ** 2 + (m[1] - s[1]) ** 2)
+        facing = _bearing(s, mark)
+        out = [(SPOOFER_PROP, s, facing, 1.0)]
+        for k in range(SPOOFER_SHRUBS):
+            a = (facing + 360.0 * (k + 1) / (SPOOFER_SHRUBS + 1)) * mk.PI / 180.0
+            r = SPOOFER_SHRUB_M * (0.85 + 0.4 * hash01(k, 51, SEED))
+            e, n = s[0] + r * mk.dsin(a), s[1] + r * mk.dcos(a)
+            out.append(("ds_shrub", [e, n, self.ground_m(e, n) - 0.1], round(hash01(k, 52, SEED) * 360.0, 1),
+                        round(0.8 + 0.3 * hash01(k, 53, SEED), 3)))
+        return out
 
     def _keep_clear(self, e, n, margin=3.0):
         """True where a prop would block a mark, a pad, the track or a patrol's walk."""
@@ -536,6 +557,7 @@ def anchors(fx):
     out += [(p["id"], p["markM"], 3.5) for p in fx["points"]]
     out += [(c["id"], c["positionM"], 2.5) for c in st["crew"]]
     out += [("hut", st["hutM"], HUT_PAD_M), ("terminal", st["terminalM"], 0.5)]
+    out.append((st["spoofer"]["id"], st["spoofer"]["positionM"], 2.5))
     out += [(t["id"], t["centerM"], 3.0) for t in lay["trapSites"]]
     for p in lay["patrols"]:
         out += [(f"{p['id']}.{k + 1}", node, 3.0) for k, node in enumerate(p["nodesM"])]
@@ -625,7 +647,25 @@ def field_terminal():
     return m
 
 
-MESHES = {"ds_watchpost_hut": watchpost_hut, "ds_wp_body": crew_body, TERMINAL_PROP: field_terminal}
+def planted_spoofer():
+    """The planted spoofer: a small box on the ground, its flat antenna on a
+    short mast tilted toward local +Y, a cable running to a battery behind it."""
+    m = mk.Mesh()
+    m.box("paint", (-0.2, -0.13, 0.0), (0.2, 0.13, 0.24), tile=0.4)                         # box
+    m.box("rust", (-0.21, -0.14, 0.24), (0.21, 0.14, 0.26), tile=0.4, collide=False)        # its lid
+    m.box("ribbon", (0.12, 0.131, 0.16), (0.15, 0.135, 0.19), collide=False)                # a lamp, lit
+    m.cylinder("concrete", 0.015, 0.26, 0.85, segments=6, collide=False)                    # mast
+    head = mk.Transform(at=(0.0, 0.0, 0.85), tilt=-20.0)
+    m.box("concrete", (-0.14, -0.015, -0.1), (0.14, 0.015, 0.1), head, tile=0.3, collide=False)  # flat antenna
+    m.box("rust", (-0.16, -0.62, 0.0), (0.16, -0.36, 0.2), tile=0.4)                        # battery
+    m.cylinder("brass", 0.02, 0.2, 0.23, mk.Transform(at=(-0.08, -0.49, 0.0)), segments=6, collide=False)
+    m.cylinder("brass", 0.02, 0.2, 0.23, mk.Transform(at=(0.08, -0.49, 0.0)), segments=6, collide=False)
+    m.box("deadwood", (0.07, -0.49, 0.225), (0.09, -0.13, 0.245), collide=False)            # cable
+    return m
+
+
+MESHES = {"ds_watchpost_hut": watchpost_hut, "ds_wp_body": crew_body, TERMINAL_PROP: field_terminal,
+          SPOOFER_PROP: planted_spoofer}
 
 
 def model_path(model_id):
