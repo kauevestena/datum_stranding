@@ -12,6 +12,7 @@ After hearing the first three drafts, the owner chose to bring the music closer 
 - **The dark.** The Phrygian dominant (D E♭ F♯ G A B♭ C) and its neighbours, a drone under everything.
 - **The place, a colour only.** The maracatu's alfaias stand in for toms, and the berimbau's buzzing wire is heard in the combat.
 - **The theme.** “The bearing”: a semitone's rise that opens to the major third and falls back. The title states it whole; the field remembers it in fragments.
+- **Kauê's theme.** “The bearing” turned upside down: it falls where the other rises. The two are written to sound together, and do for the first time in the duel, then in his account and at the end.
 
 The voices sing vowels only, so no text needs translating and nothing is told that the story keeps back.
 
@@ -22,7 +23,12 @@ The voices sing vowels only, so no text needs translating and nothing is told th
 | `crepusculo` | The title screen | **In the game**, approved by the owner on 24 December 2026 (second draft, with the first as its other version) |
 | `casca` | A creature pursues the Surveyor | **In the game**, approved by the owner on 24 December 2026 (second draft, with the first as its other version) |
 | `nevoa` | In the field, outside the refuge | **In the game**, approved by the owner on 24 December 2026 (second draft, with the first as its other version) |
-| To write: `porao`, `refugio`, `brecha`, `kaue`, `relato`, `creditos` | The basement; the refuge; the breach; Kauê; his last account; the credits | Asked for by the owner in the same style; each goes in once they have heard it |
+| `refugio` | The refuge | Draft, for the owner to hear |
+| `porao` | The White Dovers' basement | Draft, for the owner to hear |
+| `brecha` | Mission 9, while the breach lasts | Draft, for the owner to hear |
+| `kaue` | Mission 10, while Kauê is there | Draft, for the owner to hear |
+| `relato` | His last account | Draft, for the owner to hear |
+| `creditos` | The end | Draft, for the owner to hear |
 
 Music is optional reinforcement like every sound ([feedback states](controls-and-hud.md#feedback-states)): it must never be the only sign of a creature, and it must not cover the hunch's hiss or the wing rattle.
 
