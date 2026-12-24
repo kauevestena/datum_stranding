@@ -34,6 +34,60 @@ local function press(state, def, at, t)
   return M.command(state, def, c, { X = def.base.markM })
 end
 
+describe("the solution check's window (C5.11)", function()
+  local function opened(def, X, before)
+    local state = H.surveying(def, { difficulty = "medium" })
+    for _, id in ipairs(before or {}) do H.observe(state, def, id) end
+    local cfg = (def.story and def.story.spoof) and def.story or def.duel
+    H.run(state, def, cfg.spoof.hintSeconds + cfg.spoof.stillSeconds + 0.5, 30, { X = X, velocityEN = { 0, 0 } })
+    return state
+  end
+
+  it("draws nothing until the check opens, then the fix, the signals and the band by level", function()
+    local def = watchpost()
+    local state = H.surveying(def, { difficulty = "medium" })
+    assert.is_nil(Sp.check(def, state.spoof, "medium"))
+    state = opened(def, H.point(def, "W04").markM)
+    local v = Sp.check(def, state.spoof, "medium")
+    assert.are.same({ "watchpost", true, 0.24, 9, 20 }, { v.kind, v.tutorial, v.band, v.satellites, v.maxOffsetM })
+    H.near(v.offsetM, state.spoof.offsetM, 1e-9, "offset")
+    assert.is_true(v.offsetM > 0)
+    local d = divide()
+    state = opened(d, H.point(d, "D02").markM, { "D01", "D02" })
+    v = Sp.check(d, state.spoof, "survival")
+    assert.are.same({ "divide", false, 0.08, 9, 35 }, { v.kind, v.tutorial, v.band, v.satellites, v.maxOffsetM })
+  end)
+
+  it("sweeps the scale in sweepSeconds, over and over", function()
+    local def = watchpost()
+    H.near(Sp.sweepAt(def, 0), 0, 1e-9)
+    H.near(Sp.sweepAt(def, 1.5), 0.5, 1e-9)
+    H.near(Sp.sweepAt(def, 3.0 + 0.75), 0.25, 1e-9)
+  end)
+
+  it("shows two peaks, the counterfeit's taller and never in the filter's band", function()
+    for _, def in ipairs({ watchpost(), divide() }) do
+      local f, false_ = Sp.config(def).filter, Sp.falsePeak(def)
+      assert.is_true(false_ > 0.1 and false_ < 0.9)
+      assert.is_true(Sp.correlation(def, false_) > Sp.correlation(def, f.truePeak))
+      assert.is_true(Sp.correlation(def, f.truePeak) > 0.5)
+      assert.is_true(Sp.correlation(def, (false_ + f.truePeak) / 2) < 0.05)
+      for _, band in pairs(f.band) do assert.is_true(math.abs(false_ - f.truePeak) > band / 2) end
+    end
+  end)
+
+  it("a save with a miss in it does not hold the next check's presses", function()
+    local def = watchpost()
+    local state = opened(def, H.point(def, "W04").markM)
+    assert.is_true(press(state, def, 0.1, 50).ok)
+    assert.are.equal("RETRY", press(state, def, 0.62, 0.5).reason)
+    local loaded = M.load(def, M.save(state))
+    assert.is_true(loaded.spoof.checkOpen)
+    assert.is_true(press(loaded, def, 0.62, 0.5).ok)
+    assert.is_true(loaded.spoof.locked)
+  end)
+end)
+
 describe("mission 5's planted spoofer (data)", function()
   local def
   before_each(function() def = watchpost() end)

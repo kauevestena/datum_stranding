@@ -1425,7 +1425,7 @@ The kit is millimetric ([Q32](open-questions.md#decided)): the [survey model](su
 
 ## C5.10 The spoof and the jam in the domain (21 December 2026)
 
-The spoof, the anti-spoofing filter and the jam are in the definitions and the domain, for [the watchpost's planted spoofer](watchpost.md#the-planted-spoofer) (mission 5) and [Kauê's shield](divide.md#kauê-and-the-duel) (mission 10), on one module, `domain/spoof.lua`. The engine sends them on and the probes drive them by commands; C5.11 draws them (the check's window, the false position on the panel and the map, the spoofer's prop).
+The spoof, the anti-spoofing filter and the jam are in the definitions and the domain, for [the watchpost's planted spoofer](watchpost.md#the-planted-spoofer) (mission 5) and [Kauê's shield](divide.md#kauê-and-the-duel) (mission 10), on one module, `domain/spoof.lua`. The engine sends them on and the probes drive them by commands; [C5.11a](#c511a-the-solution-check-24-december-2026) draws the check's window, C5.11b the false position on the map and the spoofer's prop.
 
 - **Definitions.** `watchpost-05.json` gains `story.spoofer` (S51 at 186, 52, 6.5, reach 45 m, lore `PLANTED_SPOOFER`), `story.spoof`, `story.filter` and `teaching` with the SPOOFING panel. `divide-10.json` gains `duel.spoof`, `duel.filter`, `duel.jam` (9 satellites over 3 s) and `revealSeconds`, and `teaching` with the JAMMING panel; `jamRadiusM` is gone. The values are the specs' (Q31's defaults); each spoof's bearing (300° on the ridge, 96° towards the valley) and true peak (0.62 and 0.38 of the sweep) are prototype values of the definitions, not of the specs.
 - **Validation.** The spoof's drift, hint and standing still, and the filter's sweep, retry, true peak and bands, each band within the sweep on every level; the spoofer's reach takes in a mark and not the base mark, and its id and lore are its own; the jam's satellites and lesson and `revealSeconds`. Kauê's way in lies beyond his voice's reach of the base (it was beyond the jam's radius). `teaching.nearBaseM` is needed only by a `NEAR_BASE` panel.
@@ -1434,6 +1434,22 @@ The spoof, the anti-spoofing filter and the jam are in the definitions and the d
 - **Tests.** `tests/spoof_spec.lua` (WP09 to WP11, DV13 and the loads), and `tests/duel_spec.lua` and `tests/divide_spec.lua` for DV03, DV04, DV11 and DV12 with the new flow. `H.beatSpoof` and `H.observeThrough` play the spoof out where a test only needs the marks. DV04's “an occupation interrupted” cannot happen in play, since the spoof refuses every observation until the lock: the domain test starts one by hand.
 - **The engine.** `mission.lua` forwards a command's `at` and `t`, passes the satellites to the RTK panel (its change signature includes the count) and logs the spoof's events (`DATUM_SPOOF`).
 - **The probes.** The divide's (`--divide B101`) and the watchpost's (`--watchpost B51`) drive the spoof, the check and the filter by commands and record the theory panels as they open (DV11, DV12, DV04, DV03 in order; WP09 to WP11). The watchpost on Medium, the campaign and the campaign's end beat the spoof where it starts.
+
+## C5.11a The solution check (24 December 2026)
+
+The [solution check's](divide.md#the-solution-check) window, so that a player can lock the anti-spoofing filter in missions 5 and 10. Since C5.10 the spoof ran in the game, but only the probes sent the filter's press: W04 and D03 stayed refused for good, and Kauê never came. The probes had passed all the same, because they sent the press past the player's keys; the watchpost's now presses the real ones.
+
+- **The window.** `scripts/datum/check.lua` opens over the paused game when the mission says the check is open (`DatumCheck`, sent once per opening and per load), after the SPOOFING panel when that is due. It draws the fix walking away from the mark, one bar per satellite over the strongest an open sky gives, and the correlation with the level's band and the line sweeping across it on the real clock. At the watchpost each part has its numbered step. Space sends `FILTER_PRESS` with where the line is; a miss says so and the line waits for the retry time; the lock shows for a second and the window closes. Esc sends `CHECK_CLOSED`, and standing still opens the check again. [Captures](evidence/c5/solution-check.jpg): the watchpost's check in pt-BR, a miss and the lock, and the divide's in English.
+- **Its rules** are `domain/spoof.lua`'s: `Sp.check` (what the window draws), `Sp.sweepAt` (the line) and `Sp.correlation` (the counterfeit's tall peak, 0.28 of the scale from the true one, outside every level's band). A load clears the last miss, since the window's clock starts again.
+- **The hint.** A Surveyor already standing still opens the check before “Stand still to check the solution” has shown, and the line then came up after the filter had locked, holding Kauê's lines back. The HUD now drops it when the check opens (`HUD.supersededMessage`), and shows it again when Esc closes the check.
+- **The probes.** The watchpost's walks to and fro until the hint has shown, closes the check with the Esc key, misses once, and locks the filter with the Space key, asked for ahead of the line. The divide's stands still, misses, tries again too soon (`RETRY`) and locks, all through the window. The watchpost on Medium, the campaign and its end play the window where it opens.
+
+| Check | Result |
+| --- | --- |
+| `busted` | 490 passed. |
+| `--watchpost B51`, Easy (pt-BR) and Medium (en) | Passed locally: `check-window`, `check-drifts`, `check-esc`, `check-again`, `filter-miss`, `filter-locked keys=1`, `check-closed`. |
+| `--divide B101 --level medium` (en) | Passed locally: `check-window`, `filter-miss`, `filter-retry`, `filter-locked`, `no-stale-line`. |
+| `--campaign`, its load and `--campaign-end` (en) | Passed locally, each from the last one's save: `watchpost-check`, `watchpost-filter`, `check-open`, `filter-locked`, `came`, to the title screen. |
 
 ## Candidate interfaces and required proofs
 

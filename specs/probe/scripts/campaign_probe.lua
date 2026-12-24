@@ -395,16 +395,13 @@ local function loadSteps()
   add(watchpost.base.setupSeconds + 2.0, nil, function() check('watchpost-active', events.BASE_ACTIVE ~= nil) end)
   for _, p in ipairs(watchpost.points) do
     -- C5.10: the planted spoofer's reach takes in W04: stand on it until
-    -- the solution check opens (its SPOOFING panel closed), then Space on
-    -- the true peak.
+    -- the solution check opens (its SPOOFING panel closed); its window is
+    -- played in onFrame (playCheck), the game paused under it.
     if Sp.withinReach(watchpost, p.markM) then
       add(2.0, function() go(p.markM, WB) end)
       add(20.0, nil, function() check('watchpost-check', events.CHECK_OPENED == true) end,
-        function() return events.CHECK_OPENED == true and interfaces.UI.getMode() == nil end)
-      add(2.0, function()
-        lastResult = nil
-        core.sendGlobalEvent('DatumCommand', { action = 'FILTER_PRESS', at = watchpost.story.filter.truePeak, t = 0 })
-      end, function() check('watchpost-filter', events.FILTER_LOCKED == true) end,
+        function() return events.CHECK_OPENED == true end)
+      add(4.0, nil, function() check('watchpost-filter', events.FILTER_LOCKED == true) end,
         function() return events.FILTER_LOCKED == true end)
     end
     add(2.0, function() go(p.markM, WB) end)
@@ -725,9 +722,20 @@ local function build()
 end
 
 local journalOpen, debriefAt = nil, nil
+-- C5.11: plays the solution check's window as Space does: a press while the
+-- line is in the true peak's band. Whether the window is open.
+local function playCheck()
+  local C = interfaces.DatumCheck
+  local v = C and C.view()
+  if not (v and v.open) then return false end
+  if v.inBand then C.press() end
+  return true
+end
+
 local function onFrame()
   -- C5.9: the campaign's end probe drives the run when it is loaded.
   if interfaces.DatumCampaignEnd then return end
+  if playCheck() then return end
   -- C3.4: the watchpost's video plays to its end (the game paused), then
   -- is closed as Space closes it.
   local VV = interfaces.DatumVideo and interfaces.DatumVideo.view()

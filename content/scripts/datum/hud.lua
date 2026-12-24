@@ -206,6 +206,15 @@ local function showEvent(key, args)
   show(key, args)
 end
 
+-- A line out of date (C5.11), on screen or waiting, is dropped.
+local function drop(key)
+  if not key then return end
+  if message.key == key then message.left = 0 end
+  for i = #storyQueue, 1, -1 do
+    if storyQueue[i].key == key then table.remove(storyQueue, i) end
+  end
+end
+
 local function enu() return V.enuOf(self, def) end
 
 -- The tool in hand, if a weapon is drawn: 'facao', 'pistol' or nil.
@@ -399,7 +408,10 @@ return {
   eventHandlers = {
     DatumMissionSet = function(e) def = Current.load(e.missionId, e.baseId) or def storyQueue = {} end,
     DatumMissionEvents = function(e)
-      for _, ev in ipairs(e.events) do showEvent(HUD.eventMessage(ev)) end
+      for _, ev in ipairs(e.events) do
+        drop(HUD.supersededMessage(ev))
+        showEvent(HUD.eventMessage(ev))
+      end
     end,
     DatumCommandResult = function(r) show(HUD.commandMessage(def, r)) end,
     DatumHudProgress = function(e) progress = e.bar end,

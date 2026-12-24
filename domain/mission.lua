@@ -916,6 +916,9 @@ function M.load(def, data)
       end
     end
   end
+  -- The check's window opens again from its first sweep: a miss before the
+  -- save does not hold it.
+  if state.spoof then state.spoof.missAt = nil end
   local du = state.duel
   if du and du.came and du.jamStarted == nil then
     du.spoofed, du.jamStarted, du.jamClock, du.jamSeen, du.revealClock = true, true, def.duel.jam.lessonSeconds, true, 0
