@@ -8,7 +8,7 @@ one after another (scripts/datum/video.lua, domain/clip.lua).
 - V2: the bodies in a row under sheets, a child's shoe in the mud, white
   armbands walking away. Aftermath only.
 - V3: a title card, its date and place blurred past reading (no letters).
-- V4: Kauê holding the camera, speaking to it: the head of tools/gen_kaue.py.
+- V4: Kauê holding the camera, speaking to it: the face of tools/clip_face.py.
 
 No subtitle is burned in: they are the string table's (story.watchpost.video.*).
 The grain and the scan lines are one texture, clip_noise.png, which the window
@@ -32,7 +32,7 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-import gen_creature as gc  # noqa: E402
+import clip_face  # noqa: E402
 import gen_kaue  # noqa: E402
 
 W, H, FPS = 480, 270, 10
@@ -645,28 +645,6 @@ def scene_v3(t, ss):
 
 # ---------------------------------------------------------------- V4: Kauê
 
-def head_parts():
-    """The ellipsoids of tools/gen_kaue.py's bust, as data: material, centre,
-    radii, rotation."""
-    parts, keep = [], gc.ellipsoid
-    def record(m, mat, c, radii, tilt=0.0, sub=2):
-        parts.append((mat, np.array(c, float), np.array(radii, float), turned("x", tilt)))
-    gc.ellipsoid = record
-    try:
-        gen_kaue.bust()
-    finally:
-        gc.ellipsoid = keep
-    return parts
-
-
-def dist(p, c, radii, rot):
-    """About how far points are from an ellipsoid's surface; inside, negative."""
-    q = (p - np.asarray(c, F)) @ np.asarray(rot, F)
-    r = np.asarray(radii, F)
-    a, b = np.linalg.norm(q / r, axis=-1), np.linalg.norm(q / (r * r), axis=-1)
-    return a * (a - 1) / np.maximum(b, 1e-6)
-
-
 # His words, by the clock: when each phrase starts and ends, how open the
 # mouth gets. The four sentences of story.watchpost.video.V4.
 PHRASES = ((0.9, 2.1, 0.75), (2.7, 4.2, 0.8), (4.7, 5.6, 0.75), (5.75, 7.0, 0.9), (7.7, 9.3, 1.0))
@@ -674,12 +652,14 @@ BLINKS = (0.55, 2.4, 4.45, 7.35)
 
 
 def mouth(t):
+    """How far his jaw is down and how round his lips are, 0 to 1."""
     for a, b, wide in PHRASES:
         if a <= t <= b:
             env = smooth(a, a + 0.1, t) * smooth(b, b - 0.12, t)
             syllable = 0.5 + 0.5 * math.sin((t - a) * 2 * math.pi * 3.7 + 0.8 * math.sin(t * 9))
-            return float(env * wide * (0.18 + 0.82 * syllable * (0.55 + 0.45 * float(noise(np.array(t * 3.3), np.array(1.5), SEED + 400)))))
-    return 0.0
+            down = env * wide * (0.14 + 0.86 * syllable * (0.55 + 0.45 * float(noise(np.array(t * 3.3), np.array(1.5), SEED + 400))))
+            return float(down), float(env * smooth(0.45, 0.85, noise(np.array(t * 4.1), np.array(6.5), SEED + 401)))
+    return 0.0, 0.0
 
 
 def v4_back(yaw, pitch, w, h):
@@ -708,179 +688,45 @@ KEY = np.array([-0.62, 0.62, 0.42]) / np.linalg.norm([-0.62, 0.62, 0.42])
 
 def scene_v4(t, ss):
     s, still = shake(t, SEED + 62), shake(t + 50, SEED + 63, 0.7)
-    turn = float(track(t, [(0.0, 1.0), (0.7, 0.0)]))                                   # the camera comes round to him
-    yaw = 180 + 2.4 * s[0] + 34 * turn
-    reach = float(track(t, [(0, 0.62), (7.2, 0.58), (9.0, 0.525), (10.5, 0.52)]))
-    view = View((0.03 + 0.012 * s[0] + 0.02 * s[2], reach, 1.668 + 0.008 * s[1]), yaw, 1.0 + 1.5 * s[1], 1.5 + 2.4 * s[2], 33, ss)
+    turned_away = float(track(t, [(0.0, 1.0), (0.7, 0.0)]))                            # the camera comes round to him
+    yaw = 180 + 2.4 * s[0] + 34 * turned_away
+    reach = float(track(t, [(0, 0.66), (7.2, 0.62), (9.0, 0.56), (10.5, 0.55)]))
+    view = View((0.03 + 0.012 * s[0] + 0.02 * s[2], reach, 1.672 + 0.008 * s[1]), yaw, -0.8 + 1.5 * s[1], 1.5 + 2.4 * s[2], 31, ss)
     back = to_image(v4_back(yaw - 180, view_pitch(view), view.w, view.h)).filter(ImageFilter.GaussianBlur(3.2 * ss))
     view.c[:] = to_array(back)
-    jaw = mouth(t)
+    jaw, lips = mouth(t)
     lid = max([max(0.0, 1 - abs(t - b) / 0.13) for b in BLINKS] + [0.0])
-    stern = float(track(t, [(7.0, 0.0), (7.9, 1.0)]))
+    stern = float(track(t, [(0.0, 0.25), (7.0, 0.25), (7.9, 1.0)]))
     look = float(track(t, [(2.2, 0), (2.5, 1), (3.0, 1), (3.3, 0), (5.6, 0), (5.8, -0.6), (6.3, -0.6), (6.6, 0)]))   # his eyes leave the lens
-    nod = 2.4 * still[1] + 2.2 * jaw - 2.0 * stern + 1.5 * math.sin(t * 2.6) * (jaw > 0)
+    nod = 2.4 * still[1] + 1.8 * jaw - 2.0 * stern + 1.5 * math.sin(t * 2.6) * (jaw > 0)
     r_head = turned("z", 4.0 * still[0] + 3.0 * look) @ turned("x", -nod) @ turned("y", 2.5 * still[2] + 1.5)
-    pivot, hinge = np.array([0, -0.02, 1.56]), np.array([0, 0.005, 1.655])
-    r_jaw = turned("x", -13.0 * jaw)
-    breath = 0.004 * math.sin(t * 1.9)
-
-    ex, ey, ez = gen_kaue.EYE_X, gen_kaue.EYE_Y, gen_kaue.EYE_Z
-    skin, body = [], []                                             # (material, centre, radii, rotation, how softly it joins)
-    for mat, c, radii, rot in head_parts():
-        if c[2] < 1.56:
-            if mat == "scarf" and abs(c[2] - 1.538) < 1e-6:                                                     # up to the jaw
-                c, radii = c + [0, 0.002, 0.012], radii * [1.16, 1.16, 1.15]
-            body.append((mat, c + [0, 0, breath], radii, rot))      # the shoulders and the scarf stay
-            continue
-        if mat in ("lip", "eye", "dark"):
-            continue                                                # made below, with openings of their own
-        if mat == "beard" and c[2] < 1.62 or mat == "skin" and abs(c[2] - 1.63) < 1e-6:
-            rj = turned("x", -13.0 * jaw * (1.0 if mat == "beard" else 0.6))
-            c, rot = rj @ (c - hinge) + hinge, rj @ rot
-        if mat == "skin" and abs(c[2] - ez - 0.0085) < 1e-6:                                                    # the lid's fold
-            c = c + [0, -0.001, 0.002 - 0.0030 * stern - 0.002 * lid]
-        if mat == "hair" and abs(c[2] - 1.718) < 1e-6:                                                          # the brows
-            c = c + [-0.0025 * stern * np.sign(c[0]), 0, 0.001 - 0.0050 * stern + 0.0025 * jaw]
-            radii, rot = radii * [1.15, 0.8, 0.75], turned("y", 8.0 * stern * np.sign(c[0])) @ rot
-        if mat == "skin" and max(radii) < 0.027 and abs(c[0]) > 0.04:                                           # softer cheekbones
-            c, radii = c * [0.76, 0.86, 1.0] + [0, 0, 0.004], radii * [1.30, 0.95, 1.05]
-        skin.append((mat, c, radii, rot))
-    low = r_jaw @ (np.array([0, 0.0960, 1.6190]) - hinge) + hinge
-    up = np.array([0, 0.0960, 1.6275])
-    skin += [("lip", up, np.array([0.021, 0.0085, 0.0036]), np.eye(3)), ("lip", low, np.array([0.019, 0.0090, 0.0046]), np.eye(3))]
-    small = np.array([max(r) < 0.03 for _, _, r, _ in skin])      # the cheekbones are over it
-    tints = np.array([np.array(gen_kaue.COLOURS[m], F) / 255 * (0.62 if m == "grey" else 1) for m, *_ in skin]) ** 0.86
-    hairy = np.array([m in ("hair", "beard", "grey") for m, *_ in skin])
-    mid, gap = (low + up) / 2, max(0.0, (up[2] - low[2]) / 2 - 0.0036)
-
-    def surface(p, colours=False):
-        """The face as one surface: its parts run into each other, and the
-        eyes and the mouth open in it. With their share in each point's colour."""
-        d = np.stack([dist(p, c, r, m) for _, c, r, m in skin], -1)
-        k = np.where(small, F(0.0022), F(0.0055))
-        big = -0.0055 * np.log(np.exp(-np.clip(d[..., ~small], -0.05, 0.2) / 0.0055).sum(-1) + 1e-12)
-        fine = -0.0022 * np.log(np.exp(-np.clip(d[..., small], -0.05, 0.1) / 0.0022).sum(-1) + 1e-12)
-        h = np.clip(0.5 + (fine - big) / 0.007, 0, 1)
-        out = fine * (1 - h) + big * h - 0.0035 * h * (1 - h)
-        for side in (-1, 1):
-            open_z = 0.0057 * (1 - 0.22 * stern) * (1 - lid) + 1e-4
-            eye = dist(p, (ex * side, ey + 0.006, ez - 0.0008 - 0.003 * lid), (0.0145, 0.020, open_z), turned("y", -5 * side))
-            out = np.maximum(out, -eye) if lid < 0.97 else out
-        if gap > 0.0004:
-            out = np.maximum(out, -dist(p, mid + [0, 0.004, 0], (0.0165 - 0.003 * jaw, 0.022, gap), np.eye(3)))
-        if not colours:
-            return out
-        w = np.exp(-np.clip(d - d.min(-1, keepdims=True), 0, 0.05) / np.where(hairy, F(0.0016), F(0.0010)))
-        return w / w.sum(-1, keepdims=True)
-
-    # The rays that may meet it, in the head's own frame.
-    ys, xs = view.window(r_head @ (np.array([0, 0.01, 1.68]) - pivot) + pivot, 0.17) or (slice(0, 1), slice(0, 1))
-    world = view.d[ys, xs]
-    d = world @ r_head.astype(F)
-    o = ((view.at - pivot - [0, 0, breath]) @ r_head + pivot).astype(F)
-    first = np.full(d.shape[:-1], 1e6, F)
-    for _, c, r, m in skin:
-        e, g, big = (d @ m.astype(F)) / (r + 0.006), ((o - c) @ m) / (r + 0.006), None
-        a, b = (e * e).sum(-1), e @ g.astype(F)
-        disc = b * b - a * (float(g @ g) - 1)
-        first = np.where(disc > 0, np.minimum(first, (-b - np.sqrt(np.maximum(disc, 0))) / a), first)
-    live = first < 1e5
-    ray, dist_t = d[live], np.maximum(first[live], 0.02)
-    for _ in range(18):
-        dist_t = dist_t + np.clip(surface(o + ray * dist_t[:, None]), -0.01, 0.02) * 0.9
-    p = (o + ray * dist_t[:, None]).astype(F)
-    hit = np.abs(surface(p)) < 0.0012
-    h = F(0.0006)
-    n = np.stack([surface(p + h * np.eye(3, dtype=F)[k]) - surface(p - h * np.eye(3, dtype=F)[k]) for k in range(3)], -1)
-    n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9
-    share = surface(p, True)
-    hair = (share * hairy).sum(-1)
-    strand = fbm(p[:, 0] * 520, p[:, 2] * 260 + p[:, 1] * 200, SEED + 450, 3)
-    pore = fbm(p[:, 0] * 300 + 9, p[:, 2] * 300, SEED + 451, 3)
-    blotch = fbm(p[:, 0] * 45 + 3, p[:, 2] * 45, SEED + 452, 3)
-    # The beard and the hair thin out at their edges, and bristle.
-    n = n + ((strand - 0.5) * 0.9 * hair)[:, None] * np.array([1, 0.2, 0.6], F) + ((pore - 0.5) * 0.16 * (1 - hair))[:, None]
-    n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9
-    c = share @ tints.astype(F)
-    c = c * (1 + (0.75 * (strand - 0.5)) * hair + (0.35 * (blotch - 0.5) + 0.2 * (pore - 0.5)) * (1 - hair))[:, None]
-    # Lines of a life outdoors: across the brow, under the eyes, by the nose.
-    x, z = np.abs(p[:, 0]), p[:, 2]
-    front = smooth(0.03, 0.07, p[:, 1]) * (1 - hair)
-    crease = sum(np.exp(-((z - zz - 0.004 * np.cos(x * 60)) / 0.0011) ** 2) * smooth(0.045, 0.02, x) for zz in (1.733, 1.7405)) * 0.22 * noise(p[:, 0] * 70, z * 200, SEED + 453)
-    crease = crease + np.exp(-((z - 1.6845 + 0.10 * np.abs(x - ex)) / 0.0013) ** 2) * smooth(0.020, 0.010, np.abs(x - ex)) * 0.20
-    crease = crease + np.exp(-((x - 0.021 - 0.45 * (1.660 - z)) / 0.0016) ** 2) * smooth(1.633, 1.642, z) * smooth(1.664, 1.655, z) * 0.30
-    crease = crease + np.exp(-((x - 0.0065) / 0.0012) ** 2) * smooth(1.708, 1.714, z) * smooth(1.728, 1.722, z) * 0.10 * stern
-    hollow = np.exp(-(((x - ex) / 0.020) ** 2 + ((z - ez - 0.002) / 0.013) ** 2)) * 0.30 * smooth(0.05, 0.07, p[:, 1])
-    under = smooth(1.60, 1.57, z) * 0.55
-    c = c * (1 - np.clip(crease * front + hollow + under, 0, 0.8))[:, None]
-    wn = n @ r_head.T.astype(F)
-    c = lit(wn, c, world[live], 0.10 * (1 - hair))
-    view.put((ys, xs), hit_map(live, hit), fill(live, dist_t, 1e6), fill(live, c, 0))
-
-    # The eyes, and the dark behind the lips.
-    def eyeball(side):
-        def f(n, p, q):
-            fx, fz = q[..., 0] - 0.22 * look, q[..., 2] + 0.02
-            r = np.sqrt(fx * fx + fz * fz) * (q[..., 1] > 0) + 9 * (q[..., 1] <= 0)
-            c = rgb(0.56, 0.52, 0.47) * (1 - 0.35 * smooth(0.45, 1.0, np.abs(fx)))[..., None]
-            iris = rgb(0.13, 0.075, 0.045) * (0.7 + 0.9 * smooth(0.18, 0.42, r))[..., None]
-            k, pupil = smooth(0.50, 0.44, r)[..., None], smooth(0.21, 0.17, r)[..., None]
-            c = (c * (1 - k) + iris * k) * (1 - 0.9 * pupil)
-            shadow = 0.45 + 0.55 * smooth(0.50, 0.05, fz)                                                       # the lid's shadow
-            c = c * ((0.42 + 0.75 * np.clip(n @ KEY.astype(F), 0, 1)) * shadow)[..., None]
-            spark = np.exp(-(((q[..., 0] + 0.20) / 0.075) ** 2 + ((q[..., 2] - 0.20) / 0.075) ** 2)) * (q[..., 1] > 0)
-            return c + (0.75 * spark)[..., None]
-        return f
-    def place(c, radii, f):
-        view.ellipsoid(r_head @ (np.array(c) - pivot) + pivot + [0, 0, breath], radii, r_head, f)
-    for side in (-1, 1):
-        place((ex * side, ey - 0.0055, ez), (0.0128, 0.0128, 0.0128), eyeball(side))
-    if gap > 0.0004:
-        place(mid + [0, -0.004, 0], (0.022, 0.010, 0.012 + gap), lambda n, p, q: np.broadcast_to(rgb(0.045, 0.024, 0.022), n.shape))
-        place(up + [0, -0.0015, -0.0030], (0.0145, 0.0085, 0.0040), lambda n, p, q: np.broadcast_to(rgb(0.36, 0.34, 0.30), n.shape)
-              * (0.75 + 0.25 * (np.abs(((q[..., 0] * 3.2) % 1) - 0.5) < 0.44))[..., None])
-    # The jacket and the scarf.
-    def stuff(mat):
+    pivot, breath = np.array([0, -0.02, 1.56]), 0.004 * math.sin(t * 1.9)
+    # At rest his eyes hold the lens, whatever his head does.
+    eye = np.array([0, clip_face.EYE[1], clip_face.EYE[2] + clip_face.LIFT])
+    lens = (view.at - (r_head @ (eye - pivot) + pivot)) @ r_head
+    aim = (math.degrees(math.atan2(lens[0], lens[1])) + 15 * look, math.degrees(math.atan2(lens[2], math.hypot(lens[0], lens[1]))) - 5 * abs(look))
+    face = clip_face.Face(noise, fbm, jaw=jaw, round_=lips, lid=lid, stern=stern, look=aim)
+    def jacket(mat):
         base = (np.array(gen_kaue.COLOURS[mat], F) / 255) ** 0.86
         def f(n, p, q):
             weave = fbm(p[..., 0] * 160, p[..., 2] * 160 + p[..., 1] * 90, SEED + 455, 3)
-            fold = fbm(p[..., 0] * 16 + 5, p[..., 2] * 75 + p[..., 0] * 30, SEED + 456, 3)
-            m = n + ((fold - 0.5) * (2.6 if mat == "scarf" else 0.8))[..., None] * np.array([0.3, 0.2, 1.0], F)
+            fold = fbm(p[..., 0] * 16 + 5, p[..., 2] * 40 + p[..., 0] * 30, SEED + 456, 3)
+            m = n + ((fold - 0.5) * 1.1)[..., None] * np.array([0.6, 0.2, 1.0], F)
             m = m / np.linalg.norm(m, axis=-1, keepdims=True)
-            return lit(m, base * (0.62 + 0.45 * weave + 0.30 * fold)[..., None] * (0.80 if mat == "scarf" else 1), None, 0)
+            k = 0.30 * (0.62 + 0.38 * m[..., 2]) + 0.98 * np.clip((m @ KEY.astype(F)) * 0.88 + 0.12, 0, 1)
+            return base * 0.62 * ((0.62 + 0.45 * weave + 0.30 * fold) * k)[..., None] * rgb(1.05, 1.0, 0.93)
         return f
-    for mat, c, radii, rot in body:
-        view.ellipsoid(c, radii, rot, stuff(mat))
-    blur = float(track(t, [(0, 5.0), (0.6, 3.0), (1.0, 0.15), (7.4, 0.15), (7.9, 1.0), (8.4, 0.12)]))
+    for mat, c, radii in (("jacket", (0, -0.03, 1.405), (0.235, 0.115, 0.092)), ("jacket", (0, -0.015, 1.462), (0.128, 0.100, 0.048)),
+                          ("shade", (0, -0.004, 1.525), (0.074, 0.074, 0.042))):
+        view.ellipsoid(np.array(c) + [0, 0, breath], radii, np.eye(3), jacket(mat))
+    clip_face.draw_scarf(view, face, r_head, pivot, breath, KEY, noise, fbm)
+    clip_face.draw(view, face, r_head, pivot, breath, KEY)
+    blur = float(track(t, [(0, 5.0), (0.6, 3.0), (1.0, 0.0), (7.4, 0.0), (7.9, 1.0), (8.4, 0.0)]))
     c = to_array(view.image(blur))
-    if turn > 0.02:                                                                                            # smeared by the turn
-        n = int(26 * turn * ss)
+    if turned_away > 0.02:                                                                                     # smeared by the turn
+        n = int(26 * turned_away * ss)
         c = sum(np.roll(c, k, 1) for k in range(-n, n + 1, max(1, n // 6))) / len(range(-n, n + 1, max(1, n // 6)))
     return c
-
-
-def lit(n, c, ray, gloss):
-    """The low sun from his right, the grey sky over him and at his other side."""
-    k = 0.30 * (0.62 + 0.38 * n[..., 2]) + 0.98 * np.clip((n @ KEY.astype(F)) * 0.88 + 0.12, 0, 1)
-    c = c * k[..., None] * rgb(1.05, 1.0, 0.93)
-    if ray is not None:
-        rim = np.clip(1 + (n * ray).sum(-1), 0, 1) ** 3 * np.clip(n[..., 0] * 0.9 + 0.1, 0, 1)
-        half = KEY + np.array([0, 1, 0])
-        shine = np.clip(n @ (half / np.linalg.norm(half)).astype(F), 0, 1) ** 16
-        c = c + rgb(0.30, 0.34, 0.37) * (0.40 * rim)[..., None] + (gloss * shine)[..., None]
-    return c
-
-
-def fill(where, values, other):
-    out = np.full(where.shape + values.shape[1:], other, F)
-    out[where] = values
-    return out
-
-
-def hit_map(where, hit):
-    out = np.zeros(where.shape, bool)
-    out[where] = hit
-    return out
 
 
 def view_pitch(view):

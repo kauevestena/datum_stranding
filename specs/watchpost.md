@@ -131,7 +131,7 @@ These are working values, to be confirmed in the engine.
   - The five bodies, each a prop of its own (the crew's coats and kit over a posed body), with spent cases.
   - The cart track and the scrub on the crest.
 - **The clip.** The engine plays no video file for a script, so `tools/gen_clip.py` draws the clip's 305 pictures (480 × 270, ten a second) with a small ray tracer of its own and packs them in the sheets `textures/datum/clip_watchpost_01.jpg` to `_11.jpg`. `domain/clip.lua` says which picture shows when, and the window shows it with a moving layer of grain and scan lines (`clip_noise.png`). Each scene lasts long enough to read its subtitle in both languages (`tests/clip_spec.lua`).
-- **Kauê's face.** He speaks, blinks and looks away from the lens on the head built by `tools/gen_kaue.py`, the same head his figure wears in mission 10. His lips follow the pace of the subtitle's four sentences, not the words of either language.
+- **Kauê's face.** `tools/clip_face.py` sculpts his head for the clip as one smooth surface with its lids, nostrils, lips and ears, a cropped beard greying at the chin, a scar through his right brow, and the lines of a life outdoors, lit by a low sun that casts his own features' shadows. It is the same man as the far simpler head his figure wears in mission 10 (`tools/gen_kaue.py`). He speaks, blinks and looks away from the lens. His lips follow the pace of the subtitle's four sentences, not the words of either language.
 - **The map.** Its backdrop is `textures/datum/map_watchpost.png`, within `layout.mapBoundsEN`.
 
 ## Walkthrough and feature acceptance

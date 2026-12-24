@@ -2,8 +2,8 @@
 a bust built on the generic head proved in the facial feasibility test
 (tools/gen_face_test.py, A02), with Kauê's own palette and features, written
 to a scratch data directory so that tools/omw_probe.sh --kaue captures it
-once in the engine, to judge it by. Nothing written here ships: tools/gen_clip.py
-draws the video's Kauê from the same head, and his figure wears it.
+once in the engine, to judge it by. Nothing written here ships: his figure
+wears this head, and tools/clip_face.py sculpts the same man for the video.
 
 Kauê: a man in his forties from outside the fences, weathered brown skin,
 short black hair greying at the temples, a short beard, a cloth scarf over a

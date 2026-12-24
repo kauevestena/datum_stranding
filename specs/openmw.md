@@ -1530,12 +1530,12 @@ The [video](watchpost.md#the-video) is an animated clip in place of [C3.3b's fou
 
 - **No video for scripts.** The engine plays Bink and other files only from its own menus and MWScript, full screen, with no window or subtitles of ours. `ui.texture` takes an `offset` and a `size`, so a sheet of 28 pictures serves as film: the window makes a texture of the picture due and updates its image.
 - **On the real clock.** The picture follows the time since the scene began, so a slow machine skips pictures and never falls behind. The window redraws when the picture changes.
-- **The sheets.** Eleven JPEGs, 3.7 MB, and a 1.1 MB PNG of grain and scan lines laid over them at a random even offset, so the grain costs nothing in the sheets. A pixel is left out round each picture, or its neighbours bleed in when it is enlarged.
+- **The sheets.** Eleven JPEGs, 4.1 MB, and a 1.1 MB PNG of grain and scan lines laid over them at a random even offset, so the grain costs nothing in the sheets. A pixel is left out round each picture, or its neighbours bleed in when it is enlarged.
 
 | Check | Result |
 | --- | --- |
 | `busted` | 509 passed; `tests/clip_spec.lua` covers the order, the sheets, the reading time in both languages and that the generator and the domain agree. |
-| `--watchpost B51`, Easy (en and pt-BR), `video-clip` | Passed locally on software rendering: 290 of the 305 pictures shown (257 and 265 before the window redrew with the picture), the clip on time within 0.2 s, [captures](evidence/c3/video-clip.jpg). |
+| `--watchpost B51`, Easy (en and pt-BR), `video-clip` | Passed locally on software rendering: 283 and 285 of the 305 pictures shown (257 and 265 before the window redrew with the picture), the clip on time within 0.2 s, [captures](evidence/c3/video-clip.jpg). |
 
 ## Candidate interfaces and required proofs
 

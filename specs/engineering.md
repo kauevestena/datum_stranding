@@ -110,9 +110,10 @@ tools/
   gen_body.py           the two surveyors' bodies from the template's CC0 body: clothes, hair, reshaping (needs the suite; A03)
   gen_swap.py           replacement head and base station for the asset swap check, as extra data (asset pipeline acceptance)
   gen_face_test.py      a rigged generic test head and a morph-target head for the facial feasibility probe (A02; not shipped)
-  gen_kaue.py           Kauê's head, for his figure and the clip, and a bust to capture it (omw_probe.sh --kaue; not shipped)
+  gen_kaue.py           Kauê's head, for his figure, and a bust to capture it (omw_probe.sh --kaue; not shipped)
   gen_kaue_figure.py    Kauê's figure for mission 10 (C5.8a): his rig, clothes, face (gen_kaue.py) and shield, with it and without it, the broken halves, one texture atlas, creature and static records
   gen_clip.py           the flash drive's animated clip (mission 5), ray traced and packed in sheets (C3.5; numpy, Pillow)
+  clip_face.py          Kauê's face in that clip, a sculpted signed-distance surface (gen_clip.py's)
   gen_video.py          the finale's last frame, a still (mission 10); --check in CI
   gen_audio.py          generated sound cues: the hunch hiss, pre-panned in 8 directions, and the wing rattle with its sound record (stdlib Python)
   gen_music.py          the original soundtrack, composed as data (numpy and ffmpeg; the approved pieces in content/music/datum are pinned by the ledger)

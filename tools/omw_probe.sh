@@ -133,8 +133,7 @@
 #   --kaue DIR        capture Kauê's frame instead (C3.3b; needs xvfb): DIR
 #                     from tools/gen_kaue.py holds his bust and its addon; it
 #                     is captured straight on (kaue-frame.png) and from one
-#                     side, to judge his head by (tools/gen_clip.py
-#                     draws the video's). Not part of the game or of CI
+#                     side, to judge his figure's head by. Not part of the game or of CI
 #
 # Writes nothing outside the output directory. Exits 0 only when every
 # DATUM_* marker the probe promises is present and the domain self-test passed.
