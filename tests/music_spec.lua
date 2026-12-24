@@ -18,6 +18,21 @@ describe("the soundtrack's cues", function()
     assert.equal("field", cue({}, ms, 0.6))
   end)
 
+  it("follow the Surveyor over the refuge's edge once they settle", function()
+    local ms = Mu.new()
+    assert.equal("refuge", cue({ refuge = true }, ms))
+    for _ = 1, 20 do   -- along the edge, in and out
+      assert.equal("refuge", cue({}, ms, Mu.EDGE_S - 0.5))
+      assert.equal("refuge", cue({ refuge = true }, ms, 1))
+    end
+    assert.equal("refuge", cue({}, ms, Mu.EDGE_S - 0.5))
+    assert.equal("field", cue({}, ms, 0.6))
+    -- After a pursuit, or a restore, the place's music comes at once.
+    cue({ hunted = true }, ms)
+    assert.equal("refuge", cue({ refuge = true }, ms, Mu.PURSUIT_HOLD_S + 0.1))
+    assert.equal("field", cue({ restored = true }, ms))
+  end)
+
   it("drop the pursuit at once when a checkpoint is restored", function()
     local ms = Mu.new()
     cue({ hunted = true }, ms)
@@ -47,7 +62,7 @@ describe("the soundtrack's cues", function()
     assert.equal("refuge", cue({ refuge = true, rescue = { started = true, ended = true } }))
   end)
 
-  it("have a file for each piece the owner has approved, both versions of three", function()
+  it("have a file for each piece, both versions of three", function()
     local function exists(path)
       local f = io.open("content/" .. path, "rb")
       if not f then return false end
@@ -55,7 +70,8 @@ describe("the soundtrack's cues", function()
       f:close()
       return true
     end
-    for _, id in ipairs({ "title", "field", "pursuit" }) do assert.equal(2, #Mu.versions(id, exists), id) end
+    for id, pieces in pairs(Mu.PIECES) do assert.equal(#pieces, #Mu.versions(id, exists), id) end
+    for _, id in ipairs({ "title", "field", "pursuit" }) do assert.equal(2, #Mu.PIECES[id], id) end
   end)
 
   it("play the main version first, then the versions in turn", function()

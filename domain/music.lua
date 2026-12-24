@@ -5,8 +5,8 @@
 local Mu = {}
 
 -- The cue of a moment -> its pieces in content/music/datum: the main
--- version, then the others, which take turns with it. A piece not written or
--- not approved has no file yet: its moments are silent.
+-- version, then the others, which take turns with it. A cue whose file is
+-- missing is silent.
 Mu.PIECES = {
   title = { "crepusculo", "crepusculo_first" }, field = { "nevoa", "nevoa_first" },
   pursuit = { "casca", "casca_first" }, refuge = { "refugio" }, basement = { "porao" }, breach = { "brecha" },
@@ -18,6 +18,9 @@ Mu.TURN_S = 20
 -- Seconds the pursuit's music outlasts the last creature after the
 -- Surveyor, so one that loses them for a moment does not cut it.
 Mu.PURSUIT_HOLD_S = 6.0
+-- Seconds on the other side of the refuge's edge before the music follows,
+-- so walking along it does not keep changing the piece.
+Mu.EDGE_S = 3.0
 -- Seconds of quiet between a piece's end and its next play. The others
 -- start again at once.
 Mu.REST_S = { field = 45, refuge = 45, basement = 20 }
@@ -48,7 +51,7 @@ function Mu.fade(cue) return Mu.FADE_S[cue] or Mu.FADE_DEFAULT_S end
 -- Whether a creature in this mode is after the Surveyor.
 function Mu.hunts(mode) return mode == "pursue" or mode == "attack" end
 
-function Mu.new() return { hold = 0 } end
+function Mu.new() return { hold = 0, edge = 0 } end
 
 -- The cue now, or nil for silence. facts:
 --   finale    the game's end; basement: between missions
@@ -57,10 +60,12 @@ function Mu.new() return { hold = 0 } end
 --   hunted    a creature is after the Surveyor
 --   restored  a checkpoint was restored since the last step
 --   refuge    they stand in the refuge
-function Mu.step(ms, facts, dt)
+local function moment(ms, facts, dt)
   if facts.hunted then ms.hold = Mu.PURSUIT_HOLD_S
   elseif facts.restored or facts.basement then ms.hold = 0
   else ms.hold = math.max(0, ms.hold - dt) end
+  local edge = ms.edge
+  ms.edge = 0
 
   if facts.finale then return "credits" end
   if facts.basement then return "basement" end
@@ -74,7 +79,18 @@ function Mu.step(ms, facts, dt)
   local rs = facts.rescue
   if rs and rs.started and not rs.ended then return "breach" end
   if ms.hold > 0 then return "pursuit" end
-  return facts.refuge and "refuge" or "field"
+  local place = facts.refuge and "refuge" or "field"
+  local other = place == "refuge" and "field" or "refuge"
+  if ms.cue ~= other or facts.restored then return place end
+  edge = edge + dt
+  if edge >= Mu.EDGE_S then return place end
+  ms.edge = edge
+  return other
+end
+
+function Mu.step(ms, facts, dt)
+  ms.cue = moment(ms, facts, dt)
+  return ms.cue
 end
 
 return Mu

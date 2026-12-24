@@ -308,6 +308,35 @@ ANSWER = ("1:A4u 0.5:C5 0.5:Bb4 1:A4m 0.5:G4 0.5:A4  1.5:Bb4 0.5:A4 0.5:G4 0.5:F
           "  1:F#4m 0.5:G4 0.5:A4 1:Eb4 0.5:F#4 0.5:Eb4  0.75:D4 0.25:C4 3:D4f")
 
 
+# Kauê's: the bearing turned upside down, falling where it rises. The two are
+# written to sound together, and do in the duel and at the end.
+FALLING = ("1.5:D4 0.5:C4 1:Bb3m 0.5:A3 0.5:Bb3  1.5:C4 0.5:D4 0.5:Eb4 1.5:D4u"
+           "  1.5:F#3u 0.5:G3 0.5:F#3 0.5:Eb3 1:D3m  0.5:Bb3 0.5:A3 1:C4 2:D4f")
+
+
+# The four bars under either or both: (bar, bars, chord).
+UNDER = [(0, 1, "D3 A3 D4"), (1, 0.5, "C3 G3 Eb4"), (1.5, 0.5, "D3 A3 D4"), (2, 1, "D3 A3 F#4"), (3, 0.5, "C3 G3 Eb4"), (3.5, 0.5, "D3 A3 D4")]
+
+
+def slower(notes, k=2):
+    return [(s * k, d * k, *r) for s, d, *r in notes]
+
+
+def held(b, bus, chords, attack=0.3, release=0.8, vowel="o", bright=2600, gain=1.0):
+    """Chords for the strings or the choir: (bar, bars, 'D2 A2 D3')."""
+    for bar, bars, names in chords:
+        ms, dur = [note(n) for n in names.split()], bars * b.bar + release * 0.6
+        x = (sy.strings(ms, dur, b.rng, attack, release, 4, bright) if bus == "strings"
+             else sy.choir(ms, dur, b.rng, vowel, 3, attack, release))
+        b.mix.add(bus, b.at(bar), x, gain)
+
+
+def drone(b, bars, notes, fade=5):
+    for m, g, cutoff in notes:
+        x = sy.pad(note(m), b.at(bars), b.rng, cutoff)
+        b.mix.add("pad", 0, x * sy.adsr(x.shape[1], fade, 1, 1, fade + 1), g)
+
+
 def crepusculo():
     """Crepúsculo (the title): dusk comes down on the last satellites."""
     b = Band(1101, 84, 36, 0.5)
@@ -575,7 +604,367 @@ def nevoa():
     return master(mix, levels, sends, r, b.kicks, 5.0, fade=5.0, target=-20.0)
 
 
-PIECES = {"crepusculo": crepusculo, "casca": casca, "nevoa": nevoa}
+def refugio():
+    """Refúgio (the refuge): the clearing holds, for now."""
+    b = Band(4409, 66, 34, 0.5)
+    r = b.rng
+    drone(b, 34, (("D2", 1.0, 340), ("A2", 0.5, 420), ("F#3", 0.22, 700)))
+    chords = [[(0, "D3", 1), (3, "A3", .6), (6, "D4", .6), (8, "F#4", .8), (11, "D4", .5), (14, "A3", .5)],
+              [(0, "D3", 1), (3, "A3", .6), (6, "G4", .6), (8, "F#4", .7), (12, "A3", .5)],
+              [(0, "C3", 1), (3, "G3", .6), (6, "Eb4", .7), (8, "D4", .5), (11, "C4", .5), (14, "G3", .5)],
+              [(0, "G2", 1), (3, "D3", .6), (6, "Bb3", .6), (8, "D4", .8), (11, "Bb3", .5), (14, "G3", .5)]]
+    for bar in range(2, 31):
+        b.clean(bar, [(s, note(n), v * 0.9) for s, n, v in chords[(bar - 2) % 4]], 3.4, echo=6)
+    for bar in range(10, 30):
+        b.drum("kick", bar, "x.......o.......", gain=0.7)
+    b.seq(14, "D2 . . . . . D2 . . . . . C2 . . .", 14, (150, 380), 0.12, grit=1.3)
+    loop = ("D2 A2 F#3", "D2 A2 F#3", "C2 G2 Eb3", "G2 D3 Bb3")
+    held(b, "strings", [(6, 4, loop[0])] + [(10 + k, 1, loop[k % 4]) for k in range(12)] + [(22, 4, "D2 A2 D3"), (26, 5, loop[0])],
+         1.4, 1.6, bright=1500)
+    b.sing("voice", 14, slower(N("1.5:D4/0.7 0.5:Eb4 1:F#4m 0.5:G4 0.5:F#4  1.5:Eb4 0.5:D4 0.5:C4 1.5:D4f")), "voice", 1.0, -0.1,
+           echo=6, vowels="ouao", vib=0.3, glide=0.09)
+    held(b, "choir", ((18, 4, "D3 A3"), (26, 4, "A2 F#3")), 2.0, 3.0, "u")
+    # The iron is still out there.
+    for bar, p in ((9, .7), (23, -.7)):
+        b.mix.add("metal", b.at(bar), sy.backwards(sy.metal(r, 1, 95, 1.4, 3.0, 26)), 0.6, p)
+    levels = {"pad": -21, "clean": -18, "kick": -28, "seq": -28, "strings": -23, "voice": -22, "choir": -27, "metal": -34}
+    sends = {"clean": .35, "kick": .3, "seq": .3, "strings": .5, "voice": .9, "choir": .8, "metal": 1.0}
+    return master(b.mix, levels, sends, r, b.kicks, 4.2, fade=5.0, target=-21.0)
+
+
+def porao():
+    """Porão (the basement): the White Dovers, their lamp and their hymn."""
+    b = Band(5507, 72, 36, 0.5)
+    r = b.rng
+    drone(b, 36, (("C2", 1.0, 260), ("G2", 0.4, 320), ("C4", 0.10, 1200), ("Db4", 0.04, 1400)))
+    # The pumps behind the wall, and a relay.
+    for bar in range(1, 35):
+        b.drum("tick", bar, ("o.....o...o.....", "o.....o.....o.o.")[bar % 2], pan=0.6)
+        if 4 <= bar < 32:
+            b.drum("kick", bar, "x.....o........." if bar % 2 else "x.........o.....", gain=0.8)
+    low = "C2 . C2 C2 . . Db2 . C2 . C2 . Bb1 . . ."
+    b.seq(4, low, 12, (130, 500), 0.09, grit=1.6)
+    b.seq(16, low, 12, (500, 1100), 0.09, grit=2.0)
+    b.seq(28, low, 6, (900, 130), 0.09, grit=1.6)
+    hymn = ("C3 G3", "Db3 Ab3", "Bb2 F3", "C3 G3", "C3 Ab3", "Db3 F3", "Bb2 Db3", "C3 G3")
+    held(b, "choir", [(8 + k, 1, c) for k, c in enumerate(hymn)], 0.5, 0.9, "o")
+    held(b, "choir", [(20 + k, 1, c + " " + top) for k, (c, top) in enumerate(zip(hymn, ("C4", "Db4", "Db4", "C4", "Eb4", "Db4", "F3", "Eb4")))],
+         0.35, 0.8, "a")
+    held(b, "strings", ((16, 2, "C2 G2"), (18, 2, "Db2 Ab2"), (20, 2, "C2 G2 C3"), (22, 2, "Bb1 F2 Db3"), (24, 2, "Ab1 Eb2 C3"),
+                        (26, 2, "Bb1 F2 Db3"), (28, 5, "C2 G2")), 0.9, 1.5, bright=1300)
+    for bar in range(20, 28):
+        b.drum("alfaia2", bar, "x.....x...x.....", pan=0.3, gain=0.7)
+        b.drum("alfaia", bar, "............o.xx" if bar % 4 == 3 else "..........o.....", pan=-0.3, gain=0.7)
+    for bar, notes in {5: [(0, "C3", .8), (6, "Db4", .6), (10, "C4", .6)], 7: [(0, "Bb2", .8), (8, "Ab3", .6)],
+                       17: [(0, "C3", .8), (6, "Eb4", .7), (10, "Db4", .6)], 19: [(0, "Db3", .8), (6, "F3", .6), (11, "C4", .5)],
+                       29: [(0, "C3", .8), (6, "Db4", .6), (10, "C4", .6)], 32: [(0, "C3", .7)]}.items():
+        b.clean(bar, [(s, note(n), v) for s, n, v in notes], 3.5, echo=6)
+    for bar, s, what, p in ((3, 9, "rail", -.6), (14, 4, "anvil", .7), (19, 12, "rail", .5), (31, 6, "sheet", -.5)):
+        b.drum(what, bar, "." * s + "x", gain=0.6, pan=p)
+    b.drum("boom", 20, "x")
+    b.drum("boom", 28, "x")
+    levels = {"pad": -20, "tick": -33, "kick": -24, "seq": -23, "choir": -20, "strings": -22, "toms": -24, "clean": -23,
+              "metal": -31, "boom": -26}
+    sends = {"tick": .8, "kick": .25, "seq": .15, "choir": .7, "strings": .3, "toms": .4, "clean": .4, "metal": 1.0, "boom": .3}
+    return master(b.mix, levels, sends, r, b.kicks, 2.8, fade=5.0, target=-20.5)
+
+
+def brecha():
+    """Brecha (mission 9): the fence is down, and the houses are full."""
+    b = Band(6607, 150, 64, 3.0)
+    r, mix = b.rng, b.mix
+    R1 = G("0+1:C2.m 1+1:C2.m 2+1:C2.m 3+1:C2.m 4+2:Db2.o 6+1:C2.m 7+1:C2.m 8+1:C2.m 9+1:C2.m 10+2:G2.o 12+2:F2.o 14+2:E2.o "
+           "16+1:C2.m 17+1:C2.m 18+1:C2.m 19+1:C2.m 20+2:Db2.o 22+1:C2.m 23+1:C2.m 24+2:Ab2.o 26+2:G2.o 28+2:E2.o 30+2:Db2.o")
+    R2 = G("0+4:C2.o 4+1:C2.m 5+1:C2.m 6+1:C2.m 7+1:C2.m 8+4:Ab2.o 12+1:Ab2.m 13+1:Ab2.m 14+1:Ab2.m 15+1:Ab2.m "
+           "16+4:Db2.o 20+1:Db2.m 21+1:Db2.m 22+1:Db2.m 23+1:Db2.m 24+4:Bb1.o 28+1:Bb1.m 29+1:Bb1.m 30+2:Db2.o")
+    THEME = ("2:G4u 1:Ab4 1:G4  2:Db5m 1:Bb4 1:Ab4  2:C5u 1:Ab4 1:C5  1:Bb4 1:Ab4 2:G4t"
+             "  2:G4u 1:Ab4 1:Bb4  1:Db5m 1:Eb5 1:Db5 1:Bb4  2:Bb4t 1:Ab4 1:G4  0.5:F4 0.5:G4 1:E4 2:C4f")
+    CHORDS = ("C3 G3 C4", "Ab2 Eb3 C4", "Db3 Ab3 F4", "Bb2 F3 Bb3")
+    step = "*C3 C2 C2 *Db3 C2 C2 *C3 C2 *E3 C2 *Db3 C2 *G3 C2 *F3 C2"
+
+    def alarm(bar, bars, gain=1.0):
+        """The settlement's alarm: two notes sliding into each other."""
+        for i in range(bars):
+            b.sing("lead", bar + i, [(0, 1.9, note("G4"), 0.8), (2, 1.9, note("Ab4"), 0.8)], "alarm", gain, 0.0, glide=0.22, vib=0)
+
+    def groove(bar, bars, kick=("X.xxX.xxX.xxX.xx", "X.xxX.xxX.xxXxxx"), snare="....X.......X...", metal=True):
+        for i in range(bars):
+            b.drum("kick", bar + i, kick[i % 2])
+            b.drum("snare", bar + i, snare)
+            b.drum("hat", bar + i, "x.xxx.xxx.xxx.xx", pan=0.2, gain=0.8)
+            b.drum("tick", bar + i, "o..o..o.o..o..o.", pan=-0.5)
+            if metal:
+                b.drum("anvil", bar + i, "..x...x...x....." if i % 2 else "..x.......x...x.", pan=0.55, gain=0.7)
+
+    def fill(bar):
+        b.drum("alfaia", bar, "x.x.x.xxXxxxXxXX", pan=-0.5)
+        b.drum("alfaia2", bar, "X...X...X.X.XXXX", pan=0.5)
+
+    b.drum("boom", 0, "X")
+    b.drum("sheet", 0, "X", pan=0.4)
+    alarm(0, 4)
+    b.seq(0, step, 2, (400, 2500))
+    b.drum("kick", 0, "X...X...X...X...", 2)
+    b.into(2, 1)
+    b.riff(2, R1, 8, 2)
+    groove(2, 16)
+    fill(9)
+    run = "C3 G3 Db4 G3 C3 G3 E4 G3 C3 G3 F4 E4 Db4 G3 E4 Db4".split()
+    for bar in list(range(10, 18)) + list(range(42, 50)):
+        for i, nm in enumerate(run):
+            x = b.one(("run", nm), lambda: sy.strings([note(nm)], b.six * 1.05, r, 0.012, 0.03, 4, 3800), 2)
+            mix.add("strings", b.at(bar, i) + b.human(3), x, 1.0 if i % 4 == 0 else 0.7)
+    for bar, chord in ((10, "C3 G3"), (12, "Db3 Ab3"), (14, "C3 G3 C4"), (16, "Db3 F3 Ab3")):
+        mix.add("choir", b.at(bar), sy.choir([note(c) for c in chord.split()], 1.2, r, "a", 4, 0.05, 0.5))
+        b.drum("boom", bar, "x")
+    fill(17)
+    # 18: the theme, over the falling chords.
+    b.riff(18, R2, 4, 2)
+    groove(18, 8)
+    b.sing("lead", 18, N(THEME), "lead", 1.0, 0.1, echo=3)
+    held(b, "strings", [(18 + k / 2, 0.5, CHORDS[k % 4]) for k in range(16)], 0.08, 0.3)
+    b.drum("boom", 18, "X")
+    # 26: the machine and the alarm, the guitars waiting.
+    b.seq(26, step, 8, (900, 5500))
+    alarm(26, 6, 0.8)
+    for bar in range(26, 34):
+        b.drum("kick", bar, "X..x..X...X..x..")
+        b.drum("snare", bar, "....X..o....X.oo" if bar < 32 else "x.x.x.x.xxxxXXXX", gain=0.8)
+        b.drum("hat", bar, "x.xxx.xxx.xxx.xx", pan=0.2, gain=0.8)
+        for s, m in ((4, 24), (10, 25)) if bar % 2 else ((4, 24), (12, 31)):
+            x = b.one(("growl", m), lambda: sy.growl(m + 12, 2 * b.six, r, 250, 3200, 1 / (2 * b.six), 4.0), 2)
+            mix.add("growl", b.at(bar, s), x)
+    b.into(34, 2)
+    # 34: half the speed: a door held open, somebody led through the dark.
+    b.riff(34, G("0+16:C2.o 16+16:Ab2.o 32+16:Db2.o 48+16:Bb1.o"), 2, 4)
+    for bar in range(34, 42):
+        b.drum("kick", bar, "X.....x...X....." if bar % 2 == 0 else "X.....x.X...X...")
+        b.drum("snare", bar, "........X.......")
+        b.drum("open", bar, "x...x...x...x...", pan=0.2, gain=0.7)
+    b.drum("boom", 34, "X")
+    b.drum("boom", 38, "X")
+    held(b, "choir", [(34 + k, 1, CHORDS[k % 4]) for k in range(8)], 0.2, 0.4, "a")
+    b.sing("voice", 34, slower(N(THEME)[:9]), "voice", 1.0, 0.0, echo=6, vowels="aoaeoa", vib=0.4)
+    fill(41)
+    b.into(42, 1)
+    b.riff(42, R1, 4, 2)
+    groove(42, 8, ("XxxxXxxxXxxxXxxx", "XxxxXxxxXxXxXxXx"))
+    b.seq(42, step, 8, (2500, 5000), gain=0.8, pan=-0.15)
+    alarm(42, 4, 0.7)
+    fill(49)
+    b.riff(50, R2, 6, 2)
+    groove(50, 12, ("XxxxXxxxXxxxXxxx", "XxxxXxxxXxXxXxXx"))
+    b.drum("boom", 50, "X")
+    b.drum("sheet", 50, "X", pan=-0.4)
+    b.sing("lead", 50, N(THEME), "lead", 1.0, 0.35, echo=3)
+    b.sing("lead", 50, third(N(THEME), 60), "lead", 0.8, -0.35)
+    b.sing("voice", 50, N(THEME), "voice", 0.8, 0.0, vowels="aoeaoa")
+    held(b, "choir", [(50 + k / 2, 0.5, CHORDS[k % 4]) for k in range(24)], 0.1, 0.3, "a")
+    alarm(58, 4)
+    b.riff(62, G("0+16:C2.o"), 1, 1)
+    mix.add("growl", b.at(62), sy.growl(36, 2 * b.bar, r, 100, 1800, 0, 3.5, 12))
+    for what in ("kick", "boom", "sheet"):
+        b.drum(what, 62, "X")
+    levels = {"alarm": -21, "voice": -18, "lead": -15, "kick": -15.5, "snare": -15.5, "toms": -18, "hat": -27, "tick": -30,
+              "metal": -25, "boom": -22, "guitar": -10.5, "bass": -17.5, "strings": -19, "choir": -18.5, "seq": -19, "growl": -18,
+              "fx": -22}
+    sends = {"alarm": .8, "voice": .45, "lead": .15, "snare": .08, "toms": .12, "metal": .3, "choir": .35, "strings": .15,
+             "boom": .2, "guitar": .02, "hat": .04, "tick": .2, "seq": .04, "fx": .2}
+    return master(mix, levels, sends, r, b.kicks, 2.0, fade=2.5, target=-14.5, grit=("kick", "snare", "toms", "metal"))
+
+
+def kaue():
+    """Kauê (mission 10): he comes alone, talks, and will not lower the shield."""
+    b = Band(7703, 100, 50, 3.0)
+    r, mix = b.rng, b.mix
+    K = G("0+3:D2.o 4+1:D2.m 5+1:D2.m 7+1:D2.m 8+2:C2.o 10+1:D2.m 11+1:D2.m 12+4:Eb2.o "
+          "16+3:D2.o 20+1:D2.m 21+1:D2.m 23+1:D2.m 24+3:Bb1.o 27+1:C2.m 28+4:C2.o")
+    drone(b, 49, (("D2", 1.0, 320), ("Eb3", 0.12, 600)), 2)
+    low = "*D2 . D2 D2 . D2 *C2 . D2 . D2 D2 *Eb2 . D2 ."
+    high = "D3 A2 *D3 Eb3 A2 D3 *C3 A2 *Bb2 A2 D3 *Eb3 D3 A2 *C3 A2"
+
+    def shield(bar, s=0, v=1.0):
+        """A blow on the shield: sheet and rail together."""
+        b.drum("sheet", bar, "." * s + "X", pan=-0.2, gain=v)
+        b.drum("anvil", bar, "." * s + "X", pan=0.2, gain=v)
+
+    # 0: he talks. The guitars wait.
+    b.drum("boom", 0, "X")
+    b.seq(0, low, 8, (200, 1100))
+    for bar in range(0, 8):
+        b.drum("kick", bar, "X.....x........." if bar < 6 else "X.....x...X..x..", gain=0.9)
+        b.drum("tick", bar, "..o.o..o..o.o.oo", pan=0.5)
+    b.clean(0, [(0, note("D3"), 1), (6, note("Bb3"), .7), (10, note("A3"), .7)], echo=3)
+    b.clean(2, [(0, note("D3"), 1), (6, note("Eb4"), .7), (10, note("D4"), .7)], echo=3)
+    b.sing("voice", 4, N(FALLING), "voice", 1.0, 0.0, echo=6, vowels="oaoo", vib=0.3, scale=0.92)
+    b.into(8, 2)
+    # 8: the riff, the shield struck in its holes. 16: his theme on the guitar.
+    for bar, times in ((8, 8), (32, 8)):
+        b.riff(bar, K, times, 2)
+    for bar in list(range(8, 24)) + list(range(32, 40)):
+        b.drum("kick", bar, "X...xx.xX.xxX..." if bar % 2 == 0 else "X...xx.xX..xX.x.")
+        b.drum("snare", bar, "....X.......X..o" if bar % 4 != 3 else "....X.......X.xX")
+        b.drum("hat", bar, "x.x.x.x.x.x.x.xx", pan=0.2)
+        b.drum("tick", bar, "o..o.oo.o..o.o.o", pan=-0.5)
+        if bar % 2:
+            shield(bar, 14, 0.7)
+    for bar in (8, 16, 32):
+        shield(bar)
+        b.drum("boom", bar, "X")
+    b.seq(8, high, 16, (900, 2600), gain=0.8, pan=0.2)
+    b.sing("lead", 16, N(FALLING), "lead", 1.0, 0.1, echo=3)
+    b.sing("lead", 20, N(FALLING), "lead", 1.0, 0.1, up=12, echo=3)
+    held(b, "strings", [(k + i, n, c) for k in (16, 20) for i, n, c in UNDER], 0.1, 0.3)
+    # 24: what he says reaches: the machine alone, and the other's theme sung.
+    b.seq(24, high, 8, (2600, 700), gain=0.9)
+    for bar in range(24, 32):
+        b.drum("kick", bar, "X.....x.......x.", gain=0.9)
+        b.drum("ghost", bar, "....x..o....x..o")
+        for s, m in ((8, 38), (12, 39)) if bar % 2 else ((8, 34),):
+            x = b.one(("growl", m), lambda: sy.growl(m, 4 * b.six, r, 180, 2400, 1 / (2 * b.six), 3.5), 2)
+            mix.add("growl", b.at(bar, s), x)
+    b.sing("voice", 26, N(BEARING), "voice", 1.0, 0.0, echo=6, vowels="aoae", scale=1.05)
+    held(b, "choir", ((24, 2, "D3 A3"), (26, 1, "D3 A3"), (27, 1, "C3 G3"), (28, 1, "D3 A3"), (29, 1, "Eb3 Bb3"), (30, 2, "D3 A3 Eb4")), 0.3, 0.6, "o")
+    b.drum("alfaia", 31, "x.x.xxx.XxXxXXXX", pan=-0.4)
+    b.drum("alfaia2", 31, "X...X...X.X.XXXX", pan=0.4)
+    b.into(32, 2)
+    # 32: the two themes at once. 40: neither gives way.
+    for bar in (32, 36):
+        b.sing("lead", bar, N(BEARING), "lead", 1.0, 0.45, echo=3)
+        b.sing("lead", bar, N(FALLING), "lead", 1.0, -0.45, echo=3)
+    held(b, "choir", [(k + i, n, c) for k in (32, 36) for i, n, c in UNDER],
+         0.12, 0.4, "a")
+    for bar in range(40, 48):
+        b.drum("kick", bar, "XxxxXxxxXxxxXxxx")
+        b.drum("snare", bar, "....X.......X..." if bar < 47 else "x.x.x.x.xxxxXXXX")
+        b.drum("hat", bar, "x.xxx.xxx.xxx.xx", pan=0.2)
+        shield(bar, 0 if bar % 2 == 0 else 8, 0.8)
+        for i, nm in enumerate("D3 A3 Eb4 A3 D3 A3 F#4 A3 D3 A3 G4 F#4 Eb4 A3 D4 C4".split()):
+            x = b.one(("run", nm), lambda: sy.strings([note(nm)], b.six * 1.05, r, 0.012, 0.03, 4, 3600), 2)
+            mix.add("strings", b.at(bar, i) + b.human(3), x, 1.0 if i % 4 == 0 else 0.7)
+    b.seq(32, high, 16, (2000, 5500), gain=0.8, pan=0.2)
+    b.sing("lead", 40, N(FALLING), "lead", 1.0, 0.35, up=12)
+    b.sing("lead", 40, N(FALLING), "lead", 0.9, -0.35)
+    b.sing("lead", 44, N(ANSWER), "lead", 1.0, 0.1)
+    held(b, "choir", ((44, 2, "D3 A3 D4"), (46, 2, "Eb3 Bb3 D4")), 0.12, 0.4, "a")
+    b.riff(48, G("0+16:D2.o"), 1, 1)
+    b.drum("kick", 48, "X")
+    b.drum("boom", 48, "X")
+    shield(48)
+    levels = {"pad": -25, "clean": -21, "voice": -18, "lead": -15, "kick": -15.5, "snare": -15.5, "toms": -19, "hat": -28, "tick": -31,
+              "metal": -21, "boom": -21, "guitar": -11, "bass": -17.5, "strings": -19, "choir": -19.5, "seq": -19, "growl": -18,
+              "fx": -22}
+    sends = {"clean": .35, "voice": .6, "lead": .18, "snare": .1, "toms": .15, "metal": .45, "choir": .4, "strings": .2,
+             "boom": .25, "guitar": .02, "hat": .05, "tick": .3, "seq": .05, "fx": .25}
+    return master(mix, levels, sends, r, b.kicks, 2.4, fade=2.5, target=-15.0, grit=("kick", "snare", "toms"))
+
+
+def relato():
+    """Relato (his last account): seven pages, and nobody left to fight."""
+    b = Band(8807, 56, 34, 0.5)
+    r = b.rng
+    drone(b, 34, (("D2", 1.0, 260), ("A2", 0.4, 340)))
+    under = ("D2 A2 F3", "D2 F#3 Bb3", "C2 G2 Eb3", "G2 D3 Bb3", "D2 A2 D3", "D2 A2 D3", "C2 G2 Eb3", "D2 A2 F#3")
+    arps = [[(0, a[0], .9), (4, a[1], .6), (8, a[2], .7), (12, a[1], .5)] for a in (u.split() for u in under)]
+    up = lambda n: n[:-1] + str(int(n[-1]) + 1)
+    for bar in range(1, 33):
+        if bar in (9, 26):
+            continue
+        k = (bar - 2) % 8
+        b.clean(bar, [(s, note(up(n)), v) for s, n, v in arps[k]][:4 if bar > 2 else 1], 4.5, echo=6)
+    held(b, "strings", [(10 + k, 1, c) for k, c in enumerate(under)], 0.9, 1.4, bright=1500)
+    held(b, "strings", [(18 + k, 1, c) for k, c in enumerate(under)], 0.9, 1.4, bright=2200, gain=1.2)
+    held(b, "strings", ((27, 5, "D2 A2 F#3"),), 2.0, 3.0, bright=1200)
+    # His theme, as slow as he speaks; then, once, the other's under it.
+    b.sing("voice", 10, slower(N(FALLING)), "voice", 1.0, 0.0, echo=6, vowels="ouoau", vib=0.35, glide=0.1, scale=0.92)
+    b.sing("voice", 18, slower(N(FALLING)), "voice", 1.0, -0.3, echo=6, vowels="oaoau", vib=0.35, glide=0.1, scale=0.92)
+    b.sing("voice", 18, slower(N(BEARING)), "voice", 0.8, 0.3, echo=6, vowels="uoaou", vib=0.35, glide=0.1, scale=1.08)
+    held(b, "choir", ((18, 2, "D3 A3"), (20, 2, "G3 Bb3"), (22, 2, "D3 A3"), (24, 2, "D3 A3"), (28, 4, "D3 F#3")), 1.5, 2.5, "u")
+    # A heart, slowing, that is not there at the end.
+    for bar, pattern in [(k, "x..o............") for k in range(6, 20)] + [(21, "x..o"), (23, "x..o"), (25, "x..o"), (28, "o")]:
+        b.drum("kick", bar, pattern, gain=0.8)
+    b.drum("boom", 26, "o")
+    levels = {"pad": -23, "clean": -19, "strings": -20, "voice": -18.5, "choir": -26, "kick": -27, "boom": -29}
+    sends = {"clean": .4, "strings": .5, "voice": .9, "choir": .8, "kick": .3, "boom": .4}
+    return master(b.mix, levels, sends, r, b.kicks, 4.8, fade=6.0, target=-20.5)
+
+
+def creditos():
+    """Créditos (the end): both bearings, carried on together."""
+    b = Band(9901, 90, 60, 1.0)
+    r, mix = b.rng, b.mix
+    drone(b, 59, (("D2", 1.0, 380), ("A2", 0.4, 420)))
+    arp = [[(0, "D3", 1), (3, "A3", .7), (6, "D4", .7), (10, "F#3", .7)], [(0, "C3", 1), (3, "G3", .7), (6, "Eb4", .8), (10, "C4", .6)],
+           [(0, "D3", 1), (3, "A3", .7), (6, "F#4", .8), (10, "D4", .6)], [(0, "C3", 1), (3, "G3", .7), (6, "Eb4", .7), (8, "D3", .8), (11, "A3", .6)]]
+    for bar in list(range(0, 16)) + list(range(56, 59)):
+        b.clean(bar, [(s, note(n), v) for s, n, v in arp[bar % 4]], echo=3)
+    b.sing("voice", 4, N(FALLING), "voice", 1.0, 0.0, echo=6, vowels="ouoa", vib=0.35, scale=0.92)
+    low = "*D2 D2 D2 D2 *Eb2 D2 D2 D2 *D2 D2 D2 *C2 D2 D2 *Eb2 D2"
+    high = "D3 A2 *A3 D3 Eb3 D3 *Bb3 D3 D3 *F#3 D3 G3 *A3 D3 *Eb3 D3"
+    b.seq(8, low, 8, (180, 2400))
+    for bar in range(8, 16):
+        b.drum("kick", bar, "X.....x........." if bar < 12 else "X.....x...X..x..", gain=0.8)
+        b.drum("tick", bar, "..o.o..o..o.o.oo", pan=0.5)
+        if bar >= 12:
+            b.drum("ghost", bar, "....x.......x..o", gain=0.6)
+            b.drum("hat", bar, "x.o.x.o.x.o.x.oo", pan=0.15)
+    held(b, "strings", ((8, 2, "D2 A2 D3"), (10, 1, "D2 A2 F#3"), (11, 1, "C2 G2 Eb3"), (12, 1, "D2 A2 D3"), (13, 0.5, "C2 G2 Eb3"),
+                         (13.5, 0.5, "D2 A2 D3"), (14, 1, "D2 A2 F#3"), (15, 0.5, "C2 G2 Eb3"), (15.5, 0.5, "D2 A2 D3")), 0.5, 0.9, bright=1800)
+    b.sing("lead", 12, N(BEARING), "lead", 0.7, 0.1, echo=3)
+    b.into(16, 2)
+    one = G("0+4:D2.o 4+1:D2.m 5+1:D2.m 6+2:D2.m 8+4:D2.o 12+1:D2.m 13+1:D2.m 14+2:D2.m 16+4:C2.o 20+1:C2.m 21+1:C2.m 22+2:C2.m 24+8:D2.o")
+    two = G("0+4:D2.o 4+1:D2.m 5+1:D2.m 6+2:D2.m 8+4:D2.o 12+1:D2.m 13+1:D2.m 14+2:D2.m 16+4:Eb2.o 20+1:Eb2.m 21+1:Eb2.m 22+2:Eb2.m 24+8:D2.o")
+    for start, end in ((16, 32), (40, 56)):
+        last = start == 40
+        for bar in range(start, end, 4):
+            b.riff(bar, one, 1, 2)
+            b.riff(bar + 2, two, 1, 2)
+            b.drum("boom", bar, "X")
+            b.drum("sheet", bar, "x", pan=0.4)
+        for bar in range(start, end):
+            b.drum("kick", bar, "XxxxXxxxXxxxXxxx" if last and bar >= 48 else ("X...xxX.X..x..x." if bar % 2 == 0 else "X...xxX.X...X.X."))
+            b.drum("snare", bar, "....X.......X...")
+            b.drum("hat", bar, "x.xxx.xxx.xxx.xx", pan=0.15)
+            if bar % 4 == 3:
+                b.drum("alfaia", bar, "........x.xxXxXX", pan=-0.35)
+                b.drum("alfaia2", bar, "........x.x.X.XX", pan=0.35)
+        b.seq(start, high, 16, (1200, 4500), gain=0.8, pan=0.2)
+        held(b, "strings", [(k + i, n, c) for k in range(start, end, 4) for i, n, c in UNDER], 0.1, 0.3)
+        held(b, "choir", [(k + i, n, c) for k in range(start + (0 if last else 8), end, 4) for i, n, c in UNDER], 0.12, 0.4, "a")
+    b.sing("lead", 16, N(BEARING), "lead", 1.0, 0.1, echo=3)
+    b.sing("lead", 20, N(FALLING), "lead", 1.0, -0.1, up=12, echo=3)
+    b.sing("lead", 24, N(BEARING), "lead", 1.0, 0.4, echo=3)
+    b.sing("lead", 24, N(FALLING), "lead", 1.0, -0.4, echo=3)
+    b.sing("lead", 28, N(ANSWER), "lead", 1.0, 0.1, echo=3)
+    # 32: the guitars let go; the choir, the voice and the machine.
+    b.riff(32, G("0+30:D2.o"), 1, 2)
+    held(b, "choir", [(k + i, n, c) for k in (32, 36) for i, n, c in UNDER], 0.4, 0.8, "o")
+    held(b, "strings", ((32, 4, "D2 A2 D3"), (36, 4, "D2 A2 F#3")), 0.8, 1.0, bright=1600)
+    b.seq(32, low, 8, (2000, 400), gain=0.8)
+    for bar in range(33, 40):
+        b.drum("kick", bar, "X.....x.........", gain=0.8)
+    b.sing("voice", 34, N(ANSWER), "voice", 1.0, 0.0, echo=6, vowels="aoae", scale=1.05)
+    b.into(40, 2)
+    for bar in (40, 48):
+        b.sing("lead", bar, N(BEARING), "lead", 1.0, 0.4, up=12)
+        b.sing("lead", bar, N(FALLING), "lead", 1.0, -0.4)
+        b.sing("voice", bar, N(BEARING), "voice", 0.9, 0.0, vowels="aoae", scale=1.05)
+        b.sing("lead", bar + 4, N(ANSWER), "lead", 1.0, 0.3)
+        b.sing("lead", bar + 4, third(N(ANSWER), 62), "lead", 0.7, -0.3)
+    # 56: it ends on the major third the theme always reached for.
+    b.riff(56, G("0+30:D2.o"), 1, 2)
+    for what in ("kick", "boom", "sheet"):
+        b.drum(what, 56, "X")
+    held(b, "strings", ((56, 3, "D3 A3 F#4"),), 0.3, 2.5, bright=2000)
+    held(b, "choir", ((56, 3, "D3 A3 F#4"),), 0.4, 2.5, "a")
+    levels = {"pad": -25, "clean": -21, "voice": -18, "lead": -15.5, "kick": -16.5, "snare": -16.5, "toms": -20, "hat": -28,
+              "tick": -31, "metal": -26, "boom": -21, "guitar": -12, "bass": -17.5, "strings": -19.5, "choir": -19.5, "seq": -20, "fx": -23}
+    sends = {"voice": .6, "clean": .35, "lead": .2, "snare": .13, "toms": .2, "metal": .5, "choir": .5, "strings": .3,
+             "boom": .3, "guitar": .03, "hat": .07, "tick": .4, "seq": .06, "fx": .3}
+    return master(mix, levels, sends, r, b.kicks, 2.8, fade=5.0, grit=("kick", "snare", "toms"))
+
+
+PIECES = {f.__name__: f for f in (crepusculo, casca, nevoa, refugio, porao, brecha, kaue, relato, creditos)}
 
 
 def write_wav(path, x):
