@@ -2,7 +2,6 @@
 -- roll's lines in pt_BR, each with whether it is a heading (C5.8c).
 return {
   { text = "DS: Crepúsculo da Agrimensura", heading = true },
-  { text = "Vale da Repetidora", heading = false },
   { text = "", heading = false },
   { text = "O jogo", heading = true },
   { text = "Colaboradores do Datum Stranding", heading = false },

@@ -47,14 +47,12 @@ LOCALES = {
     "en": {
         "kicker": "DS",
         "title": "Twilight of Surveying",
-        "tag": "Relay Valley",
         "buttons": {"newgame": "New game", "loadgame": "Load", "savegame": "Save", "options": "Options",
                     "credits": "Credits", "exitgame": "Exit", "return": "Return"},
     },
     "pt_BR": {
         "kicker": "DS",
         "title": "Crepúsculo da Agrimensura",
-        "tag": "Vale da Repetidora",
         "buttons": {"newgame": "Novo jogo", "loadgame": "Carregar", "savegame": "Salvar", "options": "Opções",
                     "credits": "Créditos", "exitgame": "Sair", "return": "Voltar"},
     },
@@ -99,7 +97,8 @@ def pine(draw, x, ground, h, color):
 def title_art(loc, end=False):
     """The title screen at 4:3. With end, the game's end's own (C5.8c): in
     the game the engine centres its menu's six buttons on the screen, so the
-    title is drawn smaller in the top band, clear of them, without the tag."""
+    title is drawn smaller in the top band, clear of them. Both name the game
+    alone, not one of its missions (Q34)."""
     W, H = 1440, 1080
     rng = random.Random(SEED)
     img = Image.new("RGB", (W, H))
@@ -155,12 +154,6 @@ def title_art(loc, end=False):
     t = font(tsize)
     tb = draw.textbbox((0, 0), loc["title"], font=t)
     draw.text(((W - (tb[2] - tb[0])) / 2 - tb[0], y + tgap - tb[1]), loc["title"], font=t, fill=(*INK, 255))
-    if end:
-        return img.resize((2048, 1024), Image.LANCZOS)
-    s = font(36)
-    sb = draw.textbbox((0, 0), loc["tag"], font=s)
-    draw.text(((W - (sb[2] - sb[0])) / 2 - sb[0], y + 34 + (tb[3] - tb[1]) + 30 - sb[1]), loc["tag"],
-              font=s, fill=(*AMBER, 230))
     return img.resize((2048, 1024), Image.LANCZOS)
 
 
@@ -210,7 +203,7 @@ def credits_roll(locale, lines, path):
 
 
 ROLL = {
-    "en": [("DS: Twilight of Surveying", True), ("Relay Valley", False), ("", False),
+    "en": [("DS: Twilight of Surveying", True), ("", False),
            ("The game", True), ("Datum Stranding contributors", False),
            ("Code under the MIT license; art, sound and text under CC BY 4.0", False), ("", False),
            ("Type", True), ("Atkinson Hyperlegible, Braille Institute of America (OFL 1.1)", False), ("", False),
@@ -220,7 +213,7 @@ ROLL = {
            ("gitlab.com/OpenMW/example-suite", False), ("", False),
            ("Every file, its source and its license:", False), ("CREDITS.txt and LICENSES/ beside play.sh", False),
            ("", False), ("Thank you for playing.", True)],
-    "pt_BR": [("DS: Crepúsculo da Agrimensura", True), ("Vale da Repetidora", False), ("", False),
+    "pt_BR": [("DS: Crepúsculo da Agrimensura", True), ("", False),
               ("O jogo", True), ("Colaboradores do Datum Stranding", False),
               ("Código sob a licença MIT; arte, som e texto sob CC BY 4.0", False), ("", False),
               ("Tipografia", True), ("Atkinson Hyperlegible, Braille Institute of America (OFL 1.1)", False),
