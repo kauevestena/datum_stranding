@@ -4,12 +4,17 @@
 -- them, a false fix or Kauê's coming.
 local Mu = {}
 
--- The cue of a moment -> its piece in content/music/datum. A piece not
--- written or not approved has no file yet: its moments are silent.
+-- The cue of a moment -> its pieces in content/music/datum: the main
+-- version, then the others, which take turns with it. A piece not written or
+-- not approved has no file yet: its moments are silent.
 Mu.PIECES = {
-  title = "crepusculo", field = "nevoa", pursuit = "casca", refuge = "refugio", basement = "porao",
-  breach = "brecha", kaue = "kaue", account = "relato", credits = "creditos",
+  title = { "crepusculo", "crepusculo_first" }, field = { "nevoa", "nevoa_first" },
+  pursuit = { "casca", "casca_first" }, refuge = { "refugio" }, basement = { "porao" }, breach = { "brecha" },
+  kaue = { "kaue" }, account = { "relato" }, credits = { "creditos" },
 }
+-- A version has had its turn once it has been heard this long, or to its
+-- end: a pursuit seldom lasts a whole piece.
+Mu.TURN_S = 20
 -- Seconds the pursuit's music outlasts the last creature after the
 -- Surveyor, so one that loses them for a moment does not cut it.
 Mu.PURSUIT_HOLD_S = 6.0
@@ -20,9 +25,22 @@ Mu.REST_S = { field = 45, refuge = 45, basement = 20 }
 Mu.FADE_S = { pursuit = 0.5, kaue = 0.5 }
 Mu.FADE_DEFAULT_S = 2.0
 
-function Mu.path(cue)
-  local piece = cue and Mu.PIECES[cue]
-  return piece and ("music/datum/" .. piece .. ".ogg") or nil
+function Mu.path(piece) return "music/datum/" .. piece .. ".ogg" end
+
+-- The files of a cue that `exists` finds, the main version first.
+function Mu.versions(cue, exists)
+  local out = {}
+  for _, piece in ipairs(cue and Mu.PIECES[cue] or {}) do
+    if exists(Mu.path(piece)) then out[#out + 1] = Mu.path(piece) end
+  end
+  return out
+end
+
+-- Whose turn is next, of `count` versions, after version `turn` was heard
+-- for `seconds` or to its end.
+function Mu.nextTurn(turn, count, seconds, ended)
+  if not ended and seconds < Mu.TURN_S then return turn end
+  return turn % count + 1
 end
 
 function Mu.fade(cue) return Mu.FADE_S[cue] or Mu.FADE_DEFAULT_S end
