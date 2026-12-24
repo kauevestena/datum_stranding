@@ -34,7 +34,6 @@ return {
   ["duel"] = {
     ["accountPages"] = 7,
     ["afterPointIds"] = {"D01", "D02"},
-    ["approachM"] = {{200, -20, -14}, {150, -10, -6}, {100, -5, 0}, {40, 0, 1}},
     ["bashReachM"] = 2.5,
     ["checkpoints"] = {{
         ["afterPointIds"] = {"D01", "D02"},
@@ -43,6 +42,7 @@ return {
         ["afterShield"] = true,
         ["id"] = "SHIELD",
       }},
+    ["comesAtM"] = 30,
     ["entryM"] = {200, -20, -14},
     ["filter"] = {
       ["band"] = {

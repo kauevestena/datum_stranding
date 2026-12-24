@@ -1460,7 +1460,7 @@ What the player reads while the [spoof](watchpost.md#the-planted-spoofer) and th
 - **The satellites.** Nine bars on the RTK panel's title row while jammed, going out with the count. The unlit bars were first drawn too dark to see on the panel; the captures showed it.
 - **The spoofer.** `ds_wp_spoofer` (`tools/gen_watchpost.py`): a small box with a flat antenna on a short mast, turned towards W04, wired to a battery, within seven shrubs open on W04's side.
 - **The base range label** on the map now goes left of the boundary when the map ends too soon on its right: on the divide it ran over the objectives.
-- **Kauê's coming**, found here and not fixed: at `duel.entryM` he cannot be made out from D03, 110 m away, though nothing on the ground hides him, and he walks all of `duel.approachM` before he turns to a Surveyor who waits there. It is [C5.12](roadmap.md#campaign-after-the-slice).
+- **Kauê's coming**, found here and not fixed: at `duel.entryM` he cannot be made out from D03, 110 m away, though nothing on the ground hides him, and he walks all of `duel.approachM` before he turns to a Surveyor who waits there. [C5.12](#c512-kauês-reveal-24-december-2026) fixes it.
 
 | Check | Result |
 | --- | --- |
@@ -1469,6 +1469,22 @@ What the player reads while the [spoof](watchpost.md#the-planted-spoofer) and th
 | `--divide B101 --level medium` (en and pt-BR) | Passed locally: `map-spoofed`, `rtk-jammed` (the bars with the count), `no-satellites`. |
 
 ![The map while spoofed and once the filter has locked, the planted spoofer in its shrubs, and the satellites going out on the divide](evidence/c5/spoof-map.jpg)
+
+## C5.12 Kauê's reveal (24 December 2026)
+
+The owner asked for Kauê to show himself a few seconds after the jam. As built he appeared at `duel.entryM`, 110 m from a Surveyor at D03, where he could not be made out, and walked 163 m up the valley track before he turned to them: by his route and his 1.4 m/s, about three minutes.
+
+- **Where he comes.** `Du.comingPoint`: 30 m from the Surveyor (`duel.comesAtM`, a prototype value beyond his voice's 20 m) towards his way in, on the ground there. A restore before the shield's break uses the same rule from the pillar. The track walk (`duel.approachM`) is gone; the divide's ground does not change.
+- **When.** His figure is placed on `KAUE_JAMMED`, as the JAMMING panel opens over the game, and walks once it closes; `KAUE_CAME`, his line and the objective still come 2 s later. Without the panel (already read, after a load) he appears in the open.
+- **Left behind.** If the Surveyor goes beyond the engine's processing range, `divide.lua` walks him after them, where it used to walk him up the track.
+
+| Check | Result |
+| --- | --- |
+| `busted` | 492 passed (two tests of the track walk replaced by two of the new rule, one of joining it gone). |
+| `--divide B101 --level medium` (en and pt-BR) | Passed locally: `came` (27 m off), `approach` (21 m after five seconds), `speaks-soon` (5 s after he came), `hold`, `reset-kaue`, `comes-again`. The Surveyor no longer walks to meet him in the probe. |
+| `--campaign-end` (en) | Passed locally from the campaign's save, to the title screen. |
+
+![Kauê coming over the ridge at dawn a few seconds after the jam, and at his hold](evidence/c5/kaue-reveal.jpg)
 
 ## K1 The documented keys (24 December 2026)
 

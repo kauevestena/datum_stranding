@@ -138,7 +138,7 @@ local function divideSteps()
     function() return events.CHECK_OPENED ~= nil end)
   add(15.0, nil, function() check('filter-locked', events.FILTER_LOCKED ~= nil and events.JAM_STARTED ~= nil) end,
     function() return events.FILTER_LOCKED ~= nil end)
-  waitDuel(12.0, 'came', function(d) return d.kaue ~= nil and d.kaue.at ~= nil end, function()
+  waitDuel(12.0, 'came', function(d) return events.KAUE_CAME ~= nil and d.kaue ~= nil and d.kaue.at ~= nil end, function()
     local k = duel and duel.kaue or {}
     check('came', events.KAUE_CAME ~= nil and k.record == 'ds_kaue', 'record=' .. tostring(k.record))
   end)

@@ -4,7 +4,9 @@
 -- and, every frame, what the duel is now (sync); this script puts his
 -- figure where the duel says:
 --
---   KAUE_CAME       his figure with the shield (ds_kaue) at his way in, facing up the track
+--   KAUE_JAMMED     his figure with the shield (ds_kaue) off the Surveyor on the
+--                   valley's side, put there behind the JAMMING panel so nobody sees him appear
+--   KAUE_CAME       the same, for a save from before C5.12
 --   KAUE_RESET      a fresh figure where the restore puts him, with or without the shield
 --   KAUE_WITHDRAWN  no figure
 --   SHIELD_BROKEN   the figure without it (ds_kaue_bare) in his place, and the
@@ -13,13 +15,13 @@
 --
 -- His own script (scripts/datum/kaue.lua) runs his conduct. A script runs only
 -- while its object's cell is loaded, and the engine moves an actor only
--- within its actor processing range of the player (7168 units, about 102 m):
--- his way in is more than a cell from the pillar and 148 m from D02, where
--- he comes. While his cell is not loaded, or he is beyond PROCESS_M of the
--- Surveyor, this script walks him on up the track itself, a step every
+-- within its actor processing range of the player (7168 units, about 102 m).
+-- When the Surveyor leaves him behind, his cell not loaded or he beyond
+-- PROCESS_M of them, this script walks him on after them itself, a step every
 -- WALK_PERIOD at the duel's walk speed, until his own script can take him on. His body cannot be
 -- looted, and E by it is the survey action alone (KNEEL). Out of a mission
 -- with a duel, there is no figure.
+local core = require('openmw.core')
 local I = require('openmw.interfaces')
 local types = require('openmw.types')
 local util = require('openmw.util')
@@ -63,7 +65,11 @@ end
 local function teleportTo(o, def, at, yaw, onGround)
   local p = V.toEngine(at, def)
   local cx, cy = ENU.cellOf(p)
-  o:teleport(world.getExteriorCell(cx, cy), util.vector3(p[1], p[2], p[3] + (onGround and 50 or 0)),
+  local cell = world.getExteriorCell(cx, cy)
+  local z = p[3]
+  -- The duel gives the Surveyor's height: the ground's own is under him.
+  if onGround then z = core.land.getHeightAt(util.vector3(p[1], p[2], 0), cell) + 50 end
+  o:teleport(cell, util.vector3(p[1], p[2], z),
     { onGround = onGround, rotation = util.transform.rotateZ(yaw) })
 end
 
@@ -124,11 +130,18 @@ local function breakShield(def)
   print(('DATUM_DIVIDE shield broken at=%.1f,%.1f'):format(X[1], X[2]))
 end
 
+local function surveyorAt(def)
+  local pl = world.players[1]
+  return pl and enuOf(pl, def) or nil
+end
+
 -- The duel's events, from an update or a command.
 local function events(def, list)
   if not def.duel then return end
   for _, e in ipairs(list) do
-    if e.type == 'KAUE_CAME' then spawn(def, e.atM, false, def.duel.approachM[2] or def.base.markM) end
+    if e.type == 'KAUE_JAMMED' or (e.type == 'KAUE_CAME' and not valid(kaue)) then
+      spawn(def, e.atM, false, surveyorAt(def) or def.base.markM)
+    end
     if e.type == 'KAUE_RESET' then
       if not e.broken then clearHalves() end
       spawn(def, e.atM, e.broken, def.checkpointSpawnM)
@@ -145,13 +158,11 @@ local function events(def, list)
 end
 
 -- While the engine does not move him (his cell not loaded, or the Surveyor
--- beyond PROCESS_M): a step up his way, as his conduct would take with
--- nobody near.
+-- beyond PROCESS_M): a step after them, as his conduct would take.
 local function walkUnloaded(def, du, dt)
   if du.broken or du.down or not valid(kaue) or not kaue.cell then return end
   local X = enuOf(kaue, def)
-  local pl = world.players[1]
-  local P = pl and enuOf(pl, def)
+  local P = surveyorAt(def)
   local far = not P or math.sqrt((P[1] - X[1]) ^ 2 + (P[2] - X[2]) ^ 2) > PROCESS_M
   if active and not far then
     walker, walkClock = nil, 0
@@ -162,7 +173,7 @@ local function walkUnloaded(def, du, dt)
   local step = walkClock
   walkClock = 0
   walker = walker or Du.newKaue(def)
-  local cmd = Du.step(def, level, walker, { X = X, player = nil, broken = false, down = false }, step)
+  local cmd = Du.step(def, level, walker, { X = X, player = P, broken = false, down = false }, step)
   if not cmd.goal then return end
   local dx, dy, dz = cmd.goal[1] - X[1], cmd.goal[2] - X[2], (cmd.goal[3] or X[3]) - X[3]
   local d = math.sqrt(dx * dx + dy * dy)
@@ -175,7 +186,7 @@ end
 -- Every frame of a mission: the world as the duel is now (nil: no duel).
 local function sync(def, du, lvl, dt)
   removeWhenPlaced()
-  if not (def.duel and du and du.came) then
+  if not (def.duel and du and (du.came or du.jamSeen)) then
     if kaue or halves then clear() end
     return
   end
@@ -184,8 +195,10 @@ local function sync(def, du, lvl, dt)
     if valid(kaue) then kaue:sendEvent('DatumLevel', { level = lvl }) end
   end
   if not valid(kaue) then
+    if not du.came then return end
     -- A figure lost (or never made): back where the duel has him.
-    local at = du.broken and Du.holdPoint(def, def.checkpointSpawnM, def.duel.entryM) or def.duel.entryM
+    local at = du.broken and Du.holdPoint(def, def.checkpointSpawnM, def.duel.entryM)
+      or Du.comingPoint(def, surveyorAt(def) or def.checkpointSpawnM)
     spawn(def, at, du.broken, def.checkpointSpawnM)
   elseif du.broken and kaue.recordId == RECORD then
     breakShield(def)

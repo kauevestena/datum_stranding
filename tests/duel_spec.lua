@@ -201,6 +201,8 @@ describe("mission 10's duel (C5.6, domain/duel.lua)", function()
     local e = H.hasEvent(events, "KAUE_JAMMED")
     assert.is_truthy(e)
     assert.are.equal("story.divide.hud.jammed", (HUD.eventMessage(e)))
+    -- His figure is put near the Surveyor then, behind the panel (C5.12).
+    H.near(S.distH(e.atM, X), def.duel.comesAtM, 1e-9, "comes at")
     assert.is_nil(H.hasEvent(events, "KAUE_CAME"))
     _, coverage = M.update(state, def, { dt = 0.01, X = X })
     panel = HUD.rtkPanel(state, def, coverage, M.jammed(state), M.satellites(state, def))
@@ -214,7 +216,8 @@ describe("mission 10's duel (C5.6, domain/duel.lua)", function()
     events = H.run(state, def, def.duel.revealSeconds + 0.1, 30, { X = X })
     local came_ = H.hasEvent(events, "KAUE_CAME")
     assert.is_truthy(came_)
-    assert.are.same(def.duel.entryM, came_.atM)
+    -- With no figure told of, from where the jam's end put him.
+    assert.are.same(e.atM, came_.atM)
     assert.are.equal("story.divide.hud.approach", (HUD.eventMessage(came_)))
     assert.are.equal("story.divide.hud.objective", (HUD.eventMessage(H.hasEvent(events, "DUEL_OBJECTIVE"))))
     assert.is_truthy(H.hasEvent(events, "CHECKPOINT_CREATED", "checkpoint", "KAUE"))
@@ -399,13 +402,14 @@ describe("mission 10's duel (C5.6, domain/duel.lua)", function()
     assert.is_nil(state.report)
   end)
 
-  it("restores KAUE before the break: at his way in, the shield whole (DV08)", function()
+  it("restores KAUE before the break: on the valley's side of the pillar, the shield whole (DV08)", function()
     local state = came(def)
     hit(state, def, "facao", 2)
     local events = M.update(state, def, { dt = 0.1, X = def.base.markM, incapacitated = true })
     local e = H.hasEvent(events, "KAUE_RESET")
     assert.is_truthy(e)
-    assert.are.same(def.duel.entryM, e.atM)
+    assert.are.same(Du.comingPoint(def, def.checkpointSpawnM), e.atM)
+    H.near(S.distH(e.atM, def.checkpointSpawnM), def.duel.comesAtM, 1e-9, "comes at")
     assert.is_false(e.broken)
     assert.are.equal(0, state.duel.strikes)
     assert.is_true(state.duel.came)
@@ -451,6 +455,10 @@ describe("mission 10's duel (C5.6, domain/duel.lua)", function()
     Du.restore(def, du, { came = false, broken = false }, events)
     assert.is_false(du.came)
     assert.are.equal("KAUE_WITHDRAWN", events[1].type)
+    -- In the moments after the jam's lesson his figure is there already (C5.12).
+    du.jamSeen, events = true, {}
+    Du.restore(def, du, { came = false, broken = false }, events)
+    assert.are.equal("KAUE_WITHDRAWN", events[1].type)
   end)
 end)
 
@@ -464,46 +472,34 @@ describe("Kauê's conduct (Du.step)", function()
     return s
   end
 
-  it("walks his way up the valley track, then closes to his hold", function()
+  it("comes from near the Surveyor, on the valley's side, wherever they are (C5.12)", function()
+    local d = def.duel
+    for _, id in ipairs({ "D01", "D02", "D03" }) do
+      local P = H.point(def, id).markM
+      local at = Du.comingPoint(def, P)
+      H.near(S.distH(at, P), d.comesAtM, 1e-9, id)
+      assert.is_true(S.distH(at, d.entryM) < S.distH(P, d.entryM), id)
+      -- Near enough to speak within seconds, too far to speak at once.
+      assert.is_true(d.comesAtM > d.speakRadiusM)
+      assert.is_true((d.comesAtM - d.speakRadiusM) / d.walkMps < 10)
+    end
+    -- By his way in, no further than it.
+    assert.are.same(d.entryM, Du.comingPoint(def, { d.entryM[1] - 5, d.entryM[2], d.entryM[3] }))
+  end)
+
+  it("closes on the Surveyor to his hold, however far they are", function()
     local ks = Du.newKaue(def)
     local P = { -40, 0, 0 }
-    local cmd = Du.step(def, "medium", ks, sense(def.duel.entryM, P), 0.1)
-    assert.are.same(def.duel.approachM[2], cmd.goal)
-    assert.are.equal(def.duel.walkMps, cmd.speed)
-    -- At the track's end, he closes on the Surveyor and stops holdM off.
-    local last = def.duel.approachM[#def.duel.approachM]
-    ks.node = #def.duel.approachM
-    cmd = Du.step(def, "medium", ks, sense(last, P), 0.1)
-    assert.are.equal("close", ks.phase)
+    local X = def.duel.entryM
+    local cmd = Du.step(def, "medium", ks, sense(X, P), 0.1)
     H.near(S.distH(cmd.goal, P), def.duel.holdM, 1e-9, "hold")
-    local hold = Du.holdPoint(def, P, last)
+    assert.are.equal(def.duel.walkMps, cmd.speed)
+    local hold = Du.holdPoint(def, P, X)
     cmd = Du.step(def, "medium", ks, sense(hold, P), 0.1)
     assert.is_nil(cmd.goal)
     assert.is_nil(cmd.windup)
-  end)
-
-  it("joins his way up where he stands, never turning back to a node behind him", function()
-    local a = def.duel.approachM
-    -- A third of the way from the second node to the third, a little off the track.
-    local X = { a[2][1] + (a[3][1] - a[2][1]) / 3, a[2][2] + (a[3][2] - a[2][2]) / 3 + 2, a[2][3] }
-    local ks = Du.newKaue(def)
-    local cmd = Du.step(def, "medium", ks, sense(X, nil), 0.1)
-    assert.are.same(a[3], cmd.goal)
-    assert.are.equal(3, ks.node)
-    -- Short of a node, and no nearer the next than it is: that node first.
-    assert.is_false(Du.pastNode(def, 2, { a[2][1] + 5, a[2][2], a[2][3] }))
-    assert.is_true(Du.pastNode(def, 2, { a[2][1] + 0.5, a[2][2], a[2][3] }))
-    -- The last node has no next: only arriving passes it.
-    assert.is_false(Du.pastNode(def, #a, { a[#a][1] - 3, a[#a][2], a[#a][3] }))
-  end)
-
-  it("closes as soon as the Surveyor is within the speaking radius", function()
-    local ks = Du.newKaue(def)
-    local X = def.duel.entryM
-    local P = { X[1] - def.duel.speakRadiusM + 1, X[2], X[3] }
-    local cmd = Du.step(def, "medium", ks, sense(X, P), 0.1)
-    assert.are.equal("close", ks.phase)
-    H.near(S.distH(cmd.goal, P), def.duel.holdM, 1e-9, "hold")
+    -- Nobody near: he stands.
+    assert.is_nil(Du.step(def, "medium", ks, sense(X, nil), 0.1).goal)
   end)
 
   it("bashes within reach after the level's windup, and a dodge out of reach escapes it (DV07)", function()

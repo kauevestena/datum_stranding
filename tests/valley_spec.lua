@@ -281,9 +281,8 @@ describe("the basement and the new game (C1.5)", function()
                           "pathM.3", "valleyTrackM.1", "valleyTrackM.4" }) do
       assert.is_not_nil(seen[id], id)
     end
-    -- Kauê's way in and the end of his approach are on the valley track.
+    -- Kauê's way in is on the valley track.
     assert.are.same(dv.duel.entryM, seen["valleyTrackM.1"])
-    assert.are.same(dv.duel.approachM[#dv.duel.approachM], seen["valleyTrackM.4"])
     assert.are.equal(4, #V.views(dv))
   end)
 

@@ -386,6 +386,10 @@ function V.validate(def)
     if isFinite(du.speakRadiusM) and isFinite(du.holdM) then
       need(du.speakRadiusM > du.holdM, "duel.speakRadiusM: must exceed duel.holdM")
     end
+    -- He comes from beyond his voice's reach of the Surveyor.
+    if positive(errs, "duel.comesAtM", du.comesAtM) and isFinite(du.speakRadiusM) then
+      need(du.comesAtM > du.speakRadiusM, "duel.comesAtM: must exceed duel.speakRadiusM")
+    end
     -- He enters out of sight, beyond his voice's reach of the base.
     if triple(errs, "duel.entryM", du.entryM) and isFinite(du.speakRadiusM) then
       need(S.distH(du.entryM, b.markM) > du.speakRadiusM, "duel.entryM: within duel.speakRadiusM of the base")
@@ -397,11 +401,6 @@ function V.validate(def)
     need(type(jam.satellites) == "number" and jam.satellites >= 1 and jam.satellites % 1 == 0,
          "duel.jam.satellites: expected a whole number from 1")
     positive(errs, "duel.jam.lessonSeconds", jam.lessonSeconds)
-    need(type(du.approachM) == "table" and #du.approachM >= 2, "duel.approachM: expected a walk of two or more nodes")
-    for j, n in ipairs(type(du.approachM) == "table" and du.approachM or {}) do triple(errs, "duel.approachM[" .. j .. "]", n) end
-    if type(du.approachM) == "table" and type(du.approachM[1]) == "table" and type(du.entryM) == "table" then
-      need(S.distH(du.approachM[1], du.entryM) <= 1e-6, "duel.approachM: does not start at duel.entryM")
-    end
     local lines = {}
     need(type(du.lineIds) == "table" and #du.lineIds >= 1, "duel.lineIds: expected a list")
     for j, id in ipairs(type(du.lineIds) == "table" and du.lineIds or {}) do

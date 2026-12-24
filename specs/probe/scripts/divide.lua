@@ -16,16 +16,16 @@
 --   line counting the satellites down to none; D03 refused with the duel's
 --   line; the jam's line once and the JAMMING panel once.
 -- - DV03: a few seconds after it Kauê comes: KAUE_CAME and its HUD line, then
---   “Defeat Kauê”, the KAUE checkpoint, his figure with the shield at his way
---   in, and then up the valley track on his own.
--- - DV05: within 20 m he closes to his hold, 6 m off, and stands there; his
+--   “Defeat Kauê”, the KAUE checkpoint, his figure with the shield 30 m off on
+--   the valley's side, and then to the Surveyor, who only waits (C5.12).
+-- - DV05: he closes to his hold, 6 m off, and stands there; within 20 m, his
 --   three lines in order, 6 s apart; no hit on the Surveyor.
 -- - DV07: within reach he bashes after the level's windup, for its damage;
 --   stepping out of reach in the window escapes the next one.
 -- - DV06 (rounds): each round blocked, with its line, and no strike counted.
 -- - DV08 (KAUE): a knockout before the break restores the Surveyor by the
---   pillar with D01 and D02 kept, and Kauê at his way in with his shield
---   whole; he comes on again while his cell is not loaded.
+--   pillar with D01 and D02 kept, and Kauê 30 m off it with his shield
+--   whole; he comes on again.
 -- - DV06 (facão): three strikes counted, the fourth breaks the shield: his
 --   figure without it, the halves on the ground, the SHIELD checkpoint, the
 --   jam over and the fix back, the break's line, his cry of the name and
@@ -109,6 +109,7 @@ local function shot(name) print('DATUM_SHOT dv-' .. name) end
 local function dist(a, b) return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) end
 local function near(a, b, tol) return a ~= nil and b ~= nil and dist(a, b) <= tol end
 local function fmt2(X) return X and ('%.1f,%.1f'):format(X[1], X[2]) or '-' end
+local cameAt, cameD = 0, 0   -- when he came (probe time) and how far off
 local function hasHud(key) for _, k in ipairs(hudLines) do if k == key then return true end end return false end
 local function hudAt(key) for i, k in ipairs(hudLines) do if k == key then return i end end return 0 end
 local function health() return types.Actor.stats.dynamic.health(self).current end
@@ -373,21 +374,28 @@ local function build()
         table.concat(panels, ',')))
     shot('jammed')
   end, function() return events.KAUE_JAMMED ~= nil and #panels > 0 end)
-  -- DV03: he comes, at his way in, and walks up the track.
-  waitDuel(8.0, 'came', function(d) return d.kaue ~= nil and d.kaue.at ~= nil end, function()
+  -- DV03 (C5.12): he comes, near the Surveyor on the valley's side, and walks
+  -- to them where they wait.
+  waitDuel(8.0, 'came', function(d) return events.KAUE_CAME ~= nil and d.kaue ~= nil and d.kaue.at ~= nil end, function()
     local k = duel.kaue
     check('came', events.KAUE_CAME ~= nil and created.KAUE == true and k.record == 'ds_kaue'
-      and near(k.at, D.entryM, 3.0),
-      ('event=%s checkpoint=%s record=%s at=%s'):format(tostring(events.KAUE_CAME ~= nil), tostring(created.KAUE),
-        tostring(k.record), fmt2(k.at)))
+      and near(k.at, here(), D.comesAtM + 1) and not near(k.at, here(), D.speakRadiusM)
+      and dist(k.at, D.entryM) < dist(here(), D.entryM),
+      ('event=%s checkpoint=%s record=%s at=%s d=%.1f'):format(tostring(events.KAUE_CAME ~= nil), tostring(created.KAUE),
+        tostring(k.record), fmt2(k.at), dist(k.at, here())))
+    cameAt, cameD = t, dist(k.at, here())
     shot('came')
   end)
-  add(5.0, nil, function() askDuel('walking') end)
+  -- His line waits its turn behind the jam's.
+  add(8.0, nil, function() askDuel('walking') end, function()
+    return hasHud('story.divide.hud.approach') and t - stepStart > 3.0
+  end)
   askStep('walking', function()
     local k = duel.kaue or {}
     check('approach', hasHud('story.divide.hud.approach') and k.active == true and k.at
-      and dist(k.at, D.entryM) > 3.0 and dist(k.at, D.approachM[2]) < dist(D.entryM, D.approachM[2]),
-      ('active=%s at=%s line=%s'):format(tostring(k.active), fmt2(k.at), tostring(hasHud('story.divide.hud.approach'))))
+      and dist(k.at, here()) < cameD - 3.0,
+      ('active=%s at=%s d=%.1f line=%s'):format(tostring(k.active), fmt2(k.at), k.at and dist(k.at, here()) or -1,
+        tostring(hasHud('story.divide.hud.approach'))))
   end)
   -- Turned to the valley, as his line asks, to see him come: a little to one
   -- side of him, so the figure does not hide him from the camera.
@@ -405,9 +413,8 @@ local function build()
         hudAt('story.divide.hud.jammed'), hudAt('story.divide.hud.approach'), hudAt('story.divide.hud.objective'),
         table.concat(panels, ',')))
   end, function() return hudAt('story.divide.hud.objective') > 0 end)
-  -- DV05: within 20 m, he closes to his hold and talks.
-  askStep('before-talk', function() health0 = health() spoken = {} end)
-  add(1.0, function() local at = offKaue(15) go(at, kaueAt()) end)
+  -- DV05: within 20 m of the Surveyor, who has not moved, he talks, and closes to his hold.
+  askStep('before-talk', function() health0 = health() end)
   add(3 * D.speakSeconds + 4.0, nil, function()
     local ids, gaps, ok = {}, {}, #spoken >= 3
     for i, s in ipairs(spoken) do
@@ -418,9 +425,12 @@ local function build()
     end
     check('lines', ok and hasHud('story.divide.hud.kaue.' .. D.lineIds[1]),
       ('lines=%s gaps=%s'):format(table.concat(ids, ','), table.concat(gaps, ',')))
-    askDuel('hold')
+    local wait = spoken[1] and spoken[1].t - cameAt or -1
+    check('speaks-soon', wait >= 0 and wait < 12, ('seconds=%.1f'):format(wait))
   end, function() return #spoken >= 3 and t - spoken[3].t > 0.5 end)
-  askStep('hold', function()
+  waitDuel(12.0, 'hold', function(d)
+    return d.kaue and d.player and dist(d.kaue.at, d.player) <= D.holdM + Du.ARRIVE_M + 0.3
+  end, function()
     local k = duel.kaue or {}
     local P = duel.player
     local d = k.at and P and dist(k.at, P) or -1
@@ -470,20 +480,21 @@ local function build()
   end)
   -- DV08: a knockout before the break.
   knockoutSteps('KAUE')
+  local backAt = Du.comingPoint(dv, PILLAR)
   askStep('reset-kaue', function()
     local k = duel.kaue or {}
-    -- At his way in when he came back, and since then on his way up at most at his walk.
+    -- Off the pillar on the valley's side when he came back, and since then at most at his walk.
     local tol = 3.0 + D.walkMps * (t - (resetAt or t))
     check('reset-kaue', events.KAUE_RESET ~= nil and events.KAUE_RESET.broken == false and k.record == 'ds_kaue'
-      and near(k.at, D.entryM, tol) and duel.halves == nil and duel.duel.came and not duel.duel.broken
+      and near(k.at, backAt, tol) and duel.halves == nil and duel.duel.came and not duel.duel.broken
       and duel.duel.strikes == 0, ('record=%s at=%s halves=%s strikes=%s'):format(tostring(k.record), fmt2(k.at),
         tostring(duel.halves ~= nil), tostring(duel.duel.strikes)))
     shot('reset-kaue')
   end)
-  -- He comes on again, his cell not loaded while the Surveyor is by the pillar.
-  waitDuel(20.0, 'coming', function(d) return d.kaue and d.kaue.at and dist(d.kaue.at, D.entryM) > 8.0 end, function()
+  -- He comes on again to the Surveyor by the pillar.
+  waitDuel(20.0, 'coming', function(d) return d.kaue and d.kaue.at and dist(d.kaue.at, backAt) > 8.0 end, function()
     local k = duel.kaue
-    check('comes-again', dist(k.at, D.entryM) > 8.0, ('at=%s active=%s'):format(fmt2(k.at), tostring(k.active)))
+    check('comes-again', dist(k.at, backAt) > 8.0, ('at=%s active=%s'):format(fmt2(k.at), tostring(k.active)))
   end)
   -- DV06: the facão breaks the shield at the fourth strike.
   add(1.0, function() go(offKaue(15), kaueAt()) end)
