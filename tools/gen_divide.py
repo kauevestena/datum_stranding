@@ -499,7 +499,7 @@ class Divide:
         lay = self.fx["layout"]
         b = self.fx["base"]["markM"]
         legs = [("track", lay["pathM"]), ("valley track", lay["valleyTrackM"]),
-                ("approach", self.fx["duel"]["approachM"] + [b])]
+                ("approach", [lay["valleyTrackM"][-1], b])]
         legs += [(p["id"], [b, p["markM"]]) for p in self.fx["points"]]
         for name, nodes in legs:
             for a, c in zip(nodes, nodes[1:]):

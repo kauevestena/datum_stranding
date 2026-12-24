@@ -97,14 +97,13 @@ describe("mission 10's duel", function()
   local def, du
   before_each(function() def = divide() du = def.duel end)
 
-  it("brings Kauê after D01 and D02, from beyond his voice's reach, up the valley track", function()
+  it("brings Kauê after D01 and D02, from beyond his voice's reach", function()
     assert.are.equal("divide", du.kind)
     assert.are.same({ "D01", "D02" }, du.afterPointIds)
     assert.is_nil(du.jamRadiusM, "retired: the jam covers the crest (C5.10)")
     assert.is_true(S.distH(du.entryM, def.base.markM) > du.speakRadiusM)
-    assert.are.same(du.entryM, du.approachM[1])
-    -- The walk ends nearer the base than it starts.
-    assert.is_true(S.distH(du.approachM[#du.approachM], def.base.markM) < S.distH(du.entryM, def.base.markM))
+    assert.is_nil(du.approachM, "retired: he comes from near the Surveyor (C5.12)")
+    assert.are.equal(30, du.comesAtM)
     -- D03, the crest's other corner, is left after he comes.
     local after = {}
     for _, id in ipairs(du.afterPointIds) do after[id] = true end
@@ -160,7 +159,7 @@ describe("mission 10's duel", function()
     assert.is_truthy(errorsOf(d):find("one of story, rescue or duel", 1, true))
     d = divide(); d.duel.afterPointIds = { "D09" }
     assert.is_truthy(errorsOf(d):find("duel.afterPointIds[1]: unknown point D09", 1, true))
-    d = divide(); d.duel.entryM = { 10, 0, 0 }; d.duel.approachM[1] = { 10, 0, 0 }
+    d = divide(); d.duel.entryM = { 10, 0, 0 }
     assert.is_truthy(errorsOf(d):find("duel.entryM: within duel.speakRadiusM", 1, true))
     d = divide(); d.duel.spoof = nil
     assert.is_truthy(errorsOf(d):find("duel.spoof: required", 1, true))
@@ -174,8 +173,8 @@ describe("mission 10's duel", function()
     assert.is_truthy(errorsOf(d):find("duel.jam.satellites", 1, true))
     d = divide(); d.duel.revealSeconds = nil
     assert.is_truthy(errorsOf(d):find("duel.revealSeconds", 1, true))
-    d = divide(); d.duel.approachM[1] = { 0, 0, 0 }
-    assert.is_truthy(errorsOf(d):find("duel.approachM: does not start at duel.entryM", 1, true))
+    d = divide(); d.duel.comesAtM = 15
+    assert.is_truthy(errorsOf(d):find("duel.comesAtM: must exceed duel.speakRadiusM", 1, true))
     d = divide(); d.duel.holdM = 2
     assert.is_truthy(errorsOf(d):find("duel.holdM: must exceed duel.bashReachM", 1, true))
     d = divide(); d.duel.speakRadiusM = 5

@@ -84,7 +84,8 @@ function Du.satellites(def, du)
 end
 
 -- One update at X, dt seconds on, with Kauê at kaueX. The jam's lesson runs
--- to none (KAUE_JAMMED, its line; the JAMMING panel's trigger); then, after
+-- to none (KAUE_JAMMED, its line; the JAMMING panel's trigger, and where the
+-- engine puts him, behind the panel, already on his way); then, after
 -- revealSeconds of running time (the panel pauses the game, so they count
 -- from its close), he comes (KAUE_CAME, DUEL_OBJECTIVE). Within
 -- speakRadiusM, until he falls, he says the next of his lines every
@@ -102,13 +103,13 @@ function Du.update(def, du, dt, X, kaueX, events)
     du.jamClock = du.jamClock + dt
     if du.jamClock >= d.jam.lessonSeconds - 1e-9 then
       du.jamSeen, du.revealClock = true, 0
-      events[#events + 1] = { type = "KAUE_JAMMED", duel = d.kind }
+      events[#events + 1] = { type = "KAUE_JAMMED", duel = d.kind, atM = Du.comingPoint(def, X) }
     end
   elseif du.jamSeen and not du.came then
     du.revealClock = du.revealClock + dt
     if du.revealClock >= d.revealSeconds - 1e-9 then
       du.came = true
-      events[#events + 1] = { type = "KAUE_CAME", duel = d.kind, atM = copy3(d.entryM) }
+      events[#events + 1] = { type = "KAUE_CAME", duel = d.kind, atM = kaueX and copy3(kaueX) or Du.comingPoint(def, X) }
       events[#events + 1] = { type = "DUEL_OBJECTIVE", duel = d.kind }
     end
   end
@@ -216,6 +217,18 @@ function Du.snapshot(du)
   return { came = du.came, broken = du.broken }
 end
 
+-- Where Kauê comes from towards a Surveyor at P: comesAtM from them on the
+-- valley's side (towards entryM), or his way in when that is nearer. The
+-- height is the Surveyor's: the engine stands him on the ground.
+function Du.comingPoint(def, P)
+  local d = def.duel
+  local dx, dy = d.entryM[1] - P[1], d.entryM[2] - P[2]
+  local len = math.sqrt(dx * dx + dy * dy)
+  if len <= d.comesAtM then return copy3(d.entryM) end
+  local k = d.comesAtM / len
+  return { P[1] + dx * k, P[2] + dy * k, P[3] or 0 }
+end
+
 -- Where Kauê holds off the Surveyor at P, coming from X: holdM from P on
 -- the line towards X (towards his way in when they stand together).
 function Du.holdPoint(def, P, X)
@@ -230,8 +243,8 @@ function Du.holdPoint(def, P, X)
 end
 
 -- A checkpoint's restore, until he has fallen. Before the break he goes back
--- to his way in, his shield whole and his strikes uncounted; after it, to
--- his hold off the checkpoint's spawn, the shield broken and his health
+-- to comesAtM off the checkpoint's spawn, his shield whole and his strikes
+-- uncounted; after it, to his hold off the checkpoint's spawn, the shield broken and his health
 -- whole. A checkpoint made before he came sends him away. The spoof's
 -- start, the jam and its lesson, the jam's line and the checkpoints made
 -- are kept: the filter stays locked and the jam on.
@@ -243,9 +256,10 @@ function Du.restore(def, du, snap, events)
   du.strikes, du.wounds, du.line, du.speakClock, du.jamming = 0, 0, 0, 0, false
   if not du.came then du.revealClock = 0 end
   if du.came then
-    local at = du.broken and Du.holdPoint(def, def.checkpointSpawnM, def.duel.entryM) or copy3(def.duel.entryM)
+    local at = du.broken and Du.holdPoint(def, def.checkpointSpawnM, def.duel.entryM)
+      or Du.comingPoint(def, def.checkpointSpawnM)
     events[#events + 1] = { type = "KAUE_RESET", duel = def.duel.kind, atM = at, broken = du.broken }
-  elseif was then
+  elseif was or du.jamSeen then   -- jamSeen: his figure is in the world before he has come
     events[#events + 1] = { type = "KAUE_WITHDRAWN", duel = def.duel.kind }
   end
 end
@@ -264,24 +278,13 @@ end
 --   windup    true on the step a bash starts (play it)
 --   strike    true on the step the bash lands (deal damage)
 --   damage    the bash's damage on that step
--- While the shield holds he walks his way up (approachM), then closes to
--- holdM from the Surveyor and holds there, never shooting; within
--- bashReachM he bashes after the level's windup, landing only if the
+-- While the shield holds he closes to holdM from the Surveyor, wherever they
+-- stand, and holds there, never shooting; within bashReachM he bashes after the level's windup, landing only if the
 -- Surveyor is still within reach (a dodge escapes it), then steps back to
 -- his hold for the recovery. Once the shield is broken he only backs away to
 -- his hold; once down, he does nothing.
 function Du.newKaue(def)
-  return { node = 1, phase = "walk", timer = 0 }
-end
-
--- Whether Kauê at X is past node i of his way up: within ARRIVE_M of it, or
--- already nearer the next node than it is. So he joins his way where he
--- stands, and a figure moved on along it (C5.8b: the engine walks him while
--- his cell is not loaded) never turns back to a node behind him.
-function Du.pastNode(def, i, X)
-  local a = def.duel.approachM
-  if S.distH(X, a[i]) <= Du.ARRIVE_M then return true end
-  return a[i + 1] ~= nil and S.distH(X, a[i + 1]) < S.distH(a[i], a[i + 1])
+  return { phase = "close", timer = 0 }
 end
 
 function Du.step(def, level, ks, sense, dt)
@@ -314,15 +317,6 @@ function Du.step(def, level, ks, sense, dt)
     ks.phase, ks.timer = "windup", 0
     cmd.windup = true
     return cmd
-  end
-  if ks.phase == "walk" then
-    while ks.node <= #d.approachM and Du.pastNode(def, ks.node, X) do ks.node = ks.node + 1 end
-    if ks.node > #d.approachM or (P and S.distH(X, P) <= d.speakRadiusM) then
-      ks.phase = "close"
-    else
-      cmd.goal = copy3(d.approachM[ks.node])
-      return cmd
-    end
   end
   -- Closing: to his hold off the Surveyor, then standing there.
   if P then
