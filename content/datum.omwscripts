@@ -5,6 +5,7 @@ GLOBAL: scripts/datum/divide.lua
 GLOBAL: scripts/datum/mission.lua
 GLOBAL: scripts/datum/campaign.lua
 GLOBAL: scripts/datum/breach.lua
+GLOBAL: scripts/datum/music.lua
 PLAYER: scripts/datum/player.lua
 PLAYER: scripts/datum/hud.lua
 PLAYER: scripts/datum/journal.lua
@@ -20,3 +21,4 @@ PLAYER: scripts/datum/settings.lua
 CUSTOM: scripts/datum/creature.lua
 CUSTOM: scripts/datum/kaue.lua
 MENU: scripts/datum/menu.lua
+MENU: scripts/datum/musictitle.lua
