@@ -113,6 +113,8 @@ tools/
   gen_kaue_figure.py    Kauê's figure for mission 10 (C5.8a): his rig, clothes, face (gen_kaue.py) and shield, with it and without it, the broken halves, one texture atlas, creature and static records
   gen_video.py          the flash drive's four video frames (mission 5), the last from the kept capture; --check in CI
   gen_audio.py          generated sound cues: the hunch hiss, pre-panned in 8 directions, and the wing rattle with its sound record (stdlib Python)
+  gen_music.py          the original soundtrack, composed as data (drafts, not shipped yet; numpy and ffmpeg)
+  synth.py              the soundtrack's instruments, synthesised without samples (numpy)
   gen_hud.py            generated HUD icons, bars and the hunch atlas (arc and chevron in 24 directions)
   meshkit.py            procedural mesh primitives and the COLLADA writer
   rigkit.py             skinned, animated COLLADA writer and pose preview
