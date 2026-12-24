@@ -25,6 +25,7 @@ domain/                 pure rules, no openmw.* requires
   route.lua             the reference survey route, its no-kill start windows per leg and level, and the
                         timed planner: the paths' graph, the hides, the space-time search and the escape
   timer.lua             clamped steps and completion epsilon
+  clip.lua              the flash drive's clip: which picture of which sheet shows when
   story.lua             a special mission's story stage (mission 5): the bodies found, the drive, the video,
                         the story's own checkpoints
   rescue.lua            the breach mission's rescue (mission 9): the fall, the creatures of the breach by level,
@@ -72,7 +73,7 @@ content/                OpenMW data directory for the game (domain/ is staged in
     weapons.lua         1 and 2 draw the facão and the pistol, X stows (player)
     plan.lua            the pack status (Tab) and the map (M) in place of the engine's Stats and Map windows; the debrief, and word to the campaign once it is closed (player)
     basechoice.lua      the register's window for choosing the next commission's base mark (player)
-    video.lua           a special mission's video window: its frames with their subtitles, closed once ended (player)
+    video.lua           a special mission's video window: its clip with subtitles, closed once ended (player)
     check.lua           the solution check's window (missions 5 and 10): the fix, the signals, the correlation, Space locks the filter (player)
     account.lua         Kauê's account: its pages over the paused game, read on and closed with Space (player)
     ending.lua          the game's end: the last frame, the credits roll and the title screen (player)
@@ -109,9 +110,10 @@ tools/
   gen_body.py           the two surveyors' bodies from the template's CC0 body: clothes, hair, reshaping (needs the suite; A03)
   gen_swap.py           replacement head and base station for the asset swap check, as extra data (asset pipeline acceptance)
   gen_face_test.py      a rigged generic test head and a morph-target head for the facial feasibility probe (A02; not shipped)
-  gen_kaue.py           Kauê's bust for the video's last frame, captured once by omw_probe.sh --kaue (C3.3b; not shipped)
+  gen_kaue.py           Kauê's head, for his figure and the clip, and a bust to capture it (omw_probe.sh --kaue; not shipped)
   gen_kaue_figure.py    Kauê's figure for mission 10 (C5.8a): his rig, clothes, face (gen_kaue.py) and shield, with it and without it, the broken halves, one texture atlas, creature and static records
-  gen_video.py          the flash drive's four video frames (mission 5), the last from the kept capture; --check in CI
+  gen_clip.py           the flash drive's animated clip (mission 5), ray traced and packed in sheets (C3.5; numpy, Pillow)
+  gen_video.py          the finale's last frame, a still (mission 10); --check in CI
   gen_audio.py          generated sound cues: the hunch hiss, pre-panned in 8 directions, and the wing rattle with its sound record (stdlib Python)
   gen_music.py          the original soundtrack, composed as data (numpy and ffmpeg; the approved pieces in content/music/datum are pinned by the ledger)
   synth.py              the soundtrack's instruments, synthesised without samples (numpy)

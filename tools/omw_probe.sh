@@ -88,7 +88,7 @@
 #                     mark). On Easy (the default) its
 #                     fence, WEST_FENCE and its restore, the report refused
 #                     before the video, the crew sighted and found, the drive
-#                     and the DRIVE checkpoint, the video's four frames and
+#                     and the DRIVE checkpoint, the video's clip and
 #                     their subtitles, the lore in the journal, the restore
 #                     after DRIVE and the report (WP02 to WP05). On --level
 #                     medium (C3.4b, the quarry probe's): A51 and W51, each
@@ -132,9 +132,9 @@
 #                     <out>/sound.wav (OpenAL's file writer), no sound card
 #   --kaue DIR        capture Kauê's frame instead (C3.3b; needs xvfb): DIR
 #                     from tools/gen_kaue.py holds his bust and its addon; it
-#                     is captured straight on (kaue-frame.png, kept as
-#                     assets/kaue-frame.png for tools/gen_video.py) and from
-#                     one side. Not part of the game or of CI
+#                     is captured straight on (kaue-frame.png) and from one
+#                     side, to judge his head by (tools/gen_clip.py
+#                     draws the video's). Not part of the game or of CI
 #
 # Writes nothing outside the output directory. Exits 0 only when every
 # DATUM_* marker the probe promises is present and the domain self-test passed.

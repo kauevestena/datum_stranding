@@ -39,6 +39,7 @@ local interfaces = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
 local Campaign = require('domain.campaign')
+local Clip = require('domain.clip')
 
 local MISSION = 'watchpost-05'
 local ENTRY
@@ -351,7 +352,8 @@ local function surveySteps()
   end, function() return hasHud('story.watchpost.drive') end)
   add(1.0)
   -- WP04: the video, frame by frame, with its subtitles.
-  local refused = nil
+  local refused, videoStart, videoEnd, shotDone = nil, nil, nil, {}
+  local SHOTS = { V1 = 40, V2 = 78, V3 = 170, V4 = 250 }   -- pictures counted from the clip's start
   add(2.0, function() go(beside(STORY.terminalM, 1.0), STORY.terminalM) end)
   add(90.0, function() activate(STORY.terminalM) end, function()
     local v = interfaces.DatumVideo.view()
@@ -365,12 +367,24 @@ local function surveySteps()
     check('video-subtitles', subs)
     check('video-esc-refused', refused == true, 'refused=' .. tostring(refused))
     check('video-ended', v.open and v.ended == true, 'ended=' .. tostring(v.ended))
+    -- C3.5: the clip plays through on its own clock. A machine that draws the
+    -- game slower than the clip skips pictures, but shows most of them.
+    local seconds, pictures = 0, 0
+    for _, s in ipairs(Clip.CLIPS.watchpost) do seconds, pictures = seconds + s.frames / Clip.FPS, pictures + s.frames end
+    local took = videoEnd and videoStart and videoEnd - videoStart or 0
+    check('video-clip', v.shown >= 0.5 * pictures and math.abs(took - seconds) < 2.0,
+      ('shown=%d of %d seconds=%.1f of %.1f'):format(v.shown, pictures, took, seconds))
     shot('video-end')
   end, function()
     local v = interfaces.DatumVideo.view()
+    if v.open then videoStart = videoStart or core.getRealTime() end
+    if v.open and v.ended then videoEnd = videoEnd or core.getRealTime() end
+    -- The pictures worth keeping: each scene once it is under way.
+    for id, at in pairs(SHOTS) do
+      if v.open and v.frame == id and v.number >= at and not shotDone[id] then shotDone[id] = true shot('video-' .. id:lower()) end
+    end
     if v.open and frames[#frames] ~= v.frame then
       frames[#frames + 1], subtitles[v.frame] = v.frame, v.subtitle
-      shot('video-' .. v.frame:lower())
       -- Esc while it plays: the window does not close.
       if v.at == 2 then interfaces.UI.removeMode('Interface') refused = 'pending' end
     elseif refused == 'pending' and t - stepStart > 0 then

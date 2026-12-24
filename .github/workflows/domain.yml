@@ -20,7 +20,7 @@ jobs:
         run: git diff --exit-code -- domain/fixtures
       - name: Regenerate the Relay Valley landscape and fail if it drifted (A07)
         run: python3 tools/gen_valley.py --check
-      - name: Regenerate the flash drive's video frames and fail if they drifted (C3.3b)
+      - name: Regenerate the finale's last frame and fail if it drifted (C5.8c)
         run: python3 tools/gen_video.py --check
       - name: Fail if the credits roll's Lua data drifted from the roll (C5.8c)
         run: python3 tools/gen_menu.py --roll --check
