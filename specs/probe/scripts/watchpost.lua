@@ -218,7 +218,9 @@ local function surveySteps()
   end)
   -- Then the true peak, with the real Space key, as a player presses it: the
   -- key is asked for ahead of the line by the time the last one took.
-  local lead, asked, tries = 0.4, nil, 0
+  -- One key at a time, the next only once a press has been answered: a key
+  -- still on its way when the filter locks would land in the game itself.
+  local lead, asked, tries, missed = 0.4, nil, 0, 0
   local sweepS = F.sweepSeconds
   add(40.0, nil, function()
     local e = events.FILTER_LOCKED
@@ -229,13 +231,14 @@ local function surveySteps()
     local v, now = view(), core.getRealTime()
     if events.FILTER_LOCKED then return true end
     if asked then
-      if v.pressedAt and v.pressedAt > asked then lead, asked = v.pressedAt - asked, nil
+      if v.pressedAt and v.pressedAt > asked then
+        if (counts.FILTER_MISSED or 0) > missed then lead, asked = v.pressedAt - asked, nil end
       elseif now - asked > 4.0 then asked = nil end
     elseif v.at and tries < 8 then
       -- Asked for as the line, `lead` seconds from now, reaches the peak.
       local ahead = (v.at + lead / sweepS) % 1
       if math.abs(ahead - F.truePeak) < 0.04 then
-        tries, asked = tries + 1, now
+        tries, asked, missed = tries + 1, now, counts.FILTER_MISSED or 0
         print('DATUM_KEY space')
       end
     end
