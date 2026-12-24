@@ -53,6 +53,18 @@
 -- refuge the chase ends. Then F1 gives chase, with no cue, and is lost in the
 -- refuge the same way. No creature ever stands in the refuge or on ground
 -- brighter than its tolerance.
+--
+-- C6.1, on Hard and Survival (missions 3 to 8): the level's own checks. All
+-- four creatures are out with the level's health; each in turn gives chase
+-- and is lost, the first one's quicker blow dodged; none enters the refuge.
+-- On Survival the attempt's four snares are drawn as the seed says and set
+-- once out of sight, every one of the eight sites is ground to stand on, and
+-- each set snare is walked into: the hunch warns first, then the snare takes
+-- its damage and holds the surveyor. Then the survey goes on to its report
+-- with the creatures about, health kept up (a knockout takes marks
+-- back, which scripts/mission1.lua and the tests cover), a mark
+-- interrupted by a blow taken again (mission 5's ends in its story, which
+-- scripts/watchpost.lua plays, so it stops before the survey).
 local core = require('openmw.core')
 local self = require('openmw.self')
 local types = require('openmw.types')
@@ -73,6 +85,8 @@ local CANDIDATES = quarry.baseCandidates ~= nil   -- mission 5 has one mark, its
 local BASE = CONF.base or (CANDIDATES and quarry.baseCandidates[1].id or quarry.base.id)
 local LEVEL = CONF.level or 'easy'
 local MEDIUM = LEVEL == 'medium'
+local HARD = LEVEL == 'hard' or LEVEL == 'survival'
+local SURVIVAL = LEVEL == 'survival'
 local TAG = 'q' .. ENTRY.number
 -- Each mission's hour (scripts/datum/bootstrap.lua) and the ground its
 -- medium creatures keep to: the quarry's winged mutant on the terraces and
@@ -126,6 +140,9 @@ local modes = {}        -- patrol id -> mode, as the creatures report it
 local objects = {}      -- patrol id -> creature object
 local cues = {}         -- the threat cues, in order
 local fails = {}
+local hunches = {}      -- trap id -> the warning distance its hunch fired at (C6.1)
+local surveying = false   -- on the survey's marks, on Hard and Survival
+local snared = nil      -- the last snare that caught the surveyor, and where
 
 local function log(fmt, ...) print(('DATUM_Q' .. ENTRY.number .. ' ' .. fmt):format(...)) end
 local function check(label, ok, detail)
@@ -278,15 +295,51 @@ local function spoofSteps(id)
   end, function() return events.FILTER_LOCKED ~= nil end)
 end
 
-local function surveySteps()
-  startSteps()
-  baseSteps()
+-- Out of a creature's sight on Hard: the refuge, or from ground too far from
+-- it for the engine to move creatures there, 65 m towards it.
+local function retreatFrom(X)
+  local far = math.sqrt(X[1] ^ 2 + X[2] ^ 2)
+  if far <= 110 then return quarry.checkpointSpawnM end
+  return { X[1] * (1 - 65 / far), X[2] * (1 - 65 / far), 0 }
+end
+-- Farther than a creature runs while a mark is occupied (4.5 m/s).
+local CLEAR_M = 24
+local restHealth
+local function surveySteps(begun)
+  if not begun then
+    startSteps()
+    baseSteps()
+  end
   local want = case(BASE)
   for _, row in ipairs(want.points) do
     local id = row.pointId
     if quarry.story and quarry.story.spoofer and Sp.withinReach(quarry, point(id)) then spoofSteps(id) end
-    add(2.0, function() go(point(id), B) end)
-    add(quarry.rover.dwellSeconds + 2.0, function() act() end, function()
+    -- C6.1: with creatures about, a blow can interrupt the dwell: again, up to four times.
+    for _ = 1, HARD and 3 or 0 do
+      -- As a player would: from a way off, not while a creature is by the mark.
+      add(60.0, function()
+        if not accepted[id] then go(retreatFrom(point(id)), point(id)) end
+        report = nil
+      end, nil, function()
+        if accepted[id] then return true end
+        poll('clear')
+        if not report or t - stepStart < 1 then return false end
+        for _, a in ipairs(report.antList) do
+          if (a.at[1] - point(id)[1]) ^ 2 + (a.at[2] - point(id)[2]) ^ 2 < CLEAR_M ^ 2 then return false end
+        end
+        return true
+      end)
+      add(1.5, function() if not accepted[id] then go(point(id), B) end end, nil, function() return accepted[id] == true end)
+      add(quarry.rover.dwellSeconds + 1.0, function() if not accepted[id] then act() end end, nil, function() return accepted[id] == true end)
+      -- Interrupted: the chase is led away and lost, as a player would.
+      add(20.0, function() if not accepted[id] then go(retreatFrom(point(id)), B) end end, nil, function()
+        if accepted[id] then return true end
+        for _, m in pairs(modes) do if m == 'pursue' or m == 'attack' then return false end end
+        return t - stepStart > 6
+      end)
+    end
+    add(2.0, function() restHealth() go(point(id), B) end)
+    add(quarry.rover.dwellSeconds + 2.0, function() if not accepted[id] then act() end end, function()
       check('observe-' .. id, accepted[id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
       ask(id)
     end)
@@ -325,6 +378,12 @@ local function surveySteps()
     check('planning', r.planningStatus == 'unchosen' and r.planningBase == OTHER and r.planningGood == other.expectedGoodCount,
       ('status=%s base=%s good=%s'):format(tostring(r.planningStatus), tostring(r.planningBase), tostring(r.planningGood)))
     check('debrief', debriefSeen)
+    if SURVIVAL then
+      local st
+      for _, l in ipairs(interfaces.DatumPlan.view().debrief or {}) do if l.key == 'report.traps' then st = l.args end end
+      check('report-snares', st and st.triggered == quarry.encounter.difficulties.survival.traps,
+        'triggered=' .. tostring(st and st.triggered))
+    end
     local pv = interfaces.DatumPlan.view()
     local lines = {}
     for _, l in ipairs(pv.debrief or {}) do lines[l.key] = l.args end
@@ -360,10 +419,14 @@ end
 -- waits for the pursuit.
 local dodgeFor = nil      -- the patrol whose wind-up is to be dodged
 local dodged, healthAtDodge = nil, nil
+local dodgeTries, DODGE_TRIES = 0, 5
+local windupSeen, frames = nil, 0   -- when its wind-up was seen; the frames since the dodge began
 local function lureSteps(id, dodge)
   local placed = nil
+  -- One still backing off from the chase before heeds no lure.
+  if HARD then add(60.0, nil, nil, function() return modes[id] ~= 'retreat' end) end
   add(20.0, function()
-    if dodge then dodgeFor, dodged, healthAtDodge = id, nil, health() end
+    if dodge then dodgeFor, dodged, healthAtDodge, windupSeen = id, nil, health(), nil end
     core.sendGlobalEvent('DatumM1Lure', { id = id })
   end, function()
     check('lure-' .. id, modes[id] == 'pursue' or modes[id] == 'attack', 'mode=' .. tostring(modes[id]))
@@ -459,6 +522,143 @@ local function creaturesSteps()
   end)
 end
 
+restHealth = function()
+  local h = types.Actor.stats.dynamic.health(self)
+  if HARD then h.current = h.base end
+end
+
+-- C6.1: the second pair, out on Hard: its species, record and ground (within
+-- 4 m of its patrol's heights), and walking once the surveyor is near.
+local function rangeOf(p)
+  local lo, hi = math.huge, -math.huge
+  for _, n in ipairs(p.nodesM) do lo, hi = math.min(lo, n[3]), math.max(hi, n[3]) end
+  return lo, hi
+end
+local function hardCreatureSteps()
+  local dif = quarry.encounter.difficulties[LEVEL]
+  add(1.0, function() ask('hard') end, function()
+    for _, p in ipairs(quarry.layout.patrols) do
+      local c = creature(p.id)
+      check('stats-' .. p.id, c and c.species == p.species and c.health == dif.creatureHealth
+        and c.record == (p.species == 'winged-mutant' and 'ds_winged_mutant' or 'ds_mutant_ant') and c.canFly == false,
+        ('species=%s record=%s health=%s'):format(tostring(c and c.species), tostring(c and c.record), tostring(c and c.health)))
+    end
+  end)
+  for i, p in ipairs(quarry.layout.patrols) do
+    add(0.2, restHealth)
+    lureSteps(p.id, i == 1)
+    if i == 1 then
+      add(60.0, nil, function()
+        check('dodged', dodged ~= nil and health() == healthAtDodge,
+          ('dodged=%s health=%s/%s'):format(tostring(dodged), tostring(health()), tostring(healthAtDodge)))
+        dodgeFor = nil
+      end, function()
+        return dodged ~= nil and t - dodged > 1.2 and (health() >= healthAtDodge or dodgeTries >= DODGE_TRIES)
+      end)
+    end
+    local e, n = 0, 0
+    for _, q in ipairs(p.nodesM) do e, n = e + q[1] / #p.nodesM, n + q[2] / #p.nodesM end
+    refugeSteps(p.id, retreatFrom({ e, n }))
+  end
+  add(1.0, function() ask('hard-end') end, function()
+    for _, p in ipairs(quarry.layout.patrols) do
+      local c = creature(p.id)
+      local lo, hi = rangeOf(p)
+      check('ground-' .. p.id, c and c.lo and c.walked > 3 and c.lo > lo - 4 and c.hi < hi + 4,
+        ('lo=%s hi=%s nodes=%.1f..%.1f walked=%s'):format(tostring(c and c.lo), tostring(c and c.hi), lo, hi,
+          tostring(c and c.walked)))
+    end
+    local tr = report and report.track or {}
+    check('kept-out', (tr.samples or 0) > 0 and tr.bright == 0 and (tr.refugeM or 0) > quarry.clearing.radiusM,
+      ('samples=%s bright=%s nearest=%s'):format(tostring(tr.samples), tostring(tr.bright), tostring(tr.refugeM)))
+    if quarry.story then
+      check('crew-clear', tr.crewM ~= nil and tr.crewM > quarry.story.creatureClearM,
+        ('nearest=%s clear=%s'):format(tostring(tr.crewM), tostring(quarry.story.creatureClearM)))
+    end
+  end)
+end
+
+-- C6.1: Survival's snares.
+local SNARE_FROM_M = 7.0
+local function snareSteps()
+  local trap = quarry.encounter.trap
+  local armed = {}
+  -- Every site is ground: put down at it, the surveyor stands at its height.
+  for _, s in ipairs(quarry.layout.trapSites) do
+    local beside = { s.centerM[1] + 2.5, s.centerM[2], s.centerM[3] }
+    add(1.2, function() restHealth() go(beside, s.centerM) end, function() ask('site') end)
+    add(0.6, nil, function()
+      local h = report and report.here
+      check('site-' .. s.id, h and near(h, beside, 0.6) and math.abs(h[3] - s.centerM[3]) < 2.0
+        and h[3] > WATER_M - 0.2,
+        ('at=%s want=%.1f'):format(h and ('%.1f,%.1f,%.1f'):format(h[1], h[2], h[3]) or '-', s.centerM[3]))
+    end)
+  end
+  add(1.0, function() go(quarry.checkpointSpawnM, B) end)
+  add(1.0, function() ask('snares') end, function()
+    local s = report and report.snares or { armed = {}, draw = {}, waiting = {} }
+    armed = s.armed
+    check('snares-drawn', #armed == quarry.encounter.difficulties.survival.traps
+      and table.concat(armed, ',') == table.concat(s.draw, ','), ('armed=%s draw=%s'):format(table.concat(armed, ','),
+        table.concat(s.draw, ',')))
+    check('snares-set', next(s.waiting) == nil and s.triggered == 0, 'triggered=' .. tostring(s.triggered))
+  end)
+  for k = 1, quarry.encounter.difficulties.survival.traps do
+    local c, from, before, at0
+    add(1.0, function()
+      for _, s in ipairs(quarry.layout.trapSites) do if s.id == armed[k] then c = s.centerM end end
+      -- From the side towards the refuge, whichever way the ground lies.
+      local d = math.sqrt(c[1] ^ 2 + c[2] ^ 2)
+      from = { c[1] - c[1] / d * SNARE_FROM_M, c[2] - c[2] / d * SNARE_FROM_M, c[3] }
+      restHealth()
+      snared = nil
+      hunches[armed[k]] = nil
+      go(from, c)
+    end)
+    add(9.0, function()
+      restHealth()
+      before = health()
+      interfaces.Controls.overrideMovementControls(true)
+      self.controls.movement, self.controls.run = 1, false
+    end, function()
+      at0 = V.enuOf(self, quarry)
+      local lost = before - (snared and snared.health or before)
+      check('hunch-' .. armed[k], hunches[armed[k]] ~= nil and hunches[armed[k]] > 0
+        and hunches[armed[k]] <= 5.0,
+        's=' .. tostring(hunches[armed[k]]))
+      check('snared-' .. armed[k], snared ~= nil and snared.id == armed[k] and lost >= trap.damage - 0.01,
+        ('id=%s lost=%.0f'):format(tostring(snared and snared.id), lost))
+      if k == 1 then shot('snared') end
+    end, function() return snared ~= nil and snared.health ~= nil end)
+    -- Held, the walk still pressed.
+    add(trap.immobiliseSeconds - 0.6, nil, function()
+      local moved = math.sqrt((V.enuOf(self, quarry)[1] - at0[1]) ^ 2 + (V.enuOf(self, quarry)[2] - at0[2]) ^ 2)
+      check('held-' .. armed[k], moved < 0.5, ('moved=%.2f'):format(moved))
+      self.controls.movement = 0
+      interfaces.Controls.overrideMovementControls(false)
+      restHealth()
+    end)
+    add(1.5)
+  end
+  add(1.0, function() go(quarry.checkpointSpawnM, B) end, function() ask('snares-end') end)
+  add(0.6, nil, function()
+    local s = report and report.snares or {}
+    check('snares-spent', s.triggered == quarry.encounter.difficulties.survival.traps and s.armed and #s.armed == 0,
+      ('triggered=%s left=%s'):format(tostring(s.triggered), tostring(s.armed and #s.armed)))
+  end)
+end
+
+local function hardSteps()
+  startSteps()
+  baseSteps()
+  if SURVIVAL then snareSteps() end
+  hardCreatureSteps()
+  if CANDIDATES then
+    add(0.1, function() surveying = true end)
+    surveySteps(true)
+  end
+end
+
 local built = false
 local debriefAt = nil
 -- C5.11: plays the solution check's window as Space does: a press while the
@@ -493,14 +693,24 @@ local function onFrame()
   if key and key:find('^story%.truth%.') then truthsShown[key] = true end
 end
 
--- The dodge, sideways, as a blow winds up within reach.
+-- The dodge, sideways, as a blow winds up within reach. On Hard the wind-up
+-- is so short that on a slow machine's few frames it lands inside a dodge
+-- begun at once, past its invulnerable part: begun a moment later (the wind-up
+-- is seen a frame or two late too).
+-- A frame there may be half that part, so a blow taken is tried again, five
+-- in all (at 55 frames a second none is: openmw.md, C6.1); the exact moments are tests/creature_spec.lua's and field_spec's.
 local function watchDodge()
   if not dodgeFor or dodged then return end
   local o = objects[dodgeFor]
+  if modes[dodgeFor] ~= 'attack' then windupSeen = nil end
   if modes[dodgeFor] == 'attack' and o and o:isValid() then
     local d = (o.position - self.position):length() / ENU.UNITS_PER_METRE
-    if d < 4 then
+    if not windupSeen then windupSeen, healthAtDodge = t, health() end
+    local wait = HARD and quarry.encounter.difficulties[LEVEL].windupSeconds - 0.5 or 0
+    if d < 4 and t - windupSeen >= wait then
       dodged = t
+      frames = 0
+      dodgeTries = dodgeTries + 1
       self.controls.movement, self.controls.sideMovement = 0, 1
       input.activateTrigger('Jump')
       log('dodge at %.2f m', d)
@@ -514,13 +724,23 @@ local function onUpdate(dt)
   if not built then
     if t < 1.0 or interfaces.UI.getMode() ~= nil then return end
     built = true
-    if MEDIUM then creaturesSteps() else surveySteps() end
+    if HARD then hardSteps() elseif MEDIUM then creaturesSteps() else surveySteps() end
     current, stepStart = 1, t
     if steps[1].start then steps[1].start() end
     return
   end
+  if surveying or snared and snared.health then restHealth() end
+  if snared and not snared.health and t - snared.t > 0.1 then snared.health = health() end
+  frames = frames + 1
   watchDodge()
   if dodged and t - dodged > 0.6 then self.controls.sideMovement = 0 end
+  if HARD and dodgeFor and dodged and t - dodged > 1.2 and health() < healthAtDodge and dodgeTries < DODGE_TRIES then
+    log('blow %d taken, again', dodgeTries)
+    restHealth()
+    dodged, windupSeen = nil, nil
+    -- The sidestep took it out of the creature's sight: in front of it again.
+    core.sendGlobalEvent('DatumM1Lure', { id = dodgeFor })
+  end
   local s = steps[current]
   if not s then return end
   if t - stepStart >= (s.dur or 0) or (s.until_ and t - stepStart >= 0.2 and s.until_()) then
@@ -551,7 +771,17 @@ return {
     DatumCommandResult = function(r) lastResult = r end,
     DatumMissionSet = function(e) missionSet = e.missionId end,
     DatumM1Report = function(r) report = r end,
+    DatumDodge = function(e)
+      if not dodgeFor or e.phase ~= 'end' then return end
+      log('dodged %s %.2f m in %.2f s and %d frames, health=%s', e.direction, (self.position - e.from):length() / ENU.UNITS_PER_METRE,
+        e.seconds, frames, tostring(health()))
+    end,
     DatumM1Mode = function(e) modes[e.id], objects[e.id] = e.mode, e.object end,
+    DatumHudHunch = function(e)
+      for _, f in ipairs(e.fired or {}) do hunches[f.id] = f.s end
+    end,
+    -- The health read a moment later, once the player script has taken the damage.
+    DatumSnared = function(e) snared = { id = e.trapId, t = t } end,
     DatumM1Cue = function(e) cues[#cues + 1] = e end,
   },
 }

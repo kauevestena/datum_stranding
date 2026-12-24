@@ -227,6 +227,21 @@ describe("creature", function()
       assert.are.equal("retreat", st.mode)
     end)
 
+    it("gives up a node it moves about below without coming nearer", function()
+      -- As one that fell beside the breach's bridge did: pacing to and fro.
+      local st = C.new(def, "C3")
+      st.mode, st.retreat, st.timer = "retreat", 3, 0
+      local node = def.layout.retreatNodesM[3]
+      local t = 0
+      while st.mode == "retreat" and t < 60 do
+        local X = { node[1] - 6, node[2] + 0.5 * math.sin(t), 0 }
+        C.step(def, "hard", st, { X = X, heading = 90, clear = false }, 0.05)
+        t = t + 0.05
+      end
+      assert.are.equal("search", st.mode)
+      assert.is_true(t <= C.NO_NEARER_SECONDS + 2)
+    end)
+
     it("picks the nearest hidden retreat node, or the nearest when none is hidden", function()
       assert.are.equal(3, C.retreatNode(def, { 50, 20 }, {}))
       assert.are.equal(1, C.retreatNode(def, { 50, 20 }, { [1] = true, [2] = true }))

@@ -60,7 +60,10 @@ local ENTRY
 for _, m in ipairs(Campaign.MISSIONS) do if m.id == MISSION then ENTRY = m end end
 local dv = require('domain.fixtures.' .. ENTRY.fixture)
 local D = dv.duel
-local LV = D.levels.medium
+-- C6.1: --level hard or survival; Medium unless told.
+local okLevel, LEVEL = pcall(require, 'scripts.mission1_level')
+if not okLevel then LEVEL = 'medium' end
+local LV = D.levels[LEVEL]
 local HOUR = 7.5
 
 local t = 0
@@ -262,7 +265,7 @@ accountSteps = function()
 end
 
 local function build()
-  add(1.5, function() interfaces.DatumSettings.setLevel('medium') end)
+  add(1.5, function() interfaces.DatumSettings.setLevel(LEVEL) end)
   add(4.0, function() core.sendGlobalEvent('DatumStartMission', { missionId = MISSION }) end)
   add(1.5, function() ask('start') askDuel('start') end, function()
     local r = report or {}
@@ -271,7 +274,7 @@ local function build()
     check('spawn', r.here and near(r.here, dv.spawnM, 3.0) and r.cellX == SPAWN_CELL[1] and r.cellY == SPAWN_CELL[2],
       ('cell=%s,%s'):format(tostring(r.cellX), tostring(r.cellY)))
     check('hour', r.hour and math.abs(r.hour - HOUR) < 0.05, ('hour=%.2f'):format(r.hour or -1))
-    check('no-creatures', r.encounter == MISSION and r.ants == 0 and r.level == 'medium',
+    check('no-creatures', r.encounter == MISSION and r.ants == 0 and r.level == LEVEL,
       ('ants=%s level=%s'):format(tostring(r.ants), tostring(r.level)))
     check('no-kaue', duel and duel.kaue == nil and duel.duel and not duel.duel.came,
       'kaue=' .. tostring(duel and duel.kaue and duel.kaue.record))
@@ -552,10 +555,12 @@ local function build()
         tostring(duel.duel.wounds)))
     shot('reset-shield')
   end)
-  -- Three rounds bring him down; E by him kneels.
-  for i = 1, 3 do add(0.8, function() shoot() end) end
+  -- His health's worth of rounds brings him down (three on Medium, four on
+  -- Hard and Survival); E by him kneels.
+  local ROUNDS = math.ceil(LV.health / dv.encounter.pistol.damage)
+  for i = 1, ROUNDS do add(0.8, function() shoot() end) end
   waitDuel(3.0, 'down', function(d) return d.kaue and d.kaue.dead end, function()
-    check('down', events.KAUE_DOWN ~= nil and duel.duel.down and duel.kaue.dead and counts.KAUE_WOUNDED == 3,
+    check('down', events.KAUE_DOWN ~= nil and duel.duel.down and duel.kaue.dead and counts.KAUE_WOUNDED == ROUNDS,
       ('down=%s dead=%s wounds=%s'):format(tostring(duel.duel.down), tostring(duel.kaue.dead),
         tostring(duel.duel.wounds)))
   end)
@@ -618,7 +623,7 @@ local function onFrameSteps()
     if n then
       if n.start then n.start() end
     else
-      log('done ok=%s level=medium fails=%s', tostring(#fails == 0), table.concat(fails, ','))
+      log('done ok=%s level=%s fails=%s', tostring(#fails == 0), LEVEL, table.concat(fails, ','))
       print('DATUM_VIEWS done')
       core.quit()
     end

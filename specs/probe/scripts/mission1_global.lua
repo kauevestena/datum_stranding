@@ -82,6 +82,7 @@ local function antView(def)
       out[#out + 1] = { id = id, at = X, mode = modes[id] or 'patrol', front = { math.sin(yaw), math.cos(yaw) },
                         species = P.species(def, id), record = ant.recordId,
                         canFly = rec and rec.canFly, canWalk = rec and rec.canWalk,
+                        health = types.Actor.stats.dynamic.health(ant).base,
                         lo = h and h.lo, hi = h and h.hi, walked = h and h.walked }
     end
   end
@@ -140,6 +141,14 @@ local function report(e)
                   watched = st.watched }
   end
   out.checkpoint = state and state.checkpointName
+  -- C6.1: Survival's snares: the attempt's draw, those still waiting to be
+  -- set, and how many went off.
+  if state and state.difficulty == 'survival' then
+    out.snares = { armed = {}, waiting = {}, triggered = state.trapStats.triggered,
+                   draw = P.selectTraps(def, state.epoch, def.encounter.difficulties.survival.traps) }
+    for i, id in ipairs(state.armedTraps) do out.snares.armed[i] = id end
+    for id, w in pairs(state.traps.waiting or {}) do if w then out.snares.waiting[id] = true end end
+  end
   out.protagonist = state and state.protagonist or 'none'
   -- C1.5: where the player is, and the campaign record.
   if pl then out.interior, out.cellId = not pl.cell.isExterior, pl.cell.id end
