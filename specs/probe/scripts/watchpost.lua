@@ -64,6 +64,7 @@ local frames = {}       -- the video frames seen, in order
 local subtitles = {}    -- frame id -> its subtitle as shown
 local fails = {}
 local walking = false   -- walks to and fro (C5.11)
+local dodges = 0        -- dodges started
 local panels = {}       -- the theory panels opened, in order (C5.10)
 local counts = {}       -- mission events seen, by type: how many
 
@@ -138,10 +139,28 @@ local function surveySteps()
       ('found=%s checkpoint=%s'):format(tostring(r.story and r.story.found), tostring(r.checkpoint)))
     shot('spawn')
   end)
+  -- The documented keys, pressed for real in a fresh profile
+  -- (specs/controls-and-hud.md): the weapons, the dodge, then E at the base.
+  local function weapon() return interfaces.DatumHud.view().weaponKey end
+  local function keyStep(label, key, want)
+    add(4.0, function() print('DATUM_KEY ' .. key) end, function()
+      check('key-' .. label, weapon() == want, 'weapon=' .. tostring(weapon()))
+    end, function() return weapon() == want end)
+    add(0.6)
+  end
+  keyStep('facao', '1', 'hud.weapon.facao')
+  keyStep('pistol', '2', 'hud.weapon.pistol')
+  keyStep('stow', 'x', 'hud.weapon.stowed')
+  keyStep('unstow', 'x', 'hud.weapon.pistol')
+  keyStep('stow-again', 'x', 'hud.weapon.stowed')
+  add(4.0, function() lastResult = nil print('DATUM_KEY space') end, function()
+    check('key-dodge', dodges == 1 and lastResult == nil, ('dodges=%d'):format(dodges))
+  end, function() return dodges > 0 end)
   add(2.0, function() go(B, point('W01')) end)
-  add(2.0, function() act() end, function()
-    check('install', events.BASE_DEPLOYED ~= nil, 'result=' .. tostring(lastResult and lastResult.reason))
-  end)
+  add(4.0, function() lastResult = nil print('DATUM_KEY e') end, function()
+    check('install', events.BASE_DEPLOYED ~= nil and dodges == 1,
+      ('result=%s dodges=%d'):format(tostring(lastResult and lastResult.reason), dodges))
+  end, function() return events.BASE_DEPLOYED ~= nil end)
   add(wp.base.setupSeconds + 1.0, nil, function() check('active', events.BASE_ACTIVE ~= nil) end,
     function() return events.BASE_ACTIVE ~= nil end)
   -- WP02: WEST_FENCE the moment W01 and W02 are both accepted.
@@ -458,6 +477,7 @@ return {
       end
     end,
     DatumCommandResult = function(r) lastResult = r end,
+    DatumDodge = function(e) if e.phase == 'start' then dodges = dodges + 1 end end,
     DatumMissionSet = function(e) missionSet = e.missionId end,
     DatumM1Report = function(r) report = r end,
     DatumRestored = function(e) if e.checkpoint then restored = e end end,

@@ -1451,6 +1451,21 @@ The [solution check's](divide.md#the-solution-check) window, so that a player ca
 | `--divide B101 --level medium` (en) | Passed locally: `check-window`, `filter-miss`, `filter-retry`, `filter-locked`, `no-stale-line`. |
 | `--campaign`, its load and `--campaign-end` (en) | Passed locally, each from the last one's save: `watchpost-check`, `watchpost-filter`, `check-open`, `filter-locked`, `came`, to the title screen. |
 
+## K1 The documented keys (24 December 2026)
+
+The [default bindings](controls-and-hud.md#default-bindings-keyboard-and-mouse) did not work in a fresh profile. The watchpost's probe, the first to press Space in the field, started an occupation with it.
+
+- **The fault.** OpenMW's defaults are Activate on Space and Jump on E, and the game reads those two actions as the survey action and the dodge: Space surveyed and E dodged, against every text and the package's README. The weapon keys 1, 2 and X did nothing at all: the engine's quick keys are empty until filled from its inventory window, which the game never shows, so only the engine's own F drew the facão or the pistol, and only once equipped. The probes never saw it: they activate the engine's triggers, send the commands and equip the weapons from scripts, and press few keys.
+- **The bindings.** `tools/input_v3.xml` is the file the engine writes for its defaults, with E and Space exchanged. The package carries it and `play.sh` copies it into a profile that has none; it never replaces the player's own. The probes start from the same file.
+- **The weapons.** `scripts/datum/weapons.lua` draws the facão (1) and the pistol with its rounds (2), and stows or draws again (X), with three triggers bound as the map's and the pack's are. They do nothing over a window, where 1 and 2 choose the surveyor and the base.
+- **The probe.** The watchpost's presses the real keys at its start, in a fresh profile: 1, 2, X three times, Space for the dodge, and E to install the base.
+
+| Check | Result |
+| --- | --- |
+| `--watchpost B51`, Easy (en and pt-BR) | Passed locally: `key-facao`, `key-pistol`, `key-stow`, `key-unstow`, `key-stow-again`, `key-dodge`, `install`. |
+| `--watchpost B51 --level medium` and the default probe (en) | Passed locally from the new binding file; neither presses these keys. |
+| `play.sh` | A fresh profile gets the file; a profile with its own keeps it. |
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

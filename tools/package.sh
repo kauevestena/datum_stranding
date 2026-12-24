@@ -20,6 +20,7 @@
 #   data/datum     the slice: content/ as the repository has it
 #   data/core      the pure domain (domain/*.lua) the scripts require
 #   settings.cfg   the template's model settings and the slice's defaults
+#   input_v3.xml   the default key bindings, copied into a fresh profile
 #   README.txt, CREDITS.txt, LICENSES/, MANIFEST.sha256
 # --tar also writes DIR/datum-stranding-linux-x86_64.tar.gz.
 set -euo pipefail
@@ -70,6 +71,11 @@ resolution x = 1280
 resolution y = 720
 CFG
 
+# The engine's default bindings with E and Space the game's way round: the
+# engine activates with Space and jumps with E, and the game surveys with E
+# and dodges with Space (specs/controls-and-hud.md).
+cp "$repo/tools/input_v3.xml" "$pkg/input_v3.xml"
+
 cat > "$pkg/play.sh" <<'SH'
 #!/usr/bin/env bash
 # DS: Twilight of Surveying. Starts the game in its own profile; any
@@ -81,6 +87,8 @@ mkdir -p "$profile/config/openmw" "$profile/data"
 settings="$profile/config/openmw/settings.cfg"
 # A fresh profile starts in English (L01).
 [ -f "$settings" ] || cp "$here/settings.cfg" "$settings"
+# And with the game's own key bindings, which the player can then change.
+[ -f "$profile/config/openmw/input_v3.xml" ] || cp "$here/input_v3.xml" "$profile/config/openmw/input_v3.xml"
 # The title screen and credits in the language the settings name (the
 # engine reads the language at start-up, so a change in Options needs a
 # restart anyway).

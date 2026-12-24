@@ -21,6 +21,8 @@ Default bindings, input arbitration, the feedback states and message text in bot
 | Pause, settings / Pausa, configurações | Esc | Pauses. Includes language, difficulty, bindings and save. |
 | Quick save / Salvamento rápido | F5 | Accepted only while protected. |
 
+**Where they come from.** The engine's own defaults are the other way round: it activates with Space and jumps with E. A fresh profile therefore starts from the game's own binding file, `tools/input_v3.xml` (the engine's defaults with those two exchanged), which `play.sh` copies in once and the player can then change. The weapon keys are the game's (`scripts/datum/weapons.lua`), since the engine's quick keys need its inventory window, which never opens here. [Results](openmw.md#k1-the-documented-keys-24-december-2026).
+
 The slice has no rest. The engine's rest key (T) and its rest window do nothing: the window closes as it opens, so no time passes and nothing is saved. The right mouse button opens the engine's interface mode, which shows the map alone: the engine's own inventory and spell windows never open (the pack status lists what the surveyor carries).
 
 ## Input arbitration

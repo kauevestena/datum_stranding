@@ -206,6 +206,7 @@ rm -rf "$out/stage/domain"
 if [ -n "$package" ]; then
   # The package's own domain, template and slice; the settings it ships.
   cp "$package/settings.cfg" "$out/config/openmw/settings.cfg"
+  cp "$package/input_v3.xml" "$out/config/openmw/input_v3.xml"
   datadirs="data=\"$package/data/template\"
 data=\"$package/data/datum\"
 data=\"$package/data/core\"
@@ -213,6 +214,7 @@ data=\"$package/data/datum/menu/$menulocale\""
 else
   cp -r "$repo/domain" "$out/stage/domain"
   cp "$suite/settings.cfg" "$out/config/openmw/settings.cfg"
+  cp "$repo/tools/input_v3.xml" "$out/config/openmw/input_v3.xml"
   datadirs="data=\"$suite/game_template/data\"
 data=\"$repo/content\"
 data=\"$repo/content/menu/$menulocale\""

@@ -69,6 +69,7 @@ content/                OpenMW data directory for the game (domain/ is staged in
     player.lua          jump rule, the worn rover pack, E as the survey action, footstep and tool noises, the dodge, the damage decision for creature hits and snares, which trap sites are in view, and no rest (player)
     hud.lua             the slice's HUD on its own layer: protection, health, message line, progress bar, pending IDs, RTK panel, weapon line, the hunch arc and its hiss, F11 (player)
     journal.lua         the pack journal in place of the engine's window, the briefing at the spawn, each theory panel as it falls due (player)
+    weapons.lua         1 and 2 draw the facão and the pistol, X stows (player)
     plan.lua            the pack status (Tab) and the map (M) in place of the engine's Stats and Map windows; the debrief, and word to the campaign once it is closed (player)
     basechoice.lua      the register's window for choosing the next commission's base mark (player)
     video.lua           a special mission's video window: its frames with their subtitles, closed once ended (player)
@@ -122,6 +123,7 @@ tools/
   check_engine_l10n.py  the engine contexts' pt_BR files against the engine's English (M6.3)
   omw_probe.sh          clean-profile engine probe (headless, Xvfb or the desktop's own display)
   package.sh            the distributable package (M6.1), with package_texts.py
+  input_v3.xml          the default key bindings of a fresh profile (K1)
   gen_menu.py           the title screen, menu buttons and credits roll per language (M6.2)
   route_replay.lua      replays a stuck route search headless from the route probe's log
 assets/ledger.csv       provenance for every shipped file
