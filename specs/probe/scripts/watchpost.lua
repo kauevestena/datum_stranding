@@ -66,7 +66,7 @@ local frames = {}       -- the video frames seen, in order
 local subtitles = {}    -- frame id -> its subtitle as shown
 local fails = {}
 local walking = false   -- walks to and fro (C5.11)
-local dodges = 0        -- dodges started
+local dodges, dodging = 0, false   -- dodges started; one under way
 local panels = {}       -- the theory panels opened, in order (C5.10)
 local counts = {}       -- mission events seen, by type: how many
 
@@ -169,13 +169,14 @@ local function surveySteps()
   keyStep('stow', 'x', 'hud.weapon.stowed')
   keyStep('unstow', 'x', 'hud.weapon.pistol')
   keyStep('stow-again', 'x', 'hud.weapon.stowed')
+  -- Over before the next step: the rest of a dodge carries the Surveyor off the base mark.
   add(4.0, function() lastResult = nil print('DATUM_KEY space') end, function()
     check('key-dodge', dodges == 1 and lastResult == nil, ('dodges=%d'):format(dodges))
-  end, function() return dodges > 0 end)
+  end, function() return dodges > 0 and not dodging end)
   add(2.0, function() go(B, point('W01')) end)
   add(4.0, function() lastResult = nil print('DATUM_KEY e') end, function()
     check('install', events.BASE_DEPLOYED ~= nil and dodges == 1,
-      ('result=%s dodges=%d'):format(tostring(lastResult and lastResult.reason), dodges))
+      ('result=%s dodges=%d off=%.2f'):format(tostring(lastResult and lastResult.reason), dodges, dist2(here(), B)))
   end, function() return events.BASE_DEPLOYED ~= nil end)
   add(wp.base.setupSeconds + 1.0, nil, function() check('active', events.BASE_ACTIVE ~= nil) end,
     function() return events.BASE_ACTIVE ~= nil end)
@@ -506,7 +507,10 @@ return {
       end
     end,
     DatumCommandResult = function(r) lastResult = r end,
-    DatumDodge = function(e) if e.phase == 'start' then dodges = dodges + 1 end end,
+    DatumDodge = function(e)
+      dodging = e.phase == 'start'
+      if dodging then dodges = dodges + 1 end
+    end,
     DatumMissionSet = function(e) missionSet = e.missionId end,
     DatumM1Report = function(r) report = r end,
     DatumRestored = function(e) if e.checkpoint then restored = e end end,
