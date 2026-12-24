@@ -139,6 +139,19 @@ local function askStep(label, finish)
   add(1.0, function() askDuel(label) end, finish, function() return duel ~= nil end)
 end
 
+-- C5.11b: the map (M) over the paused game, checked and captured, then closed.
+local function here() return V.enuOf(self, dv) end
+local function mapStep(name, ok)
+  add(1.5, function() interfaces.UI.addMode('Interface', { windows = { 'Map' } }) end, function()
+    local v = interfaces.DatumPlan.view()
+    local you = v.you.markM
+    check(name, v.showing == 'map' and ok(v, dist(you, here())), ('showing=%s off=%.1f you=%s spoofer=%s'):format(
+      tostring(v.showing), dist(you, here()), v.youText, v.spoofer and v.spoofer.id .. ':' .. tostring(v.spoofer.found) or '-'))
+    shot(name)
+  end)
+  add(1.0, nil, function() interfaces.UI.removeMode('Interface') end)
+end
+
 local function observeSteps(id)
   add(2.0, function() go(point(id), B) end)
   add(dv.rover.dwellSeconds + 2.0, function() act() end, function()
@@ -295,6 +308,7 @@ local function build()
     check('spoof-lines', counts.SPOOF_HINT == 1 and hasHud('story.divide.hud.spoofed'),
       ('hint=%s at=%d'):format(tostring(counts.SPOOF_HINT), hudAt('story.divide.hud.spoofed')))
   end, function() return hasHud('story.divide.hud.spoofed') end)
+  mapStep('map-spoofed', function(v, off) return off > 3.0 and v.youText == L('plan.map.you') and v.spoofer == nil end)
   -- DV12: standing still opens the check, with no theory panel, and its
   -- window (C5.11), without the tutorial's steps.
   add(6.0, nil, function()
@@ -339,8 +353,9 @@ local function build()
   add(0.6, nil, function()
     local v = hud()
     check('rtk-jammed', v.rtkStatus == 'JAMMED' and v.rtkIcon == 'jammed' and not (v.rtkText or ''):find('%d')
-      and (v.rtkBase or ''):find('%d') ~= nil, ('rtk=%s text=%s base=%s'):format(tostring(v.rtkStatus),
-        tostring(v.rtkText), tostring(v.rtkBase)))
+      and (v.rtkBase or ''):find('%d') ~= nil and v.rtkSats and v.rtkSats > 0 and v.rtkSats < D.jam.satellites,
+      ('rtk=%s text=%s base=%s sats=%s'):format(tostring(v.rtkStatus), tostring(v.rtkText), tostring(v.rtkBase),
+        tostring(v.rtkSats)))
     shot('jamming')
   end)
   add(2.0, function() act() end, function()
@@ -353,7 +368,7 @@ local function build()
   add(6.0, nil, function()
     local v = hud()
     check('no-satellites', events.KAUE_JAMMED ~= nil and v.rtkStatus == 'JAMMED'
-      and v.rtkBase == L('hud.rtk.noSatellites') and panels[1] == 'JAMMING',
+      and v.rtkBase == L('hud.rtk.noSatellites') and v.rtkSats == 0 and panels[1] == 'JAMMING',
       ('jammed=%s base=%s panels=%s'):format(tostring(events.KAUE_JAMMED ~= nil), tostring(v.rtkBase),
         table.concat(panels, ',')))
     shot('jammed')
@@ -374,6 +389,13 @@ local function build()
       and dist(k.at, D.entryM) > 3.0 and dist(k.at, D.approachM[2]) < dist(D.entryM, D.approachM[2]),
       ('active=%s at=%s line=%s'):format(tostring(k.active), fmt2(k.at), tostring(hasHud('story.divide.hud.approach'))))
   end)
+  -- Turned to the valley, as his line asks, to see him come: a little to one
+  -- side of him, so the figure does not hide him from the camera.
+  add(1.5, function()
+    local X, K = here(), kaueAt()
+    local dx, dy, c, k = K[1] - X[1], K[2] - X[2], math.cos(math.rad(12)), math.sin(math.rad(12))
+    go(X, { X[1] + dx * c - dy * k, X[2] + dx * k + dy * c, X[3] })
+  end, function() shot('reveal') end)
   add(4.0, nil, function()
     check('no-stale-line', not hasHud('story.divide.hud.check'))
     check('jam-lines', counts.KAUE_JAMMED == 1 and counts.DUEL_OBJECTIVE == 1 and hasHud('story.divide.hud.jammed')

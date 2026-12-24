@@ -202,6 +202,17 @@ function Sp.spooferAt(def, sp, X)
     and S.dist3(X, c.spoofer.positionM) <= def.rover.targetRadiusM
 end
 
+-- What the pack page and the map need of it (domain/plan.lua): how far east
+-- and north the reported position is off, and once the filter has locked the
+-- planted spoofer, where the counterfeit comes from; nil without a spoof.
+function Sp.fix(def, sp)
+  if not sp then return nil end
+  local o, c = Sp.offset(def, sp), Sp.config(def)
+  return { offsetM = { o[1], o[2] },
+           spoofer = c.spoofer and sp.locked and { id = c.spoofer.id, positionM = c.spoofer.positionM,
+                                                   found = sp.spooferFound } or nil }
+end
+
 -- E on the planted spoofer. Before the filter locks it is hidden in the
 -- scrub, and E on it does nothing. Returns ok, reason.
 function Sp.find(def, sp, id, X, events)

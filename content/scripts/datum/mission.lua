@@ -254,8 +254,13 @@ end
 -- delivery it carries the frozen report, for the debrief (M5.1).
 local planSent = nil
 local function sendPlan(player, coverage)
-  local status = coverage and coverage.status or 'NO_BASE'
-  local sig = table.concat({ state.phase, state.base.state, state.observationCount, status }, '|')
+  local status = M.jammed(state) and 'JAMMED' or coverage and coverage.status or 'NO_BASE'
+  -- C5.11b: how far the counterfeit has walked the fix, to the metre, and
+  -- the spoofer the map marks once the filter has locked (domain/spoof.lua).
+  local fix = Sp.fix(def, state.spoof)
+  local sig = table.concat({ state.phase, state.base.state, state.observationCount, status,
+    fix and ('%.0f,%.0f'):format(fix.offsetM[1], fix.offsetM[2]) or '-',
+    fix and fix.spoofer and tostring(fix.spoofer.found) or '-' }, '|')
   if sig == planSent then return end
   planSent = sig
   local obs = {}
@@ -264,7 +269,7 @@ local function sendPlan(player, coverage)
   end
   player:sendEvent('DatumPlan', { phase = state.phase, base = { state = state.base.state },
     observations = obs, observationCount = state.observationCount, coverage = { status = status },
-    report = state.report })
+    fix = fix, report = state.report })
 end
 
 -- The protagonist (M5.2): sent on the first frame of a game, after a load

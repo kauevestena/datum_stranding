@@ -34,6 +34,8 @@ local SHADOW = util.color.rgb(0, 0, 0)
 local REFUGE = util.color.rgb(1.0, 0.82, 0.42)
 local RANGE_ON = util.color.rgb(0.62, 0.90, 1.0)
 local RANGE_OFF = util.color.rgb(0.62, 0.62, 0.62)
+local COVERAGE_LABEL_W = 160
+local SPOOFER = util.color.rgb(0.95, 0.45, 0.40)
 -- Both windows fit between the HUD's top and bottom rows at 1280 x 720.
 local MAP_BOX_W, MAP_BOX_H = 516, 380  -- the room for the relief (Relay Valley's 570 x 420, scaled down)
 local MAP_W, MAP_H = MAP_BOX_W, MAP_BOX_H -- the relief drawn, fitted to the mission's map bounds
@@ -68,7 +70,7 @@ local function useDefinition(d)
 end
 useDefinition(def)
 local ICON = {}
-for _, n in ipairs({ 'map_pending', 'map_accepted', 'map_base', 'map_base_off', 'map_you', 'map_repeater' }) do
+for _, n in ipairs({ 'map_pending', 'map_accepted', 'map_base', 'map_base_off', 'map_you', 'map_repeater', 'map_spoofer' }) do
   ICON[n] = tex('textures/datum/hud_' .. n .. '.png')
 end
 
@@ -187,7 +189,7 @@ local function debriefLayout()
 end
 
 local function mapLayout()
-  local map = P.map(plan, def)
+  local map = P.map(plan, def, enu())
   local b = map.bounds
   local ox, oy = PAD + (MAP_BOX_W - MAP_W) / 2, PAD + 50 + (MAP_BOX_H - MAP_H) / 2
   local function at(e, n)
@@ -216,12 +218,15 @@ local function mapLayout()
   local ring = P.circle(b, cov.centerM, cov.radiusM, 5)
   dots(ring, 3, cov.active and RANGE_ON or RANGE_OFF)
   if #ring > 0 then
-    -- Label the boundary where it crosses nearest the map's top edge.
+    -- Label the boundary where it crosses nearest the map's top edge, on the
+    -- left of that point when the map ends too soon on its right.
     local top = ring[1]
     for _, d in ipairs(ring) do if d[2] > top[2] then top = d end end
     local x, y = at(top[1], top[2])
+    local left = x + COVERAGE_LABEL_W > ox + MAP_W
     content[#content + 1] = text { text = L('plan.map.coverage'), textSize = 18,
-      textColor = cov.active and RANGE_ON or RANGE_OFF, position = util.vector2(x + 6, y + 4) }
+      textColor = cov.active and RANGE_ON or RANGE_OFF, position = util.vector2(x + (left and -6 or 6), y + 4),
+      anchor = util.vector2(left and 1 or 0, 0) }
   end
   dots(P.circle(b, map.refuge.centerM, map.refuge.radiusM, 2.5), 3, REFUGE)
   local rx, ry = at(map.refuge.centerM[1], map.refuge.centerM[2] - map.refuge.radiusM)
@@ -239,11 +244,19 @@ local function mapLayout()
     symbol('map_repeater', map.repeaterM[1], map.repeaterM[2], 22, L('plan.map.repeater'), nil,
       function(x, y) return util.vector2(x - 14, y - 11), util.vector2(1, 0) end)
   end
-  local X = enu()
+  -- Where the counterfeit came from (C5.11b), muted once switched off.
+  if map.spoofer then
+    symbol('map_spoofer', map.spoofer.positionM[1], map.spoofer.positionM[2], 22,
+      L(map.spoofer.found and 'plan.map.spooferOff' or 'plan.map.spoofer'), map.spoofer.found and RANGE_OFF or SPOOFER,
+      function(x, y) return util.vector2(x - 14, y - 11), util.vector2(1, 0) end)
+  end
+  -- The player where the pack says they are: off their true position while a
+  -- counterfeit holds the fix (C5.11b).
+  local X = map.you.markM
   local px, py = at(X[1], X[2])
   if px >= ox and px <= ox + MAP_W and py >= oy and py <= oy + MAP_H then
     -- Below the player's symbol, clear of the label of a mark they stand on.
-    symbol('map_you', X[1], X[2], 20, L('plan.map.you'), TITLE,
+    symbol('map_you', X[1], X[2], 20, L(map.you.key), map.you.jammed and RANGE_OFF or TITLE,
       function(x, y) return util.vector2(x, y + 12), util.vector2(0.5, 0) end)
   end
   -- The objectives beside the map.
@@ -357,7 +370,7 @@ return {
     -- What the windows show, for probes.
     view = function()
       local pack = packView()
-      local map = P.map(plan, def)
+      local map = P.map(plan, def, enu())
       local objectives, marks = {}, {}
       for _, o in ipairs(map.objectives) do objectives[#objectives + 1] = o.status end
       for _, m in ipairs(map.marks) do marks[#marks + 1] = m.id .. '=' .. m.status end
@@ -370,7 +383,7 @@ return {
         end
       end
       return { showing = showing, pack = pack, objectives = objectives, marks = marks,
-               coverageActive = map.coverage.active, debrief = lines, mapTitle = L('plan.map.title', mapTitleArgs()),
+               coverageActive = map.coverage.active, you = map.you, youText = L(map.you.key), spoofer = map.spoofer, debrief = lines, mapTitle = L('plan.map.title', mapTitleArgs()),
                debriefTitle = debrief and L(debrief.title.key) or nil, debriefTitleKey = debrief and debrief.title.key or nil }
     end,
   },
