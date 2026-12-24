@@ -2,9 +2,10 @@
 nothing: no samples, no recordings. tools/gen_music.py plays them.
 
 Everything is numpy arrays at SR, mono unless said. Strings are sums of
-decaying partials; bowed strings and voices are sums of harmonics that follow
-a gliding pitch, the voices through moving formants; drums are swept tones,
-struck modes and filtered noise. Filters are causal biquads applied by FFT,
+decaying partials; the lead guitar and the voices are sums of harmonics that
+follow a gliding pitch, the voices through moving formants; the synthesisers
+are harmonics under a moving filter; drums are swept tones, struck modes and
+filtered noise. Filters are causal biquads applied by FFT,
 and rooms are convolutions with decaying noise. Every random choice comes
 from a generator the caller seeds.
 """
@@ -160,17 +161,6 @@ def string(midi, dur, rng, bright=1.0, decay=2.5, pluck=0.18, stiff=2e-5, damp=0
     return out
 
 
-def viola(midi, dur, rng, vel=1.0):
-    """The ten-string viola caipira: each course two steel strings, a little
-    apart, the low courses an octave apart, on a small bright body."""
-    x = string(midi, dur, rng, 1.05, 2.2, 0.12) + 0.8 * string(midi + 0.05, dur, rng, 1.05, 2.0, 0.13)
-    if midi < 57:
-        x += 0.7 * string(midi + 12.03, dur, rng, 1.0, 1.6, 0.12)
-    pick = eq(noise(len(x), rng) * np.exp(-np.arange(len(x)) / SR / 0.004), ("bp", 3200, 0.8))
-    x = x + 0.5 * pick
-    return vel * eq(x, ("hp", 90), ("pk", 210, 2.0, 4), ("pk", 480, 2.5, 3), ("pk", 2600, 1.2, 4), ("lp", 9000))
-
-
 def berimbau(midi, dur, rng, vel=1.0, opening=1.0, buzz=0.0):
     """The berimbau: a struck steel wire, the gourd against the belly opening
     and closing its resonance; buzz is the coin held loose on the wire."""
@@ -187,7 +177,7 @@ def berimbau(midi, dur, rng, vel=1.0, opening=1.0, buzz=0.0):
     return vel * (gourd * (0.45 + 0.55 * wah) + 0.5 * wire + 0.7 * tap + caxixi)
 
 
-# ---------------------------------------------------------------- pitch lines: bowed strings, voices, flutes
+# ---------------------------------------------------------------- pitch lines: the lead guitar, voices
 
 
 def line(notes, beat, rng, glide=0.05, vib=0.25, vib_hz=5.4, tail=0.6):
@@ -229,21 +219,6 @@ def line(notes, beat, rng, glide=0.05, vib=0.25, vib_hz=5.4, tail=0.6):
     amp = np.convolve(amp, np.hanning(k) / np.hanning(k).sum(), "same")
     pitch = pitch + drift(n, 3.0, rng, 0.05)
     return hz(pitch), amp
-
-
-def bowed(f, amp, rng, harmonics=26, rough=0.12):
-    """The rabeca: a small, nasal, rough fiddle of the north-east."""
-    ph = TAU * np.cumsum(f) / SR
-    n = len(f)
-    jitter = 1 + rough * eq(noise(n, rng), ("lp", 60)) * 2.5
-    out = np.zeros(n)
-    for k in range(1, harmonics + 1):
-        fk = f * k
-        g = 1.0 / k ** 0.9 * (fk < 14000)
-        out += g * np.sin(k * ph + 0.12 * k * np.sin(ph * 0.5))
-    bow = eq(noise(n, rng), ("bp", 2600, 0.7)) * 0.10
-    x = (out * jitter + bow) * amp
-    return 0.4 * eq(x, ("hp", 180), ("pk", 290, 3, 5), ("pk", 620, 3, 4), ("pk", 1250, 2.5, 6), ("pk", 2700, 2, 5), ("lp", 7000))
 
 
 VOWELS = {  # formants: (Hz, width, gain)
@@ -297,15 +272,6 @@ def choir(midis, dur, rng, vowel="o", voices=4, attack=0.7, release=1.0, scale=0
     return out / (len(midis) * voices) ** 0.6
 
 
-def flute(f, amp, rng):
-    """The pífano, a cane fife, breathy and low here."""
-    n = len(f)
-    ph = TAU * np.cumsum(f) / SR
-    body = np.sin(ph) + 0.35 * np.sin(2 * ph) + 0.12 * np.sin(3 * ph)
-    air = eq(noise(n, rng), ("bp", float(np.median(f)) * 2, 1.2)) * 0.9 + eq(noise(n, rng), ("hp", 3500)) * 0.10
-    return (body * (1 + 0.10 * drift(n, 7, rng)) + air * (0.35 + 0.2 * drift(n, 5, rng))) * amp
-
-
 def strings(midis, dur, rng, attack=0.08, release=0.25, players=5, bright=2600):
     """A low string section, stereo: several detuned players to a note."""
     n = int(dur * SR)
@@ -343,7 +309,122 @@ def pad(midi, dur, rng, cutoff=500, detune=0.10, voices=7):
     return np.stack(out) / voices ** 0.5
 
 
+# ---------------------------------------------------------------- the machines
+
+
+def _filtered(f, cutoff, res, n, rng, detune, voices):
+    """Saws of frequency f, their harmonics shaped at every moment by a
+    resonant low-pass at `cutoff` (an array of Hz)."""
+    t = np.arange(n) / SR
+    out = np.zeros(n)
+    shifts = np.linspace(-detune, detune, voices) if voices > 1 else [0.0]
+    phases = rng.uniform(0, 1, voices)
+    top = min(13000.0, float(cutoff.max()) * 5)
+    for k in range(1, int(top / f) + 1):
+        r = np.log2(f * k / cutoff)
+        g = (1 / np.sqrt(1 + 2.0 ** (8 * r)) + res * np.exp(-(r / 0.22) ** 2)) / k
+        for d, p in zip(shifts, phases):
+            out += g * np.sin(TAU * k * (f * 2 ** (d / 12) * t + p))
+    return out / voices ** 0.5
+
+
+def pulse(midi, dur, rng, cutoff=1800.0, env=0.07, res=0.9, grit=2.5):
+    """One step of a sequencer: two saws and a square an octave down, the
+    filter snapping shut, overdriven."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    f = float(hz(midi))
+    fc = 110 + cutoff * np.exp(-t / env)
+    x = _filtered(f, fc, res, n, rng, 0.09, 2)
+    x += 0.5 * sum(np.sin(TAU * k * f / 2 * t) / k for k in (1, 3, 5))
+    x *= np.exp(-t / (dur * 0.9)) * np.clip(t / 0.0015, 0, 1) * np.clip((dur - t) / 0.006, 0, 1)
+    return drive(x, grit) * 0.6
+
+
+def growl(midi, dur, rng, low=160, high=1500, rate=0.0, grit=3.5, fall=0.0):
+    """A bass of detuned saws beating against each other, its filter swept
+    `rate` times a second (or drifting, at 0); fall drops it that many
+    semitones by the end."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    m = midi - fall * (t / dur) ** 2
+    u = 0.5 - 0.5 * np.cos(TAU * rate * t) if rate else 0.5 + 0.5 * drift(n, 0.8, rng)
+    fc = low * (high / low) ** u
+    x = np.zeros(n)
+    base = hz(m)
+    for d in (-0.17, -0.06, 0.05, 0.18):
+        ph = np.cumsum(base * 2 ** (d / 12)) / SR + rng.uniform(0, 1)
+        for k in range(1, min(60, int(6000 / float(base.max()))) + 1):
+            x += np.sin(TAU * k * ph) / k
+    x = sweep_lp(x / 2, fc, 3)
+    x = drive(x, grit, 0.1) + 0.8 * np.sin(TAU * np.cumsum(base) / SR)
+    return x * np.clip(t / 0.01, 0, 1) * np.clip((dur - t) / 0.08, 0, 1)
+
+
+def riser(dur, rng, midi=38, climb=12):
+    """Noise and saws climbing into a downbeat, stereo."""
+    n = int(dur * SR)
+    u = np.arange(n) / n
+    out = []
+    for _ in range(2):
+        air = eq(sweep_lp(noise(n, rng), 400 * 30 ** u, 3), ("hp", 300))
+        ph = np.cumsum(hz(midi + climb * u ** 2 + rng.normal(0, 0.08))) / SR
+        saws = sweep_lp(sum(np.sin(TAU * k * ph) / k for k in range(1, 24)), 300 * 16 ** u, 3)
+        out.append((air + 0.5 * saws) * u ** 2.2)
+    return np.stack(out)
+
+
+def backwards(x):
+    """A struck sound turned round, so it swells into the beat."""
+    y = x[..., ::-1].copy()
+    m = int(0.004 * SR)
+    y[..., -m:] *= np.linspace(1, 0, m)
+    return y
+
+
+def echo(x, time, feedback=0.45, repeats=6, dark=2600):
+    """Repeats going from side to side, each darker; stereo out, mono in."""
+    step = int(time * SR)
+    out = np.zeros((2, len(x) + step * repeats))
+    out[:, :len(x)] += x
+    y = x
+    for k in range(1, repeats + 1):
+        y = eq(y, ("lp", dark), ("hp", 180)) * feedback
+        out[k % 2, k * step:k * step + len(x)] += 1.3 * y
+        out[1 - k % 2, k * step:k * step + len(x)] += 0.35 * y
+    return out
+
+
 # ---------------------------------------------------------------- drums
+
+
+def machine_kick(rng, vel=1.0, low=49, dur=0.36):
+    """A kick through a distorted machine: a hard knock and a short tail."""
+    t = secs(dur)
+    f = low + 170 * np.exp(-t / 0.016) + 900 * np.exp(-t / 0.0022)
+    x = np.sin(TAU * np.cumsum(f) / SR) * np.exp(-t / 0.11)
+    x = drive(x, 5.0) + 0.45 * eq(noise(len(t), rng) * np.exp(-t / 0.003), ("bp", 4200, 0.7))
+    x += 0.25 * eq(x, ("bp", 2200, 0.8))
+    return vel * 0.8 * x * np.clip((dur - t) / 0.05, 0, 1)
+
+
+def gated_snare(rng, vel=1.0, tone=172, gate=0.17, dur=0.32):
+    """A snare with a burst of claps and a loud room cut short."""
+    t = secs(dur)
+    body = snare(rng, 1.0, tone, dur)
+    claps = sum(np.exp(-np.clip(t - d, 0, 9) / 0.007) * (t >= d) for d in (0.0, 0.011, 0.021))
+    claps = eq(noise(len(t), rng) * claps, ("bp", 1500, 0.8))
+    tail = eq(noise(len(t), rng), ("hp", 350), ("pk", 900, 0.8, 5), ("lp", 7500)) * np.exp(-t / 0.35)
+    tail *= np.clip((gate - t) / 0.02, 0, 1)
+    return vel * np.tanh(1.4 * (body + 0.9 * claps + 0.5 * tail))
+
+
+def tick(rng, vel=1.0, f=2100, dur=0.07):
+    """A small machine noise: a tone bent hard by another."""
+    t = secs(dur)
+    f = f * rng.uniform(0.8, 1.25)
+    x = np.sin(TAU * f * t + 5 * np.exp(-t / 0.012) * np.sin(TAU * f * 1.41 * t)) * np.exp(-t / 0.014)
+    return vel * 0.5 * x * np.clip((dur - t) / 0.01, 0, 1)
 
 
 def kick(rng, vel=1.0, low=46, click=1.0, dur=0.42):
@@ -394,11 +475,6 @@ def hat(rng, vel=1.0, ring=0.035, dur=0.2):
     return vel * 0.5 * eq(x * np.exp(-t / ring), ("hp", 7000), ("lp", 13000)) * np.clip((dur - t) / 0.02, 0, 1)
 
 
-def shaker(rng, vel=1.0, dur=0.11):
-    t = secs(dur)
-    return vel * 0.45 * eq(noise(len(t), rng), ("bp", 6200, 0.9)) * np.sin(np.pi * t / dur) ** 2
-
-
 def boom(rng, vel=1.0, low=31, dur=3.5):
     """A deep impact, felt more than heard."""
     t = secs(dur)
@@ -411,18 +487,33 @@ def boom(rng, vel=1.0, low=31, dur=3.5):
 
 
 def cabinet(x):
-    return eq(x, ("hp", 75, 0.8), ("pk", 125, 1.4, 4), ("pk", 420, 1.1, -4), ("pk", 1500, 1.2, 2), ("pk", 2900, 1.3, 6),
-              ("lp", 5200, 0.8), ("lp", 5600, 0.7))
+    return eq(x, ("hp", 72, 0.8), ("pk", 115, 1.3, 5), ("pk", 430, 0.9, -5), ("pk", 1600, 1.2, 2), ("pk", 3100, 1.1, 6),
+              ("lp", 6000, 0.8), ("lp", 6400, 0.7))
 
 
 def amplifier(x, gain=22.0):
     """A high-gain guitar amplifier into its cabinet, a clean string signal in."""
     x = x / (np.abs(x).max() + 1e-9)
-    x = eq(x, ("hp", 95), ("pk", 750, 0.8, 5))
+    x = eq(x, ("hp", 110), ("pk", 850, 0.7, 6))
     x = drive(x, gain, 0.15)
-    x = eq(x, ("hp", 60), ("lp", 7500))
+    x = eq(x, ("hp", 60), ("lp", 8500))
     x = drive(x * 1.2, 2.5)
     return cabinet(x)
+
+
+def lead_guitar(f, amp, rng, gain=13.0):
+    """A sustained, overdriven guitar following a pitch line."""
+    n = len(f)
+    ph = TAU * np.cumsum(f) / SR
+    x = np.zeros(n)
+    for k in range(1, 30):
+        fk = f * k
+        if fk.min() > 9000:
+            break
+        x += abs(np.sin(np.pi * k * 0.14)) / k ** 1.05 * np.sin(k * ph) * (fk < 11000)
+    x += eq(noise(n, rng), ("bp", 2500, 0.7)) * 0.03
+    y = amplifier(x * (0.25 + 0.75 * amp / (amp.max() + 1e-9)) * (amp > 1e-4), gain)
+    return eq(y, ("hp", 220), ("pk", 1100, 1.0, 3)) * np.clip(amp * 6, 0, 1) * (0.6 + 0.4 * amp)
 
 
 # ---------------------------------------------------------------- rooms and the mix
