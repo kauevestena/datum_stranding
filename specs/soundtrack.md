@@ -19,9 +19,9 @@ The voices sing vowels only, so no text needs translating and nothing is told th
 
 | File | Where | State |
 | --- | --- | --- |
-| `crepusculo` | The title screen | **In the game**, approved by the owner on 24 December 2026 (second draft) |
-| `casca` | A creature pursues the Surveyor | **In the game**, approved by the owner on 24 December 2026 (second draft) |
-| `nevoa` | In the field, outside the refuge | **In the game**, approved by the owner on 24 December 2026 (second draft) |
+| `crepusculo` | The title screen | **In the game**, approved by the owner on 24 December 2026 (second draft, with the first as its other version) |
+| `casca` | A creature pursues the Surveyor | **In the game**, approved by the owner on 24 December 2026 (second draft, with the first as its other version) |
+| `nevoa` | In the field, outside the refuge | **In the game**, approved by the owner on 24 December 2026 (second draft, with the first as its other version) |
 | To write: `porao`, `refugio`, `brecha`, `kaue`, `relato`, `creditos` | The basement; the refuge; the breach; Kauê; his last account; the credits | Asked for by the owner in the same style; each goes in once they have heard it |
 
 Music is optional reinforcement like every sound ([feedback states](controls-and-hud.md#feedback-states)): it must never be the only sign of a creature, and it must not cover the hunch's hiss or the wing rattle.
@@ -49,10 +49,11 @@ The game chooses the music (S2, [results](openmw.md#s2-the-soundtracks-cues-24-d
 - **It tells nothing early.** Only a creature that has seen the Surveyor changes the music, not one that searches or listens, and the spoof changes nothing.
 - **Changes.** The piece before fades over 2 s, or 0.5 s into a pursuit or Kauê's coming. A restored checkpoint ends the pursuit's music at once.
 - **Repeats.** The field's and the refuge's pieces rest 45 s before they start again and the basement's 20 s; the others start again at once.
+- **Two versions.** The title, the field and the pursuit keep their first drafts, with more of the north-east in them (the viola caipira, the rabeca, the pífano), as `<piece>_first`. The owner asked for them to play after the main ones, for the player to notice the differences. Each cue starts with its main version. Once that has been heard for 20 s, or to its end, the cue's next play takes the other, and so on in turn; a play cut short does not count. A load starts again from the main versions.
 - **Volume.** The engine's Audio options have the music's own slider. These times are prototype values, to be tuned by ear.
 
 ## Production
 
-`tools/gen_music.py` holds each piece as data and `tools/synth.py` its instruments, synthesised from nothing: no samples, no recordings, no generated audio from elsewhere, so the music is the project's own under CC-BY-4.0 like its other media. It needs numpy, and ffmpeg for the Ogg Vorbis files. The levels are set by measurement, each instrument brought to its loudness, and each piece to -16 LUFS (-20 for the field, -14.5 for combat). Measurements do not tell whether music is good: the owner's ears accept or refuse each piece.
+`tools/music_first/` keeps the generator of the three first versions as it was, with its instruments. `tools/gen_music.py` holds each other piece as data and `tools/synth.py` its instruments, synthesised from nothing: no samples, no recordings, no generated audio from elsewhere, so the music is the project's own under CC-BY-4.0 like its other media. It needs numpy, and ffmpeg for the Ogg Vorbis files. The levels are set by measurement, each instrument brought to its loudness, and each piece to -16 LUFS (-20 for the field, -14.5 for combat). Measurements do not tell whether music is good: the owner's ears accept or refuse each piece.
 
 The warnings stay audible: at the engine's default volumes the hunch's hiss and the wing rattle hold at least 7 dB over `casca`'s loudest tenth in their own band (4 to 8 kHz), and 20 dB over `nevoa`'s. A new piece is measured the same way.

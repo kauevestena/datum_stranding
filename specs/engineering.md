@@ -115,6 +115,7 @@ tools/
   gen_audio.py          generated sound cues: the hunch hiss, pre-panned in 8 directions, and the wing rattle with its sound record (stdlib Python)
   gen_music.py          the original soundtrack, composed as data (numpy and ffmpeg; the approved pieces in content/music/datum are pinned by the ledger)
   synth.py              the soundtrack's instruments, synthesised without samples (numpy)
+  music_first/          the generator and the instruments of the title's, the field's and the pursuit's first versions, kept as they were
   gen_hud.py            generated HUD icons, bars and the hunch atlas (arc and chevron in 24 directions)
   meshkit.py            procedural mesh primitives and the COLLADA writer
   rigkit.py             skinned, animated COLLADA writer and pose preview
