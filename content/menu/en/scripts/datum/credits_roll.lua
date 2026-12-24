@@ -2,7 +2,6 @@
 -- roll's lines in en, each with whether it is a heading (C5.8c).
 return {
   { text = "DS: Twilight of Surveying", heading = true },
-  { text = "Relay Valley", heading = false },
   { text = "", heading = false },
   { text = "The game", heading = true },
   { text = "Datum Stranding contributors", heading = false },

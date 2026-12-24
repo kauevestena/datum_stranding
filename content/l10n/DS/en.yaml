@@ -220,7 +220,7 @@ story.fieldNote.real: "Real practice: a base on a known mark anchors a survey, a
 story.fieldNote.fiction: "Game fiction: this pack fuses its RTK solution with an inertial unit (IMU), which tracks its tilt and motion and carries the solution through a brief loss under trees, and its downward-pointed lasers measure the antenna's exact offset over the mark, so every reading reaches the millimetre: never worse than 3 mm. The short ranges, the precision bands and the quick occupations are game rules."
 story.fieldNote.mission: "In this mission our local base supplies the RTK link."
 story.fieldNote.sources: "Sources: European GNSS Service Centre, Galileo HAS; NOAA NGS, single-base real-time guidelines."
-protagonist.title: "Who surveys Relay Valley?"
+protagonist.title: "Who is the Surveyor?"
 protagonist.masc: "1 · The Surveyor (he)"
 protagonist.fem: "2 · The Surveyor (she)"
 protagonist.hint: "Click a surveyor or press 1 or 2. Only a new game changes the choice."
