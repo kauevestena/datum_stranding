@@ -68,9 +68,9 @@ The five lie where they fell, between the crest and the hut, face down or half c
 
 ### The video
 
-The terminal shows the recording as a sequence of frames with subtitles in the player's language ([Q23](open-questions.md#decided); a short animated clip replaces the frames later), on a dark window over the game, closed by Space or Esc once it has ended:
+The terminal plays the recording as a short animated clip, 30.5 s in four scenes with subtitles in the player's language ([Q23](open-questions.md#decided)), on a dark window over the game, closed by Space or Esc once it has ended. It looks like a cheap handheld recorder's: unsteady, washed out, hunting for its focus. There is no recorded voice.
 
-1. Shaky footage of a burned settlement beyond a fence: houses without roofs, smoke.
+1. Shaky footage of a burned settlement beyond a fence, seen by somebody walking along the wire: houses without roofs, smoke, ash in the air.
 2. The bodies of outsiders laid out in a row under sheets, a child's shoe in the mud. White armbands, seen from behind, walking away. Aftermath only: no killing is shown.
 3. A title card: the date and the place, left unreadable.
 4. Kauê, close to the camera, his face plain: “My name is Kauê. They call us outsiders. This is what the stewards of peace do to us. I'm going to stop the White Dovers.”
@@ -130,7 +130,8 @@ These are working values, to be confirmed in the engine.
   - The watchpost hut with its field terminal.
   - The five bodies, each a prop of its own (the crew's coats and kit over a posed body), with spent cases.
   - The cart track and the scrub on the crest.
-- **Kauê's face.** The video's last frame is rendered from a head of its own, on the generic head proved in the [facial feasibility](openmw.md) work, captured once and kept as a texture: `tools/gen_kaue.py` builds the bust, `tools/omw_probe.sh --kaue` captures it, the capture is kept as `assets/kaue-frame.png`, and `tools/gen_video.py` grades it with the other three frames into `textures/datum/video_V1.png` to `video_V4.png`.
+- **The clip.** The engine plays no video file for a script, so `tools/gen_clip.py` draws the clip's 305 pictures (480 × 270, ten a second) with a small ray tracer of its own and packs them in the sheets `textures/datum/clip_watchpost_01.jpg` to `_11.jpg`. `domain/clip.lua` says which picture shows when, and the window shows it with a moving layer of grain and scan lines (`clip_noise.png`). Each scene lasts long enough to read its subtitle in both languages (`tests/clip_spec.lua`).
+- **Kauê's face.** `tools/clip_face.py` sculpts his head for the clip as one smooth surface with its lids, nostrils, lips and ears, a cropped beard greying at the chin, a scar through his right brow, and the lines of a life outdoors, lit by a low sun that casts his own features' shadows. It is the same man as the far simpler head his figure wears in mission 10 (`tools/gen_kaue.py`). He speaks, blinks and looks away from the lens. His lips follow the pace of the subtitle's four sentences, not the words of either language.
 - **The map.** Its backdrop is `textures/datum/map_watchpost.png`, within `layout.mapBoundsEN`.
 
 ## Walkthrough and feature acceptance
@@ -142,7 +143,7 @@ Unless a row says otherwise, run its check on Medium.
 | WP01 · Commission | After the reed flats' debrief the basement hands over the watchpost's briefing. | The briefing reads in both languages, names B51 and says the crew will meet the Surveyor there. |
 | WP02 · Survey | Set up at B51 and measure the five marks. | W03 USABLE, the others GOOD; the fence worst H is 1.33 mm. |
 | WP03 · The crew | Cross the crest and find the five bodies. | Each found by E adds its HUD line in order; the fifth gives the drive. |
-| WP04 · The video | Use the terminal in the hut. | The four frames and their subtitles show in both languages; the journal gains the flash drive and Kauê's name; the report can then be filed, and not before. |
+| WP04 · The video | Use the terminal in the hut. | The four scenes play in order with their subtitles in both languages; the journal gains the flash drive and Kauê's name; the report can then be filed, and not before. |
 | WP05 · Checkpoints | Be brought down after WEST_FENCE, and again after DRIVE. | Each restore puts the Surveyor at that checkpoint with its points (and the drive) kept. |
 | WP06 · Creatures | On Medium, A51 and W51 patrol. | As the quarry's; neither comes within 25 m of the bodies. |
 | WP07 · Basement | Close the debrief. | Home in the basement: the lore entry “The flash drive” in the journal. |
@@ -157,6 +158,7 @@ Mission 5 is built in milestone C3 of the [roadmap](roadmap.md#campaign-after-th
 
 - **C3.1 (this spec):** the definition with its stages, the texts in both languages and the domain tests: the golden and reduction cases and WP08. Mission 5 is listed in `Campaign.MISSIONS` with `built = false`.
 - **C3.2:** the story stages and the extra checkpoints in the domain (`domain/story.lua`): the bodies, the drive, the video, the report's refusal before it, and WEST_FENCE and DRIVE keeping their points.
-- **C3.3:** the watchpost's ground, props and map in the engine (C3.3a, done), and Kauê's frame with the video's four frames (C3.3b, done).
+- **C3.3:** the watchpost's ground, props and map in the engine (C3.3a, done), and Kauê's frame with the video's four frames (C3.3b, done; the clip of C3.5 has replaced them).
 - **C3.4:** the bodies, the terminal and the video window in the engine; mission 5 joining the campaign; the probes for WP01 to WP07. C3.4a (done) is the story, WP01 to WP05 and WP07 on Easy; C3.4b (done) is WP06 on Medium.
+- **C3.5 (done):** the video as an animated clip (`domain/clip.lua`, `tools/gen_clip.py`).
 - **The planted spoofer** is built with the divide's spoof, in [C5.10 and C5.11](roadmap.md#campaign-after-the-slice), since both missions share `domain/spoof.lua` and the check's window: `story.spoofer`, `story.spoof`, `story.filter` and the SPOOFING panel in the definition, the texts in both languages and the domain tests (C5.10); the check's window and the probe for WP09 and WP10 through it (C5.11a, done); S51's prop in its shrubs, its map mark and the false position on the map (C5.11b, done).
