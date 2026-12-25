@@ -148,7 +148,7 @@ local function debriefView()
   -- The closing message takes the form of the protagonist who delivered it,
   -- and the report the mission's own words (C1.4).
   local m = Current.entry(def.missionId)
-  return plan.report and D.view(plan.report, def, nil, m and m.texts) or nil
+  return plan.report and D.view(plan.report, def, nil, m and m.texts, plan.echoKey) or nil
 end
 
 -- One debrief line in the language of the moment: its sub-arguments are
@@ -167,9 +167,11 @@ local function rows(str, width)
   return math.max(1, math.ceil(#str / perRow))
 end
 
+local debriefBottom = nil   -- the lowest edge of its text, for probes
 local function debriefLayout()
   local view = debriefView()
   local content = {}
+  debriefBottom = 0
   local function column(lines, x, width)
     local y = PAD + 50
     for _, l in ipairs(lines) do
@@ -181,6 +183,7 @@ local function debriefLayout()
         textColor = heading and TITLE or WHITE, multiline = true, wordWrap = true, autoSize = false,
         size = util.vector2(width, n * DEBRIEF_LINE), position = util.vector2(x, y) }
       y = y + n * DEBRIEF_LINE + (heading and 2 or (n > 1 and 8 or 0))
+      debriefBottom = math.max(debriefBottom, y)
     end
   end
   column(view.left, PAD, DEBRIEF_COL)
@@ -383,7 +386,7 @@ return {
           for _, l in ipairs(col) do lines[#lines + 1] = { key = l.key, args = l.args, sub = l.sub, text = lineText(l) } end
         end
       end
-      return { showing = showing, pack = pack, objectives = objectives, marks = marks,
+      return { showing = showing, debriefRoom = showing == 'debrief' and DEBRIEF_H - debriefBottom or nil, pack = pack, objectives = objectives, marks = marks,
                coverageActive = map.coverage.active, you = map.you, youText = L(map.you.key), spoofer = map.spoofer, debrief = lines, mapTitle = L('plan.map.title', mapTitleArgs()),
                debriefTitle = debrief and L(debrief.title.key) or nil, debriefTitleKey = debrief and debrief.title.key or nil }
     end,

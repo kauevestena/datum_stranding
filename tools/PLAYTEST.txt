@@ -44,6 +44,9 @@ Mission 5
   [ ] The spoofed position: did you notice something was wrong before the
       game told you? Was it clear how to lock the filter with Space?
   [ ] Did you find the planted spoofer?
+  [ ] Back in the basement: was it hard to decide what to do with the drive?
+      Did you notice later missions remembering it? (Start at mission 5 or
+      earlier: a game begun at mission 6 or later has the drive kept.)
 
 Mission 9
   [ ] Is saving the houses frantic in a good way, or hopeless?

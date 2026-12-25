@@ -1,6 +1,7 @@
 -- Kauê's account (C5.8c, specs/divide.md#the-account): once the Surveyor
 -- kneels by him (ACCOUNT_STARTED), a window over the paused game shows his
--- account one page at a time (story.divide.account.1 .. n), under his name,
+-- account one page at a time (story.divide.account.1 .. n, and before the last
+-- the one on the drive, Campaign.accountKeys), under his name,
 -- with the page's number. After a short read the window says how to go on;
 -- Space reads on, and on the last page Space closes it: the mission hears
 -- that the account is over (DatumAccountEnded), and he dies. Esc does not
@@ -25,14 +26,14 @@ local BLACK = util.color.rgb(0, 0, 0)
 local MIN_READ_SECONDS = 2.0
 
 local white = ui.texture { path = 'textures/datum/hud_white.png' }
-local account = nil     -- { pages, at, shownAt, ready } while the window is wanted
+local account = nil     -- { keys, pages, at, shownAt, ready } while the window is wanted
 local element = nil
 local spaceHeld = false
 
 local function gender()
   return I.DatumProtagonist and I.DatumProtagonist.gender() or 'other'
 end
-local function pageText(k) return L('story.divide.account.' .. k, { gender = gender() }) end
+local function pageText(k) return L(account.keys[k], { gender = gender() }) end
 
 local function text(props)
   props.textColor = props.textColor or WHITE
@@ -121,7 +122,7 @@ return {
     view = function()
       if not account then return { open = false } end
       return { open = element ~= nil, at = account.at, pages = account.pages, ready = account.ready,
-               speaker = L('story.divide.account.speaker'), text = pageText(account.at) }
+               speaker = L('story.divide.account.speaker'), key = account.keys[account.at], text = pageText(account.at) }
     end,
     -- Reads on as Space does once the page has been read; false before.
     next = readOn,
@@ -134,9 +135,9 @@ return {
   eventHandlers = {
     DatumAccount = function(e)
       if account then return end
-      account = { pages = e.pages, at = 1, ready = false }
+      account = { keys = e.keys, pages = #e.keys, at = 1, ready = false }
       spaceHeld = input.isKeyPressed(input.KEY.Space)
-      print(('DATUM_ACCOUNT started pages=%d'):format(e.pages))
+      print(('DATUM_ACCOUNT started pages=%d'):format(#e.keys))
     end,
   },
 }

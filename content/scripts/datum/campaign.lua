@@ -50,6 +50,8 @@ local function sendCampaign(p)
   local view = Campaign.basement(c)
   p:sendEvent('DatumCampaign', {
     stage = c.stage, lore = c.lore, theory = c.theory, samples = samples,
+    -- The mission's opening message with what it remembers of a choice.
+    missionId = Campaign.current(c).id, briefingKeys = Campaign.briefingKeys(c, Campaign.current(c).id),
     commission = view and { nameKey = view.nextNameKey, briefingKeys = view.nextBriefingKeys, reason = view.reason } or nil,
   })
 end
@@ -121,12 +123,41 @@ local function sendChoice(p, open)
   return true
 end
 
--- The register: the next commission's base-mark choice when it offers one,
--- else the commission in the journal.
+-- C6.4: what the Surveyor has still to decide on this visit (the flash
+-- drive), in the same window.
+local function sendPending(p)
+  local view = Campaign.basement(ensure())
+  if not (view and view.pending) then return false end
+  local rows, stem = {}, 'choice.' .. view.pending.id
+  for _, o in ipairs(view.pending.options) do rows[#rows + 1] = { id = o, key = stem .. '.' .. o } end
+  p:sendEvent('DatumBaseChoice', { open = true, rows = rows, choiceId = view.pending.id, titleKey = stem .. '.title',
+    hintKey = stem .. '.hint' })
+  return true
+end
+
+-- An option picked in the window: decided for good; the journal opens at
+-- what the Surveyor did.
+local function decide(p, choiceId, option)
+  local c = ensure()
+  local r = Campaign.decide(c, choiceId, option)
+  print(('DATUM_CAMPAIGN decide ok=%s reason=%s choice=%s option=%s'):format(tostring(r.ok), tostring(r.reason),
+    tostring(choiceId), tostring(option)))
+  if not r.ok then return false end
+  sendCampaign(p)
+  p:sendEvent('DatumJournalOpen', { entry = 'lore.' .. r.events[2].ids[1] })
+  return true
+end
+
+-- The register: what is to be decided first, then the next commission's
+-- base-mark choice when it offers one, else the commission in the journal.
 local function register(p)
   local c = ensure()
   if c.stage ~= 'BASEMENT' then return false end
   sendCampaign(p)
+  if sendPending(p) then
+    print('DATUM_CAMPAIGN register pending=' .. Campaign.pending(c).id)
+    return true
+  end
   local choice = sendChoice(p, true)
   if not choice then p:sendEvent('DatumJournalOpen', { entry = 'commission' }) end
   print(('DATUM_CAMPAIGN register next=%s choice=%s'):format(tostring(Campaign.next(c) and Campaign.next(c).id),
@@ -154,7 +185,8 @@ local function stairs(p)
   print(('DATUM_CAMPAIGN leave ok=%s reason=%s mission=%s'):format(tostring(r.ok), tostring(r.reason),
     Campaign.current(c).id))
   if not r.ok then
-    message(p, r.reason == 'CHOOSE_BASE' and 'basement.choose' or 'basement.none')
+    message(p, r.reason == 'DECIDE_FIRST' and 'basement.decide' or r.reason == 'CHOOSE_BASE' and 'basement.choose'
+      or 'basement.none')
     return false
   end
   core.sendGlobalEvent('DatumStartMission', { missionId = Campaign.current(c).id,
@@ -197,6 +229,10 @@ return {
     record = function() return ensure() end,
     -- The mission's account is over: the campaign's end (C5.9).
     finish = finish,
+    -- The text of a mission that remembers a choice (Campaign.echo), and the
+    -- pages of the final account.
+    echo = function(missionId, where) return Campaign.echo(ensure(), missionId, where) end,
+    accountKeys = function(missionId, n) return Campaign.accountKeys(ensure(), missionId, n) end,
   },
   engineHandlers = {
     onUpdate = function()
@@ -230,6 +266,11 @@ return {
     DatumChooseBase = function(e)
       local p = player()
       if p then chooseBase(p, e.baseId) end
+    end,
+    -- The player's script: what the Surveyor decided in the same window.
+    DatumDecide = function(e)
+      local p = player()
+      if p then decide(p, e.choiceId, e.option) end
     end,
     -- The player's script: the debrief has been read and closed.
     DatumDebriefClosed = function()

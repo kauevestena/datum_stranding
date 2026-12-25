@@ -1590,6 +1590,21 @@ The Surveyor met one man in the flash drive's clip and another on the divide: th
 | The rules | `tests/duel_spec.lua`: the first line alone, not after a knockout, and Kauê out of his bash's reach throughout. |
 | In the engine | `--divide B101` on Medium in English and Survival in Portuguese (DV14): his line, the static camera, the HUD away, Space, M and the mouse unanswered, 3 s, then the Surveyor and the view facing as before, the mouse answered again, and no second close-up after the restore. The campaign's end on a real save (`--campaign-end`) passes with it. |
 
+## C6.4 What becomes of the flash drive (25 December 2026)
+
+[The choice](basement.md#the-flash-drive) after mission 5: [the register asks](evidence/c6/drive-choice.jpg), and the stairs wait.
+
+- **The window.** `basechoice.lua` draws it: the event `DatumBaseChoice` names a `choiceId`, a title, a hint and each row's text, and the pick goes back as `DatumDecide`. `campaign.lua` runs `Campaign.decide` and opens the journal at the new entry.
+- **The echoes.** The global script asks `I.DatumCampaign.echo` for the debrief's line (sent with the plan) and `accountKeys` for the account's pages. `DatumCampaign` carries the mission's own opening message, so the pack's briefing keeps the line in the field.
+- **The room.** The debriefs of missions 8 and 9 gain a line; the window's view now tells the room left under its text (`debriefRoom`), and the probe refuses less than none.
+- **The journal's list.** One entry more: its letters now shrink with its rows, once the campaign's entries need rows under 17 pixels.
+
+| Check | How |
+| --- | --- |
+| Rules | `tests/campaign_spec.lua`: asked once and first, each echo, old saves, unknown options refused, texts in both languages. |
+| Both ways | `--campaign --load` in English hands the drive over and in Portuguese keeps it: the stairs refuse, the window, the record, the journal, mission 6's briefing, the debriefs of 8 and 9. |
+| The account | `--campaign-end` from each of those saves: eight pages, the seventh on the drive as it was decided. |
+
 ## M6.10 The playtest package (25 December 2026)
 
 Every mission is checked by probes, which cannot say whether it is any good. `tools/package.sh --playtest` builds the package for the people who can.

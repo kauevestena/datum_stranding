@@ -107,7 +107,7 @@ The spoof's rules are one module, `domain/spoof.lua`, which the watchpost's stor
 
 ## After the mission
 
-The debrief is a survey report like every mission's, its closing message the White Dovers' thanks for the fence line. They do not mention the crew. The Surveyor's own last line is that the crew is dead and the drive is in their pocket ([Q24](open-questions.md#pending)). The basement's next visit adds one lore entry, “The flash drive”: the inscription and what the video showed, in the Surveyor's words.
+The debrief is a survey report like every mission's, its closing message the White Dovers' thanks for the fence line. They do not mention the crew. The Surveyor's own last line is that the crew is dead and the drive is in their pocket ([Q24](open-questions.md#decided)). The basement's next visit adds one lore entry, “The flash drive”: the inscription and what the video showed, in the Surveyor's words. There the player decides whether to [hand the drive over or keep it](basement.md#the-flash-drive).
 
 ## Perils
 
@@ -146,7 +146,7 @@ Unless a row says otherwise, run its check on Medium.
 | WP04 · The video | Use the terminal in the hut. | The four scenes play in order with their subtitles in both languages; the journal gains the flash drive and Kauê's name; the report can then be filed, and not before. |
 | WP05 · Checkpoints | Be brought down after WEST_FENCE, and again after DRIVE. | Each restore puts the Surveyor at that checkpoint with its points (and the drive) kept. |
 | WP06 · Creatures | On Medium, A51 and W51 patrol. | As the quarry's; neither comes within 25 m of the bodies. |
-| WP07 · Basement | Close the debrief. | Home in the basement: the lore entry “The flash drive” in the journal. |
+| WP07 · Basement | Close the debrief. | Home in the basement: the lore entry “The flash drive” in the journal, and the drive to be decided before the stairs ([BA09](basement.md#acceptance)). |
 | WP08 · Spoilers | Nothing more than this mission's three revelations is told. | No mission 5 text names the Surveyor (Luan), the Surveyor's father or the morning raid, or explains the Waking or why sunlight works, in either language. Kauê is named only in the video's last frame and what follows it. The spoofer's texts name no one: who planted it is never told. |
 | WP09 · The spoof | On Easy, come within the spoofer's reach with the base active, and stand still. | The panel keeps a valid class while the map marker and the base line drift; W04 refused as spoofed; the doubt and then the check's line on the HUD, once each; the SPOOFING panel once, then the check. |
 | WP10 · The check | Miss once, then press Space in the band. | The check's three numbered steps in both languages; the miss said and the sweep restarted after 1 s; the lock snaps the fix back and the filter line shows; W04 then accepted. A knockout before the lock restores without the spoof, which comes back within reach without the panel; after the lock, no restore brings it back. |

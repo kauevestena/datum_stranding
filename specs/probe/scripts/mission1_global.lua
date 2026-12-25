@@ -168,6 +168,8 @@ local function report(e)
     out.campaign.next = Campaign.next(c) and Campaign.next(c).id or nil
     -- C2.7b: every mission's chosen mark, copied for the event.
     for id, base in pairs(c.bases or {}) do out.campaign.bases[id] = base end
+    -- C6.4: what the Surveyor did with the flash drive.
+    out.campaign.drive = c.choices and c.choices.DRIVE or nil
   end
   -- C1.6: the ants now and their track, the player's health and rounds.
   out.antList = antView(def)

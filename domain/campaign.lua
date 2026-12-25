@@ -45,6 +45,7 @@ C.MISSIONS = {
                                  DRIVE = "save.checkpoint.watchpost.DRIVE" } } },
   { id = "orchard-06", number = 6, fixture = "orchard_06", nameKey = "mission.orchard.name",
     briefingKeys = { "story.briefing.greeting", "story.orchard.briefing.body" },
+    echo = { choice = "DRIVE", briefing = "story.orchard.briefing.drive" },
     texts = { reportTitleKey = "report.orchard.title", closingKey = "story.orchard.closing",
               truthKey = "report.orchard.truth" } },
   { id = "station-07", number = 7, fixture = "station_07", nameKey = "mission.station.name",
@@ -53,10 +54,12 @@ C.MISSIONS = {
               truthKey = "report.station.truth" } },
   { id = "boundary-08", number = 8, fixture = "boundary_08", nameKey = "mission.boundary.name",
     briefingKeys = { "story.briefing.greeting", "story.boundary.briefing.body" },
+    echo = { choice = "DRIVE", report = "report.boundary.drive" },
     texts = { reportTitleKey = "report.boundary.title", closingKey = "story.boundary.closing",
               truthKey = "report.boundary.truth" } },
   { id = "breach-09", number = 9, fixture = "breach_09", nameKey = "mission.breach.name",
     briefingKeys = { "story.briefing.greeting", "story.breach.briefing.body" },
+    echo = { choice = "DRIVE", report = "report.breach.drive" },
     texts = { reportTitleKey = "report.breach.title", closingKey = "story.breach.closing",
               storyKey = "report.breach.rage",
               checkpointKeys = { ENTRY = "save.checkpoint.breach.ENTRY",
@@ -70,6 +73,7 @@ C.MISSIONS = {
   -- title screen.
   { id = "divide-10", number = 10, fixture = "divide_10", nameKey = "mission.divide.name",
     briefingKeys = { "story.briefing.greeting", "story.divide.briefing.body" },
+    echo = { choice = "DRIVE", account = "story.divide.account.drive" },
     texts = { endKey = "story.divide.end",
               checkpointKeys = { ENTRY = "save.checkpoint.divide.ENTRY",
                                  ACTIVE_BASE = "save.checkpoint.divide.ACTIVE_BASE",
@@ -94,6 +98,19 @@ C.LORE = {
   ["breach-09"] = { "THE_BREACH" },
   -- The final mission has no basement after it: its account is the revelation.
   ["divide-10"] = {},
+}
+
+-- What the Surveyor decides in the basement (C6.4, specs/basement.md#the-flash-drive):
+-- once, on the visit after `missionId`, before the stairs go up. `options` in
+-- the window's order (strings choice.<ID>.<OPTION>); each adds its own lore
+-- entry. The campaign's course is the same whatever is chosen: a later
+-- mission's `echo` (C.MISSIONS) names the texts that remember it, by place
+-- (briefing, report, account), as a stem the option's name completes.
+-- `default`: a campaign past that visit with nothing decided (a save from
+-- before the choice, or the playtest package taken up later).
+C.CHOICES = {
+  { id = "DRIVE", missionId = "watchpost-05", options = { "GIVEN", "KEPT" }, default = "KEPT",
+    lore = { GIVEN = "DRIVE_GIVEN", KEPT = "DRIVE_KEPT" } },
 }
 
 -- ENDED: the final mission's account is over, and the campaign with it
@@ -122,6 +139,18 @@ local function appendUnique(list, ids)
   return added
 end
 
+local function choiceBy(field, value)
+  for _, ch in ipairs(C.CHOICES) do
+    if ch[field] == value then return ch end
+  end
+  return nil
+end
+
+local function isOption(ch, option)
+  for _, o in ipairs(ch.options) do if o == option then return true end end
+  return false
+end
+
 -- opts.startMissionId: begin at a later built mission (the standalone Relay
 -- Valley slice); nothing earlier counts as revealed. opts.protagonist and
 -- opts.difficulty carry into every mission started from this campaign.
@@ -135,10 +164,15 @@ function C.new(opts)
   if opts.startMissionId then
     index = assert(indexOf(opts.startMissionId), "unknown mission " .. tostring(opts.startMissionId))
   end
-  local lore, theory = {}, {}
+  local lore, theory, choices = {}, {}, {}
   if opts.resume then
     for i = 1, index - 1 do
       appendUnique(lore, C.LORE[C.MISSIONS[i].id] or {})
+      local ch = choiceBy("missionId", C.MISSIONS[i].id)
+      if ch then
+        choices[ch.id] = ch.default
+        appendUnique(lore, { ch.lore[ch.default] })
+      end
       local ids = {}
       for _, p in ipairs(T.panels(fixtureOf(C.MISSIONS[i]))) do ids[#ids + 1] = p.id end
       appendUnique(theory, ids)
@@ -152,6 +186,7 @@ function C.new(opts)
     visits = opts.resume and index - 1 or 0,
     completed = {},
     bases = {},
+    choices = choices,
     lore = lore,
     theory = theory,
     protagonist = opts.protagonist,
@@ -202,6 +237,59 @@ function C.chooseBase(camp, baseId)
   camp.bases = camp.bases or {}
   camp.bases[nxt.id] = baseId
   return { ok = true, events = { { type = "BASE_CHOSEN", missionId = nxt.id, baseId = baseId } } }
+end
+
+-- What the Surveyor has still to decide on this visit (C.CHOICES), or nil.
+function C.pending(camp)
+  if camp.stage ~= "BASEMENT" then return nil end
+  local ch = choiceBy("missionId", C.current(camp).id)
+  if not ch or (camp.choices and camp.choices[ch.id]) then return nil end
+  return ch
+end
+
+-- Decide it: once, for good. Its lore entry is revealed.
+function C.decide(camp, choiceId, option)
+  if camp.stage ~= "BASEMENT" then return { ok = false, reason = "WRONG_STAGE", events = {} } end
+  if camp.choices and camp.choices[choiceId] then return { ok = false, reason = "ALREADY_DECIDED", events = {} } end
+  local ch = C.pending(camp)
+  if not ch or ch.id ~= choiceId then return { ok = false, reason = "NO_CHOICE", events = {} } end
+  if not isOption(ch, option) then return { ok = false, reason = "UNKNOWN_OPTION", events = {} } end
+  camp.choices = camp.choices or {}
+  camp.choices[choiceId] = option
+  return { ok = true, events = {
+    { type = "CHOICE_MADE", choiceId = choiceId, option = option },
+    { type = "LORE_REVEALED", ids = appendUnique(camp.lore, { ch.lore[option] }) },
+  } }
+end
+
+-- The text of mission `missionId` that remembers a choice, at `where`
+-- (briefing, report or account); nil when it has none there, or when nothing
+-- was decided (a mission run on its own).
+function C.echo(camp, missionId, where)
+  local i = indexOf(missionId)
+  local e = i and C.MISSIONS[i].echo
+  local option = e and camp.choices and camp.choices[e.choice]
+  return e and e[where] and option and (e[where] .. "." .. option) or nil
+end
+
+-- A mission's opening message in this campaign.
+function C.briefingKeys(camp, missionId)
+  local i = indexOf(missionId)
+  if not i then return nil end
+  local keys = U.deepcopy(C.MISSIONS[i].briefingKeys)
+  keys[#keys + 1] = C.echo(camp, missionId, "briefing")
+  return keys
+end
+
+-- The pages of the final mission's account, as text keys: its own (n of
+-- them, <stem>.1 .. n), and before the last the one on what the Surveyor did.
+function C.accountKeys(camp, missionId, n)
+  local out = {}
+  for k = 1, n do
+    if k == n then out[#out + 1] = C.echo(camp, missionId, "account") end
+    out[#out + 1] = "story.divide.account." .. k
+  end
+  return out
 end
 
 -- A fresh mission state for the current mission, with the campaign's
@@ -299,7 +387,9 @@ function C.basement(camp)
     revealed = U.deepcopy(C.LORE[last.missionId] or {}),
     nextMission = nxt and nxt.id or nil,
     nextNameKey = nxt and nxt.nameKey or nil,
-    nextBriefingKeys = nxt and U.deepcopy(nxt.briefingKeys) or nil,
+    nextBriefingKeys = nxt and C.briefingKeys(camp, nxt.id) or nil,
+    -- What is to be decided first (C.CHOICES): { id, options }.
+    pending = C.pending(camp) and { id = C.pending(camp).id, options = U.deepcopy(C.pending(camp).options) } or nil,
     -- The candidate base marks of the next commission, compared, when it
     -- offers a choice (BC.compare), and the one chosen so far.
     choice = choice,
@@ -313,6 +403,7 @@ function C.leaveBasement(camp)
   if camp.stage ~= "BASEMENT" then return { ok = false, reason = "WRONG_STAGE", events = {} } end
   local nxt = C.next(camp)
   if not nxt then return { ok = false, reason = "NOT_BUILT", events = {} } end
+  if C.pending(camp) then return { ok = false, reason = "DECIDE_FIRST", events = {} } end
   if BC.offersChoice(fixtureOf(nxt)) and not C.chosenBase(camp, nxt.id) then
     return { ok = false, reason = "CHOOSE_BASE", events = {} }
   end
@@ -362,13 +453,26 @@ function C.load(data)
     local i = indexOf(missionId)
     if not i or not BC.find(fixtureOf(C.MISSIONS[i]), baseId) then return nil, "UNSUPPORTED_SAVE" end
   end
+  for id, option in pairs(data.choices or {}) do
+    local ch = choiceBy("id", id)
+    if not ch or not isOption(ch, option) then return nil, "UNSUPPORTED_SAVE" end
+  end
   local camp = U.deepcopy(data)
+  camp.choices = camp.choices or {}
   camp.completed = camp.completed or {}
   camp.bases = camp.bases or {}
   camp.lore = camp.lore or {}
   camp.theory = camp.theory or {}
   camp.visits = camp.visits or #camp.completed
   camp.startIndex = camp.startIndex or 1
+  -- A save from before a choice, already past its visit.
+  for _, ch in ipairs(C.CHOICES) do
+    local i = indexOf(ch.missionId)
+    if not camp.choices[ch.id] and camp.startIndex <= i and camp.missionIndex > i then
+      camp.choices[ch.id] = ch.default
+      appendUnique(camp.lore, { ch.lore[ch.default] })
+    end
+  end
   return camp
 end
 

@@ -63,7 +63,7 @@ The `truths` section has kind `contradictions`, sight radius 30 m and lore entry
 | S82 · The houses outside | 120, 102, 3.6, the hamlet's well | J02 (23 m) | Houses inside the old line and outside the new, doors open, gardens gone to seed. Their well is capped with fresh concrete, a white dove stencilled on the cap. |
 | S83 · The post's board | 120, −84, 3.6, the patrol post by the south gap | J04 (24 m) | A tally in two columns, turned back and cleared, years of strokes; pinned beneath it, an unsigned order: the families past the wall would not go, and were driven out after dark. "Keep the line." |
 
-The debrief's last line is the Surveyor's own (`report.boundary.truth`). The next visit to the basement adds the lore entry “The old lines” (`lore.OLD_LINES`).
+The debrief's last line is the Surveyor's own (`report.boundary.truth`), followed in the campaign by one on [the flash drive](basement.md#the-flash-drive). The next visit to the basement adds the lore entry “The old lines” (`lore.OLD_LINES`).
 
 ## Perils
 

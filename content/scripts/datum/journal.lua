@@ -44,7 +44,8 @@ local theory = {}     -- the panel IDs shown so far, in definition order
 local queue = {}      -- panels due and not yet shown, in order
 local panel = nil     -- the panel this window shows, or nil for the journal
 -- C1.5: what the campaign adds (scripts/datum/campaign.lua, DatumCampaign):
--- { lore, theory (earlier missions' panels), samples, commission }.
+-- { lore, theory (earlier missions' panels), samples, commission, and the
+-- current mission's missionId and briefingKeys }.
 local campaign = nil
 local spaceHeld = false
 local selected = J.BRIEFING
@@ -78,7 +79,9 @@ local function entries()
   for _, id in ipairs(list) do
     if not haveSample[id] then haveSample[id] = true samples[#samples + 1] = id end
   end
-  return J.entries(def, clues, { briefingKeys = m and m.briefingKeys, theory = all, lore = c.lore,
+  -- The opening message as this campaign words it (Campaign.briefingKeys).
+  local briefing = c.missionId == def.missionId and c.briefingKeys or m and m.briefingKeys
+  return J.entries(def, clues, { briefingKeys = briefing, theory = all, lore = c.lore,
     samples = samples, commission = c.stage == 'BASEMENT' and c.commission or nil, story = story,
     truths = truths })
 end
@@ -138,7 +141,8 @@ local function layout()
     rows = rows + 1
   end
   local rowH = math.min(34, math.floor((H - 120) / math.max(rows, 1)))
-  local size = rowH >= 30 and 20 or 17
+  -- And the letters with them, so that a long campaign's list stays apart.
+  local size = rowH >= 30 and 20 or math.min(17, rowH)
   local row = 0
   last = nil
   for _, e in ipairs(entries) do
@@ -217,7 +221,7 @@ return {
       local ids = {}
       for _, e in ipairs(entries()) do ids[#ids + 1] = e.id end
       return { open = element ~= nil, entries = ids, selected = J.select(entries(), selected).id,
-        panel = element ~= nil and panel or nil, queued = #queue }
+        panel = element ~= nil and panel or nil, queued = #queue, briefingKeys = J.select(entries(), J.BRIEFING).textKeys }
     end,
   },
   engineHandlers = {

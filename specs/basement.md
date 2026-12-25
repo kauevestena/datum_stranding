@@ -25,6 +25,27 @@ The hub between missions ([world and story](world-and-story.md#the-white-dovers-
    - **After the choice.** The HUD names the chosen mark (`basechoice.chosen`), and the journal opens at the commission. Using the register again reopens the window with the choice highlighted, and a new pick replaces it, until the Surveyor leaves.
 4. **Up.** The stairs take the Surveyor up to the next mission (`Campaign.leaveBasement`). The mission starts with the campaign's protagonist and level, at its spawn, at its own hour and weather, with its briefing on the pack. When no next mission is built, the stairs say so too and nothing happens.
 
+## The flash drive
+
+On the visit after [the silent watchpost](watchpost.md) the Surveyor decides what to do with the drive ([Q24](open-questions.md#decided)). The White Dovers have thanked them for the fence line, and nobody has asked about the crew.
+
+- **When.** The stairs do not go up until it is decided (*The flash drive first*, `basement.decide`). The register asks it, in the same window as the base marks and before them.
+- **The two ways** (`choice.DRIVE.*`), with no mark of a right one. The window says that it cannot be undone, and once picked it is for good. Esc closes the window with nothing decided.
+  1. **Hand it over** (`GIVEN`). The White Dovers watch it with the door shut, call it an outsider's lie, and do not ask how the crew died.
+  2. **Keep it** (`KEPT`). The Surveyor says only that the crew is dead. Nobody asks more.
+- **At once.** The journal opens at the Surveyor's own entry on what they did (`lore.DRIVE_GIVEN`, `lore.DRIVE_KEPT`).
+- **Later.** The campaign's course, ground, threats and grading are the same either way. What changes is what is said:
+
+| Where | Handed over | Kept |
+| --- | --- | --- |
+| [Mission 6](orchard.md)'s briefing | The drive has been dealt with; do not speak of it. | Someone used the terminal before the new crew came in; if you saw it, tell us. |
+| [Mission 8](boundary.md)'s last line | They said the drive was a lie; their own board says it was not. | Kept to myself; their own board tells the same story. |
+| [Mission 9](breach.md)'s last line | They had his face and name, and warned nobody. | I had his face and name, and warned nobody. |
+| [Mission 10](divide.md)'s account, before the last page | They have it, and told you it was a lie; you have seen their lines since. | You still carry it, and told nobody; so you know I did not lie. |
+
+- **Rules.** `Campaign.CHOICES`, `pending`, `decide` and `echo` (`domain/campaign.lua`); each mission's `echo` names the text that remembers it. The record keeps the choice.
+- **Without a choice.** A save from before the choice existed, made after that visit, and a campaign the playtest package takes up at mission 6 or later, have the drive kept, as the game then had it. A save made on that visit is asked. A mission run on its own remembers nothing and reads as before.
+
 ## New game and the standalone slice
 
 - **A new game starts the campaign at mission 1.** The Surveyor starts on the home field's path, and the protagonist window and the briefing come first.
@@ -48,3 +69,4 @@ TU01 and TU08 in the [measurement tutorial](measurement-tutorial.md#walkthrough-
 | BA06 · Saves | A save made in the basement loads back in the basement, after the delivery, with no second delivery. |
 | BA07 · Home | After Relay Valley's report, closing its debrief takes the Surveyor down to `ds_basement`: the second visit, the second delivery, the journal at the commission, the lore and theory kept. |
 | BA08 · Choice | The register opens the quarry's two marks (QU02). Closed without a choice, the stairs refuse; with B32 chosen, they start the old quarry from B32 at its spawn at 13:00 (QU01). |
+| BA09 · The drive | On the fifth visit the stairs refuse until the drive is decided at the register, once; the journal opens at the entry on it, and missions 6, 8, 9 and 10 each say the line for that way and not the other (`--campaign --load` and `--campaign-end`: handed over in English, kept in Portuguese). |

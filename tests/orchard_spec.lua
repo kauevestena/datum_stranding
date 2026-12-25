@@ -302,8 +302,8 @@ describe("mission 6's texts (spoilers, OR09)", function()
         end
       end
       -- name, briefing, closing, report title, truth line, 2 places, 4 clue
-      -- keys, 9 truth-site keys, 2 lore keys
-      assert.are.equal(22, seen, lang .. " mission 6 keys")
+      -- keys, 9 truth-site keys, 2 lore keys, 2 briefing lines on the drive
+      assert.are.equal(24, seen, lang .. " mission 6 keys")
     end
   end)
 

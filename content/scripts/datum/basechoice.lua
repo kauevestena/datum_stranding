@@ -8,6 +8,10 @@
 -- The window opens in the engine's Interface mode with none of its own
 -- windows, so the game pauses; Esc closes it without a choice, and the
 -- register opens it again.
+--
+-- C6.4: the same window asks what the Surveyor does with the flash drive
+-- (specs/basement.md#the-flash-drive): the event then names a choiceId, its
+-- title and hint, and each row its text; the pick goes to DatumDecide.
 local async = require('openmw.async')
 local core = require('openmw.core')
 local input = require('openmw.input')
@@ -46,6 +50,7 @@ end
 
 -- One candidate in the language of the moment.
 local function rowText(r)
+  if r.key then return L(r.key) end
   return L('basechoice.row', {
     base = r.id, place = L('basechoice.place.' .. r.place),
     setup = L(r.protected and 'basechoice.setup.protected' or 'basechoice.setup.exposed'),
@@ -62,7 +67,11 @@ local function choose(id)
   if not (choice and wanted) then return false end
   for _, r in ipairs(choice.rows) do
     if r.id == id then
-      core.sendGlobalEvent('DatumChooseBase', { baseId = id })
+      if choice.choiceId then
+        core.sendGlobalEvent('DatumDecide', { choiceId = choice.choiceId, option = id })
+      else
+        core.sendGlobalEvent('DatumChooseBase', { baseId = id })
+      end
       print('DATUM_BASECHOICE chose ' .. id)
       close()
       return true
@@ -77,9 +86,9 @@ local function layout()
   local H = height()
   local content = {
     { type = ui.TYPE.Image, props = { resource = white, size = util.vector2(W, H), color = PAPER, alpha = 0.95 } },
-    text { text = L('basechoice.title') .. (choice.nameKey and (' · ' .. L(choice.nameKey)) or ''), textSize = 24,
+    text { text = L(choice.titleKey or 'basechoice.title') .. (choice.nameKey and (' · ' .. L(choice.nameKey)) or ''), textSize = 24,
            textColor = TITLE, position = util.vector2(PAD, PAD) },
-    text { text = L('basechoice.hint'), textSize = 18, textColor = MUTED, multiline = true, wordWrap = true,
+    text { text = L(choice.hintKey or 'basechoice.hint'), textSize = 18, textColor = MUTED, multiline = true, wordWrap = true,
            autoSize = false, size = util.vector2(W - PAD * 2, 50), position = util.vector2(PAD, H - PAD - 50) },
   }
   for i, r in ipairs(choice.rows) do
@@ -135,7 +144,8 @@ return {
         rows[#rows + 1] = rowText(r)
         ids[#ids + 1] = r.id
       end
-      return { open = element ~= nil, rows = rows, ids = ids, chosen = choice and choice.chosen or nil }
+      return { open = element ~= nil, rows = rows, ids = ids, chosen = choice and choice.chosen or nil,
+        choiceId = choice and choice.choiceId or nil }
     end,
     -- Pick as a click would; false when the window is not open or the mark unknown.
     choose = choose,
@@ -143,7 +153,8 @@ return {
   engineHandlers = { onFrame = onFrame },
   eventHandlers = {
     DatumBaseChoice = function(e)
-      choice = { rows = e.rows, chosen = e.chosen, nameKey = e.nameKey }
+      choice = { rows = e.rows, chosen = e.chosen, nameKey = e.nameKey, choiceId = e.choiceId, titleKey = e.titleKey,
+                 hintKey = e.hintKey }
       if e.open then
         wanted = true
         -- The key held when the register was used does not pick a mark.
