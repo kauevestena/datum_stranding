@@ -528,7 +528,9 @@ restHealth = function()
 end
 
 -- C6.1: the second pair, out on Hard: its species, record and ground (within
--- 4 m of its patrol's heights), and walking once the surveyor is near.
+-- 4 m of its patrol's heights, or of the Surveyor's while it hunted them: R1
+-- goes down to the quarry's snare T37, 6 m below its patrol, for its catch),
+-- and walking once the surveyor is near.
 local function rangeOf(p)
   local lo, hi = math.huge, -math.huge
   for _, n in ipairs(p.nodesM) do lo, hi = math.min(lo, n[3]), math.max(hi, n[3]) end
@@ -564,6 +566,7 @@ local function hardCreatureSteps()
     for _, p in ipairs(quarry.layout.patrols) do
       local c = creature(p.id)
       local lo, hi = rangeOf(p)
+      if c and c.preyLo then lo, hi = math.min(lo, c.preyLo), math.max(hi, c.preyHi) end
       check('ground-' .. p.id, c and c.lo and c.walked > 3 and c.lo > lo - 4 and c.hi < hi + 4,
         ('lo=%s hi=%s nodes=%.1f..%.1f walked=%s'):format(tostring(c and c.lo), tostring(c and c.hi), lo, hi,
           tostring(c and c.walked)))

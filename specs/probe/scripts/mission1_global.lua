@@ -28,6 +28,7 @@ local function player() return world.players[1] end
 -- Every ant's track since the mission was set: samples, those on ground its
 -- level forbids, the brightest sunlight stood in, the nearest it came to B00.
 local modes = {}
+local HUNTING = { pursue = true, attack = true }
 local cues = {}
 local track = { samples = 0, bright = 0, maxSun = nil, minBaseM = nil, def = nil, heights = {}, refugeM = nil }
 local function trackAnts()
@@ -59,6 +60,12 @@ local function trackAnts()
       h.lo, h.hi = math.min(h.lo, X[3]), math.max(h.hi, X[3])
       h.walked = h.walked + math.sqrt((X[1] - h.last[1]) ^ 2 + (X[2] - h.last[2]) ^ 2)
       h.last = X
+      -- The ground of the Surveyor it was after, near enough to be seen: a
+      -- creature leaves its patrol's heights for its prey's.
+      local S = V.enuOf(player(), def)
+      if HUNTING[modes[id]] and math.sqrt((X[1] - S[1]) ^ 2 + (X[2] - S[2]) ^ 2) <= def.encounter.difficulties[level].sightM then
+        h.preyLo, h.preyHi = math.min(h.preyLo or S[3], S[3]), math.max(h.preyHi or S[3], S[3])
+      end
       track.heights[id] = h
       local r = math.sqrt((X[1] - def.clearing.centerM[1]) ^ 2 + (X[2] - def.clearing.centerM[2]) ^ 2)
       if not track.refugeM or r < track.refugeM then track.refugeM = r end
@@ -83,7 +90,7 @@ local function antView(def)
                         species = P.species(def, id), record = ant.recordId,
                         canFly = rec and rec.canFly, canWalk = rec and rec.canWalk,
                         health = types.Actor.stats.dynamic.health(ant).base,
-                        lo = h and h.lo, hi = h and h.hi, walked = h and h.walked }
+                        lo = h and h.lo, hi = h and h.hi, preyLo = h and h.preyLo, preyHi = h and h.preyHi, walked = h and h.walked }
     end
   end
   table.sort(out, function(a, b) return a.id < b.id end)
