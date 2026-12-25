@@ -77,6 +77,7 @@ content/                OpenMW data directory for the game (domain/ is staged in
     video.lua           a special mission's video window: its clip with subtitles, closed once ended (player)
     check.lua           the solution check's window (missions 5 and 10): the fix, the signals, the correlation, Space locks the filter (player)
     account.lua         Kauê's account: its pages over the paused game, read on and closed with Space (player)
+    closeup.lua         Kauê's close-up at his first line (C6.3; player)
     ending.lua          the game's end: the last frame, the credits roll and the title screen (player)
     settings.lua        the slice's settings page: the difficulty, applied on the next unpaused update (player)
   meshes/ textures/ sound/ fonts/

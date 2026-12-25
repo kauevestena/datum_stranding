@@ -43,7 +43,15 @@ local PALETTE = {
 -- sun behind him, and in the engine's own shade (0.18, 0.26, 0.38) he was a
 -- black shape with no face (C6.2).
 local DAWN_AMBIENT = util.color.rgb(0.54, 0.51, 0.53)
+-- Kauê's close-up (C6.3) has a film's fill light: the same shade, stronger,
+-- while only his face and the sky are in the picture.
+local FILL_AMBIENT = util.color.rgb(0.95, 0.88, 0.86)
 local FOG_DEPTH = { foggy = 1.7, overcast = 1.3, cloudy = 1.0 }
+
+local function dawn(filled)
+  local clear = core.weather.records['clear']
+  if clear then clear.ambientColor['sunrise'] = filled and FILL_AMBIENT or DAWN_AMBIENT end
+end
 
 local function tuneWeather()
   for id, depth in pairs(FOG_DEPTH) do
@@ -58,8 +66,7 @@ local function tuneWeather()
       end
     end
   end
-  local clear = core.weather.records['clear']
-  if clear then clear.ambientColor['sunrise'] = DAWN_AMBIENT end
+  dawn(false)
 end
 
 -- A new game starts at the template's 8:00. Advancing the clock to the
@@ -106,6 +113,7 @@ return {
     end,
   },
   eventHandlers = {
+    DatumFillLight = function(e) dawn(e.on == true) end,
     -- A new mission: its spawn, its hour and its weather.
     DatumMissionSet = function(e)
       local nextDef = Current.load(e.missionId, e.baseId)

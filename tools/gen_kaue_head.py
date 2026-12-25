@@ -243,7 +243,7 @@ def build():
     picture = np.zeros((SIZE, SIZE, 3), F)
     parts = {}
 
-    def add(part, f, grid, box, flip=False):
+    def add(part, f, grid, box):
         n = slope(f, grid, 0.0030)
         if f is bald:
             # Round the mouth, the face's own roundness: the gap between the
@@ -254,6 +254,26 @@ def build():
             n = n * (1 - 0.85 * near) + round_ / np.linalg.norm(round_, axis=-1, keepdims=True) * 0.85 * near
             n /= np.linalg.norm(n, axis=-1, keepdims=True)
         rows, cols = grid.shape[:2]
+        # Split along the shorter diagonal; triangles of no size (the poles) go.
+        at, flat, faces = grid.reshape(-1, 3), n.reshape(-1, 3), []
+        for i in range(rows - 1):
+            for j in range(cols - 1):
+                a, b, c, d = (r * cols + s for r, s in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)))
+                faces += [(a, b, c), (a, c, d)] if np.linalg.norm(at[a] - at[c]) < np.linalg.norm(at[b] - at[d]) else [(a, b, d), (b, c, d)]
+        faces = np.array(faces)
+        face = np.cross(at[faces[:, 1]] - at[faces[:, 0]], at[faces[:, 2]] - at[faces[:, 0]])
+        some = np.linalg.norm(face, axis=1) >= 1e-8
+        faces, face = faces[some], face[some]
+        # A grid has one winding: outward, by most of its normals. Judged one by
+        # one, a face in a deep fold, where they point in, would be a hole.
+        if (face * flat[faces].sum(1)).sum() < 0:
+            faces, face = faces[:, ::-1], -face
+        own = np.zeros_like(flat)
+        for corner in range(3):
+            np.add.at(own, faces[:, corner], face)
+        own /= np.maximum(np.linalg.norm(own, axis=1, keepdims=True), 1e-12)
+        inward = (own * flat).sum(1) < 0
+        flat[inward] = own[inward]
         left, top, w, h = box
         k = parts.setdefault(part, {"points": [], "normals": [], "uv": [], "faces": []})
         base = len(k["points"])
@@ -262,13 +282,7 @@ def build():
                 k["points"].append([round(float(x), 5) for x in grid[i, j] + lift])
                 k["normals"].append([round(float(x), 3) for x in n[i, j]])
                 k["uv"].append([round((left + 1 + (w - 2) * j / (cols - 1)) / SIZE, 5), round((top + 1 + (h - 2) * i / (rows - 1)) / SIZE, 5)])
-        for i in range(rows - 1):
-            for j in range(cols - 1):
-                a, b, c, d = (base + r * cols + s for r, s in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)))
-                # Split along the shorter diagonal, wound outward.
-                pts = [grid[i, j], grid[i + 1, j], grid[i + 1, j + 1], grid[i, j + 1]]
-                two = [(a, b, c), (a, c, d)] if np.linalg.norm(pts[0] - pts[2]) < np.linalg.norm(pts[1] - pts[3]) else [(a, b, d), (b, c, d)]
-                k["faces"] += [t[::-1] if flip else t for t in two]
+        k["faces"] += (faces + base).tolist()
         return texels(grid, box)
 
     work = ProcessPoolExecutor(os.cpu_count())
@@ -278,26 +292,15 @@ def build():
         picture[top:top + h, left:left + w] = np.concatenate(list(work.map(colour, np.array_split(p, 24))))
 
     g = head_grid()
-    p = add("head", bald, g, HEAD, flip=False)
+    p = add("head", bald, g, HEAD)
     paint(HEAD, head_colour, p)
     right = ear_grid(1)
-    p = add("head", ears, right, EAR, flip=False)
+    p = add("head", ears, right, EAR)
     paint(EAR, ear_colour, p)
-    add("head", ears, ear_grid(-1), EAR, flip=True)
-    p = add("scarf", cf.scarf(noise, fbm), scarf_grid(), SCARF, flip=False)
+    add("head", ears, ear_grid(-1), EAR)
+    p = add("scarf", cf.scarf(noise, fbm), scarf_grid(), SCARF)
     paint(SCARF, scarf_colour, p)
     work.shutdown()
-    # Triangles of no size (the poles) go, and every one is wound outward.
-    for k in parts.values():
-        pts, nor = np.array(k["points"]), np.array(k["normals"])
-        keep = []
-        for t in k["faces"]:
-            a, b, c = pts[list(t)]
-            face = np.cross(b - a, c - a)
-            if np.linalg.norm(face) < 1e-8:
-                continue
-            keep.append(list(t) if face @ nor[list(t)].sum(0) > 0 else list(t[::-1]))
-        k["faces"] = keep
     return parts, (np.clip(picture, 0, 1) * 255 + 0.5).astype(np.uint8)
 
 

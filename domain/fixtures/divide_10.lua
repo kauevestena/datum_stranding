@@ -42,6 +42,7 @@ return {
         ["afterShield"] = true,
         ["id"] = "SHIELD",
       }},
+    ["closeUpSeconds"] = 3,
     ["comesAtM"] = 30,
     ["entryM"] = {200, -20, -14},
     ["filter"] = {

@@ -418,7 +418,9 @@ if [ "$display" = xvfb ]; then
       while [ "${n:-0}" -gt "$shots" ]; do
         shots=$((shots + 1))
         name=$(grep "DATUM_SHOT " "$log" | sed -n "${shots}p" | sed "s/.*DATUM_SHOT //" | tr -cd "a-z0-9-")
-        sleep 0.5; import -window root "$out/$name.png" || true
+        # Lightly packed: a busy machine takes seconds over a tight one, and
+        # the next picture waits for it.
+        sleep 0.5; import -window root -quality 11 "$out/$name.png" || true
       done
       # DATUM_KEY <keysym>: press a key in the game window (quick save F5,
       # quick load F9), as a player would.
@@ -428,8 +430,12 @@ if [ "$display" = xvfb ]; then
         key=$(grep "DATUM_KEY " "$log" | sed -n "${keys}p" | sed "s/.*DATUM_KEY //" | tr -cd "A-Za-z0-9_")
         # Held 0.2 s, as a player presses it: a script that watches a key
         # (the plan windows, M3.3) sees it down even at a low frame rate.
-        # Button3 is the right mouse button, pressed the same way.
-        if [ "$key" = Button3 ]; then
+        # Button3 is the right mouse button, pressed the same way; Look moves
+        # the mouse to the right, as a player turns.
+        if [ "$key" = Look ]; then
+          for _ in 1 2 3 4 5 6 7 8; do xdotool mousemove_relative 30 0; sleep 0.03; done \
+            || echo "DATUM_KEYFAIL $key" >> "$out/keys.log"
+        elif [ "$key" = Button3 ]; then
           { xdotool mousemove 640 360 mousedown 3 && sleep 0.2 && xdotool mouseup 3; } \
             || echo "DATUM_KEYFAIL $key" >> "$out/keys.log"
         else

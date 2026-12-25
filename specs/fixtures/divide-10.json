@@ -388,6 +388,7 @@
     "holdM": 6,
     "speakRadiusM": 20,
     "speakSeconds": 6,
+    "closeUpSeconds": 3,
     "lineIds": [
       "wait",
       "look",

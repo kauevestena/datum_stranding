@@ -154,10 +154,13 @@ local function drive(pace)
   self.controls.movement, self.controls.sideMovement, self.controls.run = dodge.movement, dodge.side, true
 end
 
+-- C6.3: during Kauê's close-up the Surveyor stands and no key acts.
+local function closeUp() return I.DatumCloseUp ~= nil and I.DatumCloseUp.active() end
+
 local snared = 0   -- seconds of a snare's hold left
 
 local function startDodge()
-  if dodge or snared > 0 or cooldown > 0 or not types.Actor.canMove(self) or core.isWorldPaused() then return end
+  if dodge or snared > 0 or cooldown > 0 or not types.Actor.canMove(self) or core.isWorldPaused() or closeUp() then return end
   -- Space jumps when jumping is allowed (never in the slice, but the probe's
   -- control jump turns it on).
   if types.Player.getControlSwitch(self, types.Player.CONTROL_SWITCH.Jumping) then return end
@@ -211,7 +214,7 @@ end))
 -- for where the player stands, or nothing outside survey context, where the
 -- engine's own activation runs as usual (M2.1).
 input.registerTriggerHandler('Activate', async:callback(function()
-  if core.isWorldPaused() then return end
+  if core.isWorldPaused() or closeUp() then return end
   core.sendGlobalEvent('DatumSurveyAction', {})
 end))
 
