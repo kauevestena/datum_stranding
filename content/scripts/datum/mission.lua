@@ -269,7 +269,9 @@ local function sendPlan(player, coverage)
   end
   player:sendEvent('DatumPlan', { phase = state.phase, base = { state = state.base.state },
     observations = obs, observationCount = state.observationCount, coverage = { status = status },
-    fix = fix, report = state.report })
+    fix = fix, report = state.report,
+    -- The debrief's line on what the Surveyor decided in the basement (C6.4).
+    echoKey = state.report and I.DatumCampaign and I.DatumCampaign.echo(state.missionId, 'report') or nil })
 end
 
 -- The protagonist (M5.2): sent on the first frame of a game, after a load
@@ -467,8 +469,10 @@ local function sendEnding(player)
   local du = state.duel
   if du and du.kneeled and not du.ended and not accountSent then
     accountSent = true
-    player:sendEvent('DatumAccount', { pages = def.duel.accountPages })
-    print(('DATUM_DIVIDE account asked pages=%d'):format(def.duel.accountPages))
+    -- With the page on what the Surveyor did with the drive (C6.4).
+    local keys = I.DatumCampaign.accountKeys(state.missionId, def.duel.accountPages)
+    player:sendEvent('DatumAccount', { keys = keys })
+    print(('DATUM_DIVIDE account asked pages=%d'):format(#keys))
   end
   if state.phase == 'FINALE' and not finaleSent then
     finaleSent = true

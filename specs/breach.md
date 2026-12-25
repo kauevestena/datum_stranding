@@ -96,7 +96,7 @@ Unlike the other missions, Easy has creatures here: the fight is the story. The 
 
 ## After the mission
 
-The debrief is a survey report like every mission's. The White Dovers thank the Surveyor for the gap's marks and for the families, and blame “one of the outsiders”: now the Surveyor sees why the line must hold. The Surveyor's own last line is rage at Kauê. The basement's next visit adds one lore entry, “The breach”, in the Surveyor's words.
+The debrief is a survey report like every mission's. The White Dovers thank the Surveyor for the gap's marks and for the families, and blame “one of the outsiders”: now the Surveyor sees why the line must hold. The Surveyor's own last line is rage at Kauê, and in the campaign one more says who knew his face and warned nobody ([the flash drive](basement.md#the-flash-drive)). The basement's next visit adds one lore entry, “The breach”, in the Surveyor's words.
 
 ## Ground and engine placement
 

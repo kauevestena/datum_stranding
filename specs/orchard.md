@@ -110,7 +110,7 @@ Unless a row says otherwise, run its check on Medium.
 
 | ID | What the player does or sees | Acceptance check |
 | --- | --- | --- |
-| OR01 · Commission | After the watchpost's debrief the basement hands over the orchard's briefing. | The briefing reads in both languages and names both candidate marks and the fence's corners. |
+| OR01 · Commission | After the watchpost's debrief the basement hands over the orchard's briefing. | The briefing reads in both languages and names both candidate marks and the fence's corners. In the campaign it ends with a line on [the flash drive](basement.md#the-flash-drive). |
 | OR02 · Choice | At the register the Surveyor compares the two marks and chooses one. | Two rows, as `BC.compare` gives them. Keys 1 and 2 pick them. The choice survives a reload. |
 | OR03 · From the gate | Choose B61: install and set up in the refuge, measure the five marks. | G01 and G05 GOOD, G02 to G04 USABLE; the fence worst H is 1.22 mm. |
 | OR04 · From the windmill | Choose B62: set up 134 m beyond the bright ring. | All but G04 GOOD; the fence worst H is 1.18 mm. |

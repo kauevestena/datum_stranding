@@ -167,13 +167,23 @@ local function divideSteps()
     check('kneel', lastResult and lastResult.action == 'KNEEL' and lastResult.ok == true,
       'result=' .. tostring(lastResult and lastResult.reason))
   end, function() return lastResult ~= nil end)
-  -- DV09 in the campaign: the seven pages, his death, the end.
-  for k = 1, D.accountPages do
+  -- DV09 in the campaign: the seven pages, with the one on the flash drive
+  -- before the last (C6.4), his death, the end.
+  for k = 1, D.accountPages + 1 do
     add(5.0, nil, function()
       local a = account()
       check('page-' .. k, a.open and a.at == k and a.ready, ('at=%s ready=%s'):format(tostring(a.at), tostring(a.ready)))
-      interfaces.DatumAccount.next()
+      if k == D.accountPages then
+        local drive = camp().drive
+        check('drive-page', drive ~= nil and a.pages == D.accountPages + 1 and a.key == 'story.divide.account.drive.' .. drive
+          and a.text == L(a.key, { gender = 'masc' }), ('drive=%s key=%s'):format(tostring(drive), tostring(a.key)))
+        shot('drive-page')
+      else
+        interfaces.DatumAccount.next()
+      end
     end, function() return account().ready end)
+    -- The capture first; the page is turned in the next step.
+    if k == D.accountPages then add(1.0, nil, function() interfaces.DatumAccount.next() end) end
   end
   add(4.0, nil, function()
     check('finale', events.KAUE_DIED ~= nil and events.FINALE ~= nil and not account().open,

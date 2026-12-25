@@ -218,6 +218,9 @@ describe("campaign", function()
     assert.is_true(r.ok, r.reason)
     assert.are.equal("FLASH_DRIVE", camp.lore[#camp.lore])
     assert.are.equal("lore.FLASH_DRIVE", C.journal(camp)[#camp.lore].id)
+    -- C6.4: the drive is decided before anything else.
+    assert.are.equal("DECIDE_FIRST", C.leaveBasement(camp).reason)
+    assert.is_true(C.decide(camp, "DRIVE", "GIVEN").ok)
     -- C4.3b: the far orchard, from the windmill mark, and its lore.
     assert.are.equal("orchard-06", C.basement(camp).nextMission)
     assert.is_false(C.leaveBasement(camp).ok, "not before a mark is chosen")
@@ -362,6 +365,153 @@ describe("campaign", function()
           assert.is_falsy(text:find(word:lower(), 1, true), lang .. " lore." .. id .. " mentions " .. word)
         end
       end
+    end
+  end)
+end)
+
+describe("what the Surveyor does with the flash drive (C6.4)", function()
+  -- Home from the watchpost: the campaign taken up at mission 5, delivered.
+  local function home5()
+    local camp = C.new({ startMissionId = "watchpost-05", resume = true })
+    local state, def = C.startMission(camp)
+    complete(state, def)
+    assert.is_true(C.deliver(camp, state).ok)
+    return camp
+  end
+  local function decided(option)
+    local camp = home5()
+    assert.is_true(C.decide(camp, "DRIVE", option).ok)
+    return camp
+  end
+
+  it("asks once, on the visit after the watchpost, before the stairs go up", function()
+    local camp = C.new()
+    assert.is_nil(C.pending(camp), "not in the field")
+    assert.are.equal("WRONG_STAGE", C.decide(camp, "DRIVE", "KEPT").reason)
+    local state, def = C.startMission(camp)
+    complete(state, def)
+    assert.is_true(C.deliver(camp, state).ok)
+    assert.is_nil(C.pending(camp), "nothing to decide on the first visit")
+    assert.are.equal("NO_CHOICE", C.decide(camp, "DRIVE", "KEPT").reason)
+
+    camp = home5()
+    assert.are.same({ id = "DRIVE", options = { "GIVEN", "KEPT" } }, C.basement(camp).pending)
+    assert.is_true(C.chooseBase(camp, "B61").ok)
+    assert.are.equal("DECIDE_FIRST", C.leaveBasement(camp).reason)
+    assert.are.equal("UNKNOWN_OPTION", C.decide(camp, "DRIVE", "BURNT").reason)
+    assert.are.equal("NO_CHOICE", C.decide(camp, "PISTOL", "KEPT").reason)
+    local r = C.decide(camp, "DRIVE", "GIVEN")
+    assert.are.same({ { type = "CHOICE_MADE", choiceId = "DRIVE", option = "GIVEN" },
+                      { type = "LORE_REVEALED", ids = { "DRIVE_GIVEN" } } }, r.events)
+    assert.are.equal("DRIVE_GIVEN", camp.lore[#camp.lore])
+    assert.is_nil(C.basement(camp).pending)
+    assert.are.equal("ALREADY_DECIDED", C.decide(camp, "DRIVE", "KEPT").reason)
+    assert.are.equal("GIVEN", camp.choices.DRIVE)
+    assert.is_true(C.leaveBasement(camp).ok)
+  end)
+
+  it("is remembered in missions 6, 8, 9 and 10 and nowhere else", function()
+    for _, option in ipairs({ "GIVEN", "KEPT" }) do
+      local camp = decided(option)
+      local found = {}
+      for _, m in ipairs(C.MISSIONS) do
+        for _, where in ipairs({ "briefing", "report", "account" }) do
+          local key = C.echo(camp, m.id, where)
+          if key then found[#found + 1] = m.id .. " " .. key end
+        end
+      end
+      assert.are.same({ "orchard-06 story.orchard.briefing.drive." .. option,
+                        "boundary-08 report.boundary.drive." .. option,
+                        "breach-09 report.breach.drive." .. option,
+                        "divide-10 story.divide.account.drive." .. option }, found)
+      assert.are.same({ "story.briefing.greeting", "story.orchard.briefing.body", "story.orchard.briefing.drive." .. option },
+        C.briefingKeys(camp, "orchard-06"))
+      assert.are.same(C.briefingKeys(camp, "orchard-06"), C.basement(camp).nextBriefingKeys)
+      local pages = C.accountKeys(camp, "divide-10", 7)
+      assert.are.equal(8, #pages)
+      assert.are.same({ "story.divide.account.6", "story.divide.account.drive." .. option, "story.divide.account.7" },
+        { pages[6], pages[7], pages[8] })
+    end
+  end)
+
+  it("leaves a mission run on its own as it was", function()
+    local camp = C.new({ startMissionId = "divide-10" })
+    assert.is_nil(C.echo(camp, "divide-10", "account"))
+    assert.are.equal(7, #C.accountKeys(camp, "divide-10", 7))
+    assert.are.same({ "story.briefing.greeting", "story.orchard.briefing.body" }, C.briefingKeys(camp, "orchard-06"))
+  end)
+
+  it("adds its line to the debrief after the mission's own last line, and only with it", function()
+    local D = require("domain.debrief")
+    local def = U.deepcopy(require("domain.fixtures.boundary_08"))
+    local camp = decided("KEPT")
+    local state = M.new(def, {})
+    complete(state, def)
+    local echo = C.echo(camp, "boundary-08", "report")
+    local function keys(report)
+      local out = {}
+      for _, l in ipairs(D.view(report, def, "fem", { truthKey = "report.boundary.truth" }, echo).right) do out[#out + 1] = l.key end
+      return out
+    end
+    local function at(list, key) for i, k in ipairs(list) do if k == key then return i end end end
+    local report = U.deepcopy(state.report)
+    report.truths.all = false
+    assert.is_nil(at(keys(report), echo), "no truth seen, no line")
+    report.truths.all = true
+    local list = keys(report)
+    assert.are.equal(at(list, "report.boundary.truth") + 1, at(list, echo))
+  end)
+
+  it("is kept over a save, refused when unknown, and settled as kept in older saves", function()
+    local camp = decided("GIVEN")
+    local data = C.save(camp)
+    assert.are.equal("GIVEN", assert(C.load(U.deepcopy(data))).choices.DRIVE)
+    local bad = U.deepcopy(data)
+    bad.choices.DRIVE = "BURNT"
+    assert.are.same({ nil, "UNSUPPORTED_SAVE" }, { C.load(bad) })
+    bad = U.deepcopy(data)
+    bad.choices = { PISTOL = "KEPT" }
+    assert.are.same({ nil, "UNSUPPORTED_SAVE" }, { C.load(bad) })
+    -- Saved on that very visit before the choice existed: it is asked.
+    local old = C.save(home5())
+    old.choices = nil
+    assert.are.equal("DRIVE", C.pending(assert(C.load(old))).id)
+    -- Saved later: the drive was kept, as the game then had it.
+    camp = decided("GIVEN")
+    assert.is_true(C.chooseBase(camp, "B61").ok)
+    assert.is_true(C.leaveBasement(camp).ok)
+    old = C.save(camp)
+    old.choices, old.lore[#old.lore] = nil, nil
+    local loaded = assert(C.load(old))
+    assert.are.equal("KEPT", loaded.choices.DRIVE)
+    assert.are.equal("DRIVE_KEPT", loaded.lore[#loaded.lore])
+    -- The campaign taken up at a later mission, as the playtest package does.
+    assert.are.equal("KEPT", C.new({ startMissionId = "breach-09", resume = true }).choices.DRIVE)
+  end)
+
+  it("has its texts in both languages, naming neither the Surveyor nor Kauê before the drive's own entry does", function()
+    for _, lang in ipairs({ "en", "pt_BR" }) do
+      local t = strings(lang)
+      for _, ch in ipairs(C.CHOICES) do
+        for _, part in ipairs({ "title", "hint", "GIVEN", "KEPT" }) do
+          assert.is_truthy(t["choice." .. ch.id .. "." .. part], lang .. " " .. part)
+        end
+        for _, option in ipairs(ch.options) do
+          for _, part in ipairs({ "title", "text" }) do
+            local text = t["lore." .. ch.lore[option] .. "." .. part]
+            assert.is_truthy(text, lang .. " " .. option)
+            assert.is_falsy(text:find("Luan", 1, true))
+          end
+          for _, m in ipairs(C.MISSIONS) do
+            for _, where in ipairs({ "briefing", "report", "account" }) do
+              if m.echo and m.echo[where] then
+                assert.is_truthy(t[m.echo[where] .. "." .. option], lang .. " " .. m.id .. " " .. option)
+              end
+            end
+          end
+        end
+      end
+      assert.is_truthy(t["basement.decide"])
     end
   end)
 end)

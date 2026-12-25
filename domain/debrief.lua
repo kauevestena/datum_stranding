@@ -57,8 +57,10 @@ end
 -- gender: the protagonist's, for Portuguese forms ('masc', 'fem' or 'other');
 -- by default the one the report was delivered by. texts: the mission's own
 -- texts (above); Relay Valley's when nil. The snare and clue rows are left
--- out of a mission that has no trap sites or no clues.
-function D.view(report, def, gender, texts)
+-- out of a mission that has no trap sites or no clues. echoKey: the line that
+-- remembers what the Surveyor decided in the basement (C.echo), after the
+-- mission's own last line and only with it.
+function D.view(report, def, gender, texts, echoKey)
   texts = texts or {}
   local left, right = {}, {}
   local function add(list, key, args, sub, tone)
@@ -132,11 +134,17 @@ function D.view(report, def, gender, texts)
   add(right, texts.closingKey or "story.closing",
     { length = report.fenceLine and report.fenceLine.lengthM or 0, gender = gender or report.protagonist or "other" })
   -- A special mission's own last line, in the Surveyor's words.
-  if texts.storyKey and (report.story or report.rescue) then add(right, texts.storyKey, { gender = gender or report.protagonist or "other" }) end
+  local own = false
+  if texts.storyKey and (report.story or report.rescue) then
+    add(right, texts.storyKey, { gender = gender or report.protagonist or "other" })
+    own = true
+  end
   -- A truth mission's, once every truth site has been seen (domain/truths.lua).
   if texts.truthKey and report.truths and report.truths.all then
     add(right, texts.truthKey, { gender = gender or report.protagonist or "other" })
+    own = true
   end
+  if own and echoKey then add(right, echoKey, { gender = gender or report.protagonist or "other" }) end
   return { title = { key = texts.reportTitleKey or "report.title" }, left = left, right = right }
 end
 

@@ -1234,6 +1234,11 @@
         "<p>On the ridge’s east end, a spoofer planted on the watchpost’s fence line counterfeits the satellites, so that the corners would be marked off their true places. The Surveyor checks the solution, locks the pack’s anti-spoofing filter for the first time and finds the box hidden in the scrub. Whoever shot the crew planted it, but the game never says who. When the divide is spoofed in the final mission, the Surveyor recognises the same trick, and nothing confirms the link.</p>"
       ],
       [
+        "choice",
+        "Handed over or kept",
+        "<p>Back in the White Dovers’ basement, the player decides once what to do with the drive. Handed over, the White Dovers watch it behind a shut door and call it an outsider’s lie. Kept, nobody learns that the Surveyor has seen it. The missions stay the same either way, but the White Dovers’ next briefing, the Surveyor’s reports from the old boundary and the breach, and Kauê’s last account each remember the decision.</p>"
+      ],
+      [
         "consequences",
         "What the Surveyor learns",
         "<p>The images put the White Dovers’ claim to be stewards of peace in doubt. The later morning raid is still unknown to the Surveyor when the perimeter is breached. Kauê supplies the missing history during the final confrontation.</p>"

@@ -306,8 +306,8 @@ describe("mission 9's texts", function()
       end
       -- name, briefing, seven HUD lines, unfinished, report title,
       -- households and the Surveyor's line, closing, lore title and text,
-      -- four checkpoint labels
-      assert.are.equal(20, seen, lang .. " mission 9 keys")
+      -- four checkpoint labels, 2 report lines on the drive
+      assert.are.equal(22, seen, lang .. " mission 9 keys")
       for _, id in ipairs({ "BREACH", "HALF" }) do
         assert.is_truthy(t["hud.message.checkpointRestored." .. id], lang .. " restore " .. id)
       end

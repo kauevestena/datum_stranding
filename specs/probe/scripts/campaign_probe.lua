@@ -119,6 +119,17 @@ local videoClosed = false   -- C3.4: the watchpost's video closed after its end
 local videoEndAt, videoShot = nil, false
 -- The journal still lists the first visit's lore, mission 1's sample report
 -- and its six panels.
+-- C6.4: what this run does with the flash drive, one way in each language,
+-- picked by its number key; the lines that remember it, seen in the debrief.
+local L = core.l10n('DS')
+local DRIVE = L('choice.DRIVE.title') == 'O pen drive' and 'KEPT' or 'GIVEN'
+local decideDrive, driveSeen, driveShot, decidedShot = false, nil, false, false
+local debriefs = {}   -- by title key: the keys of its lines and the room left under them
+local function checkEcho(name, titleKey, key)
+  local d = debriefs[titleKey] or { keys = {} }
+  check(name, d.keys[#d.keys] == key .. '.' .. DRIVE and (d.room or -1) >= 0,
+    ('last=%s room=%s'):format(tostring(d.keys[#d.keys]), tostring(d.room)))
+end
 local function keepsCampaign(entries)
   for _, id in ipairs(LORE) do if not has(entries, 'lore.' .. id) then return false end end
   for _, p in ipairs(home.teaching.panels) do if not has(entries, 'theory.' .. p.id) then return false end end
@@ -440,6 +451,23 @@ local function loadSteps()
       'entries=' .. table.concat(jv.entries, ','))
     shot('home-5')
   end)
+  -- C6.4: the stairs wait for the drive; the register asks about it before
+  -- the orchard's marks, and the pick is for good.
+  add(2.0, function() use('stairs') end, function() ask('drive-stairs') end)
+  add(1.5, nil, function()
+    local c = camp()
+    check('drive-first', c.stage == 'BASEMENT' and c.missionIndex == 5 and c.drive == nil,
+      ('stage=%s index=%s drive=%s'):format(tostring(c.stage), tostring(c.missionIndex), tostring(c.drive)))
+  end)
+  add(6.0, function() decideDrive = true use('register') end, function() ask('drive') end)
+  add(1.5, nil, function()
+    local v, c, jv = driveSeen or {}, camp(), journal()
+    check('drive-window', v.choiceId == 'DRIVE' and table.concat(v.ids or {}, ',') == 'GIVEN,KEPT'
+      and v.rows[1] == L('choice.DRIVE.GIVEN') and v.rows[2] == L('choice.DRIVE.KEPT'),
+      'ids=' .. table.concat(v.ids or {}, ','))
+    check('drive-decided', c.drive == DRIVE and jv.selected == 'lore.DRIVE_' .. DRIVE and has(jv.entries, 'lore.DRIVE_' .. DRIVE),
+      ('drive=%s selected=%s'):format(tostring(c.drive), tostring(jv.selected)))
+  end)
   -- OR02: the register's window compares the orchard's two marks.
   add(3.0, function() pickBase = nil choiceSeen = nil use('register') end, function()
     local v = choiceSeen or {}
@@ -463,6 +491,10 @@ local function loadSteps()
       and r.cellX and r.cellX >= 60 and r.cellX <= 65 and near(r.here, orchard.spawnM, 3.0) and r.phase == 'APPROACH',
       ('mission=%s base=%s cell=%s,%s phase=%s'):format(tostring(r.missionId), tostring(r.baseId), tostring(r.cellX),
         tostring(r.cellY), tostring(r.phase)))
+    -- The commission's message remembers the drive, and stays the mission's.
+    local told = journal().briefingKeys
+    check('orchard-echo', told[1] == 'story.briefing.greeting' and told[#told] == 'story.orchard.briefing.drive.' .. DRIVE,
+      'keys=' .. table.concat(told, ','))
     check('orchard-setting', r.hour and math.abs(r.hour - 9.0) < 0.1 and c.stage == 'MISSION' and c.missionIndex == 6,
       ('hour=%.2f stage=%s index=%s'):format(r.hour or -1, tostring(c.stage), tostring(c.missionIndex)))
     shot('orchard')
@@ -698,6 +730,8 @@ local function loadSteps()
     check('home-9', inBasement(r) and c.stage == 'BASEMENT' and c.visits == 9 and c.delivered == 9,
       ('cell=%s stage=%s visits=%s delivered=%s'):format(tostring(r.cellId), tostring(c.stage), tostring(c.visits),
         tostring(c.delivered)))
+    checkEcho('breach-echo', 'report.breach.title', 'report.breach.drive')
+    checkEcho('boundary-echo', 'report.boundary.title', 'report.boundary.drive')
     check('home-9-lore', has(jv.entries, 'lore.THE_BREACH') and has(jv.entries, 'lore.OLD_LINES')
       and keepsCampaign(jv.entries), 'entries=' .. table.concat(jv.entries, ','))
     shot('home-9')
@@ -753,7 +787,16 @@ local function onFrame()
   -- close unchosen below).
   local BC = interfaces.DatumBaseChoice
   local bv = BC and BC.view()
-  if bv and bv.open then
+  if bv and bv.open and bv.choiceId then
+    driveSeen = driveSeen or bv
+    if not driveShot then
+      driveShot = true
+      shot('drive-choice')
+    elseif decideDrive and debriefAt and core.getRealTime() - debriefAt > 1.5 then
+      decideDrive = false
+      for i, id in ipairs(bv.ids) do if id == DRIVE then print('DATUM_KEY ' .. i) end end
+    end
+  elseif bv and bv.open then
     choiceSeen = choiceSeen or bv
     if not choiceShot then choiceShot = true shot('choice') end
     for i, id in ipairs(bv.ids) do
@@ -781,6 +824,15 @@ local function onFrame()
   elseif interfaces.UI.getMode() ~= 'Interface' then
     debriefAt = nil
   end
+  local pv = interfaces.DatumPlan and interfaces.DatumPlan.view()
+  if pv and pv.showing == 'debrief' and pv.debrief and not debriefs[pv.debriefTitleKey] then
+    local keys = {}
+    for _, l in ipairs(pv.debrief) do keys[#keys + 1] = l.key end
+    debriefs[pv.debriefTitleKey] = { keys = keys, room = pv.debriefRoom }
+    if pv.debriefTitleKey == 'report.boundary.title' or pv.debriefTitleKey == 'report.breach.title' then
+      shot(pv.debriefTitleKey == 'report.breach.title' and 'debrief-breach' or 'debrief-boundary')
+    end
+  end
   local P = interfaces.DatumProtagonist
   local v = P and P.view()
   -- Picked by a click on the first surveyor's name; through the interface
@@ -800,7 +852,10 @@ local function onFrame()
   if jv and jv.panel and panels[#panels] ~= jv.panel then panels[#panels + 1] = jv.panel end
   if jv and jv.open then
     journalOpen = journalOpen or core.getRealTime()
-    if core.getRealTime() - journalOpen > 1.0 then interfaces.UI.removeMode('Journal') end
+    -- The entry on the drive stays long enough for its capture.
+    local onDrive = jv.selected == 'lore.DRIVE_' .. DRIVE and not decidedShot
+    if onDrive and core.getRealTime() - journalOpen > 0.7 then decidedShot = true shot('drive-decided') end
+    if core.getRealTime() - journalOpen > (jv.selected == 'lore.DRIVE_' .. DRIVE and 2.5 or 1.0) then interfaces.UI.removeMode('Journal') end
   else
     journalOpen = nil
   end
