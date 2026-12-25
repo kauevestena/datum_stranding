@@ -261,6 +261,16 @@ local function hunchCue(fired)
   hunch.lastCue, hunch.firedS = file, fired.s
 end
 
+-- C6.3: Kauê's close-up is on: the HUD is away and its lines wait.
+local function closeUp() return I.DatumCloseUp ~= nil and I.DatumCloseUp.active() end
+
+-- A message in the Surveyor's gender form, for the lines that speak to them.
+local function lineText(key, args)
+  local a = { gender = I.DatumProtagonist and I.DatumProtagonist.gender() or 'other' }
+  for k, v in pairs(args or {}) do a[k] = v end
+  return L(key, a)
+end
+
 -- What the regions show now, as plain strings: for the probe and the draw.
 local function view()
   local health = types.Actor.stats.dynamic.health(self)
@@ -268,10 +278,10 @@ local function view()
   local weaponKey, weaponArgs, roundsKey, roundsArgs = HUD.weapon(drawnTool(),
     types.Actor.inventory(self):countOf(ROUND))
   local v = {
-    visible = shown,
+    visible = shown and not closeUp(),
     state = state, stateText = L('hud.state.' .. state),
     health = health.current, healthBase = health.base,
-    message = message.left > 0 and message.key and L(message.key, message.args) or '',
+    message = message.left > 0 and message.key and lineText(message.key, message.args) or '',
     messageKey = message.left > 0 and message.key or nil,
     pending = panel.pendingKey and L(panel.pendingKey, panel.pendingArgs) or '',
     weapon = L(weaponKey, weaponArgs), weaponKey = weaponKey, rounds = L(roundsKey, roundsArgs),
@@ -420,6 +430,7 @@ return {
     end,
     onFrame = function(dt)
       if I.UI.isHudVisible() then hideEngineHud() end
+      if closeUp() then draw() return end
       if message.left > 0 then message.left = message.left - dt end
       if message.left <= 0 and #storyQueue > 0 then
         local m = table.remove(storyQueue, 1)

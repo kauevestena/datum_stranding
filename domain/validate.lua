@@ -377,7 +377,7 @@ function V.validate(def)
     for j, id in ipairs(type(du.afterPointIds) == "table" and du.afterPointIds or {}) do
       need(ids[id], "duel.afterPointIds[" .. j .. "]: unknown point " .. tostring(id))
     end
-    for _, k in ipairs({ "walkMps", "holdM", "speakRadiusM", "speakSeconds", "bashReachM", "kneelReachM", "revealSeconds" }) do
+    for _, k in ipairs({ "walkMps", "holdM", "speakRadiusM", "speakSeconds", "closeUpSeconds", "bashReachM", "kneelReachM", "revealSeconds" }) do
       positive(errs, "duel." .. k, du[k])
     end
     if isFinite(du.holdM) and isFinite(du.bashReachM) then

@@ -36,11 +36,13 @@ end
 --   kneeled   the Surveyor kneels by him and his account is open
 --   ended     his account is over and he has died: the game's end
 --   line      the last of duel.lineIds he said (0: none yet)
+--   closeUp   his first line's close-up has been shown: once a mission, whatever is restored
 function Du.new(def)
   if not def.duel then return nil end
   return { spoofed = false, jamStarted = false, jamClock = 0, jamSeen = false, revealClock = 0,
            came = false, jamming = false, broken = false, strikes = 0, wounds = 0,
-           down = false, kneeled = false, ended = false, line = 0, speakClock = 0, checkpoints = {} }
+           down = false, kneeled = false, ended = false, line = 0, speakClock = 0, closeUp = false,
+           checkpoints = {} }
 end
 
 local function copy3(X) return { X[1], X[2], X[3] or 0 } end
@@ -90,6 +92,8 @@ end
 -- from its close), he comes (KAUE_CAME, DUEL_OBJECTIVE). Within
 -- speakRadiusM, until he falls, he says the next of his lines every
 -- speakSeconds, the first at once, in order and then from the start again.
+-- The mission's first line of all carries closeUp, the seconds the camera
+-- shows his face (scripts/datum/closeup.lua).
 -- Returns whether the jam holds now.
 function Du.update(def, du, dt, X, kaueX, events)
   local d = def.duel
@@ -119,7 +123,9 @@ function Du.update(def, du, dt, X, kaueX, events)
     if du.line == 0 or du.speakClock >= d.speakSeconds then
       du.line = du.line % #d.lineIds + 1
       du.speakClock = 0
-      events[#events + 1] = { type = "KAUE_SPOKE", duel = d.kind, lineId = d.lineIds[du.line] }
+      events[#events + 1] = { type = "KAUE_SPOKE", duel = d.kind, lineId = d.lineIds[du.line],
+                              closeUp = not du.closeUp and d.closeUpSeconds or nil }
+      du.closeUp = true
     end
   end
   return jam
@@ -246,8 +252,8 @@ end
 -- to comesAtM off the checkpoint's spawn, his shield whole and his strikes
 -- uncounted; after it, to his hold off the checkpoint's spawn, the shield broken and his health
 -- whole. A checkpoint made before he came sends him away. The spoof's
--- start, the jam and its lesson, the jam's line and the checkpoints made
--- are kept: the filter stays locked and the jam on.
+-- start, the jam and its lesson, the jam's line, the close-up and the checkpoints
+-- made are kept: the filter stays locked and the jam on.
 function Du.restore(def, du, snap, events)
   if not du or du.down or du.ended then return end
   snap = snap or {}

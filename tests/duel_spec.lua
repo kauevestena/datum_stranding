@@ -281,6 +281,38 @@ describe("mission 10's duel (C5.6, domain/duel.lua)", function()
     assert.is_nil(H.hasEvent(events, "KAUE_SPOKE"))
   end)
 
+  it("shows his face at his first line, once a mission (DV14)", function()
+    local state = came(def)
+    local X = def.base.markM
+    local kaue = { X[1] + def.duel.speakRadiusM - 1, X[2], X[3] }
+    local function spoken(seconds)
+      local out = {}
+      for _, e in ipairs(H.run(state, def, seconds, 10, { X = X, kaue = kaue })) do
+        if e.type == "KAUE_SPOKE" then out[#out + 1] = e end
+      end
+      return out
+    end
+    local lines = spoken(def.duel.speakSeconds + 0.5)
+    assert.are.equal(2, #lines)
+    assert.are.equal(def.duel.closeUpSeconds, lines[1].closeUp)
+    assert.is_nil(lines[2].closeUp)
+    -- The close-up carries the line itself: the HUD does not repeat it.
+    assert.is_nil(HUD.eventMessage(lines[1]))
+    -- Nor does the line that someone comes outlast it.
+    assert.are.equal("story.divide.hud.approach", HUD.supersededMessage(lines[1]))
+    assert.is_nil(HUD.supersededMessage(lines[2]))
+    assert.are.equal("story.divide.hud.kaue.look", (HUD.eventMessage(lines[2])))
+    -- He cannot reach the Surveyor, who stands still, while it lasts.
+    local near = def.duel.comesAtM - def.duel.revealSeconds * (def.encounter.player.runMps + def.duel.walkMps)
+    assert.is_true(near - def.duel.closeUpSeconds * def.duel.walkMps > def.duel.bashReachM)
+    -- A knockout starts his lines again, not the close-up.
+    M.update(state, def, { dt = 0.1, X = X, incapacitated = true })
+    lines = spoken(1)
+    assert.are.equal("wait", lines[1].lineId)
+    assert.is_nil(lines[1].closeUp)
+    assert.are.equal("story.divide.hud.kaue.wait", (HUD.eventMessage(lines[1])))
+  end)
+
   it("blocks every round and breaks the shield at the level's facão strikes (DV06)", function()
     for _, level in ipairs({ "easy", "medium", "hard", "survival" }) do
       local state = came(def, { difficulty = level })

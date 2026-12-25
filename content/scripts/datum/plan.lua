@@ -320,6 +320,7 @@ local held = {}   -- whether each bound key was down at the last frame
 for id, b in pairs(BINDINGS) do
   input.registerTrigger { key = id, l10n = 'DS', name = b.name, description = b.name }
   input.registerTriggerHandler(id, async:callback(function()
+    if I.DatumCloseUp and I.DatumCloseUp.active() then return end
     -- The key that opened a window is still down: it must be released before
     -- it closes the window again.
     held[id] = true

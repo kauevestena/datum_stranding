@@ -1541,7 +1541,7 @@ The [video](watchpost.md#the-video) is an animated clip in place of [C3.3b's fou
 
 Until now only Relay Valley had been played on Hard and Survival; the other nine missions stopped at Medium.
 
-- **The survey missions (3 to 8).** The probe lures and loses all four creatures and dodges a blow. On Survival it stands at each of the eight snare sites, then walks into the four set: the hunch first, 40 health lost, held for the snare's seconds. It then measures and files the whole survey among the creatures, going to a mark only while none is within 24 m of it, as a player would.
+- **The survey missions (3 to 8).** The probe lures and loses all four creatures and dodges a blow. On Survival it stands at each of the eight snare sites, then walks into the four set: the hunch first, 40 health lost, held for the snare's seconds. It then measures and files the whole survey among the creatures, going to a mark only while none is within 24 m of it, as a player would. Each creature stays within 4 m of its patrol's heights, or of the Surveyor's while it hunts them (corrected 25 December: R1 of the quarry can see the Surveyor caught in snare T37 and go down 6 m for them).
 - **Missions 1, 9 and 10** run their own probes on both levels: two woodlot ants in place of one, seven creatures at the breach, four rounds to bring Kauê down.
 - **A way without a fight.** `tests/hard_routes_spec.lua` searches missions 1 and 3 to 8 for a way to every mark and back that no creature notices. The search is stricter than the game: neither cover nor terrain hides the Surveyor, sight reaches a metre farther, and all eight snare sites are avoided.
 - **Fault found and fixed: off the bridge.** In the breach, a creature backing off after a chase could be pushed aside by the post in the gap, walk past the bridge's edge and pace in the ravine for good, on any level. It now lines up with the bridge before it crosses, and a creature that comes no nearer to where it is going for 15 s gives that up (`domain/creature.lua`).
@@ -1570,7 +1570,25 @@ The Surveyor met one man in the flash drive's clip and another on the divide: th
 | --- | --- |
 | The bust | `--kaue`: captured straight on and from one side. |
 | The figure | The regular probe's `DATUM_KAUE_FIG` checks: every group, his walk, the talk on the arms alone, the fall, with the shield and without it. |
-| The duel | `--divide B101` on Medium in English and on Survival in Portuguese. It now takes a capture of his face from the Surveyor's side while he talks (`dv-face`). |
+| The duel | `--divide B101` on Medium in English and on Survival in Portuguese. It took a capture of his face from the Surveyor's side while he talks (`dv-face`); [C6.3](#c63-kauês-close-up-25-december-2026) puts the game's own close-up in its place. |
+
+## C6.3 Kauê's close-up (25 December 2026)
+
+[The close-up](divide.md#the-close-up) of mission 10: for three seconds, at his first line, [the player sees his face](evidence/c6/kaue-closeup.jpg).
+
+- **When.** `domain/duel.lua` puts `closeUp` on the mission's first `KAUE_SPOKE`, once, whatever is restored later. `divide.lua` sends his figure to the player's script `closeup.lua` (`DatumCloseUp`).
+- **The camera.** The engine's static mode, 1.75 m from his face and 20° off the line to the Surveyor, with a field of view of 16.5°. Each frame it goes with him, smoothed, since he walks on at 1.4 m/s. At the end the field of view and the third-person view go back, facing as the Surveyor does.
+- **Holding the Surveyor.** The engine's Controls switch, off for the three seconds; saves keep it, so a load turns it on. The mouse's turns are cancelled each frame, not by the Looking switch: turning that off faces the player north, and the first build left the Surveyor with their back to Kauê. The slice's own keys (E, Space, 1, 2, X, M, Tab) ask `I.DatumCloseUp.active()` first.
+- **The light.** `bootstrap.lua` raises the dawn's shade for those seconds (`DatumFillLight`). Only he and the sky are in the picture, and the sky has colours of its own.
+- **The HUD.** It hides and its lines wait. The line that someone is walking up is dropped when the close-up begins.
+- **A fault found: his scarf.** In the close picture the sky showed through it. In a deep fold the sculpture's normals point inward, and `gen_kaue_head.py` turned each triangle to agree with them: 4 of the scarf's and 14 of the head's faced in. Each part now has one winding.
+- **The captures.** The harness saves one at a time, and on a busy machine fell behind the three seconds. It now packs them lightly, and the close-up's is asked for as it starts. A probe can also turn the mouse (`DATUM_KEY Look`).
+- **A fault found: Portuguese.** The HUD showed his first line without the Surveyor's gender, so Agrimensora read as Agrimensor. The HUD now passes it with every line.
+
+| Check | Result |
+| --- | --- |
+| The rules | `tests/duel_spec.lua`: the first line alone, not after a knockout, and Kauê out of his bash's reach throughout. |
+| In the engine | `--divide B101` on Medium in English and Survival in Portuguese (DV14): his line, the static camera, the HUD away, Space, M and the mouse unanswered, 3 s, then the Surveyor and the view facing as before, the mouse answered again, and no second close-up after the restore. The campaign's end on a real save (`--campaign-end`) passes with it. |
 
 ## M6.10 The playtest package (25 December 2026)
 

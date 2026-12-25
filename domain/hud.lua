@@ -83,6 +83,7 @@ end
 -- The message a mission event makes out of date, or nil: a Surveyor already
 -- standing still opens the check before the line that says how has shown.
 function H.supersededMessage(e)
+  if e.type == "KAUE_SPOKE" and e.closeUp then return "story." .. e.duel .. ".hud." .. DUEL_EVENTS.KAUE_CAME end
   if e.type == "CHECK_OPENED" and e.spoof then return "story." .. e.spoof .. ".hud." .. SPOOF_EVENTS.CHECK_HINT end
   return nil
 end
@@ -109,6 +110,8 @@ function H.eventMessage(e)
   -- The spoof and the filter (domain/spoof.lua).
   if SPOOF_EVENTS[e.type] and e.spoof then return "story." .. e.spoof .. ".hud." .. SPOOF_EVENTS[e.type], {} end
   -- The final mission's duel (domain/duel.lua).
+  -- In his close-up the line stands under his face (scripts/datum/closeup.lua).
+  if e.type == "KAUE_SPOKE" and e.closeUp then return nil end
   if e.type == "KAUE_SPOKE" and e.duel then return "story." .. e.duel .. ".hud.kaue." .. e.lineId, {} end
   if DUEL_EVENTS[e.type] and e.duel then return "story." .. e.duel .. ".hud." .. DUEL_EVENTS[e.type], {} end
   if e.type == "CHECKPOINT_RESTORED" then

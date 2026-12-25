@@ -11,7 +11,7 @@
 --   KAUE_WITHDRAWN  no figure
 --   SHIELD_BROKEN   the figure without it (ds_kaue_bare) in his place, and the
 --                   shield's two halves (ds_dv_shield_broken) on the ground where it broke
---   KAUE_SPOKE      his talk; KAUE_DOWN his fall
+--   KAUE_SPOKE      his talk, the first of all in close-up (scripts/datum/closeup.lua); KAUE_DOWN his fall
 --
 -- His own script (scripts/datum/kaue.lua) runs his conduct. A script runs only
 -- while its object's cell is loaded, and the engine moves an actor only
@@ -148,7 +148,14 @@ local function events(def, list)
     end
     if e.type == 'KAUE_WITHDRAWN' then clear() end
     if e.type == 'SHIELD_BROKEN' then breakShield(def) end
-    if e.type == 'KAUE_SPOKE' and valid(kaue) then kaue:sendEvent('DatumKaueSpoke', { lineId = e.lineId }) end
+    if e.type == 'KAUE_SPOKE' and valid(kaue) then
+      kaue:sendEvent('DatumKaueSpoke', { lineId = e.lineId })
+      -- C6.3: his first line, in close-up.
+      if e.closeUp then
+        world.players[1]:sendEvent('DatumCloseUp', { object = kaue, seconds = e.closeUp,
+          key = 'story.' .. e.duel .. '.hud.kaue.' .. e.lineId })
+      end
+    end
     if e.type == 'KAUE_DOWN' and valid(kaue) then
       downSent = true
       kaue:sendEvent('DatumKaueDown', {})

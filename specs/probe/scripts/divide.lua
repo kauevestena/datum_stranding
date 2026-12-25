@@ -47,7 +47,7 @@ local camera = require('openmw.camera')
 local core = require('openmw.core')
 local self = require('openmw.self')
 local types = require('openmw.types')
-local util = require('openmw.util')
+local input = require('openmw.input')
 local interfaces = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
@@ -159,25 +159,51 @@ local function mapStep(name, ok)
   add(1.0, nil, function() interfaces.UI.removeMode('Interface') end)
 end
 
--- C6.2: his face, from where he looks: a camera of the probe's own for a moment.
-local function faceSteps()
-  add(1.0)   -- the capture before this one is taken a moment after it is asked
-  add(1.6, function()
-    local K, P = kaueAt(), here()
-    local d = dist(K, P)
-    local function at(m, z)
-      local p = V.toEngine({ K[1] + (P[1] - K[1]) / d * m, K[2] + (P[2] - K[2]) / d * m, K[3] + z }, dv)
-      return util.vector3(p.x or p[1], p.y or p[2], p.z or p[3])
-    end
-    local eye = at(0.95, 1.70)
-    local v = at(0.0, 1.64) - eye
-    camera.setMode(camera.MODE.Static)
-    camera.setStaticPosition(eye)
-    camera.setYaw(math.atan2(v.x, v.y))
-    camera.setPitch(-math.atan2(v.z, math.sqrt(v.x * v.x + v.y * v.y)))
+-- C6.3: his first line in close-up: the camera on his face, the Surveyor
+-- held, the HUD away; then all of it given back.
+local function closeUpSteps()
+  local C = types.Player.CONTROL_SWITCH
+  local function free() return types.Player.getControlSwitch(self, C.Controls) end
+  local function view() return interfaces.DatumCloseUp.view() end
+  local from, at0, yaw0
+  local function off(a) return math.abs((a - yaw0 + math.pi) % (2 * math.pi) - math.pi) end
+  -- Captured from its start: the harness saves one picture at a time, up to a
+  -- few seconds behind on a busy machine.
+  add(12.0, function() at0, yaw0 = here(), self.rotation:getYaw() end, function()
+    from = core.getSimulationTime()
+    shot('closeup')
+    print('DATUM_KEY Look')
+  end, function() return view().open end)
+  add(1.5, nil, function()
+    local v = view()
+    check('closeup', v.open and v.key == 'story.divide.hud.kaue.' .. D.lineIds[1] and #v.text > 0 and not free()
+      and camera.getMode() == camera.MODE.Static and not hud().visible and #spoken == 1,
+      ('open=%s key=%s mode=%s free=%s hud=%s text=%s'):format(tostring(v.open), tostring(v.key), tostring(camera.getMode()),
+        tostring(free()), tostring(hud().visible), tostring(v.text)))
+    -- The slice's own keys do nothing meanwhile.
+    input.activateTrigger('Jump')
+    input.activateTrigger('DatumMap')
   end)
-  add(1.0, nil, function() shot('face') end)
-  add(1.6, nil, function() camera.setMode(camera.MODE.ThirdPerson) end)
+  add(6.0, nil, function()
+    local s = core.getSimulationTime() - from
+    check('closeup-end', not view().open and math.abs(s - D.closeUpSeconds) < 0.5 and free()
+      and camera.getMode() == camera.MODE.ThirdPerson
+      and math.abs(camera.getFieldOfView() - camera.getBaseFieldOfView()) < 1e-3 and hud().visible
+      and interfaces.UI.getMode() == nil and dist(at0, here()) < 0.3 and off(self.rotation:getYaw()) < 0.02,
+      ('seconds=%.2f mode=%s free=%s moved=%.2f'):format(s, tostring(camera.getMode()), tostring(free()), dist(at0, here())))
+  end, function() return not view().open end)
+  -- The view is behind the Surveyor again, and stays there.
+  add(1.0, nil, function()
+    local body, eye = self.rotation:getYaw(), camera.getYaw() + camera.getExtraYaw()
+    check('closeup-view', off(body) < 0.02 and off(eye) < 0.02,
+      ('before=%.3f body=%.3f eye=%.3f yaw=%.3f'):format(yaw0, body, eye, camera.getYaw()))
+    shot('closeup-after')
+  end)
+  -- The same turn of the mouse, answered now.
+  add(3.0, nil, function() end)
+  add(4.0, function() print('DATUM_KEY Look') end, function()
+    check('closeup-look', off(self.rotation:getYaw()) > 0.1, ('before=%.3f body=%.3f'):format(yaw0, self.rotation:getYaw()))
+  end, function() return off(self.rotation:getYaw()) > 0.1 end)
 end
 
 local function observeSteps(id)
@@ -389,10 +415,6 @@ local function build()
         tostring(v.rtkSats)))
     shot('jamming')
   end)
-  add(2.0, function() act() end, function()
-    check('d03-refused', lastResult and lastResult.reason == 'JAMMED' and hasHud('story.divide.unfinished')
-      and not accepted.D03, 'result=' .. tostring(lastResult and lastResult.reason))
-  end, function() return lastResult ~= nil and t - stepStart > 1.0 end)
   -- The filter's line waits behind the story lines on screen.
   add(6.0, nil, function() check('filter-line', hasHud('story.divide.hud.filter')) end,
     function() return hasHud('story.divide.hud.filter') end)
@@ -429,11 +451,12 @@ local function build()
   end)
   -- Turned to the valley, as his line asks, to see him come: a little to one
   -- side of him, so the figure does not hide him from the camera.
-  add(1.5, function()
+  add(1.0, function()
     local X, K = here(), kaueAt()
     local dx, dy, c, k = K[1] - X[1], K[2] - X[2], math.cos(math.rad(12)), math.sin(math.rad(12))
     go(X, { X[1] + dx * c - dy * k, X[2] + dx * k + dy * c, X[3] })
   end, function() shot('reveal') end)
+  closeUpSteps()
   add(4.0, nil, function()
     check('no-stale-line', not hasHud('story.divide.hud.check'))
     check('jam-lines', counts.KAUE_JAMMED == 1 and counts.DUEL_OBJECTIVE == 1 and hasHud('story.divide.hud.jammed')
@@ -444,6 +467,12 @@ local function build()
         table.concat(panels, ',')))
   end, function() return hudAt('story.divide.hud.objective') > 0 end)
   -- DV05: within 20 m of the Surveyor, who has not moved, he talks, and closes to his hold.
+  -- DV04: D03 is refused while the jam holds. After his close-up, so that its
+  -- line does not hold back the story's.
+  add(2.0, function() act() end, function()
+    check('d03-refused', lastResult and lastResult.reason == 'JAMMED' and hasHud('story.divide.unfinished')
+      and not accepted.D03, 'result=' .. tostring(lastResult and lastResult.reason))
+  end, function() return lastResult ~= nil and t - stepStart > 1.0 end)
   askStep('before-talk', function() health0 = health() end)
   add(3 * D.speakSeconds + 4.0, nil, function()
     local ids, gaps, ok = {}, {}, #spoken >= 3
@@ -453,7 +482,8 @@ local function build()
       if i <= 3 and s.lineId ~= D.lineIds[i] then ok = false end
       if i > 1 and i <= 3 and math.abs(s.sim - spoken[i - 1].sim - D.speakSeconds) > 0.5 then ok = false end
     end
-    check('lines', ok and hasHud('story.divide.hud.kaue.' .. D.lineIds[1]),
+    -- The first in close-up, the others on the HUD's line.
+    check('lines', ok and hasHud('story.divide.hud.kaue.' .. D.lineIds[2]),
       ('lines=%s gaps=%s'):format(table.concat(ids, ','), table.concat(gaps, ',')))
     local wait = spoken[1] and spoken[1].t - cameAt or -1
     check('speaks-soon', wait >= 0 and wait < 12, ('seconds=%.1f'):format(wait))
@@ -468,7 +498,6 @@ local function build()
       ('d=%.2f health=%s bashes=%s'):format(d, tostring(health()), tostring(duel.bashes)))
     shot('talk')
   end)
-  faceSteps()
   -- DV07: the bash, and a dodge out of reach.
   add(0.5, function() bashes0, windups0, health0 = duel.bashes, duel.windups, health() end)
   add(LV.windupSeconds + 2.0, function() go(offKaue(1.5), kaueAt()) end, function()
@@ -521,6 +550,7 @@ local function build()
       and duel.duel.strikes == 0, ('record=%s at=%s halves=%s strikes=%s'):format(tostring(k.record), fmt2(k.at),
         tostring(duel.halves ~= nil), tostring(duel.duel.strikes)))
     shot('reset-kaue')
+    spoken.before = #spoken
   end)
   -- He comes on again to the Surveyor by the pillar.
   waitDuel(20.0, 'coming', function(d) return d.kaue and d.kaue.at and dist(d.kaue.at, backAt) > 8.0 end, function()
@@ -533,6 +563,10 @@ local function build()
     function()
       check('closed', dist(duel.kaue.at, duel.player) < D.holdM + 1.5,
         ('d=%.2f'):format(dist(duel.kaue.at, duel.player)))
+      -- DV14: his lines start again after the restore, the close-up does not.
+      local v = interfaces.DatumCloseUp.view()
+      check('closeup-once', #spoken > spoken.before and spoken[spoken.before + 1].lineId == D.lineIds[1]
+        and v.count == 1 and not v.open, ('lines=%d of %d closeups=%d'):format(#spoken - spoken.before, #spoken, v.count))
     end)
   for i = 1, LV.shieldStrikes - 1 do add(0.6, function() strike() end) end
   askStep('struck', function()

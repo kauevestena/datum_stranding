@@ -10,6 +10,7 @@ local self = require('openmw.self')
 local storage = require('openmw.storage')
 local types = require('openmw.types')
 
+local I = require('openmw.interfaces')
 local Actor = types.Actor
 local SLOT = Actor.EQUIPMENT_SLOT
 local FACAO, PISTOL, ROUND = 'ds_facao', 'ds_pistol', 'ds_pistol_round'
@@ -49,6 +50,7 @@ for id, b in pairs(BINDINGS) do
   input.registerTriggerHandler(id, async:callback(function()
     -- Not from a window: 1 and 2 choose the surveyor and the base there.
     if core.isWorldPaused() or not Actor.canMove(self) then return end
+    if I.DatumCloseUp and I.DatumCloseUp.active() then return end
     b.run()
   end))
 end

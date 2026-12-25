@@ -173,6 +173,8 @@ describe("mission 10's duel", function()
     assert.is_truthy(errorsOf(d):find("duel.jam.satellites", 1, true))
     d = divide(); d.duel.revealSeconds = nil
     assert.is_truthy(errorsOf(d):find("duel.revealSeconds", 1, true))
+    d = divide(); d.duel.closeUpSeconds = 0
+    assert.is_truthy(errorsOf(d):find("duel.closeUpSeconds", 1, true))
     d = divide(); d.duel.comesAtM = 15
     assert.is_truthy(errorsOf(d):find("duel.comesAtM: must exceed duel.speakRadiusM", 1, true))
     d = divide(); d.duel.holdM = 2
