@@ -897,7 +897,11 @@ local function dodgeSteps(steps)
       report('cooldown', function(_, n) return n == 1 end)
     end })
   -- Invulnerable for the first 0.25 s: a hit 0.1 s in does nothing, one
-  -- 0.3 s in lands (C1 the attacker, outside the refuge).
+  -- 0.3 s in lands (C1 the attacker, outside the refuge). A hit is on its way
+  -- for two frames (the global script, then the player's), so on slow frames
+  -- the early one leaves sooner: at the last frame from which it still
+  -- arrives inside the window. At 0.09 s a frame, sent at 0.18 s, it arrived
+  -- after the window and rightly landed.
   local saved
   table.insert(steps, { dur = 1.5, start = function()
       core.sendGlobalEvent('DatumEnc', { cmd = 'level', level = 'medium' })
@@ -906,10 +910,10 @@ local function dodgeSteps(steps)
       health.current = 100
     end })
   table.insert(steps, { dur = 1.2, start = function() dodges = {} input.activateTrigger('Jump') end,
-    tick = function(st)
+    tick = function(st, dt)
       local s = dodges[1] and dodges[1].phase == 'start' and dodges[1].t
-      if s and not st.early and t - s >= 0.1 then
-        st.early = true
+      if s and not st.early and (t - s >= 0.1 or t - s + 3 * dt >= d.invulnerableSeconds) then
+        st.early, st.earlyAt = true, t - s
         core.sendGlobalEvent('DatumEnc', { cmd = 'hit', id = 'C1', damage = 5 })
         st.afterEarly = nil
       end
@@ -920,8 +924,8 @@ local function dodgeSteps(steps)
       end
       if st.late and not st.checked and t - s >= 0.8 then
         st.checked = true
-        print(('DATUM_DODGE invulnerable ok=%s early=%.1f late=%.1f'):format(
-          tostring(st.atLate == 100 and health.current == 95), 100 - st.atLate, st.atLate - health.current))
+        print(('DATUM_DODGE invulnerable ok=%s early=%.1f late=%.1f sent=%.3f s frame=%.3f s'):format(
+          tostring(st.atLate == 100 and health.current == 95), 100 - st.atLate, st.atLate - health.current, st.earlyAt, dt))
       end
     end })
   table.insert(steps, { dur = 0.5, start = function()
