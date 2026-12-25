@@ -607,6 +607,23 @@ describe("mission 9's creatures and doors (C5.4a)", function()
     return bad
   end
 
+  it("lines a creature up with the bridge before it crosses, from wherever in the gap it starts", function()
+    -- Knocked off the bridge's line by the post in the gap, one walked off the
+    -- deck's edge into the ravine (C6.1): the deck is 2.2 m wide.
+    local out = def.layout.retreatNodesM[1]
+    for n = 6, 14, 0.4 do
+      for _, e in ipairs({ 139, 141.2, 141.9 }) do
+        local path, arrived = walk({ e, n, 1 }, out)
+        assert.is_true(arrived, ("from %.1f,%.1f"):format(e, n))
+        for _, q in ipairs(path) do
+          if q[1] > 143.5 and q[1] < 148.5 then
+            assert.is_true(math.abs(q[2] - def.rescue.bridgeM[1][2]) <= 0.9, ("%.1f,%.1f from %.1f,%.1f"):format(q[1], q[2], e, n))
+          end
+        end
+      end
+    end
+  end)
+
   it("offers E at a household's door during the rescue, and only then", function()
     local before = M.new(def, { difficulty = "medium" })
     assert.are_not.equal("SAVE_HOUSEHOLD", (M.surveyAction(before, def, door("H91"))))

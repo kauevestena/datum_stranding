@@ -1537,6 +1537,24 @@ The [video](watchpost.md#the-video) is an animated clip in place of [C3.3b's fou
 | `busted` | 509 passed; `tests/clip_spec.lua` covers the order, the sheets, the reading time in both languages and that the generator and the domain agree. |
 | `--watchpost B51`, Easy (en and pt-BR), `video-clip` | Passed locally on software rendering: 283 and 285 of the 305 pictures shown (257 and 265 before the window redrew with the picture), the clip on time within 0.2 s, [captures](evidence/c3/video-clip.jpg). |
 
+## C6.1 Hard and Survival across the campaign (24 December 2026)
+
+Until now only Relay Valley had been played on Hard and Survival; the other nine missions stopped at Medium.
+
+- **The survey missions (3 to 8).** The probe lures and loses all four creatures and dodges a blow. On Survival it stands at each of the eight snare sites, then walks into the four set: the hunch first, 40 health lost, held for the snare's seconds. It then measures and files the whole survey among the creatures, going to a mark only while none is within 24 m of it, as a player would.
+- **Missions 1, 9 and 10** run their own probes on both levels: two woodlot ants in place of one, seven creatures at the breach, four rounds to bring Kauê down.
+- **A way without a fight.** `tests/hard_routes_spec.lua` searches missions 1 and 3 to 8 for a way to every mark and back that no creature notices. The search is stricter than the game: neither cover nor terrain hides the Surveyor, sight reaches a metre farther, and all eight snare sites are avoided.
+- **Fault found and fixed: off the bridge.** In the breach, a creature backing off after a chase could be pushed aside by the post in the gap, walk past the bridge's edge and pace in the ravine for good, on any level. It now lines up with the bridge before it crosses, and a creature that comes no nearer to where it is going for 15 s gives that up (`domain/creature.lua`).
+- **By design, noted.** A creature backing off from a Surveyor in the refuge takes no harm from in there, and heeds nothing until it has withdrawn.
+
+| Check | Result |
+| --- | --- |
+| `busted` | 518 passed; the two new tests of the fault fail on the code before it. |
+| `--quarry B31`, `--flats B41`, `--watchpost B51`, `--orchard B61`, `--station B71`, `--boundary B81` on Hard and on Survival (en) | Passed locally. |
+| `--mission1`, `--breach B91` and `--divide B101` on Hard and on Survival (en) | Passed locally; the breach on Medium too, with the fix. |
+
+The dodge depends on the frame rate at the low end. A run of dodges against one Hard creature, whose wind-up is 0.6 s, was unhurt in 14 of 14 at about 55 frames a second, the blow landing over a metre short, and in 11 of 12 at about 15. With three probes at once on software rendering, about 7 frames a second, a whole dodge lasts three or four frames and roughly half were hit. So on Hard and Survival the probe may try five blows to dodge one unhurt.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

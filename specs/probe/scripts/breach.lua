@@ -52,6 +52,9 @@ local released = {}     -- creature id -> its CREATURE_RELEASED event
 local lastResult = nil
 local report = nil      -- the last DatumM1Report
 local rescue = nil      -- the last DatumBreachReport
+-- C6.1: --level hard or survival; Medium unless told.
+local okLevel, LEVEL = pcall(require, 'scripts.mission1_level')
+if not okLevel then LEVEL = 'medium' end
 local missionSet = nil
 local submitted = false
 local debriefSeen = false
@@ -142,12 +145,26 @@ local function knockoutSteps(name, want)
   end)
 end
 
--- Shoot every live creature of the breach down, one round a step.
+-- Shoot every live creature of the breach down, one round a step: first one
+-- that is not backing off from the yard, which no round hurts from in there.
+local shotLogged = -10
 local function shootAll(label)
-  waitRescue(30.0, label, function(rr)
+  waitRescue(60.0, label, function(rr)
     local live = {}
-    for _, r in ipairs(rr.raiders) do if not r.dead then live[#live + 1] = r.id end end
+    for _, r in ipairs(rr.raiders) do
+      if not r.dead then table.insert(live, r.mode == 'retreat' and #live + 1 or 1, r.id) end
+    end
     if #live == 0 then return true end
+    if t - shotLogged > 4 then
+      shotLogged = t
+      local out = {}
+      for _, r in ipairs(rr.raiders) do
+        if not r.dead then
+          out[#out + 1] = ('%s:%s@%.0f,%.0f/%.0f'):format(r.id, tostring(r.mode), r.at[1], r.at[2], r.health)
+        end
+      end
+      log('live %s', table.concat(out, ' '))
+    end
     core.sendGlobalEvent('DatumBreachShoot', { id = live[1] })
     return false
   end, function()
@@ -155,8 +172,16 @@ local function shootAll(label)
   end)
 end
 
+-- The rescue's end: one household lost on Medium; on Hard one or two, and
+-- never fewer saved than the mission asks.
+local function outcome(saved, lost)
+  if LEVEL == 'medium' then return saved == 5 and lost == 1 end
+  return saved + lost == #RS.households and saved >= RS.saveAtLeast and lost >= 1
+end
+local RAIDERS = #require('domain.rescue').creatures(br, LEVEL)
+
 local function build()
-  add(1.5, function() interfaces.DatumSettings.setLevel('medium') end)
+  add(1.5, function() interfaces.DatumSettings.setLevel(LEVEL) end)
   add(4.0, function() core.sendGlobalEvent('DatumStartMission', { missionId = MISSION }) end)
   add(1.5, function() ask('start') askRescue('start') end, function()
     local r = report or {}
@@ -167,7 +192,7 @@ local function build()
     check('hour', r.hour and math.abs(r.hour - HOUR) < 0.05, ('hour=%.2f'):format(r.hour or -1))
     -- C5.4b: the White Dovers' extra rounds, twelve, not the six the new game gave.
     check('rounds', r.rounds == br.encounter.pistol.rounds and r.rounds == 12, 'rounds=' .. tostring(r.rounds))
-    check('no-creatures', r.encounter == MISSION and r.ants == 0 and r.level == 'medium'
+    check('no-creatures', r.encounter == MISSION and r.ants == 0 and r.level == LEVEL
       and rescue and #rescue.raiders == 0, ('ants=%s level=%s'):format(tostring(r.ants), tostring(r.level)))
     shot('spawn')
   end)
@@ -306,13 +331,22 @@ local function build()
     end
     log('remaining %s', table.concat(remaining, ','))
   end, function() return rescue ~= nil end)
+  -- C6.1: on Hard the quicker creatures may have taken a second household:
+  -- then one is left to save, and maybe no creature still to come.
+  local function left(k) return remaining[k == 2 and #remaining or #remaining > 1 and 1 or 0] end
   for k = 1, 2 do
-    add(1.5, function() if remaining[k] then go(atDoor(remaining[k]), door(remaining[k])) end end)
+    add(1.5, function() if left(k) then go(atDoor(left(k)), door(left(k))) end end)
     if k == 2 then
-      waitRescue(60.0, 'survivor', function(rr) for _, r in ipairs(rr.raiders) do if not r.dead then return true end end end)
+      waitRescue(60.0, 'survivor', function(rr)
+        for _, r in ipairs(rr.raiders) do if not r.dead then return true end end
+        local out = 0
+        for _ in pairs(released) do out = out + 1 end
+        return LEVEL ~= 'medium' and out == RAIDERS
+      end)
     end
-    add(2.0, function() act() end, function()
-      check('saved-' .. tostring(remaining[k]), lastResult and lastResult.action == 'SAVE_HOUSEHOLD' and lastResult.ok == true,
+    add(2.0, function() if left(k) then act() else lastResult = {} end end, function()
+      if not left(k) then return end
+      check('saved-' .. tostring(left(k)), lastResult and lastResult.action == 'SAVE_HOUSEHOLD' and lastResult.ok == true,
         'result=' .. tostring(lastResult and lastResult.reason))
     end, function() return lastResult ~= nil end)
   end
@@ -320,7 +354,7 @@ local function build()
     return rr.rescue.ended and (rr.props.guards or {}).enabled == 5 and hasHud('story.breach.hud.guards')
   end, function()
     local g = prop('guards')
-    check('ended', events.RESCUE_ENDED ~= nil and events.RESCUE_ENDED.saved == 5 and events.RESCUE_ENDED.lost == 1
+    check('ended', events.RESCUE_ENDED ~= nil and outcome(events.RESCUE_ENDED.saved, events.RESCUE_ENDED.lost)
       and hasHud('story.breach.hud.guards') and g == 5,
       ('saved=%s lost=%s guards=%d'):format(tostring(events.RESCUE_ENDED and events.RESCUE_ENDED.saved),
         tostring(events.RESCUE_ENDED and events.RESCUE_ENDED.lost), g))
@@ -329,7 +363,7 @@ local function build()
     -- as soon as the Surveyor cannot see them: DATUM_ENC gone in the log).
     local kept = 0
     for id in survivors:gmatch('[^,]+') do if raider(id) then kept = kept + 1 end end
-    check('retired', survivors ~= '' and kept == 0 and #liveRaiders() == 0,
+    check('retired', (survivors ~= '' or LEVEL ~= 'medium') and kept == 0 and #liveRaiders() == 0,
       ('survivors=%s kept=%d dismissed=%d'):format(survivors, kept, rescue.dismissed))
   end)
   -- BR08: the gap's marks.
@@ -364,7 +398,7 @@ local function build()
     end
     local last = pv.debrief and pv.debrief[#pv.debrief]
     check('filed', pv.debriefTitleKey == ENTRY.texts.reportTitleKey and last and last.key == ENTRY.texts.storyKey
-      and households and households.saved == 5 and households.total == #RS.households,
+      and households and outcome(households.saved, #RS.households - households.saved) and households.total == #RS.households,
       ('title=%s households=%s lines=%s'):format(tostring(pv.debriefTitleKey),
         households and (households.saved .. '/' .. households.total) or '-', table.concat(keys, ',')))
     local tr = rescue and rescue.track or {}
@@ -424,7 +458,7 @@ local function onFrameSteps()
     if n then
       if n.start then n.start() end
     else
-      log('done ok=%s level=medium fails=%s', tostring(#fails == 0), table.concat(fails, ','))
+      log('done ok=%s level=%s fails=%s', tostring(#fails == 0), LEVEL, table.concat(fails, ','))
       print('DATUM_VIEWS done')
       core.quit()
     end

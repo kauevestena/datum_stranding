@@ -23,7 +23,7 @@ local interfaces = require('openmw.interfaces')
 local home = require('domain.fixtures.tutorial_01')
 local okLevel, LEVEL = pcall(require, 'scripts.mission1_level')
 if not okLevel then LEVEL = 'easy' end
-local MEDIUM = LEVEL == 'medium'
+local MEDIUM = LEVEL ~= 'easy'   -- the woodlot's ants, two of them on Hard and Survival (C6.1)
 
 local t = 0
 local steps, current, stepStart = {}, 0, 0
@@ -65,8 +65,12 @@ local function antMode()
   return a and a.mode
 end
 local function antDistance(at)
-  local a = report and report.antList and report.antList[1]
-  return a and math.sqrt((a.at[1] - at[1]) ^ 2 + (a.at[2] - at[2]) ^ 2)
+  local best
+  for _, a in ipairs(report and report.antList or {}) do   -- the nearest
+    local d = math.sqrt((a.at[1] - at[1]) ^ 2 + (a.at[2] - at[2]) ^ 2)
+    if not best or d < best then best = d end
+  end
+  return best
 end
 -- Asks the global side every half second while a step waits on the ants.
 local polled = 0
@@ -120,7 +124,7 @@ local function newGameSteps()
   if MEDIUM then
     -- TU07: knocked out at E01 after its panel; the restore shows no panel again.
     local before, health = nil, types.Actor.stats.dynamic.health(self)
-    local hitDamage = home.encounter.difficulties.medium.hitDamage
+    local hitDamage = home.encounter.difficulties[LEVEL].hitDamage
     local hits = math.ceil(health.base / hitDamage)
     add(1.0, function() before = #panels events.CHECKPOINT_RESTORED = nil end)
     for i = 1, hits do add(0.4, function() core.sendGlobalEvent('DatumM1Hit', { damage = hitDamage }) end) end
@@ -141,10 +145,10 @@ local function newGameSteps()
   observe('E02')
   if MEDIUM then
     -- TU05: in front of the ant in the woodlot until it gives chase...
-    add(20.0, function() lured = nil core.sendGlobalEvent('DatumM1Lure', {}) end, function()
+    add(20.0, function() lured = nil core.sendGlobalEvent('DatumM1Lure', { id = 'W1' }) end, function()
       check('lure', lured == true, 'placed=' .. tostring(lured))
     end, function()
-      if lured == false and t - polled >= 0.5 then polled = t core.sendGlobalEvent('DatumM1Lure', {}) end
+      if lured == false and t - polled >= 0.5 then polled = t core.sendGlobalEvent('DatumM1Lure', { id = 'W1' }) end
       if lured then ask('lure') end
       return lured == true
     end)
@@ -318,7 +322,7 @@ local function onUpdate(dt)
     if n then
       if n.start then n.start() end
     else
-      log('done ok=%s load=%s fails=%s', tostring(#fails == 0), tostring(loadedRun), table.concat(fails, ','))
+      log('done ok=%s load=%s level=%s fails=%s', tostring(#fails == 0), tostring(loadedRun), LEVEL, table.concat(fails, ','))
       print('DATUM_VIEWS done')
       core.quit()
     end

@@ -39,6 +39,7 @@ C.EDGE_MARGIN_M = 0.5
 -- may stop short of a goal by its own tolerance, or against an obstacle.
 C.STALL_MOVE_M = 0.25
 C.STALL_SECONDS = 3.0
+C.NO_NEARER_SECONDS = 15.0  -- moving about, yet no nearer the goal for this long: given up too
 
 local function patrol(def, id)
   for _, p in ipairs(def.layout.patrols) do
@@ -200,7 +201,8 @@ end
 -- far end, the bridge's end at the gap, a point just inside the gap.
 -- Stateless: the stop follows from where it stands. Without a rescue, goal.
 C.GAP_IN_M = 2.0     -- the stop inside the gap, this far west of the fence
-C.ON_BRIDGE_M = 1.5  -- off the bridge's line by less than this is on it
+C.ON_BRIDGE_M = 0.6  -- off the bridge's line by less than this is on it; farther off it
+                     -- goes back to the end at the gap first, or it would walk off the deck's edge
 function C.breachWay(def, X, goal)
   local r = def.rescue
   if not r then return goal end
@@ -216,7 +218,7 @@ function C.breachWay(def, X, goal)
   local zx, zg = zone(X), zone(goal)
   if zx == zg then return goal end
   local onBridge = X[1] >= near[1] - C.ARRIVE_M and X[1] <= far[1] + C.ARRIVE_M
-                   and math.abs(X[2] - near[2]) < C.ON_BRIDGE_M
+                   and (math.abs(X[2] - near[2]) < C.ON_BRIDGE_M or S.distH(X, near) <= C.ARRIVE_M)
   -- In the gap's own band, between the stop inside it and the bridge's end.
   local inGap = math.abs(X[2] - gapN) <= math.abs(r.breachEndsEN[2][2] - r.breachEndsEN[1][2]) / 2
                 and X[1] >= inside[1] - C.ARRIVE_M and X[1] <= near[1] + C.ARRIVE_M
@@ -237,14 +239,25 @@ end
 local function enter(st, mode)
   st.mode, st.timer, st.phase = mode, 0, nil
   st.stallAt, st.stallT = nil, 0
+  st.bestD, st.bestT = nil, 0
 end
 
 -- Whether a creature at X walking to goal has reached it: within ARRIVE_M,
--- or stalled (C.STALL_SECONDS without moving C.STALL_MOVE_M).
+-- or stalled (C.STALL_SECONDS without moving C.STALL_MOVE_M, or
+-- C.NO_NEARER_SECONDS of moving about without coming that much nearer to it).
 local function reached(st, X, goal, dt)
-  if S.distH(X, goal) <= C.ARRIVE_M then
+  local d = S.distH(X, goal)
+  local function done()
     st.stallAt, st.stallT = nil, 0
+    st.bestD, st.bestT = nil, 0
     return true
+  end
+  if d <= C.ARRIVE_M then return done() end
+  if st.bestD == nil or d < st.bestD - C.STALL_MOVE_M then
+    st.bestD, st.bestT = d, 0
+  else
+    st.bestT = (st.bestT or 0) + dt
+    if st.bestT >= C.NO_NEARER_SECONDS then return done() end
   end
   if st.stallAt == nil or S.distH(X, st.stallAt) > C.STALL_MOVE_M then
     st.stallAt, st.stallT = copy3(X), 0
@@ -252,8 +265,7 @@ local function reached(st, X, goal, dt)
   end
   st.stallT = (st.stallT or 0) + dt
   if st.stallT < C.STALL_SECONDS then return false end
-  st.stallAt, st.stallT = nil, 0
-  return true
+  return done()
 end
 
 local function startPursuit(st, Pl)

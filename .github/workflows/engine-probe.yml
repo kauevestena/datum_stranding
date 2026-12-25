@@ -328,6 +328,44 @@ jobs:
             base: B101
             level: medium
             locale: pt_BR
+          # C6.1: every mission but Relay Valley (route-long's) on Survival,
+          # which is Hard with snares; Hard itself is run by hand.
+          - mission: mission1
+            base: ""
+            level: survival
+            locale: en
+          - mission: quarry
+            base: B31
+            level: survival
+            locale: en
+          - mission: flats
+            base: B41
+            level: survival
+            locale: en
+          - mission: watchpost
+            base: B51
+            level: survival
+            locale: en
+          - mission: orchard
+            base: B61
+            level: survival
+            locale: en
+          - mission: station
+            base: B71
+            level: survival
+            locale: en
+          - mission: boundary
+            base: B81
+            level: survival
+            locale: en
+          - mission: breach
+            base: B91
+            level: survival
+            locale: en
+          - mission: divide
+            base: B101
+            level: survival
+            locale: en
     steps:
       - uses: actions/checkout@v4
       - name: Install Mesa (software OpenGL/EGL) and Git LFS
@@ -353,7 +391,7 @@ jobs:
           fi
           echo "$TEMPLATE_SHA256  example-suite/game_template/data/template.omwgame" | sha256sum -c -
       - name: The ${{ matrix.mission }} from ${{ matrix.base }} on ${{ matrix.level }} (${{ matrix.locale }})
-        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out ${{ matrix.mission }}-${{ matrix.base }}-${{ matrix.level }} --locale ${{ matrix.locale }} --display xvfb --seconds 420 --${{ matrix.mission }} ${{ matrix.base }} --level ${{ matrix.level }}
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out ${{ matrix.mission }}-${{ matrix.base }}-${{ matrix.level }} --locale ${{ matrix.locale }} --display xvfb --seconds ${{ matrix.level == 'survival' && 840 || 420 }} --${{ matrix.mission }} ${{ matrix.base }} --level ${{ matrix.level }}
       - name: Keep the log
         if: always()
         uses: actions/upload-artifact@v4

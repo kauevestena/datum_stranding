@@ -45,7 +45,13 @@
 #                     then mission 1 started and run on Easy from its spawn
 #                     to its report, and saved; with --load SAVE, that save
 #                     loaded and checked to still be mission 1
-#   --level LEVEL     with --mission1: run it on LEVEL (easy or medium; C1.6):
+#   --level LEVEL     with any mission below: run it on LEVEL (easy, medium, hard
+#                     or survival; the breach and the divide have no Easy run).
+#                     C6.1: on Hard and Survival missions 3 to 8 have all four
+#                     creatures lured and lost, on Survival each of the eight
+#                     snare sites stood at and the four set snares walked
+#                     into, and then the whole survey made and filed among
+#                     them. With --mission1 (C1.6):
 #                     on Medium the woodlot's ant gives chase and loses the
 #                     surveyor in the meadow (TU05), and a knockout's restore
 #                     shows no panel again (TU07); with --quarry, likewise
@@ -71,7 +77,8 @@
 #                     refused and a household lost to its creature, the
 #                     others shot down, the rescue's end with the guards'
 #                     cart and lamps, the gap's marks and the report
-#                     (BR02 to BR09); --level, if given, must be medium
+#                     (BR02 to BR09); Medium unless --level says hard or
+#                     survival
 #   --divide BASE     run the mission 10 probe instead (C5.8b): a new game,
 #                     then the divide started from BASE (B101, its one mark),
 #                     on Medium: the crest, Kauê's coming and his way up, the
@@ -82,7 +89,7 @@
 #                     SHIELD restore, his fall and the kneel (DV02 to DV08);
 #                     then (C5.8c) his account page by page, his death, the
 #                     last frame, the credits and the title screen (DV09);
-#                     --level, if given, must be medium
+#                     Medium unless --level says hard or survival
 #   --watchpost BASE  run the mission 5 probe instead (C3.4): a new game, then
 #                     the silent watchpost started from BASE (B51, its one
 #                     mark). On Easy (the default) its
@@ -284,11 +291,11 @@ if [ "$perf" = 1 ]; then
   sed -i 's/^content=probe.omwscripts$/content=perf.omwscripts/' "$out/config/openmw/openmw.cfg"
 fi
 # C3.4b: the watchpost on Medium is the quarry probe's, for mission 5.
-if [ "$watchpost" = 1 ] && [ "${m1level:-easy}" = medium ]; then quarry=$wbase; qmission=watchpost-05; watchpost=0; fi
+if [ "$watchpost" = 1 ] && [ "${m1level:-easy}" != easy ]; then quarry=$wbase; qmission=watchpost-05; watchpost=0; fi
 [ -z "$m1level" ] || [ "$mission1" = 1 ] || [ -n "$quarry" ] || [ "$watchpost" = 1 ] || [ "$breach" = 1 ] || [ "$divide" = 1 ] || { echo "--level needs --mission1, --quarry, --flats, --watchpost, --orchard, --station, --boundary, --breach or --divide"; exit 2; }
 if [ -n "$quarry" ]; then
-  case "$qmission:$quarry:${m1level:-easy}" in quarry-03:B3[12]:*|flats-04:B4[123]:*|watchpost-05:B51:medium|orchard-06:B6[12]:*|station-07:B7[12]:*|boundary-08:B8[12]:*) ;; *) usage ;; esac
-  case "${m1level:-easy}" in easy|medium) ;; *) usage ;; esac
+  case "$qmission:$quarry:${m1level:-easy}" in quarry-03:B3[12]:*|flats-04:B4[123]:*|watchpost-05:B51:*|orchard-06:B6[12]:*|station-07:B7[12]:*|boundary-08:B8[12]:*) ;; *) usage ;; esac
+  case "${m1level:-easy}" in easy|medium|hard|survival) ;; *) usage ;; esac
   sed -i 's/^content=probe.omwscripts$/content=quarry.omwscripts/' "$out/config/openmw/openmw.cfg"
   mkdir -p "$out/stage/scripts"
   echo "return { mission = '$qmission', base = '$quarry', level = '${m1level:-easy}' }" > "$out/stage/scripts/quarry_config.lua"
@@ -297,18 +304,26 @@ if [ "$watchpost" = 1 ]; then
   [ "$wbase" = B51 ] && [ "${m1level:-easy}" = easy ] || usage
   sed -i 's/^content=probe.omwscripts$/content=watchpost.omwscripts/' "$out/config/openmw/openmw.cfg"
 fi
+# C6.1: the breach and the divide on a level, Medium unless told.
+fieldlevel() {
+  case "${m1level:-medium}" in medium|hard|survival) ;; *) usage ;; esac
+  mkdir -p "$out/stage/scripts"
+  echo "return '${m1level:-medium}'" > "$out/stage/scripts/mission1_level.lua"
+}
 if [ "$breach" = 1 ]; then
-  [ "$bbase" = B91 ] && [ "${m1level:-medium}" = medium ] || usage
+  [ "$bbase" = B91 ] || usage
+  fieldlevel
   sed -i 's/^content=probe.omwscripts$/content=breach.omwscripts/' "$out/config/openmw/openmw.cfg"
 fi
 if [ "$divide" = 1 ]; then
-  [ "$dbase" = B101 ] && [ "${m1level:-medium}" = medium ] || usage
+  [ "$dbase" = B101 ] || usage
+  fieldlevel
   sed -i 's/^content=probe.omwscripts$/content=divide.omwscripts/' "$out/config/openmw/openmw.cfg"
 fi
 if [ "$mission1" = 1 ]; then
   sed -i 's/^content=probe.omwscripts$/content=mission1.omwscripts/' "$out/config/openmw/openmw.cfg"
   if [ -n "$m1level" ]; then
-    case "$m1level" in easy|medium) ;; *) usage ;; esac
+    case "$m1level" in easy|medium|hard|survival) ;; *) usage ;; esac
     mkdir -p "$out/stage/scripts"
     echo "return '$m1level'" > "$out/stage/scripts/mission1_level.lua"
   fi
@@ -618,7 +633,7 @@ fi
 if [ "$breach" = 1 ]; then
   # C5.4a: mission 9 on Medium, its strip, the fall, the rescue and the gap (BR02 to BR08).
   grep "DATUM_BR \|DATUM_BREACH " "$log" || true
-  grep -q "DATUM_BR done ok=true level=medium " "$log" || { echo "MISSION PROBE FAILED: breach-09"; exit 1; }
+  grep -q "DATUM_BR done ok=true level=${m1level:-medium} " "$log" || { echo "MISSION PROBE FAILED: breach-09"; exit 1; }
   exit 0
 fi
 
@@ -626,7 +641,7 @@ if [ "$divide" = 1 ]; then
   # C5.8b: mission 10 on Medium, the crest and the duel up to his fall (DV02 to DV08);
   # C5.8c: his account, the last frame, the credits and the title screen (DV09).
   grep "DATUM_DV \|DATUM_DIVIDE \|DATUM_ACCOUNT \|DATUM_ENDING " "$log" || true
-  grep -q "DATUM_DV done ok=true level=medium " "$log" || { echo "MISSION PROBE FAILED: divide-10"; exit 1; }
+  grep -q "DATUM_DV done ok=true level=${m1level:-medium} " "$log" || { echo "MISSION PROBE FAILED: divide-10"; exit 1; }
   exit 0
 fi
 
