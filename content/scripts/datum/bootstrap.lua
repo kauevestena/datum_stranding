@@ -39,6 +39,10 @@ local PALETTE = {
   ambient = util.color.rgb(0.30, 0.32, 0.33),
   sun = util.color.rgb(0.52, 0.46, 0.38),
 }
+-- The divide's dawn, the one clear sunrise in the game: Kauê comes up with the
+-- sun behind him, and in the engine's own shade (0.18, 0.26, 0.38) he was a
+-- black shape with no face (C6.2).
+local DAWN_AMBIENT = util.color.rgb(0.54, 0.51, 0.53)
 local FOG_DEPTH = { foggy = 1.7, overcast = 1.3, cloudy = 1.0 }
 
 local function tuneWeather()
@@ -54,6 +58,8 @@ local function tuneWeather()
       end
     end
   end
+  local clear = core.weather.records['clear']
+  if clear then clear.ambientColor['sunrise'] = DAWN_AMBIENT end
 end
 
 -- A new game starts at the template's 8:00. Advancing the clock to the

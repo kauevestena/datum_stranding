@@ -1309,9 +1309,9 @@ Kauê for the final mission ([the divide](divide.md#ground-and-engine-placement)
 
 - **The figure.** A man of his own on an 18-bone rig ([model sheet](evidence/c5/kaue-sheet.png)):
   - **Clothes.** A patched work jacket over a shirt, patched trousers and old boots, and a sling across his chest.
-  - **Face.** The face and scarf of his frame and the video: `tools/gen_kaue.py`'s head and neck, now its own functions. They are built with fewer triangles for the figure, and the bust is unchanged byte for byte.
+  - **Face.** The face and scarf of his frame, from `tools/gen_kaue.py`'s head and neck. Since [C6.2](#c62-kauês-face-in-mission-10-25-december-2026) they are the animated clip's man.
   - **The shield.** A round shield of riveted scrap plate on his left forearm, with a dented rim and a boss. On its back is the box that jams the RTK solution.
-  - **Texture and size.** Every material is a cell of one 256-pixel atlas, `kaue_atlas.png`, so the figure is drawn as one material. Each record is about 9,400 triangles.
+  - **Texture and size.** Every material is a cell of one 256-pixel atlas, `kaue_atlas.png`, so the figure was drawn as one material. Each record was about 9,400 triangles (C6.2 gives his head a second material and brings them to about 11,500).
 - **Two creatures and a static.** The engine can neither hide one part of a model nor hang an object from a bone through Lua, so his shield's break is a swap.
   - `ds_kaue` carries the shield. `ds_kaue_bare` has only its straps left on the forearm, and its hands open, pleading.
   - The broken shield's two halves are a static, `ds_dv_shield_broken`, laid where it broke.
@@ -1555,13 +1555,30 @@ Until now only Relay Valley had been played on Hard and Survival; the other nine
 
 The dodge depends on the frame rate at the low end. A run of dodges against one Hard creature, whose wind-up is 0.6 s, was unhurt in 14 of 14 at about 55 frames a second, the blow landing over a metre short, and in 11 of 12 at about 15. With three probes at once on software rendering, about 7 frames a second, a whole dodge lasts three or four frames and roughly half were hit. So on Hard and Survival the probe may try five blows to dodge one unhurt.
 
+## C6.2 Kauê's face in mission 10 (25 December 2026)
+
+The Surveyor met one man in the flash drive's clip and another on the divide: the figure's head was still the first one, put together from plain ellipsoids. It is now the clip's man ([before, after and on the divide](evidence/c6/kaue-head.jpg)).
+
+- **The same sculpture.** `tools/gen_kaue_head.py` wraps a mesh round the surface that `tools/clip_face.py` sculpts for the clip: 5,372 triangles for the head, closest together over the face, and 1,120 for the scarf. The old head and scarf were 4,440.
+- **One texture.** `kaue_face.png` (1024 px) takes every texel's colour from the sculpture: the skin and its lines, the beard greying at the chin, the grey temples, the scar through his right brow, the eyes. It also carries the shade of folds that the mesh is too coarse to have. The skin's tone is matched to his hands'.
+- **Kept, not rebuilt.** The wrap needs numpy, which `tools/gen_valley.py` does without, so its mesh is kept in `tools/kaue_head.json`. `gen_kaue_head.py --check` builds it again and compares.
+- **Smooth shading.** `meshkit` and `rigkit` take a normal for each corner of a triangle, so the head is shaded round. Everything else stays flat, byte for byte.
+- **The dawn.** On the divide he comes up with the sun behind him, and in the engine's shade for a clear sunrise he was a black shape. `bootstrap.lua` lifts that shade. Mission 10 is the only one played in a clear sunrise, so no other mission changes.
+- **What did not change.** His lips do not move when he talks, and the clip itself is the same: three of its frames were drawn before and after the change in `clip_face.py` and match exactly.
+
+| Check | Result |
+| --- | --- |
+| The bust | `--kaue`: captured straight on and from one side. |
+| The figure | The regular probe's `DATUM_KAUE_FIG` checks: every group, his walk, the talk on the arms alone, the fall, with the shield and without it. |
+| The duel | `--divide B101` on Medium in English and on Survival in Portuguese. It now takes a capture of his face from the Surveyor's side while he talks (`dv-face`). |
+
 ## M6.10 The playtest package (25 December 2026)
 
 Every mission is checked by probes, which cannot say whether it is any good. `tools/package.sh --playtest` builds the package for the people who can.
 
 - **Starting anywhere.** `./playtest.sh N` is `play.sh` with one more data directory, `data/playtest/N`, that replaces `scripts/datum/start.lua` with mission N and `scripts/datum/resume.lua` with `true`. A new game then begins at mission N in a campaign taken up there (`Campaign.new { startMissionId, resume = true }`): the earlier visits' lore and the earlier theory panels are in the journal, and every report goes home to the basement and on to the next mission. Unlike the standalone slice, it is the campaign. The missions passed over have no report on record. A save made this way loads under `play.sh` too, since the record is in the save.
 - **What to judge.** `PLAYTEST.txt` (`tools/PLAYTEST.txt`, stamped with the build's date and commit) lists the questions a machine cannot answer, by mission, with a 20-minute and a one-hour path, and what to keep when something breaks.
-- **A click on the words.** Trying the package by hand found a fault that no probe had seen: in the Surveyor's window a click on the name did nothing, only one on the box around it. The engine gives a click to the topmost widget alone, and the label lay over the box. The base-mark window was the same, with the words over most of each row. The labels now carry the box's click. The campaign probe picks the Surveyor and three of its four base marks with clicks on the words, and fails if the name does not answer.
+- **A click on the words.** Trying the package by hand found a fault that no probe had seen: in the Surveyor's window a click on the name did nothing, only one on the box around it. The engine gives a click to the topmost widget alone, and the label lay over the box. The base-mark window was the same, with the words over most of each row. The labels now carry the box's click. The campaign probe picks the Surveyor and four of its five base marks with clicks on the words, and fails if the name does not answer.
 - **On CI.** The `package` job builds with `--playtest`, so the archive it keeps for 14 days is the playtest build. `tools/check_playtest.sh` then starts each of the ten missions from it in a fresh profile, and requires the campaign taken up there and its entry checkpoint saved.
 - **Not covered here.** The launcher's check stops at each mission's first checkpoint. That a campaign taken up at mission 5 goes home and on to mission 6 is checked in the domain (`tests/campaign_spec.lua`), and the way from mission to mission by the campaign probe, which begins at mission 1.
 

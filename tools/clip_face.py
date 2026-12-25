@@ -272,6 +272,20 @@ class Face:
         gloss = (0.34 + 0.30 * bump(a, 0, 0.022) * smooth(1.66, 1.70, z) + 0.45 * lip + 0.25 * bump(z, 1.655, 0.010) * bump(a, 0, 0.012)) * (1 - 0.75 * hair)
         return c, gloss, lip
 
+    def eye(self, n, side, gaze):
+        """The eyeball's colour where it faces n: side is -1 or 1, gaze where it looks."""
+        rel = n - (n @ v(*gaze))[:, None] * v(*gaze)
+        rr = np.sqrt((rel * rel).sum(-1)) * EYE_R * np.where(n @ v(*gaze) > 0, 1, 9)
+        ang = np.arctan2(rel[:, 2], rel[:, 0])
+        white = v(0.56, 0.50, 0.44) * (1 - 0.30 * smooth(0.006, 0.0125, np.abs(n[:, 0]) * EYE_R))[:, None]
+        vein = smooth(0.60, 0.74, self.noise(ang * 9 + side, rr * 700, 91)) * smooth(0.0065, 0.010, rr)
+        white = white * (1 - vein[:, None] * v(0.06, 0.34, 0.34))
+        fibre = 0.72 + 0.6 * self.noise(ang * 13, rr * 420, 92)
+        iris = v(0.165, 0.088, 0.044) * (fibre * (1.25 - 0.55 * smooth(0.0030, 0.0058, rr)))[:, None]
+        iris = iris * (1 - 0.65 * smooth(IRIS_R - 0.0012, IRIS_R, rr))[:, None]
+        k = smooth(IRIS_R + 0.0004, IRIS_R - 0.0004, rr)[:, None]
+        return (white * (1 - k) + iris * k) * (1 - 0.95 * smooth(0.0026, 0.0021, rr))[:, None]
+
     # ------------------------------------------------------------ light
 
     def shadow(self, p, n, sun):
@@ -379,17 +393,7 @@ def draw(view, face, r_head, pivot, breath, sun):
         n = (q - v(*at)) / EYE_R
         lx, lz = math.radians(face.look[0] - 1.5 * side), math.radians(face.look[1])
         gaze = np.array([math.sin(lx) * math.cos(lz), math.cos(lx) * math.cos(lz), math.sin(lz)])
-        rel = n - (n @ v(*gaze))[:, None] * v(*gaze)
-        rr = np.sqrt((rel * rel).sum(-1)) * EYE_R * np.where(n @ v(*gaze) > 0, 1, 9)
-        ang = np.arctan2(rel[:, 2], rel[:, 0])
-        white = v(0.56, 0.50, 0.44) * (1 - 0.30 * smooth(0.006, 0.0125, np.abs(n[:, 0]) * EYE_R))[:, None]
-        vein = smooth(0.60, 0.74, face.noise(ang * 9 + side, rr * 700, 91)) * smooth(0.0065, 0.010, rr)
-        white = white * (1 - vein[:, None] * v(0.06, 0.34, 0.34))
-        fibre = 0.72 + 0.6 * face.noise(ang * 13, rr * 420, 92)
-        iris = v(0.165, 0.088, 0.044) * (fibre * (1.25 - 0.55 * smooth(0.0030, 0.0058, rr)))[:, None]
-        iris = iris * (1 - 0.65 * smooth(IRIS_R - 0.0012, IRIS_R, rr))[:, None]
-        k = smooth(IRIS_R + 0.0004, IRIS_R - 0.0004, rr)[:, None]
-        e = (white * (1 - k) + iris * k) * (1 - 0.95 * smooth(0.0026, 0.0021, rr))[:, None]
+        e = face.eye(n, side, gaze)
         seen, sky = face.shadow(q, n, key), face.open(q, n)
         e = light(e, n, ray[show], key, up, seen, np.clip(sky * 1.15, 0, 1), np.zeros(len(q), F), 0.4)
         # The sky and the sun in the wet of it.
@@ -423,6 +427,15 @@ def scarf(noise, fbm):
     return f
 
 
+def scarf_colour(p, noise, fbm):
+    """The red cloth's colour, its weave and where it is worn."""
+    a = np.arctan2(p[..., 0], p[..., 1])
+    weave = 0.5 + 0.5 * (fbm(a * 60, p[..., 2] * 900, 103, 2) - 0.5)
+    worn = fbm(a * 5, p[..., 2] * 60, 104, 3)
+    band = 0.6 * smooth(0.55, 0.75, fbm(a * 1.5, p[..., 2] * 30, 105, 2))
+    return v(0.40, 0.140, 0.082) * (0.55 + 0.45 * weave + 0.5 * (worn - 0.35))[..., None] * (1 - 0.45 * band)[..., None]
+
+
 def draw_scarf(view, face, r_head, pivot, breath, sun, noise, fbm):
     f = scarf(noise, fbm)
     centre, size = np.array([0, -0.004, 1.530 + breath]), np.array([0.130, 0.130, 0.078])
@@ -438,11 +451,7 @@ def draw_scarf(view, face, r_head, pivot, breath, sun, noise, fbm):
     h = F(0.0008)
     n = np.stack([f(p + h * v(*k)) - f(p - h * v(*k)) for k in np.eye(3)], -1)
     n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9
-    a = np.arctan2(p[:, 0], p[:, 1])
-    weave = 0.5 + 0.5 * (fbm(a * 60, p[:, 2] * 900, 103, 2) - 0.5)
-    worn = fbm(a * 5, p[:, 2] * 60, 104, 3)
-    band = 0.6 * smooth(0.55, 0.75, fbm(a * 1.5, p[:, 2] * 30, 105, 2))
-    c = v(0.40, 0.140, 0.082) * (0.55 + 0.45 * weave + 0.5 * (worn - 0.35))[:, None] * (1 - 0.45 * band)[:, None]
+    c = scarf_colour(p, noise, fbm)
     # His chin and jaw shade it.
     q = ((p + v(0, 0, breath) - (pivot + [0, 0, breath]).astype(F)) @ r_head.astype(F)) + (pivot - [0, 0, LIFT]).astype(F)
     m = n @ r_head.astype(F)
