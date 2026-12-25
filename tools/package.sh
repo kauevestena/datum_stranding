@@ -3,7 +3,7 @@
 # that runs the game with nothing else installed, no Morrowind, no OpenMW
 # profile and no network.
 #
-#   tools/package.sh ENGINE_DIR SUITE_DIR [--out DIR] [--tar]
+#   tools/package.sh ENGINE_DIR SUITE_DIR [--out DIR] [--tar] [--playtest]
 #
 #   ENGINE_DIR  extracted openmw-0.51.0-Linux-64Bit release (GPL-3.0)
 #   SUITE_DIR   example-suite checkout at the pinned revision, LFS objects pulled
@@ -23,16 +23,21 @@
 #   input_v3.xml   the default key bindings, copied into a fresh profile
 #   README.txt, CREDITS.txt, LICENSES/, MANIFEST.sha256
 # --tar also writes DIR/datum-stranding-linux-x86_64.tar.gz.
+# --playtest adds, for the people who try it out:
+#   playtest.sh    play.sh with a new game that begins at mission N and
+#                  carries the campaign on from there
+#   PLAYTEST.txt   what to judge, and what to keep when something breaks
 set -euo pipefail
 
-usage() { sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 [ $# -ge 2 ] || usage
 engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd); shift 2
-out=dist; tar=0
+out=dist; tar=0; playtest=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --out) out=$2; shift 2 ;;
     --tar) tar=1; shift ;;
+    --playtest) playtest=1; shift ;;
     *) usage ;;
   esac
 done
@@ -98,11 +103,15 @@ case "$lang" in
   [Pp][Tt]*) lang=pt_BR ;;
   *) lang=en ;;
 esac
+# playtest.sh, where the package has it, adds a data directory.
+extra=""
+[ -z "${DATUM_EXTRA_DATA:-}" ] || extra="data=\"$DATUM_EXTRA_DATA\""
 cat > "$profile/config/openmw/openmw.cfg" <<CFG
 data="$here/data/template"
 data="$here/data/datum"
 data="$here/data/core"
 data="$here/data/datum/menu/$lang"
+$extra
 fallback=Fonts_Font_0,DatumSans
 content=template.omwgame
 content=datum.omwaddon
@@ -111,6 +120,35 @@ CFG
 XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" exec "$here/engine/openmw" "$@"
 SH
 chmod +x "$pkg/play.sh"
+
+# The playtest's own start: one small data directory per mission, loaded
+# after the game's, that replaces scripts/datum/start.lua and resume.lua.
+if [ "$playtest" = 1 ]; then
+  sed -n 's/^  { id = "\([a-z0-9-]*\)", number = \([0-9]*\),.*/\2 \1/p' "$repo/domain/campaign.lua" |
+  while read -r n id; do
+    d="$pkg/data/playtest/$n/scripts/datum"
+    mkdir -p "$d"
+    echo "return '$id'" > "$d/start.lua"
+    echo "return true" > "$d/resume.lua"
+  done
+  build=$(git -C "$repo" show -s --format='%cs, %h' HEAD 2>/dev/null || date +%F)
+  sed "s/@BUILD@/($build)/" "$repo/tools/PLAYTEST.txt" > "$pkg/PLAYTEST.txt"
+  cat > "$pkg/playtest.sh" <<'SH'
+#!/usr/bin/env bash
+# play.sh, with a new game that begins at mission N (1 to 10) and carries the
+# campaign on from there. Any further arguments go to the engine.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+n=${1:-}
+if [ -z "$n" ] || [ ! -d "$here/data/playtest/$n" ]; then
+  echo "usage: ./playtest.sh N    (the mission a new game begins at, 1 to 10; see PLAYTEST.txt)"
+  exit 2
+fi
+shift
+DATUM_EXTRA_DATA="$here/data/playtest/$n" exec "$here/play.sh" "$@"
+SH
+  chmod +x "$pkg/playtest.sh"
+fi
 
 cp "$repo/LICENSE" "$pkg/LICENSES/MIT-code.txt"
 cp "$repo/LICENSES/CC-BY-4.0.txt" "$pkg/LICENSES/CC-BY-4.0.txt"

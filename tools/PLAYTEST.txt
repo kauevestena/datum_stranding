@@ -1,0 +1,72 @@
+DS: Twilight of Surveying - playtest build @BUILD@
+==================================================
+
+Start
+-----
+  ./play.sh              the whole game, from the title screen
+  ./playtest.sh N        the same, but a new game begins at mission N (1 to 10)
+                         as if the earlier ones were done, and goes on from
+                         there
+
+Choose New game on the title screen. Language, difficulty and keys are in the
+pause menu (Esc). README.txt lists the keys. You can change difficulty at
+any moment, and you can load any save with either script.
+
+   1  First light (tutorial)    6  The far orchard
+   2  Relay Valley              7  The monitor station
+   3  The old quarry            8  The old boundary
+   4  The reed flats            9  The breach
+   5  The silent watchpost     10  The divide (Kauê)
+
+Machines have already checked that every mission can be finished, on every
+level. What they cannot tell is whether it is any good. That is what this
+list is for.
+
+If you have 20 minutes: mission 5, then mission 10.
+If you have an hour: missions 1 and 2 first, then those two.
+
+What to judge
+-------------
+Mission 1
+  [ ] Did you know what to do next at every moment? Where did you stop?
+  [ ] Name one real fact about GNSS you learned, and one thing the game
+      made up. Were they easy to tell apart?
+
+Missions 2 to 4 and 6 to 8 (try one on Medium and one on Survival)
+  [ ] Walking, running, dodging and the camera: do they feel right?
+  [ ] Is slipping past the creatures tense, dull or unfair?
+  [ ] Survival: did the hunch give you time to stop before a snare? Is
+      being held for 5 seconds the right punishment?
+  [ ] Is 2 seconds standing still at a mark too short, too long, or right?
+
+Mission 5
+  [ ] Kauê's video: does his face hold up? Is there time to read each line?
+  [ ] The spoofed position: did you notice something was wrong before the
+      game told you? Was it clear how to lock the filter with Space?
+  [ ] Did you find the planted spoofer?
+
+Mission 9
+  [ ] Is saving the houses frantic in a good way, or hopeless?
+
+Mission 10
+  [ ] Spoofing, then jamming: could you explain the difference to a friend?
+  [ ] Kauê's arrival, his lines and the fight: too easy, too hard, right?
+  [ ] His account and the last picture: did they move you?
+
+Throughout
+  [ ] Music: does the dark, metal direction fit? Is anything too loud, or
+      repeated too often?
+  [ ] Portuguese: play at least one mission in it. Note any line that no
+      Brazilian surveyor would say.
+  [ ] Did the picture ever stutter? On what graphics card?
+
+Telling us
+----------
+A few words against each line are enough; "mission 5, the filter: no idea
+what to press" is a perfect note. If something breaks, keep these two and
+say what you were doing:
+
+  ~/.local/share/datum-stranding/config/openmw/openmw.log
+  ~/.local/share/datum-stranding/data/openmw/saves/     (your saves)
+
+The log is written again at each start, so copy it before you play on.

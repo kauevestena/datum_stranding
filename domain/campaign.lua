@@ -5,6 +5,7 @@
 -- each mission's definition from domain.fixtures.
 local M = require("domain.mission")
 local BC = require("domain.basechoice")
+local T = require("domain.teaching")
 local U = require("domain.util")
 
 local C = {}
@@ -99,6 +100,8 @@ C.LORE = {
 -- (C.finish); a load of it goes to the title screen.
 C.STAGES = { MISSION = true, BASEMENT = true, ENDED = true }
 
+local function fixtureOf(entry) return require("domain.fixtures." .. entry.fixture) end
+
 local function indexOf(missionId)
   for i, m in ipairs(C.MISSIONS) do
     if m.id == missionId then return i end
@@ -122,22 +125,35 @@ end
 -- opts.startMissionId: begin at a later built mission (the standalone Relay
 -- Valley slice); nothing earlier counts as revealed. opts.protagonist and
 -- opts.difficulty carry into every mission started from this campaign.
+-- opts.resume, with a start mission: the campaign begun at mission 1 and now
+-- there (the playtest package): the earlier visits' lore and theory panels
+-- are known, and every report goes home to the basement. The missions passed
+-- over have no report, so they are not in `completed`.
 function C.new(opts)
   opts = opts or {}
   local index = 1
   if opts.startMissionId then
     index = assert(indexOf(opts.startMissionId), "unknown mission " .. tostring(opts.startMissionId))
   end
+  local lore, theory = {}, {}
+  if opts.resume then
+    for i = 1, index - 1 do
+      appendUnique(lore, C.LORE[C.MISSIONS[i].id] or {})
+      local ids = {}
+      for _, p in ipairs(T.panels(fixtureOf(C.MISSIONS[i]))) do ids[#ids + 1] = p.id end
+      appendUnique(theory, ids)
+    end
+  end
   return {
     saveVersion = C.SAVE_VERSION,
     missionIndex = index,
-    startIndex = index,
+    startIndex = opts.resume and 1 or index,
     stage = "MISSION",
-    visits = 0,
+    visits = opts.resume and index - 1 or 0,
     completed = {},
     bases = {},
-    lore = {},
-    theory = {},
+    lore = lore,
+    theory = theory,
     protagonist = opts.protagonist,
     difficulty = opts.difficulty,
   }
@@ -158,8 +174,6 @@ function C.next(camp)
   if m and m.built == false then return nil end
   return m
 end
-
-local function fixtureOf(entry) return require("domain.fixtures." .. entry.fixture) end
 
 -- The current mission's definition, run from the base mark chosen for it
 -- (C2.2, specs/quarry.md#the-choice-of-base) when it offers a choice.

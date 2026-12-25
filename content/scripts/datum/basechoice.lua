@@ -34,12 +34,14 @@ local wanted = false    -- the register asked for the window
 local element = nil
 local held = {}         -- the number keys down at the last frame
 
-local function text(props)
+-- `events`: a label over a box takes the box's clicks too, since the engine
+-- gives a click to the topmost widget alone.
+local function text(props, events)
   props.textColor = props.textColor or WHITE
   props.textSize = props.textSize or 20
   props.textShadow = true
   props.textShadowColor = SHADOW
-  return { type = ui.TYPE.Text, props = props }
+  return { type = ui.TYPE.Text, props = props, events = events }
 end
 
 -- One candidate in the language of the moment.
@@ -82,17 +84,18 @@ local function layout()
   }
   for i, r in ipairs(choice.rows) do
     local y = PAD * 2 + 40 + (i - 1) * (ROW_H + 10)
+    local click = { mouseClick = async:callback(function() choose(r.id) end) }
     content[#content + 1] = {
       type = ui.TYPE.Image,
       props = { resource = white, position = util.vector2(PAD, y), size = util.vector2(W - PAD * 2, ROW_H),
                 color = r.id == choice.chosen and CHOSEN or BOX },
-      events = { mouseClick = async:callback(function() choose(r.id) end) },
+      events = click,
     }
-    content[#content + 1] = text { text = tostring(i), textSize = 26, textColor = TITLE,
-      position = util.vector2(PAD + 14, y + ROW_H / 2), anchor = util.vector2(0, 0.5) }
-    content[#content + 1] = text { text = rowText(r), textSize = 19, multiline = true, wordWrap = true,
+    content[#content + 1] = text({ text = tostring(i), textSize = 26, textColor = TITLE,
+      position = util.vector2(PAD + 14, y + ROW_H / 2), anchor = util.vector2(0, 0.5) }, click)
+    content[#content + 1] = text({ text = rowText(r), textSize = 19, multiline = true, wordWrap = true,
       autoSize = false, size = util.vector2(W - PAD * 2 - 60, ROW_H - 8),
-      position = util.vector2(PAD + 50, y + 20) }
+      position = util.vector2(PAD + 50, y + 20) }, click)
   end
   return {
     layer = 'Windows',

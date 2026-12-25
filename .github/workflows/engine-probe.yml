@@ -435,7 +435,7 @@ jobs:
       - name: The engine's own strings in Portuguese (M6.3)
         run: python3 tools/check_engine_l10n.py "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit"
       - name: Build the package
-        run: tools/package.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out dist --tar
+        run: tools/package.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out dist --tar --playtest
       - name: Unpack the archive and check its manifest
         run: |
           set -euo pipefail
@@ -469,6 +469,10 @@ jobs:
           langs=$(find "$RUNNER_TEMP/play/datum-stranding" -path '*l10n*' -name '*.yaml' ! -name gmst.yaml -printf '%f\n' | sort -u | tr '\n' ' ')
           echo "languages: $langs"
           [ "$langs" = "en.yaml pt_BR.yaml " ]
+      - name: playtest.sh begins a new game at each mission (M6.10)
+        run: |
+          set -euo pipefail
+          tools/check_playtest.sh "$RUNNER_TEMP/play/datum-stranding" playtest
       - name: Keep the logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -481,6 +485,8 @@ jobs:
             reload-package/*.png
             menu-*/boot.log
             menu-*/*.png
+            playtest/*.log
+            playtest/*.png
       - name: Keep the archive
         uses: actions/upload-artifact@v4
         with:
