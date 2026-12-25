@@ -138,6 +138,12 @@ class Mesh:
             self.collision += [(a, b, c), (a, c, d)]
 
 
+def corner_normals(n):
+    """A triangle's normal for each corner: one for all three when it is flat,
+    or the three it was given when it is shaded smooth (Kauê's head)."""
+    return n if isinstance(n[0], tuple) else (n, n, n)
+
+
 def planar_uv(n, pts, tile):
     ax = (abs(n[0]), abs(n[1]), abs(n[2]))
     if ax[2] >= ax[0] and ax[2] >= ax[1]:
@@ -204,9 +210,9 @@ def collada(mesh, materials, units_per_metre, name, sockets=(), markers=(), tool
         tris = mesh.groups[mat]
         pos, nor, uvs = [], [], []
         for pts, n, uv in tris:
-            for p in pts:
+            for p, pn in zip(pts, corner_normals(n)):
                 pos += [p[0] * u, p[1] * u, p[2] * u]
-                nor += list(n)
+                nor += list(pn)
             for t in uv:
                 uvs += [t[0], t[1]]
         count = len(tris) * 3

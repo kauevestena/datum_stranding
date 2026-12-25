@@ -3,9 +3,9 @@ a rigged, animated COLLADA creature, a man of his own.
 
 Kauê comes up the divide from the outsiders' valley in their worn clothes:
 a patched work jacket over a shirt, the scarf of his frame up round the neck,
-patched trousers and old boots, a sling across his chest. His face is the
-one in his frame and in the flash drive's video: tools/gen_kaue.py's head and
-neck, on the head and neck bones. On his left forearm he carries a round
+patched trousers and old boots, a sling across his chest. His head and scarf
+are the man's in the flash drive's video, wrapped in a light mesh
+(tools/gen_kaue_head.py), on the head and neck bones. On his left forearm he carries a round
 shield of riveted scrap plate with a dented rim and a boss, and on its back,
 strapped against his arm, the box that jams the Surveyor's RTK solution.
 
@@ -27,8 +27,9 @@ arms: the arm bones carry the biped names, so it plays on the arm blend
 masks while he walks) and death1 (he sinks to his knees and falls on his
 side, and lies there). Root motion: the duel's walk speed (duel.walkMps).
 
-Every part follows one bone (rigkit), every material is a cell of one
-texture atlas, textures/datum/kaue_atlas.png, so the figure is one material.
+Every part follows one bone (rigkit). Every material of his clothes is a cell
+of one texture atlas, textures/datum/kaue_atlas.png; his head and scarf have
+their own texture, textures/datum/kaue_face.png. The figure is two materials.
 Called by tools/gen_valley.py with mission 10's definition.
 
 Usage (development aid): python3 tools/gen_kaue_figure.py SHEET.png
@@ -50,6 +51,7 @@ SHIELD_BROKEN_ID = "ds_dv_shield_broken"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIXTURE = os.path.join(ROOT, "specs", "fixtures", "divide-10.json")
 ATLAS = "textures/datum/kaue_atlas.png"
+TEXTURES = {"kaue": ATLAS, "face": K.FACE}
 
 # The atlas: 4 x 4 cells of CELL pixels, one per material, each a base
 # colour with a texture of its own (cloth, skin, metal).
@@ -106,10 +108,14 @@ def atlas(png):
 
 def _to_atlas(mesh):
     """The mesh with every triangle in material "kaue", its UVs moved into its
-    material's cell (a gutter of 4 pixels keeps the cells apart)."""
+    material's cell (a gutter of 4 pixels keeps the cells apart). The head's
+    and the scarf's stay in "face", with their own."""
     out = mk.Mesh()
     gutter = 4.0 / CELL
     for mat, tris in mesh.groups.items():
+        if mat == "face":
+            out.groups[mat] = list(tris)
+            continue
         k = MATERIALS.index(mat)
         cu, cv = (k % 4) / 4.0, (k // 4) / 4.0
         for pts, n, uv in tris:
@@ -291,8 +297,8 @@ def body(bare):
     chain(m, "leather", [(0.17, 0.02, 1.47), (0.07, -0.135, 1.30), (-0.10, -0.12, 1.12), (-0.17, 0.04, 1.06)],
           [0.016, 0.016, 0.016, 0.016], sides=5)
 
-    K.neck(part("Neck"), cap=2)
-    K.head(part("Head"), cap=2)
+    K.neck(part("Neck"))
+    K.head(part("Head"))
 
     for s, x in _sides():
         sh, el, wr = ((p[0] * x, p[1], p[2]) for p in (SHOULDER, ELBOW, WRIST))
@@ -569,7 +575,7 @@ def meshes(units_per_metre, fx):
     for record_id, bare in ((MODEL_ID, False), (BARE_ID, True)):
         cs = clips(fx, bare)
         out[f"meshes/{model_path(record_id)}"] = rigkit.collada(
-            skeleton(), parts(bare), cs, {"kaue": ATLAS}, units_per_metre, record_id, COLLISION_BOX,
+            skeleton(), parts(bare), cs, TEXTURES, units_per_metre, record_id, COLLISION_BOX,
             "tools/gen_kaue_figure.py")
         out[f"meshes/datum/{record_id}.txt"] = rigkit.text_keys(cs)
     out[f"meshes/{model_path(SHIELD_BROKEN_ID)}"] = mk.collada(
@@ -634,7 +640,7 @@ def preview_sheet(png):
         frames = [({}, 30.0), (idle(bare)(0.6), 30.0), (idle(bare)(0.6), 150.0), (gait(bare, 1.4)(0.25), 90.0),
                   (attack(bare)(0.45), 60.0), (attack(bare)(0.6), 60.0), (talk(bare)(0.9), 20.0),
                   (death(bare)(1.6), 60.0)]
-        tiles = [rigkit.preview(sk, ps, pose, COLOURS, view_yaw=yaw) for pose, yaw in frames]
+        tiles = [rigkit.preview(sk, ps, pose, {**COLOURS, "face": COLOURS["skin"]}, view_yaw=yaw) for pose, yaw in frames]
         rows_all += [b"".join(tile[r] for tile in tiles) for r in range(len(tiles[0]))]
     del fx
     return png(len(rows_all[0]) // 3, len(rows_all), rows_all)

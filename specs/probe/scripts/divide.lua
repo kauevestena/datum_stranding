@@ -43,9 +43,11 @@
 --   directory, skipped, and the title screen: the engine's main menu over
 --   the title art, which Return does not close.
 -- Its lines are DATUM_DV.
+local camera = require('openmw.camera')
 local core = require('openmw.core')
 local self = require('openmw.self')
 local types = require('openmw.types')
+local util = require('openmw.util')
 local interfaces = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
@@ -155,6 +157,27 @@ local function mapStep(name, ok)
     shot(name)
   end)
   add(1.0, nil, function() interfaces.UI.removeMode('Interface') end)
+end
+
+-- C6.2: his face, from where he looks: a camera of the probe's own for a moment.
+local function faceSteps()
+  add(1.0)   -- the capture before this one is taken a moment after it is asked
+  add(1.6, function()
+    local K, P = kaueAt(), here()
+    local d = dist(K, P)
+    local function at(m, z)
+      local p = V.toEngine({ K[1] + (P[1] - K[1]) / d * m, K[2] + (P[2] - K[2]) / d * m, K[3] + z }, dv)
+      return util.vector3(p.x or p[1], p.y or p[2], p.z or p[3])
+    end
+    local eye = at(0.95, 1.70)
+    local v = at(0.0, 1.64) - eye
+    camera.setMode(camera.MODE.Static)
+    camera.setStaticPosition(eye)
+    camera.setYaw(math.atan2(v.x, v.y))
+    camera.setPitch(-math.atan2(v.z, math.sqrt(v.x * v.x + v.y * v.y)))
+  end)
+  add(1.0, nil, function() shot('face') end)
+  add(1.6, nil, function() camera.setMode(camera.MODE.ThirdPerson) end)
 end
 
 local function observeSteps(id)
@@ -445,6 +468,7 @@ local function build()
       ('d=%.2f health=%s bashes=%s'):format(d, tostring(health()), tostring(duel.bashes)))
     shot('talk')
   end)
+  faceSteps()
   -- DV07: the bash, and a dodge out of reach.
   add(0.5, function() bashes0, windups0, health0 = duel.bashes, duel.windups, health() end)
   add(LV.windupSeconds + 2.0, function() go(offKaue(1.5), kaueAt()) end, function()

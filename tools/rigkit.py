@@ -147,9 +147,9 @@ def collada(skeleton, parts, clips, materials, units_per_metre, name, collision_
         for bone, mesh in parts:
             j = skeleton.index[bone]
             for pts, n, uv in mesh.groups.get(mat, []):
-                for p in pts:
+                for p, pn in zip(pts, mk.corner_normals(n)):
                     pos += [p[0] * u, p[1] * u, p[2] * u]
-                    nor += list(n)
+                    nor += list(pn)
                     weights_v.append(j)
                 for t in uv:
                     uvs += [t[0], t[1]]
