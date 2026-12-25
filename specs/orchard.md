@@ -1,8 +1,8 @@
 # The far orchard (mission 6)
 
-The sixth mission of the [ten-mission campaign](world-and-story.md#campaign), and the first of the three **truth missions** (6, 7 and 8), each a survey job that shows the Surveyor part of the truth. The White Dovers send the Surveyor to fence the east rows of an old orchard beyond a stream, so their pickers can work it before the harvest. The orchard's east edge looks across the stream to the people the White Dovers call outsiders. Their fence lies flattened, their houses stand empty, and their families shelter in a culvert under the track.
+The sixth mission of the [ten-mission campaign](world-and-story.md#campaign), and the first of the three **truth missions** (6, 7 and 8), each a survey job that shows the Surveyor part of the truth. The White Dovers send the Surveyor to fence the east rows of an old orchard beyond a stream, so their pickers can work it before the harvest. The orchard's east edge looks across the stream to the people the White Dovers call outsiders. Their fence lies flattened, their houses stand empty, and their families shelter in a culvert under the track. One of them comes up to speak to the Surveyor.
 
-The definition is [specs/fixtures/orchard-06.json](fixtures/orchard-06.json). It uses the same schema and rules as [the old quarry](quarry.md), with its two base candidates and patrol species, plus a `truths` section described here. Its numbers are prototype defaults. "The far orchard" / "O pomar distante" is a working name, as is the territory itself ([Q25](open-questions.md#pending)).
+The definition is [specs/fixtures/orchard-06.json](fixtures/orchard-06.json). It uses the same schema and rules as [the old quarry](quarry.md), with its two base candidates and patrol species, plus a `truths` section described here. Its numbers are prototype defaults. The name and the place are the owner's choice ([Q25](open-questions.md#decided)), and so is [the outsider the Surveyor meets](#the-outsider) there.
 
 ## What it reveals
 
@@ -11,6 +11,7 @@ The definition is [specs/fixtures/orchard-06.json](fixtures/orchard-06.json). It
 | What Kauê protects: the outsiders. | The shelter's chalked note: Kauê brought the families water, and they wait for his word. |
 | Their ordinary fences, which the creatures overrun. | The outsiders' fence across the stream: wire and wooden posts, flattened inward for thirty metres, mended before with three kinds of wire. |
 | That they have no Carbolife and shelter where they can. | No glowing strip on their fence; houses barred from inside and broken in; families living in a culvert. |
+| What a survey line means to them. | [Dalva](#the-outsider) picks the east rows at night, the ones the Surveyor is measuring a fence for. |
 
 It reveals the outsiders as they are now, and nothing of why. It does not reveal the cause of the Waking or why sunlight works (mission 7), the White Dovers' own lines and earlier attacks on outsiders (mission 8), the Surveyor's name, the father or the morning raid (mission 10). The names on the houses' wall are the outsiders' own: outside the fences the White Dovers' rule of “No names, no weaknesses” does not hold.
 
@@ -68,6 +69,44 @@ A truth mission's `truths` section lists **truth sites**: places the Surveyor se
 
 The same section serves missions 7 and 8, each with a truth kind of its own.
 
+## The outsider
+
+The Surveyor meets one outsider face to face (the owner's choice, 25 December 2026, [Q25](open-questions.md#decided)): the first person beyond the fences to speak to them. **Not built yet** ([C6.5](roadmap.md#campaign-after-the-slice)); the positions and distances are working values.
+
+**Who she is.** Dalva, in her sixties, lives in the culvert with the other families. She wears a faded headscarf, a mended cardigan and a man's rubber boots, and carries an empty fruit sack. She is tired, dry and not afraid. She gives her name at once and does not ask for one: outside the fences nobody hides a name, and she knows the White Dovers do. Her name is a working name and refers to no real person.
+
+**Where.** On this side of the stream, where the south lane leaves the orchard for the culvert, about 10 m from G04 and at least 4 m from every mark. She stands in plain sight there from the start of the mission, so every complete survey passes her.
+
+**The meeting.**
+
+1. **She calls.** The first time the Surveyor comes within 15 m, the HUD shows her line, once.
+2. **E within 2.5 m** opens the talk: a window over the paused game, like [Kauê's account](divide.md#kauê-and-the-duel), with her words one page at a time. Space reads on. Esc leaves, and E starts it again.
+3. **After the last page** the talk is over. E by her again shows one short line. Once the Surveyor is more than 40 m away she has gone back down to the culvert.
+
+**What she says** (drafts; the pt-BR goes through the owner's review like every text):
+
+| | English | Português |
+| --- | --- | --- |
+| Call | You, with the antenna. Come closer. | Você aí, da antena. Chega mais perto. |
+| Page 1 | I'm Dalva. We still say our names out here. You don't have to tell me yours. I know the rule. | Eu sou a Dalva. Aqui fora a gente ainda diz o nome. Não precisa me dizer o seu. Eu conheço a regra. |
+| Page 2 | We're thirty-one down there. The fence fell again and the houses are no good now. Kauê brings the water. He says to wait, so we wait. | Somos trinta e um lá embaixo. A cerca caiu de novo e as casas não prestam mais. O Kauê traz a água. Ele diz para esperar, então a gente espera. |
+| Page 3 | That line you're measuring. We pick those rows too, at night, when your people have gone home. It's most of what the children eat. | Essa linha que você está medindo. A gente também colhe nessas fileiras, de noite, quando a sua gente já foi embora. É quase tudo o que as crianças comem. |
+| Page 4 | You don't have to answer. I know, you only measure. Go on, finish. It's better for us both if nobody saw us talking. | Não precisa responder. Eu sei, você só mede. Vai, termina. É melhor para nós dois que ninguém tenha visto a gente conversar. |
+| Again | Go on. Before they come looking for you. | Vai. Antes que venham te procurar. |
+| A creature near | Not now! Run! | Agora não! Corre! |
+
+The Surveyor says nothing, as the rule taught them. There is no choice to make here: the line gets measured either way, and that is the point.
+
+**The rules.**
+
+- **Never in the way.** She is optional, like a clue. Not speaking to her never blocks a survey action or the report, and speaking to her changes no grade. No survey action is within reach of her, so E there is always hers.
+- **While a creature is after the Surveyor** she does not talk: E shows her warning instead.
+- **Nothing hurts her.** The Surveyor's tools and the creatures do not affect her, and she cannot be robbed.
+- **What is kept.** A finished talk is knowledge, like a truth: a restore and a load keep it. The report tells whether they spoke.
+- **Afterwards.** The debrief gains the Surveyor's own line after the mission's last one: *Her name is Dalva. She told me without my asking.* / *O nome dela é Dalva. Ela me disse sem eu perguntar.* The next visit to the basement adds the entry “Dalva” in the Surveyor's words, which also says that they told nobody. Neither appears if they did not speak.
+
+Whether the campaign hears of her again is [Q35](open-questions.md#pending).
+
 ## Perils
 
 | Level | Creatures | Pursuit | Hit | Snares |
@@ -120,6 +159,8 @@ Unless a row says otherwise, run its check on Medium.
 | OR08 · Clues | Find K61 and K62. | Each is added to the journal; the report shows clues found out of two. |
 | OR09 · Basement | Close the debrief. | Its last line is the Surveyor's own; home in the basement the journal has the lore entry “The outsiders”. |
 | OR10 · Spoilers | Nothing more than this mission's truth is told. | No mission 6 text names the Surveyor, explains the Waking or why sunlight works, or tells of White Dover attacks, soldiers or raids, in either language. Kauê may be named. |
+| OR11 · The outsider (C6.5) | Walk to G04, then to the woman on the lane, and press E. | Her call shows once within 15 m; four pages in both languages; the game is paused; Esc leaves and E starts again. Afterwards the debrief's line and the lore entry “Dalva” are there, over a restore and a load too. |
+| OR12 · Passing by (C6.5) | Survey the five marks without speaking to her. | The report is the same but for her line, and the basement has no entry on her. With a creature in pursuit, E shows her warning and opens nothing. |
 
 ## Delivery
 
@@ -128,3 +169,4 @@ Mission 6 is built in milestone C4 of the [roadmap](roadmap.md#campaign-after-th
 - **C4.1 (this spec):** the definition with its two candidates, its species and its truth sites; the validation of a `truths` section; the texts in both languages; and the domain tests (`tests/orchard_spec.lua`: the golden, reduction and base-choice cases, a complete run from each mark, the truth sites' placement and validation, and OR10). Mission 6 is listed in `Campaign.MISSIONS` with `built = false` and its lore entry OUTSIDERS.
 - **C4.2 (done):** the truths in the domain (`domain/truths.lua`): sighting, the HUD line, the journal's entries, keeping them over a restore and a load, the report's count and the debrief's last line, with their tests in `tests/orchard_spec.lua`.
 - **C4.3:** the orchard's ground, props and map in the engine (C4.3a, done: [results](openmw.md#c43a-the-far-orchard-18-december-2026)); mission 6 joining the campaign, the truth sites in the engine and the probes for OR01 to OR09 (C4.3b, done: [results](openmw.md#c43b-into-the-orchard-18-december-2026)).
+- **C6.5 (next):** [the outsider](#the-outsider): her place, her talk and what is kept in the domain; her figure, with a face made as Kauê's was; the talk's window, which the account's becomes; and the probes for OR11 and OR12.
