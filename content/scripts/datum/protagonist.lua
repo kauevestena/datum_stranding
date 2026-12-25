@@ -43,12 +43,14 @@ local worn = nil         -- the body last put on, for the log
 local off = 0            -- seconds the chosen body has been off
 local SETTLE = 0.25      -- off this long before it goes back on
 
-local function text(props)
+-- `events`: a label over a box takes the box's clicks too, since the engine
+-- gives a click to the topmost widget alone.
+local function text(props, events)
   props.textColor = props.textColor or WHITE
   props.textSize = props.textSize or 20
   props.textShadow = true
   props.textShadowColor = SHADOW
-  return { type = ui.TYPE.Text, props = props }
+  return { type = ui.TYPE.Text, props = props, events = events }
 end
 
 local function close()
@@ -73,13 +75,14 @@ local function layout()
   }
   for i, id in ipairs(OPTIONS) do
     local x = PAD + (i - 1) * (BOX_W + PAD)
+    local click = { mouseClick = async:callback(function() choose(id) end) }
     content[#content + 1] = {
       type = ui.TYPE.Image,
       props = { resource = white, position = util.vector2(x, PAD + 60), size = util.vector2(BOX_W, BOX_H), color = BOX },
-      events = { mouseClick = async:callback(function() choose(id) end) },
+      events = click,
     }
-    content[#content + 1] = text { text = L('protagonist.' .. id), textSize = 22,
-      position = util.vector2(x + BOX_W / 2, PAD + 60 + BOX_H / 2), anchor = util.vector2(0.5, 0.5) }
+    content[#content + 1] = text({ text = L('protagonist.' .. id), textSize = 22,
+      position = util.vector2(x + BOX_W / 2, PAD + 60 + BOX_H / 2), anchor = util.vector2(0.5, 0.5) }, click)
   end
   return {
     layer = 'Windows',

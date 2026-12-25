@@ -113,6 +113,7 @@ local function journal() return interfaces.DatumJournal.view() end
 -- C2.3b: the base mark to pick when the register's window opens, with its
 -- number key as a player would (nil: close it unchosen, as Esc would), and
 -- what the window showed.
+local protagonistAt, protagonistClicked = nil, false
 local pickBase, choiceSeen, choiceShot = nil, nil, false
 local videoClosed = false   -- C3.4: the watchpost's video closed after its end
 local videoEndAt, videoShot = nil, false
@@ -756,7 +757,16 @@ local function onFrame()
     choiceSeen = choiceSeen or bv
     if not choiceShot then choiceShot = true shot('choice') end
     for i, id in ipairs(bv.ids) do
-      if id == pickBase then print('DATUM_KEY ' .. i) pickBase = nil end
+      if id == pickBase then
+        -- The quarry's by its number; the others by a click on the row's
+        -- words, where a player clicks (basechoice.lua's window, 720 lines).
+        if id == 'B32' then
+          print('DATUM_KEY ' .. i)
+        else
+          print(('DATUM_CLICK 360 %d'):format((720 - (160 + #bv.ids * 74)) / 2 + 110 + (i - 1) * 74))
+        end
+        pickBase = nil
+      end
     end
   end
   -- The debrief (after the report, or reopened by the load) is closed; the
@@ -773,7 +783,19 @@ local function onFrame()
   end
   local P = interfaces.DatumProtagonist
   local v = P and P.view()
-  if v and v.open then P.choose('masc') end
+  -- Picked by a click on the first surveyor's name; through the interface
+  -- after 6 s without an answer, which the probe's caller reports.
+  if v and v.open then
+    if not protagonistAt then
+      protagonistAt = core.getRealTime()
+    elseif not protagonistClicked and core.getRealTime() - protagonistAt > 1.0 then
+      protagonistClicked = true
+      print('DATUM_CLICK 460 350')
+    elseif core.getRealTime() - protagonistAt > 7.0 and not v.pending then
+      print('DATUM_CP protagonist-forced')
+      P.choose('masc')
+    end
+  end
   local jv = interfaces.DatumJournal and interfaces.DatumJournal.view()
   if jv and jv.panel and panels[#panels] ~= jv.panel then panels[#panels + 1] = jv.panel end
   if jv and jv.open then

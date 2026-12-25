@@ -22,6 +22,7 @@ local Campaign = require('domain.campaign')
 local ENU = require('scripts.datum.enu')
 local Current = require('scripts.datum.current')
 local B = require('scripts.datum.basement_layout')
+local RESUME = require('scripts.datum.resume')
 
 local camp = nil
 local sent = false
@@ -31,8 +32,8 @@ local function player() return world.players[1] end
 local function ensure()
   if camp then return camp end
   local def = I.DatumMission and I.DatumMission.definition()
-  camp = Campaign.new({ startMissionId = def and def.missionId or Current.DEFAULT })
-  print(('DATUM_CAMPAIGN new start=%s'):format(Campaign.current(camp).id))
+  camp = Campaign.new({ startMissionId = def and def.missionId or Current.DEFAULT, resume = RESUME })
+  print(('DATUM_CAMPAIGN new start=%s%s'):format(Campaign.current(camp).id, RESUME and ' resumed' or ''))
   return camp
 end
 

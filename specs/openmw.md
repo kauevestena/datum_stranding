@@ -1555,6 +1555,16 @@ Until now only Relay Valley had been played on Hard and Survival; the other nine
 
 The dodge depends on the frame rate at the low end. A run of dodges against one Hard creature, whose wind-up is 0.6 s, was unhurt in 14 of 14 at about 55 frames a second, the blow landing over a metre short, and in 11 of 12 at about 15. With three probes at once on software rendering, about 7 frames a second, a whole dodge lasts three or four frames and roughly half were hit. So on Hard and Survival the probe may try five blows to dodge one unhurt.
 
+## M6.10 The playtest package (25 December 2026)
+
+Every mission is checked by probes, which cannot say whether it is any good. `tools/package.sh --playtest` builds the package for the people who can.
+
+- **Starting anywhere.** `./playtest.sh N` is `play.sh` with one more data directory, `data/playtest/N`, that replaces `scripts/datum/start.lua` with mission N and `scripts/datum/resume.lua` with `true`. A new game then begins at mission N in a campaign taken up there (`Campaign.new { startMissionId, resume = true }`): the earlier visits' lore and the earlier theory panels are in the journal, and every report goes home to the basement and on to the next mission. Unlike the standalone slice, it is the campaign. The missions passed over have no report on record. A save made this way loads under `play.sh` too, since the record is in the save.
+- **What to judge.** `PLAYTEST.txt` (`tools/PLAYTEST.txt`, stamped with the build's date and commit) lists the questions a machine cannot answer, by mission, with a 20-minute and a one-hour path, and what to keep when something breaks.
+- **A click on the words.** Trying the package by hand found a fault that no probe had seen: in the Surveyor's window a click on the name did nothing, only one on the box around it. The engine gives a click to the topmost widget alone, and the label lay over the box. The base-mark window was the same, with the words over most of each row. The labels now carry the box's click. The campaign probe picks the Surveyor and three of its four base marks with clicks on the words, and fails if the name does not answer.
+- **On CI.** The `package` job builds with `--playtest`, so the archive it keeps for 14 days is the playtest build. `tools/check_playtest.sh` then starts each of the ten missions from it in a fresh profile, and requires the campaign taken up there and its entry checkpoint saved.
+- **Not covered here.** The launcher's check stops at each mission's first checkpoint. That a campaign taken up at mission 5 goes home and on to mission 6 is checked in the domain (`tests/campaign_spec.lua`), and the way from mission to mission by the campaign probe, which begins at mission 1.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

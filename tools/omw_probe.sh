@@ -676,6 +676,8 @@ if [ "$campaign" = 1 ]; then
   else
     grep -q "DATUM_CP done ok=true load=false " "$log" || { echo "CAMPAIGN NOT COMPLETED"; exit 1; }
     grep -q "DATUM_CHECKPOINT autosave checkpoint=BASEMENT ok=true" "$log" || { echo "BASEMENT NOT SAVED"; exit 1; }
+    # A click on the words picks, as a click beside them does (M6.10).
+    if grep -q "DATUM_CP protagonist-forced" "$log"; then echo "A CLICK ON THE SURVEYOR'S NAME DID NOTHING"; exit 1; fi
   fi
   exit 0
 fi
