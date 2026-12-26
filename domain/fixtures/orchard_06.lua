@@ -298,6 +298,15 @@ return {
       }},
   },
   ["missionId"] = "orchard-06",
+  ["outsider"] = {
+    ["callRadiusM"] = 15,
+    ["id"] = "DALVA",
+    ["leavesBeyondM"] = 40,
+    ["loreId"] = "DALVA",
+    ["pages"] = 4,
+    ["positionM"] = {116, -69, 3.2},
+    ["reachM"] = 2.5,
+  },
   ["points"] = {{
       ["coverClass"] = 0,
       ["id"] = "G01",

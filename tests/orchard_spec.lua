@@ -283,7 +283,7 @@ describe("mission 6's texts (spoilers, OR09)", function()
       return key == "basechoice.place.gate" or key == "basechoice.place.windmill"
     end
     return key:match("%.orchard%.") or key:match("^story%.clue%.K6%d%.") or key:match("^story%.truth%.S6%d%.")
-      or key:match("^lore%.OUTSIDERS%.")
+      or key:match("^lore%.OUTSIDERS%.") or key:match("^lore%.DALVA%.") or key:match("^story%.outsider%.DALVA%.")
   end
 
   it("has every text in both languages, naming neither the Surveyor nor explaining the Waking or sunlight", function()
@@ -302,8 +302,9 @@ describe("mission 6's texts (spoilers, OR09)", function()
         end
       end
       -- name, briefing, closing, report title, truth line, 2 places, 4 clue
-      -- keys, 9 truth-site keys, 2 lore keys, 2 briefing lines on the drive
-      assert.are.equal(24, seen, lang .. " mission 6 keys")
+      -- keys, 9 truth-site keys, 2 lore keys, 2 briefing lines on the drive;
+      -- Dalva's 8 lines, her 2 lore keys and her debrief line (C6.5)
+      assert.are.equal(35, seen, lang .. " mission 6 keys")
     end
   end)
 
@@ -412,5 +413,157 @@ describe("the truths in the engine's journal (C4.3b)", function()
     for _, lang in ipairs({ "en", "pt_BR" }) do
       assert.are.equal(want[lang], strings(lang)["journal.truths"], lang)
     end
+  end)
+end)
+
+describe("the outsider (C6.5, OR11, OR12)", function()
+  local Ou = require("domain.outsider")
+  local def, O
+  before_each(function() def = orchard() O = def.outsider end)
+  local function at(d) return { O.positionM[1] - d, O.positionM[2], O.positionM[3] } end
+  local n = 0
+  local function do_(state, action, X, ctx)
+    n = n + 1
+    local c = { X = X or at(1) }
+    for k, v in pairs(ctx or {}) do c[k] = v end
+    return M.command(state, def, { missionId = def.missionId, epoch = state.epoch, id = "talk" .. n, action = action,
+                                   targetId = O.id }, c)
+  end
+  local function talked(state)
+    assert.is_true(do_(state, "TALK").ok)
+    assert.is_true(do_(state, "TALK_ENDED").ok)
+  end
+
+  it("is there only in mission 6", function()
+    assert.are.same({ called = false, open = false, talked = false, gone = false }, M.new(def).outsider)
+    for _, m in ipairs(C.MISSIONS) do
+      if m.id ~= "orchard-06" then
+        assert.is_nil(M.new(require("domain.fixtures." .. m.fixture)).outsider, m.id)
+      end
+    end
+  end)
+
+  it("stands by G04, clear of every mark, so that E by her is hers alone", function()
+    assert.is_true(S.distH(O.positionM, H.point(def, "G04").markM) <= O.callRadiusM)
+    local state = H.surveying(def)
+    local action, id = M.surveyAction(state, def, at(O.reachM - 0.1))
+    assert.are.same({ "TALK", "DALVA" }, { action, id })
+    assert.is_nil((M.surveyAction(state, def, at(O.reachM + 0.1))))
+    assert.are.equal("OBSERVE", (M.surveyAction(state, def, H.point(def, "G04").markM)))
+  end)
+
+  it("calls once within 15 m, on any complete survey", function()
+    local state = H.surveying(def)
+    assert.is_nil(H.hasEvent(H.run(state, def, 0.5, 10, { X = at(O.callRadiusM + 1) }), "OUTSIDER_CALLED"))
+    local e = H.hasEvent(H.run(state, def, 0.5, 10, { X = H.point(def, "G04").markM }), "OUTSIDER_CALLED")
+    assert.are.same({ "story.outsider.DALVA.call", {} }, { HUD.eventMessage(e) })
+    assert.is_nil(H.hasEvent(H.run(state, def, 0.5, 10, { X = at(5) }), "OUTSIDER_CALLED"))
+    assert.is_true(complete(def).outsider.called)
+  end)
+
+  it("opens her talk on E, which can be left and started again, and then says one short line", function()
+    local state = H.surveying(def)
+    assert.are.equal("NO_TARGET", do_(state, "TALK", at(O.reachM + 0.5)).reason)
+    assert.is_true(do_(state, "TALK_ENDED").ignored, "no talk is open")
+    local r = do_(state, "TALK")
+    assert.is_true(r.ok)
+    assert.is_truthy(H.hasEvent(r.events, "TALK_STARTED"))
+    assert.is_truthy(H.hasEvent(do_(state, "TALK_LEFT").events, "TALK_LEFT"))
+    assert.is_false(state.outsider.talked)
+    talked(state)
+    assert.is_true(state.outsider.talked)
+    local e = H.hasEvent(do_(state, "TALK").events, "OUTSIDER_AGAIN")
+    assert.are.same({ "story.outsider.DALVA.again", {} }, { HUD.eventMessage(e) })
+    assert.is_false(state.outsider.open)
+    assert.are.equal(4, #Ou.pageKeys(def))
+  end)
+
+  it("only warns while a creature is after the Surveyor", function()
+    local state = H.surveying(def)
+    local e = H.hasEvent(do_(state, "TALK", nil, { pursued = true }).events, "OUTSIDER_WARNED")
+    assert.are.same({ "story.outsider.DALVA.warning", {} }, { HUD.eventMessage(e) })
+    assert.is_false(state.outsider.open)
+  end)
+
+  it("leaves once they have spoken and the Surveyor is more than 40 m away, never before", function()
+    local state = H.surveying(def)
+    H.run(state, def, 0.5, 4, { X = at(O.leavesBeyondM + 10) })
+    assert.is_false(state.outsider.gone)
+    talked(state)
+    H.run(state, def, 0.5, 4, { X = at(O.leavesBeyondM - 1) })
+    assert.is_false(state.outsider.gone)
+    assert.is_truthy(H.hasEvent(H.run(state, def, 0.5, 4, { X = at(O.leavesBeyondM + 1) }), "OUTSIDER_LEFT"))
+    assert.is_nil((M.surveyAction(state, def, at(1))))
+    assert.are.equal("NO_TARGET", do_(state, "TALK").reason)
+  end)
+
+  it("keeps a finished talk over a restore and a load; an open one ends", function()
+    local state = H.surveying(def)
+    do_(state, "TALK")
+    M.update(state, def, { dt = 0.1, X = def.checkpointSpawnM, incapacitated = true })
+    assert.are.same({ false, false, true }, { state.outsider.open, state.outsider.talked, state.outsider.called })
+    talked(state)
+    M.update(state, def, { dt = 0.1, X = def.checkpointSpawnM, incapacitated = true })
+    assert.is_true(state.outsider.talked)
+    assert.is_true(M.load(def, M.save(state)).outsider.talked)
+    -- A save from before her.
+    local old = M.save(H.surveying(def))
+    old.outsider = nil
+    assert.is_false(M.load(def, old).outsider.talked)
+  end)
+
+  it("adds her line after the mission's last one and her lore, and nothing when they did not speak", function()
+    for _, spoke in ipairs({ false, true }) do
+      local state = H.surveying(def)
+      if spoke then talked(state) end
+      for _, p in ipairs(def.points) do assert.is_true(H.observe(state, def, p.id).ok) end
+      assert.is_true(do_(state, "SUBMIT", def.base.markM).ok)
+      assert.are.same({ id = "DALVA", talked = spoke, loreId = "DALVA" }, state.report.outsider)
+      local right = D.view(state.report, def, "masc", entry().texts).right
+      local last = {}
+      for _, l in ipairs(right) do last[#last + 1] = l.key end
+      assert.are.equal(spoke and "report.orchard.outsider" or "report.orchard.truth", last[#last])
+      if spoke then assert.are.equal("report.orchard.truth", last[#last - 1]) end
+      local camp = C.new({ startMissionId = "orchard-06" })
+      assert.is_true(C.deliver(camp, state).ok)
+      assert.are.same(spoke and { "OUTSIDERS", "DALVA" } or { "OUTSIDERS" }, camp.lore)
+      assert.are.same(spoke and { "DALVA" } or {}, C.outsidersMet(C.load(C.save(camp))))
+    end
+  end)
+
+  it("has a page in Kauê's account, after the raid, only if they spoke (DV09)", function()
+    local camp = C.new({ startMissionId = "divide-10", resume = true })
+    assert.are.equal(8, #C.accountKeys(camp, "divide-10", 7))
+    camp.completed = { { missionId = "orchard-06", report = { outsider = { id = "DALVA", talked = true } } } }
+    local keys = C.accountKeys(camp, "divide-10", 7)
+    assert.are.equal(9, #keys)
+    assert.are.same({ "story.divide.account.5", "story.divide.account.outsider.DALVA", "story.divide.account.6" },
+      { keys[5], keys[6], keys[7] })
+    camp.completed[1].report.outsider.talked = false
+    assert.are.equal(8, #C.accountKeys(camp, "divide-10", 7))
+  end)
+
+  it("says nothing of her end before mission 10", function()
+    for _, lang in ipairs({ "en", "pt_BR" }) do
+      for key, value in pairs(strings(lang)) do
+        if value:find("Dalva", 1, true) then
+          assert.is_truthy(({ ["report.orchard.outsider"] = true, ["lore.DALVA.title"] = true, ["lore.DALVA.text"] = true,
+            ["story.outsider.DALVA.speaker"] = true, ["story.outsider.DALVA.1"] = true,
+            ["story.divide.account.outsider.DALVA"] = true })[key], lang .. " " .. key)
+        end
+      end
+    end
+  end)
+
+  it("is refused by the validation within reach of a mark, or out of every mark's hearing", function()
+    local near = orchard()
+    near.outsider.positionM = { 113, -60, 3 }
+    invalid(near, "outsider.positionM: within reach of a survey mark")
+    local far = orchard()
+    far.outsider.positionM = { 60, 0, 1 }
+    invalid(far, "outsider.positionM: farther than outsider.callRadiusM")
+    local lore = orchard()
+    lore.outsider.loreId = nil
+    invalid(lore, "outsider.loreId: required")
   end)
 end)

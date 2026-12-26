@@ -681,6 +681,15 @@
       "rearmDistanceM": 3.0
     }
   },
+  "outsider": {
+    "id": "DALVA",
+    "positionM": [116, -69, 3.2],
+    "callRadiusM": 15,
+    "reachM": 2.5,
+    "leavesBeyondM": 40,
+    "pages": 4,
+    "loreId": "DALVA"
+  },
   "truths": {
     "kind": "outsiders",
     "sightRadiusM": 30,

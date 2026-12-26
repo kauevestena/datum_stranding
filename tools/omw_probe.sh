@@ -646,7 +646,7 @@ fi
 if [ "$divide" = 1 ]; then
   # C5.8b: mission 10 on Medium, the crest and the duel up to his fall (DV02 to DV08);
   # C5.8c: his account, the last frame, the credits and the title screen (DV09).
-  grep "DATUM_DV \|DATUM_DIVIDE \|DATUM_ACCOUNT \|DATUM_ENDING " "$log" || true
+  grep "DATUM_DV \|DATUM_DIVIDE \|DATUM_TALK \|DATUM_ENDING " "$log" || true
   grep -q "DATUM_DV done ok=true level=${m1level:-medium} " "$log" || { echo "MISSION PROBE FAILED: divide-10"; exit 1; }
   exit 0
 fi

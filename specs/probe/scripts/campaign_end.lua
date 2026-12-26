@@ -60,7 +60,7 @@ local function shot(name) print('DATUM_SHOT ce-' .. name) end
 local function dist(a, b) return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) end
 local function near(a, b, tol) return a ~= nil and b ~= nil and dist(a, b) <= tol end
 local function camp() return (report or {}).campaign or {} end
-local function account() return interfaces.DatumAccount.view() end
+local function account() return interfaces.DatumTalk.view() end
 local function ending() return interfaces.DatumEnding.view() end
 local function mode() return interfaces.UI.getMode() end
 local function kaueAt() return duel and duel.kaue and duel.kaue.at end
@@ -179,11 +179,11 @@ local function divideSteps()
           and a.text == L(a.key, { gender = 'masc' }), ('drive=%s key=%s'):format(tostring(drive), tostring(a.key)))
         shot('drive-page')
       else
-        interfaces.DatumAccount.next()
+        interfaces.DatumTalk.next()
       end
     end, function() return account().ready end)
     -- The capture first; the page is turned in the next step.
-    if k == D.accountPages then add(1.0, nil, function() interfaces.DatumAccount.next() end) end
+    if k == D.accountPages then add(1.0, nil, function() interfaces.DatumTalk.next() end) end
   end
   add(4.0, nil, function()
     check('finale', events.KAUE_DIED ~= nil and events.FINALE ~= nil and not account().open,
@@ -245,7 +245,7 @@ local function onFrame()
   end
   local e = interfaces.DatumEnding and ending()
   if e and e.stage then stagesSeen[e.stage] = true end
-  if interfaces.DatumAccount and account().open then accountSeen = true end
+  if interfaces.DatumTalk and account().open then accountSeen = true end
 end
 
 local last = nil

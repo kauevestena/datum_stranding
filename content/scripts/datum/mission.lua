@@ -76,6 +76,7 @@ local M = require('domain.mission')
 local HUD = require('domain.hud')
 local T = require('domain.teaching')
 local Tr = require('domain.truths')
+local Ou = require('domain.outsider')
 local Rs = require('domain.rescue')
 local Sp = require('domain.spoof')
 local Current = require('scripts.datum.current')
@@ -438,6 +439,31 @@ local function duelEvents(events)
   end
 end
 
+-- C6.5: the outsider of mission 6 (domain/outsider.lua): her figure hears
+-- of her events (scripts/datum/outsider.lua), and her talk opens its window.
+local function outsiderEvents(events)
+  if not (state and state.outsider) then return end
+  for _, e in ipairs(events) do
+    if e.outsiderId then
+      print(('DATUM_OUTSIDER event=%s id=%s'):format(e.type, e.outsiderId))
+      if e.type == 'TALK_STARTED' and world.players[1] then
+        world.players[1]:sendEvent('DatumTalk', { kind = 'outsider', keys = Ou.pageKeys(def), canLeave = true,
+          speakerKey = ('story.outsider.%s.speaker'):format(e.outsiderId) })
+      end
+    end
+  end
+  if I.DatumOutsider then I.DatumOutsider.events(def, events) end
+end
+-- Whether a creature is after the Surveyor now.
+local AFTER = { pursue = true, attack = true }
+local function pursued()
+  if not I.DatumEncounter then return false end
+  for id, ant in pairs(I.DatumEncounter.ants()) do
+    if AFTER[I.DatumEncounter.mode(id)] and ant:isValid() and not types.Actor.isDead(ant) then return true end
+  end
+  return false
+end
+
 -- C5.10: the spoof and the filter (domain/spoof.lua), missions 5 and 10, for
 -- the probes. The solution check's window (scripts/datum/check.lua, C5.11)
 -- is asked for while the check is open, once per opening and per load, and
@@ -461,7 +487,7 @@ local function spoofEvents(events)
 end
 
 -- C5.8c: the account's window while the Surveyor kneels by Kauê and it is
--- not over (scripts/datum/account.lua), and the game's end once it is
+-- not over (scripts/datum/talk.lua), and the game's end once it is
 -- (scripts/datum/ending.lua): each asked for once per load. Both pause the
 -- game, so this runs whatever the frame's time.
 local accountSent, finaleSent = false, false
@@ -471,7 +497,7 @@ local function sendEnding(player)
     accountSent = true
     -- With the page on what the Surveyor did with the drive (C6.4).
     local keys = I.DatumCampaign.accountKeys(state.missionId, def.duel.accountPages)
-    player:sendEvent('DatumAccount', { keys = keys })
+    player:sendEvent('DatumTalk', { kind = 'account', speakerKey = 'story.divide.account.speaker', keys = keys })
     print(('DATUM_DIVIDE account asked pages=%d'):format(#keys))
   end
   if state.phase == 'FINALE' and not finaleSent then
@@ -563,6 +589,8 @@ local function onUpdate(dt)
   sendRaidTargets(breach)
   duelEvents(events)
   spoofEvents(events)
+  outsiderEvents(events)
+  if I.DatumOutsider then I.DatumOutsider.sync(def, state.outsider) end
   if I.DatumDivide then I.DatumDivide.sync(def, state.duel, state.difficulty, dt) end
   if restoredNow and state.difficulty == 'survival' then printTraps('restore') end
   -- After the report there is no checkpoint to return to (M5): the player
@@ -588,12 +616,13 @@ function command(e)
     { missionId = state.missionId, epoch = state.epoch, id = commandId, action = e.action, targetId = e.targetId,
       at = e.at, t = e.t },
     { X = V.enuOf(player, def), weaponDrawn = weaponDrawn(player), running = isRunning(player), dodging = dodging,
-      breach = breachPositions(), kaue = kaueAt() })
+      breach = breachPositions(), kaue = kaueAt(), pursued = state.outsider ~= nil and pursued() })
   print(('DATUM_MISSION command=%s ok=%s reason=%s'):format(e.action, tostring(result.ok), tostring(result.reason)))
   publish(player, result.events)
   rescueEvents(result.events)
   duelEvents(result.events)
   spoofEvents(result.events)
+  outsiderEvents(result.events)
   noteTeaching(e.action, result)
   syncStation()
   player:sendEvent('DatumCommandResult', { action = e.action, ok = result.ok, reason = result.reason,
@@ -796,9 +825,14 @@ return {
       print(('DATUM_DIVIDE hit tool=%s ok=%s strikes=%d broken=%s wounds=%s down=%s'):format(tostring(e.tool),
         tostring(result and result.ok), du.strikes, tostring(du.broken), tostring(du.wounds), tostring(du.down)))
     end,
-    -- C5.8c: the account's last page closed (scripts/datum/account.lua):
-    -- Kauê dies and the mission is over.
-    DatumAccountEnded = function()
+    -- The talk window closed (scripts/datum/talk.lua). C6.5: the outsider's,
+    -- after its last page or left before. C5.8c: the account's: Kauê dies
+    -- and the mission is over.
+    DatumTalkEnded = function(t)
+      if t.kind == 'outsider' then
+        command({ action = t.finished and 'TALK_ENDED' or 'TALK_LEFT' })
+        return
+      end
       if not (state and state.duel) then return end
       local result = command({ action = 'ACCOUNT_ENDED' })
       for _, e in ipairs(result and result.events or {}) do print('DATUM_DIVIDE event=' .. e.type) end
