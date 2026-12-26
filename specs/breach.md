@@ -92,9 +92,9 @@ The caps on creatures and people hold the frame rate that [N03](acceptance.md) a
 
 - Each group runs for the hall by itself: there is no door to open and nobody to escort. The hall's doors hold.
 - A creature goes for whoever is nearest, a person or the Surveyor. Hitting it, or coming within 6 m of it, turns it on the Surveyor. That is how they protect people: by drawing the creatures off.
-- A person whom a creature reaches is killed, and the Surveyor sees it happen, many times over (the owner's direction, [Q36](open-questions.md#decided)). The creature strikes and the person falls and does not get up.
+- A person whom a creature reaches is killed, and the Surveyor sees it happen, many times over (the owner's direction, [Q36](open-questions.md#decided)). The creature strikes, the person bleeds, falls and does not get up. Blood stays on the ground and on the sheets until the mission ends.
 - **Some are out of reach on every level.** Three groups, nine people, come out of the houses nearest the gap in the first half minute, in plain sight from R03 and too far to help. So nobody plays this mission without seeing people die.
-- **What is not shown** (a working limit, which the owner may move): blood, wounds or torn bodies on people, and a child being killed. Children are among those who reach the hall.
+- **No child is killed**, on screen or off it (the owner's rule). Every child reaches the hall. The blood is the adults'. Torn bodies are left to the creatures: on people the game shows blood and not dismemberment (a working limit).
 - **There is no count to reach.** The mission is lost only if the Surveyor is brought down; the restore is the latest checkpoint's. Not everyone can be saved on any level, and nothing tells the player that they failed for it.
 - Afterwards the lane is not cleared away. The lost lie under sheets beside it, a few people kneel by them, and there is no music until the report is filed.
 
@@ -212,7 +212,7 @@ Unless a row says otherwise, run its check on Medium.
 | BR10 · Spoilers | Nothing more than this mission's revelations is told. | No mission 9 text names the Surveyor, the father or a soldier, or tells of the morning raid, in either language. Kauê is named only in the post's line, the Surveyor's last line and the lore entry. |
 | BR11 · Three minutes (C6.8) | Accept R03 and stay alive. | The lamps out and no refuge; the bar and the time left; creatures and people within the level's caps the whole time; a box fills the pack to 24 rounds every time it is used, with one within 20 m all along the lane; the first-aid kits; no more than 180 s from the fall to the charged beacon. BR05 and BR06 no longer apply. |
 | BR12 · The beacon (C6.8) | Reach it and light it. | Refused before it is charged; interrupted by a hit; then the light, the soldiers within 10 s and no creature left within about 40 s; the lamps back; R04 and R05 refused before that and GOOD after it. |
-| BR13 · Who reached the hall (C6.8) | File the report. | The same count in the debrief as in the hall, over a restore from `BEACON` and a load in the middle of the attack; no failure for people killed. The rage's lines once each, at the first, eighth and fifteenth killed in sight; at least nine killed on any level. Both languages. |
+| BR13 · Who reached the hall (C6.8) | File the report. | The same count in the debrief as in the hall, over a restore from `BEACON` and a load in the middle of the attack; no failure for people killed. The rage's lines once each, at the first, eighth and fifteenth killed in sight; at least nine killed on any level, all of them adults; blood on them and on the ground, and none on a child. Both languages. |
 | BR14 · The frame rate (C6.8) | Play the attack on Survival on the reference machine. | N03's frame rate, measured by the owner's run. |
 
 ## Delivery

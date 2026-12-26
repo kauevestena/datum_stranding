@@ -1061,7 +1061,7 @@
       [
         "names",
         "Friendship and the two names",
-        "<p>He trusted Kauê with two secrets protected by the White Dover naming rule: his own given name and his son’s name. Luan grew up believing that only he and his parents knew the latter. That is why hearing Kauê say “Luan” in the finale takes him by surprise.</p><p>An earlier White Dover attack that formed part of the genocide against the outsiders ended the friendship. Luan’s father participated as a soldier. The two men never saw each other again, and Kauê remained bitter about what happened.</p>"
+        "<p>He trusted Kauê with two secrets protected by the White Dover naming rule: his own given name and his son’s name. Luan grew up believing that only he and his parents knew the latter. That is why hearing Kauê say “Luan” in the finale takes him by surprise.</p><p>An earlier White Dover attack that formed part of the genocide against the outsiders ended the friendship. Luan’s father participated as a soldier. The two men never saw each other again, and Kauê remained bitter about what happened, though he never stopped thinking of him as his best friend.</p><p>This friendship is the main part of <a href='final-confrontation.html'>the finale</a>. As he dies, Kauê tells Luan about his father before he tells anything else.</p>"
       ],
       [
         "home",
@@ -1334,7 +1334,7 @@
       [
         "rescue",
         "The attack",
-        "<p>Mutants pour in without a pause, the hall’s lamps go dark and people run for shelter. The Surveyor has to survive for three minutes while an emergency beacon charges, drawing the creatures away from the people, and then light it. Ammunition boxes stand all over the quarter, so bullets never run short. White Dover soldiers answer the light, kill the rest of the mutants, and the fence can be repaired.</p><p>Many people are killed on the way to the hall, in the Surveyor’s sight, and each death adds to the rage. By this point Luan is exhausted by the conflict and by the White Dovers’ contradictions. Watching them die turns that exhaustion into rage at Kauê. The attack is specified and not yet in the game, where the Surveyor still brings six households to the hall one door at a time.</p>"
+        "<p>Mutants pour in without a pause, the hall’s lamps go dark and people run for shelter. The Surveyor has to survive for three minutes while an emergency beacon charges, drawing the creatures away from the people, and then light it. Ammunition boxes stand all over the quarter, so bullets never run short. White Dover soldiers answer the light, kill the rest of the mutants, and the fence can be repaired.</p><p>Many adults are killed on the way to the hall, in the Surveyor’s sight, and there is blood on the lane. No child is killed. Each death adds to the rage. By this point Luan is exhausted by the conflict and by the White Dovers’ contradictions. Watching them die turns that exhaustion into rage at Kauê. The attack is specified and not yet in the game, where the Surveyor still brings six households to the hall one door at a time.</p>"
       ],
       [
         "knowledge",
@@ -1373,12 +1373,12 @@
   "final-confrontation": {
     "title": "Final confrontation",
     "category": "Campaign events",
-    "intro": "<p>Mission 10, the final mission, starts while the Surveyor is working. Kauê first corrupts and then cuts off the Surveyor’s positioning. The mission ends the conflict between Luan and Kauê and reveals both Luan’s given name and his father’s role in the genocide.</p>",
+    "intro": "<p>Mission 10, the final mission, starts while the Surveyor is working. Kauê first corrupts and then cuts off the Surveyor’s positioning. At its heart is the friendship between Kauê and Luan’s father, which Kauê tells as he dies. The mission also reveals Luan’s given name and his father’s role in the genocide.</p>",
     "sections": [
       [
         "place",
         "The divide",
-        "<p>The working setting is the divide, the bare grass ridge between the White Dovers’ land and the outsiders’ valley, on the morning after the breach. The White Dovers send the Surveyor to mark the crest’s corners for an outer line from its survey pillar. No creature comes onto the ridge in the early sun. Halfway through the job, the Surveyor’s positioning is spoofed and then jammed, and Kauê walks up alone from the valley.</p>"
+        "<p>The setting is the divide, the bare grass ridge between the White Dovers’ land and the outsiders’ valley, on the morning after the breach. The White Dovers send the Surveyor to mark the crest’s corners for an outer line from its survey pillar. No creature comes onto the ridge in the early sun. Halfway through the job, the Surveyor’s positioning is spoofed and then jammed, and Kauê walks up alone from the valley.</p>"
       ],
       [
         "signal",
@@ -1388,7 +1388,7 @@
       [
         "combat",
         "Defeat Kauê",
-        "<p>Luan is enraged by the breach and tries to kill him. The English objective reads “Defeat Kauê”, and the Brazilian Portuguese objective reads <span lang='pt-BR'>“Derrote o Kauê”</span>. The player has a pistol and facão while the survey solution updates automatically. Kauê’s shield stops bullets, and he never shoots back. Luan breaks the shield with the facão and fatally wounds him. Breaking it also ends the jam.</p>"
+        "<p>Luan is enraged by the breach and tries to kill him. The English objective reads “Defeat Kauê”, and the Brazilian Portuguese objective reads <span lang='pt-BR'>“Derrote o Kauê”</span>. The player has a pistol and facão while the survey solution updates automatically. Kauê’s shield stops bullets, and he never shoots back. He charges with it to knock Luan down, and turns its jammer on Luan’s pack to disorient them. Luan breaks the shield with the facão, which also ends the jam. From then on Kauê does not fight back. The final blow leaves him fatally wounded, with time to tell his story before he dies.</p><p>In the game today the fight is shorter: Kauê holds his ground and only bashes up close. The charges and the bursts of the jam are specified and not yet built.</p>"
       ],
       [
         "name",
