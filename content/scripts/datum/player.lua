@@ -102,8 +102,12 @@ end
 
 local function enu() return V.enuOf(self, def) end
 
+-- C6.8: the hall's lamps are out during the attack of mission 9: no refuge
+-- (scripts/datum/mission.lua says when, DatumDark).
+local dark = false
+
 local function protected()
-  return M.isProtected(def, enu())
+  return not dark and M.isProtected(def, enu())
 end
 
 local function noise(kind)
@@ -353,6 +357,30 @@ end
 -- A checkpoint restore (scripts/datum/mission.lua has moved the player and
 -- reset the kit): full health, the weapon stowed, the restored rounds back in
 -- the pistol if it is still equipped.
+-- The rounds in the pack go back in the pistol if it is in hand and empty.
+local function loadPistol()
+  local eq = types.Actor.getEquipment(self)
+  local SLOT = types.Actor.EQUIPMENT_SLOT
+  local round = types.Actor.inventory(self):find('ds_pistol_round')
+  if round and eq[SLOT.CarriedRight] and eq[SLOT.CarriedRight].recordId == 'ds_pistol' and not eq[SLOT.Ammunition] then
+    eq[SLOT.Ammunition] = round
+    types.Actor.setEquipment(self, eq)
+    return true
+  end
+  return false
+end
+
+-- C6.8: an ammunition box or a first-aid kit (domain/attack.lua): the rounds
+-- are in the pack a frame or two later.
+local refill = 0
+local function refilled(e)
+  refill = 1.0
+  if e.health and not incapacitated then
+    local health = types.Actor.stats.dynamic.health(self)
+    health.current = math.min(health.base, health.current + e.health)
+  end
+end
+
 local function restored()
   incapacitated = false
   if snared > 0 then
@@ -362,13 +390,7 @@ local function restored()
   local health = types.Actor.stats.dynamic.health(self)
   health.current = health.base
   types.Actor.setStance(self, types.Actor.STANCE.Nothing)
-  local eq = types.Actor.getEquipment(self)
-  local SLOT = types.Actor.EQUIPMENT_SLOT
-  local round = types.Actor.inventory(self):find('ds_pistol_round')
-  if round and eq[SLOT.CarriedRight] and eq[SLOT.CarriedRight].recordId == 'ds_pistol' and not eq[SLOT.Ammunition] then
-    eq[SLOT.Ammunition] = round
-    types.Actor.setEquipment(self, eq)
-  end
+  loadPistol()
 end
 
 return {
@@ -377,6 +399,8 @@ return {
     -- A checkpoint autosave: only a menu script can write it (scripts/datum/menu.lua).
     DatumAutosave = function(e) types.Player.sendMenuEvent(self, 'DatumAutosave', e) end,
     DatumRestored = restored,
+    DatumRefill = refilled,
+    DatumDark = function(e) dark = e.dark == true end,
     DatumSnared = snare,
     -- The slice has no rest (specs/controls-and-hud.md): the rest key and a
     -- bed alike close at once, before any hour passes.
@@ -408,6 +432,7 @@ return {
       reportSpawnSight(dt)
       reportTrapSight(dt)
       updateSnare(dt)
+      if refill > 0 then refill = loadPistol() and 0 or refill - dt end
     end,
   },
 }

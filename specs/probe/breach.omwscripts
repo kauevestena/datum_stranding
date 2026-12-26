@@ -1,3 +1,4 @@
 PLAYER: scripts/breach.lua
 GLOBAL: scripts/mission1_global.lua
 GLOBAL: scripts/breach_global.lua
+MENU: scripts/breach_menu.lua

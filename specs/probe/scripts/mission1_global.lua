@@ -258,6 +258,11 @@ return {
   eventHandlers = {
     DatumM1Teleport = teleport, DatumM1Ask = report, DatumM1Lure = lure, DatumM1Hit = hit,
     DatumM1Activate = activate,
+    -- C6.8 (--campaign): the breach's beacon this many seconds from charged.
+    DatumProbeAttackClock = function(e)
+      local at = I.DatumMission.state().attack
+      if at and at.started and not at.charged then at.clock = I.DatumMission.definition().attack.surviveSeconds - e.left end
+    end,
     DatumCreatureMode = function(e)
       if modes[e.id] ~= e.mode then
         local pl = player()

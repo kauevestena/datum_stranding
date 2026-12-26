@@ -13,11 +13,12 @@
 --                from the player, ignoring damage and noise on the way
 --   search       wait at the last known position for the level's search
 --                time, then patrol again from the nearest node
---   raid         (C5.4, a creature of the breach, specs/breach.md) walk to
---                the door the rescue names (sense.target), or to the
---                Surveyor when it names none; over the bridge and through
---                the gap, never across the ravine (C.breachWay). It has no
---                patrol: a search ends in a raid again.
+--   raid         (a creature of the attack, specs/breach.md) run at the
+--                person the attack names (sense.target), or at the Surveyor
+--                when it names none; over the bridge and through the gap,
+--                never across the ravine (C.breachWay). With someone to go
+--                for, only a blow or the Surveyor within drawM turns it on
+--                them. It has no patrol: a search ends in a raid again.
 --
 -- A pursuer that loses sight runs on to the last position it saw the player
 -- at before it searches, so a line of sight that flickers over uneven ground
@@ -190,21 +191,21 @@ end
 
 -- A creature of the breach (C5.4): no patrol, raiding from the start.
 function C.newRaider(def, raiderId)
-  assert(def.rescue, "a raider needs a rescue section")
+  assert(def.attack, "a raider needs an attack section")
   return { raiderId = raiderId, mode = "raid", timer = 0 }
 end
 
 -- The way a creature of the breach takes to goal from X (C5.4): the quarter
 -- lies west of the fence, the ravine east of it, crossed only by the bridge
--- (rescue.bridgeM: its far end, then the end at the gap). Inside, or with
+-- (attack.bridgeM: its far end, then the end at the gap). Inside, or with
 -- goal on its own side, it walks straight; otherwise to the next stop: the
 -- far end, the bridge's end at the gap, a point just inside the gap.
--- Stateless: the stop follows from where it stands. Without a rescue, goal.
+-- Stateless: the stop follows from where it stands. Without an attack, goal.
 C.GAP_IN_M = 2.0     -- the stop inside the gap, this far west of the fence
 C.ON_BRIDGE_M = 0.6  -- off the bridge's line by less than this is on it; farther off it
                      -- goes back to the end at the gap first, or it would walk off the deck's edge
 function C.breachWay(def, X, goal)
-  local r = def.rescue
+  local r = def.attack
   if not r then return goal end
   local fenceE = math.min(def.layout.fenceEN[1][1], def.layout.fenceEN[#def.layout.fenceEN][1])
   local far, near = r.bridgeM[1], r.bridgeM[2]
@@ -332,8 +333,9 @@ end
 --               (needed only when a retreat may start)
 --   noise       position of a noise heard this step, or nil
 --   hurt        the creature took damage from the player this step
---   target      a raider's goal (C5.4): the door the rescue names, or nil
+--   target      a raider's goal: where the person nearest to it is, or nil
 --               for the Surveyor
+--   busy        a raider is on someone: it stands
 -- dt: seconds since the last step.
 -- Returns the command for the adapter:
 --   goal        where to walk (nil: stand still)
@@ -382,6 +384,10 @@ function C.step(def, level, st, sense, dt)
   -- Reactions shared by the calm modes: a seen reachable player, damage from
   -- an unprotected player, a noise.
   local calm = st.mode == "patrol" or st.mode == "investigate" or st.mode == "search" or st.mode == "raid"
+  if st.mode == "raid" and sense.hurt ~= true and (sense.busy or (sense.target and Pl
+      and S.distH(X, Pl) > def.attack.creatures.drawM)) then
+    calm = false
+  end
   if calm and aware and reachable then
     startPursuit(st, Pl)
     cmd.sighted = true
@@ -390,6 +396,17 @@ function C.step(def, level, st, sense, dt)
     -- Noises made inside the refuge are ignored.
     enter(st, "investigate")
     st.noiseAt = C.clampToEdge(def, level, sense.noise)
+  end
+
+  -- A creature of the attack goes for whoever is nearest: after the Surveyor,
+  -- it turns back to a person nearer than they are, unless they stand within
+  -- drawM of it or have hit it in the last grudgeSeconds.
+  if st.raiderId then
+    st.grudge = sense.hurt and def.attack.creatures.grudgeSeconds or math.max(0, (st.grudge or 0) - dt)
+    if (st.mode == "pursue" or st.mode == "search" or st.mode == "investigate") and sense.target and st.grudge <= 0
+        and not (Pl and S.distH(X, Pl) <= def.attack.creatures.drawM) then
+      enter(st, "raid")
+    end
   end
 
   if st.mode == "pursue" then
@@ -481,10 +498,12 @@ function C.step(def, level, st, sense, dt)
   end
 
   if st.mode == "raid" then
-    -- Its door, else the Surveyor (where it can reach them: the refuge's
-    -- edge when they are protected).
-    local goal = sense.target or (Pl and C.clampToEdge(def, level, Pl)) or nil
-    if goal and S.distH(X, goal) > C.ARRIVE_M then cmd.goal = route(def, level, X, goal) end
+    -- The one it goes for, else the Surveyor (where it can reach them: the
+    -- refuge's edge when they are protected).
+    local goal = not sense.busy and (sense.target or (Pl and C.clampToEdge(def, level, Pl))) or nil
+    if goal and S.distH(X, goal) > C.ARRIVE_M then
+      cmd.goal, cmd.speed = route(def, level, X, goal), def.attack.creatures.raidMps
+    end
     return cmd
   end
 
@@ -504,8 +523,8 @@ end
 -- none. Returns the cue for this step's command, or nil.
 C.CUES = { ["winged-mutant"] = "RATTLE" }
 
-function C.cue(def, patrolId, cmd)
-  local cue = C.CUES[P.species(def, patrolId)]
+function C.cue(def, patrolId, cmd, species)
+  local cue = C.CUES[species or P.species(def, patrolId)]
   if cue and (cmd.sighted or cmd.windup) then return cue end
   return nil
 end

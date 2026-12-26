@@ -67,7 +67,7 @@ C.MISSIONS = {
               checkpointKeys = { ENTRY = "save.checkpoint.breach.ENTRY",
                                  ACTIVE_BASE = "save.checkpoint.breach.ACTIVE_BASE",
                                  BREACH = "save.checkpoint.breach.BREACH",
-                                 HALF = "save.checkpoint.breach.HALF" } } },
+                                 BEACON = "save.checkpoint.breach.BEACON" } } },
   -- C5.5: the final mission (specs/divide.md). It files no report: it ends
   -- with Kauê's last account and the game's last frame (endKey). Built and
   -- handed over after the breach since C5.9; its ENDED checkpoint is the

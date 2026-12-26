@@ -56,7 +56,7 @@ function Mu.new() return { hold = 0, edge = 0 } end
 -- The cue now, or nil for silence. facts:
 --   finale    the game's end; basement: between missions
 --   duel      mission 10's record (domain/duel.lua), or nil
---   rescue    mission 9's record (domain/rescue.lua), or nil
+--   attack    mission 9's record (domain/attack.lua), or nil; reported: its report is filed
 --   hunted    a creature is after the Surveyor
 --   restored  a checkpoint was restored since the last step
 --   refuge    they stand in the refuge
@@ -76,8 +76,11 @@ local function moment(ms, facts, dt)
     if du.came then return "kaue" end
     if du.jamStarted then return nil end    -- the jam takes the music with the satellites
   end
-  local rs = facts.rescue
-  if rs and rs.started and not rs.ended then return "breach" end
+  local at = facts.attack
+  if at and at.started then
+    if not at.ended then return "breach" end
+    if not facts.reported then return nil end   -- the dead lie by the lane: quiet until the report
+  end
   if ms.hold > 0 then return "pursuit" end
   local place = facts.refuge and "refuge" or "field"
   local other = place == "refuge" and "field" or "refuge"

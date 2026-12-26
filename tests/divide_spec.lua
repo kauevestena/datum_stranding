@@ -54,7 +54,7 @@ describe("mission 10 definition", function()
     assert.is_true(M.isProtected(def, def.base.markM))
     assert.are.equal("6", def.defaultSunLevel, "a morning on open grass")
     assert.is_nil(def.story)
-    assert.is_nil(def.rescue)
+    assert.is_nil(def.attack)
   end)
 
   it("grades its golden cases from B101 and reduces D01 from the register", function()
@@ -155,8 +155,8 @@ describe("mission 10's duel", function()
   it("refuses a broken duel", function()
     local d = divide(); d.duel.kind = "fight"
     assert.is_truthy(errorsOf(d):find("duel.kind: unknown duel fight", 1, true))
-    d = divide(); d.rescue = require("domain.fixtures.breach_09").rescue
-    assert.is_truthy(errorsOf(d):find("one of story, rescue or duel", 1, true))
+    d = divide(); d.attack = require("domain.fixtures.breach_09").attack
+    assert.is_truthy(errorsOf(d):find("one of story, attack or duel", 1, true))
     d = divide(); d.duel.afterPointIds = { "D09" }
     assert.is_truthy(errorsOf(d):find("duel.afterPointIds[1]: unknown point D09", 1, true))
     d = divide(); d.duel.entryM = { 10, 0, 0 }

@@ -108,12 +108,61 @@ def rattle():
     return wav_mono(out)
 
 
+# C6.8: the attack's bell and the soldiers' rifles (specs/breach.md#the-attack).
+# The bell carries over the whole quarter; the shots to about 100 m.
+BELL_RECORD, BELL_RANGE, BELL_SECONDS = "ds_alarm_bell", (40, 255), 1.6
+SHOT_RECORD, SHOT_RANGE, SHOT_SECONDS = "ds_soldier_shot", (30, 160), 0.9
+BELL_HZ = 523.0
+BELL_PARTIALS = ((0.5, 0.35, 1.4), (1.0, 0.8, 1.1), (1.19, 0.5, 0.8), (1.51, 0.35, 0.6), (2.0, 0.45, 0.45), (2.74, 0.25, 0.25),
+                 (3.76, 0.15, 0.15))     # times the note, loudness, seconds to die away
+
+
+def bell():
+    """One stroke of a hand-swung iron bell, hard and a little cracked."""
+    n = int(RATE * BELL_SECONDS)
+    raw = noise(n, seed=6801)
+    out = []
+    for i in range(n):
+        t = i / RATE
+        s = sum(a * math.exp(-t / d) * math.sin(2 * math.pi * BELL_HZ * k * t) for k, a, d in BELL_PARTIALS)
+        s = 0.23 * s * min(1.0, (BELL_SECONDS - t) / 0.2) + 0.25 * raw[i] * math.exp(-t / 0.006)
+        s += 0.05 * math.exp(-t / 0.5) * math.sin(2 * math.pi * 1371.0 * t) * (1.0 if math.sin(2 * math.pi * 61.0 * t) > 0 else 0.2)
+        out.append(max(-32767, min(32767, round(32767 * s))))
+    return wav_mono(out)
+
+
+def shot():
+    """A rifle down the street: the crack, the low thump under it and its
+    echo off the houses."""
+    n = int(RATE * SHOT_SECONDS)
+    raw = noise(n, seed=6802)
+    out, low, dry = [], 0.0, []
+    for i in range(n):
+        t = i / RATE
+        low += 0.10 * (raw[i] - low)
+        dry.append(0.75 * raw[i] * math.exp(-t / 0.018) + 1.5 * low * math.exp(-t / 0.09)
+                   + 0.45 * math.sin(2 * math.pi * (95.0 - 60.0 * t) * t) * math.exp(-t / 0.07))
+    a, b = int(0.13 * RATE), int(0.24 * RATE)
+    y = 0.0
+    for i in range(n):
+        echo = (0.30 * dry[i - a] if i >= a else 0.0) + (0.18 * dry[i - b] if i >= b else 0.0)
+        y += 0.25 * (echo - y)
+        s = 0.8 * (dry[i] + y) * min(1.0, (n - i) / (0.1 * RATE))
+        out.append(max(-32767, min(32767, round(32767 * s))))
+    return wav_mono(out)
+
+
 def sounds():
     out = {sound_path(f"hunch_{k}"): hiss(k) for k in range(HUNCH_DIRECTIONS)}
     out[sound_path("wing_rattle")] = rattle()
+    out[sound_path("alarm_bell")] = bell()
+    out[sound_path("soldier_shot")] = shot()
     return out
 
 
 def records(esm3):
-    """The rattle's sound record, for core.sound.playSound3d."""
-    return [esm3.soun(RATTLE_RECORD, "datum/wing_rattle.wav", 255, *RATTLE_RANGE)]
+    """The rattle's, the bell's and the shot's sound records, for
+    core.sound.playSound3d."""
+    return [esm3.soun(RATTLE_RECORD, "datum/wing_rattle.wav", 255, *RATTLE_RANGE),
+            esm3.soun(BELL_RECORD, "datum/alarm_bell.wav", 255, *BELL_RANGE),
+            esm3.soun(SHOT_RECORD, "datum/soldier_shot.wav", 255, *SHOT_RANGE)]

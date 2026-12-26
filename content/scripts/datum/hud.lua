@@ -178,6 +178,7 @@ end
 
 local message = { key = nil, args = nil, left = 0 }
 local progress = nil
+local dark = false          -- the refuge gives no protection now (domain/attack.lua)
 local panel = { rtk = nil, pendingKey = nil, pendingArgs = nil }
 local hunch = { shown = nil, radius = 1, cues = 0 }   -- the lit trap the mission shows (DatumHudHunch)
 local shown = true   -- F11 hides and shows the slice's HUD
@@ -284,7 +285,7 @@ end
 -- What the regions show now, as plain strings: for the probe and the draw.
 local function view()
   local health = types.Actor.stats.dynamic.health(self)
-  local state = HUD.protection(def, enu())
+  local state = HUD.protection(def, enu(), dark)
   local weaponKey, weaponArgs, roundsKey, roundsArgs = HUD.weapon(drawnTool(),
     types.Actor.inventory(self):countOf(ROUND))
   local v = {
@@ -293,7 +294,7 @@ local function view()
     health = health.current, healthBase = health.base,
     message = message.left > 0 and message.key and lineText(message.key, message.args) or '',
     messageKey = message.left > 0 and message.key or nil,
-    pending = panel.pendingKey and L(panel.pendingKey, panel.pendingArgs) or '',
+    pendingKey = panel.pendingKey, pending = panel.pendingKey and L(panel.pendingKey, panel.pendingArgs) or '',
     weapon = L(weaponKey, weaponArgs), weaponKey = weaponKey, rounds = L(roundsKey, roundsArgs),
     blocked = blocked and L(blocked.key, blocked.args or {}) or nil,
   }
@@ -312,7 +313,10 @@ local function view()
   if progress then
     local shown = HUD.shownSeconds(progress.t, progress.total)
     v.progressKind = progress.kind
-    v.progressText = L(progress.key, { t = shown, total = progress.total, point = progress.point })
+    -- The breach's beacon says the time left, as minutes and seconds.
+    local left = progress.left or 0
+    v.progressText = L(progress.key, { t = shown, total = progress.total, point = progress.point,
+      min = tostring(math.floor(left / 60)), sec = ('%02d'):format(left % 60) })
     v.progressFraction = math.min(1, progress.t / progress.total)
   end
   return v
@@ -461,6 +465,8 @@ return {
     DatumHudProgress = function(e) progress = e.bar end,
     DatumHudPanel = function(e) panel = e end,
     DatumHudMessage = function(e) show(e.key, e.args or {}) end,
+    -- The refuge's lamps are out (mission 9's attack), or back.
+    DatumDark = function(e) dark = e.dark == true end,
     DatumBlocked = function(e) blocked = { key = e.key, args = e.args } end,
     DatumHudHunch = function(e)
       hunch.shown, hunch.radius = e.shown, e.radius or hunch.radius

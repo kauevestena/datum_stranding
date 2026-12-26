@@ -37,8 +37,9 @@ jobs:
   # One job per locale: each full probe takes about nine minutes of wall time.
   probe:
     runs-on: ubuntu-24.04
-    # C5.9: the campaign's end adds about five minutes to a run of about 40.
-    timeout-minutes: 60
+    # C5.9: the campaign's end adds about five minutes to a run of about 40, and
+    # C6.8 the beacon and the soldiers another two.
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
@@ -97,13 +98,13 @@ jobs:
       # seventh time with the station's records. About 11 minutes now, so the
       # limit is 1200 s (C4.5b). Then the old boundary from B82 with its
       # contradictions (C4.7b), home an eighth time with the old lines; then
-      # the breach from B91 on Easy, its households saved and its gap
-      # measured (C5.4b), home a ninth time with the breach's lore, and the
+      # the breach from B91 on Easy, its beacon lit and its gap measured
+      # (C5.4b, C6.8), home a ninth time with the breach's lore, and the
       # divide handed over at the register (C5.9).
       - name: The campaign from a new game to the basement (C1.5)
         run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out campaign-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 600 --campaign
       - name: The basement save loaded again (C1.5)
-        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out campaign-load-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 1200 --campaign --load campaign-${{ matrix.locale }}/data/openmw/saves
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out campaign-load-${{ matrix.locale }} --locale ${{ matrix.locale }} --display xvfb --seconds 1500 --campaign --load campaign-${{ matrix.locale }}/data/openmw/saves
       # C5.9: the loaded run ends at the ninth visit with the divide handed
       # over and a basement save. From it the stairs start the divide on the
       # campaign's level; Kauê is brought down, his account read, and the
@@ -224,10 +225,10 @@ jobs:
   # C4.7b: mission 8, the old boundary, from each of its two marks, its
   # contradictions seen at the fence's corners (BD03 to BD06, BD08), and on
   # Medium from B81 with W81 and A81 (BD07).
-  # C5.4a: mission 9, the breach, from B91 on Medium: the fall and its props,
-  # the creatures over the bridge and through the gap, the doors, the
-  # checkpoints and the rescue's failure, its end and the gap's marks (BR02
-  # to BR09).
+  # C5.4a, C6.8: mission 9, the breach, from B91 on Medium: the fall and its
+  # props, the three minutes, the people and the creatures, the checkpoints
+  # and a load in the middle, the beacon, the soldiers, the quiet after and
+  # the gap's marks (BR02 to BR13).
   # C5.8b: mission 10, the divide, from B101 on Medium: the crest, Kauê's
   # coming, the jam, his lines and hold, the bash and a dodge, the shield's
   # break, the KAUE and SHIELD restores and his fall (DV02 to DV08); C5.8c:
@@ -391,7 +392,7 @@ jobs:
           fi
           echo "$TEMPLATE_SHA256  example-suite/game_template/data/template.omwgame" | sha256sum -c -
       - name: The ${{ matrix.mission }} from ${{ matrix.base }} on ${{ matrix.level }} (${{ matrix.locale }})
-        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out ${{ matrix.mission }}-${{ matrix.base }}-${{ matrix.level }} --locale ${{ matrix.locale }} --display xvfb --seconds ${{ matrix.level == 'survival' && 840 || 420 }} --${{ matrix.mission }} ${{ matrix.base }} --level ${{ matrix.level }}
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out ${{ matrix.mission }}-${{ matrix.base }}-${{ matrix.level }} --locale ${{ matrix.locale }} --display xvfb --seconds ${{ (matrix.level == 'survival' || matrix.mission == 'breach') && 900 || 420 }} --${{ matrix.mission }} ${{ matrix.base }} --level ${{ matrix.level }}
       - name: Keep the log
         if: always()
         uses: actions/upload-artifact@v4

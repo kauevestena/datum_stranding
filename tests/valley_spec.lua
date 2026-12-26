@@ -254,9 +254,9 @@ describe("the basement and the new game (C1.5)", function()
       n = n + 1
       assert.is_true(V.toEngine(a.enu, br9)[3] > 0, a.id .. " above the water")
     end
-    -- tools/gen_breach.py anchors() lists the same 29.
-    assert.are.equal(29, n)
-    for _, id in ipairs({ "B91", "R01", "R05", "H91", "H96", "fallenPost", "bridge1", "bridge2",
+    -- tools/gen_breach.py anchors() lists the same 46.
+    assert.are.equal(46, n)
+    for _, id in ipairs({ "B91", "R01", "R05", "H90", "H96", "X01", "X12", "beacon", "fallenPost", "bridge1", "bridge2",
                           "spawnNode3", "retreat2", "pathM.3", "laneM.4" }) do
       assert.is_not_nil(seen[id], id)
     end

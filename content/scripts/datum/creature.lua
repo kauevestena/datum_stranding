@@ -6,10 +6,11 @@
 -- carries the answer out: walks with AI Travel packages, raises its Speed
 -- while it pursues, plays the attack and sends the Hit.
 --
--- C5.4: a creature of the breach comes with { raiderId } instead of a patrol
--- (C.newRaider): it raids the door the mission coordinator names
--- (DatumRaidTarget), or the Surveyor when it names none. Its id stands where
--- a patrol's would in the events it sends.
+-- C6.8: a creature of the attack comes with { raiderId, species } instead of
+-- a patrol (C.newRaider): it goes for the person scripts/datum/attack.lua
+-- names (DatumRaidTarget), or the Surveyor when it names none, and no refuge
+-- stops it: the hall's lamps are out. Its id stands where a patrol's would in
+-- the events it sends.
 --
 -- The engine runs creatures at their walk speed whether they walk or run
 -- (M0a.2e), so the Speed attribute sets each mode's speed:
@@ -22,6 +23,7 @@ local types = require('openmw.types')
 local util = require('openmw.util')
 local I = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
+local At = require('domain.attack')
 local C = require('domain.creature')
 local M = require('domain.mission')
 local V = require('scripts.datum.valley')
@@ -44,8 +46,11 @@ local issued = nil          -- the goal of the active Travel package (ENU)
 local retreatHidden = nil   -- whether the chosen retreat node was hidden from the player
 local reportPending = false -- report the mode once after a load or a spawn
 local goneSent = false      -- a dismissed ant told the director it is out of sight
-local raiderId = nil        -- C5.4: a creature of the breach's id
-local target = nil          -- C5.4: the door it raids (ENU), or nil for the Surveyor
+local raiderId = nil        -- C6.8: a creature of the attack's id
+local species = nil         -- its species
+local target = nil          -- whom it goes for (ENU), or nil for the Surveyor
+local busy, slowed = false, nil   -- on someone; the beacon is lit: its speed's share
+local rules = nil           -- the definition as it sees it (domain/attack.lua darkDef)
 
 local function enu(p) return V.toEnu({ p.x, p.y, p.z }, def) end
 local function engine(x) local p = V.toEngine(x, def) return util.vector3(p[1], p[2], p[3]) end
@@ -105,11 +110,18 @@ local function standStill()
   end
 end
 
-local function attack()
+-- The definition its rules run on: no refuge for a creature of the attack.
+local function lawOf()
+  if not raiderId then return def end
+  rules = rules or At.darkDef(def)
+  return rules
+end
+
+local function attack(seconds)
   standStill()
   local start = anim.getTextKeyTime(self, 'attack1: start') or 0
   local hit = anim.getTextKeyTime(self, 'attack1: hit')
-  local windup = def.encounter.difficulties[level].windupSeconds
+  local windup = seconds or def.encounter.difficulties[level].windupSeconds
   local speed = hit and (hit - start) / windup or 1
   I.AnimationController.playBlendedAnimation('attack1', {
     startKey = 'start', stopKey = 'stop', priority = anim.PRIORITY.Scripted, speed = speed, autoDisable = true,
@@ -165,7 +177,8 @@ local function onUpdate(dt)
     clear = lineClear(self.position + util.vector3(0, 0, EYE_M * U),
       player.position + util.vector3(0, 0, PLAYER_EYE_M * U))
   end
-  local protected = Pl ~= nil and M.isProtected(def, Pl)
+  local law = lawOf()
+  local protected = Pl ~= nil and M.isProtected(law, Pl)
   local hidden = nil
   if protected and (st.mode == 'pursue' or st.mode == 'attack') then
     -- A retreat starts now: which retreat nodes can the player see?
@@ -176,9 +189,9 @@ local function onUpdate(dt)
     end
   end
   local before = st.mode
-  local cmd = C.step(def, level, st, {
+  local cmd = C.step(law, level, st, {
     X = X, heading = math.deg(self.rotation:getYaw()), player = Pl, clear = clear,
-    protected = protected, hidden = hidden, hurt = hurt, noise = heard, target = target,
+    protected = protected, hidden = hidden, hurt = hurt, noise = heard, target = target, busy = busy,
   }, dt)
   hurt, heard = false, nil
   if st.mode == 'retreat' and before ~= 'retreat' then retreatHidden = hidden and hidden[st.retreat] == true end
@@ -189,12 +202,12 @@ local function onUpdate(dt)
   if cmd.windup then
     attack()
   elseif cmd.goal then
-    walkTo(cmd.goal, cmd.speed)
+    walkTo(cmd.goal, cmd.speed * (slowed or 1))
   else
     standStill()
   end
   if cmd.strike and player then strike(player) end
-  cue(C.cue(def, patrolId, cmd), cmd.windup)
+  cue(C.cue(def, patrolId, cmd, species), cmd.windup)
   if st.mode ~= before then
     report()
   end
@@ -214,7 +227,7 @@ I.Combat.addOnHitHandler(function(attack)
   local a = attack.attacker
   if not (a and types.Player.objectIsInstance(a)) then return end
   attack.successful = false
-  if st and st.mode == 'retreat' and M.isProtected(def, enu(a.position)) then return false end
+  if st and st.mode == 'retreat' and M.isProtected(lawOf(), enu(a.position)) then return false end
   local tool = attack.ammo == 'ds_pistol_round' and 'ds_pistol' or (attack.weapon and attack.weapon.recordId)
   local damage = tool and TOOL_DAMAGE[tool]
   if not damage then return false end
@@ -235,10 +248,11 @@ return {
   engineHandlers = {
     onInit = function(data)
       def = Current.fromSave(data)
-      raiderId = data.raiderId
+      raiderId, species, rules = data.raiderId, data.species, nil
       patrolId = data.patrolId or raiderId
       st = raiderId and C.newRaider(def, raiderId) or C.new(def, patrolId, data.node)
       applyLevel(data.level)
+      if data.health then Actor.stats.dynamic.health(self).current = data.health end
       setSpeed(def.encounter.creatureCommon.patrolMps)
       -- An ant added by a level change tells the director and the probes it
       -- is on patrol, as a loaded one does (M4b.4: the route probe plans only
@@ -247,12 +261,13 @@ return {
     end,
     onUpdate = onUpdate,
     onSave = function() return { st = st, level = level, patrolId = patrolId, missionId = def.missionId,
-      baseId = def.chosenBaseId, raiderId = raiderId, target = target } end,
+      baseId = def.chosenBaseId, raiderId = raiderId, species = species, target = target, busy = busy, slowed = slowed } end,
     onLoad = function(data)
       if not data then return end
       def = Current.fromSave(data)
       st, level, patrolId = data.st, data.level, data.patrolId
-      raiderId, target = data.raiderId, data.target
+      raiderId, species, target, rules = data.raiderId, data.species, data.target, nil
+      busy, slowed = data.busy == true, data.slowed
       reportPending = true   -- the director restarts with every ant on patrol
     end,
   },
@@ -267,8 +282,13 @@ return {
       report()
     end,
     DatumNoise = function(e) heard = e.at end,
-    -- C5.4: the door this creature of the breach raids now (nil: the Surveyor).
-    DatumRaidTarget = function(e) target = e.target end,
+    -- C6.8: whom this creature of the attack goes for now (nil: the Surveyor),
+    -- whether it is on someone, and how much the beacon's light slows it.
+    DatumRaidTarget = function(e) target, busy, slowed = e.target, e.busy == true, e.slowed end,
+    -- It has hold of someone: the blow, landing when the domain says.
+    DatumRaidStrike = function(e) if not Actor.isDead(self) then busy = true attack(e.seconds) end end,
+    -- A soldier's shot.
+    DatumShotDown = function() Actor.stats.dynamic.health(self).current = 0 end,
     -- Back to patrol from node `node` (the encounter moved the ant).
     DatumCreatureReset = function(e)
       if e.heal then

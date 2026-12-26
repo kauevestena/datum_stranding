@@ -43,8 +43,8 @@ return {
       local cue = Mu.step(ms, {
         finale = state.phase == 'FINALE' or (camp and camp.stage == 'ENDED') or false,
         basement = camp and camp.stage == 'BASEMENT' or false,
-        duel = state.duel, rescue = state.rescue, restored = restored,
-        hunted = hunted(), refuge = M.isProtected(def, V.toEnu({ p.x, p.y, p.z }, def)),
+        duel = state.duel, attack = state.attack, reported = state.phase == 'REPORT', restored = restored,
+        hunted = hunted(), refuge = M.protects(state, def, V.toEnu({ p.x, p.y, p.z }, def)),
       }, dt) or 'none'
       if cue == sent then return end
       sent = cue

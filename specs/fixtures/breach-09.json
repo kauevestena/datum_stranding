@@ -316,49 +316,49 @@
         "traps": 0,
         "teachingPrompts": true,
         "sunTolerance": "5",
-        "creatureHealth": 50,
-        "hitDamage": 20,
+        "creatureHealth": 25,
+        "hitDamage": 15,
         "sightM": 25,
         "pursueMps": 3.5,
         "windupSeconds": 1.0,
         "recoverySeconds": 1.8,
-        "searchSeconds": 8
+        "searchSeconds": 1
       },
       "medium": {
         "creatures": 0,
         "traps": 0,
         "sunTolerance": "5",
         "creatureHealth": 50,
-        "hitDamage": 25,
+        "hitDamage": 20,
         "sightM": 25,
         "pursueMps": 4.0,
         "windupSeconds": 0.8,
         "recoverySeconds": 1.5,
-        "searchSeconds": 8
+        "searchSeconds": 1
       },
       "hard": {
         "creatures": 0,
         "traps": 0,
         "sunTolerance": "6",
-        "creatureHealth": 100,
-        "hitDamage": 34,
+        "creatureHealth": 75,
+        "hitDamage": 25,
         "sightM": 35,
         "pursueMps": 4.5,
         "windupSeconds": 0.6,
         "recoverySeconds": 1.2,
-        "searchSeconds": 12
+        "searchSeconds": 1
       },
       "survival": {
         "creatures": 0,
         "traps": 0,
         "sunTolerance": "6",
-        "creatureHealth": 100,
+        "creatureHealth": 75,
         "hitDamage": 34,
         "sightM": 35,
         "pursueMps": 4.5,
         "windupSeconds": 0.6,
         "recoverySeconds": 1.2,
-        "searchSeconds": 12
+        "searchSeconds": 1
       }
     },
     "trap": {
@@ -380,167 +380,6 @@
       "minWarnDistanceM": 1.5,
       "rearmDistanceM": 3.0
     }
-  },
-  "rescue": {
-    "kind": "breach",
-    "afterPointIds": [
-      "R01",
-      "R02",
-      "R03"
-    ],
-    "breachEndsEN": [
-      [
-        140,
-        5
-      ],
-      [
-        140,
-        15
-      ]
-    ],
-    "breachWidthM": 10,
-    "fallenPostM": [
-      141,
-      9,
-      1
-    ],
-    "sightRadiusM": 20,
-    "bridgeM": [
-      [
-        150,
-        10,
-        1
-      ],
-      [
-        142,
-        10,
-        1
-      ]
-    ],
-    "bridgeLengthM": 8,
-    "households": [
-      {
-        "id": "H91",
-        "doorM": [
-          118,
-          32,
-          0.8
-        ],
-        "people": 4
-      },
-      {
-        "id": "H92",
-        "doorM": [
-          122,
-          -22,
-          0.8
-        ],
-        "people": 3
-      },
-      {
-        "id": "H93",
-        "doorM": [
-          98,
-          58,
-          0.6
-        ],
-        "people": 2
-      },
-      {
-        "id": "H94",
-        "doorM": [
-          92,
-          -48,
-          0.6
-        ],
-        "people": 5
-      },
-      {
-        "id": "H95",
-        "doorM": [
-          70,
-          22,
-          0.4
-        ],
-        "people": 3
-      },
-      {
-        "id": "H96",
-        "doorM": [
-          64,
-          -20,
-          0.4
-        ],
-        "people": 3
-      }
-    ],
-    "saveAtLeast": 4,
-    "doorClearM": 8,
-    "reachM": 2.5,
-    "species": "mutant-ant",
-    "creatures": [
-      {
-        "id": "A91",
-        "minDifficulty": "easy",
-        "releaseSeconds": 10,
-        "houseId": "H91"
-      },
-      {
-        "id": "A92",
-        "minDifficulty": "easy",
-        "releaseSeconds": 35,
-        "houseId": "H94"
-      },
-      {
-        "id": "A93",
-        "minDifficulty": "easy",
-        "releaseSeconds": 60,
-        "houseId": "H95"
-      },
-      {
-        "id": "A94",
-        "minDifficulty": "medium",
-        "releaseSeconds": 20,
-        "houseId": "H92"
-      },
-      {
-        "id": "A95",
-        "minDifficulty": "medium",
-        "releaseSeconds": 50,
-        "houseId": "H93"
-      },
-      {
-        "id": "A96",
-        "minDifficulty": "hard",
-        "releaseSeconds": 15,
-        "houseId": "H96"
-      },
-      {
-        "id": "A97",
-        "minDifficulty": "hard",
-        "releaseSeconds": 40,
-        "houseId": "H94"
-      }
-    ],
-    "gapPointIds": [
-      "R04",
-      "R05"
-    ],
-    "checkpoints": [
-      {
-        "id": "BREACH",
-        "afterPointIds": [
-          "R01",
-          "R02",
-          "R03"
-        ]
-      },
-      {
-        "id": "HALF",
-        "afterRescued": 3
-      }
-    ],
-    "loreId": "THE_BREACH"
   },
   "goldenCases": [
     {
@@ -608,5 +447,411 @@
         20
       ]
     }
-  ]
+  ],
+  "attack": {
+    "kind": "breach",
+    "afterPointIds": [
+      "R01",
+      "R02",
+      "R03"
+    ],
+    "breachEndsEN": [
+      [
+        140,
+        5
+      ],
+      [
+        140,
+        15
+      ]
+    ],
+    "breachWidthM": 10,
+    "fallenPostM": [
+      141,
+      9,
+      1
+    ],
+    "sightRadiusM": 20,
+    "bridgeM": [
+      [
+        150,
+        10,
+        1
+      ],
+      [
+        142,
+        10,
+        1
+      ]
+    ],
+    "bridgeLengthM": 8,
+    "gapPointIds": [
+      "R04",
+      "R05"
+    ],
+    "surviveSeconds": 180,
+    "hall": {
+      "doorM": [
+        0,
+        11,
+        0
+      ],
+      "insideM": [
+        0,
+        15,
+        0
+      ],
+      "reachM": 2.0
+    },
+    "houses": [
+      {
+        "id": "H91",
+        "doorM": [
+          118,
+          32,
+          0.8
+        ]
+      },
+      {
+        "id": "H92",
+        "doorM": [
+          122,
+          -22,
+          0.8
+        ]
+      },
+      {
+        "id": "H93",
+        "doorM": [
+          98,
+          58,
+          0.6
+        ]
+      },
+      {
+        "id": "H94",
+        "doorM": [
+          92,
+          -48,
+          0.6
+        ]
+      },
+      {
+        "id": "H95",
+        "doorM": [
+          70,
+          22,
+          0.4
+        ]
+      },
+      {
+        "id": "H96",
+        "doorM": [
+          64,
+          -20,
+          0.4
+        ]
+      },
+      {
+        "id": "H97",
+        "doorM": [
+          50,
+          28,
+          0.3
+        ]
+      },
+      {
+        "id": "H98",
+        "doorM": [
+          46,
+          -30,
+          0.3
+        ]
+      },
+      {
+        "id": "H99",
+        "doorM": [
+          32,
+          18,
+          0.1
+        ]
+      },
+      {
+        "id": "H90",
+        "doorM": [
+          28,
+          -20,
+          0.1
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "G01",
+        "houseId": "H91",
+        "adults": 4,
+        "children": 0,
+        "outSeconds": 0,
+        "toGap": true
+      },
+      {
+        "id": "G02",
+        "houseId": "H92",
+        "adults": 3,
+        "children": 0,
+        "outSeconds": 0,
+        "toGap": true
+      },
+      {
+        "id": "G03",
+        "houseId": "H93",
+        "adults": 2,
+        "children": 0,
+        "outSeconds": 0,
+        "toGap": true
+      },
+      {
+        "id": "G04",
+        "houseId": "H94",
+        "adults": 3,
+        "children": 2,
+        "outSeconds": 14
+      },
+      {
+        "id": "G05",
+        "houseId": "H95",
+        "adults": 2,
+        "children": 1,
+        "outSeconds": 24
+      },
+      {
+        "id": "G06",
+        "houseId": "H96",
+        "adults": 2,
+        "children": 1,
+        "outSeconds": 36
+      },
+      {
+        "id": "G07",
+        "houseId": "H97",
+        "adults": 3,
+        "children": 2,
+        "outSeconds": 50
+      },
+      {
+        "id": "G08",
+        "houseId": "H98",
+        "adults": 3,
+        "children": 2,
+        "outSeconds": 66
+      },
+      {
+        "id": "G09",
+        "houseId": "H99",
+        "adults": 3,
+        "children": 2,
+        "outSeconds": 84
+      },
+      {
+        "id": "G10",
+        "houseId": "H90",
+        "adults": 4,
+        "children": 1,
+        "outSeconds": 104
+      }
+    ],
+    "people": {
+      "maxOutside": 12,
+      "runMps": 3.2,
+      "lookMps": 3.0,
+      "lookM": [
+        134,
+        10,
+        1
+      ],
+      "fleeM": 14,
+      "witnessM": 90
+    },
+    "creatures": {
+      "raidMps": 4.6,
+      "drawM": 6, "grudgeSeconds": 6,
+      "catchM": 2.0,
+      "strikeSeconds": 0.7,
+      "feedSeconds": 1.6,
+      "slowed": 0.45
+    },
+    "levels": {
+      "easy": {
+        "maxAlive": 5,
+        "everySeconds": 14,
+        "first": 5,
+        "wingedEvery": 0
+      },
+      "medium": {
+        "maxAlive": 8,
+        "everySeconds": 8,
+        "first": 4,
+        "wingedEvery": 3
+      },
+      "hard": {
+        "maxAlive": 10,
+        "everySeconds": 6,
+        "first": 5,
+        "wingedEvery": 3
+      },
+      "survival": {
+        "maxAlive": 12,
+        "everySeconds": 5,
+        "first": 6,
+        "wingedEvery": 3
+      }
+    },
+    "boxes": [
+      {
+        "id": "X01",
+        "positionM": [
+          5,
+          9.5,
+          0
+        ],
+        "kit": true
+      },
+      {
+        "id": "X02",
+        "positionM": [
+          20,
+          -3,
+          0
+        ]
+      },
+      {
+        "id": "X03",
+        "positionM": [
+          36,
+          4.5,
+          0.1
+        ]
+      },
+      {
+        "id": "X04",
+        "positionM": [
+          45,
+          24,
+          0.3
+        ]
+      },
+      {
+        "id": "X05",
+        "positionM": [
+          42,
+          -25,
+          0.3
+        ]
+      },
+      {
+        "id": "X06",
+        "positionM": [
+          62,
+          -2.5,
+          0.3
+        ]
+      },
+      {
+        "id": "X07",
+        "positionM": [
+          75.5,
+          6.5,
+          0.45
+        ],
+        "kit": true
+      },
+      {
+        "id": "X08",
+        "positionM": [
+          88,
+          -43,
+          0.6
+        ]
+      },
+      {
+        "id": "X09",
+        "positionM": [
+          94,
+          52,
+          0.6
+        ]
+      },
+      {
+        "id": "X10",
+        "positionM": [
+          100,
+          1,
+          0.6
+        ]
+      },
+      {
+        "id": "X11",
+        "positionM": [
+          117,
+          -18,
+          0.8
+        ],
+        "kit": true
+      },
+      {
+        "id": "X12",
+        "positionM": [
+          121,
+          27,
+          0.8
+        ]
+      }
+    ],
+    "packRounds": 24,
+    "kit": {
+      "health": 30,
+      "againSeconds": 45
+    },
+    "beacon": {
+      "positionM": [
+        84,
+        3,
+        0.5
+      ],
+      "lightSeconds": 2
+    },
+    "soldiers": {
+      "count": 6,
+      "afterSeconds": 10,
+      "fromM": [
+        24,
+        0.8,
+        0.1
+      ],
+      "mps": 3.6,
+      "rangeM": 45,
+      "shotSeconds": 1.1,
+      "clearSeconds": 30
+    },
+    "rageAt": [
+      1,
+      8,
+      15
+    ],
+    "checkpoints": [
+      {
+        "id": "BREACH",
+        "afterPointIds": [
+          "R01",
+          "R02",
+          "R03"
+        ]
+      },
+      {
+        "id": "BEACON",
+        "charged": true
+      }
+    ],
+    "loreId": "THE_BREACH"
+  }
 }

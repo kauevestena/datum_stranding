@@ -9,7 +9,7 @@ local U = require("domain.util")
 local St = require("domain.story")
 local Tr = require("domain.truths")
 local Ou = require("domain.outsider")
-local Rs = require("domain.rescue")
+local At = require("domain.attack")
 local Du = require("domain.duel")
 local Sp = require("domain.spoof")
 
@@ -53,8 +53,14 @@ function M.isProtected(def, X)
   return S.distH(X, def.clearing.centerM) <= def.clearing.radiusM
 end
 
+-- Whether the refuge holds for this mission now: not while the breach's
+-- attack has its lamps out (domain/attack.lua).
+function M.protects(state, def, X)
+  return not At.dark(state.attack) and M.isProtected(def, X)
+end
+
 -- Checkpoint snapshot: equipment, health, brush, ammunition, base and ledger
--- together, and a rescue's households (domain/rescue.lua). Clues and the
+-- together, and an attack's people (domain/attack.lua). Clues and the
 -- difficulty are deliberately outside it.
 local function snapshot(state, def, spawn)
   return {
@@ -65,7 +71,7 @@ local function snapshot(state, def, spawn)
     ammo = state.player.ammo,
     brushCleared = U.deepcopy(state.player.brushCleared),
     spawnM = U.deepcopy(spawn),
-    rescue = Rs.snapshot(state.rescue),
+    attack = At.snapshot(state.attack),
     duel = Du.snapshot(state.duel),
   }
 end
@@ -112,8 +118,8 @@ function M.new(def, opts)
     outsider = Ou.new(def),
     -- The suspicion of mission 8 (domain/suspicion.lua); nil without one.
     suspicion = Su.new(def),
-    -- The breach mission's rescue (domain/rescue.lua); nil without one.
-    rescue = Rs.new(def),
+    -- The breach mission's attack (domain/attack.lua); nil without one.
+    attack = At.new(def),
     -- The final mission's duel (domain/duel.lua); nil without one.
     duel = Du.new(def),
     -- The spoof and the anti-spoofing filter of missions 5 and 10
@@ -185,12 +191,12 @@ local function activateBase(state, def, events)
   event(events, { type = "CHECKPOINT_CREATED", checkpoint = "ACTIVE_BASE" })
 end
 
--- A special mission's own checkpoints (domain/story.lua, domain/rescue.lua,
+-- A special mission's own checkpoints (domain/story.lua, domain/attack.lua,
 -- domain/duel.lua),
 -- each made once, the moment it falls due, back in the refuge with
 -- everything so far.
 local function storyCheckpoints(state, def, events)
-  for _, part in ipairs({ { state.story, St }, { state.rescue, Rs }, { state.duel, Du } }) do
+  for _, part in ipairs({ { state.story, St }, { state.attack, At }, { state.duel, Du } }) do
     local own, rules = part[1], part[2]
     if own then
       for _, id in ipairs(rules.dueCheckpoints(def, own, state.observations)) do
@@ -290,12 +296,12 @@ function M.syncKit(state, ammo, brushCleared)
   state.player.brushCleared = copy
 end
 
--- Restore the latest checkpoint (after incapacitation, or a rescue that
--- failed). Health returns to maximum, the epoch increases, clues, the story
--- so far (domain/story.lua), the truths seen (domain/truths.lua) and
--- difficulty persist. A rescue goes back to what the checkpoint kept, until
--- it has ended (domain/rescue.lua), and the duel to what it kept, until Kauê
--- has fallen (domain/duel.lua).
+-- Restore the latest checkpoint (after incapacitation). Health returns to
+-- maximum, the epoch increases, clues, the story so far (domain/story.lua),
+-- the truths seen (domain/truths.lua) and difficulty persist. The attack
+-- goes back to what the checkpoint kept, until it is over
+-- (domain/attack.lua), and the duel to what it kept, until Kauê has fallen
+-- (domain/duel.lua).
 function M.restoreCheckpoint(state, def, events)
   events = events or {}
   local cp = state.checkpoint
@@ -312,7 +318,7 @@ function M.restoreCheckpoint(state, def, events)
   state.retries = state.retries + 1
   state.disarm = nil
   St.interrupt(def, state.story, events, "RESTORE")
-  Rs.restore(def, state.rescue, cp.rescue, events)
+  At.restore(def, state.attack, cp.attack, events)
   Du.restore(def, state.duel, cp.duel, events)
   Sp.restore(def, state.spoof, events)
   Ou.restore(state.outsider)
@@ -343,8 +349,8 @@ end
 --   indoors (true while the player is still in an interior, such as the
 --   basement before the stairs take them out: X then stands in for them at
 --   the base mark, and nothing is sighted from there; C4.7b),
---   breach (the live creatures of the breach the engine holds, id -> X;
---   domain/rescue.lua),
+--   attack (who the engine draws in the breach's attack: { people,
+--   creatures, drawn }, domain/attack.lua),
 --   kaue (Kauê's position the engine holds, or nil; domain/duel.lua).
 -- Order: incapacity, protection, interruptions, then time completions.
 -- Returns events and the passive coverage reading at X.
@@ -366,7 +372,7 @@ function M.update(state, def, input)
     return events, nil
   end
 
-  local protected = M.isProtected(def, X)
+  local protected = M.protects(state, def, X)
   if not input.indoors then
     if state.story then St.sight(def, state.story, X, events) end
     if state.truths then Tr.sight(def, state.truths, X, events) end
@@ -377,11 +383,11 @@ function M.update(state, def, input)
       if state.suspicion.raised and not had and state.phase == "RETURN" then state.phase = "SURVEY" end
     end
     if state.outsider then Ou.update(def, state.outsider, X, events) end
-    -- The breach: releases, the post, the doors reached. Too many lost
-    -- restores the latest checkpoint, as a knockout does.
-    if state.rescue and Rs.update(def, state.rescue, state.difficulty, dt, X, input.breach, events) == "FAILED" then
-      M.restoreCheckpoint(state, def, events)
-      return events, nil
+    if state.attack then
+      local a = input.attack or {}
+      At.update(def, state.attack, state.difficulty, dt, X,
+        { people = a.people, creatures = a.creatures, drawn = a.drawn, hurt = input.damaged and not protected }, events)
+      storyCheckpoints(state, def, events)
     end
   end
   -- The duel: the jam's lesson, Kauê's coming, his lines (domain/duel.lua).
@@ -469,7 +475,7 @@ function M.update(state, def, input)
         dw.elapsed = dw.elapsed + dt
         if T.isComplete(dw.elapsed, def.rover.dwellSeconds, def.timing.completionEpsilonSeconds) then
           commitObservation(state, def, events)
-          if state.rescue then Rs.afterObservation(def, state.rescue, state.observations, events) end
+          if state.attack then At.afterObservation(def, state.attack, state.observations, events) end
           if state.duel and Du.afterObservation(def, state.duel, state.observations, events) then
             Sp.start(def, state.spoof, events)
           end
@@ -572,9 +578,12 @@ function M.surveyAction(state, def, X, kaueX)
   if state.spoof and Sp.spooferAt(def, state.spoof, X) then return "FIND_SPOOFER", def.story.spoofer.id end
   -- C6.5: E by the outsider is hers: she stands clear of every mark.
   if state.outsider and Ou.at(def, state.outsider, X) then return "TALK", def.outsider.id end
-  -- C5.4: during the breach's rescue, E at a door brings its household out.
-  local door = state.rescue and Rs.doorAt(def, state.rescue, X)
-  if door then return "SAVE_HOUSEHOLD", door end
+  -- C6.8: E at the breach's beacon, and at its ammunition boxes.
+  if state.attack then
+    if At.beaconAt(def, state.attack, X) then return "LIGHT_BEACON", "BEACON" end
+    local box = At.boxAt(def, X)
+    if box then return "OPEN_BOX", box end
+  end
   local dB = S.dist3(X, def.base.markM)
   local p = targetPoint(state, def, X)
   local atBase = dB <= def.rover.targetRadiusM
@@ -593,8 +602,8 @@ function M.observeReason(state, def, ctx)
   local p = targetPoint(state, def, ctx.X)
   if not p then return "NO_TARGET" end
   if state.observations[p.id] then return "ALREADY_RECORDED", p end
-  -- The breach's gap waits for the rescue (domain/rescue.lua).
-  if state.rescue and Rs.waits(def, state.rescue, p.id) then return "RESCUE_UNFINISHED", p end
+  -- The breach's gap waits for the attack's end (domain/attack.lua).
+  if state.attack and At.waits(def, state.attack, p.id) then return "ATTACK_UNFINISHED", p end
   -- No observation while Kauê's shield jams the solution (domain/duel.lua).
   if M.jammed(state) then return "JAMMED", p end
   -- Nor while a counterfeit holds the fix (domain/spoof.lua).
@@ -670,7 +679,7 @@ local function buildReport(state, def)
     truths = Tr.summary(def, state.truths),
     outsider = Ou.summary(def, state.outsider),
     suspicion = Su.summary(def, state.suspicion, state.observations),
-    rescue = Rs.summary(def, state.rescue),
+    attack = At.summary(def, state.attack),
     spoof = Sp.summary(def, state.spoof),
   }
 end
@@ -740,8 +749,8 @@ function M.command(state, def, cmd, ctx)
     if state.story and not state.story.watched then
       return { ok = false, reason = "STORY_UNFINISHED", events = events }
     end
-    if state.rescue and not state.rescue.ended then
-      return { ok = false, reason = "RESCUE_UNFINISHED", events = events }
+    if state.attack and not state.attack.ended then
+      return { ok = false, reason = "ATTACK_UNFINISHED", events = events }
     end
     state.dwell = nil
     state.report = buildReport(state, def)
@@ -780,19 +789,23 @@ function M.command(state, def, cmd, ctx)
     local ok, reason = St.ended(def, state.story, events)
     return { ok = ok, reason = reason, ignored = not ok or nil, events = events }
 
-  elseif cmd.action == "SAVE_HOUSEHOLD" then
-    -- E at a household's door during the breach (domain/rescue.lua). ctx.breach:
-    -- the live creatures of the breach, id -> X.
-    if not state.rescue then return { ok = false, reason = "NO_TARGET", events = events } end
+  elseif cmd.action == "LIGHT_BEACON" or cmd.action == "OPEN_BOX" then
+    -- E at the breach's beacon or at one of its boxes (domain/attack.lua).
+    if not state.attack then return { ok = false, reason = "NO_TARGET", events = events } end
     if ctx.incapacitated then return { ok = false, reason = "INCAPACITATED", events = events } end
-    local ok, reason = Rs.save(def, state.rescue, cmd.targetId, X, ctx.breach, events)
-    if ok then storyCheckpoints(state, def, events) end
+    local ok, reason
+    if cmd.action == "OPEN_BOX" then
+      ok, reason = At.open(def, state.attack, cmd.targetId, X, events)
+      if ok then state.player.ammo = def.attack.packRounds end
+    else
+      ok, reason = At.light(def, state.attack, X, events)
+    end
     return { ok = ok, reason = reason, events = events }
 
   elseif cmd.action == "BREACH_DOWN" then
-    -- The engine reports a creature of the breach defeated.
-    if not state.rescue then return { ok = false, reason = "NO_TARGET", ignored = true, events = events } end
-    local ok, reason = Rs.defeat(def, state.rescue, cmd.targetId, events)
+    -- The engine reports a creature of the attack brought down.
+    if not state.attack then return { ok = false, reason = "NO_TARGET", ignored = true, events = events } end
+    local ok, reason = At.defeat(def, state.attack, cmd.targetId, events)
     return { ok = ok, reason = reason, ignored = not ok or nil, events = events }
 
   elseif cmd.action == "KAUE_HIT" then
@@ -923,7 +936,8 @@ function M.setDifficulty(state, def, level)
 end
 
 -- Manual saves are accepted only while protected.
-function M.canSave(def, X)
+function M.canSave(def, X, state)
+  if state then return M.protects(state, def, X) end
   return M.isProtected(def, X)
 end
 
@@ -955,6 +969,21 @@ function M.load(def, data)
   -- A save from before the outsider (C6.5): she has not been met.
   if state.outsider == nil then state.outsider = Ou.new(def) end
   Ou.restore(state.outsider)
+  -- A save from before the attack (C6.8): the rescue of before is not
+  -- carried on. With the strip measured the fence falls again; with the
+  -- gap's posts marked it is over.
+  if def.attack and state.attack == nil then
+    state.attack = At.new(def)
+    local old = state.rescue
+    if old and old.started then
+      At.afterObservation(def, state.attack, state.observations, {})
+      state.attack.checkpoints.BREACH = true
+      if old.ended then state.attack.ended, state.attack.sighted = true, old.sighted == true end
+    end
+    state.checkpoint.attack = At.snapshot(state.attack)
+    if state.checkpointName == "HALF" then state.checkpointName = "BREACH" end
+    state.rescue, state.checkpoint.rescue = nil, nil
+  end
   -- A save from before the old line (C6.7): the sites already seen have been
   -- thought about, and the next update raises it if the job is done.
   if state.suspicion == nil then
