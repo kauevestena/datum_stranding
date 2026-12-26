@@ -1634,6 +1634,23 @@ The Surveyor meets [Dalva](orchard.md#the-outsider) in mission 6, and Kauê name
 
 Captures: `specs/evidence/c6/dalva.jpg`.
 
+## C6.6 The records put together (26 December 2026)
+
+Mission 7 no longer says its truth. The player [puts its three records in order](station.md#putting-it-together) in the journal, and only then does the game state what they mean.
+
+- **The rules.** `domain/puzzle.lua`: the cards and the right order come from the definition (`truths.puzzle`), a full answer keeps its right cards and gives the first wrong question's hint, and nothing is counted. `SOLVE` tells the mission, which changes the records' entries, the debrief and the report already filed; `Campaign.solve` tells the campaign, which changes the lore entry. It survives a restore, a load and the delivery.
+- **The window** is one more layout of the journal's, so it pauses the game and closes as the journal does. The cards carry the lines the HUD showed when each record was seen.
+- **The mission answers at once.** The mission sends the journal its changes in its update, which stands still while the journal is open: solved, the entry still offered the records until the journal was closed. The mission now sends it with the answer.
+- **An old save** from after mission 7 counts as solved, since its player has read the conclusion.
+
+| Check | How |
+| --- | --- |
+| Rules | `tests/station_spec.lua`: the offer with two and three records, all six orders, a card taken back, a restore, a load, the delivery, an old save, the definition's faults, and no conclusion in any text before it is worked out. |
+| MS11 | `--station B71` in both languages, by keys: the line, the offer, a wrong order and its hint, a card taken back, the right order, the entry and the debrief. |
+| MS12 | `--station B72`: the debrief's open line. `--campaign --load` in both languages: the debrief and the lore entry without it, then the records put together in the basement by clicks, and the entry changed. |
+
+Captures: `specs/evidence/c6/records.jpg`.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

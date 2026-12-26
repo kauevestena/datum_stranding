@@ -49,7 +49,7 @@ local function sendCampaign(p)
   end
   local view = Campaign.basement(c)
   p:sendEvent('DatumCampaign', {
-    stage = c.stage, lore = c.lore, theory = c.theory, samples = samples,
+    stage = c.stage, lore = c.lore, solved = c.solved, theory = c.theory, samples = samples,
     -- The mission's opening message with what it remembers of a choice.
     missionId = Campaign.current(c).id, briefingKeys = Campaign.briefingKeys(c, Campaign.current(c).id),
     commission = view and { nameKey = view.nextNameKey, briefingKeys = view.nextBriefingKeys, reason = view.reason } or nil,
@@ -271,6 +271,15 @@ return {
     DatumDecide = function(e)
       local p = player()
       if p then decide(p, e.choiceId, e.option) end
+    end,
+    -- C6.6: records put in the right order in the journal: the lore entry of
+    -- a mission already delivered says what they mean from now on.
+    DatumPuzzleSolved = function(e)
+      local p = player()
+      if not p then return end
+      local r = Campaign.solve(ensure(), e.loreId, e.order)
+      print(('DATUM_CAMPAIGN solve ok=%s reason=%s lore=%s'):format(tostring(r.ok), tostring(r.reason), tostring(e.loreId)))
+      if r.ok then sendCampaign(p) end
     end,
     -- The player's script: the debrief has been read and closed.
     DatumDebriefClosed = function()

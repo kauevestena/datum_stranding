@@ -179,10 +179,12 @@ describe("the monitor station's two base marks", function()
       local pl = state.report.planning
       assert.are.same({ "unchosen", other.id, case.baseId }, { pl.status, pl.baseId, pl.chosenBaseId })
       assert.are.same({ "S71", "S72", "S73" }, Tr.seenIds(run, state.truths), case.baseId)
-      assert.are.same({ seen = 3, total = 3, all = true, loreId = "STATION_RECORDS" }, state.report.truths)
+      assert.are.same({ seen = 3, total = 3, all = true, loreId = "STATION_RECORDS", puzzle = true, solved = false },
+        state.report.truths)
       local v = D.view(state.report, run, "masc", campaign.texts)
       assert.are.equal("report.station.title", v.title.key)
-      assert.are.equal("report.station.truth", v.right[#v.right].key)
+      -- C6.6: what they mean is not said until the player has worked it out.
+      assert.are.equal("report.station.open", v.right[#v.right].key)
     end
   end)
 end)
@@ -273,6 +275,7 @@ describe("mission 7's texts (spoilers, MS10)", function()
       return key == "basechoice.place.lowergate" or key == "basechoice.place.pillar"
     end
     return key:match("%.station%.") or key:match("^story%.clue%.K7%d%.") or key:match("^story%.truth%.S7%d%.")
+      or key:match("^story%.puzzle%.")
       or key:match("^lore%.STATION_RECORDS%.")
   end
 
@@ -291,16 +294,170 @@ describe("mission 7's texts (spoilers, MS10)", function()
         end
       end
       -- name, briefing, closing, report title, truth line, 2 places, 4 clue
-      -- keys, 9 record keys, 2 lore keys
-      assert.are.equal(22, seen, lang .. " mission 7 keys")
+      -- keys, 9 record keys, 3 lore keys, the open truth line, the puzzle's 11
+      assert.are.equal(35, seen, lang .. " mission 7 keys")
     end
   end)
 
   it("tells the truth the campaign gives it: pollution killed them, they are still dead, and the sun", function()
     local words = { en = { "Pollution", "still dead", "sun" }, pt_BR = { "poluição", "Continuam mortos", "sol" } }
     for _, lang in ipairs({ "en", "pt_BR" }) do
-      local lore = strings(lang)["lore.STATION_RECORDS.text"]
+      local lore = strings(lang)["lore.STATION_RECORDS.solved"]
       for _, w in ipairs(words[lang]) do assert.is_truthy(lore:find(w, 1, true), lang .. " " .. w) end
+    end
+  end)
+end)
+
+describe("the records put together (C6.6, MS11, MS12)", function()
+  local Pz = require("domain.puzzle")
+  local J = require("domain.journal")
+  local HUD = require("domain.hud")
+  local RIGHT = { "S71", "S72", "S73" }
+  local def, X
+  before_each(function() def = station() X = def.base.markM end)
+
+  local n = 0
+  local function solve(state, order)
+    n = n + 1
+    return M.command(state, def, { missionId = def.missionId, epoch = state.epoch, id = "solve" .. n, action = "SOLVE",
+                                   order = order }, { X = X })
+  end
+  local function see(state, count)
+    local events = {}
+    for i = 1, count do
+      local s = def.truths.sites[i].positionM
+      for _, e in ipairs(M.update(state, def, { dt = 0.1, X = { s[1] - 5, s[2], s[3] } })) do events[#events + 1] = e end
+    end
+    return events
+  end
+  local function entryOf(state, id, solved)
+    local list = J.entries(def, {}, { truths = state.truths, solved = solved, lore = { "STATION_RECORDS" } })
+    return J.select(list, id)
+  end
+
+  it("offers them once the third is seen, and says so once", function()
+    local state = M.new(def)
+    see(state, 2)
+    assert.is_false(Pz.offered(def, state.truths))
+    assert.is_nil(entryOf(state, "S71").puzzle)
+    assert.are.equal("NOT_OFFERED", solve(state, RIGHT).reason)
+    local e = H.hasEvent(see(state, 3), "PUZZLE_READY")
+    assert.are.same({ "story.puzzle.waking.ready", {} }, { HUD.eventMessage(e) })
+    assert.is_falsy(H.hasEvent(see(state, 3), "PUZZLE_READY"))
+    for _, id in ipairs(RIGHT) do
+      assert.is_truthy(entryOf(state, id).puzzle, id)
+      assert.are.same({ "story.truth." .. id .. ".text" }, entryOf(state, id).textKeys)
+    end
+  end)
+
+  it("keeps the right cards of a wrong order, returns the others and gives one hint", function()
+    local p = Pz.start(def)
+    assert.are.same({ "S73", "S71", "S72" }, p.cards)
+    -- S71, S73, S72: the first is right.
+    assert.is_nil(Pz.put(p, 2))
+    assert.is_nil(Pz.put(p, 2), "the same card twice")
+    assert.is_nil(Pz.put(p, 1))
+    assert.is_false(Pz.put(p, 3))
+    assert.are.same({ "S71" }, p.placed)
+    assert.are.equal("S72", p.hint)
+    assert.is_false(Pz.back(p), "the right card stays")
+    -- One put down and taken back; then the right order.
+    assert.is_nil(Pz.put(p, 1))
+    assert.is_nil(p.hint)
+    assert.is_true(Pz.back(p))
+    assert.is_nil(Pz.put(p, 3))
+    assert.is_true(Pz.put(p, 1))
+    assert.are.same(RIGHT, p.placed)
+    assert.is_true(p.solved)
+    assert.is_nil(Pz.put(p, 1))
+    assert.is_false(Pz.back(p))
+    -- Every other order gives a hint, and every order ends in the right one.
+    for _, order in ipairs({ { 1, 2, 3 }, { 1, 3, 2 }, { 3, 1, 2 }, { 3, 2, 1 }, { 2, 1, 3 } }) do
+      local q = Pz.start(def)
+      for _, c in ipairs(order) do Pz.put(q, c) end
+      assert.is_false(q.solved)
+      assert.is_truthy(q.hint)
+      for _, c in ipairs({ 2, 3, 1 }) do Pz.put(q, c) end
+      assert.is_true(q.solved)
+    end
+  end)
+
+  it("says what they mean once solved: the records, the debrief and the lore entry, over a restore and a load", function()
+    local state = complete(def)
+    assert.are.equal("WRONG_ORDER", solve(state, { "S73", "S71", "S72" }).reason)
+    local r = solve(state, RIGHT)
+    assert.is_true(r.ok)
+    assert.is_truthy(H.hasEvent(r.events, "PUZZLE_SOLVED", "truth", "waking"))
+    assert.are.equal("ALREADY_SOLVED", solve(state, RIGHT).reason)
+    local v = D.view(state.report, def, "masc", entry().texts)
+    assert.are.equal("report.station.truth", v.right[#v.right].key)
+    assert.are.same({ "story.truth.S72.text", "story.puzzle.waking.conclusion" }, entryOf(state, "S72").textKeys)
+    assert.is_nil(entryOf(state, "S72").puzzle)
+    M.restoreCheckpoint(state, def)
+    assert.is_true(state.truths.solved)
+    assert.is_true(assert(M.load(def, M.save(state))).truths.solved)
+  end)
+
+  local function delivered(solved)
+    local camp = C.new({ startMissionId = "station-07", resume = true })
+    local state = complete(def)
+    if solved then assert.is_true(solve(state, RIGHT).ok) end
+    assert.is_true(C.deliver(camp, state).ok)
+    return camp
+  end
+
+  it("can be left undone, and done later in the basement or on another mission", function()
+    local camp = delivered(false)
+    local lore = J.lore("STATION_RECORDS", camp.solved)
+    assert.are.same({ "lore.STATION_RECORDS.text" }, lore.textKeys)
+    assert.are.equal("station-07", lore.puzzle.missionId)
+    assert.are.equal("WRONG_ORDER", C.solve(camp, "STATION_RECORDS", { "S72", "S71", "S73" }).reason)
+    assert.are.equal("NOT_OFFERED", C.solve(camp, "OLD_LINES", RIGHT).reason)
+    camp = assert(C.load(C.save(camp)))
+    assert.is_nil(camp.solved.STATION_RECORDS)
+    assert.is_true(C.solve(camp, "STATION_RECORDS", RIGHT).ok)
+    assert.are.equal("ALREADY_SOLVED", C.solve(camp, "STATION_RECORDS", RIGHT).reason)
+    camp = assert(C.load(C.save(camp)))
+    lore = J.lore("STATION_RECORDS", camp.solved)
+    assert.are.same({ "lore.STATION_RECORDS.solved" }, lore.textKeys)
+    assert.is_nil(lore.puzzle)
+    assert.are.same({ "lore.STATION_RECORDS.solved" }, C.journal(camp)[#camp.lore].textKeys)
+  end)
+
+  it("stays solved from the mission to the campaign; a save from before it has read the conclusion", function()
+    assert.is_true(delivered(true).solved.STATION_RECORDS)
+    local old = C.save(delivered(false))
+    old.solved = nil
+    assert.is_true(assert(C.load(old)).solved.STATION_RECORDS)
+    old.lore = {}
+    old.solved = nil
+    assert.are.same({}, assert(C.load(old)).solved)
+  end)
+
+  it("never states the conclusion before it is worked out (MS12)", function()
+    local banned = { en = { "still dead", "not alive", "dead insects", "killed", "pollution", "finishes" },
+                     pt_BR = { "continuam mortos", "não estão vivos", "insetos mortos", "matou", "poluição", "termina" } }
+    for lang, words in pairs(banned) do
+      local t = strings(lang)
+      local keys = { "report.station.open", "lore.STATION_RECORDS.text", "story.puzzle.waking.ready" }
+      for _, id in ipairs(RIGHT) do
+        for _, part in ipairs({ "title", "text", "seen" }) do keys[#keys + 1] = "story.truth." .. id .. "." .. part end
+      end
+      for _, k in ipairs(keys) do
+        for _, w in ipairs(words) do assert.is_falsy(t[k]:lower():find(w, 1, true), lang .. " " .. k .. " says " .. w) end
+      end
+    end
+  end)
+
+  it("is checked in the definition: every site once, the cards not in order", function()
+    for _, c in ipairs({ { "cards", { "S71", "S72" }, "truths.puzzle.cards: every site once" },
+                         { "order", { "S71", "S72", "S72" }, "truths.puzzle.order: every site once" },
+                         { "cards", RIGHT, "truths.puzzle.cards: already in order" } }) do
+      local bad = station()
+      bad.truths.puzzle[c[1]] = c[2]
+      local ok, errs = V.validate(bad)
+      assert.is_falsy(ok)
+      assert.is_truthy(table.concat(errs, "\n"):find(c[3], 1, true), c[3])
     end
   end)
 end)

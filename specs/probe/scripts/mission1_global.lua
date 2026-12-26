@@ -162,7 +162,7 @@ local function report(e)
   local c = I.DatumCampaign and I.DatumCampaign.record()
   if c then
     out.campaign = { stage = c.stage, missionIndex = c.missionIndex, visits = c.visits, lore = #c.lore,
-                     theory = #c.theory, delivered = #c.completed,
+                     theory = #c.theory, delivered = #c.completed, solved = c.solved,
                      bases = {} }
     -- C5.9: the next commission, if any.
     out.campaign.next = Campaign.next(c) and Campaign.next(c).id or nil

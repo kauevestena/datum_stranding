@@ -34,6 +34,9 @@ domain/                 pure rules, no openmw.* requires
                         conduct and bash, the wound, the account, the duel's own checkpoints and the game's end
   truths.lua            a truth mission's sites (missions 6 to 8): each seen once within its sight radius, kept over
                         a restore and a load, in the journal after the clues, and the debrief's last line
+  puzzle.lua            a truth mission's records put in order by the player (mission 7): the cards, the questions, the
+                        hint, what is kept, and the lore entry that offers it afterwards
+  outsider.lua          an outsider met on a mission (mission 6): the call, the talk, the warning, the leaving
   validate.lua          mission content validation (N07)
   util.lua              deep copy and ordered helpers
   fixtures/relay_01.lua generated from specs/fixtures/relay-01.json
@@ -72,7 +75,7 @@ content/                OpenMW data directory for the game (domain/ is staged in
     menu.lua            writes the checkpoint autosaves (menu)
     player.lua          jump rule, the worn rover pack, E as the survey action, footstep and tool noises, the dodge, the damage decision for creature hits and snares, which trap sites are in view, and no rest (player)
     hud.lua             the slice's HUD on its own layer: protection, health, message line, progress bar, pending IDs, RTK panel, weapon line, the hunch arc and its hiss, F11 (player)
-    journal.lua         the pack journal in place of the engine's window, the briefing at the spawn, each theory panel as it falls due (player)
+    journal.lua         the pack journal in place of the engine's window, the briefing at the spawn, each theory panel as it falls due, and the station's records put together (player)
     weapons.lua         1 and 2 draw the facão and the pistol, X stows (player)
     plan.lua            the pack status (Tab) and the map (M) in place of the engine's Stats and Map windows; the debrief, and word to the campaign once it is closed (player)
     basechoice.lua      the register's window for choosing the next commission's base mark (player)

@@ -640,6 +640,7 @@
     "kind": "waking",
     "sightRadiusM": 30,
     "loreId": "STATION_RECORDS",
+    "puzzle": { "cards": ["S73", "S71", "S72"], "order": ["S71", "S72", "S73"] },
     "sites": [
       {
         "id": "S71",

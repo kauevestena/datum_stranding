@@ -363,6 +363,10 @@ return {
   ["truths"] = {
     ["kind"] = "waking",
     ["loreId"] = "STATION_RECORDS",
+    ["puzzle"] = {
+      ["cards"] = {"S73", "S71", "S72"},
+      ["order"] = {"S71", "S72", "S73"},
+    },
     ["sightRadiusM"] = 30,
     ["sites"] = {{
         ["id"] = "S71",
