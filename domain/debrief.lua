@@ -108,6 +108,19 @@ function D.view(report, def, gender, texts, echoKey)
     add(left, "report." .. def.rescue.kind .. ".households", { saved = report.rescue.saved, total = report.rescue.total })
   end
 
+  -- What the Surveyor measured for themself and keeps from the report
+  -- (mission 8's old line, domain/suspicion.lua).
+  local su = report.suspicion
+  if su then
+    local stem = "report." .. su.kind .. "."
+    add(left, stem .. "heading", nil, nil, "heading")
+    for _, o in ipairs(su.observations) do
+      add(left, "report.point." .. su.kind, { point = o.pointId, h = o.H, v = o.V, d = o.baselineM, base = o.baseId },
+        { class = "plan.class." .. o.class })
+    end
+    add(left, stem .. "length", { length = su.lengthM, ha = su.landM2 / 10000, houses = su.houses, wells = su.wells })
+  end
+
   add(right, "report.lesson", nil, nil, "heading")
   local c = consequence(report, def, texts)
   add(right, c.key, c.args)

@@ -246,7 +246,7 @@ return {
     ["hamletM"] = {128, 108, 3.8},
     ["laneM"] = {{0, -12, 0}, {45, -18, 0}, {95, -6, 2.3}, {118, 5, 3.5}, {160, 20, 4}},
     ["mapBoundsEN"] = {{-110, -130}, {190, 150}},
-    ["oldLineEN"] = {{165, 120}, {160, 20}, {168, -40}, {160, -120}},
+    ["oldLineEN"] = {{166, 132}, {160, 20}, {168, -40}, {160, -120}},
     ["pathM"] = {{-50, 45, 0}, {-25, 22, 0}, {-8, 8, 0}},
     ["patrols"] = {{
         ["id"] = "W81",
@@ -356,6 +356,49 @@ return {
   ["schemaVersion"] = 1,
   ["spawnM"] = {-50, 45, 0},
   ["sunLevels"] = {"0", "1", "2", "3", "4", "5", "6", "6K", "7"},
+  ["suspicion"] = {
+    ["expected"] = {{
+        ["baseId"] = "B81",
+        ["points"] = {{
+            ["expected"] = "GOOD",
+            ["expectedMm"] = {0.90909425, 1.56849042},
+            ["pointId"] = "J06",
+          }, {
+            ["expected"] = "GOOD",
+            ["expectedMm"] = {0.84697382, 1.46495637},
+            ["pointId"] = "J07",
+          }},
+      }, {
+        ["baseId"] = "B82",
+        ["points"] = {{
+            ["expected"] = "GOOD",
+            ["expectedMm"] = {0.66918544, 1.1686424},
+            ["pointId"] = "J06",
+          }, {
+            ["expected"] = "GOOD",
+            ["expectedMm"] = {0.66409816, 1.16016361},
+            ["pointId"] = "J07",
+          }},
+      }},
+    ["expectedLandM2"] = 11232.5,
+    ["expectedLengthM"] = 222.201501,
+    ["houses"] = 4,
+    ["kind"] = "oldline",
+    ["landEN"] = {{100, 110}, {100, 90}, {118, 5}, {98, -75}, {163, -90}, {160, 20}, {166, 132}},
+    ["lineM"] = {{166, 132, 4}, {160, 20, 4}, {163, -90, 4}},
+    ["points"] = {{
+        ["coverClass"] = 0,
+        ["id"] = "J06",
+        ["kind"] = "oldline",
+        ["markM"] = {166, 132, 4},
+      }, {
+        ["coverClass"] = 0,
+        ["id"] = "J07",
+        ["kind"] = "oldline",
+        ["markM"] = {163, -90, 4},
+      }},
+    ["wells"] = 1,
+  },
   ["timing"] = {
     ["completionEpsilonSeconds"] = 1e-09,
     ["maxStepSeconds"] = 0.25,

@@ -233,9 +233,9 @@ describe("the basement and the new game (C1.5)", function()
       n = n + 1
       assert.is_true(V.toEngine(a.enu, bd8)[3] > 0, a.id .. " above the water")
     end
-    -- tools/gen_boundary.py anchors() lists the same 51.
-    assert.are.equal(51, n)
-    for _, id in ipairs({ "B81", "B82", "J01", "J05", "K81", "K82", "S81", "S83", "T88", "A81.1", "W82.3",
+    -- tools/gen_boundary.py anchors() lists the same 53.
+    assert.are.equal(53, n)
+    for _, id in ipairs({ "B81", "B82", "J01", "J05", "J06", "J07", "K81", "K82", "S81", "S83", "T88", "A81.1", "W82.3",
                           "spawnNode4", "retreat3", "pathM.3", "laneM.5" }) do
       assert.is_not_nil(seen[id], id)
     end

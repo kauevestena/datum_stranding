@@ -3,6 +3,7 @@
 -- adapter (content/scripts/datum/hud.lua) formats and draws them; this module
 -- decides them, so headless tests cover every message the slice can show.
 local M = require("domain.mission")
+local Su = require("domain.suspicion")
 
 local H = {}
 
@@ -47,6 +48,10 @@ local RESCUE_EVENTS = { BREACH_STARTED = "started", BREACH_SIGHTED = "sighted", 
 -- The outsider's lines (domain/outsider.lua): story.outsider.<id>.<name>.
 local OUTSIDER_EVENTS = { OUTSIDER_CALLED = "call", OUTSIDER_AGAIN = "again", OUTSIDER_WARNED = "warning" }
 
+-- The suspicion's events (domain/suspicion.lua): story.<kind>.<name>; its
+-- thoughts are story.<kind>.thought.<n>.
+local SUSPICION_EVENTS = { SUSPICION_JOB_DONE = "done", SUSPICION_ITCHED = "flea", SUSPICION_RAISED = "go", SUSPICION_ANSWERED = "answer" }
+
 -- Reasons a player can meet; every other one (a stale or duplicate command)
 -- shows nothing.
 local REASONS = {
@@ -73,6 +78,9 @@ function H.commandMessage(def, result)
   end
   if DUEL_MESSAGES[result.reason] and def.duel then
     return "story." .. def.duel.kind .. "." .. DUEL_MESSAGES[result.reason], {}
+  end
+  if result.reason == "OLD_LINE_UNMEASURED" and def.suspicion then
+    return "story." .. def.suspicion.kind .. ".unfinished", {}
   end
   local key = COMMAND_MESSAGES[result.reason]
   if key then
@@ -118,6 +126,9 @@ function H.eventMessage(e)
   if e.type == "TRUTH_SEEN" then return "story.truth." .. e.siteId .. ".seen", {} end
   -- Every record of a truth mission seen: they can be put together (domain/puzzle.lua).
   if e.type == "PUZZLE_READY" then return "story.puzzle." .. e.truth .. ".ready", {} end
+  -- The suspicion of mission 8 (domain/suspicion.lua).
+  if e.type == "SUSPICION_GREW" then return "story." .. e.suspicion .. ".thought." .. e.n, {} end
+  if SUSPICION_EVENTS[e.type] then return "story." .. e.suspicion .. "." .. SUSPICION_EVENTS[e.type], {} end
   -- The outsider of mission 6 (domain/outsider.lua).
   if OUTSIDER_EVENTS[e.type] then return "story.outsider." .. e.outsiderId .. "." .. OUTSIDER_EVENTS[e.type], {} end
   -- The breach's rescue (domain/rescue.lua).
@@ -211,7 +222,7 @@ end
 -- The top-right pending point IDs, in fixture order, or the all-recorded line.
 function H.pending(state, def)
   local ids = {}
-  for _, p in ipairs(def.points) do
+  for _, p in ipairs(Su.points(def, state.suspicion)) do
     if not state.observations[p.id] then ids[#ids + 1] = p.id end
   end
   if #ids == 0 then return "hud.pending.none", {}, ids end

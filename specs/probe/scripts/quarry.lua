@@ -84,6 +84,7 @@ local util = require('openmw.util')
 local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
 local Records = require('scripts.records')
+local S = require('domain.survey')
 local BC = require('domain.basechoice')
 local M = require('domain.mission')
 local Campaign = require('domain.campaign')
@@ -145,6 +146,8 @@ local truthsSeen = {}   -- C4.3b: truth site id -> TRUTH_SEEN count
 local PUZZLE = quarry.truths and quarry.truths.puzzle
 local SOLVES = PUZZLE and BASE == quarry.baseCandidates[1].id
 local offeredEarly = false
+local marksBefore       -- C6.7: the map's marks as each was measured, before the old line's
+local debriefRoom
 local truthsShown = {}  -- the truth lines the HUD has shown, by key
 local accepted = {}     -- point id -> true
 local lastResult = nil
@@ -167,9 +170,7 @@ local function check(label, ok, detail)
   log('check %s ok=%s %s', label, tostring(ok), detail or '')
   if not ok then fails[#fails + 1] = label end
 end
-local function point(id)
-  for _, p in ipairs(quarry.points) do if p.id == id then return p.markM end end
-end
+local function point(id) return S.findPoint(quarry, id).markM end
 local function candidate(id)
   for _, c in ipairs(quarry.baseCandidates) do if c.id == id then return c end end
 end
@@ -408,6 +409,76 @@ end
 -- Farther than a creature runs while a mark is occupied (4.5 m/s).
 local CLEAR_M = 24
 local restHealth
+-- Walks to a mark and measures it, whatever is about.
+local function measure(id)
+  -- C6.1: with creatures about, a blow can interrupt the dwell: again, up to four times.
+  for _ = 1, HARD and 3 or 0 do
+    -- As a player would: from a way off, not while a creature is by the mark.
+    add(60.0, function()
+      if not accepted[id] then go(retreatFrom(point(id)), point(id)) end
+      report = nil
+    end, nil, function()
+      if accepted[id] then return true end
+      poll('clear')
+      if not report or t - stepStart < 1 then return false end
+      for _, a in ipairs(report.antList) do
+        if (a.at[1] - point(id)[1]) ^ 2 + (a.at[2] - point(id)[2]) ^ 2 < CLEAR_M ^ 2 then return false end
+      end
+      return true
+    end)
+    add(1.5, function() if not accepted[id] then go(point(id), B) end end, nil, function() return accepted[id] == true end)
+    add(quarry.rover.dwellSeconds + 1.0, function() if not accepted[id] then act() end end, nil, function() return accepted[id] == true end)
+    -- Interrupted: the chase is led away and lost, as a player would.
+    add(20.0, function() if not accepted[id] then go(retreatFrom(point(id)), B) end end, nil, function()
+      if accepted[id] then return true end
+      for _, m in pairs(modes) do if m == 'pursue' or m == 'attack' then return false end end
+      return t - stepStart > 6
+    end)
+  end
+  add(2.0, function() restHealth() go(point(id), B) end)
+  add(quarry.rover.dwellSeconds + 2.0, function() if not accepted[id] then act() end end, function()
+    check('observe-' .. id, accepted[id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
+    ask(id)
+  end)
+end
+-- C6.7 (BD11, BD12): the job done, the Surveyor cannot go home: the lines,
+-- the two marks on the map and the list only now, the report refused, then
+-- both measured.
+local function suspicionSteps()
+  local su, stem = quarry.suspicion, 'story.' .. quarry.suspicion.kind .. '.'
+  local function markIds()
+    local ids = {}
+    for _, m in ipairs(interfaces.DatumPlan.view().marks) do ids[#ids + 1] = m:match('^[^=]+') end
+    return table.concat(ids, ' ')
+  end
+  add(9.0, function() go(B, point(FIRST)) end, function()
+    local missing = {}
+    for _, k in ipairs({ 'thought.1', 'thought.2', 'thought.3', 'done', 'flea', 'go' }) do
+      if not linesShown[stem .. k] then missing[#missing + 1] = k end
+    end
+    check('flea', events.SUSPICION_RAISED ~= nil and #missing == 0 and events.SUSPICION_GREW.n == 3 and not events.RETURN_PROMPT,
+      'missing=' .. table.concat(missing, ','))
+    local want, has = {}, false
+    for _, p in ipairs(quarry.points) do want[#want + 1] = p.id end
+    check('flea-unseen', marksBefore == table.concat(want, ' '), 'marks=' .. tostring(marksBefore))
+    for _, p in ipairs(su.points) do want[#want + 1] = p.id end
+    for _, id in ipairs(interfaces.DatumJournal.view().entries) do has = has or id == 'suspicion' end
+    check('flea-marks', markIds() == table.concat(want, ' ') and has, ('marks=%s journal=%s'):format(markIds(), tostring(has)))
+    shot('flea')
+  end)
+  add(1.5, function() act() end, function()
+    check('flea-waits', lastResult and lastResult.reason == 'OLD_LINE_UNMEASURED' and events.REPORT_READY == nil,
+      'result=' .. tostring(lastResult and lastResult.reason))
+  end)
+  for i, p in ipairs(su.points) do
+    measure(p.id)
+    if i == 1 then add(0.1, nil, function() shot('oldline') end) end
+  end
+  add(6.0, nil, function()
+    check('flea-answer', events.SUSPICION_ANSWERED ~= nil and events.RETURN_PROMPT ~= nil and linesShown[stem .. 'answer'] == true,
+      'answered=' .. tostring(events.SUSPICION_ANSWERED ~= nil))
+  end)
+end
 local function surveySteps(begun)
   if not begun then
     startSteps()
@@ -417,35 +488,7 @@ local function surveySteps(begun)
   for _, row in ipairs(want.points) do
     local id = row.pointId
     if quarry.story and quarry.story.spoofer and Sp.withinReach(quarry, point(id)) then spoofSteps(id) end
-    -- C6.1: with creatures about, a blow can interrupt the dwell: again, up to four times.
-    for _ = 1, HARD and 3 or 0 do
-      -- As a player would: from a way off, not while a creature is by the mark.
-      add(60.0, function()
-        if not accepted[id] then go(retreatFrom(point(id)), point(id)) end
-        report = nil
-      end, nil, function()
-        if accepted[id] then return true end
-        poll('clear')
-        if not report or t - stepStart < 1 then return false end
-        for _, a in ipairs(report.antList) do
-          if (a.at[1] - point(id)[1]) ^ 2 + (a.at[2] - point(id)[2]) ^ 2 < CLEAR_M ^ 2 then return false end
-        end
-        return true
-      end)
-      add(1.5, function() if not accepted[id] then go(point(id), B) end end, nil, function() return accepted[id] == true end)
-      add(quarry.rover.dwellSeconds + 1.0, function() if not accepted[id] then act() end end, nil, function() return accepted[id] == true end)
-      -- Interrupted: the chase is led away and lost, as a player would.
-      add(20.0, function() if not accepted[id] then go(retreatFrom(point(id)), B) end end, nil, function()
-        if accepted[id] then return true end
-        for _, m in pairs(modes) do if m == 'pursue' or m == 'attack' then return false end end
-        return t - stepStart > 6
-      end)
-    end
-    add(2.0, function() restHealth() go(point(id), B) end)
-    add(quarry.rover.dwellSeconds + 2.0, function() if not accepted[id] then act() end end, function()
-      check('observe-' .. id, accepted[id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
-      ask(id)
-    end)
+    measure(id)
     add(1.0, nil, function()
       local o = report and report.points and report.points[id]
       check('grade-' .. id, o and o.class == row.expected and o.baseId == BASE and math.abs(o.H - row.expectedMm[1]) < 0.02,
@@ -454,6 +497,7 @@ local function surveySteps(begun)
     end)
   end
   if OU and not HARD then outsiderSteps() end
+  if quarry.suspicion then suspicionSteps() end
   if PUZZLE then
     -- MS11: once the third is seen, a line, and an offer under each; put
     -- together from the first mark, left undone from the other (MS12).
@@ -535,6 +579,14 @@ local function surveySteps(begun)
       local want, other = ENTRY.texts.truthKey, ENTRY.texts.truthOpenKey
       if open then want, other = other, want end
       check('truth-line', lines[want] ~= nil and lines[other or ''] == nil, 'key=' .. tostring(want))
+    end
+    if quarry.suspicion then
+      local su = quarry.suspicion
+      local l, p = lines['report.' .. su.kind .. '.length'], lines['report.point.' .. su.kind]
+      check('not-filed', lines['report.' .. su.kind .. '.heading'] and p and p.point == su.points[#su.points].id
+        and l and math.abs(l.length - su.expectedLengthM) < 0.01 and math.abs(l.ha - su.expectedLandM2 / 10000) < 1e-4
+        and l.houses == su.houses and l.wells == su.wells and (debriefRoom or -1) >= 0,
+        ('length=%s ha=%s room=%s'):format(tostring(l and l.length), tostring(l and l.ha), tostring(debriefRoom)))
     end
     if OU then
       local has = lines[ENTRY.texts.outsiderKey] ~= nil
@@ -822,6 +874,7 @@ local function onFrame()
       debriefSeen = true
       shot('debrief-' .. BASE:lower())
     elseif core.getRealTime() - debriefAt > 2.5 then
+      debriefRoom = interfaces.DatumPlan.view().debriefRoom
       interfaces.UI.removeMode('Interface')
     end
   end
@@ -834,7 +887,7 @@ local function onFrame()
   local H = interfaces.DatumHud
   local key = H and H.view().messageKey
   if key and key:find('^story%.truth%.') then truthsShown[key] = true end
-  if key and (key:find('^story%.outsider%.') or key:find('^story%.puzzle%.')) then linesShown[key] = true end
+  if key and (key:find('^story%.outsider%.') or key:find('^story%.puzzle%.') or key:find('^story%.oldline%.')) then linesShown[key] = true end
 end
 
 -- The dodge, sideways, as a blow winds up within reach. On Hard the wind-up
@@ -930,6 +983,11 @@ return {
         if ev.type == 'OBSERVATION_ACCEPTED' then accepted[ev.pointId] = true end
         if ev.type == 'CLUE_FOUND' then clues[ev.clueId] = true end
         if ev.outsiderId then outsider[ev.type] = (outsider[ev.type] or 0) + 1 end
+        if ev.type == 'SUSPICION_GREW' then
+          local ids = {}
+          for _, m in ipairs(interfaces.DatumPlan.view().marks) do ids[#ids + 1] = m:match('^[^=]+') end
+          marksBefore = table.concat(ids, ' ')
+        end
         if ev.type == 'TRUTH_SEEN' then
           truthsSeen[ev.siteId] = (truthsSeen[ev.siteId] or 0) + 1
           -- C6.6: nothing is offered with a record still unseen.

@@ -101,7 +101,7 @@ class Boundary:
         # Surveyor starts. The rest (patrol, spawn, retreat and trap nodes, the
         # tracks' vertices) follow the rise.
         self.level = {"spawn", "checkpointSpawn"} | {c["id"] for c in fx["baseCandidates"]} | \
-            {p["id"] for p in fx["points"]} | {c["id"] for c in fx["clues"]} | {s["id"] for s in fx["truths"]["sites"]}
+            {p["id"] for p in fx["points"] + fx["suspicion"]["points"]} | {c["id"] for c in fx["clues"]} | {s["id"] for s in fx["truths"]["sites"]}
         self._residual_base = {(pe, pn): self._hill(pe, pn) for _, pe, pn, _, _ in self.pads}
         self.lines = self._lines()
         self.legs = self._legs()
@@ -487,6 +487,10 @@ class Boundary:
                 if (e - b82[0]) ** 2 + (n - b82[1]) ** 2 < 8.0 ** 2 or self._at_mark(e, n, 4.0):
                     continue
                 out.append(("ds_bd_hole", [e, n, self.ground_m(e, n)], round(hash01(gi, 61, SEED) * 360.0, 1), 1.0))
+        # The two the Surveyor comes back to measure (specs/boundary.md, C6.7),
+        # as bare as the rest: no mark gives them away.
+        for k, p in enumerate(self.fx["suspicion"]["points"]):
+            out.append(("ds_bd_hole", p["markM"], round(hash01(k, 62, SEED) * 360.0, 1), 1.0))
         return out
 
     def _scatter(self):
@@ -520,7 +524,7 @@ class Boundary:
 
     def _at_mark(self, e, n, r):
         """Within r of a mark or a candidate."""
-        marks = [p["markM"] for p in self.fx["points"]] + [c["markM"] for c in self.fx["baseCandidates"]]
+        marks = [p["markM"] for p in self.fx["points"] + self.fx["suspicion"]["points"]] + [c["markM"] for c in self.fx["baseCandidates"]]
         return any((e - m[0]) ** 2 + (n - m[1]) ** 2 < r * r for m in marks)
 
     def _keep_clear(self, e, n, margin=3.0, legs=True):
@@ -665,7 +669,7 @@ def anchors(fx):
     lay = fx["layout"]
     out = [("spawn", fx["spawnM"], 3.0), ("checkpointSpawn", fx["checkpointSpawnM"], 3.0)]
     out += [(c["id"], c["markM"], 4.0) for c in fx["baseCandidates"]]
-    out += [(p["id"], p["markM"], 3.5) for p in fx["points"]]
+    out += [(p["id"], p["markM"], 3.5) for p in fx["points"] + fx["suspicion"]["points"]]
     out += [(c["id"], c["positionM"], 3.0) for c in fx["clues"]]
     out += [(s["id"], s["positionM"], 3.0) for s in fx["truths"]["sites"]]
     out += [(t["id"], t["centerM"], 3.0) for t in lay["trapSites"]]

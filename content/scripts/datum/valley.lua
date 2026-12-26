@@ -59,6 +59,7 @@ function V.anchors(def)
   add('checkpointSpawn', def.checkpointSpawnM)
   add(def.base.id, def.base.markM)
   for _, p in ipairs(def.points) do add(p.id, p.markM) end
+  for _, p in ipairs(def.suspicion and def.suspicion.points or {}) do add(p.id, p.markM) end
   if def.planningAlternative then add(def.planningAlternative.id, def.planningAlternative.markM) end
   -- The candidate base marks (mission 3): the one not chosen stands there too.
   for _, c in ipairs(def.baseCandidates or {}) do add(c.id, c.markM) end

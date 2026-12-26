@@ -33,6 +33,8 @@ local function complete(state, def)
     local r = H.observeThrough(state, def, p.id)
     assert(r.ok, p.id .. " " .. tostring(r.reason))
   end
+  -- Mission 8's old line (C6.7), which its report waits for.
+  for _, p in ipairs(def.suspicion and def.suspicion.points or {}) do assert(H.observe(state, def, p.id).ok, p.id) end
   -- A special mission's story (C3.4): every body, the drive, the video.
   if def.story then
     for _, c in ipairs(def.story.crew) do

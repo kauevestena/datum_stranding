@@ -12,6 +12,7 @@ local J = {}
 J.BRIEFING = "briefing"
 J.FIELD_NOTE = "note"
 J.COMMISSION = "commission"
+J.SUSPICION = "suspicion"
 -- Relay Valley's opening message, the briefing of a mission that names none.
 J.DEFAULT_BRIEFING = { "story.briefing.greeting", "story.briefing.body" }
 -- A theory panel's three labelled parts, in order (N09).
@@ -54,6 +55,8 @@ end
 -- lore entry joins the group once its video is watched;
 -- opts.truths: a truth mission's truths state (domain/truths.lua), whose
 -- seen sites follow the clues in definition order (group "truth");
+-- opts.suspicion: whether mission 8's suspicion has been raised
+-- (domain/suspicion.lua), its entry after the truths;
 -- opts.solved: the lore IDs whose records have been put together (the
 -- campaign's, domain/puzzle.lua): a solved record or lore entry says what
 -- they mean, and one that can be put together has `puzzle`, its definition;
@@ -122,6 +125,10 @@ function J.entries(def, found, opts)
         end
       end
     end
+  end
+  if opts.suspicion and def.suspicion then
+    local stem = "story." .. def.suspicion.kind .. "."
+    out[#out + 1] = { id = J.SUSPICION, titleKey = stem .. "title", textKeys = { stem .. "text" }, group = "truth" }
   end
   return out
 end

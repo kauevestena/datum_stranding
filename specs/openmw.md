@@ -1651,6 +1651,23 @@ Mission 7 no longer says its truth. The player [puts its three records in order]
 
 Captures: `specs/evidence/c6/records.jpg`.
 
+## C6.7 The old line (26 December 2026)
+
+In mission 8 the Surveyor [cannot go home](boundary.md#the-flea-behind-the-ear) without measuring where the line used to be.
+
+- **The rules.** `domain/suspicion.lua`, from the definition's `suspicion` section: a thought after each site past the wall, whichever comes first; the flea once the five marks are accepted and the three sites seen; the answer once J06 and J07 are. `Su.points` is the one list of marks that the action, the HUD, the map, the pack's page and the report's refusal read, so nothing gives the two holes away before. The filed report counts the five marks as before.
+- **The figures** come from the definition's stations and land: 222.20 m and 11,232.5 m². The debrief shows them under “Not filed”, in one row, which leaves room for a row per difficulty level at 1280 by 720.
+- **The ground.** The holes run on to J06, and J06 and J07 are two of them. Neither has a survey mark's prop.
+- **A line lost.** The prompt to return to the base arrived with the Surveyor's answer and replaced it in the same frame. An event line now waits when a story line has only just been shown.
+
+| Check | How |
+| --- | --- |
+| Rules | `tests/boundary_spec.lua`: both marks from both bases, the figures, nothing known before, the thoughts in any order, the refusal, either order of measuring, a restore, a load, an old save, the definition's faults. |
+| A way without a shot | `tests/hard_routes_spec.lua` now walks to J06 and J07 too, on Hard's sight and Survival's snares. |
+| BD11, BD12 | `--boundary B81` and `B82`, one in each language: every line, the marks before and after, the refusal, the answer, the debrief's part and its room. Also on Medium and Survival, and in the campaign. |
+
+Captures: `specs/evidence/c6/oldline.jpg`.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

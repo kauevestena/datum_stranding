@@ -194,7 +194,8 @@ end
 -- A story line (the last body, then its drive) waits for the story line
 -- on screen to be read, instead of replacing it. Any event line waits while
 -- story lines do (C5.4a), so a batch keeps its order: the breach's failure
--- before the restore it causes.
+-- before the restore it causes; so does one after a story line shown this
+-- very moment (C6.7: the old line's answer before the prompt to return).
 local function isStory(key) return key ~= nil and key:sub(1, 6) == 'story.' end
 -- C5.8b: the same line again (a round blocked by Kauê's shield after
 -- another) does not wait behind itself: on screen it stays for its full
@@ -213,7 +214,7 @@ local function showEvent(key, args)
     message.left = HUD.MESSAGE_SECONDS
     return
   end
-  if #storyQueue > 0 or (isStory(key) and isStory(message.key) and message.left > 0) then
+  if #storyQueue > 0 or (isStory(message.key) and (isStory(key) and message.left > 0 or message.left >= HUD.MESSAGE_SECONDS)) then
     storyQueue[#storyQueue + 1] = { key = key, args = args }
     return
   end
