@@ -77,7 +77,7 @@ C.MISSIONS = {
     briefingKeys = { "story.briefing.greeting", "story.divide.briefing.body" },
     echo = { choice = "DRIVE", account = "story.divide.account.drive" },
     -- After the account's page on the raid, one on each outsider met (C6.5).
-    raidPage = 5,
+    raidPage = 8,
     texts = { endKey = "story.divide.end",
               checkpointKeys = { ENTRY = "save.checkpoint.divide.ENTRY",
                                  ACTIVE_BASE = "save.checkpoint.divide.ACTIVE_BASE",

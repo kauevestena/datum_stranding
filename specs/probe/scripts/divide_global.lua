@@ -3,7 +3,8 @@
 -- - DatumDivideAsk: the duel's state (domain/duel.lua), whether the jam holds,
 --   his figure (record, where, dead, whether his own script runs), the
 --   shield's halves, the Surveyor's position, and his windups and bashes so
---   far (scripts/datum/kaue.lua's DatumKaueWindup and DatumKaueBash).
+--   far (scripts/datum/kaue.lua's DatumKaueWindup and DatumKaueBash), and
+--   his charges by stage (DatumKaueCharge: crouch, charge, hit, stumble).
 -- - DatumDivideShoot: a pistol round from the player into his figure, and
 --   DatumDivideStrike a facão strike, as the field tools' hits.
 -- - DatumDividePlace { at }: his figure put at a point (ENU).
@@ -16,6 +17,8 @@ local V = require('scripts.datum.valley')
 local M = require('domain.mission')
 
 local windups, bashes, lastBash = 0, 0, nil
+local charges = { crouch = 0, charge = 0, hit = 0, stumble = 0 }
+local lastCharge = nil
 
 local function enuOf(o, def) local p = o.position return V.toEnu({ p.x, p.y, p.z }, def) end
 
@@ -23,10 +26,11 @@ local function ask(e)
   local def = I.DatumMission.definition()
   local state = I.DatumMission.state()
   local du = state and state.duel
-  local out = { label = e.label, windups = windups, bashes = bashes, lastBash = lastBash }
+  local out = { label = e.label, windups = windups, bashes = bashes, lastBash = lastBash,
+    lastCharge = lastCharge, charges = { crouch = charges.crouch, charge = charges.charge, hit = charges.hit, stumble = charges.stumble } }
   if du then
     out.duel = { came = du.came, broken = du.broken, strikes = du.strikes, wounds = du.wounds, down = du.down,
-                 kneeled = du.kneeled, line = du.line, jamming = du.jamming }
+                 kneeled = du.kneeled, line = du.line, jamming = du.jamming, bursts = du.bursts, burstLeft = du.burstLeft }
     out.jammed = M.jammed(state)
     out.spoofed = M.spoofed(state)
     out.satellites = M.satellites(state, def)
@@ -34,7 +38,7 @@ local function ask(e)
   local k = I.DatumDivide.kaue()
   if k then
     out.kaue = { record = k.recordId, at = I.DatumDivide.position(def), dead = types.Actor.isDead(k),
-                 active = I.DatumDivide.active() }
+                 lying = I.DatumDivide.lying(), active = I.DatumDivide.active() }
   end
   local h = I.DatumDivide.halves()
   if h and h.cell then out.halves = { at = enuOf(h, def) } end
@@ -72,6 +76,12 @@ return {
     end,
     DatumDividePlace = place,
     DatumKaueWindup = function() windups = windups + 1 end,
+    -- The Surveyor's own script hears of each stage at once, to dodge.
+    DatumKaueCharge = function(e)
+      charges[e.stage] = charges[e.stage] + 1
+      if e.damage then lastCharge = e.damage end
+      world.players[1]:sendEvent('DatumDivideCharge', { stage = e.stage, damage = e.damage })
+    end,
     DatumKaueBash = function(e) bashes, lastBash = bashes + 1, e.damage end,
   },
 }

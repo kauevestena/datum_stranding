@@ -539,14 +539,14 @@ describe("the outsider (C6.5, OR11, OR12)", function()
 
   it("has a page in Kauê's account, after the raid, only if they spoke (DV09)", function()
     local camp = C.new({ startMissionId = "divide-10", resume = true })
-    assert.are.equal(8, #C.accountKeys(camp, "divide-10", 7))
+    assert.are.equal(11, #C.accountKeys(camp, "divide-10", 10))
     camp.completed = { { missionId = "orchard-06", report = { outsider = { id = "DALVA", talked = true } } } }
-    local keys = C.accountKeys(camp, "divide-10", 7)
-    assert.are.equal(9, #keys)
-    assert.are.same({ "story.divide.account.5", "story.divide.account.outsider.DALVA", "story.divide.account.6" },
-      { keys[5], keys[6], keys[7] })
+    local keys = C.accountKeys(camp, "divide-10", 10)
+    assert.are.equal(12, #keys)
+    assert.are.same({ "story.divide.account.8", "story.divide.account.outsider.DALVA", "story.divide.account.9" },
+      { keys[8], keys[9], keys[10] })
     camp.completed[1].report.outsider.talked = false
-    assert.are.equal(8, #C.accountKeys(camp, "divide-10", 7))
+    assert.are.equal(11, #C.accountKeys(camp, "divide-10", 10))
   end)
 
   it("says nothing of her end before mission 10", function()

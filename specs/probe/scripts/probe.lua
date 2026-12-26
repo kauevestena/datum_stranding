@@ -481,6 +481,18 @@ end
 -- reaches the refuge, a stop at the tolerance edge, and the refuge's damage
 -- veto across repeated crossings. probe_global.lua prints the DATUM_ENC lines.
 local encMode, encCount = {}, {}
+-- What blows have taken since the last reset, counted as health falls from
+-- one frame to the next: the refuge heals between them (C6.9).
+local wounds = { last = nil, lost = 0 }
+local function countWounds()
+  local h = types.Actor.stats.dynamic.health(self).current
+  if wounds.last and h < wounds.last then wounds.lost = wounds.lost + wounds.last - h end
+  wounds.last = h
+end
+local function unhurt(h)
+  types.Actor.stats.dynamic.health(self).current = h
+  wounds.last, wounds.lost = h, 0
+end
 local function encounterSteps(steps)
   local health = types.Actor.stats.dynamic.health(self)
   local saved = {}
@@ -526,7 +538,8 @@ local function encounterSteps(steps)
   -- them (clear of the boulder before retreat node 2, at -38.9, 30.0).
   local P0, A0 = { -22, 18, 0 }, { -35, 34, 0 }
   table.insert(steps, { dur = 1.0, start = function()
-      health.base, health.current = 100, 100
+      health.base = 100
+      unhurt(100)
       stand(P0, A0, 25)
       encMode, encCount = {}, {}
     end })
@@ -547,12 +560,12 @@ local function encounterSteps(steps)
     start = function() encMode = {} stand(P1, A0, 25) end,
     done = function() return encMode.search ~= nil end })
   table.insert(steps, { dur = 0.1, start = function()
-      enc('retreat', { health = 100 - def.encounter.difficulties.medium.hitDamage, attacks = encCount.attack or 0 })
+      enc('retreat', { lost = wounds.lost, damage = def.encounter.difficulties.medium.hitDamage, attacks = encCount.attack or 0 })
     end })
   -- Edge: pursued again, the player stops in the bright ring, which a Medium
   -- ant does not endure: it stops at the edge and searches.
   table.insert(steps, { dur = 1.0, start = function()
-      health.current = 100
+      unhurt(100)
       stand(P0, A0, 25)
       encMode = {}
     end })
@@ -565,18 +578,18 @@ local function encounterSteps(steps)
     end,
     start = function() enc('place', { id = 'C1', at = A0, towards = P0, node = 1 }) end,
     done = function() return encMode.search ~= nil and t - encMode.search > 1.0 end })
-  table.insert(steps, { dur = 0.1, start = function() enc('edge', { health = 100 }) end })
+  table.insert(steps, { dur = 0.1, start = function() enc('edge', { lost = wounds.lost, damage = 0 }) end })
   -- The veto across repeated crossings: hits from C1 at 17.6 m (inside) do
   -- nothing, at 18.4 m (outside, in the ring) they land.
   local inside, outside = { 0, -17.6, 0 }, { 0, -18.4, 0 }
-  table.insert(steps, { dur = 0.5, start = function() health.current = 100 end })
+  table.insert(steps, { dur = 0.5, start = function() unhurt(100) end })
   for _ = 1, 4 do
     table.insert(steps, { dur = 0.4, start = function() stand(inside, c) end })
     table.insert(steps, { dur = 0.3, start = function() enc('hit', { id = 'C1', damage = 5 }) end })
     table.insert(steps, { dur = 0.4, start = function() stand(outside, c) end })
     table.insert(steps, { dur = 0.3, start = function() enc('hit', { id = 'C1', damage = 5 }) end })
   end
-  table.insert(steps, { dur = 0.1, start = function() enc('health', { label = 'veto', expect = 80 }) end })
+  table.insert(steps, { dur = 0.1, start = function() enc('health', { label = 'veto', lost = wounds.lost, damage = 20 }) end })
   -- M4b.1: Hard. C1 takes the Hard stats at once. It sees the player at
   -- 32 m (beyond Medium's 25 m) and pursues at 4.5 m/s, and its blow takes
   -- 34. Its sunlight tolerance of 6 lets it into the bright ring, so it
@@ -591,7 +604,7 @@ local function encounterSteps(steps)
   local far = { P0[1] - nx / nl * 32, P0[2] - ny / nl * 32, 0 }
   table.insert(steps, { dur = 1.0, start = function()
       enc('level', { level = 'hard' })
-      health.current = 100
+      unhurt(100)
       stand(P0, far, 25)
       encMode, encCount = {}, {}
     end })
@@ -618,13 +631,13 @@ local function encounterSteps(steps)
   table.insert(steps, { dur = 40.0, start = function() encMode = {} stand(P1, A0, 25) end,
     done = function() return encMode.search ~= nil end })
   table.insert(steps, { dur = 0.1, start = function()
-      enc('retreat', { health = 100 - 2 * hard.hitDamage, attacks = 2 })
+      enc('retreat', { lost = wounds.lost, damage = 2 * hard.hitDamage, attacks = 2 })
     end })
   -- M6.8 (F02): on Hard, at the boundary itself and one step outside it,
   -- on two sides of the refuge: blows at 17.98 m (the boundary included)
   -- land nothing, blows 0.6 m beyond the 18 m edge land.
   local R = def.clearing.radiusM
-  table.insert(steps, { dur = 0.5, start = function() health.current = 100 end })
+  table.insert(steps, { dur = 0.5, start = function() unhurt(100) end })
   for _, b in ipairs({ { 0, -1 }, { math.sqrt(0.5), math.sqrt(0.5) } }) do
     local at = { c[1] + b[1] * (R - 0.02), c[2] + b[2] * (R - 0.02), 0 }
     local out = { c[1] + b[1] * (R + 0.6), c[2] + b[2] * (R + 0.6), 0 }
@@ -633,7 +646,7 @@ local function encounterSteps(steps)
     table.insert(steps, { dur = 0.4, start = function() stand(out, c) end })
     table.insert(steps, { dur = 0.3, start = function() enc('hit', { id = 'C1', damage = 5 }) end })
   end
-  table.insert(steps, { dur = 0.1, start = function() enc('health', { label = 'boundary-hard', expect = 90 }) end })
+  table.insert(steps, { dur = 0.1, start = function() enc('health', { label = 'boundary-hard', lost = wounds.lost, damage = 10 }) end })
   -- Easy to Hard and back: the four ants spawn out of sight, then all leave.
   table.insert(steps, { dur = 1.0, start = function() health.current = 100 enc('level', { level = 'easy' }) end })
   table.insert(steps, { dur = 0.5, start = function() enc('population', { expect = '' }) end })
@@ -2004,7 +2017,7 @@ local function fieldSteps(steps)
         lockInput(true)
         enc('level', { level = 'medium' })
       end })
-    table.insert(steps, { dur = 0.4, start = function() health.current = health.base end })
+    table.insert(steps, { dur = 0.4, start = function() unhurt(health.base) end })
     for _ = 1, 2 do
       table.insert(steps, { dur = 0.4, start = function() at(inside) end })
       table.insert(steps, { dur = 0.3, start = function() enc('hit', { id = 'C1', damage = 5 }) end })
@@ -2012,7 +2025,7 @@ local function fieldSteps(steps)
       table.insert(steps, { dur = 0.3, start = function() enc('hit', { id = 'C1', damage = 5 }) end })
     end
     table.insert(steps, { dur = 0.1, start = function()
-        enc('health', { label = 'veto-after-load', expect = health.base - 10 })
+        enc('health', { label = 'veto-after-load', lost = wounds.lost, damage = 10 })
         lockInput(false)
       end })
   end
@@ -2123,6 +2136,7 @@ local function protagonistFrame()
 end
 
 local function onFrame()
+  countWounds()
   protagonistFrame()
   visitFrame()
   local J = interfaces.DatumJournal

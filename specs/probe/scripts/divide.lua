@@ -48,6 +48,7 @@ local core = require('openmw.core')
 local self = require('openmw.self')
 local types = require('openmw.types')
 local input = require('openmw.input')
+local nearby = require('openmw.nearby')
 local interfaces = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
@@ -66,6 +67,11 @@ local D = dv.duel
 local okLevel, LEVEL = pcall(require, 'scripts.mission1_level')
 if not okLevel then LEVEL = 'medium' end
 local LV = D.levels[LEVEL]
+-- C6.9: --surveyor fem plays the woman; the man unless told (DV18).
+local okWho, WHO = pcall(require, 'scripts.probe_surveyor')
+if not okWho then WHO = 'masc' end
+local NAME, OTHER = WHO == 'fem' and 'Lua' or 'Luan', WHO == 'fem' and 'Luan' or 'Lua'
+local function says(text, word) return text:find('%f[%w]' .. word .. '%f[%W]') ~= nil end
 local HOUR = 7.5
 
 local t = 0
@@ -83,6 +89,7 @@ local missionSet = nil
 local hudLines = {}
 local restored = nil
 local resetAt = nil     -- when the last KAUE_RESET came (probe time)
+local charge = { stage = nil, hits = 0, stumbles = 0, dodge = false, dodged = 0 }   -- C6.9: his charge (DatumDivideCharge)
 local panels = {}       -- the theory panels opened, in order (C5.10)
 local fails = {}
 
@@ -96,6 +103,7 @@ local function point(id)
 end
 local B = dv.base.markM
 local PILLAR = dv.checkpointSpawnM
+local OPEN = { 7, -9, B[3] }
 local SPAWN_CELL = { ENU.cellOf(V.toEngine(dv.spawnM, dv)) }
 local function ask(label) report = nil core.sendGlobalEvent('DatumM1Ask', { label = label }) end
 local function askDuel(label) duel = nil core.sendGlobalEvent('DatumDivideAsk', { label = label }) end
@@ -129,6 +137,50 @@ local function offKaue(m, towards)
   local len = math.sqrt(dx * dx + dy * dy)
   return { K[1] + dx / len * m, K[2] + dy / len * m, K[3] }
 end
+
+-- His figure as the Surveyor sees it, each frame.
+local function figure()
+  for _, a in ipairs(nearby.actors) do
+    if (a.recordId == 'ds_kaue' or a.recordId == 'ds_kaue_bare') and a:isValid() then return a end
+  end
+end
+-- C6.9: a real dodge to the side of his charge: the move key and Space in one
+-- frame, forwards, back or to a side, whichever takes the Surveyor furthest
+-- from his line as they stand.
+local DODGE_AT_M = 5.0
+local pace = nil       -- where he was, by simulation time, while he runs
+local fastest = {}     -- and his best pace of each kind, m/s
+local function trace()
+  local k = figure()
+  local now = core.getSimulationTime()
+  local stage = charge.stage == 'charge' and 'charge' or interfaces.DatumInterference.view().on and 'circle' or nil
+  if not (k and stage) or core.isWorldPaused() then pace = nil return end
+  if not pace then pace = { at = k.position, sim = now, m = 0, stage = stage } return end
+  local d = k.position - pace.at
+  pace.m = pace.m + math.sqrt(d.x * d.x + d.y * d.y) / ENU.UNITS_PER_METRE
+  pace.at = k.position
+  if now - pace.sim > 0.4 then
+    local mps = pace.m / (now - pace.sim)
+    fastest[pace.stage] = math.max(fastest[pace.stage] or 0, mps)
+    log('pace %s m=%.2f s=%.2f mps=%.2f', pace.stage, pace.m, now - pace.sim, mps)
+    pace = nil
+  end
+end
+local function dodgeCharge()
+  if not (charge.dodge and charge.stage == 'charge') then return end
+  local k = figure()
+  if not k then return end
+  if (k.position - self.position):length() / ENU.UNITS_PER_METRE <= DODGE_AT_M then
+    local d = k.position - self.position
+    local off = math.abs(math.sin(math.atan2(d.x, d.y) - self.rotation:getYaw()))
+    local sideways = off < math.sin(math.pi / 4)
+    self.controls.movement, self.controls.sideMovement = sideways and 0 or 1, sideways and 1 or 0
+    input.activateTrigger('Jump')
+    self.controls.movement, self.controls.sideMovement = 0, 0
+    charge.dodged, charge.stage = charge.dodged + 1, 'dodged'
+  end
+end
+local function setHealth(v) types.Actor.stats.dynamic.health(self).current = v end
 
 local function add(dur, start, finish, until_)
   steps[#steps + 1] = { dur = dur, start = start, finish = finish, until_ = until_ }
@@ -249,8 +301,9 @@ accountSteps = function()
   for k = 1, D.accountPages do
     add(5.0, nil, function()
       local a = account()
-      local want = L('story.divide.account.' .. k, { gender = 'masc' })
-      check('account-page-' .. k, a.open and a.at == k and a.ready and a.text == want and not a.text:find('{', 1, true),
+      local want = L('story.divide.account.' .. k, { gender = WHO })
+      check('account-page-' .. k, a.open and a.at == k and a.ready and a.text == want and not a.text:find('{', 1, true)
+        and not says(a.text, OTHER) and says(a.text, NAME) == (k == 1 or k == 7 or k == 10),
         ('at=%s ready=%s text=%s'):format(tostring(a.at), tostring(a.ready), tostring(a.text):sub(1, 40)))
       if k == 1 then
         -- The capture first; the page is turned in the next step.
@@ -283,8 +336,8 @@ accountSteps = function()
   end, function() return events.FINALE ~= nil end)
   add(4.0, nil, function()
     local e = ending()
-    local want = L('story.divide.end', { gender = 'masc' })
-    check('end-frame', e.stage == 'frame' and e.open and e.line == want and want:find('Luan', 1, true)
+    local want = L('story.divide.end', { gender = WHO })
+    check('end-frame', e.stage == 'frame' and e.open and e.line == want and says(want, NAME) and not says(want, OTHER)
       and not want:find('{', 1, true) and mode() == 'Interface',
       ('stage=%s mode=%s line=%s'):format(tostring(e.stage), tostring(mode()), tostring(e.line):sub(1, 40)))
     shot('end')
@@ -313,30 +366,183 @@ accountSteps = function()
   end, function() return mode() == 'MainMenu' and t - stepStart > 1.0 end)
 end
 
-local function build()
-  add(1.5, function() interfaces.DatumSettings.setLevel(LEVEL) end)
-  add(4.0, function() core.sendGlobalEvent('DatumStartMission', { missionId = MISSION }) end)
-  add(1.5, function() ask('start') askDuel('start') end, function()
-    local r = report or {}
-    check('mission', r.missionId == MISSION and missionSet == MISSION and r.baseId == dv.base.id,
-      ('mission=%s set=%s'):format(tostring(r.missionId), tostring(missionSet)))
-    check('spawn', r.here and near(r.here, dv.spawnM, 3.0) and r.cellX == SPAWN_CELL[1] and r.cellY == SPAWN_CELL[2],
-      ('cell=%s,%s'):format(tostring(r.cellX), tostring(r.cellY)))
-    check('hour', r.hour and math.abs(r.hour - HOUR) < 0.05, ('hour=%.2f'):format(r.hour or -1))
-    check('no-creatures', r.encounter == MISSION and r.ants == 0 and r.level == LEVEL,
-      ('ants=%s level=%s'):format(tostring(r.ants), tostring(r.level)))
-    check('no-kaue', duel and duel.kaue == nil and duel.duel and not duel.duel.came,
-      'kaue=' .. tostring(duel and duel.kaue and duel.kaue.record))
-    shot('spawn')
+local function chargeSteps()
+  -- DV15: his first charge, met standing: the crouch and its line, the
+  -- damage, the knockdown, in which no key answers.
+  local at0
+  add(12.0, function() health0, at0 = health(), here() end, function()
+    askDuel('charged')
+    check('charge-hit', charge.hits == 1 and math.abs((health0 - health()) - LV.chargeDamage) < 0.01,
+      ('hits=%d lost=%.1f'):format(charge.hits, health0 - health()))
+    input.activateTrigger('Jump')
+    shot('knocked')
+  end, function() return charge.hits > 0 and health() < health0 end)
+  add(0.5, nil, function()
+    check('knocked', dist(at0, here()) < 1.0 and types.Actor.getCurrentSpeed(self) < 1,
+      ('moved=%.2f'):format(dist(at0, here())))
   end)
-  add(2.0, function() go(B, point('D01')) end)
-  add(2.0, function() act() end, function() check('install', events.BASE_DEPLOYED ~= nil) end)
-  add(dv.base.setupSeconds + 1.0, nil, function() check('active', events.BASE_ACTIVE ~= nil) end,
-    function() return events.BASE_ACTIVE ~= nil end)
-  -- DV02: the crest.
-  observeSteps('D01')
-  add(0.5, nil, function() check('not-yet', events.KAUE_CAME == nil) end)
-  observeSteps('D02')
+  add(6.0, nil, function() check('charge-line', hasHud('story.divide.hud.charge')) end,
+    function() return hasHud('story.divide.hud.charge') end)
+  -- The next one dodged: past the Surveyor, and a stumble. The crouch is captured.
+  local crouched, shown = nil, false
+  add(20.0, function() charge.dodge, charge.stage, health0 = true, nil, health() end, function()
+    check('charge-dodged', charge.dodged == 1 and charge.stumbles == 1 and health() == health0,
+      ('dodged=%d stumbles=%d hits=%d lost=%.1f'):format(charge.dodged, charge.stumbles, charge.hits, health0 - health()))
+    shot('stumble')
+  end, function()
+    -- Turned a little aside, so that the Surveyor does not hide him.
+    if charge.stage == 'crouch' and not crouched then
+      local P, k = here(), figure()
+      local K = k and V.enuOf(k, dv) or kaueAt()
+      crouched = t
+      go(P, { K[1] - 0.45 * (K[2] - P[2]), K[2] + 0.45 * (K[1] - P[1]), K[3] })
+    elseif crouched and not shown and t - crouched > 0.5 then
+      shown = true
+      shot('crouch')
+    end
+    return charge.stumbles > 0
+  end)
+  askStep('charged', function()
+    local k = duel.kaue
+    setHealth(dv.encounter.player.health)
+    check('stumble-near', duel.charges.crouch == 2 and duel.lastCharge == LV.chargeDamage and dist(k.at, here()) < D.charge.lengthM,
+      ('crouches=%d d=%.1f'):format(duel.charges.crouch, dist(k.at, here())))
+  end)
+end
+
+local function shieldSteps()
+  local BURST = Du.burstStrikes(dv, LEVEL)
+  local seen, kinds, from, jam = {}, 0, nil, nil
+  local function noise() return interfaces.DatumInterference.view() end
+  local function burstSteps(n)
+    seen, kinds = {}, 0
+    add(D.burst.seconds - 1.2, function()
+      if n == 2 then
+        interfaces.DatumInterference.set('haze', 'off')
+        interfaces.DatumInterference.set('noise', 'off')
+      end
+      seen, kinds, from, jam = {}, 0, nil, 0
+      strike()
+    end, function()
+      local v, w = hud(), noise()
+      local loud = n == 1
+      check('burst-' .. n, counts.JAM_BURST == n and w.on and w.count == n and kinds >= 3 and jam == 0
+        and (loud and w.alpha > 0.9 and w.noise == 1 or not loud and w.alpha == 0 and w.noise == 0),
+        ('bursts=%s alpha=%.2f noise=%.2f kinds=%d rtk=%s'):format(tostring(counts.JAM_BURST), w.alpha, w.noise,
+          kinds, tostring(v.rtkText)))
+      shot('burst-' .. n)
+    end, function()
+      -- The panel's numbers, as they change; never RTK JAMMED meanwhile.
+      local v = hud()
+      if counts.JAM_BURST == n and noise().on and t - stepStart > 0.4 then
+        local k = figure()
+        from = from or (k and V.enuOf(k, dv))
+        if v.rtkStatus == 'JAMMED' then jam = jam + 1 end
+        if not seen[v.rtkText .. v.rtkBase] then seen[v.rtkText .. v.rtkBase], kinds = true, kinds + 1 end
+      end
+      return false
+    end)
+    if n == 1 then
+      add(0.4)
+      mapStep('map-burst', function(_, off) return off > 1.0 end)
+    end
+    -- It ends; he has gone round, and charges from there.
+    local stumbled
+    add(6.0, function() stumbled = charge.stage end, function()
+      local v = hud()
+      local k = figure()
+      local P, K = here(), k and V.enuOf(k, dv)
+      local a = K and from and math.deg(math.abs((math.atan2(K[2] - P[2], K[1] - P[1]) - math.atan2(from[2] - P[2], from[1] - P[1])
+        + math.pi) % (2 * math.pi) - math.pi)) or -1
+      check('burst-over-' .. n, counts.JAM_BURST_ENDED == n and v.rtkStatus == 'JAMMED' and not noise().on
+        and noise().alpha == 0 and a > 35, ('ended=%s rtk=%s round=%.0f'):format(tostring(counts.JAM_BURST_ENDED),
+        tostring(v.rtkStatus), a))
+    end, function() return counts.JAM_BURST_ENDED == n and t - stepStart > 0.4 end)
+    add(8.0, nil, function()
+      check('charges-on-' .. n, charge.stage ~= stumbled or charge.stage ~= nil, 'stage=' .. tostring(charge.stage))
+    end, function() return charge.stage == 'stumble' end)
+  end
+  -- In the open, in the light but clear of the pillar.
+  add(1.5, function() charge.stage = nil go(OPEN, kaueAt()) end)
+  for i = 1, LV.shieldStrikes - 1 do
+    if i == BURST[1] then burstSteps(1)
+    elseif i == BURST[2] then burstSteps(2)
+    else add(0.6, function() strike() end) end
+  end
+  askStep('paces', function()
+    -- He runs as the definition says, whatever the engine makes of a run.
+    local c, b = fastest.charge or 0, fastest.circle or 0
+    check('paces', c > 0.7 * D.charge.mps and c < 1.3 * D.charge.mps and b > 0.7 * D.burst.circleMps
+      and b < 1.3 * D.burst.circleMps, ('charge=%.2f circle=%.2f'):format(c, b))
+  end)
+end
+
+local function pleaSteps()
+  -- DV16: he says his two lines and nothing else, and never attacks again.
+  local plea0, charges0 = 0, nil
+  askStep('before-pleas', function()
+    -- The first of them may have come already.
+    for i = 1, #spoken do if spoken[i].lineId == D.pleaIds[1] then plea0 = i - 1 break end end
+    if plea0 == 0 then plea0 = #spoken end
+    charges0 = duel.charges.crouch setHealth(60) end)
+  add(2 * D.pleaSeconds + 8.0, nil, function() askDuel('pleaded') end, function()
+    return #spoken >= plea0 + 2 and hasHud('story.divide.hud.kaue.' .. D.pleaIds[2])
+  end)
+  askStep('pleaded', function()
+    local ids = {}
+    for i = plea0 + 1, #spoken do ids[#ids + 1] = spoken[i].lineId end
+    check('pleas', ids[1] == D.pleaIds[1] and ids[2] == D.pleaIds[2] and hasHud('story.divide.hud.kaue.' .. D.pleaIds[1])
+      and hasHud('story.divide.hud.kaue.' .. D.pleaIds[2]) and duel.charges.crouch == charges0,
+      ('lines=%s charges=%d'):format(table.concat(ids, ','), duel.charges.crouch - charges0))
+    check('rest-again', health() > 90, ('health=%.1f'):format(health()))
+    local name = L('story.divide.hud.name', { gender = WHO })
+    check('cry', says(name, NAME) and not says(name, OTHER), name)
+  end)
+end
+
+local function fallSteps()
+  -- With the shield broken, he backs away and never bashes.
+  askStep('before-back', function() bashes0, windups0 = duel.bashes, duel.windups end)
+  add(4.0, function() go(offKaue(2.0), kaueAt()) end, function() askDuel('backed') end)
+  askStep('backed', function()
+    local d = dist(duel.kaue.at, duel.player)
+    check('backs-away', d > D.holdM - Du.ARRIVE_M - 0.5 and duel.windups == windups0 and duel.bashes == bashes0,
+      ('d=%.2f windups=%d bashes=%d'):format(d, duel.windups - windups0, duel.bashes - bashes0))
+    shot('backed')
+  end)
+  -- DV08: a knockout after the break.
+  knockoutSteps('SHIELD')
+  askStep('reset-shield', function()
+    local k = duel.kaue or {}
+    local hold = Du.holdPoint(dv, PILLAR, D.entryM)
+    check('reset-shield', events.KAUE_RESET ~= nil and events.KAUE_RESET.broken == true and k.record == 'ds_kaue_bare'
+      and near(k.at, hold, 2.5) and duel.duel.broken and duel.duel.wounds == 0,
+      ('record=%s at=%s hold=%s wounds=%s'):format(tostring(k.record), fmt2(k.at), fmt2(hold),
+        tostring(duel.duel.wounds)))
+    shot('reset-shield')
+  end)
+  -- His health's worth of rounds brings him down (three on Medium, four on
+  -- Hard and Survival); E by him kneels.
+  local ROUNDS = math.ceil(LV.health / dv.encounter.pistol.damage)
+  for i = 1, ROUNDS do add(0.8, function() shoot() end) end
+  waitDuel(3.0, 'down', function(d) return d.kaue and d.kaue.lying end, function()
+    -- DV16: on the ground, alive.
+    check('down', events.KAUE_DOWN ~= nil and duel.duel.down and duel.kaue.lying and not duel.kaue.dead and counts.KAUE_WOUNDED == ROUNDS,
+      ('down=%s lying=%s wounds=%s'):format(tostring(duel.duel.down), tostring(duel.kaue.lying),
+        tostring(duel.duel.wounds)))
+  end)
+  add(20.0, nil, function() check('down-line', hasHud('story.divide.hud.down')) shot('down') end,
+    function() return hasHud('story.divide.hud.down') end)
+  add(1.5, function() go(offKaue(1.2), kaueAt()) end)
+  add(2.0, function() act() end, function()
+    check('kneel', lastResult and lastResult.action == 'KNEEL' and lastResult.ok == true
+      and events.ACCOUNT_STARTED and events.ACCOUNT_STARTED.pages == D.accountPages,
+      ('result=%s pages=%s'):format(tostring(lastResult and lastResult.reason),
+        tostring(events.ACCOUNT_STARTED and events.ACCOUNT_STARTED.pages)))
+  end, function() return lastResult ~= nil end)
+end
+
+local function spoofSteps()
   -- DV11: the spoof, with no Kauê in the world.
   local base0
   add(1.0, function() askDuel('spoofed') end, function()
@@ -407,14 +613,14 @@ local function build()
   add(4.0, nil, function() check('check-closed', not checkView().open and interfaces.UI.getMode() == nil) end,
     function() return not checkView().open end)
   -- DV04: at once the jam, its satellites falling to none.
-  add(0.6, nil, function()
+  add(2.0, nil, function()
     local v = hud()
     check('rtk-jammed', v.rtkStatus == 'JAMMED' and v.rtkIcon == 'jammed' and not (v.rtkText or ''):find('%d')
       and (v.rtkBase or ''):find('%d') ~= nil and v.rtkSats and v.rtkSats > 0 and v.rtkSats < D.jam.satellites,
       ('rtk=%s text=%s base=%s sats=%s'):format(tostring(v.rtkStatus), tostring(v.rtkText), tostring(v.rtkBase),
         tostring(v.rtkSats)))
     shot('jamming')
-  end)
+  end, function() local n = hud().rtkSats return n ~= nil and n < D.jam.satellites end)
   -- The filter's line waits behind the story lines on screen.
   add(6.0, nil, function() check('filter-line', hasHud('story.divide.hud.filter')) end,
     function() return hasHud('story.divide.hud.filter') end)
@@ -426,6 +632,79 @@ local function build()
         table.concat(panels, ',')))
     shot('jammed')
   end, function() return events.KAUE_JAMMED ~= nil and #panels > 0 end)
+end
+
+local function bashSteps()
+  -- DV07: the bash, and a dodge out of reach. Beyond the charge's reach
+  -- between the two, where its clock stands still.
+  add(D.charge.stumbleSeconds + LV.recoverySeconds, function() go(offKaue(D.charge.maxM + 6), kaueAt()) end,
+    function() askDuel('before-bash') end)
+  askStep('before-bash', function() bashes0, windups0, health0 = duel.bashes, duel.windups, health() end)
+  add(LV.windupSeconds + 2.0, function() go(offKaue(1.5), kaueAt()) end, function()
+    askDuel('bashed')
+  end, function() return health() < health0 end)
+  askStep('bashed', function()
+    check('bash', duel.windups > windups0 and duel.bashes == bashes0 + 1 and duel.lastBash == LV.bashDamage
+      and math.abs((health0 - health()) - LV.bashDamage) < 0.01,
+      ('windups=%d bashes=%d damage=%s lost=%.1f'):format(duel.windups - windups0, duel.bashes - bashes0,
+        tostring(duel.lastBash), health0 - health()))
+    shot('bash')
+  end)
+  add(LV.recoverySeconds + 1.0, function() go(offKaue(D.charge.maxM + 6), kaueAt()) end)
+  askStep('before-dodge', function() bashes0, windups0, health0 = duel.bashes, duel.windups, health() end)
+  -- In the windup, out of reach: as a dodge does.
+  local asked = -1
+  add(3.0, function() go(offKaue(1.5), kaueAt()) end, nil, function()
+    if duel ~= nil and duel.windups > windups0 then return true end
+    if t - asked > 0.1 then askDuel('windup') asked = t end
+    return false
+  end)
+  add(0.1, function() go(offKaue(D.bashReachM + 3.5), kaueAt()) end)
+  add(LV.windupSeconds + 1.0, nil, function() askDuel('dodged') end)
+  askStep('dodged', function()
+    check('dodge', duel.windups == windups0 + 1 and duel.bashes == bashes0 and health() == health0,
+      ('windups=%d bashes=%d health=%s'):format(duel.windups - windups0, duel.bashes - bashes0, tostring(health())))
+  end)
+  -- DV06: rounds, blocked.
+  add(LV.recoverySeconds + 1.0, function() go(offKaue(D.charge.maxM + 6), kaueAt()) end)
+  for i = 1, 2 do add(0.8, function() shoot() end) end
+  -- Its line can wait behind one of his on screen (the HUD's story queue,
+  -- C5.4a): up to a line's time.
+  add(3.0 + 1.0, nil, nil, function() return hasHud('story.divide.hud.blocked') end)
+  askStep('blocked', function()
+    check('blocked', counts.KAUE_BLOCKED == 2 and hasHud('story.divide.hud.blocked') and duel.duel.strikes == 0
+      and not duel.duel.broken and duel.kaue.record == 'ds_kaue',
+      ('blocked=%s line=%s strikes=%s broken=%s record=%s'):format(tostring(counts.KAUE_BLOCKED),
+        tostring(hasHud('story.divide.hud.blocked')), tostring(duel.duel.strikes), tostring(duel.duel.broken),
+        tostring(duel.kaue.record)))
+  end)
+end
+
+local function build()
+  add(1.5, function() interfaces.DatumSettings.setLevel(LEVEL) end)
+  add(4.0, function() core.sendGlobalEvent('DatumStartMission', { missionId = MISSION }) end)
+  add(1.5, function() ask('start') askDuel('start') end, function()
+    local r = report or {}
+    check('mission', r.missionId == MISSION and missionSet == MISSION and r.baseId == dv.base.id,
+      ('mission=%s set=%s'):format(tostring(r.missionId), tostring(missionSet)))
+    check('spawn', r.here and near(r.here, dv.spawnM, 3.0) and r.cellX == SPAWN_CELL[1] and r.cellY == SPAWN_CELL[2],
+      ('cell=%s,%s'):format(tostring(r.cellX), tostring(r.cellY)))
+    check('hour', r.hour and math.abs(r.hour - HOUR) < 0.05, ('hour=%.2f'):format(r.hour or -1))
+    check('no-creatures', r.encounter == MISSION and r.ants == 0 and r.level == LEVEL,
+      ('ants=%s level=%s'):format(tostring(r.ants), tostring(r.level)))
+    check('no-kaue', duel and duel.kaue == nil and duel.duel and not duel.duel.came,
+      'kaue=' .. tostring(duel and duel.kaue and duel.kaue.record))
+    shot('spawn')
+  end)
+  add(2.0, function() go(B, point('D01')) end)
+  add(2.0, function() act() end, function() check('install', events.BASE_DEPLOYED ~= nil) end)
+  add(dv.base.setupSeconds + 1.0, nil, function() check('active', events.BASE_ACTIVE ~= nil) end,
+    function() return events.BASE_ACTIVE ~= nil end)
+  -- DV02: the crest.
+  observeSteps('D01')
+  add(0.5, nil, function() check('not-yet', events.KAUE_CAME == nil) end)
+  observeSteps('D02')
+  spoofSteps()
   -- DV03 (C5.12): he comes, near the Surveyor on the valley's side, and walks
   -- to them where they wait.
   waitDuel(8.0, 'came', function(d) return events.KAUE_CAME ~= nil and d.kaue ~= nil and d.kaue.at ~= nil end, function()
@@ -494,50 +773,13 @@ local function build()
     local k = duel.kaue or {}
     local P = duel.player
     local d = k.at and P and dist(k.at, P) or -1
+    -- (C6.9: his first charge is due seconds later.)
     check('hold', math.abs(d - D.holdM) <= Du.ARRIVE_M + 0.3 and health() == health0 and duel.bashes == 0,
       ('d=%.2f health=%s bashes=%s'):format(d, tostring(health()), tostring(duel.bashes)))
     shot('talk')
   end)
-  -- DV07: the bash, and a dodge out of reach.
-  add(0.5, function() bashes0, windups0, health0 = duel.bashes, duel.windups, health() end)
-  add(LV.windupSeconds + 2.0, function() go(offKaue(1.5), kaueAt()) end, function()
-    askDuel('bashed')
-  end, function() return health() < health0 end)
-  askStep('bashed', function()
-    check('bash', duel.windups > windups0 and duel.bashes == bashes0 + 1 and duel.lastBash == LV.bashDamage
-      and math.abs((health0 - health()) - LV.bashDamage) < 0.01,
-      ('windups=%d bashes=%d damage=%s lost=%.1f'):format(duel.windups - windups0, duel.bashes - bashes0,
-        tostring(duel.lastBash), health0 - health()))
-    shot('bash')
-  end)
-  add(LV.recoverySeconds + 1.0, function() go(offKaue(10), kaueAt()) end)
-  askStep('before-dodge', function() bashes0, windups0, health0 = duel.bashes, duel.windups, health() end)
-  -- In the windup, out of reach: as a dodge does.
-  local asked = -1
-  add(3.0, function() go(offKaue(1.5), kaueAt()) end, nil, function()
-    if duel ~= nil and duel.windups > windups0 then return true end
-    if t - asked > 0.1 then askDuel('windup') asked = t end
-    return false
-  end)
-  add(0.1, function() go(offKaue(D.bashReachM + 3.5), kaueAt()) end)
-  add(LV.windupSeconds + 1.0, nil, function() askDuel('dodged') end)
-  askStep('dodged', function()
-    check('dodge', duel.windups == windups0 + 1 and duel.bashes == bashes0 and health() == health0,
-      ('windups=%d bashes=%d health=%s'):format(duel.windups - windups0, duel.bashes - bashes0, tostring(health())))
-  end)
-  -- DV06: rounds, blocked.
-  add(LV.recoverySeconds + 1.0, function() go(offKaue(8), kaueAt()) end)
-  for i = 1, 2 do add(0.8, function() shoot() end) end
-  -- Its line can wait behind one of his on screen (the HUD's story queue,
-  -- C5.4a): up to a line's time.
-  add(3.0 + 1.0, nil, nil, function() return hasHud('story.divide.hud.blocked') end)
-  askStep('blocked', function()
-    check('blocked', counts.KAUE_BLOCKED == 2 and hasHud('story.divide.hud.blocked') and duel.duel.strikes == 0
-      and not duel.duel.broken and duel.kaue.record == 'ds_kaue',
-      ('blocked=%s line=%s strikes=%s broken=%s record=%s'):format(tostring(counts.KAUE_BLOCKED),
-        tostring(hasHud('story.divide.hud.blocked')), tostring(duel.duel.strikes), tostring(duel.duel.broken),
-        tostring(duel.kaue.record)))
-  end)
+  chargeSteps()
+  bashSteps()
   -- DV08: a knockout before the break.
   knockoutSteps('KAUE')
   local backAt = Du.comingPoint(dv, PILLAR)
@@ -552,14 +794,20 @@ local function build()
     shot('reset-kaue')
     spoken.before = #spoken
   end)
+  -- No rest in the light while his shield holds.
+  add(1.5, function() setHealth(60) end, function()
+    check('no-rest', math.abs(health() - 60) < 0.01, ('health=%.1f'):format(health()))
+    setHealth(dv.encounter.player.health)
+  end)
   -- He comes on again to the Surveyor by the pillar.
   waitDuel(20.0, 'coming', function(d) return d.kaue and d.kaue.at and dist(d.kaue.at, backAt) > 8.0 end, function()
     local k = duel.kaue
     check('comes-again', dist(k.at, backAt) > 8.0, ('at=%s active=%s'):format(fmt2(k.at), tostring(k.active)))
   end)
-  -- DV06: the facão breaks the shield at the fourth strike.
+  -- DV06: the facão breaks the shield at the level's strikes; DV15: two
+  -- bursts of the jam on the way, the second with the haze and the noise off.
   add(1.0, function() go(offKaue(15), kaueAt()) end)
-  waitDuel(8.0, 'closed', function(d) return d.kaue and d.player and dist(d.kaue.at, d.player) < D.holdM + 1.5 end,
+  waitDuel(25.0, 'closed', function(d) return d.kaue and d.player and dist(d.kaue.at, d.player) < D.holdM + 1.5 end,
     function()
       check('closed', dist(duel.kaue.at, duel.player) < D.holdM + 1.5,
         ('d=%.2f'):format(dist(duel.kaue.at, duel.player)))
@@ -568,7 +816,7 @@ local function build()
       check('closeup-once', #spoken > spoken.before and spoken[spoken.before + 1].lineId == D.lineIds[1]
         and v.count == 1 and not v.open, ('lines=%d of %d closeups=%d'):format(#spoken - spoken.before, #spoken, v.count))
     end)
-  for i = 1, LV.shieldStrikes - 1 do add(0.6, function() strike() end) end
+  shieldSteps()
   askStep('struck', function()
     check('struck', duel.duel.strikes == LV.shieldStrikes - 1 and not duel.duel.broken and counts.SHIELD_STRUCK
       == LV.shieldStrikes - 1, ('strikes=%s'):format(tostring(duel.duel.strikes)))
@@ -593,50 +841,16 @@ local function build()
     check('name', a > 0 and a < b and b < c and events.NAME_SPOKEN ~= nil and events.NAME_ASKED ~= nil,
       ('at=%d,%d,%d'):format(a, b, c))
   end, function() return hudAt('story.divide.hud.ask') > 0 end)
-  -- With the shield broken, he backs away and never bashes.
-  askStep('before-back', function() bashes0, windups0 = duel.bashes, duel.windups end)
-  add(4.0, function() go(offKaue(2.0), kaueAt()) end, function() askDuel('backed') end)
-  askStep('backed', function()
-    local d = dist(duel.kaue.at, duel.player)
-    check('backs-away', d > D.holdM - Du.ARRIVE_M - 0.5 and duel.windups == windups0 and duel.bashes == bashes0,
-      ('d=%.2f windups=%d bashes=%d'):format(d, duel.windups - windups0, duel.bashes - bashes0))
-    shot('backed')
-  end)
-  -- DV08: a knockout after the break.
-  knockoutSteps('SHIELD')
-  askStep('reset-shield', function()
-    local k = duel.kaue or {}
-    local hold = Du.holdPoint(dv, PILLAR, D.entryM)
-    check('reset-shield', events.KAUE_RESET ~= nil and events.KAUE_RESET.broken == true and k.record == 'ds_kaue_bare'
-      and near(k.at, hold, 2.5) and duel.duel.broken and duel.duel.wounds == 0,
-      ('record=%s at=%s hold=%s wounds=%s'):format(tostring(k.record), fmt2(k.at), fmt2(hold),
-        tostring(duel.duel.wounds)))
-    shot('reset-shield')
-  end)
-  -- His health's worth of rounds brings him down (three on Medium, four on
-  -- Hard and Survival); E by him kneels.
-  local ROUNDS = math.ceil(LV.health / dv.encounter.pistol.damage)
-  for i = 1, ROUNDS do add(0.8, function() shoot() end) end
-  waitDuel(3.0, 'down', function(d) return d.kaue and d.kaue.dead end, function()
-    check('down', events.KAUE_DOWN ~= nil and duel.duel.down and duel.kaue.dead and counts.KAUE_WOUNDED == ROUNDS,
-      ('down=%s dead=%s wounds=%s'):format(tostring(duel.duel.down), tostring(duel.kaue.dead),
-        tostring(duel.duel.wounds)))
-  end)
-  add(6.0, nil, function() check('down-line', hasHud('story.divide.hud.down')) shot('down') end,
-    function() return hasHud('story.divide.hud.down') end)
-  add(1.5, function() go(offKaue(1.2), kaueAt()) end)
-  add(2.0, function() act() end, function()
-    check('kneel', lastResult and lastResult.action == 'KNEEL' and lastResult.ok == true
-      and events.ACCOUNT_STARTED and events.ACCOUNT_STARTED.pages == D.accountPages,
-      ('result=%s pages=%s'):format(tostring(lastResult and lastResult.reason),
-        tostring(events.ACCOUNT_STARTED and events.ACCOUNT_STARTED.pages)))
-  end, function() return lastResult ~= nil end)
+  pleaSteps()
+  fallSteps()
   accountSteps()
   add(1.0)
 end
 
 local built = false
 local function onFrame()
+  trace()
+  dodgeCharge()
   local key = interfaces.DatumHud and interfaces.DatumHud.view().messageKey
   if key and key ~= hudLines[#hudLines] then
     hudLines[#hudLines + 1] = key
@@ -644,7 +858,7 @@ local function onFrame()
   end
   local P = interfaces.DatumProtagonist
   local v = P and P.view()
-  if v and v.open then P.choose('masc') end
+  if v and v.open then P.choose(WHO) end
   if interfaces.UI.getMode() == 'Journal' then
     -- A theory panel (C5.10: JAMMING) is recorded, then closed.
     -- Its window is made a frame after the mode: closed once it is open.
@@ -710,6 +924,12 @@ return {
     -- The coordinator's own KAUE_HIT reports are not the probe's commands.
     DatumCommandResult = function(r) if r.action ~= 'KAUE_HIT' then lastResult = r end end,
     DatumMissionSet = function(e) missionSet = e.missionId end,
+    DatumDivideCharge = function(e)
+      charge.stage = e.stage
+      if e.stage == 'hit' then charge.hits = charge.hits + 1 end
+      if e.stage == 'stumble' then charge.stumbles = charge.stumbles + 1 end
+      log('charge %s t=%.1f', e.stage, t)
+    end,
     DatumM1Report = function(r) report = r end,
     DatumDivideReport = function(r) duel = r end,
     DatumRestored = function(e) if e.checkpoint then restored = e end end,

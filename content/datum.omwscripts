@@ -22,6 +22,7 @@ PLAYER: scripts/datum/closeup.lua
 PLAYER: scripts/datum/ending.lua
 PLAYER: scripts/datum/fade.lua
 PLAYER: scripts/datum/settings.lua
+PLAYER: scripts/datum/interference.lua
 CUSTOM: scripts/datum/creature.lua
 CUSTOM: scripts/datum/kaue.lua
 CUSTOM: scripts/datum/person.lua

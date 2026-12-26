@@ -1,7 +1,8 @@
 -- C5.6: the duel of mission 10 in the domain (domain/duel.lua,
 -- specs/divide.md#the-rules-for-the-domain): Kauê's coming, the jam, his
 -- lines, the shield, the bash, the wound, the account, the checkpoints and
--- the campaign's end.
+-- the campaign's end; C6.9: his charge, the jam's bursts into the pack, his
+-- pleas and the refuge's light.
 local H = require("tests.helpers")
 local M = require("domain.mission")
 local Du = require("domain.duel")
@@ -494,6 +495,129 @@ describe("mission 10's duel (C5.6, domain/duel.lua)", function()
   end)
 end)
 
+describe("the harder fight (C6.9)", function()
+  local def
+  before_each(function() def = divide() end)
+
+  it("bursts into the pack twice, each time a third of the shield is gone (DV15)", function()
+    assert.are.same({ 2, 4 }, Du.burstStrikes(def, "easy"))
+    assert.are.same({ 3, 6 }, Du.burstStrikes(def, "medium"))
+    assert.are.same({ 4, 7 }, Du.burstStrikes(def, "hard"))
+    assert.are.same({ 4, 8 }, Du.burstStrikes(def, "survival"))
+    for _, level in ipairs({ "easy", "medium", "hard", "survival" }) do
+      local state = came(def, { difficulty = level })
+      local bursts = 0
+      for _ = 1, def.duel.levels[level].shieldStrikes do
+        local e = H.hasEvent(hit(state, def, "facao", 1), "JAM_BURST")
+        if e then
+          bursts = bursts + 1
+          assert.are.equal(bursts, e.n)
+          assert.are.equal(3, e.seconds)
+          assert.are.equal("story.divide.hud.burst", (HUD.eventMessage(e)))
+          -- It runs out by itself.
+          local X = def.base.markM
+          assert.is_nil(H.hasEvent(H.run(state, def, 2.8, 30, { X = X }), "JAM_BURST_ENDED"))
+          assert.is_truthy(H.hasEvent(H.run(state, def, 0.4, 30, { X = X }), "JAM_BURST_ENDED"))
+          assert.are.equal(0, state.duel.burstLeft)
+        end
+      end
+      assert.are.equal(2, bursts, level)
+      assert.is_true(state.duel.broken)
+    end
+  end)
+
+  it("makes the panel read nonsense while a burst lasts, then RTK JAMMED again", function()
+    local state = came(def)
+    local X = def.base.markM
+    local function panel()
+      local _, coverage = M.update(state, def, { dt = 0.05, X = X })
+      return HUD.rtkPanel(state, def, coverage, M.jammed(state), M.satellites(state, def))
+    end
+    assert.are.equal("JAMMED", panel().status)
+    assert.is_nil(Du.nonsense(def, state.duel))
+    hit(state, def, "facao", 3)
+    local seen, kinds = {}, 0
+    for _ = 1, 50 do
+      local p = panel()
+      assert.is_true(p.nonsense)
+      assert.is_true(p.status == "GOOD" or p.status == "USABLE")
+      assert.are.equal("hud.rtk.baseline", p.base.key)
+      assert.is_true(p.satellites.n >= 0 and p.satellites.n <= p.satellites.total)
+      local k = p.args.h .. "|" .. p.base.args.d
+      if not seen[k] then seen[k], kinds = true, kinds + 1 end
+    end
+    assert.is_true(kinds >= 10, "new numbers as it goes: " .. kinds)
+    -- The map puts them anywhere, and nothing can be measured.
+    local off = Du.nonsense(def, state.duel).offsetM
+    assert.is_true(math.abs(off[1]) <= Du.NONSENSE_OFFSET_M and math.abs(off[2]) <= Du.NONSENSE_OFFSET_M)
+    local r = M.command(state, def, H.cmd(state, "OBSERVE"), { X = H.point(def, "D03").markM })
+    assert.are.equal("JAMMED", r.reason)
+    H.run(state, def, 1, 30, { X = X })
+    assert.are.equal("JAMMED", panel().status)
+    -- The break ends a burst with the jam.
+    hit(state, def, "facao", 3)
+    assert.is_truthy(Du.nonsense(def, state.duel))
+    hit(state, def, "facao", 2)
+    assert.is_true(state.duel.broken)
+    assert.is_nil(Du.nonsense(def, state.duel))
+  end)
+
+  it("forgets the bursts at a knockout, with the strikes", function()
+    local state = came(def)
+    hit(state, def, "facao", 3)
+    M.update(state, def, { dt = 0.1, X = def.base.markM, incapacitated = true })
+    assert.are.same({ 0, 0, 0 }, { state.duel.strikes, state.duel.bursts, state.duel.burstLeft })
+    assert.is_truthy(H.hasEvent(hit(state, def, "facao", 3), "JAM_BURST"))
+  end)
+
+  it("says his two pleas once the shield is broken, now and then, and nothing else (DV16)", function()
+    local state = came(def)
+    local X = def.base.markM
+    local kaue = { X[1] + 5, X[2], X[3] }
+    H.run(state, def, 3, 10, { X = X, kaue = kaue })
+    breakShield(state, def)
+    local spoken = {}
+    for _, e in ipairs(H.run(state, def, 3 * def.duel.pleaSeconds + 0.5, 10, { X = X, kaue = kaue })) do
+      if e.type == "KAUE_SPOKE" then
+        spoken[#spoken + 1] = e.lineId
+        assert.is_nil(e.closeUp)
+        assert.are.equal("story.divide.hud.kaue." .. e.lineId, (HUD.eventMessage(e)))
+      end
+    end
+    assert.are.same({ "fought", "held", "fought" }, spoken)
+    -- Down, he says no more until the Surveyor kneels.
+    hit(state, def, "pistol", 3)
+    assert.is_true(state.duel.down)
+    assert.is_nil(H.hasEvent(H.run(state, def, 20, 10, { X = X, kaue = kaue }), "KAUE_SPOKE"))
+  end)
+
+  it("leaves him breathing whatever the last blow is, until the account ends (DV16)", function()
+    for _, tool in ipairs({ "pistol", "facao" }) do
+      local state = came(def)
+      breakShield(state, def)
+      local n = math.ceil(def.duel.levels.medium.health / def.encounter[tool].damage)
+      assert.is_truthy(H.hasEvent(hit(state, def, tool, n), "KAUE_DOWN"), tool)
+      assert.is_nil(H.hasEvent(H.run(state, def, 60, 5, { X = def.base.markM, kaue = def.base.markM }), "KAUE_DIED"))
+      assert.is_false(state.duel.ended)
+      assert.is_true(M.command(state, def, H.cmd(state, "KNEEL", "KAUE"), { X = def.base.markM, kaue = def.base.markM }).ok)
+      local r = M.command(state, def, H.cmd(state, "ACCOUNT_ENDED"), { X = def.base.markM })
+      assert.is_truthy(H.hasEvent(r.events, "KAUE_DIED"))
+    end
+  end)
+
+  it("has no rest in the light while the shield holds", function()
+    local X = def.base.markM
+    local state = H.surveying(def)
+    assert.is_true(M.heals(state, def, X))
+    assert.is_false(M.heals(state, def, H.point(def, "D02").markM), "only in the refuge")
+    state = came(def)
+    assert.is_true(M.protects(state, def, X))
+    assert.is_false(M.heals(state, def, X))
+    breakShield(state, def)
+    assert.is_true(M.heals(state, def, X))
+  end)
+end)
+
 describe("Kauê's conduct (Du.step)", function()
   local def
   before_each(function() def = divide() end)
@@ -580,6 +704,174 @@ describe("Kauê's conduct (Du.step)", function()
     cmd = Du.step(def, "survival", ks, sense(X, P, { broken = true, down = true }), 0.1)
     assert.is_nil(cmd.goal)
     assert.is_nil(cmd.strike)
+  end)
+
+  -- Run his conduct against a Surveyor whose move(t, X, P, cmd) gives where
+  -- they are next and whether they are in a dodge; returns the commands' steps.
+  local function fight(level, ks, X, P, seconds, move)
+    local dt, seen = 1 / 60, {}
+    X, P = { X[1], X[2], X[3] or 0 }, { P[1], P[2], P[3] or 0 }
+    local dodging = false
+    for i = 1, math.floor(seconds / dt) do
+      local cmd = Du.step(def, level, ks, sense(X, P, { dodging = dodging }), dt)
+      for _, k in ipairs({ "windup", "crouch", "charge", "stumble", "strike" }) do
+        if cmd[k] then seen[#seen + 1] = { kind = k, t = i * dt, X = { X[1], X[2], 0 }, P = { P[1], P[2], 0 }, cmd = cmd } end
+      end
+      if cmd.goal then
+        local dx, dy = cmd.goal[1] - X[1], cmd.goal[2] - X[2]
+        local len = math.sqrt(dx * dx + dy * dy)
+        local k = len > 1e-9 and math.min(1, cmd.speed * dt / len) or 0
+        X = { X[1] + dx * k, X[2] + dy * k, 0 }
+      end
+      if move then P, dodging = move(i * dt, X, P, cmd, dt, ks) end
+    end
+    return seen, X, P
+  end
+  local function kinds(seen)
+    local out = {}
+    for _, s in ipairs(seen) do out[#out + 1] = s.kind end
+    return table.concat(out, " ")
+  end
+
+  it("charges from his hold about every seven seconds, after a crouch that can be read (DV15)", function()
+    local P = { 0, 0, 0 }
+    for _, level in ipairs({ "easy", "medium", "hard", "survival" }) do
+      local lv = def.duel.levels[level]
+      local seen = fight(level, Du.newKaue(def), { def.duel.holdM, 0, 0 }, P, 9.5)
+      assert.are.equal("crouch charge strike", kinds(seen), level)
+      H.near(seen[1].t, def.duel.charge.everySeconds, 0.05, level .. " first crouch")
+      H.near(seen[2].t - seen[1].t, lv.windupSeconds, 0.05, level .. " crouch")
+      -- It lands at once on a Surveyor who stands: damage and the knockdown.
+      assert.is_true(seen[3].t - seen[2].t < 1.1, level)
+      assert.are.equal(lv.chargeDamage, seen[3].cmd.damage)
+      assert.are.equal(1, seen[3].cmd.knock)
+      assert.is_true(S.distH(seen[3].X, P) <= def.duel.charge.hitM)
+    end
+  end)
+
+  it("runs straight on past a dodge to the side, and stumbles with his side open (DV15)", function()
+    -- The Surveyor dodges to the side as he comes near, 2.5 m in 0.35 s.
+    local dodge
+    local function move(_, X, P, cmd, dt, ks)
+      if ks.phase == "charge" and not dodge and S.distH(X, P) < 3.5 then dodge = 0 end
+      if dodge and dodge < 0.35 then
+        dodge = dodge + dt
+        return { P[1], P[2] + 2.5 / 0.35 * dt, 0 }, true
+      end
+      return P, false
+    end
+    local seen, X = fight("survival", Du.newKaue(def), { def.duel.holdM, 0, 0 }, { 0, 0, 0 }, 9.5, move)
+    assert.are.equal("crouch charge stumble", kinds(seen))
+    H.near(X[2], 0, 1e-6, "a straight line")
+    -- pastM beyond where they stood, near enough to reach while he stumbles.
+    H.near(seen[3].X[1], -def.duel.charge.pastM, 0.2, "past them")
+    local reach = S.distH(seen[3].X, { 0, 2.5, 0 }) - 2
+    assert.is_true(reach / def.encounter.player.runMps < def.duel.charge.stumbleSeconds, "time to strike")
+    -- Too near or too far, he does not charge.
+    assert.are.equal("", kinds(fight("easy", Du.newKaue(def), { 60, 0, 0 }, { 0, 0, 0 }, 9.5)))
+    -- Never further than lengthM.
+    local ks = Du.newKaue(def)
+    ks.untilCharge = 0
+    local far
+    fight("easy", ks, { 11.5, 0, 0 }, { 0, 0, 0 }, 1.6, function(_, _, P) far = ks.length return P, true end)
+    assert.are.equal(def.duel.charge.lengthM, far)
+  end)
+
+  it("stops a charge that something blocks", function()
+    local ks = Du.newKaue(def)
+    ks.untilCharge = 0
+    local X, P, stumbled = { 6, 0, 0 }, { 0, 0, 0 }, nil
+    for i = 1, 300 do
+      if Du.step(def, "medium", ks, sense(X, P), 0.02).stumble then stumbled = i * 0.02 break end
+    end
+    assert.is_truthy(stumbled)
+    assert.is_true(stumbled < 1.1 + 10 / 5.5 + 0.5)
+  end)
+
+  it("runs round the Surveyor while the jam bursts, then charges from there (DV15)", function()
+    local ks = Du.newKaue(def)
+    Du.burstKaue(ks, def.duel.burst.seconds)
+    local P = { 0, 0, 0 }
+    local from = { def.duel.holdM, 0, 0 }
+    local seen = fight("medium", ks, from, P, 6)
+    assert.are.equal("crouch", seen[1].kind)
+    H.near(seen[1].t, def.duel.burst.seconds, 0.1, "as soon as it ends")
+    local a = math.deg(math.acos((seen[1].X[1] * from[1]) / (S.distH(seen[1].X, P) * from[1])))
+    assert.is_true(a > 60, ("from another side: %.0f degrees"):format(a))
+    -- The other way round the next time.
+    local side = ks.side
+    Du.burstKaue(ks, 3)
+    assert.are.equal(-side, ks.side)
+  end)
+
+  it("turns back when something stops him on his way round (DV15)", function()
+    local ks = Du.newKaue(def)
+    Du.burstKaue(ks, 3)
+    local side = ks.side
+    local X, P = { 6, 0, 0 }, { 0, 0, 0 }
+    for _ = 1, 20 do Du.step(def, "medium", ks, sense(X, P), 0.05) end
+    assert.are.equal(-side, ks.side)
+  end)
+
+  it("lets the Surveyor's own word stand on a dodge he saw too late (DV15)", function()
+    local ks = Du.newKaue(def)
+    ks.untilCharge = 0
+    local X, P, struck = { 6, 0, 0 }, { 0, 0, 0 }, nil
+    for _ = 1, 100 do
+      local cmd = Du.step(def, "medium", ks, sense(X, P), 0.05)
+      if cmd.charge then X = { 1.2, 0, 0 } end
+      if cmd.strike then struck = cmd break end
+    end
+    assert.is_truthy(struck and struck.knock)
+    Du.slipped(ks)
+    assert.is_nil(Du.step(def, "medium", ks, sense(X, P), 0.05).strike)
+    assert.are.equal("stumble", ks.phase)
+  end)
+
+  it("never attacks once the shield is broken, however long the player waits (DV16)", function()
+    local ks = Du.newKaue(def)
+    ks.phase, ks.untilCharge = "crouch", 0
+    local dt, X, P = 0.05, { 6, 0, 0 }, { 0, 0, 0 }
+    for _ = 1, 60 / dt do
+      local cmd = Du.step(def, "survival", ks, sense(X, P, { broken = true }), dt)
+      assert.is_nil(cmd.windup or cmd.crouch or cmd.charge or cmd.strike)
+    end
+  end)
+
+  it("has a way through on every level: dodge the charge, strike while he stumbles (DV15)", function()
+    for _, level in ipairs({ "easy", "medium", "hard", "survival" }) do
+      local need = def.duel.levels[level].shieldStrikes
+      local ks, strikes, swing, dodge, cooldown = Du.newKaue(def), 0, 0, nil, 0
+      local bursts = Du.burstStrikes(def, level)
+      local took, doneAt = 0, nil
+      local seen = fight(level, ks, { def.duel.holdM, 0, 0 }, { 0, 0, 0 }, 180, function(t, X, P, cmd, dt)
+        if doneAt then return P, true end
+        swing, cooldown = math.max(0, swing - dt), math.max(0, cooldown - dt)
+        if ks.phase == "charge" and cooldown == 0 and not dodge and S.distH(X, P) < 3.5 then dodge = { t = 0, d = { -ks.dir[2], ks.dir[1] } } end
+        if dodge then
+          dodge.t = dodge.t + dt
+          local to = { P[1] + dodge.d[1] * 2.5 / 0.35 * dt, P[2] + dodge.d[2] * 2.5 / 0.35 * dt, 0 }
+          if dodge.t >= 0.35 then dodge, cooldown = nil, 1 end
+          return to, true
+        end
+        if ks.phase == "stumble" then
+          local gap = S.distH(X, P)
+          if gap > 1.8 then
+            local k = 5 * dt / gap
+            return { P[1] + (X[1] - P[1]) * k, P[2] + (X[2] - P[2]) * k, 0 }, false
+          elseif swing == 0 then
+            strikes, swing = strikes + 1, 1.2      -- a facão swing
+            for _, at in ipairs(bursts) do if strikes == at then Du.burstKaue(ks, 3) end end
+            if strikes == need then doneAt = t end
+          end
+        end
+        return P, false
+      end)
+      for _, s in ipairs(seen) do if s.kind == "strike" and s.cmd.strike then took = took + s.cmd.damage end end
+      assert.is_truthy(doneAt, level .. ": the shield broken")
+      assert.are.equal(0, took, level .. " damage taken by a Surveyor who reads him")
+      assert.is_true(doneAt > 15, ("%s: a fight, not a moment: %.0f s"):format(level, doneAt))
+    end
   end)
 
   it("needs three bashes in a row to bring the Surveyor down on Survival, never one", function()

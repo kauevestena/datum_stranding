@@ -20,7 +20,7 @@ I.Settings.registerPage { key = 'DatumStranding', l10n = 'DS', name = 'settings.
 local items = {}
 for i, l in ipairs(LEVELS) do items[i] = PREFIX .. l end
 I.Settings.registerGroup {
-  key = GROUP, page = 'DatumStranding', l10n = 'DS', name = 'settings.difficulty.group', permanentStorage = false,
+  key = GROUP, page = 'DatumStranding', l10n = 'DS', name = 'settings.difficulty.group', permanentStorage = false, order = 0,
   settings = { {
     key = 'level', renderer = 'select', name = 'settings.difficulty', description = 'settings.difficulty.description',
     default = PREFIX .. def.encounter.defaultDifficulty, argument = { l10n = 'DS', items = items },

@@ -6,7 +6,7 @@ Starting values for the player, field tools and creatures. Every value is *(prov
 
 | Parameter | Value | Notes |
 | --- | --- | --- |
-| Health | 100 | Shown on the HUD. No regeneration outside the refuge. Inside it, 10 per second up to maximum. A checkpoint restore sets health to maximum. |
+| Health | 100 | Shown on the HUD. No regeneration outside the refuge. Inside it, 10 per second up to maximum (`M.heals`, built in C6.9). In mission 10 the light does not heal while [Kauê's shield holds](divide.md#the-harder-fight). A checkpoint restore sets health to maximum. |
 | Walk / run speed | 1.6 / 5.0 m/s | No stamina in the slice. Running aborts a dwell. The template character measured 2.14 / 4.82 m/s in M0a ([calibration](openmw.md#enu-calibration)), so the generated addon sets them as game settings ([M0a.2d](openmw.md#m0a2d-font-and-locomotion-5-december-2026)). The hunch timing depends on them. |
 | Dodge | 2.5 m over 0.35 s | Invulnerable for the first 0.25 s, 1.0 s cooldown, in the movement direction (backward if standing). Counts as a defensive action and aborts a dwell. The player script raises Speed for the dodge and lets the engine move the player, so collision stops it ([M0b.2](openmw.md#m0b2-field-tools-and-dodge-5-december-2026)). |
 | Jump | Disabled | Removes an untested way to leave the setup radius and simplifies collision near marks. |

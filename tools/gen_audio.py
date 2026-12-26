@@ -152,11 +152,38 @@ def shot():
     return wav_mono(out)
 
 
+# C6.9: the jam turned on the Surveyor (specs/divide.md#the-harder-fight), in
+# the earpiece: no position, so no record; a file the player's script plays.
+BURST_SECONDS = 3.0
+
+
+def burst():
+    """A receiver driven past its limits: two whistles sliding against each
+    other, chopped by the jammer's sweep, over a wash of static. No sudden
+    start: it swells in over a quarter of a second."""
+    n = int(RATE * BURST_SECONDS)
+    raw = noise(n, seed=6901)
+    out, a, b, low = [], 0.0, 0.0, 0.0
+    for i in range(n):
+        t = i / RATE
+        env = min(1.0, t / 0.25) * min(1.0, (BURST_SECONDS - t) / 0.4)
+        slide = math.sin(2 * math.pi * 0.71 * t) + 0.4 * math.sin(2 * math.pi * 1.9 * t + 1.0)
+        a += (1650.0 + 420.0 * slide) / RATE
+        b += (1710.0 - 330.0 * slide + 60.0 * math.sin(2 * math.pi * 11.0 * t)) / RATE
+        chop = 0.62 + 0.38 * math.sin(2 * math.pi * (17.0 + 5.0 * math.sin(2 * math.pi * 0.5 * t)) * t)
+        low += 0.45 * (raw[i] - low)
+        whistle = 0.30 * math.sin(2 * math.pi * a) + 0.24 * math.sin(2 * math.pi * b) + 0.10 * math.sin(4 * math.pi * a)
+        s = env * (chop * whistle + 0.20 * low)
+        out.append(max(-32767, min(32767, round(32767 * 0.8 * s))))
+    return wav_mono(out)
+
+
 def sounds():
     out = {sound_path(f"hunch_{k}"): hiss(k) for k in range(HUNCH_DIRECTIONS)}
     out[sound_path("wing_rattle")] = rattle()
     out[sound_path("alarm_bell")] = bell()
     out[sound_path("soldier_shot")] = shot()
+    out[sound_path("jam_burst")] = burst()
     return out
 
 

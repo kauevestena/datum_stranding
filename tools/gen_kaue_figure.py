@@ -532,6 +532,86 @@ def hit(bare):
     return pose_at
 
 
+# The charge (C6.9, specs/divide.md#the-harder-fight): he sinks behind the
+# shield, runs with it before him, and stumbles when he meets nobody.
+CROUCH_SECONDS, RUN_PERIOD, STUMBLE_SECONDS = 1.5, 0.62, 1.6
+
+
+def sunk(pose, f):
+    """The knees bent under him by f, the feet where they were: the thighs
+    forward and the shins back by as much as lets the hips down."""
+    for s, x in _sides():
+        lead = 10.0 if s == "L" else -10.0
+        _set(pose, f"Thigh_{s}", pitch=3.0 + (52.0 + lead) * f, roll=-x * (3.0 + 4.0 * f))
+        _set(pose, f"Shin_{s}", pitch=-6.0 - 84.0 * f)
+        _set(pose, f"Foot_{s}", pitch=3.0 + (32.0 - lead) * f, roll=x * (3.0 + 4.0 * f))
+
+
+def crouch(bare):
+    """He sinks behind the shield and stays down, his weight going back once
+    before he goes: what the Surveyor reads before a charge."""
+    def pose_at(t):
+        f = track(t, [(0.0, 0.0), (0.30, 1.0), (CROUCH_SECONDS, 1.0)])
+        back = track(t, [(0.30, 0.0), (0.75, 1.0), (CROUCH_SECONDS, 1.0)])
+        pose = {}
+        sunk(pose, f)
+        _set(pose, "Pelvis", dz=-0.24 * f, dy=-0.07 * f - 0.05 * back, yaw=-10.0 * f)
+        _set(pose, "Spine", pitch=4.0 + 26.0 * f, yaw=-8.0 * f)
+        _set(pose, "Neck", pitch=-6.0 * f)
+        _set(pose, "Head", pitch=-12.0 * f, yaw=14.0 * f)
+        guard(pose, lift=-26.0 * f)         # the back's lean would lay the shield flat
+        _set(pose, upper("R"), pitch=8.0 - 30.0 * f, roll=-8.0 - 8.0 * f)
+        _set(pose, fore("R"), pitch=12.0 + 40.0 * f)
+        return pose
+    return pose_at
+
+
+def dash(mps):
+    """The charge: a hard run behind the shield, the back low."""
+    def pose_at(t):
+        p = t / RUN_PERIOD
+        pose = {}
+        _set(pose, "Bip01", dy=mps * t)
+        _set(pose, "Pelvis", dz=-0.07 + 0.035 * C(2 * p), roll=3.0 * S(p), yaw=7.0 * S(p))
+        _set(pose, "Spine", pitch=26.0 + 2.0 * C(2 * p), yaw=-9.0 * S(p))
+        _set(pose, "Neck", pitch=-6.0)
+        _set(pose, "Head", pitch=-12.0 + 1.5 * S(2 * p), yaw=3.0 * S(p))
+        for s, x in _sides():
+            ph = 0.0 if s == "L" else 0.5
+            swing, lift = S(p + ph), max(0.0, C(p + ph))
+            _set(pose, f"Thigh_{s}", pitch=16.0 + 42.0 * swing, roll=-x * 1.5)
+            _set(pose, f"Shin_{s}", pitch=-(18.0 + 78.0 * lift))
+            _set(pose, f"Foot_{s}", pitch=-10.0 * swing + 16.0 * lift)
+        guard(pose, lift=-24.0)
+        _set(pose, upper("R"), pitch=-42.0 * S(p + 0.5), roll=-8.0)
+        _set(pose, fore("R"), pitch=70.0)
+        return pose
+    return pose_at
+
+
+def stumble(bare):
+    """The charge spent on nobody: he pitches over his own feet, the shield
+    flung wide of him and his side open, and gathers himself."""
+    def pose_at(t):
+        f = track(t, [(0.0, 0.3), (0.18, 1.0), (0.75, 0.85), (1.15, 0.45), (STUMBLE_SECONDS, 0.0)])
+        sway = S(t / 0.8) * f
+        pose = {}
+        sunk(pose, 0.55 * f)
+        _set(pose, "Thigh_L", pitch=3.0 + 58.0 * f, roll=3.0)
+        _set(pose, "Shin_L", pitch=-6.0 - 46.0 * f)
+        _set(pose, "Foot_L", pitch=3.0 - 10.0 * f)
+        _set(pose, "Pelvis", dz=-0.17 * f, dy=0.06 * f, roll=6.0 * sway, yaw=16.0 * f)
+        _set(pose, "Spine", pitch=4.0 + 40.0 * f, roll=-6.0 * sway, yaw=14.0 * f)
+        _set(pose, "Neck", pitch=-4.0 * f)
+        _set(pose, "Head", pitch=-10.0 * f + 6.0 * sway, yaw=-10.0 * f)
+        guard(pose, f=1.0 - f)
+        _set(pose, upper("L"), pitch=25.0 * (1.0 - f) - 26.0 * f, roll=8.0 + 52.0 * f)
+        _set(pose, upper("R"), pitch=8.0 + 34.0 * f, roll=-6.0 - 34.0 * f)
+        _set(pose, fore("R"), pitch=12.0 + 30.0 * f)
+        return pose
+    return pose_at
+
+
 TALK_SECONDS = 2.0
 
 
@@ -580,6 +660,32 @@ def death(bare):
     return pose_at
 
 
+FALL_SECONDS, BREATH_SECONDS = 1.6, 3.0
+
+
+def fallen(bare):
+    """The last blow (C6.9): he falls as `death` has him fall and lies there
+    breathing, short and hard, a hand to the wound; from `loop start` on, for
+    as long as his story takes."""
+    fall = death(bare)
+
+    def pose_at(t):
+        pose = fall(min(t, FALL_SECONDS))
+        p = max(0.0, t - FALL_SECONDS) / BREATH_SECONDS
+        f = track(t, [(0.9, 0.0), (FALL_SECONDS, 1.0), (FALL_SECONDS + BREATH_SECONDS, 1.0)])
+        breath = 0.5 - 0.5 * C(2 * p)       # two breaths a loop, none at its ends
+        e = pose["Spine"]
+        pose["Spine"] = (e[0], e[1], e[2], e[3] + 5.0 * breath, e[4] + 2.5 * breath, e[5])
+        e = pose["Head"]
+        pose["Head"] = (e[0], e[1], e[2], e[3] - 5.0 * breath, e[4], e[5] + 6.0 * S(p) * f)
+        e = pose[upper("R")]
+        pose[upper("R")] = (e[0], e[1], e[2], e[3] - 5.0 * breath, e[4], e[5])
+        e = pose[fore("R")]
+        pose[fore("R")] = (e[0], e[1], e[2], e[3] + 18.0 * f, e[4], e[5] + 12.0 * f)
+        return pose
+    return pose_at
+
+
 def run(bare, mps):
     return gait(bare, mps)
 
@@ -590,14 +696,20 @@ def walk_mps(fx):
 
 def clips(fx, bare):
     mps = walk_mps(fx)
+    # The runs differ: behind the shield, the charge; without it he never runs.
+    fight = [Clip("fallen", FALL_SECONDS + BREATH_SECONDS, fallen(bare),
+                  loop=(FALL_SECONDS, FALL_SECONDS + BREATH_SECONDS))] if bare else [
+        Clip("crouch", CROUCH_SECONDS, crouch(bare)),
+        Clip("stumble", STUMBLE_SECONDS, stumble(bare))]
     return [Clip("idle", 2.4, idle(bare)),
             Clip("walkforward", 1.05, gait(bare, mps)),
             Clip("walkback", 1.05, gait(bare, mps, back=True)),
-            Clip("runforward", 1.05, gait(bare, mps)),
+            Clip("runforward", 1.05, gait(bare, mps)) if bare else
+            Clip("runforward", RUN_PERIOD, dash(fx["duel"]["charge"]["mps"])),
             Clip("attack1", 1.1, attack(bare), events={"hit": ATTACK_HIT}),
             Clip("hit1", 0.6, hit(bare)),
             Clip("talk", TALK_SECONDS, talk(bare)),
-            Clip("death1", 1.6, death(bare))]
+            Clip("death1", 1.6, death(bare))] + fight
 
 
 COLLISION_BOX = ((-0.30, -0.30, 0.0), (0.30, 0.30, 1.84))
@@ -650,7 +762,20 @@ def verify(fx):
         problems.append("root bone is not Bip01")
     for bare in (False, True):
         cs = {c.name: c for c in clips(fx, bare)}
-        problems += [f"missing group {g}" for g in REQUIRED_GROUPS if g not in cs]
+        needed = REQUIRED_GROUPS + (("fallen",) if bare else ("crouch", "stumble"))
+        problems += [f"missing group {g}" for g in needed if g not in cs]
+        if bare and "fallen" in cs:
+            a, b = (cs["fallen"].pose(t) for t in cs["fallen"].loop)
+            if any(abs(x - y) > 1e-6 for bone in a for x, y in zip(a[bone], b[bone])):
+                problems.append("fallen's breathing does not loop")
+        if not bare:
+            c = cs["crouch"]
+            slowest = max(lv["windupSeconds"] for lv in fx["duel"]["levels"].values())
+            if c.duration < slowest:
+                problems.append("the crouch is shorter than the longest windup")
+            moved = cs["runforward"].pose(cs["runforward"].duration)["Bip01"][1]
+            if abs(moved / cs["runforward"].duration - fx["duel"]["charge"]["mps"]) > 1e-9:
+                problems.append("runforward is not at the charge's speed")
         h = cs["attack1"].events.get("hit") if "attack1" in cs else None
         if h is None or not 0.0 < h < cs["attack1"].duration:
             problems.append("attack1 has no hit key inside it")
@@ -679,9 +804,13 @@ def preview_sheet(png):
     rows_all = []
     for bare in (False, True):
         ps = body(bare)
+        still = lambda pose: {b: e for b, e in pose.items() if b != "Bip01"}  # noqa: E731
+        extra = [(fallen(bare)(1.6), 60.0), (fallen(bare)(2.35), 60.0), (fallen(bare)(2.35), 150.0)] if bare else [
+            (crouch(bare)(0.8), 60.0), (crouch(bare)(0.8), 90.0), (still(dash(5.5)(0.15)), 90.0), (still(dash(5.5)(0.31)), 30.0),
+            (stumble(bare)(0.3), 90.0), (stumble(bare)(0.3), 30.0)]
         frames = [({}, 30.0), (idle(bare)(0.6), 30.0), (idle(bare)(0.6), 150.0), (gait(bare, 1.4)(0.25), 90.0),
                   (attack(bare)(0.45), 60.0), (attack(bare)(0.6), 60.0), (talk(bare)(0.9), 20.0),
-                  (death(bare)(1.6), 60.0)]
+                  (death(bare)(1.6), 60.0)] + extra + [({}, 30.0)] * (6 - len(extra))
         tiles = [rigkit.preview(sk, ps, upright(lambda _t, q=pose: q)(0.0), {**COLOURS, "face": COLOURS["skin"]}, view_yaw=yaw) for pose, yaw in frames]
         rows_all += [b"".join(tile[r] for tile in tiles) for r in range(len(tiles[0]))]
     del fx

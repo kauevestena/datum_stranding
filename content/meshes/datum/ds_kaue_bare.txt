@@ -15,3 +15,7 @@ talk: start 7.483333
 talk: stop 9.483333
 death1: start 9.516667
 death1: stop 11.116667
+fallen: start 11.150000
+fallen: loop start 12.750000
+fallen: loop stop 15.750000
+fallen: stop 15.750000

@@ -59,6 +59,12 @@ function M.protects(state, def, X)
   return not At.dark(state.attack) and M.isProtected(def, X)
 end
 
+-- Whether the refuge's light heals the Surveyor at X now: where it protects
+-- them, but not while Kauê stands with his shield whole (domain/duel.lua).
+function M.heals(state, def, X)
+  return M.protects(state, def, X) and Du.heals(state.duel)
+end
+
 -- Checkpoint snapshot: equipment, health, brush, ammunition, base and ledger
 -- together, and an attack's people (domain/attack.lua). Clues and the
 -- difficulty are deliberately outside it.
@@ -1010,6 +1016,7 @@ function M.load(def, data)
     du.spoofed, du.jamStarted, du.jamClock, du.jamSeen, du.revealClock = true, true, def.duel.jam.lessonSeconds, true, 0
     if state.spoof then state.spoof.started, state.spoof.locked = true, true end
   end
+  if du then du.burstLeft, du.bursts = du.burstLeft or 0, du.bursts or 0 end   -- a save from before C6.9
   state.epoch = state.epoch + 1
   return state, events
 end

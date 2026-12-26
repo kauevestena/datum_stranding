@@ -233,7 +233,8 @@ jobs:
   # coming, the jam, his lines and hold, the bash and a dodge, the shield's
   # break, the KAUE and SHIELD restores and his fall (DV02 to DV08); C5.8c:
   # his account, the last frame, the credits and the title screen (DV09), in
-  # both languages.
+  # both languages; C6.9: his charge, the jam's bursts, his lines after the
+  # break and the name of each surveyor (DV15 to DV18).
   quarry:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -329,6 +330,8 @@ jobs:
             base: B101
             level: medium
             locale: pt_BR
+            # C6.9: as the woman, whom he calls Lua (DV18).
+            surveyor: fem
           # C6.1: every mission but Relay Valley (route-long's) on Survival,
           # which is Hard with snares; Hard itself is run by hand.
           - mission: mission1
@@ -392,7 +395,7 @@ jobs:
           fi
           echo "$TEMPLATE_SHA256  example-suite/game_template/data/template.omwgame" | sha256sum -c -
       - name: The ${{ matrix.mission }} from ${{ matrix.base }} on ${{ matrix.level }} (${{ matrix.locale }})
-        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out ${{ matrix.mission }}-${{ matrix.base }}-${{ matrix.level }} --locale ${{ matrix.locale }} --display xvfb --seconds ${{ (matrix.level == 'survival' || matrix.mission == 'breach') && 900 || 420 }} --${{ matrix.mission }} ${{ matrix.base }} --level ${{ matrix.level }}
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out ${{ matrix.mission }}-${{ matrix.base }}-${{ matrix.level }} --locale ${{ matrix.locale }} --display xvfb --seconds ${{ (matrix.level == 'survival' || matrix.mission == 'breach' || matrix.mission == 'divide') && 900 || 420 }} --${{ matrix.mission }} ${{ matrix.base }} --level ${{ matrix.level }} ${{ matrix.surveyor && format('--surveyor {0}', matrix.surveyor) || '' }}
       - name: Keep the log
         if: always()
         uses: actions/upload-artifact@v4

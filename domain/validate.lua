@@ -454,7 +454,7 @@ function V.validate(def)
     for j, id in ipairs(type(du.afterPointIds) == "table" and du.afterPointIds or {}) do
       need(ids[id], "duel.afterPointIds[" .. j .. "]: unknown point " .. tostring(id))
     end
-    for _, k in ipairs({ "walkMps", "holdM", "speakRadiusM", "speakSeconds", "closeUpSeconds", "bashReachM", "kneelReachM", "revealSeconds" }) do
+    for _, k in ipairs({ "walkMps", "holdM", "speakRadiusM", "speakSeconds", "closeUpSeconds", "bashReachM", "kneelReachM", "revealSeconds", "pleaSeconds" }) do
       positive(errs, "duel." .. k, du[k])
     end
     if isFinite(du.holdM) and isFinite(du.bashReachM) then
@@ -479,11 +479,36 @@ function V.validate(def)
          "duel.jam.satellites: expected a whole number from 1")
     positive(errs, "duel.jam.lessonSeconds", jam.lessonSeconds)
     local lines = {}
-    need(type(du.lineIds) == "table" and #du.lineIds >= 1, "duel.lineIds: expected a list")
-    for j, id in ipairs(type(du.lineIds) == "table" and du.lineIds or {}) do
-      need(type(id) == "string" and id:match("^[a-z]+$") and not lines[id], "duel.lineIds[" .. j .. "]: missing, duplicate or not lower case")
-      lines[id or ""] = true
+    for _, k in ipairs({ "lineIds", "pleaIds" }) do
+      local f = "duel." .. k
+      need(type(du[k]) == "table" and #du[k] >= 1, f .. ": expected a list")
+      for j, id in ipairs(type(du[k]) == "table" and du[k] or {}) do
+        need(type(id) == "string" and id:match("^[a-z]+$") and not lines[id], f .. "[" .. j .. "]: missing, duplicate or not lower case")
+        lines[id or ""] = true
+      end
     end
+    -- His charge: from beyond his bash and from his hold, faster than the
+    -- Surveyor runs, and landing nearer than a dodge carries them.
+    local ch = type(du.charge) == "table" and du.charge or {}
+    need(type(du.charge) == "table", "duel.charge: required")
+    for _, k in ipairs({ "minM", "maxM", "mps", "lengthM", "pastM", "hitM", "everySeconds", "knockSeconds", "stumbleSeconds" }) do
+      positive(errs, "duel.charge." .. k, ch[k])
+    end
+    if isFinite(ch.minM) and isFinite(ch.maxM) and isFinite(du.holdM) and isFinite(du.bashReachM) then
+      need(ch.minM > du.bashReachM and ch.minM < du.holdM and ch.maxM > du.holdM,
+           "duel.charge.minM: duel.holdM must lie between minM and maxM, both beyond duel.bashReachM")
+    end
+    if isFinite(ch.mps) then
+      need(ch.mps > def.encounter.player.runMps, "duel.charge.mps: must exceed encounter.player.runMps")
+    end
+    if isFinite(ch.hitM) then
+      need(ch.hitM < def.encounter.dodge.distanceM, "duel.charge.hitM: a dodge must carry the Surveyor out of it")
+    end
+    -- The jam's burst into the pack.
+    local bu = type(du.burst) == "table" and du.burst or {}
+    need(type(du.burst) == "table", "duel.burst: required")
+    positive(errs, "duel.burst.seconds", bu.seconds)
+    positive(errs, "duel.burst.circleMps", bu.circleMps)
     local health = def.encounter.player.health
     for _, level in ipairs(P.LEVELS) do
       local lv = type(du.levels) == "table" and du.levels[level] or nil
@@ -495,6 +520,9 @@ function V.validate(def)
       positive(errs, f .. ".health", lv.health)
       if positive(errs, f .. ".bashDamage", lv.bashDamage) then
         need(lv.bashDamage < health, f .. ".bashDamage: one bash would bring the Surveyor down")
+      end
+      if positive(errs, f .. ".chargeDamage", lv.chargeDamage) then
+        need(lv.chargeDamage < health, f .. ".chargeDamage: one charge would bring the Surveyor down")
       end
       positive(errs, f .. ".windupSeconds", lv.windupSeconds)
       positive(errs, f .. ".recoverySeconds", lv.recoverySeconds)
