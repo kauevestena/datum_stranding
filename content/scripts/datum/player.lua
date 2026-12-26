@@ -105,6 +105,9 @@ local function enu() return V.enuOf(self, def) end
 -- C6.8: the hall's lamps are out during the attack of mission 9: no refuge
 -- (scripts/datum/mission.lua says when, DatumDark).
 local dark = false
+-- C6.9: whether the refuge's light heals now (domain/mission.lua M.heals):
+-- not while Kauê stands with his shield whole.
+local heals = true
 
 local function protected()
   return not dark and M.isProtected(def, enu())
@@ -231,6 +234,28 @@ end))
 -- killing: the engine never sees zero health, the mission restores the latest
 -- checkpoint, and hits wait until the restore is done (DatumRestored).
 local incapacitated = false
+
+-- No movement and no dodge for some seconds: a snare's hold, or Kauê's
+-- charge. A dodge under way stops.
+local function holdStill(seconds)
+  if dodge then endDodge() end
+  snared = math.max(snared, seconds)
+  I.Controls.overrideMovementControls(true)
+  self.controls.movement, self.controls.sideMovement, self.controls.run = 0, 0, false
+end
+
+-- C6.9: Kauê's charge lands (scripts/datum/kaue.lua): down and up again, over
+-- the seconds the Surveyor cannot move.
+local function knockDown(seconds)
+  holdStill(seconds)
+  if anim.hasGroup(self, 'knockdown') then
+    local a, b = anim.getTextKeyTime(self, 'knockdown: start'), anim.getTextKeyTime(self, 'knockdown: stop')
+    I.AnimationController.playBlendedAnimation('knockdown', { startKey = 'start', stopKey = 'stop',
+      priority = anim.PRIORITY.Scripted, autoDisable = true, speed = a and b and (b - a) / seconds or 1 })
+  end
+  print(('DATUM_KNOCK seconds=%.1f'):format(seconds))
+end
+
 I.Combat.addOnHitHandler(function(attack)
   local a = attack.attacker
   if not (a and types.Creature.objectIsInstance(a)) then return end
@@ -247,7 +272,10 @@ I.Combat.addOnHitHandler(function(attack)
       health.current = health.current - damage
       core.sound.playSound3d('Health Damage', self)
       core.sendGlobalEvent('DatumPlayerHurt', { damage = damage })
+      if attack.knockSeconds then knockDown(attack.knockSeconds) end
     end
+  elseif attack.successful and attack.knockSeconds and invulnerable() then
+    a:sendEvent('DatumSurveyorSlipped')
   end
   attack.successful = false
   return false
@@ -320,6 +348,16 @@ local function reportTrapSight(dt)
   core.sendGlobalEvent('DatumTrapSight', { seen = seen })
 end
 
+-- The refuge's light gives health back, the fixture's points a second
+-- (encounter tuning).
+local function rest(dt)
+  if not heals or incapacitated or not protected() then return end
+  local health = types.Actor.stats.dynamic.health(self)
+  if health.current > 0 and health.current < health.base then
+    health.current = math.min(health.base, health.current + def.encounter.player.refugeRegenPerSecond * dt)
+  end
+end
+
 -- A snare (scripts/datum/mission.lua): its damage as a creature hit's,
 -- incapacitating at the last health, its noise, and the hold: no movement
 -- and no dodge for its seconds. A dodge under way stops.
@@ -337,9 +375,7 @@ local function snare(e)
     end
   end
   noise('trapTrigger')
-  snared = e.seconds
-  I.Controls.overrideMovementControls(true)
-  self.controls.movement, self.controls.sideMovement, self.controls.run = 0, 0, false
+  holdStill(e.seconds)
   print(('DATUM_TRAP snared id=%s health=%d seconds=%.1f'):format(e.trapId, health.current, e.seconds))
 end
 
@@ -383,6 +419,7 @@ end
 
 local function restored()
   incapacitated = false
+  anim.cancel(self, 'knockdown')
   if snared > 0 then
     snared = 0
     I.Controls.overrideMovementControls(false)
@@ -400,7 +437,7 @@ return {
     DatumAutosave = function(e) types.Player.sendMenuEvent(self, 'DatumAutosave', e) end,
     DatumRestored = restored,
     DatumRefill = refilled,
-    DatumDark = function(e) dark = e.dark == true end,
+    DatumDark = function(e) dark, heals = e.dark == true, e.heals ~= false end,
     DatumSnared = snare,
     -- The slice has no rest (specs/controls-and-hud.md): the rest key and a
     -- bed alike close at once, before any hour passes.
@@ -432,6 +469,7 @@ return {
       reportSpawnSight(dt)
       reportTrapSight(dt)
       updateSnare(dt)
+      rest(dt)
       if refill > 0 then refill = loadPistol() and 0 or refill - dt end
     end,
   },

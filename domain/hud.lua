@@ -5,6 +5,7 @@
 local M = require("domain.mission")
 local Su = require("domain.suspicion")
 local At = require("domain.attack")
+local Du = require("domain.duel")
 
 local H = {}
 
@@ -40,7 +41,7 @@ local SPOOF_EVENTS = { SPOOF_HINT = "spoofed", CHECK_HINT = "check", CHECK_CLOSE
 -- story.<kind>.hud.kaue.<lineId>.
 local DUEL_EVENTS = { KAUE_CAME = "approach", KAUE_JAMMED = "jammed", DUEL_OBJECTIVE = "objective",
                       KAUE_BLOCKED = "blocked", SHIELD_BROKEN = "shield", NAME_SPOKEN = "name",
-                      NAME_ASKED = "ask", KAUE_DOWN = "down" }
+                      NAME_ASKED = "ask", KAUE_DOWN = "down", JAM_BURST = "burst" }
 
 -- The attack's events, in the Surveyor's words: story.<kind>.hud.<name>;
 -- the rage's lines are story.<kind>.rage.<n>.
@@ -215,6 +216,16 @@ H.RTK = RTK
 
 function H.rtkPanel(state, def, coverage, jammed, satellites)
   if state.phase == "REPORT" or state.phase == "FINALE" or not coverage then return nil end
+  -- The jam turned on the pack (domain/duel.lua): a fix, a count and a base
+  -- line that mean nothing.
+  local wild = jammed and Du.nonsense(def, state.duel)
+  if wild then
+    local r = RTK[wild.n % 2 == 0 and "GOOD" or "USABLE"]
+    return { status = wild.n % 2 == 0 and "GOOD" or "USABLE", icon = r.icon, key = r.key, nonsense = true,
+             args = { h = math.floor(wild.h * 100) / 100, v = math.floor(wild.v * 100) / 100 },
+             base = { key = "hud.rtk.baseline", args = { base = def.base.id, d = wild.d } },
+             satellites = { n = wild.n, total = def.duel.jam.satellites } }
+  end
   local status = jammed and "JAMMED" or coverage.status
   local r = RTK[status]
   local panel = { status = status, icon = r.icon, key = r.key, args = {} }

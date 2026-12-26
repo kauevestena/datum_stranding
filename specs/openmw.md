@@ -1694,6 +1694,26 @@ Found while building it:
 
 Captures: `specs/evidence/c6/attack.jpg`.
 
+## C6.9 The last fight and the friendship (26 December 2026)
+
+Mission 10's fight is [harder](divide.md#the-harder-fight), and Kauê's account is about [the friendship](divide.md#the-friendship).
+
+- **The rules.** `domain/duel.lua` holds the charge, the bursts and his two lines after the break; `Du.step` returns what he does next (face, run, crouch, charge, stumble, knock), and `scripts/datum/kaue.lua` does it. A charge is judged by where he and the Surveyor really are in the engine.
+- **The figure.** `tools/gen_kaue_figure.py`: he sinks behind the shield, runs with it before him, stumbles, and once down lies breathing. He is laid down by a group of his own, not by the engine's death, so he is alive through his whole account.
+- **His run was three times too fast.** The engine times a creature's run by its walk group's pace, whatever pace the run group carries it at: the charge went at 17 to 20 m/s. His Speed is now set from both groups' paces, and the probe measures his run.
+- **A late dodge.** At a low frame rate he heard of a dodge a frame or two after it began, and counted a charge the Surveyor had escaped as landed. The Surveyor's own script now answers it (`Du.slipped`).
+- **The burst.** `scripts/datum/interference.lua`: a haze from the edges and a shriek, each full, low or off in Options, Scripts, kept for every save. The panel's and the map's false numbers come from the domain (`Du.nonsense`). Nothing flashes.
+- **The refuge heals.** [Encounter tuning](encounter-tuning.md#player-and-locomotion) has always given the refuge 10 health per second, and nothing in the engine did it. It does now, in every mission; during the fight it does not, until the shield breaks.
+- **The name.** Luan or Lua by the model, in both languages, chosen by the texts' own gender forms.
+
+| Check | How |
+| --- | --- |
+| Rules | `tests/duel_spec.lua`: the charge, the dodge, the bursts, the pleas, no attack after the break, and a simulated way through on every level. `tests/divide_spec.lua`: the ten pages, the name in every text, the definition's faults. |
+| DV02 to DV09, DV15 to DV18 | `--divide B101` on Medium, Hard and Survival, in both languages, as the man and as the woman (`--surveyor fem`): the first charge taken and the next dodged, both bursts, the second with the haze and the noise off, no healing in the light until the break, his two lines, his breathing on the ground. |
+| DV10 | The campaign's end, in both languages. |
+
+Captures: `specs/evidence/c6/fight.jpg`.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

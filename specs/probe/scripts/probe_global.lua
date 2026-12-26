@@ -246,13 +246,14 @@ local function encReport(e)
     end
     local h = types.Actor.stats.dynamic.health(player).current
     local edge = require('domain.creature').edgeRadius(def, E.level())
-    local ok = arrived ~= nil and minR >= edge - 0.3 and math.abs(h - e.health) < 0.01
+    local ok = arrived ~= nil and minR >= edge - 0.3 and math.abs(e.lost - e.damage) < 0.01
     local extra = ''
     if e.cmd == 'retreat' then
       local node = watch.node and def.layout.retreatNodesM[watch.node]
       local d = (node and arrived) and distH(arrived.p, node) or -1
       -- The player entered the refuge during the second attack's windup.
-      ok = ok and (e.attacks or 0) >= 2 and watch.since.retreat ~= nil and node ~= nil and d >= 0 and d <= 1.5
+      -- The refuge has healed them by now (specs/encounter-tuning.md).
+      ok = ok and h == types.Actor.stats.dynamic.health(player).base and (e.attacks or 0) >= 2 and watch.since.retreat ~= nil and node ~= nil and d >= 0 and d <= 1.5
       extra = (' attacks=%d node=%s hidden=%s arrival=%.2f m after=%.1f s'):format(e.attacks or 0, tostring(watch.node),
         tostring(watch.hidden), d, arrived and watch.since.retreat and arrived.t - watch.since.retreat or -1)
     else
@@ -262,7 +263,7 @@ local function encReport(e)
       extra = (' stop=%.2f m from the centre, %.2f m from the player'):format(r,
         arrived and distH(arrived.p, enu(player)) or -1)
     end
-    print(('DATUM_ENC %s ok=%s minRadius=%.2f edge=%.1f health=%.1f%s'):format(e.cmd, tostring(ok), minR, edge, h, extra))
+    print(('DATUM_ENC %s ok=%s minRadius=%.2f edge=%.1f health=%.1f lost=%.1f%s'):format(e.cmd, tostring(ok), minR, edge, h, e.lost, extra))
   elseif e.cmd == 'seen' and watch then
     -- Seen from where it was placed: the pursuit began with the ant still near it.
     local first
@@ -284,9 +285,8 @@ local function encReport(e)
     print(('DATUM_ENC ring ok=%s level=%s minRadius=%.2f player=%.2f health=%.1f expected=%.1f'):format(
       tostring(ok), E.level(), minR, pr, h, e.health))
   elseif e.cmd == 'health' then
-    print(('DATUM_ENC %s ok=%s health=%.1f expected=%.1f'):format(e.label, tostring(
-      math.abs(types.Actor.stats.dynamic.health(player).current - e.expect) < 0.01),
-      types.Actor.stats.dynamic.health(player).current, e.expect))
+    print(('DATUM_ENC %s ok=%s lost=%.1f expected=%.1f'):format(e.label, tostring(math.abs(e.lost - e.damage) < 0.01),
+      e.lost, e.damage))
   elseif e.cmd == 'level' then
     E.setLevel(e.level)
   end

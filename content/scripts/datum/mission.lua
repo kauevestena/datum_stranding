@@ -79,6 +79,7 @@ local T = require('domain.teaching')
 local Tr = require('domain.truths')
 local Ou = require('domain.outsider')
 local At = require('domain.attack')
+local Du = require('domain.duel')
 local Sp = require('domain.spoof')
 local Current = require('scripts.datum.current')
 local Content = require('domain.validate')
@@ -265,6 +266,9 @@ local function sendPlan(player, coverage)
   -- C5.11b: how far the counterfeit has walked the fix, to the metre, and
   -- the spoofer the map marks once the filter has locked (domain/spoof.lua).
   local fix = Sp.fix(def, state.spoof)
+  -- C6.9: the jam turned on the pack: it puts the Surveyor anywhere.
+  local wild = M.jammed(state) and Du.nonsense(def, state.duel)
+  if wild then fix = { offsetM = wild.offsetM } end
   local sig = table.concat({ state.phase, state.base.state, state.observationCount, status,
     fix and ('%.0f,%.0f'):format(fix.offsetM[1], fix.offsetM[2]) or '-',
     fix and fix.spoofer and tostring(fix.spoofer.found) or '-',
@@ -315,7 +319,7 @@ local function sendPanel(player, coverage)
   local pendingKey, pendingArgs = HUD.pending(state, def)
   local sig = rtk and table.concat({ rtk.status, tostring(rtk.args.h), tostring(rtk.args.v),
     rtk.base and rtk.base.key or '-', rtk.base and rtk.base.args.d and ('%.1f'):format(rtk.base.args.d) or '-',
-    rtk.base and tostring(rtk.base.args.n) or '-' }, '|')
+    rtk.base and tostring(rtk.base.args.n) or '-', rtk.satellites and tostring(rtk.satellites.n) or '-' }, '|')
     or 'hidden'
   sig = sig .. '|' .. pendingKey .. '|' .. tostring(pendingArgs.ids)
   if sig == panelSent then return end
@@ -391,13 +395,16 @@ local function attackEvents(events)
   end
 end
 
--- C6.8: whether the lamps are out, for the player's scripts: no refuge.
+-- C6.8: whether the lamps are out, for the player's scripts: no refuge; and
+-- C6.9, whether its light heals (not while Kauê stands with his shield whole).
 local darkSent = nil
 local function sendDark(player)
   local dark = At.dark(state.attack)
-  if dark == darkSent then return end
-  darkSent = dark
-  player:sendEvent('DatumDark', { dark = dark })
+  local heals = Du.heals(state.duel)
+  local now = tostring(dark) .. tostring(heals)
+  if now == darkSent then return end
+  darkSent = now
+  player:sendEvent('DatumDark', { dark = dark, heals = heals })
 end
 
 -- The selected traps, for the log: each with set or waiting.

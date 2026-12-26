@@ -423,17 +423,17 @@ describe("what the Surveyor does with the flash drive (C6.4)", function()
       assert.are.same({ "story.briefing.greeting", "story.orchard.briefing.body", "story.orchard.briefing.drive." .. option },
         C.briefingKeys(camp, "orchard-06"))
       assert.are.same(C.briefingKeys(camp, "orchard-06"), C.basement(camp).nextBriefingKeys)
-      local pages = C.accountKeys(camp, "divide-10", 7)
-      assert.are.equal(8, #pages)
-      assert.are.same({ "story.divide.account.6", "story.divide.account.drive." .. option, "story.divide.account.7" },
-        { pages[6], pages[7], pages[8] })
+      local pages = C.accountKeys(camp, "divide-10", 10)
+      assert.are.equal(11, #pages)
+      assert.are.same({ "story.divide.account.9", "story.divide.account.drive." .. option, "story.divide.account.10" },
+        { pages[9], pages[10], pages[11] })
     end
   end)
 
   it("leaves a mission run on its own as it was", function()
     local camp = C.new({ startMissionId = "divide-10" })
     assert.is_nil(C.echo(camp, "divide-10", "account"))
-    assert.are.equal(7, #C.accountKeys(camp, "divide-10", 7))
+    assert.are.equal(10, #C.accountKeys(camp, "divide-10", 10))
     assert.are.same({ "story.briefing.greeting", "story.orchard.briefing.body" }, C.briefingKeys(camp, "orchard-06"))
   end)
 

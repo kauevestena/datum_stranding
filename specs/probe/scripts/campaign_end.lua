@@ -165,10 +165,10 @@ local function divideSteps()
   -- Rounds until he falls.
   local asked = -1
   add(8.0, function() shoot() asked = t end, function()
-    check('down', events.KAUE_DOWN ~= nil and duel and duel.duel.down and duel.kaue.dead,
+    check('down', events.KAUE_DOWN ~= nil and duel and duel.duel.down and duel.kaue.lying,
       ('down=%s wounds=%s'):format(tostring(duel and duel.duel.down), tostring(duel and duel.duel.wounds)))
   end, function()
-    if duel and duel.duel and duel.duel.down and duel.kaue and duel.kaue.dead then return true end
+    if duel and duel.duel and duel.duel.down and duel.kaue and duel.kaue.lying then return true end
     if t - asked > 0.8 then shoot() askDuel('down') asked = t end
     return false
   end)

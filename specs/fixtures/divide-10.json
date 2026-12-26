@@ -394,39 +394,63 @@
       "look",
       "help"
     ],
+    "pleaIds": [
+      "fought",
+      "held"
+    ],
+    "pleaSeconds": 9,
+    "charge": {
+      "minM": 4,
+      "maxM": 12,
+      "mps": 5.5,
+      "lengthM": 10,
+      "pastM": 3,
+      "hitM": 1.3,
+      "everySeconds": 7,
+      "knockSeconds": 1.0,
+      "stumbleSeconds": 1.6
+    },
+    "burst": {
+      "seconds": 3,
+      "circleMps": 3.5
+    },
     "bashReachM": 2.5,
     "kneelReachM": 2.0,
     "levels": {
       "easy": {
-        "shieldStrikes": 3,
+        "shieldStrikes": 6,
         "health": 50,
         "bashDamage": 15,
+        "chargeDamage": 20,
         "windupSeconds": 1.4,
         "recoverySeconds": 2.4
       },
       "medium": {
-        "shieldStrikes": 4,
+        "shieldStrikes": 8,
         "health": 75,
         "bashDamage": 20,
+        "chargeDamage": 30,
         "windupSeconds": 1.1,
         "recoverySeconds": 2.0
       },
       "hard": {
-        "shieldStrikes": 5,
+        "shieldStrikes": 10,
         "health": 100,
         "bashDamage": 30,
+        "chargeDamage": 40,
         "windupSeconds": 0.9,
         "recoverySeconds": 1.6
       },
       "survival": {
-        "shieldStrikes": 6,
+        "shieldStrikes": 12,
         "health": 100,
         "bashDamage": 34,
+        "chargeDamage": 45,
         "windupSeconds": 0.8,
         "recoverySeconds": 1.4
       }
     },
-    "accountPages": 7,
+    "accountPages": 10,
     "checkpoints": [
       {
         "id": "KAUE",

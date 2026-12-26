@@ -9,6 +9,8 @@ import math
 import struct
 import zlib
 
+from procnoise import value_noise
+
 SIZE = 64
 SS = 4          # samples per pixel, per axis
 STROKE = 0.13   # outline half-width, in icon units
@@ -252,6 +254,34 @@ def equip_frame():
     return dds_rgba(SIZE, SIZE, rows)
 
 
+# C6.9: the haze that closes in from the edges of the picture while the jam
+# bursts into the pack (specs/divide.md#the-harder-fight), stretched over the
+# whole screen by scripts/datum/interference.lua.
+HAZE_SIZE = (256, 144)
+
+
+def haze():
+    """A soft grey-green veil, thick at the edges and corners and clear in the
+    middle, in slow horizontal bands as a badly tuned picture has."""
+    w, h = HAZE_SIZE
+
+    rows = []
+    for j in range(h):
+        y = (j + 0.5) / h * 2 - 1
+        row = bytearray()
+        for i in range(w):
+            x = (i + 0.5) / w * 2 - 1
+            edge = (abs(x) ** 3.2 + abs(y) ** 3.2) ** (1 / 3.2)
+            k = max(0.0, min(1.0, (edge - 0.52) / 0.48))
+            k = k * k * (3 - 2 * k)
+            n = 0.6 * value_noise(i / 40, j / 7, 6907) + 0.4 * value_noise(i / 13, j / 3, 6911)
+            shade = round(118 + 90 * n)
+            alpha = round(235 * k * (0.70 + 0.30 * n))
+            row += bytes((round(shade * 0.93), shade, round(shade * 0.96), alpha))
+        rows.append(row)
+    return png_rgba(w, h, rows)
+
+
 def textures():
     out = {tex_path(name): icon(test) for name, test in shapes().items()}
     out[EQUIP_FRAME] = equip_frame()
@@ -261,4 +291,5 @@ def textures():
     for name, shape in ITEM_ICONS.items():
         out[icon_path(name)] = icon(shape())
     assert sorted(n for n in shapes()) == sorted(ICONS)
+    out["textures/datum/jam_haze.png"] = haze()
     return out
