@@ -2,7 +2,7 @@
 
 The fifth mission of the [ten-mission campaign](world-and-story.md#campaign) and its midpoint: the first [story mission](world-and-story.md#canon-writers-only). The White Dovers send the Surveyor to mark out a fence line for their watchpost on the grass ridge at the edge of their land. The post's crew of five was to meet the Surveyor there. The crew is dead, shot, and one of them carries a flash drive whose video shows the bodies of people the White Dovers killed, and then Kauê. On the ridge's east end a spoofer planted on the fence line counterfeits the satellites: the mission teaches the solution check and the pack's anti-spoofing filter, as a tutorial, before the finale asks for them again ([the planted spoofer](#the-planted-spoofer); the owner's decision, 21 December 2026, [Q33](open-questions.md#decided)).
 
-The definition is [specs/fixtures/watchpost-05.json](fixtures/watchpost-05.json). It uses the same schema and rules as [Relay Valley](field-mission.md) and [the old quarry](quarry.md), plus the story stages and the extra checkpoints described here. Its numbers are prototype defaults. "The silent watchpost" / "O posto silencioso" is a working name, as is the place itself ([Q22](open-questions.md#pending)).
+The definition is [specs/fixtures/watchpost-05.json](fixtures/watchpost-05.json). It uses the same schema and rules as [Relay Valley](field-mission.md) and [the old quarry](quarry.md), plus the story stages and the extra checkpoints described here. Its numbers are prototype defaults. "The silent watchpost" / "O posto silencioso" is a working name, as is the place itself ([Q22](open-questions.md#decided)).
 
 ## What it reveals
 
@@ -19,7 +19,7 @@ It does not reveal who shot the crew, who planted the spoofer, where the recordi
 
 The watchpost is an east-north-up frame (`watchpost-enu`) centred on B51, the post's benchmark at the foot of the ridge. A sunlit clearing round it is the refuge: full sunlight within 18 m of B51, penumbra to 22 m. North-east of it the ground climbs to a grass ridge about 9 m higher, crowned with scrub. The watchpost hut stands just over the ridge's crest, out of sight from B51. The rest of the ground is at sun level 5 in the late afternoon's overcast.
 
-This mission offers one base mark, the watchpost's own: there is no choice of base ([Q22](open-questions.md#pending)).
+This mission offers one base mark, the watchpost's own: there is no choice of base ([Q22](open-questions.md#decided)).
 
 | Place | Position (m, E N U) | Cover | From B51 |
 | --- | --- | --- | --- |
@@ -93,7 +93,7 @@ Before the filter locks, the spoofer is hidden in the scrub: it has no map mark,
 
 **Knockouts and loads.** A knockout before the filter locks restores the checkpoint without the spoof: it starts again the next time the Surveyor comes within reach, and the SPOOFING panel does not open again. Once locked, the filter is part of the pack, like the story's knowledge: no restore takes it back, nor the spoofer found. A save and a load keep the spoof, its offset and the time left.
 
-**By level.** The spoof is the same on every level: it drifts 0.8 m/s up to 20 m, its hint after 3 s, the check after 2 s standing still, a sweep of 3.0 s and 1.0 s before a retry. The true peak's band is wider than the divide's, as a tutorial's should be: 30 % of the sweep on Easy, 24 % on Medium, 18 % on Hard and 14 % on Survival. These are prototype defaults ([Q31](open-questions.md#pending)). The check pauses the game, so no creature reaches the Surveyor while it is open; between the spoof and the check, the level's creatures are as anywhere on the ridge.
+**By level.** The spoof is the same on every level: it drifts 0.8 m/s up to 20 m, its hint after 3 s, the check after 2 s standing still, a sweep of 3.0 s and 1.0 s before a retry. The true peak's band is wider than the divide's, as a tutorial's should be: 30 % of the sweep on Easy, 24 % on Medium, 18 % on Hard and 14 % on Survival. The owner keeps these values for the first playtests ([Q31](open-questions.md#decided)). The check pauses the game, so no creature reaches the Surveyor while it is open; between the spoof and the check, the level's creatures are as anywhere on the ridge.
 
 ### The rules for the domain
 
@@ -147,7 +147,7 @@ Unless a row says otherwise, run its check on Medium.
 | WP05 · Checkpoints | Be brought down after WEST_FENCE, and again after DRIVE. | Each restore puts the Surveyor at that checkpoint with its points (and the drive) kept. |
 | WP06 · Creatures | On Medium, A51 and W51 patrol. | As the quarry's; neither comes within 25 m of the bodies. |
 | WP07 · Basement | Close the debrief. | Home in the basement: the lore entry “The flash drive” in the journal, and the drive to be decided before the stairs ([BA09](basement.md#acceptance)). |
-| WP08 · Spoilers | Nothing more than this mission's three revelations is told. | No mission 5 text names the Surveyor (Luan), the Surveyor's father or the morning raid, or explains the Waking or why sunlight works, in either language. Kauê is named only in the video's last frame and what follows it. The spoofer's texts name no one: who planted it is never told. |
+| WP08 · Spoilers | Nothing more than this mission's three revelations is told. | No mission 5 text names the Surveyor (Luan or Lua), the Surveyor's father or the morning raid, or explains the Waking or why sunlight works, in either language. Kauê is named only in the video's last frame and what follows it. The spoofer's texts name no one: who planted it is never told. |
 | WP09 · The spoof | On Easy, come within the spoofer's reach with the base active, and stand still. | The panel keeps a valid class while the map marker and the base line drift; W04 refused as spoofed; the doubt and then the check's line on the HUD, once each; the SPOOFING panel once, then the check. |
 | WP10 · The check | Miss once, then press Space in the band. | The check's three numbered steps in both languages; the miss said and the sweep restarted after 1 s; the lock snaps the fix back and the filter line shows; W04 then accepted. A knockout before the lock restores without the spoof, which comes back within reach without the panel; after the lock, no restore brings it back. |
 | WP11 · The spoofer | After the lock, follow the map's mark and press E on the box. | The HUD line once; the report's remarks name the counterfeit and the spoofer switched off; the basement's next visit adds “The planted spoofer”. Without it, the report says the spoofer was left broadcasting, and the report can still be filed. |

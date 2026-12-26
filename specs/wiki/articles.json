@@ -105,7 +105,7 @@
       [
         "night-breach",
         "The night breach",
-        "<p>That same night, in mission 9, Kauê brings down 10 metres of a Carbolife fence. Groundbound mutants cross an eight-metre bridge, pass through the opening and reach inhabited parts of the settlement. The Surveyor must fight off enough mutants to save most of the people caught inside. The attack turns the Surveyor’s exhaustion with the conflict into rage at Kauê.</p>"
+        "<p>That same night, in mission 9, Kauê brings down 10 metres of a Carbolife fence. Groundbound mutants cross an eight-metre bridge, pass through the opening and reach inhabited parts of the settlement. The Surveyor survives the attack for three minutes, then lights an emergency beacon that brings White Dover soldiers to kill the rest. Many people are saved, and many are killed in front of the Surveyor. Each death turns the Surveyor’s exhaustion with the conflict into rage at Kauê.</p>"
       ],
       [
         "finale",
@@ -219,7 +219,7 @@
   "luan": {
     "title": "Luan",
     "category": "Character",
-    "intro": "<p><strong>Luan</strong> is the protagonist, known as the Surveyor through the campaign. They are one of the last people able to put a defensible boundary on the ground. They know their own name and keep it private. At the start, they believe only they and their two deceased parents ever knew it.</p>",
+    "intro": "<p><strong>Luan</strong>, or <strong>Lua</strong> when the player chooses the woman, is the protagonist, known as the Surveyor through the campaign. They are one of the last people able to put a defensible boundary on the ground. They know their own name and keep it private. At the start, they believe only they and their two deceased parents ever knew it.</p>",
     "sections": [
       [
         "father-and-uncle",
@@ -252,7 +252,7 @@
       [
         "ending",
         "Confrontation and name reveal",
-        "<p>Kauê calls the Surveyor <strong>Luan</strong> during their fight. It is the first time the player hears the name, which echoes <span lang=\"pt-BR\">lua</span>, Portuguese for “moon”, with an <em>n</em> at the end. Luan breaks Kauê’s shield and wounds him fatally. Kauê tells Luan how his father once entrusted him with their names, and that his father took part in the White Dover genocide of the outsiders as a soldier. Luan ends the game kneeling and crying with Kauê’s body in his arms.</p>"
+        "<p>Kauê calls the Surveyor <strong>Luan</strong> during their fight. It is the first time the player hears the name, which echoes <span lang=\"pt-BR\">lua</span>, Portuguese for “moon”, with an <em>n</em> at the end. If the player chose the woman, Kauê calls her <strong>Lua</strong>. The game still says Luan for both, and the change is specified. This wiki writes “Luan” and “he” for either. Luan breaks Kauê’s shield and wounds him fatally. Kauê tells Luan how his father once entrusted him with their names, and that his father took part in the White Dover genocide of the outsiders as a soldier. Luan ends the game kneeling and crying with Kauê’s body in his arms.</p>"
       ],
       [
         "profession",
@@ -391,6 +391,11 @@
         "<p>A recording found in mission 5 shows the bodies of people the White Dovers killed. In the final confrontation, Kauê tells Luan about an earlier White Dover genocide against the outsiders. Luan’s father took part as a soldier. Kauê says refusal would have meant expulsion for him, his wife and their child. A later raid on Kauê’s settlement kills about 200 people and leads to Kauê’s retaliation.</p>"
       ],
       [
+        "old-line",
+        "The line they moved",
+        "<p>In mission 8 the White Dovers send the Surveyor to fence an old stone wall that, they say, has always marked their land. Past it lie the old line’s stones, thrown into a ditch, a hamlet left outside with its well capped, and a patrol post’s tally of people turned back.</p><p>Brazilians would say the Surveyor is <span lang='pt-BR'>com a pulga atrás da orelha</span>, with a flea behind the ear: the suspicion grows at each of these places until they cannot help going to measure the old line too, although nobody asked. The measurement shows that the wall was never the line. It cut off about 1.12 hectares, with four houses and a well. The Surveyor keeps the result out of the report. The measuring of the old line is specified and not yet in the game.</p>"
+      ],
+      [
         "settlement",
         "Life behind their fences",
         "<p>Protecting homes and farmland relies on a continuous strip of Carbolife and an accepted boundary. The rationing notice in Relay Valley orders the community to put down posts only after a surveyor has marked the line. The community has enough wire for the commission and depends on using as little extra length as possible.</p>"
@@ -439,7 +444,7 @@
       [
         "dalva",
         "Dalva",
-        "<p>In mission 6, at the <a href='campaign.html'>far orchard</a>, the Surveyor meets an outsider face to face for the first time: Dalva, a woman in her sixties whose family shelters in a culvert under the lane. She gives her name at once and does not ask for the Surveyor’s. Her people pick the orchard’s east rows at night, the same rows the Surveyor is measuring a fence for. The meeting is specified and not yet in the game.</p>"
+        "<p>In mission 6, at the <a href='campaign.html'>far orchard</a>, the Surveyor meets an outsider face to face for the first time: Dalva, a woman in her sixties whose family shelters in a culvert under the lane. She gives her name at once and does not ask for the Surveyor’s. Her people pick the orchard’s east rows at night, the same rows the Surveyor is measuring a fence for. Dalva dies in the White Dovers’ morning raid. The player learns it from Kauê’s last account, and only if the Surveyor spoke to her. Her part is specified and not yet in the game.</p>"
       ],
       [
         "name",
@@ -920,7 +925,7 @@
       [
         "survivor-knowledge",
         "What survivors know",
-        "<p>By the first mission, survivors know that plentiful direct sunlight drives the creatures away, although living insects once thrived in it. The Surveyor builds a fuller picture over the campaign, beginning with small clues in Relay Valley. The cause never becomes common knowledge.</p><p>The revived insects remain groundbound. Wings twisted in the transformation may still rattle or buzz when a mutant tries to take off. This is why a continuous <a href='carbolife.html'>Carbolife perimeter</a> can protect the land inside.</p>"
+        "<p>By the first mission, survivors know that plentiful direct sunlight drives the creatures away, although living insects once thrived in it. The Surveyor builds a fuller picture over the campaign, beginning with small clues in Relay Valley. The cause never becomes common knowledge.</p><p>In mission 7, at the monitor station, the Surveyor finds the evidence: an air sampler’s readings, a field lab’s logbook and cages that tested the light. The records do not spell out the answer. In the journal the player puts them in order, answering what killed the insects, what they are now and why the sun hurts them. A wrong order only brings a hint, and the survey never depends on it. This step is specified and not yet in the game, where the records still state the conclusion.</p><p>The revived insects remain groundbound. Wings twisted in the transformation may still rattle or buzz when a mutant tries to take off. This is why a continuous <a href='carbolife.html'>Carbolife perimeter</a> can protect the land inside.</p>"
       ]
     ],
     "facts": [
@@ -1001,7 +1006,7 @@
       [
         "missions",
         "The ten missions",
-        "<table><caption>Campaign missions</caption><thead><tr><th scope=\"col\">Mission</th><th scope=\"col\">Kind</th><th scope=\"col\">What happens</th></tr></thead><tbody><tr><th scope=\"row\">1 · First light</th><td>Teaching</td><td>A first measurement in the field with GNSS theory and technical reports, then the first visit to the basement (<a href='campaign-opening.html'>campaign opening</a>).</td></tr><tr><th scope=\"row\">2 · Relay Valley</th><td>Survey</td><td>Reoccupy B01 and measure five marks for the valley fence (<a href='relay-valley.html'>Relay Valley</a>).</td></tr><tr><th scope=\"row\">3 · The old quarry</th><td>Survey</td><td>Terraces to fence in an abandoned quarry, a choice between two candidate base marks and the first crooked-winged mutants.</td></tr><tr><th scope=\"row\">4 · The reed flats</th><td>Survey</td><td>A fence along a willow ditch across marshy flats, with three candidate base marks, from the fishing hut in the light to a causeway past the reed beds.</td></tr><tr><th scope=\"row\">5 · The dead White Dovers</th><td>Story</td><td>The bodies of shot White Dovers and <a href='flash-drive.html'>the flash-drive recording</a>.</td></tr><tr><th scope=\"row\">6 · The far orchard</th><td>Truth</td><td>A fence along the east rows of an orchard beyond a stream, with two candidate base marks. Across the stream lie the <a href='outsiders.html'>outsiders</a>’ broken fence of wire and wood, their empty houses and the culvert where their families shelter: what Kauê protects. One of them, <a href='outsiders.html#dalva'>Dalva</a>, is to speak to the Surveyor there.</td></tr><tr><th scope=\"row\">7 · The monitor station</th><td>Truth</td><td>A fence along the panel field of an old satellite monitor station on a hill, with two candidate base marks. On the crest, the station's own records tell the cause of <a href='the-waking.html'>the Waking</a> and why sunlight works.</td></tr><tr><th scope=\"row\">8 · The old boundary</th><td>Truth</td><td>A fence along an old stone wall east of a crossroads, with two candidate base marks. Past the wall, what the White Dovers' line leaves outside shows the <a href='white-dovers.html'>White Dovers</a>' contradictions.</td></tr><tr><th scope=\"row\">9 · The breach</th><td>Story</td><td><a href='perimeter-breach.html'>The night breach</a> in the lower quarter and the rescue of its households from the creatures that come through, then the gap marked for the repair.</td></tr><tr><th scope=\"row\">10 · The final confrontation</th><td>Story</td><td><a href='final-confrontation.html'>The confrontation with Kauê</a> and his last account.</td></tr></tbody></table>"
+        "<table><caption>Campaign missions</caption><thead><tr><th scope=\"col\">Mission</th><th scope=\"col\">Kind</th><th scope=\"col\">What happens</th></tr></thead><tbody><tr><th scope=\"row\">1 · First light</th><td>Teaching</td><td>A first measurement in the field with GNSS theory and technical reports, then the first visit to the basement (<a href='campaign-opening.html'>campaign opening</a>).</td></tr><tr><th scope=\"row\">2 · Relay Valley</th><td>Survey</td><td>Reoccupy B01 and measure five marks for the valley fence (<a href='relay-valley.html'>Relay Valley</a>).</td></tr><tr><th scope=\"row\">3 · The old quarry</th><td>Survey</td><td>Terraces to fence in an abandoned quarry, a choice between two candidate base marks and the first crooked-winged mutants.</td></tr><tr><th scope=\"row\">4 · The reed flats</th><td>Survey</td><td>A fence along a willow ditch across marshy flats, with three candidate base marks, from the fishing hut in the light to a causeway past the reed beds.</td></tr><tr><th scope=\"row\">5 · The dead White Dovers</th><td>Story</td><td>At the silent watchpost, on a ridge at the edge of the White Dovers’ land, a planted spoofer (<a href='spoofing-and-jamming.html'>the anti-spoofing filter’s tutorial</a>), the bodies of the shot crew and <a href='flash-drive.html'>the flash-drive recording</a>. Back in the basement, the player hands the drive over or keeps it.</td></tr><tr><th scope=\"row\">6 · The far orchard</th><td>Truth</td><td>A fence along the east rows of an orchard beyond a stream, with two candidate base marks. Across the stream lie the <a href='outsiders.html'>outsiders</a>’ broken fence of wire and wood, their empty houses and the culvert where their families shelter: what Kauê protects. One of them, <a href='outsiders.html#dalva'>Dalva</a>, is to speak to the Surveyor there.</td></tr><tr><th scope=\"row\">7 · The monitor station</th><td>Truth</td><td>A fence along the panel field of an old satellite monitor station on a hill, with two candidate base marks. On the crest, three records hold the cause of <a href='the-waking.html'>the Waking</a> and why sunlight works, and the player puts them in order to see it.</td></tr><tr><th scope=\"row\">8 · The old boundary</th><td>Truth</td><td>A fence along an old stone wall east of a crossroads, with two candidate base marks. Past the wall, what the White Dovers' line leaves outside shows the <a href='white-dovers.html'>White Dovers</a>' contradictions. With <a href='white-dovers.html#old-line'>a flea behind the ear</a>, the Surveyor goes on to measure the old line itself.</td></tr><tr><th scope=\"row\">9 · The breach</th><td>Story</td><td><a href='perimeter-breach.html'>The night breach</a> in the lower quarter. The Surveyor survives three minutes among the people and the creatures that pour in, lights an emergency beacon that brings the White Dovers’ soldiers, then marks the gap for the repair.</td></tr><tr><th scope=\"row\">10 · The final confrontation</th><td>Story</td><td><a href='final-confrontation.html'>The confrontation with Kauê</a> and his last account.</td></tr></tbody></table>"
       ],
       [
         "basement",
@@ -1056,7 +1061,7 @@
       [
         "names",
         "Friendship and the two names",
-        "<p>He trusted Kauê with two secrets protected by the White Dover naming rule: his own given name and his son’s name. Luan grew up believing that only he and his parents knew the latter. That is why hearing Kauê say “Luan” in the finale takes him by surprise.</p><p>An earlier White Dover attack that formed part of the genocide against the outsiders ended the friendship. Luan’s father participated as a soldier. The two men never saw each other again, and Kauê remained bitter about what happened.</p>"
+        "<p>He trusted Kauê with two secrets protected by the White Dover naming rule: his own given name and his son’s name. Luan grew up believing that only he and his parents knew the latter. That is why hearing Kauê say “Luan” in the finale takes him by surprise.</p><p>An earlier White Dover attack that formed part of the genocide against the outsiders ended the friendship. Luan’s father participated as a soldier. The two men never saw each other again, and Kauê remained bitter about what happened, though he never stopped thinking of him as his best friend.</p><p>This friendship is the main part of <a href='final-confrontation.html'>the finale</a>. As he dies, Kauê tells Luan about his father before he tells anything else.</p>"
       ],
       [
         "home",
@@ -1231,7 +1236,7 @@
       [
         "footage",
         "The footage and Kauê’s statement",
-        "<p>The recording shows the bodies of people killed by the White Dovers. After the footage ends, Kauê shows his face on camera and says, “I’m going to stop the White Dovers.” The episode leads to the first mention of his name. The scene leaves the shooter’s identity and the recording’s provenance unconfirmed.</p>"
+        "<p>The recording plays as a short animated clip with subtitles and no recorded voice. It shows the bodies of people killed by the White Dovers. After the footage ends, Kauê shows his face on camera and says, “I’m going to stop the White Dovers.” The episode leads to the first mention of his name. The scene leaves the shooter’s identity and the recording’s provenance unconfirmed.</p>"
       ],
       [
         "spoofer",
@@ -1319,7 +1324,7 @@
   "perimeter-breach": {
     "title": "The night breach",
     "category": "Campaign events",
-    "intro": "<p>The breach is the late-campaign rescue mission, mission 9 of the ten-mission campaign. Kauê sabotages the perimeter on the night of the White Dovers’ morning raid.</p>",
+    "intro": "<p>The breach is the saddest and hardest fight of the campaign, mission 9 of the ten-mission campaign. Kauê sabotages the perimeter on the night of the White Dovers’ morning raid.</p>",
     "sections": [
       [
         "opening",
@@ -1328,8 +1333,8 @@
       ],
       [
         "rescue",
-        "The rescue",
-        "<p>The Surveyor must fight off enough mutants to save most of the people caught inside. By this point Luan is exhausted by the conflict and by the White Dovers’ contradictions. The danger to civilians turns that exhaustion into anger at Kauê.</p>"
+        "The attack",
+        "<p>Mutants pour in without a pause, the hall’s lamps go dark and people run for shelter. The Surveyor has to survive for three minutes while an emergency beacon charges, drawing the creatures away from the people, and then light it. Ammunition boxes stand all over the quarter, so bullets never run short. White Dover soldiers answer the light, kill the rest of the mutants, and the fence can be repaired.</p><p>Many adults are killed on the way to the hall, in the Surveyor’s sight, and there is blood on the lane. No child is killed. Each death adds to the rage. By this point Luan is exhausted by the conflict and by the White Dovers’ contradictions. Watching them die turns that exhaustion into rage at Kauê. The attack is specified and not yet in the game, where the Surveyor still brings six households to the hall one door at a time.</p>"
       ],
       [
         "knowledge",
@@ -1368,12 +1373,12 @@
   "final-confrontation": {
     "title": "Final confrontation",
     "category": "Campaign events",
-    "intro": "<p>Mission 10, the final mission, starts while the Surveyor is working. Kauê first corrupts and then cuts off the Surveyor’s positioning. The mission ends the conflict between Luan and Kauê and reveals both Luan’s given name and his father’s role in the genocide.</p>",
+    "intro": "<p>Mission 10, the final mission, starts while the Surveyor is working. Kauê first corrupts and then cuts off the Surveyor’s positioning. At its heart is the friendship between Kauê and Luan’s father, which Kauê tells as he dies. The mission also reveals Luan’s given name and his father’s role in the genocide.</p>",
     "sections": [
       [
         "place",
         "The divide",
-        "<p>The working setting is the divide, the bare grass ridge between the White Dovers’ land and the outsiders’ valley, on the morning after the breach. The White Dovers send the Surveyor to mark the crest’s corners for an outer line from its survey pillar. No creature comes onto the ridge in the early sun. Halfway through the job, the Surveyor’s positioning is spoofed and then jammed, and Kauê walks up alone from the valley.</p>"
+        "<p>The setting is the divide, the bare grass ridge between the White Dovers’ land and the outsiders’ valley, on the morning after the breach. The White Dovers send the Surveyor to mark the crest’s corners for an outer line from its survey pillar. No creature comes onto the ridge in the early sun. Halfway through the job, the Surveyor’s positioning is spoofed and then jammed, and Kauê walks up alone from the valley.</p>"
       ],
       [
         "signal",
@@ -1383,12 +1388,12 @@
       [
         "combat",
         "Defeat Kauê",
-        "<p>Luan is enraged by the breach and tries to kill him. The English objective reads “Defeat Kauê”, and the Brazilian Portuguese objective reads <span lang='pt-BR'>“Derrote o Kauê”</span>. The player has a pistol and facão while the survey solution updates automatically. Kauê’s shield stops bullets, and he never shoots back. Luan breaks the shield with the facão and fatally wounds him. Breaking it also ends the jam.</p>"
+        "<p>Luan is enraged by the breach and tries to kill him. The English objective reads “Defeat Kauê”, and the Brazilian Portuguese objective reads <span lang='pt-BR'>“Derrote o Kauê”</span>. The player has a pistol and facão while the survey solution updates automatically. Kauê’s shield stops bullets, and he never shoots back. He charges with it to knock Luan down, and turns its jammer on Luan’s pack to disorient them. Luan breaks the shield with the facão, which also ends the jam. From then on Kauê does not fight back. The final blow leaves him fatally wounded, with time to tell his story before he dies.</p><p>In the game today the fight is shorter: Kauê holds his ground and only bashes up close. The charges and the bursts of the jam are specified and not yet built.</p>"
       ],
       [
         "name",
         "The first use of Luan’s name",
-        "<p>During the confrontation Kauê addresses the Surveyor as Luan. This is the first time the player hears the name. Luan knows his own name and asks how Kauê knows it, having believed that only he and his parents ever knew.</p>"
+        "<p>During the confrontation Kauê addresses the Surveyor as Luan. This is the first time the player hears the name. With the woman as the Surveyor, the name is <strong>Lua</strong>. Luan knows his own name and asks how Kauê knows it, having believed that only he and his parents ever knew.</p>"
       ],
       [
         "last-account",
@@ -1539,7 +1544,7 @@
       [
         "in-game",
         "In the game",
-        "<p>At the silent watchpost, on the ridge’s east end, a spoofer planted on the fence line takes over the Surveyor’s fix. It is the first spoof of the campaign, and it plays as a tutorial: a theory panel on spoofing opens before the solution check, the check names each of its steps, and its band is wide. Once the filter locks, the map marks where the counterfeit comes from, and the Surveyor can find the spoofer, a small box wired to a battery in the scrub, and switch it off. The survey report’s remarks record the counterfeit.</p><p>In the final mission the Surveyor’s fix is spoofed again partway through the job, this time with no panel and no steps. The RTK panel keeps showing a valid fix while the position behind it drifts: the map marker slides away and the baseline length changes while the Surveyor stands still, and every observation is refused. Standing still opens a solution check, which shows the fix against the ground, the too-even signal strengths and the correlation with its two peaks. Pressing Space while the sweep crosses the true signals’ peak locks the anti-spoofing filter. The band is narrower on harder levels, and a miss only costs a moment.</p><p>Then the jam begins: the satellite count falls to none, the panel reads RTK JAMMED and nothing can be measured anywhere on the crest. A theory panel explains each threat, labelling real practice, game fiction and its sources. The one-key filter, the band, the spoofer’s reach and the reach of the jam are game rules.</p>"
+        "<p>At the silent watchpost, on the ridge’s east end, a spoofer planted on the fence line takes over the Surveyor’s fix. It is the first spoof of the campaign, and it plays as a tutorial: a theory panel on spoofing opens before the solution check, the check names each of its steps, and its band is wide. Once the filter locks, the map marks where the counterfeit comes from, and the Surveyor can find the spoofer, a small box wired to a battery in the scrub, and switch it off. The survey report’s remarks record the counterfeit.</p><p>In the final mission the Surveyor’s fix is spoofed again partway through the job, this time with no panel and no steps. The RTK panel keeps showing a valid fix while the position behind it drifts: the map marker slides away and the baseline length changes while the Surveyor stands still, and every observation is refused. Standing still opens a solution check, which shows the fix against the ground, the too-even signal strengths and the correlation with its two peaks. Pressing Space while the sweep crosses the true signals’ peak locks the anti-spoofing filter. The band is narrower on harder levels: each pass leaves from 0.90 to 0.42 seconds to press at the watchpost and from 0.50 to 0.20 in the final mission. A miss costs one second and nothing else, and the game is paused meanwhile. These values stay for the first playtests.</p><p>Then the jam begins: the satellite count falls to none, the panel reads RTK JAMMED and nothing can be measured anywhere on the crest. A theory panel explains each threat, labelling real practice, game fiction and its sources. The one-key filter, the band, the spoofer’s reach and the reach of the jam are game rules.</p>"
       ]
     ],
     "facts": [],

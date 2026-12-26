@@ -954,7 +954,7 @@ Every frame gets the same grade: washed colour toward green-grey, contrast, grai
 
 ## C3.4a The story in the engine (17 December 2026)
 
-Mission 5 is built ([the silent watchpost](watchpost.md#the-story)). The basement hands it over after the reed flats' report, from its one mark B51, with no choice to make.
+Mission 5 is built ([the silent watchpost](watchpost.md#story-stages-and-checkpoints)). The basement hands it over after the reed flats' report, from its one mark B51, with no choice to make.
 
 - **The props.** E on a crew member's body, or on the terminal in the hut, is the engine's own activation: `scripts/datum/mission.lua` finds the story prop by its position, as it finds a clue's, and sends `FIND_BODY` with the body's id or `PLAY_DRIVE`. The HUD lines are the domain's (`domain/hud.lua`). A story line no longer replaces the story line on screen: the last body's line is read before the drive's.
 - **The video window** (`scripts/datum/video.lua`, player). `VIDEO_STARTED` opens it in the engine's Interface mode with none of its own windows, so the game pauses. It shows each frame (`textures/datum/video_<id>.png`, C3.3b) at 960 × 540 over a dark screen, with its subtitle beneath in the language of the moment. Each frame stays for 2.5 s plus 0.055 s a character of its subtitle, at least 4 s: about 28 s in all in English. Esc does nothing until the last frame has ended. Then the window shows `story.watchpost.video.close`, and Space or Esc closes it and sends `DatumVideoEnded`, which the mission script turns into `VIDEO_ENDED`. A load while it plays leaves nothing of it, and the domain cuts it short (`VIDEO_INTERRUPTED`).

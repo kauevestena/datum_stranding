@@ -2,7 +2,7 @@
 
 The seventh mission of the [ten-mission campaign](world-and-story.md#campaign), and the second of the three **truth missions** (6, 7 and 8). The White Dovers send the Surveyor to fence the panel field of an old monitor station on a hill. It is one of the stations that watched the satellites ([the control segment](measurement-tutorial.md)), and its panels still make power. On the crest above the field, the station and the field lab that shared its hill kept their own record of the years before the Waking. The Surveyor reads it through an open cabinet, a lab's window and a board beside some cages.
 
-The definition is [specs/fixtures/station-07.json](fixtures/station-07.json). It uses the same schema and rules as [the far orchard](orchard.md), with two base candidates, patrol species and a `truths` section of kind `waking`. Its numbers are prototype defaults. "The monitor station" / "A estação de monitoramento" is a working name, as is the territory itself ([Q26](open-questions.md#pending)).
+The definition is [specs/fixtures/station-07.json](fixtures/station-07.json). It uses the same schema and rules as [the far orchard](orchard.md), with two base candidates, patrol species and a `truths` section of kind `waking`. Its numbers are prototype defaults. "The monitor station" / "A estação de monitoramento" keeps its place and its name, and the player works out its truth ([Q26](open-questions.md#decided)): see [putting it together](#putting-it-together).
 
 ## What it reveals
 
@@ -65,6 +65,40 @@ The `truths` section has kind `waking`, sight radius 30 m and lore entry `STATIO
 
 The debrief's last line is the Surveyor's own (`report.station.truth`). The next visit to the basement adds the lore entry “The station's records” (`lore.STATION_RECORDS`).
 
+## Putting it together
+
+The records give the evidence, and the player draws the conclusion (the owner's choice, 26 December 2026, [Q26](open-questions.md#decided)). **Not built yet** ([C6.6](roadmap.md#campaign-after-the-slice)); as the game stands, the records and the debrief say it outright. The texts here are drafts.
+
+**When.** Once the third record is seen, the HUD says once: *Three records. They belong together.* / *Três registros. Eles se completam.* From then on the journal's **What I saw** offers it under the three records: *Space: put them together* / *Espaço: juntar as peças*. It opens in the field, in the basement and in every later mission, until it is done.
+
+**The window.** The three records as cards, always in the same mixed order, and three questions under them. Keys 1 to 3 put a card at the next question, Backspace takes the last one back, and Esc closes the window. The game is paused, as with the journal.
+
+| Question | Pergunta | Its record |
+| --- | --- | --- |
+| What killed them? | O que os matou? | S71 · The air logger |
+| What are they now? | O que eles são agora? | S72 · The field log |
+| Why does the sun drive them off? | Por que o sol os afasta? | S73 · The light cages |
+
+**A wrong order** costs nothing and can be tried again at once. The cards that are right stay, the others come back, and the first wrong question gives its hint:
+
+| Question | Hint | Dica |
+| --- | --- | --- |
+| What killed them? | Look for what changed before any of them rose. | Procure o que mudou antes de qualquer um se levantar. |
+| What are they now? | Somebody examined them, afterwards. | Alguém os examinou, depois. |
+| Why does the sun drive them off? | Somebody tried the light on them. | Alguém testou a luz neles. |
+
+**The right order** shows the Surveyor's conclusion, which is today's `report.station.truth` without its last sentence: *The insects that rose had been killed by what was sprayed and burned. They are still dead, and that is why the sun drives them off.*
+
+**What the game says before and after.**
+
+| Where | Before it is put together | After |
+| --- | --- | --- |
+| The records and their HUD lines | Evidence only. S72 loses "They are not alive…", S73 loses "The sun does not kill them. It finishes what killed them", and their HUD lines lose the same conclusions. | The same texts, with the conclusion under them in the journal. |
+| The debrief's last line | *Three records on that hill. I have not put them together yet.* / *Três registros naquele morro. Ainda não juntei as peças.* | `report.station.truth`, as now. |
+| The lore entry “The station's records” | What the three records say, and that they belong together. | As now, with the conclusion. Solved later, the entry changes then. |
+
+**The rules.** It is never in the way: no survey action, report, grade or later mission waits for it. No text in missions 8 to 10 may take for granted that the player has solved it. Solving it is knowledge, like a truth: a restore and a load keep it. Nobody in the basement ever learns it.
+
 ## Perils
 
 | Level | Creatures | Pursuit | Hit | Snares |
@@ -118,6 +152,8 @@ Unless a row says otherwise, run its check on Medium.
 | MS08 · Clues | Find K71 and K72. | Each is added to the journal; the report shows clues found out of two. |
 | MS09 · Basement | Close the debrief. | Its last line is the Surveyor's own; home in the basement the journal has the lore entry “The station's records”. |
 | MS10 · Spoilers | Nothing more than this mission's truth is told. | No mission 7 text names the Surveyor, or tells of White Dover attacks, outsiders, soldiers or raids, in either language. |
+| MS11 · Putting it together (C6.6) | See the three records, open the journal, give a wrong order and then the right one. | The offer is not there with two records. The wrong order keeps the right cards and shows one hint; the right one shows the conclusion. The debrief and the lore entry then say it, over a restore and a load too. Both languages. |
+| MS12 · Left undone (C6.6) | File the report without it, and do it later in the basement. | The debrief and the lore entry state no conclusion; the report's grades are the same; the entry changes once it is done. No record or HUD line states the conclusion. |
 
 ## Delivery
 
@@ -125,3 +161,4 @@ Mission 7 is built in milestone C4 of the [roadmap](roadmap.md#campaign-after-th
 
 - **C4.4 (this spec):** the definition with its two candidates, its species and its records; the `waking` truth kind; the texts in both languages; and the domain tests (`tests/station_spec.lua`): the golden, reduction and base-choice cases, a complete run from each mark with all three records seen, the records' placement, the patrols within a cell of the refuge, and MS10. Mission 7 is listed in `Campaign.MISSIONS` with `built = false` and its lore entry STATION_RECORDS.
 - **C4.5:** the station's ground, props and map in the engine (C4.5a, [results](openmw.md#c45a-the-monitor-station-18-december-2026)); mission 7 joining the campaign after the orchard and the probes for MS01 to MS09 (C4.5b, [results](openmw.md#c45b-up-to-the-station-18-december-2026)). `tools/omw_probe.sh --station B71|B72 [--level medium]` runs MS03 to MS08, and the campaign probe MS01, MS02 and MS09.
+- **C6.6 (next, after [C6.5](roadmap.md#campaign-after-the-slice)):** [putting it together](#putting-it-together): the texts without their conclusions, the order and its hints in the domain, the window in the journal, and the probes for MS11 and MS12.

@@ -1,8 +1,8 @@
 # The old boundary (mission 8)
 
-The eighth mission of the [ten-mission campaign](world-and-story.md#campaign), and the last of the three **truth missions** (6, 7 and 8). The White Dovers send the Surveyor to fence the old stone wall east of a crossroads, which they say has always marked their land. Past the wall the Surveyor finds that it has not: the old register's line ran further out, beyond a hamlet on the rise, and someone moved it in. The Surveyor sees the stones that held the old line, the houses left outside it, and the board of the patrol post that kept the new one.
+The eighth mission of the [ten-mission campaign](world-and-story.md#campaign), and the last of the three **truth missions** (6, 7 and 8). The White Dovers send the Surveyor to fence the old stone wall east of a crossroads, which they say has always marked their land. Past the wall the Surveyor finds that it has not: the old register's line ran further out, beyond a hamlet on the rise, and someone moved it in. The Surveyor sees the stones that held the old line, the houses left outside it, and the board of the patrol post that kept the new one. Then the Surveyor cannot leave it alone, and goes out to measure the old line.
 
-The definition is [specs/fixtures/boundary-08.json](fixtures/boundary-08.json). It uses the same schema and rules as [the monitor station](station.md), with two base candidates, patrol species and a `truths` section of kind `contradictions`. Its numbers are prototype defaults. "The old boundary" / "A divisa antiga" is a working name, as is the territory itself ([Q27](open-questions.md#pending)).
+The definition is [specs/fixtures/boundary-08.json](fixtures/boundary-08.json). It uses the same schema and rules as [the monitor station](station.md), with two base candidates, patrol species and a `truths` section of kind `contradictions`. Its numbers are prototype defaults. "The old boundary" / "A divisa antiga" keeps its place and its name, and the Surveyor also measures the old line ([Q27](open-questions.md#decided)): see [the flea behind the ear](#the-flea-behind-the-ear).
 
 ## What it reveals
 
@@ -65,6 +65,41 @@ The `truths` section has kind `contradictions`, sight radius 30 m and lore entry
 
 The debrief's last line is the Surveyor's own (`report.boundary.truth`), followed in the campaign by one on [the flash drive](basement.md#the-flash-drive). The next visit to the basement adds the lore entry “The old lines” (`lore.OLD_LINES`).
 
+## The flea behind the ear
+
+The Surveyor finishes the job they were sent for and cannot let it rest. Brazilians say someone is *com a pulga atrás da orelha*, with a flea behind the ear, when a suspicion will not leave them alone. So the Surveyor goes past the wall and measures the old line, which nobody asked for. It is a **mandatory** part of the mission (the owner's choice, 26 December 2026, [Q27](open-questions.md#decided)). **Not built yet** ([C6.7](roadmap.md#campaign-after-the-slice)); the positions and the texts are drafts.
+
+**Two more marks.** They are two of the holes that the old line's stones came from, both under open sky. J07's hole is by the line's south end; for J06 the row of holes runs 12 m further north than it does today, so that the whole hamlet lies inside the old line.
+
+| Place | Position (m, E N U) | Cover | From B81 (crossroads) | From B82 (boundary stone) |
+| --- | --- | --- | --- | --- |
+| J06 the old line, the north hole | 166, 132, 4 | 0 | GOOD · H 0.91 mm (212 m) | GOOD · H 0.67 mm (112 m) |
+| J07 the old line, the south hole | 163, −90, 4 | 0 | GOOD · H 0.85 mm (186 m) | GOOD · H 0.66 mm (110 m) |
+
+**How the suspicion grows.**
+
+| Stage | What happens | English | Português |
+| --- | --- | --- | --- |
+| 1 · The briefing | The White Dovers claim it. | …the old stone wall that has always marked our land. | (as built) |
+| 2 · Each site past the wall | Its HUD line, as built, and once each a short thought after it, in this order whichever site comes first. | *Always, they said.* · *Then why is all this out here?* · *Somebody moved this line.* | *Sempre, eles disseram.* · *Então por que tudo isto está aqui fora?* · *Alguém mexeu nesta linha.* |
+| 3 · The flea | Once all three sites are seen and J01 to J05 are accepted, two lines on the HUD. J06 and J07 join the map and the list of marks, with the objective “Measure the old line” / “Meça a linha antiga”. The journal gets the entry “A flea behind the ear” / “A pulga atrás da orelha”. | *The job is done. I should go back.* · *I can't. It itches, like a flea behind the ear. I have to measure it.* | *O serviço está feito. Eu devia voltar.* · *Não dá. Estou com a pulga atrás da orelha. Preciso medir.* |
+| 4 · Trying to file the report | Refused until J06 and J07 are accepted. | *Not yet. I have to know where the line was.* | *Ainda não. Preciso saber por onde a linha passava.* |
+| 5 · The answer | When the second one is accepted. | *There. The wall was never the line.* | *Pronto. O muro nunca foi a linha.* |
+
+**Two results, and one is filed.** The survey report to the White Dovers is the same as today: the five marks, the fence's length and its precision. Under it the debrief adds a part of the Surveyor's own, headed “Not filed” / “Não entregue”:
+- J06 and J07 with their grades;
+- the old line's length, 222.20 m, from J06 by the old boundary stone at B82 to J07;
+- the land between the old line and the wall, 1.12 ha (11,232.5 m²), by the wall's north end at (100, 110), J02, J03, J04, J07, B82 and J06;
+- what stood on it: four houses and one well.
+
+The two values are golden cases for the definition. The White Dovers' closing message does not mention the old line, because the Surveyor does not tell them. The debrief's last line and the lore entry “The old lines” gain the figures.
+
+**The rules.**
+- Before stage 3 the holes are only holes: E at one is refused like any place without a mark, and nothing on the map or the list gives them away.
+- The Surveyor may measure J06 and J07 in either order, from the base already set up. Choosing B82 at the register makes this part shorter and the first part more exposed.
+- The creatures are the level's own and none is added. A81's walk passes about 23 m from J06 and 14 m from J07, so on Medium and above the Surveyor has to time each one. Both have a way without a shot on every level, tested as in [C6.1](roadmap.md#campaign-after-the-slice).
+- There is no new checkpoint: a knockout restores as in any mission without a story. The suspicion, once raised, is knowledge, and a restore keeps it; the marks measured since the checkpoint are lost as usual.
+
 ## Perils
 
 | Level | Creatures | Pursuit | Hit | Snares |
@@ -117,6 +152,8 @@ Unless a row says otherwise, run its check on Medium.
 | BD08 · Clues | Find K81 and K82. | Each is added to the journal; the report shows clues found out of two. |
 | BD09 · Basement | Close the debrief. | Its last line is the Surveyor's own; home in the basement the journal has the lore entry “The old lines”. |
 | BD10 · Spoilers | Nothing more than this mission's truth is told. | No mission 8 text names the Surveyor or a soldier, or tells of the morning raid, in either language. |
+| BD11 · The flea (C6.7) | Measure J01 to J05, then try to file. | The three thoughts, one at each site; the two lines and the journal's entry once; J06 and J07 on the map and the list only from then; filing refused with its line. The same after a load and a restore. Both languages. |
+| BD12 · The old line (C6.7) | Measure J06 and J07 and file, from either base, on every level. | Both GOOD; the answer's line once; the debrief's “Not filed” part with 222.20 m, 1.12 ha, four houses and one well; the White Dovers' message and the fence's length as before. A way without a shot on Hard and Survival. |
 
 ## Delivery
 
@@ -124,3 +161,4 @@ Mission 8 is built in milestone C4 of the [roadmap](roadmap.md#campaign-after-th
 
 - **C4.6 (this spec):** the definition with its two candidates, its species and its contradictions; the `contradictions` truth kind; the texts in both languages; and the domain tests (`tests/boundary_spec.lua`): the golden, reduction and base-choice cases, a complete run from each mark with all three sites seen, the sites' placement, the patrols within a cell of the refuge, and BD10. Mission 8 is listed in `Campaign.MISSIONS` with `built = false` and its lore entry OLD_LINES.
 - **C4.7:** the boundary's ground, props and map in the engine (C4.7a, [results](openmw.md#c47a-the-old-boundary-18-december-2026)); mission 8 joining the campaign after the station, with the probes for BD01 to BD09 (C4.7b, [results](openmw.md#c47b-along-the-wall-18-december-2026)). `tools/omw_probe.sh --boundary B81|B82 [--level medium]` runs BD03 to BD08, and the campaign probe BD01, BD02 and BD09.
+- **C6.7 (next, after [C6.6](roadmap.md#campaign-after-the-slice)):** [the flea behind the ear](#the-flea-behind-the-ear): J06 and J07 and the old line's figures in the definition and the domain, the row of holes to J06, the texts, the debrief's “Not filed” part, and the probes for BD11 and BD12, in the campaign too.
