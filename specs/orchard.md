@@ -71,11 +71,11 @@ The same section serves missions 7 and 8, each with a truth kind of its own.
 
 ## The outsider
 
-The Surveyor meets one outsider face to face (the owner's choice, 25 December 2026, [Q25](open-questions.md#decided)): the first person beyond the fences to speak to them. **Not built yet** ([C6.5](roadmap.md#campaign-after-the-slice)); the positions and distances are working values.
+The Surveyor meets one outsider face to face (the owner's choice, 25 December 2026, [Q25](open-questions.md#decided)): the first person beyond the fences to speak to them. C6.5 built the meeting ([results](openmw.md#c65-dalva-26-december-2026)); the positions and distances are working values, in the definition's `outsider` section.
 
 **Who she is.** Dalva, in her sixties, lives in the culvert with the other families. She wears a faded headscarf, a mended cardigan and a man's rubber boots, and carries an empty fruit sack. She is tired, dry and not afraid. She gives her name at once and does not ask for one: outside the fences nobody hides a name, and she knows the White Dovers do. Her name is a working name and refers to no real person.
 
-**Where.** On this side of the stream, where the south lane leaves the orchard for the culvert, about 10 m from G04 and at least 4 m from every mark. She stands in plain sight there from the start of the mission, so every complete survey passes her.
+**Where.** On this side of the stream, on the orchard's edge between G04 and the south lane, about 11 m from each and in sight of the culvert. She stands in plain sight there from the start of the mission, so every complete survey passes her.
 
 **The meeting.**
 
@@ -100,7 +100,7 @@ The Surveyor says nothing, as the rule taught them. There is no choice to make h
 **The rules.**
 
 - **Never in the way.** She is optional, like a clue. Not speaking to her never blocks a survey action or the report, and speaking to her changes no grade. No survey action is within reach of her, so E there is always hers.
-- **While a creature is after the Surveyor** she does not talk: E shows her warning instead.
+- **While a creature is after the Surveyor** she does not talk: E shows her warning instead, at once, over any line still being read, which comes back after it.
 - **Nothing hurts her.** The Surveyor's tools and the creatures do not affect her, and she cannot be robbed.
 - **What is kept.** A finished talk is knowledge, like a truth: a restore and a load keep it. The report tells whether they spoke.
 - **Afterwards.** The debrief gains the Surveyor's own line after the mission's last one: *Her name is Dalva. She told me without my asking.* / *O nome dela é Dalva. Ela me disse sem eu perguntar.* The next visit to the basement adds the entry “Dalva” in the Surveyor's words, which also says that they told nobody. Neither appears if they did not speak.
@@ -170,4 +170,4 @@ Mission 6 is built in milestone C4 of the [roadmap](roadmap.md#campaign-after-th
 - **C4.1 (this spec):** the definition with its two candidates, its species and its truth sites; the validation of a `truths` section; the texts in both languages; and the domain tests (`tests/orchard_spec.lua`: the golden, reduction and base-choice cases, a complete run from each mark, the truth sites' placement and validation, and OR10). Mission 6 is listed in `Campaign.MISSIONS` with `built = false` and its lore entry OUTSIDERS.
 - **C4.2 (done):** the truths in the domain (`domain/truths.lua`): sighting, the HUD line, the journal's entries, keeping them over a restore and a load, the report's count and the debrief's last line, with their tests in `tests/orchard_spec.lua`.
 - **C4.3:** the orchard's ground, props and map in the engine (C4.3a, done: [results](openmw.md#c43a-the-far-orchard-18-december-2026)); mission 6 joining the campaign, the truth sites in the engine and the probes for OR01 to OR09 (C4.3b, done: [results](openmw.md#c43b-into-the-orchard-18-december-2026)).
-- **C6.5 (next):** [the outsider](#the-outsider): her place, her talk and what is kept in the domain; her figure, with a face made as Kauê's was; the talk's window, which the account's becomes; and the probes for OR11 and OR12.
+- **C6.5 (done):** [the outsider](#the-outsider): her place, her talk and what is kept in the domain (`domain/outsider.lua`); her figure (`tools/gen_people.py`), with a face made as Kauê's was (`tools/gen_people_heads.py`); the talk's window, which the account's became (`scripts/datum/talk.lua`); and the probes for OR11 and OR12 ([results](openmw.md#c65-dalva-26-december-2026)).

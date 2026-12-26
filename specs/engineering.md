@@ -65,6 +65,8 @@ content/                OpenMW data directory for the game (domain/ is staged in
     breach.lua          the lower quarter's props during the rescue: the fence whole or fallen, the guards' gap, the households' window lamps (global)
     divide.lua          Kauê's figure in the final mission: his coming, the restores, the shield's break and its halves, his lines and his fall, his walk while the engine does not move him (global)
     kaue.lua            Kauê's adapter: his conduct by his own controls, the bash, the Surveyor's hits reported to the mission, his talk and his fall (custom, on his figure)
+    outsider.lua        mission 6's outsider: her figure on her place, her gestures, her leaving (global)
+    person.lua          a person who stands, turns to the Surveyor and cannot be hurt (custom, on their figure)
     field.lua           the field tools given once, each mission's rounds, brush clearing (global)
     mission.lua         mission state, the base setup timer, commands, the survey action, clue activation, the deployed base, the receiver in the pack, checkpoint autosaves, refuge-only saving and Survival's snares (global)
     menu.lua            writes the checkpoint autosaves (menu)
@@ -76,7 +78,7 @@ content/                OpenMW data directory for the game (domain/ is staged in
     basechoice.lua      the register's window for choosing the next commission's base mark (player)
     video.lua           a special mission's video window: its clip with subtitles, closed once ended (player)
     check.lua           the solution check's window (missions 5 and 10): the fix, the signals, the correlation, Space locks the filter (player)
-    account.lua         Kauê's account: its pages over the paused game, read on and closed with Space (player)
+    talk.lua            the talk window: Kauê's account and the outsider's talk, their pages over the paused game, read on and closed with Space (player)
     closeup.lua         Kauê's close-up at his first line (C6.3; player)
     ending.lua          the game's end: the last frame, the credits roll and the title screen (player)
     settings.lua        the slice's settings page: the difficulty, applied on the next unpaused update (player)
@@ -106,6 +108,8 @@ tools/
   gen_props.py          generated landmark and prop meshes, textures and placements
   gen_flora.py          generated vegetation meshes, textures and placements
   gen_creature.py       generated mutant ant: rig, animations, textures, creature record
+  gen_people.py         generated people on Kauê's skeleton: Dalva; their clothes' atlas and creature records
+  gen_people_heads.py   their heads, sculpted and wrapped as Kauê's (run by hand; the results are kept)
   gen_winged.py         generated crooked-winged mutant: the ant's rig and poses with crooked wings on the biped arm bones, the rattle group, textures, creature record
   gen_kit.py            generated survey kit meshes with sockets
   gen_tools.py          generated field tools (pistol, rounds, facão) and the cut brush: meshes, textures, WEAP records

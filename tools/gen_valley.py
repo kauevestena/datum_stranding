@@ -100,6 +100,7 @@ import gen_boundary  # noqa: E402
 import gen_breach  # noqa: E402
 import gen_divide  # noqa: E402
 import gen_kaue_figure  # noqa: E402
+import gen_people  # noqa: E402
 import gen_basement  # noqa: E402
 from procnoise import fbm, ridged, smoothstep, value_noise  # noqa: E402
 
@@ -519,6 +520,8 @@ def build_addon(fx, home, quarry, flats, watchpost, orchard, station, boundary, 
     # C5.8a: Kauê, with his shield and without it, and its broken halves
     # (tools/gen_kaue_figure.py, from mission 10's definition).
     records += gen_kaue_figure.records(divide.fx, UNITS_PER_METRE, esm3)
+    # C6.5: the other people (tools/gen_people.py).
+    records += gen_people.records(UNITS_PER_METRE, esm3)
     records += gen_audio.records(esm3)
     records += gen_tools.records(fx, esm3)
     # A03: the surveyors' bodies (tools/gen_body.py), each worn as clothing
@@ -834,6 +837,8 @@ def outputs(fx):
         files[os.path.join(content, rel)] = data
     for rel, data in gen_kaue_figure.atlas(png).items():
         files[os.path.join(content, rel)] = data
+    for rel, data in {**gen_people.meshes(UNITS_PER_METRE), **gen_people.atlas(png)}.items():
+        files[os.path.join(content, rel)] = data
     for rel, data in gen_basement.meshes(UNITS_PER_METRE).items():
         files[os.path.join(content, rel)] = data
     files[os.path.join(content, gen_basement.LAYOUT_REL)] = gen_basement.layout_lua()
@@ -848,6 +853,8 @@ def outputs(fx):
         raise SystemExit(f"gen_valley: winged mutant contract: {'; '.join(gen_winged.verify(quarry.fx))}")
     if gen_kaue_figure.verify(divide.fx):
         raise SystemExit(f"gen_valley: Kauê's figure contract: {'; '.join(gen_kaue_figure.verify(divide.fx))}")
+    if gen_people.verify():
+        raise SystemExit(f"gen_valley: the people's figures: {'; '.join(gen_people.verify())}")
     if gen_kit.verify(fx):
         raise SystemExit(f"gen_valley: antenna reference point off the fixture height in {gen_kit.verify(fx)}")
     count, (worst, worst_id), bad = verify(fx, addon)

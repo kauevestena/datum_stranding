@@ -30,7 +30,7 @@ COLOURS = {"skin": (132, 92, 66), "shade": (104, 70, 50), "hair": (30, 25, 22), 
            "scarf": (128, 58, 40), "jacket": (64, 70, 56), "patch": (102, 90, 62)}
 FACE = "textures/datum/kaue_face.png"          # shipped, from tools/gen_kaue_head.py
 HEAD = os.path.join(ROOT, "tools", "kaue_head.json")
-_KEPT = None
+_KEPT = {}
 
 
 def tex_path(mat):
@@ -50,14 +50,13 @@ def bust():
     return m
 
 
-def _part(m, name):
-    """One part of the head tools/gen_kaue_head.py keeps, shaded smooth, in
-    the material "face"."""
-    global _KEPT
-    if _KEPT is None:
-        with open(HEAD, encoding="utf-8") as f:
-            _KEPT = json.load(f)
-    k = _KEPT[name]
+def part(m, name, path=HEAD):
+    """One part ("head" or "scarf") of a head that tools/gen_kaue_head.py or
+    tools/gen_people_heads.py keeps, shaded smooth, in the material "face"."""
+    if path not in _KEPT:
+        with open(path, encoding="utf-8") as f:
+            _KEPT[path] = json.load(f)
+    k = _KEPT[path][name]
     points, normals, uv = ([tuple(x) for x in k[key]] for key in ("points", "normals", "uv"))
     for t in k["faces"]:
         m.groups.setdefault("face", []).append(tuple(tuple(of[i] for i in t) for of in (points, normals, uv)))
@@ -65,12 +64,12 @@ def _part(m, name):
 
 def neck(m):
     """The scarf wound up to the jaw, as on the bust and on his figure."""
-    _part(m, "scarf")
+    part(m, "scarf")
 
 
 def head(m):
     """Kauê's head and his neck down into the scarf, as on the bust and on his figure."""
-    _part(m, "head")
+    part(m, "head")
 
 
 def main():

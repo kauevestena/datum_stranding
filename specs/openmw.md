@@ -1615,6 +1615,25 @@ Every mission is checked by probes, which cannot say whether it is any good. `to
 - **On CI.** The `package` job builds with `--playtest`, so the archive it keeps for 14 days is the playtest build. `tools/check_playtest.sh` then starts each of the ten missions from it in a fresh profile, and requires the campaign taken up there and its entry checkpoint saved.
 - **Not covered here.** The launcher's check stops at each mission's first checkpoint. That a campaign taken up at mission 5 goes home and on to mission 6 is checked in the domain (`tests/campaign_spec.lua`), and the way from mission to mission by the campaign probe, which begins at mission 1.
 
+## C6.5 Dalva (26 December 2026)
+
+The Surveyor meets [Dalva](orchard.md#the-outsider) in mission 6, and Kauê names her at the end if they spoke.
+
+- **The rules.** `domain/outsider.lua`, from the definition's `outsider` section: her call, once within 15 m; E within 2.5 m (`TALK`), which opens her talk, warns while a creature is after the Surveyor, or gives one short line once the talk is over; the window's end (`TALK_ENDED`, `TALK_LEFT`); her leaving. A finished talk survives a restore and a load. A save from before C6.5 loads with her not met. The report and `Campaign.outsidersMet` keep whether they spoke, and `Campaign.accountKeys` puts her page after the one on the raid.
+- **Her figure.** `ds_dalva` stands on Kauê's skeleton (`tools/gen_people.py`), nine tenths of his height, with an atlas for the other people still to come. Her head is sculpted as his was, wrapped in the same light mesh, with the headscarf part of its surface (`tools/gen_people_heads.py`; `--check` compares it with what is kept). `outsider.lua` places her and `person.lua` turns her to the Surveyor within 15 m and has her gesture as she speaks. Nothing hurts her and she cannot be looted.
+- **One window for both talks.** The account's window became `talk.lua`. Kauê's account cannot be left; Dalva's closes with Esc and starts again from its first page.
+- **A warning does not wait.** The HUD queues story lines so that each is read. Her “Not now! Run!” waited behind a truth site's line for up to five seconds, by when the chase was over. It now shows at once, and the line it interrupts is read after it.
+- **A tree in the way.** The Medium probe's dodge took a blow once in four runs: it went 1.17 m instead of 2.7 m, stopped by an orchard tree at the Surveyor's side. The game was right. The probe now looks for the clear side first, as a player does.
+
+| Check | How |
+| --- | --- |
+| Rules | `tests/orchard_spec.lua`: the call, the talk, the warning, her leaving, a restore, a load, an old save, the debrief, the lore, the page, the definition's faults. |
+| OR11 | `--orchard B61` in both languages: her line, her place, the talk left and read, her short line, her leaving, the debrief. |
+| OR12 | `--orchard B62`: passed by, no line. `--level medium`: the warning, and no window. |
+| The campaign | `--campaign --load`: in English they speak and the journal has “Dalva”, in Portuguese not. `--campaign-end` from each: nine pages with hers sixth, and eight without. |
+
+Captures: `specs/evidence/c6/dalva.jpg`.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

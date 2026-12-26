@@ -631,7 +631,7 @@ if [ -n "$quarry" ]; then
   # C2.7b: mission 4 likewise (DATUM_Q4), C4.3b mission 6 (DATUM_Q6), C4.5b
   # mission 7 (DATUM_Q7), C4.7b mission 8 (DATUM_Q8).
   q=DATUM_Q3; [ "$qmission" = flats-04 ] && q=DATUM_Q4; [ "$qmission" = watchpost-05 ] && q=DATUM_Q5; [ "$qmission" = orchard-06 ] && q=DATUM_Q6; [ "$qmission" = station-07 ] && q=DATUM_Q7; [ "$qmission" = boundary-08 ] && q=DATUM_Q8
-  grep "$q \|DATUM_CUE " "$log" || true
+  grep "$q \|DATUM_CUE \|DATUM_OUTSIDER \|DATUM_TALK " "$log" || true
   grep -q "$q done ok=true base=$quarry level=${m1level:-easy} " "$log" || { echo "MISSION PROBE FAILED: $qmission $quarry ${m1level:-easy}"; exit 1; }
   exit 0
 fi

@@ -483,6 +483,12 @@ describe("the outsider (C6.5, OR11, OR12)", function()
     local e = H.hasEvent(do_(state, "TALK", nil, { pursued = true }).events, "OUTSIDER_WARNED")
     assert.are.same({ "story.outsider.DALVA.warning", {} }, { HUD.eventMessage(e) })
     assert.is_false(state.outsider.open)
+    -- It is read at once: her call, on screen or waiting, is over.
+    assert.is_true(HUD.isUrgent(e))
+    assert.is_false(HUD.isUrgent({ type = "OUTSIDER_CALLED", outsiderId = "DALVA" }))
+    assert.are.equal("story.outsider.DALVA.call", HUD.supersededMessage(e))
+    assert.are.equal("story.outsider.DALVA.call", HUD.supersededMessage({ type = "TALK_STARTED", outsiderId = "DALVA" }))
+    assert.is_nil(HUD.supersededMessage({ type = "OUTSIDER_CALLED", outsiderId = "DALVA" }))
   end)
 
   it("leaves once they have spoken and the Surveyor is more than 40 m away, never before", function()

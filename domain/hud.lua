@@ -88,8 +88,16 @@ end
 function H.supersededMessage(e)
   if e.type == "KAUE_SPOKE" and e.closeUp then return "story." .. e.duel .. ".hud." .. DUEL_EVENTS.KAUE_CAME end
   if e.type == "CHECK_OPENED" and e.spoof then return "story." .. e.spoof .. ".hud." .. SPOOF_EVENTS.CHECK_HINT end
+  -- The outsider heard: her call, on screen or waiting, is over.
+  if e.type ~= "OUTSIDER_CALLED" and (OUTSIDER_EVENTS[e.type] or e.type == "TALK_STARTED") then
+    return "story.outsider." .. e.outsiderId .. ".call"
+  end
   return nil
 end
+
+-- Whether an event's line cannot wait for the one on screen to be read: the
+-- outsider's warning of a creature.
+function H.isUrgent(e) return e.type == "OUTSIDER_WARNED" end
 
 -- The message for a mission event, or nil.
 function H.eventMessage(e)

@@ -40,7 +40,9 @@
 --     from it at its spawn, at 09:00 (OR01); it is surveyed on Easy from B62,
 --     the three truth sites seen, and the report filed with the unchosen B61
 --     in it; closing its debrief takes the Surveyor home, the sixth visit,
---     with “The outsiders” in the journal (OR09);
+--     with “The outsiders” in the journal (OR09); in English the Surveyor
+--     speaks to Dalva there, whose entry the journal gains, in Portuguese
+--     not (C6.5, OR11, OR12);
 --   - (C4.5b) the register opens the monitor station's choice with its two
 --     marks compared (MS02); B72 is chosen, and the stairs start the station
 --     from it at its spawn, at 14:00 (MS01); it is surveyed on Easy from the
@@ -512,6 +514,13 @@ local function loadSteps()
       check('observe-' .. p.id, accepted[p.id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
     end)
   end
+  if DRIVE == 'GIVEN' then
+    local D = orchard.outsider.positionM
+    add(2.0, function() go({ D[1] - 1.9, D[2] - 0.4, D[3] }, D) end)
+    add(6.0, function() act() end, function()
+      check('outsider-talked', events.OUTSIDER_TALKED == true, 'started=' .. tostring(events.TALK_STARTED))
+    end, function() return events.OUTSIDER_TALKED == true end)
+  end
   add(2.0, function() go(OB, point('G01', orchard)) end)
   add(3.0, function() act() end, function() ask('orchard-report') end)
   add(1.5, nil, function()
@@ -533,6 +542,8 @@ local function loadSteps()
       and c.bases['orchard-06'] == 'B62',
       ('cell=%s stage=%s visits=%s delivered=%s'):format(tostring(r.cellId), tostring(c.stage), tostring(c.visits),
         tostring(c.delivered)))
+    check('home-6-outsider', has(jv.entries, 'lore.DALVA') == (DRIVE == 'GIVEN'),
+      'entry=' .. tostring(has(jv.entries, 'lore.DALVA')))
     check('home-6-lore', has(jv.entries, 'lore.OUTSIDERS') and has(jv.entries, 'lore.FLASH_DRIVE')
       and keepsCampaign(jv.entries), 'entries=' .. table.concat(jv.entries, ','))
     shot('home-6')
@@ -771,6 +782,12 @@ local function onFrame()
   -- C5.9: the campaign's end probe drives the run when it is loaded.
   if interfaces.DatumCampaignEnd then return end
   if playCheck() then return end
+  -- C6.5: Dalva's talk, read to its end (Kauê's account is campaign_end.lua's).
+  local TV = interfaces.DatumTalk and interfaces.DatumTalk.view()
+  if TV and TV.open then
+    if TV.ready then interfaces.DatumTalk.next() end
+    return
+  end
   -- C3.4: the watchpost's video plays to its end (the game paused), then
   -- is closed as Space closes it.
   local VV = interfaces.DatumVideo and interfaces.DatumVideo.view()
