@@ -631,7 +631,7 @@ if [ -n "$quarry" ]; then
   # C2.7b: mission 4 likewise (DATUM_Q4), C4.3b mission 6 (DATUM_Q6), C4.5b
   # mission 7 (DATUM_Q7), C4.7b mission 8 (DATUM_Q8).
   q=DATUM_Q3; [ "$qmission" = flats-04 ] && q=DATUM_Q4; [ "$qmission" = watchpost-05 ] && q=DATUM_Q5; [ "$qmission" = orchard-06 ] && q=DATUM_Q6; [ "$qmission" = station-07 ] && q=DATUM_Q7; [ "$qmission" = boundary-08 ] && q=DATUM_Q8
-  grep "$q \|DATUM_CUE " "$log" || true
+  grep "$q \|DATUM_CUE \|DATUM_OUTSIDER \|DATUM_TALK " "$log" || true
   grep -q "$q done ok=true base=$quarry level=${m1level:-easy} " "$log" || { echo "MISSION PROBE FAILED: $qmission $quarry ${m1level:-easy}"; exit 1; }
   exit 0
 fi
@@ -646,7 +646,7 @@ fi
 if [ "$divide" = 1 ]; then
   # C5.8b: mission 10 on Medium, the crest and the duel up to his fall (DV02 to DV08);
   # C5.8c: his account, the last frame, the credits and the title screen (DV09).
-  grep "DATUM_DV \|DATUM_DIVIDE \|DATUM_ACCOUNT \|DATUM_ENDING " "$log" || true
+  grep "DATUM_DV \|DATUM_DIVIDE \|DATUM_TALK \|DATUM_ENDING " "$log" || true
   grep -q "DATUM_DV done ok=true level=${m1level:-medium} " "$log" || { echo "MISSION PROBE FAILED: divide-10"; exit 1; }
   exit 0
 fi

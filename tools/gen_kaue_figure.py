@@ -71,67 +71,86 @@ def model_path(record_id=MODEL_ID):
 
 # ---------------------------------------------------------------- the atlas
 
-def _cell_rgb(mat, u, v):
-    """Colour at (u, v) in [0, 1) within a material's cell."""
-    r, g, b = (c / 255.0 for c in COLOURS[mat])
-    s = SEED + 37 * (MATERIALS.index(mat) + 1)
-    base = fbm(u * 4.0, v * 4.0, s, 4, period=4) * 0.5 + 0.5
-    fine = value_noise(u * 32.0, v * 32.0, s + 3, 32)
-    if mat in CLOTH:
-        # A coarse weave and worn, faded patches.
-        weave = 0.5 + 0.5 * mk.dsin(2 * mk.PI * 16.0 * u) * mk.dsin(2 * mk.PI * 16.0 * v)
-        k = 0.82 + 0.16 * base + 0.06 * weave + 0.04 * fine
-    elif mat == "shield":
-        # Scrap plate: dents, scratches and rust in the seams.
-        scratch = smoothstep(0.93, 0.99, 1.0 - abs(fbm(u * 6.0, v * 1.5, s + 9, 3, period=6)))
-        rust = smoothstep(0.62, 0.8, fbm(u * 3.0, v * 3.0, s + 13, 3, period=3) * 0.5 + 0.5)
-        k = 0.78 + 0.22 * base + 0.08 * fine + 0.25 * scratch
-        r, g, b = (r + (0.44 - r) * 0.6 * rust, g + (0.27 - g) * 0.6 * rust, b + (0.17 - b) * 0.6 * rust)
-    elif mat in ("leather", "rust"):
-        k = 0.78 + 0.26 * base + 0.10 * fine
-    else:
-        k = 0.92 + 0.10 * base + 0.03 * fine
-    return min(1.0, r * k), min(1.0, g * k), min(1.0, b * k)
+class Palette:
+    """A figure's materials, one cell each of a side x side atlas of CELL
+    pixels a cell; `name` is the one material its triangles then share. Kauê's
+    below, and the other people's (tools/gen_people.py)."""
+
+    def __init__(self, name, path, materials, colours, cloth, seed, side=4):
+        assert len(materials) <= side * side and set(materials) <= set(colours)
+        self.name, self.path, self.materials, self.colours = name, path, materials, colours
+        self.cloth, self.seed, self.side = cloth, seed, side
+
+    def rgb(self, mat, u, v):
+        """Colour at (u, v) in [0, 1) within a material's cell."""
+        r, g, b = (c / 255.0 for c in self.colours[mat])
+        s = self.seed + 37 * (self.materials.index(mat) + 1)
+        base = fbm(u * 4.0, v * 4.0, s, 4, period=4) * 0.5 + 0.5
+        fine = value_noise(u * 32.0, v * 32.0, s + 3, 32)
+        if mat in self.cloth:
+            # A coarse weave and worn, faded patches.
+            weave = 0.5 + 0.5 * mk.dsin(2 * mk.PI * 16.0 * u) * mk.dsin(2 * mk.PI * 16.0 * v)
+            k = 0.82 + 0.16 * base + 0.06 * weave + 0.04 * fine
+        elif mat == "shield":
+            # Scrap plate: dents, scratches and rust in the seams.
+            scratch = smoothstep(0.93, 0.99, 1.0 - abs(fbm(u * 6.0, v * 1.5, s + 9, 3, period=6)))
+            rust = smoothstep(0.62, 0.8, fbm(u * 3.0, v * 3.0, s + 13, 3, period=3) * 0.5 + 0.5)
+            k = 0.78 + 0.22 * base + 0.08 * fine + 0.25 * scratch
+            r, g, b = (r + (0.44 - r) * 0.6 * rust, g + (0.27 - g) * 0.6 * rust, b + (0.17 - b) * 0.6 * rust)
+        elif mat in ("leather", "rust"):
+            k = 0.78 + 0.26 * base + 0.10 * fine
+        else:
+            k = 0.92 + 0.10 * base + 0.03 * fine
+        return min(1.0, r * k), min(1.0, g * k), min(1.0, b * k)
+
+    def image(self, png):
+        rows, n = [], self.side * CELL
+        for py in range(n):
+            row = bytearray()
+            for px in range(n):
+                k = (py // CELL) * self.side + px // CELL
+                r, g, b = self.rgb(self.materials[min(k, len(self.materials) - 1)], (px % CELL) / CELL, (py % CELL) / CELL)
+                row += bytes(max(0, min(255, int(c * 255))) for c in (r, g, b))
+            rows.append(row)
+        return {self.path: png(n, n, rows)}
+
+    def apply(self, mesh):
+        """The mesh with every triangle in the palette's one material, its UVs
+        moved into its material's cell (a gutter of 4 pixels keeps the cells
+        apart). The head's and the scarf's stay in "face", with their own."""
+        out = mk.Mesh()
+        gutter, side = 4.0 / CELL, float(self.side)
+        for mat, tris in mesh.groups.items():
+            if mat == "face":
+                out.groups[mat] = list(tris)
+                continue
+            k = self.materials.index(mat)
+            cu, cv = (k % self.side) / side, (k // self.side) / side
+            for pts, n, uv in tris:
+                u0 = min(t[0] for t in uv)
+                v0 = min(t[1] for t in uv)
+                fu, fv = u0 - int(u0 // 1), v0 - int(v0 // 1)
+                new = []
+                for t in uv:
+                    a = min(1.0, max(0.0, fu * 0.5 + (t[0] - u0) * 0.5))
+                    b = min(1.0, max(0.0, fv * 0.5 + (t[1] - v0) * 0.5))
+                    # The engine reads v from the image's first row down, as it is stored.
+                    new.append((cu + (gutter + a * (1.0 - 2.0 * gutter)) / side,
+                                cv + (gutter + b * (1.0 - 2.0 * gutter)) / side))
+                out.groups.setdefault(self.name, []).append((pts, n, tuple(new)))
+        out.collision = list(mesh.collision)
+        return out
+
+
+PALETTE = Palette("kaue", ATLAS, MATERIALS, COLOURS, CLOTH, SEED)
 
 
 def atlas(png):
-    rows = []
-    for py in range(4 * CELL):
-        row = bytearray()
-        for px in range(4 * CELL):
-            mat = MATERIALS[(py // CELL) * 4 + px // CELL]
-            r, g, b = _cell_rgb(mat, (px % CELL) / CELL, (py % CELL) / CELL)
-            row += bytes(max(0, min(255, int(c * 255))) for c in (r, g, b))
-        rows.append(row)
-    return {ATLAS: png(4 * CELL, 4 * CELL, rows)}
+    return PALETTE.image(png)
 
 
 def _to_atlas(mesh):
-    """The mesh with every triangle in material "kaue", its UVs moved into its
-    material's cell (a gutter of 4 pixels keeps the cells apart). The head's
-    and the scarf's stay in "face", with their own."""
-    out = mk.Mesh()
-    gutter = 4.0 / CELL
-    for mat, tris in mesh.groups.items():
-        if mat == "face":
-            out.groups[mat] = list(tris)
-            continue
-        k = MATERIALS.index(mat)
-        cu, cv = (k % 4) / 4.0, (k // 4) / 4.0
-        for pts, n, uv in tris:
-            u0 = min(t[0] for t in uv)
-            v0 = min(t[1] for t in uv)
-            fu, fv = u0 - int(u0 // 1), v0 - int(v0 // 1)
-            new = []
-            for t in uv:
-                a = min(1.0, max(0.0, fu * 0.5 + (t[0] - u0) * 0.5))
-                b = min(1.0, max(0.0, fv * 0.5 + (t[1] - v0) * 0.5))
-                # The engine reads v from the image's first row down, as it is stored.
-                new.append((cu + (gutter + a * (1.0 - 2.0 * gutter)) / 4.0,
-                            cv + (gutter + b * (1.0 - 2.0 * gutter)) / 4.0))
-            out.groups.setdefault("kaue", []).append((pts, n, tuple(new)))
-    out.collision = list(mesh.collision)
-    return out
+    return PALETTE.apply(mesh)
 
 
 # ---------------------------------------------------------------- skeleton (metres, facing +Y, feet at 0)

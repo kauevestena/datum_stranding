@@ -232,7 +232,7 @@ local bashes0, windups0, health0 = 0, 0, 0
 local accountSteps
 
 -- DV09: the account, the last frame, the credits and the title screen.
-local function account() return interfaces.DatumAccount.view() end
+local function account() return interfaces.DatumTalk.view() end
 local function ending() return interfaces.DatumEnding.view() end
 local function mode() return interfaces.UI.getMode() end
 local sim0 = 0
@@ -242,7 +242,7 @@ accountSteps = function()
     check('account-open', a.open and a.at == 1 and a.pages == D.accountPages and a.speaker == L('story.divide.account.speaker')
       and mode() == 'Interface', ('open=%s at=%s pages=%s mode=%s'):format(tostring(a.open), tostring(a.at),
       tostring(a.pages), tostring(mode())))
-    check('account-unread', not a.ready and interfaces.DatumAccount.next() == false and account().at == 1,
+    check('account-unread', not a.ready and interfaces.DatumTalk.next() == false and account().at == 1,
       'ready=' .. tostring(a.ready))
     sim0 = core.getSimulationTime()
   end, function() return account().open end)
@@ -261,18 +261,18 @@ accountSteps = function()
       elseif k == D.accountPages then
         check('account-paused', core.getSimulationTime() - sim0 < 0.5,
           ('sim=%.2f'):format(core.getSimulationTime() - sim0))
-        interfaces.DatumAccount.next()
+        interfaces.DatumTalk.next()
       else
-        interfaces.DatumAccount.next()
+        interfaces.DatumTalk.next()
       end
     end, function() return account().ready end)
-    if k == 1 then add(1.0, nil, function() interfaces.DatumAccount.next() end) end
+    if k == 1 then add(1.0, nil, function() interfaces.DatumTalk.next() end) end
     if k == 2 then
       add(3.0, nil, function()
         local a = account()
         check('account-esc', a.open and a.at == 2 and mode() == 'Interface', ('at=%s mode=%s'):format(tostring(a.at),
           tostring(mode())))
-        interfaces.DatumAccount.next()
+        interfaces.DatumTalk.next()
       end, function() return mode() == 'Interface' and t - stepStart > 1.0 end)
     end
   end

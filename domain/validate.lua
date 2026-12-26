@@ -471,6 +471,37 @@ function V.validate(def)
     end
   end
 
+  -- The outsider of mission 6 (domain/outsider.lua): clear of every mark by
+  -- more than her reach, so E by her is never a survey action, and near
+  -- enough to one that a complete survey hears her call.
+  local ou = def.outsider
+  if ou ~= nil then
+    need(type(ou.id) == "string" and ou.id ~= "", "outsider.id: required")
+    need(type(ou.loreId) == "string" and ou.loreId ~= "", "outsider.loreId: required")
+    need(type(ou.pages) == "number" and ou.pages >= 1 and ou.pages % 1 == 0, "outsider.pages: expected a whole number")
+    local ok = triple(errs, "outsider.positionM", ou.positionM)
+    ok = positive(errs, "outsider.callRadiusM", ou.callRadiusM) and ok
+    ok = positive(errs, "outsider.reachM", ou.reachM) and ok
+    ok = positive(errs, "outsider.leavesBeyondM", ou.leavesBeyondM) and ok
+    if ok then
+      need(ou.reachM < ou.callRadiusM and ou.callRadiusM < ou.leavesBeyondM,
+           "outsider: expected reachM < callRadiusM < leavesBeyondM")
+      local heard = false
+      local marks = { def.base.markM }
+      for _, c in ipairs(def.baseCandidates or {}) do marks[#marks + 1] = c.markM end
+      for _, p in ipairs(def.points) do marks[#marks + 1] = p.markM end
+      for _, m in ipairs(marks) do
+        local d = S.distH(m, ou.positionM)
+        need(d >= ou.reachM + def.rover.targetRadiusM, "outsider.positionM: within reach of a survey mark")
+        if d <= ou.callRadiusM then heard = true end
+      end
+      for _, t in ipairs(def.layout.trapSites or {}) do
+        need(S.distH(t.centerM, ou.positionM) >= 4, "outsider.positionM: closer than 4 m to trap site " .. tostring(t.id))
+      end
+      need(heard, "outsider.positionM: farther than outsider.callRadiusM from every survey mark")
+    end
+  end
+
   -- The candidate base marks (domain/basechoice.lua): unique ids that are no
   -- point's, one of them the definition's own base, all in one register frame
   -- (registered minus mark the same offset), so the points reduce to the same

@@ -7,6 +7,7 @@ local P = require("domain.perils")
 local U = require("domain.util")
 local St = require("domain.story")
 local Tr = require("domain.truths")
+local Ou = require("domain.outsider")
 local Rs = require("domain.rescue")
 local Du = require("domain.duel")
 local Sp = require("domain.spoof")
@@ -103,6 +104,8 @@ function M.new(def, opts)
     story = St.new(def),
     -- A truth mission's sites seen so far (domain/truths.lua); nil without them.
     truths = Tr.new(def),
+    -- The outsider of mission 6 (domain/outsider.lua); nil without one.
+    outsider = Ou.new(def),
     -- The breach mission's rescue (domain/rescue.lua); nil without one.
     rescue = Rs.new(def),
     -- The final mission's duel (domain/duel.lua); nil without one.
@@ -305,6 +308,7 @@ function M.restoreCheckpoint(state, def, events)
   Rs.restore(def, state.rescue, cp.rescue, events)
   Du.restore(def, state.duel, cp.duel, events)
   Sp.restore(def, state.spoof, events)
+  Ou.restore(state.outsider)
   if state.difficulty == "survival" then
     selectTraps(state, def)
   else
@@ -359,6 +363,7 @@ function M.update(state, def, input)
   if not input.indoors then
     if state.story then St.sight(def, state.story, X, events) end
     if state.truths then Tr.sight(def, state.truths, X, events) end
+    if state.outsider then Ou.update(def, state.outsider, X, events) end
     -- The breach: releases, the post, the doors reached. Too many lost
     -- restores the latest checkpoint, as a knockout does.
     if state.rescue and Rs.update(def, state.rescue, state.difficulty, dt, X, input.breach, events) == "FAILED" then
@@ -552,6 +557,8 @@ function M.surveyAction(state, def, X, kaueX)
   -- C5.10: once the filter has locked, E on mission 5's planted spoofer
   -- finds it (domain/spoof.lua).
   if state.spoof and Sp.spooferAt(def, state.spoof, X) then return "FIND_SPOOFER", def.story.spoofer.id end
+  -- C6.5: E by the outsider is hers: she stands clear of every mark.
+  if state.outsider and Ou.at(def, state.outsider, X) then return "TALK", def.outsider.id end
   -- C5.4: during the breach's rescue, E at a door brings its household out.
   local door = state.rescue and Rs.doorAt(def, state.rescue, X)
   if door then return "SAVE_HOUSEHOLD", door end
@@ -648,6 +655,7 @@ local function buildReport(state, def)
     protagonist = state.protagonist,
     story = St.summary(def, state.story),
     truths = Tr.summary(def, state.truths),
+    outsider = Ou.summary(def, state.outsider),
     rescue = Rs.summary(def, state.rescue),
     spoof = Sp.summary(def, state.spoof),
   }
@@ -656,7 +664,8 @@ end
 -- Execute one command. cmd: {missionId, epoch, id, action, targetId}, and
 -- for FILTER_PRESS `at` (where the check's sweep was, 0 to 1) and `t` (the
 -- check's own seconds, the game being paused while it is open).
--- ctx: {X, weaponDrawn, running, dodging, incapacitated}.
+-- ctx: {X, weaponDrawn, running, dodging, incapacitated, pursued} (pursued:
+-- a creature is after the Surveyor; domain/outsider.lua).
 -- Returns {ok, reason, ignored, events, ...}.
 function M.command(state, def, cmd, ctx)
   local events = {}
@@ -819,6 +828,19 @@ function M.command(state, def, cmd, ctx)
     local ok, reason = Sp.find(def, state.spoof, cmd.targetId, X, events)
     return { ok = ok, reason = reason, events = events }
 
+  elseif cmd.action == "TALK" then
+    -- E by the outsider (domain/outsider.lua).
+    if not state.outsider then return { ok = false, reason = "NO_TARGET", events = events } end
+    if ctx.incapacitated then return { ok = false, reason = "INCAPACITATED", events = events } end
+    local ok, reason = Ou.talk(def, state.outsider, X, ctx.pursued, events)
+    return { ok = ok, reason = reason, events = events }
+
+  elseif cmd.action == "TALK_ENDED" or cmd.action == "TALK_LEFT" then
+    -- The engine reports her window closed, after its last page or before.
+    if not state.outsider then return { ok = false, reason = "NO_TARGET", ignored = true, events = events } end
+    local ok, reason = Ou.close(def, state.outsider, cmd.action == "TALK_ENDED", events)
+    return { ok = ok, reason = reason, ignored = not ok or nil, events = events }
+
   elseif cmd.action == "DISARM" then
     if ctx.incapacitated then return { ok = false, reason = "INCAPACITATED", events = events } end
     local id = disarmTarget(state, def, X)
@@ -904,6 +926,9 @@ function M.load(def, data)
     state.disarm = nil
   end
   St.interrupt(def, state.story, events, "LOAD")
+  -- A save from before the outsider (C6.5): she has not been met.
+  if state.outsider == nil then state.outsider = Ou.new(def) end
+  Ou.restore(state.outsider)
   -- A save from before the spoof (C5.10): mission 5's spoof is already beaten
   -- when a mark within the spoofer's reach is recorded; mission 10's once
   -- Kauê has come, and his jam is on.

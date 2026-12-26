@@ -610,6 +610,7 @@ def anchors(fx):
     out += [(p["id"], p["markM"], 3.5) for p in fx["points"]]
     out += [(c["id"], c["positionM"], 3.0) for c in fx["clues"]]
     out += [(s["id"], s["positionM"], 3.0) for s in fx["truths"]["sites"]]
+    out.append((fx["outsider"]["id"], fx["outsider"]["positionM"], 3.0))
     out += [(t["id"], t["centerM"], 3.0) for t in lay["trapSites"]]
     for p in lay["patrols"]:
         out += [(f"{p['id']}.{k + 1}", node, 3.0) for k, node in enumerate(p["nodesM"])]

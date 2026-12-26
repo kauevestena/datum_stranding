@@ -244,11 +244,11 @@ describe("mission 10's texts", function()
       local t, seen = strings(lang), 0
       for key in pairs(t) do if missionText(key) then seen = seen + 1 end end
       -- name, briefing, eleven HUD lines, unfinished, seven pages, the
-      -- account's speaker and its two hints, the end, the credits' skip
+      -- account's speaker, the end, the credits' skip
       -- hint, five checkpoint labels (the end's own since C5.9) and two
       -- restore lines; the spoof's refusal and its three HUD lines (C5.10);
-      -- 2 account pages on the drive (C6.4)
-      assert.are.equal(39, seen, lang .. " mission 10 keys")
+      -- 2 account pages on the drive (C6.4) and one on Dalva (C6.5)
+      assert.are.equal(38, seen, lang .. " mission 10 keys")
       -- DV10: no line before he shows himself speaks of him.
       local who = lang == "en" and { "he", "him", "his", "Kauê" } or { "ele", "dele", "Kauê" }
       for _, key in ipairs({ "story.divide.spoofed", "story.divide.hud.spoofed", "story.divide.hud.check",

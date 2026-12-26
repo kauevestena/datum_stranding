@@ -144,6 +144,11 @@ function D.view(report, def, gender, texts, echoKey)
     add(right, texts.truthKey, { gender = gender or report.protagonist or "other" })
     own = true
   end
+  -- The outsider's, once her talk was finished (domain/outsider.lua).
+  if texts.outsiderKey and report.outsider and report.outsider.talked then
+    add(right, texts.outsiderKey, { gender = gender or report.protagonist or "other" })
+    own = true
+  end
   if own and echoKey then add(right, echoKey, { gender = gender or report.protagonist or "other" }) end
   return { title = { key = texts.reportTitleKey or "report.title" }, left = left, right = right }
 end

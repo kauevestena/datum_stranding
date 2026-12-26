@@ -47,7 +47,7 @@ C.MISSIONS = {
     briefingKeys = { "story.briefing.greeting", "story.orchard.briefing.body" },
     echo = { choice = "DRIVE", briefing = "story.orchard.briefing.drive" },
     texts = { reportTitleKey = "report.orchard.title", closingKey = "story.orchard.closing",
-              truthKey = "report.orchard.truth" } },
+              truthKey = "report.orchard.truth", outsiderKey = "report.orchard.outsider" } },
   { id = "station-07", number = 7, fixture = "station_07", nameKey = "mission.station.name",
     briefingKeys = { "story.briefing.greeting", "story.station.briefing.body" },
     texts = { reportTitleKey = "report.station.title", closingKey = "story.station.closing",
@@ -74,6 +74,8 @@ C.MISSIONS = {
   { id = "divide-10", number = 10, fixture = "divide_10", nameKey = "mission.divide.name",
     briefingKeys = { "story.briefing.greeting", "story.divide.briefing.body" },
     echo = { choice = "DRIVE", account = "story.divide.account.drive" },
+    -- After the account's page on the raid, one on each outsider met (C6.5).
+    raidPage = 5,
     texts = { endKey = "story.divide.end",
               checkpointKeys = { ENTRY = "save.checkpoint.divide.ENTRY",
                                  ACTIVE_BASE = "save.checkpoint.divide.ACTIVE_BASE",
@@ -281,13 +283,30 @@ function C.briefingKeys(camp, missionId)
   return keys
 end
 
+-- The outsiders whose talk the Surveyor finished, in mission order (the
+-- reports the campaign keeps; domain/outsider.lua).
+function C.outsidersMet(camp)
+  local out = {}
+  for _, c in ipairs(camp.completed or {}) do
+    local ou = c.report and c.report.outsider
+    if ou and ou.talked then out[#out + 1] = ou.id end
+  end
+  return out
+end
+
 -- The pages of the final mission's account, as text keys: its own (n of
--- them, <stem>.1 .. n), and before the last the one on what the Surveyor did.
+-- them, <stem>.1 .. n), after the one on the raid one for each outsider met,
+-- and before the last the one on what the Surveyor did.
 function C.accountKeys(camp, missionId, n)
   local out = {}
+  local i = indexOf(missionId)
+  local raidPage = i and C.MISSIONS[i].raidPage
   for k = 1, n do
     if k == n then out[#out + 1] = C.echo(camp, missionId, "account") end
     out[#out + 1] = "story.divide.account." .. k
+    if k == raidPage then
+      for _, id in ipairs(C.outsidersMet(camp)) do out[#out + 1] = "story.divide.account.outsider." .. id end
+    end
   end
   return out
 end
@@ -334,6 +353,9 @@ function C.deliver(camp, state)
   -- C5.10: mission 5's planted spoofer, when found, adds its own entry.
   local sp = state.report.spoof
   if sp and sp.spooferFound and sp.loreId then ids[#ids + 1] = sp.loreId end
+  -- C6.5: and mission 6's outsider, when they spoke, hers.
+  local ou = state.report.outsider
+  if ou and ou.talked and ou.loreId then ids[#ids + 1] = ou.loreId end
   local revealed = appendUnique(camp.lore, ids)
   return { ok = true, events = {
     { type = "BASEMENT_ENTERED", visit = camp.visits, missionId = current.id },

@@ -108,19 +108,20 @@ def settle(f, p, rounds, wrap):
     return p
 
 
-def head_grid():
+def head_grid(f=None):
+    f = f or bald
     half = spread([(0, 11), (32, 8), (62, 5), (105, 5), (180, 0)], 29)
     yaw = np.radians(np.concatenate([-half[::-1], half[1:]]))
     pitch = np.radians(spread([(88, 6), (40, 9), (12, 20), (-32, 6), (-58, 0)], 41))[:, None]
     d = np.stack(np.broadcast_arrays(np.sin(yaw) * np.cos(pitch), np.cos(yaw) * np.cos(pitch), np.sin(pitch)), -1).astype(F)
-    p = settle(bald, let_down(bald, np.broadcast_to(CENTRE.astype(F), d.shape), d, 0.19), 3, True)
+    p = settle(f, let_down(f, np.broadcast_to(CENTRE.astype(F), d.shape), d, 0.19), 3, True)
     # Down inside the scarf, on the neck.
     neck = [np.stack([r * np.sin(yaw), r * np.cos(yaw) - 0.012, np.full_like(yaw, z)], -1).astype(F) for r, z in ((0.053, 1.565), (0.055, 1.520))]
     return np.concatenate([p, np.stack(neck)])
 
 
-def scarf_grid():
-    f = cf.scarf(noise, fbm)
+def scarf_grid(f=None):
+    f = f or cf.scarf(noise, fbm)
     a = np.linspace(-math.pi, math.pi, 41)
     s = np.radians(np.linspace(112, -100, 15))[:, None]
     out = np.stack(np.broadcast_arrays(np.sin(a) * np.cos(s), np.cos(a) * np.cos(s), np.sin(s)), -1).astype(F)
@@ -164,14 +165,15 @@ def onto(f, p, rounds=4):
     return p
 
 
-def straight_in(p):
+def straight_in(p, f=None):
     """Points of the wrap, each let down on its own ray from the head's middle:
     the nearest point of the surface can be inside the mouth or a nostril.
     The neck in the scarf, below the rays, goes to the nearest."""
+    f = f or bald
     d = p - CENTRE.astype(F)
     d = d / np.linalg.norm(d, axis=-1, keepdims=True)
-    q = let_down(bald, np.broadcast_to(CENTRE.astype(F), d.shape), d, 0.19)
-    return np.where((d[..., 2] < math.sin(math.radians(-57)))[..., None], onto(bald, p), q)
+    q = let_down(f, np.broadcast_to(CENTRE.astype(F), d.shape), d, 0.19)
+    return np.where((d[..., 2] < math.sin(math.radians(-57)))[..., None], onto(f, p), q)
 
 
 UP = np.array([0.0, 0.45, 0.89], F)       # the sky, and what he faces
@@ -238,14 +240,16 @@ def scarf_colour(p):
 
 # ---------------------------------------------------------------- the two together
 
-def build():
+def build(surface=bald, paint_head=head_colour, scarf=cf.scarf(noise, fbm), paint_scarf=scarf_colour, with_ears=True):
+    """The mesh's parts and the texture: Kauê's, or another's (tools/gen_people_heads.py)
+    whose surface, colours and neck cloth are given."""
     lift = np.array([0, 0, cf.LIFT], F)
     picture = np.zeros((SIZE, SIZE, 3), F)
     parts = {}
 
     def add(part, f, grid, box):
         n = slope(f, grid, 0.0030)
-        if f is bald:
+        if f is surface:
             # Round the mouth, the face's own roundness: the gap between the
             # lips would turn a whole row of the mesh dark.
             near = (cf.smooth(0.034, 0.024, np.abs(grid[..., 0])) * cf.smooth(1.600, 1.608, grid[..., 2]) * cf.smooth(1.636, 1.628, grid[..., 2])
@@ -291,40 +295,44 @@ def build():
         left, top, w, h = box
         picture[top:top + h, left:left + w] = np.concatenate(list(work.map(colour, np.array_split(p, 24))))
 
-    g = head_grid()
-    p = add("head", bald, g, HEAD)
-    paint(HEAD, head_colour, p)
-    right = ear_grid(1)
-    p = add("head", ears, right, EAR)
-    paint(EAR, ear_colour, p)
-    add("head", ears, ear_grid(-1), EAR)
-    p = add("scarf", cf.scarf(noise, fbm), scarf_grid(), SCARF)
-    paint(SCARF, scarf_colour, p)
+    p = add("head", surface, head_grid(surface), HEAD)
+    paint(HEAD, paint_head, p)
+    if with_ears:
+        right = ear_grid(1)
+        p = add("head", ears, right, EAR)
+        paint(EAR, ear_colour, p)
+        add("head", ears, ear_grid(-1), EAR)
+    p = add("scarf", scarf, scarf_grid(scarf), SCARF)
+    paint(SCARF, paint_scarf, p)
     work.shutdown()
     return parts, (np.clip(picture, 0, 1) * 255 + 0.5).astype(np.uint8)
 
 
-def main():
-    parts, picture = build()
-    if "--check" in sys.argv:
-        with open(MESH, encoding="utf-8") as f:
+def keep(name, parts, picture, mesh, texture, check):
+    """Write a head's mesh and texture, or compare them with what is kept."""
+    if check:
+        with open(mesh, encoding="utf-8") as f:
             kept = json.load(f)
         bad = [n for n in parts if n not in kept or parts[n]["faces"] != kept[n]["faces"]
                or np.abs(np.array(parts[n]["points"]) - np.array(kept[n]["points"])).max() > 1.5e-5]
-        off = np.abs(np.asarray(Image.open(TEXTURE).convert("RGB")).astype(int) - picture.astype(int))
+        off = np.abs(np.asarray(Image.open(texture).convert("RGB")).astype(int) - picture.astype(int))
         if bad or (off > 1).mean() > 0.001:
-            print(f"gen_kaue_head: differs: {bad}, {(off > 1).mean():.4%} of the texture")
+            print(f"{name}: differs: {bad}, {(off > 1).mean():.4%} of the texture")
             return 1
-        print("gen_kaue_head: the mesh and the texture match")
+        print(f"{name}: the mesh and the texture match")
         return 0
-    with open(MESH, "w", encoding="utf-8") as f:
+    with open(mesh, "w", encoding="utf-8") as f:
         json.dump(parts, f, separators=(",", ":"))
         f.write("\n")
-    Image.fromarray(picture).save(TEXTURE, optimize=True)
+    Image.fromarray(picture).save(texture, optimize=True)
     for n, k in parts.items():
         print(n, len(k["points"]), "points", len(k["faces"]), "triangles")
-    print(os.path.getsize(MESH), "bytes of mesh,", os.path.getsize(TEXTURE), "of texture")
+    print(os.path.getsize(mesh), "bytes of mesh,", os.path.getsize(texture), "of texture")
     return 0
+
+
+def main():
+    return keep("gen_kaue_head", *build(), MESH, TEXTURE, "--check" in sys.argv)
 
 
 if __name__ == "__main__":

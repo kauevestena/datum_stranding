@@ -1,0 +1,345 @@
+"""The game's other people (C6.5): rigged, animated COLLADA figures on Kauê's
+skeleton (tools/gen_kaue_figure.py), each with a head of their own
+(tools/gen_people_heads.py) and clothes from one shared atlas,
+textures/datum/people_atlas.png.
+
+PEOPLE describes each one: their head, how tall they are, the clothes they
+wear and what they carry. Dalva (specs/orchard.md#the-outsider): a mended
+cardigan over a pale blouse, a long skirt, a man's rubber boots and an empty
+fruit sack in her left hand.
+
+Animation groups: idle, walkforward, walkback, runforward, talk (on the arms),
+hit1 and death1. The same standard-library arithmetic as every figure, so
+tools/gen_valley.py writes identical files everywhere.
+
+Usage (development aid): python3 tools/gen_people.py SHEET.png
+writes a model sheet of everyone.
+"""
+import os
+
+import meshkit as mk
+import rigkit
+import gen_creature as G
+import gen_kaue as K
+import gen_kaue_figure as KF
+
+SEED = 10207
+ATLAS = "textures/datum/people_atlas.png"
+ROOT = KF.ROOT
+WALK_MPS, RUN_MPS = 1.2, 3.6
+
+COLOURS = {
+    "dark": (22, 16, 14), "leather": (74, 54, 40), "rubber": (40, 44, 42), "sole": (24, 24, 24), "button": (150, 138, 112),
+    "sack": (142, 122, 86), "sack_dark": (96, 80, 54), "wool": (92, 84, 78),
+    "dalva_skin": (160, 114, 84), "dalva_cardigan": (124, 84, 74), "dalva_patch": (126, 112, 88),
+    "dalva_blouse": (170, 160, 138), "dalva_skirt": (74, 68, 82), "dalva_cloth": (92, 108, 128),
+}
+MATERIALS = ["dark", "leather", "rubber", "sole", "button", "sack", "sack_dark", "wool",
+             "dalva_skin", "dalva_cardigan", "dalva_patch", "dalva_blouse", "dalva_skirt", "dalva_cloth"]
+CLOTH = {"sack", "sack_dark", "wool", "dalva_cardigan", "dalva_patch", "dalva_blouse", "dalva_skirt", "dalva_cloth"}
+PALETTE = KF.Palette("people", ATLAS, MATERIALS, COLOURS, CLOTH, SEED, side=8)
+
+# Each person by their record ID.
+PEOPLE = {
+    "ds_dalva": dict(name="Dalva", head="dalva", scale=0.90, skin="dalva_skin", coat="dalva_cardigan", patch="dalva_patch",
+                     shirt="dalva_blouse", legs="dalva_skirt", skirt=True, boots="rubber", stockings="wool", sack=True),
+}
+
+segment, chain, ellipsoid = KF.segment, KF.chain, KF.ellipsoid
+S, C, track, _set, _sides = KF.S, KF.C, KF.track, KF._set, KF._sides
+upper, fore, hand = KF.upper, KF.fore, KF.hand
+
+
+def model_path(record_id):
+    return f"datum/{record_id}.dae"
+
+
+def head_path(name):
+    return os.path.join(ROOT, "tools", f"{name}_head.json")
+
+
+def face_path(name):
+    return f"textures/datum/{name}_face.png"
+
+
+# ---------------------------------------------------------------- geometry
+
+def body(p):
+    """[(bone, Mesh)] in the bind pose, in Kauê's proportions (the whole
+    figure is scaled by the person's own height)."""
+    out = []
+
+    def part(bone):
+        mm = mk.Mesh()
+        out.append((bone, mm))
+        return mm
+
+    coat, shirt, legs, patch = p["coat"], p["shirt"], p["legs"], p["patch"]
+    m = part("Pelvis")
+    if p.get("skirt"):
+        segment(m, legs, (0.0, -0.005, 0.98), (0.0, 0.0, 0.60), 0.170, 0.176, sides=16, bulge=0.0, caps=False)   # between the legs
+    ellipsoid(m, legs, (0.0, -0.005, 0.95), (0.165, 0.125, 0.10), sub=2, seed=1)
+    loft(m, coat, HEM, 1.0, opening=0.13)
+
+    m = part("Spine")
+    loft(m, shirt, TORSO, 0.965)
+    loft(m, coat, TORSO[:-2], 1.0, opening=0.09)
+    ellipsoid(m, patch, (0.108, 0.100, 1.13), (0.036, 0.020, 0.040), sub=1, seed=10)               # a pocket, mended
+    ellipsoid(m, patch, (-0.080, -0.112, 1.25), (0.045, 0.014, 0.050), sub=1, seed=11)
+    for k, (y, z) in enumerate(((0.128, 1.33), (0.139, 1.26), (0.130, 1.19))):
+        ellipsoid(m, "button", (0.012, y, z), (0.008, 0.005, 0.008), sub=0, seed=12 + k)
+
+    path = head_path(p["head"])
+    K.part(part("Neck"), "scarf", path)
+    K.part(part("Head"), "head", path)
+
+    for s, x in _sides():
+        sh, el, wr = ((q[0] * x, q[1], q[2]) for q in (KF.SHOULDER, KF.ELBOW, KF.WRIST))
+        m = part(upper(s))
+        segment(m, coat, sh, el, 0.058, 0.050, sides=9)
+        ellipsoid(m, coat, (sh[0] - 0.014 * x, sh[1], sh[2] - 0.012), (0.056, 0.060, 0.052), sub=2, seed=15)
+        m = part(fore(s))
+        ellipsoid(m, coat, el, (0.050, 0.050, 0.050), sub=1, seed=16)
+        segment(m, coat, el, (wr[0], wr[1], wr[2] + 0.05), 0.050, 0.043, sides=9)
+        if s == "R":
+            ellipsoid(m, patch, (el[0] + 0.010, el[1] - 0.030, el[2] - 0.02), (0.036, 0.028, 0.045), sub=1, seed=17)   # the elbow
+        segment(m, p["skin"], (wr[0], wr[1], wr[2] + 0.06), (wr[0], wr[1], wr[2] - 0.01), 0.030, 0.027, sides=8)
+        m = part(hand(s))
+        ellipsoid(m, p["skin"], (wr[0], wr[1] + 0.008, wr[2] - 0.045), (0.024, 0.040, 0.046), sub=1, seed=18)
+        for k in range(4):                                                                       # fingers, half closed
+            y = wr[1] + 0.034 - 0.018 * k
+            chain(m, p["skin"], [(wr[0], y, wr[2] - 0.075), (wr[0] - 0.006 * x, y, wr[2] - 0.108),
+                                 (wr[0] - 0.024 * x, y, wr[2] - 0.124)], [0.0105, 0.0095, 0.0080], sides=5)
+        segment(m, p["skin"], (wr[0] - 0.012 * x, wr[1] + 0.036, wr[2] - 0.025), (wr[0] - 0.028 * x, wr[1] + 0.054, wr[2] - 0.075),
+                0.012, 0.010, sides=5)
+        if s == "L" and p.get("sack"):
+            sack(m, (wr[0] - 0.012, wr[1], wr[2] - 0.110))
+
+        hip, knee = (0.10 * x, 0.0, 0.94), (0.10 * x, 0.01, 0.52)
+        m = part(f"Thigh_{s}")
+        if p.get("skirt"):
+            segment(m, legs, (0.075 * x, -0.005, 0.97), (0.085 * x, 0.005, 0.50), 0.108, 0.138, sides=12, bulge=0.02, caps=False)
+        else:
+            segment(m, legs, hip, knee, 0.080, 0.058, sides=9)
+        m = part(f"Shin_{s}")
+        if p.get("skirt"):
+            segment(m, legs, (0.085 * x, 0.005, 0.56), (0.088 * x, 0.0, 0.30), 0.134, 0.150, sides=12, bulge=0.0, caps=False)
+            segment(m, "dark", (0.088 * x, 0.0, 0.315), (0.088 * x, 0.0, 0.31), 0.146, 0.010, sides=12, bulge=-0.4, caps=False)   # in its shade
+            segment(m, p["stockings"], (0.10 * x, 0.0, 0.45), (0.10 * x, -0.005, 0.24), 0.048, 0.044, sides=8)
+        else:
+            ellipsoid(m, legs, knee, (0.058, 0.058, 0.058), sub=1, seed=19)
+            segment(m, legs, knee, (0.10 * x, -0.005, 0.26), 0.055, 0.049, sides=9)
+        segment(m, p["boots"], (0.10 * x, -0.005, 0.30), (0.10 * x, -0.01, 0.09), 0.062, 0.054, sides=10)
+        m = part(f"Foot_{s}")
+        ellipsoid(m, p["boots"], (0.10 * x, 0.040, 0.055), (0.056, 0.130, 0.056), sub=2, seed=20)
+        ellipsoid(m, p["boots"], (0.10 * x, -0.015, 0.10), (0.054, 0.062, 0.060), sub=1, seed=21)
+        m.box("sole", (0.10 * x - 0.052, -0.080, 0.0), (0.10 * x + 0.052, 0.165, 0.016), collide=False)
+    return out
+
+
+# The torso's outline: (height, half its width, its depth in front and behind).
+HEM = [(0.85, 0.218, 0.176, 0.192), (0.92, 0.210, 0.170, 0.184), (0.99, 0.186, 0.146, 0.152), (1.07, 0.162, 0.126, 0.127)]
+TORSO = [(1.04, 0.160, 0.124, 0.126), (1.10, 0.157, 0.124, 0.122), (1.18, 0.162, 0.132, 0.122), (1.26, 0.172, 0.142, 0.126),
+         (1.33, 0.180, 0.134, 0.128), (1.39, 0.186, 0.114, 0.122), (1.43, 0.176, 0.098, 0.112), (1.465, 0.130, 0.084, 0.098),
+         (1.495, 0.086, 0.074, 0.084), (1.53, 0.060, 0.062, 0.064), (1.56, 0.052, 0.056, 0.056)]
+
+
+def loft(m, mat, rings, k=1.0, opening=0.0, sides=24):
+    """Cloth round the body through `rings`, each scaled by k; with an
+    `opening` (a part of the turn) down its front, as an unbuttoned coat."""
+    def at(ring, j):
+        z, w, front, back = ring
+        c, s = mk.dcos(2 * mk.PI * j / sides), mk.dsin(2 * mk.PI * j / sides)
+        # A little squarer than an ellipse.
+        q = 1.0 + 0.10 * (2.0 * s * c) * (2.0 * s * c)
+        return (k * w * q * s, k * q * (front if c > 0 else back) * c, z)
+
+    for r0, r1 in zip(rings, rings[1:]):
+        for j in range(sides):
+            turn = (j + 0.5) / sides
+            if min(turn, 1.0 - turn) < opening / 2.0:
+                continue
+            a, b, c, d = at(r0, j), at(r0, j + 1), at(r1, j + 1), at(r1, j)
+            G._tri(m, mat, a, c, b)
+            G._tri(m, mat, a, d, c)
+
+
+def smooth(mesh, sharpest=0.35):
+    """Corner normals averaged where triangles of one material meet, unless
+    they meet at an edge (their normals' product under `sharpest`): cloth and
+    skin read as round. The heads keep their own."""
+    for mat, tris in mesh.groups.items():
+        if mat in ("face", "sole", "button"):
+            continue
+        at = {}
+        for pts, n, _ in tris:
+            for q in pts:
+                at.setdefault(tuple(int(c * 20000.0 + 1000000.5) for c in q), []).append(n)
+        for i, (pts, n, uv) in enumerate(tris):
+            corner = []
+            for q in pts:
+                near = [o for o in at[tuple(int(c * 20000.0 + 1000000.5) for c in q)]
+                        if o[0] * n[0] + o[1] * n[1] + o[2] * n[2] > sharpest]
+                corner.append(mk.normalize(tuple(sum(o[k] for o in near) for k in range(3))))
+            tris[i] = (pts, tuple(corner), uv)
+    return mesh
+
+
+def sack(m, at):
+    """An empty jute sack held by its gathered neck."""
+    x, y, z = at
+    segment(m, "sack", (x, y, z + 0.05), (x, y, z - 0.03), 0.030, 0.026, sides=8)
+    segment(m, "sack_dark", (x, y, z - 0.020), (x, y, z - 0.034), 0.030, 0.030, sides=8)
+    ellipsoid(m, "sack", (x - 0.012, y - 0.005, z - 0.17), (0.046, 0.090, 0.16), sub=2, rough=0.20, seed=22)
+    ellipsoid(m, "sack", (x + 0.004, y + 0.020, z - 0.29), (0.040, 0.105, 0.09), sub=2, rough=0.25, seed=23)
+
+
+# ---------------------------------------------------------------- animation
+
+def arms(pose, p, swing=0.0, lift=0.0):
+    for s, x in _sides():
+        k = swing if s == "L" else -swing
+        heavy = 0.6 if s == "L" and p.get("sack") else 1.0
+        _set(pose, upper(s), pitch=6.0 + k * heavy + lift, roll=-x * 7.0)
+        _set(pose, fore(s), pitch=16.0 + 0.4 * max(0.0, k) + lift, yaw=x * 6.0)
+        _set(pose, hand(s), pitch=4.0, roll=-x * 2.0)
+
+
+def idle(p):
+    """She stands, her weight on one leg, and breathes."""
+    def pose_at(t):
+        q = t / 4.0
+        pose = {}
+        _set(pose, "Pelvis", dz=-0.004 + 0.003 * S(q), roll=1.5, yaw=1.5 * S(q))
+        _set(pose, "Spine", pitch=5.0 + 1.2 * S(q), roll=-1.5, yaw=-1.5 * S(q))
+        _set(pose, "Neck", pitch=2.0)
+        _set(pose, "Head", pitch=-4.0 + 1.0 * S(q), yaw=2.5 * S(q + 0.3), roll=1.0)
+        for s, x in _sides():
+            _set(pose, f"Thigh_{s}", pitch=2.0 if s == "R" else 6.0, roll=-x * 1.5)
+            _set(pose, f"Shin_{s}", pitch=-3.0 if s == "R" else -11.0)
+            _set(pose, f"Foot_{s}", pitch=1.0 if s == "R" else 5.0, roll=x * 1.5)
+        arms(pose, p, swing=0.8 * S(q))
+        return pose
+    return pose_at
+
+
+def gait(p, mps, period, stride, back=False):
+    run = mps > 2.0
+
+    def pose_at(t):
+        q = t / period * (-1.0 if back else 1.0)
+        pose = {}
+        _set(pose, "Bip01", dy=(-mps if back else mps) * t)
+        bob = 0.030 if run else 0.012
+        _set(pose, "Pelvis", dz=-bob + bob * C(2 * q), roll=2.0 * S(q), yaw=4.0 * S(q))
+        _set(pose, "Spine", pitch=(16.0 if run else 6.0) + 1.5 * C(2 * q), yaw=-6.0 * S(q))
+        _set(pose, "Head", pitch=(-12.0 if run else -4.0) + 1.5 * S(2 * q), yaw=2.0 * S(q))
+        for s, x in _sides():
+            ph = 0.0 if s == "L" else 0.5
+            lift = max(0.0, C(q + ph))
+            knee = 70.0 if run else 38.0
+            _set(pose, f"Thigh_{s}", pitch=stride * S(q + ph) + (8.0 if run else 2.0), roll=-x * 1.5)
+            _set(pose, f"Shin_{s}", pitch=-(8.0 + knee * lift))
+            _set(pose, f"Foot_{s}", pitch=-0.3 * stride * S(q + ph) + 0.3 * knee * lift)
+        arms(pose, p, swing=(-34.0 if run else -14.0) * S(q))
+        if run:
+            for s, x in _sides():
+                _set(pose, fore(s), pitch=78.0, yaw=x * 12.0)
+        return pose
+    return pose_at
+
+
+TALK_SECONDS = 2.4
+
+
+def talk(p):
+    """The right hand rises, open, towards the one she speaks to."""
+    def pose_at(t):
+        f = track(t, [(0.0, 0.0), (0.45, 1.0), (1.7, 1.0), (TALK_SECONDS, 0.0)])
+        beat = S(t / 0.8) * f
+        pose = idle(p)(t)
+        _set(pose, upper("R"), pitch=6.0 + 34.0 * f + 5.0 * beat, roll=-7.0 - 8.0 * f)
+        _set(pose, fore("R"), pitch=16.0 + 52.0 * f, yaw=6.0 - 20.0 * f)
+        _set(pose, hand("R"), pitch=4.0 - 30.0 * f, roll=-2.0 + 35.0 * f)
+        return pose
+    return pose_at
+
+
+def clips(p):
+    return [rigkit.Clip("idle", 4.0, idle(p)),
+            rigkit.Clip("walkforward", 1.1, gait(p, WALK_MPS, 1.1, 21.0)),
+            rigkit.Clip("walkback", 1.1, gait(p, WALK_MPS, 1.1, 16.0, back=True)),
+            rigkit.Clip("runforward", 0.66, gait(p, RUN_MPS, 0.66, 40.0)),
+            rigkit.Clip("hit1", 0.6, KF.hit(True)),
+            rigkit.Clip("talk", TALK_SECONDS, talk(p)),
+            rigkit.Clip("death1", 1.6, KF.death(True))]
+
+
+REQUIRED_GROUPS = ("idle", "walkforward", "walkback", "runforward", "hit1", "talk", "death1")
+
+
+# ---------------------------------------------------------------- output
+
+def meshes(units_per_metre):
+    out = {}
+    for rid, p in sorted(PEOPLE.items()):
+        cs = clips(p)
+        parts = [(bone, PALETTE.apply(smooth(m))) for bone, m in body(p)]
+        h = p["scale"]
+        # Metres times the units per metre times her own height; root motion
+        # is drawn with it, so the clips' speeds are divided by it (records).
+        out[f"meshes/{model_path(rid)}"] = rigkit.collada(
+            KF.skeleton(), parts, cs, {"people": ATLAS, "face": face_path(p["head"])}, units_per_metre * h, rid,
+            KF.COLLISION_BOX, "tools/gen_people.py")
+        out[f"meshes/datum/{rid}.txt"] = rigkit.text_keys(cs)
+    return out
+
+
+def atlas(png):
+    return PALETTE.image(png)
+
+
+def records(units_per_metre, esm3):
+    """One CREA record each; health is the engine's, never brought down by it."""
+    lo, hi = G.CREATURE_WALK_UNITS
+    out = []
+    for rid, p in sorted(PEOPLE.items()):
+        speed = int((WALK_MPS * p["scale"] * units_per_metre - lo) / (hi - lo) * 100.0 + 0.5)
+        out.append(esm3.crea(rid, model_path(rid), attributes=(50, 50, 50, 40, speed, 60, 50, 40), health=1000, fatigue=300,
+                             combat=0, attack=(0, 0)))
+    return out
+
+
+def verify():
+    """The figures' contract: every group, the heads kept, the walk's root motion."""
+    problems = []
+    for rid, p in PEOPLE.items():
+        cs = {c.name: c for c in clips(p)}
+        problems += [f"{rid}: missing group {g}" for g in REQUIRED_GROUPS if g not in cs]
+        for name, want in (("walkforward", WALK_MPS), ("walkback", -WALK_MPS), ("runforward", RUN_MPS)):
+            c = cs[name]
+            moved = c.pose(c.duration)["Bip01"][1] - c.pose(0.0)["Bip01"][1]
+            if abs(moved / c.duration - want) > 1e-9:
+                problems.append(f"{rid}: {name} root motion {moved / c.duration} m/s")
+        if not os.path.exists(head_path(p["head"])):
+            problems.append(f"{rid}: no head {head_path(p['head'])} (tools/gen_people_heads.py)")
+    return problems
+
+
+def preview_sheet(png):
+    rows_all = []
+    for _, p in sorted(PEOPLE.items()):
+        ps = body(p)
+        frames = [(idle(p)(0.6), 25.0), (idle(p)(0.6), 100.0), (idle(p)(0.6), 200.0), (gait(p, WALK_MPS, 1.1, 21.0)(0.25), 80.0),
+                  (gait(p, RUN_MPS, 0.66, 40.0)(0.16), 80.0), (talk(p)(1.0), 20.0)]
+        tiles = [rigkit.preview(KF.skeleton(), ps, pose, {**COLOURS, "face": COLOURS[p["skin"]]}, view_yaw=yaw, metres=2.1)
+                 for pose, yaw in frames]
+        rows_all += [b"".join(tile[r] for tile in tiles) for r in range(len(tiles[0]))]
+    return png(len(rows_all[0]) // 3, len(rows_all), rows_all)
+
+
+if __name__ == "__main__":
+    import sys
+    import gen_valley
+    with open(sys.argv[1], "wb") as f:
+        f.write(preview_sheet(gen_valley.png))

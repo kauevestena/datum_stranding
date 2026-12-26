@@ -44,6 +44,9 @@ local DUEL_EVENTS = { KAUE_CAME = "approach", KAUE_JAMMED = "jammed", DUEL_OBJEC
 local RESCUE_EVENTS = { BREACH_STARTED = "started", BREACH_SIGHTED = "sighted", HOUSEHOLD_SAVED = "rescued",
                         HOUSEHOLD_LOST = "lost", RESCUE_FAILED = "failed", RESCUE_ENDED = "guards" }
 
+-- The outsider's lines (domain/outsider.lua): story.outsider.<id>.<name>.
+local OUTSIDER_EVENTS = { OUTSIDER_CALLED = "call", OUTSIDER_AGAIN = "again", OUTSIDER_WARNED = "warning" }
+
 -- Reasons a player can meet; every other one (a stale or duplicate command)
 -- shows nothing.
 local REASONS = {
@@ -85,8 +88,16 @@ end
 function H.supersededMessage(e)
   if e.type == "KAUE_SPOKE" and e.closeUp then return "story." .. e.duel .. ".hud." .. DUEL_EVENTS.KAUE_CAME end
   if e.type == "CHECK_OPENED" and e.spoof then return "story." .. e.spoof .. ".hud." .. SPOOF_EVENTS.CHECK_HINT end
+  -- The outsider heard: her call, on screen or waiting, is over.
+  if e.type ~= "OUTSIDER_CALLED" and (OUTSIDER_EVENTS[e.type] or e.type == "TALK_STARTED") then
+    return "story.outsider." .. e.outsiderId .. ".call"
+  end
   return nil
 end
+
+-- Whether an event's line cannot wait for the one on screen to be read: the
+-- outsider's warning of a creature.
+function H.isUrgent(e) return e.type == "OUTSIDER_WARNED" end
 
 -- The message for a mission event, or nil.
 function H.eventMessage(e)
@@ -105,6 +116,8 @@ function H.eventMessage(e)
   if e.type == "DRIVE_TAKEN" then return "story." .. e.story .. ".drive", {} end
   -- A truth site seen (domain/truths.lua), in the Surveyor's words.
   if e.type == "TRUTH_SEEN" then return "story.truth." .. e.siteId .. ".seen", {} end
+  -- The outsider of mission 6 (domain/outsider.lua).
+  if OUTSIDER_EVENTS[e.type] then return "story.outsider." .. e.outsiderId .. "." .. OUTSIDER_EVENTS[e.type], {} end
   -- The breach's rescue (domain/rescue.lua).
   if RESCUE_EVENTS[e.type] and e.rescue then return "story." .. e.rescue .. ".hud." .. RESCUE_EVENTS[e.type], {} end
   -- The spoof and the filter (domain/spoof.lua).

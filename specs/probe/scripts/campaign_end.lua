@@ -7,7 +7,8 @@
 --     B101 at its spawn at 07:30, on the campaign's level (Easy), with the
 --     record at mission 10 (DV01). D01 and D02 are measured and Kauê comes;
 --     the facão breaks his shield, rounds bring him down, and E by him
---     kneels. His seven pages are read; then the last frame, the credits,
+--     kneels. His pages are read, with Dalva's (C6.5) if the save's journal
+--     has her entry, and the flash drive's before the last; then the last frame, the credits,
 --     skipped, and the title screen. The campaign ends (Campaign.finish) and
 --     the game saves it (the ENDED checkpoint).
 --   - title: that ENDED save. Its load goes to the title screen alone: no
@@ -60,7 +61,7 @@ local function shot(name) print('DATUM_SHOT ce-' .. name) end
 local function dist(a, b) return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) end
 local function near(a, b, tol) return a ~= nil and b ~= nil and dist(a, b) <= tol end
 local function camp() return (report or {}).campaign or {} end
-local function account() return interfaces.DatumAccount.view() end
+local function account() return interfaces.DatumTalk.view() end
 local function ending() return interfaces.DatumEnding.view() end
 local function mode() return interfaces.UI.getMode() end
 local function kaueAt() return duel and duel.kaue and duel.kaue.at end
@@ -106,6 +107,15 @@ local function titleSteps()
   add(2.0, nil, function() check('title-return', mode() == 'MainMenu', 'mode=' .. tostring(mode())) end,
     function() return mode() == 'MainMenu' and t - stepStart > 1.0 end)
 end
+
+-- Whether the save's journal has Dalva's entry: the Surveyor spoke to her.
+local function hasDalva()
+  for _, id in ipairs(interfaces.DatumJournal.view().entries) do if id == 'lore.DALVA' then return true end end
+  return false
+end
+local RAID_PAGE
+for _, m in ipairs(require('domain.campaign').MISSIONS) do if m.id == MISSION then RAID_PAGE = m.raidPage end end
+local dalvaAt = nil      -- the page of the account that names her
 
 -- The ninth visit: the divide, from the stairs to the title screen.
 local function divideSteps()
@@ -167,23 +177,34 @@ local function divideSteps()
     check('kneel', lastResult and lastResult.action == 'KNEEL' and lastResult.ok == true,
       'result=' .. tostring(lastResult and lastResult.reason))
   end, function() return lastResult ~= nil end)
-  -- DV09 in the campaign: the seven pages, with the one on the flash drive
+  -- DV09 in the campaign: his pages, with Dalva's after the one on the raid
+  -- if the Surveyor spoke to her (C6.5, DV14) and the one on the flash drive
   -- before the last (C6.4), his death, the end.
-  for k = 1, D.accountPages + 1 do
+  local met = hasDalva() and 1 or 0
+  local PAGES = D.accountPages + 1 + met
+  for k = 1, PAGES do
     add(5.0, nil, function()
       local a = account()
       check('page-' .. k, a.open and a.at == k and a.ready, ('at=%s ready=%s'):format(tostring(a.at), tostring(a.ready)))
-      if k == D.accountPages then
+      if a.key and a.key:find('account.outsider', 1, true) then dalvaAt = k end
+      if k == PAGES then
+        check('dalva-page', met == 1 and dalvaAt == RAID_PAGE + 1 or met == 0 and dalvaAt == nil,
+          ('met=%d at=%s'):format(met, tostring(dalvaAt)))
+      end
+      if k == PAGES - 1 then
         local drive = camp().drive
-        check('drive-page', drive ~= nil and a.pages == D.accountPages + 1 and a.key == 'story.divide.account.drive.' .. drive
+        check('drive-page', drive ~= nil and a.pages == PAGES and a.key == 'story.divide.account.drive.' .. drive
           and a.text == L(a.key, { gender = 'masc' }), ('drive=%s key=%s'):format(tostring(drive), tostring(a.key)))
         shot('drive-page')
-      else
-        interfaces.DatumAccount.next()
+      elseif k ~= dalvaAt then
+        interfaces.DatumTalk.next()
       end
     end, function() return account().ready end)
     -- The capture first; the page is turned in the next step.
-    if k == D.accountPages then add(1.0, nil, function() interfaces.DatumAccount.next() end) end
+    if k == PAGES - 1 then add(1.0, nil, function() interfaces.DatumTalk.next() end) end
+    if met == 1 and k == RAID_PAGE + 1 then
+      add(1.0, function() shot('dalva-page') end, function() interfaces.DatumTalk.next() end)
+    end
   end
   add(4.0, nil, function()
     check('finale', events.KAUE_DIED ~= nil and events.FINALE ~= nil and not account().open,
@@ -245,7 +266,7 @@ local function onFrame()
   end
   local e = interfaces.DatumEnding and ending()
   if e and e.stage then stagesSeen[e.stage] = true end
-  if interfaces.DatumAccount and account().open then accountSeen = true end
+  if interfaces.DatumTalk and account().open then accountSeen = true end
 end
 
 local last = nil

@@ -220,6 +220,15 @@ local function showEvent(key, args)
   show(key, args)
 end
 
+-- A warning (C6.5) shows at once; the story line it interrupts is read after it.
+local function showUrgent(key, args)
+  if not key then return end
+  if message.left > 0 and isStory(message.key) and message.key ~= key then
+    table.insert(storyQueue, 1, { key = message.key, args = message.args })
+  end
+  show(key, args)
+end
+
 -- A line out of date (C5.11), on screen or waiting, is dropped.
 local function drop(key)
   if not key then return end
@@ -444,7 +453,7 @@ return {
     DatumMissionEvents = function(e)
       for _, ev in ipairs(e.events) do
         drop(HUD.supersededMessage(ev))
-        showEvent(HUD.eventMessage(ev))
+        if HUD.isUrgent(ev) then showUrgent(HUD.eventMessage(ev)) else showEvent(HUD.eventMessage(ev)) end
       end
     end,
     DatumCommandResult = function(r) show(HUD.commandMessage(def, r)) end,

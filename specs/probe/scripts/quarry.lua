@@ -25,6 +25,14 @@
 -- debrief's truth line once all are seen. On Medium W61 and A61 as the
 -- quarry's (OR07). Its lines are DATUM_Q6.
 --
+-- C6.5: its outsider, Dalva. From B61 the Surveyor speaks to her (OR11): her
+-- call, once, as G04 is surveyed; her figure on her place, turned to the
+-- Surveyor; the talk left on its first page and started again, its four
+-- pages, her short line after it, and her place empty once the Surveyor has
+-- gone; then her line in the debrief. From B62 the Surveyor passes her by
+-- (OR12): the call alone, and no line. On Medium, E by her with W61 in
+-- pursuit: her warning and no window (OR12).
+--
 -- C4.5b: and mission 7 (--station B71|B72, specs/station.md), the monitor
 -- station: its survey from either mark (MS03, MS04, MS05, MS08) and, at the
 -- fence's corners, the records on the crest (MS06), as the orchard's truth
@@ -70,6 +78,9 @@ local self = require('openmw.self')
 local types = require('openmw.types')
 local input = require('openmw.input')
 local interfaces = require('openmw.interfaces')
+local nearby = require('openmw.nearby')
+local camera = require('openmw.camera')
+local util = require('openmw.util')
 local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
 local BC = require('domain.basechoice')
@@ -140,6 +151,8 @@ local modes = {}        -- patrol id -> mode, as the creatures report it
 local objects = {}      -- patrol id -> creature object
 local cues = {}         -- the threat cues, in order
 local fails = {}
+local outsider = {}     -- C6.5: the outsider's events, counted by type
+local linesShown = {}   -- her lines the HUD has shown, by key
 local hunches = {}      -- trap id -> the warning distance its hunch fired at (C6.1)
 local surveying = false   -- on the survey's marks, on Hard and Survival
 local snared = nil      -- the last snare that caught the surveyor, and where
@@ -295,6 +308,91 @@ local function spoofSteps(id)
   end, function() return events.FILTER_LOCKED ~= nil end)
 end
 
+-- C6.5: the outsider (mission 6). Her figure as the engine has it.
+local OU = quarry.outsider
+local TALKS = OU and BASE == 'B61'
+local function herFigure()
+  for _, a in ipairs(nearby.actors) do
+    if a.recordId == 'ds_dalva' and a:isValid() then return a end
+  end
+end
+local talkPlan, talkPages = nil, {}     -- how the talk's window is to be played ('leave' or 'read'); the pages read
+local shotAt = nil
+-- Plays her window as a player would: left on its first page, or read to its end.
+local function playTalk()
+  local T = interfaces.DatumTalk
+  local v = T and T.view()
+  if not (talkPlan and v and v.open) then return false end
+  if not v.ready then return true end
+  local key = talkPlan .. v.at
+  if not shotAt or shotAt.key ~= key then
+    shotAt = { key = key, at = core.getRealTime() }
+    if talkPlan == 'read' then
+      talkPages[#talkPages + 1] = v
+      shot('dalva-page-' .. v.at)
+    end
+  elseif core.getRealTime() - shotAt.at > 1.0 then
+    if talkPlan == 'leave' then interfaces.UI.removeMode('Interface') else T.next() end
+  end
+  return true
+end
+-- A capture of her, `off` metres from her and `up` over her feet, from `side` degrees round her.
+local function portrait(name, off, up, side)
+  add(1.5, function()
+    local f = herFigure()
+    if not f then return end
+    local yaw = f.rotation:getYaw() + math.rad(side)
+    local U = ENU.UNITS_PER_METRE
+    camera.setMode(camera.MODE.Static)
+    camera.setStaticPosition(f.position + util.vector3(math.sin(yaw) * off * U, math.cos(yaw) * off * U, up * U))
+    camera.setYaw(yaw + math.pi)
+    camera.setPitch(0)
+  end, function() shot(name) end)
+  add(1.0, nil, function() camera.setMode(camera.MODE.ThirdPerson) end)
+end
+local function outsiderSteps()
+  local by = { OU.positionM[1] - 1.9, OU.positionM[2] - 0.4, OU.positionM[3] }
+  local call = 'story.outsider.' .. OU.id .. '.call'
+  add(2.0, function() go({ OU.positionM[1] - 12, OU.positionM[2] - 2, OU.positionM[3] }, OU.positionM) end, function()
+    check('outsider-call', outsider.OUTSIDER_CALLED == 1 and linesShown[call] == true,
+      ('called=%s shown=%s'):format(tostring(outsider.OUTSIDER_CALLED), tostring(linesShown[call])))
+    shot('dalva-far')
+  end)
+  if not TALKS then return end
+  add(3.0, function() go(by, OU.positionM) end, function()
+    local f = herFigure()
+    local at = f and V.enuOf(f, quarry)
+    local off = f and math.deg(math.abs((math.atan2(by[1] - at[1], by[2] - at[2]) - f.rotation:getYaw() + math.pi)
+      % (2 * math.pi) - math.pi)) or -1
+    check('outsider-figure', f and near(at, OU.positionM, 0.6) and off < 15,
+      ('at=%s turned=%.0f'):format(at and ('%.1f,%.1f,%.1f'):format(at[1], at[2], at[3]) or '-', off))
+  end)
+  portrait('dalva-face', 0.62, 1.47, 14)
+  portrait('dalva-figure', 2.6, 0.95, 30)
+  portrait('dalva-back', 2.6, 0.95, 200)
+  add(4.0, function() talkPlan = 'leave' act() end, function()
+    check('talk-left', outsider.TALK_LEFT == 1 and not outsider.OUTSIDER_TALKED,
+      ('left=%s result=%s'):format(tostring(outsider.TALK_LEFT), tostring(lastResult and lastResult.reason)))
+  end, function() return outsider.TALK_LEFT ~= nil end)
+  add(4.0, function() talkPlan = 'read' act() end, function()
+    local ok, L = #talkPages == OU.pages, core.l10n('DS')
+    for k, v in ipairs(talkPages) do
+      ok = ok and v.at == k and v.pages == OU.pages and v.kind == 'outsider' and v.speaker == L('story.outsider.DALVA.speaker')
+        and v.key == ('story.outsider.%s.%d'):format(OU.id, k) and v.text ~= v.key
+    end
+    check('talk-read', ok and outsider.TALK_STARTED == 2 and outsider.OUTSIDER_TALKED == 1,
+      ('pages=%d talked=%s'):format(#talkPages, tostring(outsider.OUTSIDER_TALKED)))
+  end, function() return outsider.OUTSIDER_TALKED ~= nil end)
+  add(1.5, function() talkPlan = nil act() end, function()
+    check('talk-again', outsider.OUTSIDER_AGAIN == 1 and linesShown['story.outsider.' .. OU.id .. '.again'] == true
+      and not interfaces.DatumTalk.view().open, 'again=' .. tostring(outsider.OUTSIDER_AGAIN))
+  end)
+  add(3.0, function() go({ OU.positionM[1] - 50, OU.positionM[2], 2 }, OU.positionM) end, function()
+    check('outsider-gone', outsider.OUTSIDER_LEFT == 1 and herFigure() == nil,
+      ('left=%s figure=%s'):format(tostring(outsider.OUTSIDER_LEFT), tostring(herFigure() ~= nil)))
+  end)
+end
+
 -- Out of a creature's sight on Hard: the refuge, or from ground too far from
 -- it for the engine to move creatures there, 65 m towards it.
 local function retreatFrom(X)
@@ -350,6 +448,7 @@ local function surveySteps(begun)
       shot(id:lower())
     end)
   end
+  if OU and not HARD then outsiderSteps() end
   -- RF05: on the flats, the causeway walked into each reed bed: blocked
   -- until the facão's cut clears it (scripts/datum/field.lua).
   for _, b in ipairs(quarry.layout.brushPatches) do brushSteps(b) end
@@ -410,6 +509,11 @@ local function surveySteps(begun)
       end
       check('truths', ok, table.concat(list, ','))
       check('truth-line', lines[ENTRY.texts.truthKey] ~= nil, 'key=' .. tostring(ENTRY.texts.truthKey))
+    end
+    if OU then
+      local has = lines[ENTRY.texts.outsiderKey] ~= nil
+      check('outsider-line', has == (outsider.OUTSIDER_TALKED ~= nil) and (HARD or has == TALKS),
+        ('line=%s talked=%s'):format(tostring(has), tostring(outsider.OUTSIDER_TALKED)))
     end
   end)
   add(2.0)
@@ -501,6 +605,16 @@ local function creaturesSteps()
       ('dodged=%s health=%s/%s'):format(tostring(dodged), tostring(health()), tostring(healthAtDodge)))
     dodgeFor = nil
   end, function() return dodged ~= nil and t - dodged > 1.2 end)
+  -- OR12: E by the outsider while it hunts: her warning, and no window.
+  if OU then
+    add(0.6, function() go({ OU.positionM[1] - 1.9, OU.positionM[2] - 0.4, OU.positionM[3] }, OU.positionM) end)
+    add(1.5, act, function()
+      check('outsider-warns', outsider.OUTSIDER_WARNED == 1 and not outsider.TALK_STARTED and not interfaces.DatumTalk.view().open
+        and linesShown['story.outsider.' .. OU.id .. '.warning'] == true,
+        ('warned=%s started=%s mode=%s'):format(tostring(outsider.OUTSIDER_WARNED), tostring(outsider.TALK_STARTED), tostring(modes[WING])))
+      shot('dalva-warns')
+    end)
+  end
   refugeSteps(WING)
   -- QU07, RF07: the ant as Relay Valley's ants, with no cue.
   lureSteps(ANT)
@@ -675,7 +789,7 @@ local function playCheck()
 end
 
 local function onFrame()
-  if playCheck() then return end
+  if playCheck() or playTalk() then return end
   if interfaces.UI.getMode() == 'Interface' and submitted then
     if not debriefAt then
       debriefAt = core.getRealTime()
@@ -694,6 +808,7 @@ local function onFrame()
   local H = interfaces.DatumHud
   local key = H and H.view().messageKey
   if key and key:find('^story%.truth%.') then truthsShown[key] = true end
+  if key and key:find('^story%.outsider%.') then linesShown[key] = true end
 end
 
 -- The dodge, sideways, as a blow winds up within reach. On Hard the wind-up
@@ -702,6 +817,25 @@ end
 -- is seen a frame or two late too).
 -- A frame there may be half that part, so a blow taken is tried again, five
 -- in all (at 55 frames a second none is: openmw.md, C6.1); the exact moments are tests/creature_spec.lua's and field_spec's.
+-- To the side that is clear, as a player would: a tree beside the surveyor
+-- stops a dodge short of the blow's reach.
+local DODGE_CLEAR_M = 3.2
+local function clearSide()
+  local U = ENU.UNITS_PER_METRE
+  for _, side in ipairs({ 1, -1 }) do
+    local way = self.rotation:apply(util.vector3(side * DODGE_CLEAR_M * U, 0, 0))
+    -- Three rays, as wide as the surveyor.
+    local blocked
+    for _, off in ipairs({ -0.3, 0, 0.3 }) do
+      local from = self.position + self.rotation:apply(util.vector3(0, off * U, 0)) + util.vector3(0, 0, 0.9 * U)
+      local r = nearby.castRay(from, from + way, { ignore = self })
+      blocked = blocked or r.hit and (('%s at %.1f m'):format(r.hitObject and r.hitObject.recordId or 'ground', (r.hitPos - from):length() / U))
+    end
+    if not blocked then return side end
+    log('dodge %s blocked by %s', side == 1 and 'right' or 'left', blocked)
+  end
+  return 1
+end
 local function watchDodge()
   if not dodgeFor or dodged then return end
   local o = objects[dodgeFor]
@@ -714,9 +848,10 @@ local function watchDodge()
       dodged = t
       frames = 0
       dodgeTries = dodgeTries + 1
-      self.controls.movement, self.controls.sideMovement = 0, 1
+      local side = clearSide()
+      self.controls.movement, self.controls.sideMovement = 0, side
       input.activateTrigger('Jump')
-      log('dodge at %.2f m', d)
+      log('dodge %s at %.2f m', side == 1 and 'right' or 'left', d)
     end
   end
 end
@@ -768,6 +903,7 @@ return {
         events[ev.type] = ev
         if ev.type == 'OBSERVATION_ACCEPTED' then accepted[ev.pointId] = true end
         if ev.type == 'CLUE_FOUND' then clues[ev.clueId] = true end
+        if ev.outsiderId then outsider[ev.type] = (outsider[ev.type] or 0) + 1 end
         if ev.type == 'TRUTH_SEEN' then truthsSeen[ev.siteId] = (truthsSeen[ev.siteId] or 0) + 1 end
       end
     end,
