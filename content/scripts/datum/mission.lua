@@ -245,10 +245,13 @@ local function sendJournal(player)
   local seen = state.truths and Tr.seenIds(def, state.truths) or nil
   local sig = table.concat(ids, ',') .. (watched and ';watched' or '') .. (seen and (';' .. table.concat(seen, ',')) or '')
     .. (state.truths and state.truths.solved and ';solved' or '')
+    .. (state.suspicion and state.suspicion.raised and ';suspicion' or '')
   if sig == journalSent then return end
   journalSent = sig
   player:sendEvent('DatumJournal', { clues = ids, story = state.story and { watched = watched } or nil, truths = seen,
-    solved = state.truths and state.truths.solved == true })
+    solved = state.truths and state.truths.solved == true,
+    -- C6.7: mission 8's suspicion, once raised (domain/suspicion.lua).
+    suspicion = state.suspicion and state.suspicion.raised or nil })
 end
 
 -- What the pack status and the map need (M3.3, domain/plan.lua), sent when it
@@ -263,7 +266,8 @@ local function sendPlan(player, coverage)
   local fix = Sp.fix(def, state.spoof)
   local sig = table.concat({ state.phase, state.base.state, state.observationCount, status,
     fix and ('%.0f,%.0f'):format(fix.offsetM[1], fix.offsetM[2]) or '-',
-    fix and fix.spoofer and tostring(fix.spoofer.found) or '-' }, '|')
+    fix and fix.spoofer and tostring(fix.spoofer.found) or '-',
+    state.suspicion and tostring(state.suspicion.raised) or '-' }, '|')
   if sig == planSent then return end
   planSent = sig
   local obs = {}
@@ -273,6 +277,7 @@ local function sendPlan(player, coverage)
   player:sendEvent('DatumPlan', { phase = state.phase, base = { state = state.base.state },
     observations = obs, observationCount = state.observationCount, coverage = { status = status },
     fix = fix, report = state.report,
+    suspicion = state.suspicion and { raised = state.suspicion.raised } or nil,
     -- The debrief's line on what the Surveyor decided in the basement (C6.4).
     echoKey = state.report and I.DatumCampaign and I.DatumCampaign.echo(state.missionId, 'report') or nil })
 end

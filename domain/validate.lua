@@ -96,6 +96,30 @@ function V.validate(def)
     coverClass(errs, f .. ".coverClass", p.coverClass)
     need(p.kind == "control" or p.kind == "boundary", f .. ".kind: expected control or boundary")
   end
+  -- Mission 8's old line (domain/suspicion.lua): its marks, which the
+  -- register does not list, its stations through them and the land it was
+  -- moved in over.
+  local su = def.suspicion
+  if su ~= nil then
+    need(type(su.kind) == "string" and su.kind ~= "", "suspicion.kind: required")
+    need(def.truths ~= nil, "suspicion: needs truths to raise it")
+    need(#su.points >= 1, "suspicion.points: expected a list")
+    for i, p in ipairs(su.points) do
+      local f = "suspicion.points[" .. i .. "]"
+      need(type(p.id) == "string" and not ids[p.id], f .. ".id: missing or duplicate")
+      ids[p.id] = true
+      need(p.kind == su.kind, f .. ".kind: expected " .. tostring(su.kind))
+      triple(errs, f .. ".markM", p.markM)
+      coverClass(errs, f .. ".coverClass", p.coverClass)
+      need(S.dist3(p.markM, b.markM) <= b.rangeM, f .. ": beyond the base's range")
+      local onLine = false
+      for _, m in ipairs(su.lineM) do if S.dist3(m, p.markM) < 0.001 then onLine = true end end
+      need(onLine, f .. ": not on suspicion.lineM")
+    end
+    need(#su.lineM >= 2, "suspicion.lineM: expected two stations or more")
+    need(#su.landEN >= 3, "suspicion.landEN: expected three corners or more")
+    for _, k in ipairs({ "houses", "wells" }) do need(type(su[k]) == "number" and su[k] >= 0, "suspicion." .. k .. ": expected a count") end
+  end
   local patch = def.obstructedPatch
   if patch then
     need(ids[patch.pointId], "obstructedPatch.pointId: unknown point " .. tostring(patch.pointId))
@@ -172,6 +196,7 @@ function V.validate(def)
   local ex = def.encounter.trap.exclusion
   local marks = {}
   for _, p in ipairs(def.points) do marks[#marks + 1] = p.markM end
+  for _, p in ipairs(def.suspicion and def.suspicion.points or {}) do marks[#marks + 1] = p.markM end
   marks[#marks + 1] = b.markM
   local sites = def.layout.trapSites
   for i, t in ipairs(sites) do

@@ -2,6 +2,7 @@
 -- The mission owns the objective ledger. State is a plain table that
 -- serializes with onSave. Functions return codes and numbers, never text.
 local S = require("domain.survey")
+local Su = require("domain.suspicion")
 local T = require("domain.timer")
 local P = require("domain.perils")
 local U = require("domain.util")
@@ -24,6 +25,9 @@ local ACCEPTED_PHASES = { SURVEY = true, RETURN = true }
 local selectTraps, clearTraps
 
 local function requiredCount(def) return #def.points end
+-- The marks of the job now: the definition's, and mission 8's old line once
+-- the Surveyor cannot leave it alone (domain/suspicion.lua).
+local function pointsOf(state, def) return Su.points(def, state.suspicion) end
 
 -- Bases as plain records for the survey rules.
 local function baseRecords(state, def)
@@ -106,6 +110,8 @@ function M.new(def, opts)
     truths = Tr.new(def),
     -- The outsider of mission 6 (domain/outsider.lua); nil without one.
     outsider = Ou.new(def),
+    -- The suspicion of mission 8 (domain/suspicion.lua); nil without one.
+    suspicion = Su.new(def),
     -- The breach mission's rescue (domain/rescue.lua); nil without one.
     rescue = Rs.new(def),
     -- The final mission's duel (domain/duel.lua); nil without one.
@@ -163,7 +169,8 @@ local function commitObservation(state, def, events)
   state.observationCount = state.observationCount + 1
   state.dwell = nil
   event(events, { type = "OBSERVATION_ACCEPTED", pointId = p.id })
-  if state.observationCount == requiredCount(def) then
+  Su.update(def, state.suspicion, state.truths, state.observations, events)
+  if state.observationCount == #pointsOf(state, def) then
     state.phase = "RETURN"
     event(events, { type = "RETURN_PROMPT", baseId = def.base.id })
   end
@@ -321,8 +328,8 @@ function M.restoreCheckpoint(state, def, events)
 end
 
 -- The passive cover at X: a mark's own cover on a mark, else the regions.
-local function passiveCover(def, X)
-  for _, p in ipairs(def.points) do
+local function passiveCover(state, def, X)
+  for _, p in ipairs(pointsOf(state, def)) do
     if S.dist3(X, p.markM) <= def.rover.occupyRadiusM then return S.coverAt(def, X, p.id) end
   end
   return S.regionCover(def, X)
@@ -363,6 +370,12 @@ function M.update(state, def, input)
   if not input.indoors then
     if state.story then St.sight(def, state.story, X, events) end
     if state.truths then Tr.sight(def, state.truths, X, events) end
+    if state.suspicion then
+      local had = state.suspicion.raised
+      Su.update(def, state.suspicion, state.truths, state.observations, events)
+      -- A save from before C6.7 with its job done: there is more to measure.
+      if state.suspicion.raised and not had and state.phase == "RETURN" then state.phase = "SURVEY" end
+    end
     if state.outsider then Ou.update(def, state.outsider, X, events) end
     -- The breach: releases, the post, the doors reached. Too many lost
     -- restores the latest checkpoint, as a knockout does.
@@ -409,7 +422,7 @@ function M.update(state, def, input)
   -- Passive coverage for the HUD, in every live phase. On a mark it reads
   -- the mark's own cover, the obstructed patch included, so the panel and an
   -- observation there agree (M3.1); elsewhere the cover regions.
-  local coverage = S.grade(baseRecords(state, def), X, passiveCover(def, X), def.quality)
+  local coverage = S.grade(baseRecords(state, def), X, passiveCover(state, def, X), def.quality)
   if coverage.status == "OUT_OF_RANGE" and ACCEPTED_PHASES[state.phase] then
     state.history.outOfRange = true
   end
@@ -534,9 +547,9 @@ function M.reported(state, def, X)
 end
 
 -- The nearest required point within the target radius, or nil.
-local function targetPoint(def, X)
+local function targetPoint(state, def, X)
   local best, bestD = nil, nil
-  for _, p in ipairs(def.points) do
+  for _, p in ipairs(pointsOf(state, def)) do
     local d = S.dist3(X, p.markM)
     if d <= def.rover.targetRadiusM and (bestD == nil or d < bestD) then best, bestD = p, d end
   end
@@ -563,7 +576,7 @@ function M.surveyAction(state, def, X, kaueX)
   local door = state.rescue and Rs.doorAt(def, state.rescue, X)
   if door then return "SAVE_HOUSEHOLD", door end
   local dB = S.dist3(X, def.base.markM)
-  local p = targetPoint(def, X)
+  local p = targetPoint(state, def, X)
   local atBase = dB <= def.rover.targetRadiusM
   if p and (not atBase or S.dist3(X, p.markM) < dB) then return "OBSERVE", p.id end
   if not atBase then return nil end
@@ -577,7 +590,7 @@ end
 function M.observeReason(state, def, ctx)
   if ctx.incapacitated then return "INCAPACITATED" end
   if not ACCEPTED_PHASES[state.phase] then return "WRONG_PHASE" end
-  local p = targetPoint(def, ctx.X)
+  local p = targetPoint(state, def, ctx.X)
   if not p then return "NO_TARGET" end
   if state.observations[p.id] then return "ALREADY_RECORDED", p end
   -- The breach's gap waits for the rescue (domain/rescue.lua).
@@ -596,7 +609,7 @@ end
 
 local function missingIds(state, def)
   local missing = {}
-  for _, p in ipairs(def.points) do
+  for _, p in ipairs(pointsOf(state, def)) do
     if not state.observations[p.id] then missing[#missing + 1] = p.id end
   end
   return missing
@@ -656,6 +669,7 @@ local function buildReport(state, def)
     story = St.summary(def, state.story),
     truths = Tr.summary(def, state.truths),
     outsider = Ou.summary(def, state.outsider),
+    suspicion = Su.summary(def, state.suspicion, state.observations),
     rescue = Rs.summary(def, state.rescue),
     spoof = Sp.summary(def, state.spoof),
   }
@@ -690,7 +704,7 @@ function M.command(state, def, cmd, ctx)
 
   elseif cmd.action == "OBSERVE" then
     if state.dwell then
-      local p = targetPoint(def, X)
+      local p = targetPoint(state, def, X)
       if p and p.id == state.dwell.pointId then
         state.dwell = nil
         event(events, { type = "DWELL_CANCELLED", pointId = p.id })
@@ -715,6 +729,10 @@ function M.command(state, def, cmd, ctx)
     if not ACCEPTED_PHASES[state.phase] then return { ok = false, reason = "WRONG_PHASE", events = events } end
     if S.dist3(X, def.base.markM) > def.base.submitRadiusM then
       return { ok = false, reason = "SUBMIT_WRONG_PLACE", events = events }
+    end
+    -- The job done and the old line not: not yet (domain/suspicion.lua).
+    if Su.waits(def, state.suspicion, state.observations) then
+      return { ok = false, reason = "OLD_LINE_UNMEASURED", events = events }
     end
     local missing = missingIds(state, def)
     if #missing > 0 then return { ok = false, reason = "MISSING_POINTS", missing = missing, events = events } end
@@ -937,6 +955,12 @@ function M.load(def, data)
   -- A save from before the outsider (C6.5): she has not been met.
   if state.outsider == nil then state.outsider = Ou.new(def) end
   Ou.restore(state.outsider)
+  -- A save from before the old line (C6.7): the sites already seen have been
+  -- thought about, and the next update raises it if the job is done.
+  if state.suspicion == nil then
+    state.suspicion = Su.new(def)
+    if state.suspicion then state.suspicion.thoughts = state.truths.count end
+  end
   -- A save from before the spoof (C5.10): mission 5's spoof is already beaten
   -- when a mark within the spoofer's reach is recorded; mission 10's once
   -- Kauê has come, and his jam is on.

@@ -37,6 +37,8 @@ domain/                 pure rules, no openmw.* requires
   puzzle.lua            a truth mission's records put in order by the player (mission 7): the cards, the questions, the
                         hint, what is kept, and the lore entry that offers it afterwards
   outsider.lua          an outsider met on a mission (mission 6): the call, the talk, the warning, the leaving
+  suspicion.lua         what the Surveyor adds to a job (mission 8): the thoughts, the old line's marks, the answer, its
+                        figures, kept out of the report
   validate.lua          mission content validation (N07)
   util.lua              deep copy and ordered helpers
   fixtures/relay_01.lua generated from specs/fixtures/relay-01.json

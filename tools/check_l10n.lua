@@ -19,7 +19,8 @@ L.BUDGET = { en = 48, pt_BR = 60 }
 L.ONE_LINE = { "^hud%.reason%.", "^hud%.message%.", "^story%.%w+%.crew%.", "^story%.%w+%.drive$",
                "^story%.%w+%.sighted$", "^story%.%w+%.noDrive$", "^story%.%w+%.unfinished$", "^story%.%w+%.hud%.",
                "^story%.outsider%.%w+%.call$", "^story%.outsider%.%w+%.again$", "^story%.outsider%.%w+%.warning$",
-               "^story%.puzzle%.%w+%.ready$" }
+               "^story%.puzzle%.%w+%.ready$", "^story%.oldline%.thought%.", "^story%.oldline%.done$",
+               "^story%.oldline%.flea$", "^story%.oldline%.go$", "^story%.oldline%.answer$" }
 
 -- Sample arguments for the length budget. `cause` uses the longest cause.
 L.SAMPLES = { point = "P05", base = "B01", ids = "P01, P02, P03, P04, P05", n = "5", v = "99" }

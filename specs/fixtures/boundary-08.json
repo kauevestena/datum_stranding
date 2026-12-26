@@ -489,8 +489,8 @@
     ],
     "oldLineEN": [
       [
-        165,
-        120
+        166,
+        132
       ],
       [
         160,
@@ -674,6 +674,27 @@
           3.6
         ]
       }
+    ]
+  },
+  "suspicion": {
+    "kind": "oldline",
+    "points": [
+      { "id": "J06", "kind": "oldline", "markM": [166, 132, 4], "coverClass": 0 },
+      { "id": "J07", "kind": "oldline", "markM": [163, -90, 4], "coverClass": 0 }
+    ],
+    "lineM": [[166, 132, 4], [160, 20, 4], [163, -90, 4]],
+    "landEN": [[100, 110], [100, 90], [118, 5], [98, -75], [163, -90], [160, 20], [166, 132]],
+    "houses": 4,
+    "wells": 1,
+    "expectedLengthM": 222.201501,
+    "expectedLandM2": 11232.5,
+    "expected": [
+      { "baseId": "B81", "points": [
+        { "pointId": "J06", "expectedMm": [0.90909425, 1.56849042], "expected": "GOOD" },
+        { "pointId": "J07", "expectedMm": [0.84697382, 1.46495637], "expected": "GOOD" } ] },
+      { "baseId": "B82", "points": [
+        { "pointId": "J06", "expectedMm": [0.66918544, 1.1686424], "expected": "GOOD" },
+        { "pointId": "J07", "expectedMm": [0.66409816, 1.16016361], "expected": "GOOD" } ] }
     ]
   },
   "goldenCases": [

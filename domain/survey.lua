@@ -63,6 +63,10 @@ function S.findPoint(def, id)
   for _, p in ipairs(def.points) do
     if p.id == id then return p end
   end
+  -- The marks the Surveyor adds to the job (mission 8, domain/suspicion.lua).
+  for _, p in ipairs(def.suspicion and def.suspicion.points or {}) do
+    if p.id == id then return p end
+  end
   return nil
 end
 

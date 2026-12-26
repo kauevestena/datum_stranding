@@ -47,6 +47,7 @@ local chosen = false
 local clues = {}
 local story = nil   -- C3.4: a special mission's story, { watched }, from the mission script
 local truths = nil  -- C4.3b: a truth mission's sites seen, { seen = { [id] = true } }
+local suspicion = nil  -- C6.7: mission 8's suspicion raised (domain/suspicion.lua)
 local theory = {}     -- the panel IDs shown so far, in definition order
 local queue = {}      -- panels due and not yet shown, in order
 local panel = nil     -- the panel this window shows, or nil for the journal
@@ -93,7 +94,7 @@ local function entries()
   local briefing = c.missionId == def.missionId and c.briefingKeys or m and m.briefingKeys
   return J.entries(def, clues, { briefingKeys = briefing, theory = all, lore = c.lore,
     samples = samples, commission = c.stage == 'BASEMENT' and c.commission or nil, story = story,
-    truths = truths, solved = c.solved })
+    truths = truths, solved = c.solved, suspicion = suspicion })
 end
 
 local redraw
@@ -371,7 +372,7 @@ return {
     onLoad = function(data)
       def = Current.fromSave(data)
       clues = data and data.clues or {}
-      story, truths = nil, nil
+      story, truths, suspicion = nil, nil, nil
       briefingShown = data == nil or data.briefingShown ~= false
       theory = data and data.theory or {}
       queue = data and data.due or {}
@@ -383,7 +384,7 @@ return {
     DatumMissionSet = function(e)
       local nextDef = Current.load(e.missionId, e.baseId)
       if not nextDef or nextDef == def then return end
-      def, clues, briefingShown, story, truths = nextDef, {}, false, nil, nil
+      def, clues, briefingShown, story, truths, suspicion = nextDef, {}, false, nil, nil, nil
       theory, queue, panel, selected = {}, {}, nil, J.BRIEFING
     end,
     DatumCampaign = function(e)
@@ -398,6 +399,7 @@ return {
     DatumJournal = function(e)
       clues = e.clues
       story = e.story
+      suspicion = e.suspicion
       truths = nil
       if e.truths then
         truths = { seen = {}, solved = e.solved == true }

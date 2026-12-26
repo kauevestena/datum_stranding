@@ -4,6 +4,7 @@
 -- in ENU metres. The engine adapter (content/scripts/datum/plan.lua) draws
 -- them; this module decides them.
 local S = require("domain.survey")
+local Su = require("domain.suspicion")
 
 local P = {}
 
@@ -33,7 +34,7 @@ end
 -- V so far (nil with no observations).
 function P.ledger(state, def)
   local rows, pending, worst = {}, {}, nil
-  for _, p in ipairs(def.points) do
+  for _, p in ipairs(Su.points(def, state.suspicion)) do
     local o = state.observations[p.id]
     if o then
       rows[#rows + 1] = { id = p.id, class = o.class, H = o.H, V = o.V, d = o.baselineM }
@@ -79,16 +80,26 @@ end
 -- mission, set up, defeat Kauê once he has come, and record the points.
 function P.objectives(state, def)
   local total = #def.points
+  local n = 0
+  for _, p in ipairs(def.points) do if state.observations[p.id] then n = n + 1 end end
   local done = {
     state.base.state == "ACTIVE",
-    state.observationCount >= total,
+    n >= total,
     state.phase == "REPORT",
   }
   local list = {
     { key = "plan.objective.setup", args = { base = def.base.id } },
-    { key = "plan.objective.observe", args = { n = state.observationCount, total = total } },
+    { key = "plan.objective.observe", args = { n = n, total = total } },
     { key = "plan.objective.submit", args = { base = def.base.id } },
   }
+  -- Mission 8's old line, once the Surveyor cannot leave it alone
+  -- (domain/suspicion.lua): before the report.
+  if state.suspicion and state.suspicion.raised then
+    local extra, m = def.suspicion.points, 0
+    for _, p in ipairs(extra) do if state.observations[p.id] then m = m + 1 end end
+    table.insert(done, 3, m >= #extra)
+    table.insert(list, 3, { key = "story." .. def.suspicion.kind .. ".objective", args = { n = m, total = #extra } })
+  end
   -- The final mission files no report: once Kauê has come, defeating him
   -- comes before the points left (domain/duel.lua, specs/divide.md).
   if state.duel then
@@ -123,7 +134,7 @@ function P.map(state, def, X)
   local lay = def.layout
   local jammed = state.coverage ~= nil and state.coverage.status == "JAMMED"
   local marks = {}
-  for _, p in ipairs(def.points) do
+  for _, p in ipairs(Su.points(def, state.suspicion)) do
     local o = state.observations[p.id]
     marks[#marks + 1] = { id = p.id, markM = p.markM, status = o and "ACCEPTED" or "PENDING",
                           class = o and o.class or nil }

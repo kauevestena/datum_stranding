@@ -67,9 +67,9 @@ The debrief's last line is the Surveyor's own (`report.boundary.truth`), followe
 
 ## The flea behind the ear
 
-The Surveyor finishes the job they were sent for and cannot let it rest. Brazilians say someone is *com a pulga atrás da orelha*, with a flea behind the ear, when a suspicion will not leave them alone. So the Surveyor goes past the wall and measures the old line, which nobody asked for. It is a **mandatory** part of the mission (the owner's choice, 26 December 2026, [Q27](open-questions.md#decided)). **Not built yet** ([C6.7](roadmap.md#campaign-after-the-slice)); the positions and the texts are drafts.
+The Surveyor finishes the job they were sent for and cannot let it rest. Brazilians say someone is *com a pulga atrás da orelha*, with a flea behind the ear, when a suspicion will not leave them alone. So the Surveyor goes past the wall and measures the old line, which nobody asked for. It is a **mandatory** part of the mission (the owner's choice, 26 December 2026, [Q27](open-questions.md#decided)). Built in C6.7 ([results](openmw.md#c67-the-old-line-26-december-2026)).
 
-**Two more marks.** They are two of the holes that the old line's stones came from, both under open sky. J07's hole is by the line's south end; for J06 the row of holes runs 12 m further north than it does today, so that the whole hamlet lies inside the old line.
+**Two more marks.** They are two of the holes that the old line's stones came from, both under open sky. J07's hole is by the line's south end; for J06 the row of holes runs on to the north, so that the whole hamlet lies inside the old line.
 
 | Place | Position (m, E N U) | Cover | From B81 (crossroads) | From B82 (boundary stone) |
 | --- | --- | --- | --- | --- |
@@ -82,7 +82,7 @@ The Surveyor finishes the job they were sent for and cannot let it rest. Brazili
 | --- | --- | --- | --- |
 | 1 · The briefing | The White Dovers claim it. | …the old stone wall that has always marked our land. | (as built) |
 | 2 · Each site past the wall | Its HUD line, as built, and once each a short thought after it, in this order whichever site comes first. | *Always, they said.* · *Then why is all this out here?* · *Somebody moved this line.* | *Sempre, eles disseram.* · *Então por que tudo isto está aqui fora?* · *Alguém mexeu nesta linha.* |
-| 3 · The flea | Once all three sites are seen and J01 to J05 are accepted, two lines on the HUD. J06 and J07 join the map and the list of marks, with the objective “Measure the old line” / “Meça a linha antiga”. The journal gets the entry “A flea behind the ear” / “A pulga atrás da orelha”. | *The job is done. I should go back.* · *I can't. It itches, like a flea behind the ear. I have to measure it.* | *O serviço está feito. Eu devia voltar.* · *Não dá. Estou com a pulga atrás da orelha. Preciso medir.* |
+| 3 · The flea | Once all three sites are seen and J01 to J05 are accepted, three short lines on the HUD. J06 and J07 join the map and the list of marks, with the objective “Measure the old line” / “Meça a linha antiga”. The journal gets the entry “A flea behind the ear” / “A pulga atrás da orelha”. | *The job is done. I should go back.* · *I can't. It itches, like a flea behind the ear.* · *I have to measure it.* | *O serviço está feito. Eu devia voltar.* · *Não dá. Estou com a pulga atrás da orelha.* · *Preciso medir.* |
 | 4 · Trying to file the report | Refused until J06 and J07 are accepted. | *Not yet. I have to know where the line was.* | *Ainda não. Preciso saber por onde a linha passava.* |
 | 5 · The answer | When the second one is accepted. | *There. The wall was never the line.* | *Pronto. O muro nunca foi a linha.* |
 
@@ -98,6 +98,7 @@ The two values are golden cases for the definition. The White Dovers' closing me
 - Before stage 3 the holes are only holes: E at one is refused like any place without a mark, and nothing on the map or the list gives them away.
 - The Surveyor may measure J06 and J07 in either order, from the base already set up. Choosing B82 at the register makes this part shorter and the first part more exposed.
 - The creatures are the level's own and none is added. A81's walk passes about 23 m from J06 and 14 m from J07, so on Medium and above the Surveyor has to time each one. Both have a way without a shot on every level, tested as in [C6.1](roadmap.md#campaign-after-the-slice).
+- A save from before C6.7 with the job done and the report not filed gets the old line too. A report already filed stays as it is.
 - There is no new checkpoint: a knockout restores as in any mission without a story. The suspicion, once raised, is knowledge, and a restore keeps it; the marks measured since the checkpoint are lost as usual.
 
 ## Perils
@@ -161,4 +162,4 @@ Mission 8 is built in milestone C4 of the [roadmap](roadmap.md#campaign-after-th
 
 - **C4.6 (this spec):** the definition with its two candidates, its species and its contradictions; the `contradictions` truth kind; the texts in both languages; and the domain tests (`tests/boundary_spec.lua`): the golden, reduction and base-choice cases, a complete run from each mark with all three sites seen, the sites' placement, the patrols within a cell of the refuge, and BD10. Mission 8 is listed in `Campaign.MISSIONS` with `built = false` and its lore entry OLD_LINES.
 - **C4.7:** the boundary's ground, props and map in the engine (C4.7a, [results](openmw.md#c47a-the-old-boundary-18-december-2026)); mission 8 joining the campaign after the station, with the probes for BD01 to BD09 (C4.7b, [results](openmw.md#c47b-along-the-wall-18-december-2026)). `tools/omw_probe.sh --boundary B81|B82 [--level medium]` runs BD03 to BD08, and the campaign probe BD01, BD02 and BD09.
-- **C6.7 (next, after [C6.6](roadmap.md#campaign-after-the-slice)):** [the flea behind the ear](#the-flea-behind-the-ear): J06 and J07 and the old line's figures in the definition and the domain, the row of holes to J06, the texts, the debrief's “Not filed” part, and the probes for BD11 and BD12, in the campaign too.
+- **C6.7:** [the flea behind the ear](#the-flea-behind-the-ear) ([results](openmw.md#c67-the-old-line-26-december-2026)): the definition's `suspicion` section and `domain/suspicion.lua`, J06 and J07 and the old line's figures in the definition and the domain, the row of holes to J06, the texts, the debrief's “Not filed” part, and the probes for BD11 and BD12, in the campaign too.

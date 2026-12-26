@@ -13,6 +13,7 @@ local U = require("domain.util")
 local L = dofile("tools/check_l10n.lua")
 local H = require("tests.helpers")
 local Tr = require("domain.truths")
+local Su = require("domain.suspicion")
 
 local function boundary() return U.deepcopy(require("domain.fixtures.boundary_08")) end
 
@@ -34,6 +35,11 @@ local function complete(def)
   assert(M.command(state, def, H.cmd(state, "INSTALL"), { X = B }).ok)
   H.run(state, def, def.base.setupSeconds, 30, { X = B })
   for _, p in ipairs(def.points) do
+    local r = H.observe(state, def, p.id)
+    assert(r.ok, p.id .. " " .. tostring(r.reason))
+  end
+  -- C6.7: the old line, which nobody asked for and the report waits for.
+  for _, p in ipairs(def.suspicion.points) do
     local r = H.observe(state, def, p.id)
     assert(r.ok, p.id .. " " .. tostring(r.reason))
   end
@@ -288,7 +294,7 @@ describe("mission 8's texts (spoilers, BD10)", function()
       return key == "basechoice.place.crossroads" or key == "basechoice.place.boundarystone"
     end
     return key:match("%.boundary%.") or key:match("^story%.clue%.K8%d%.") or key:match("^story%.truth%.S8%d%.")
-      or key:match("^lore%.OLD_LINES%.")
+      or key:match("^lore%.OLD_LINES%.") or key:match("%.oldline")
   end
 
   it("has every text in both languages, naming neither the Surveyor nor a soldier, nor telling of the morning raid", function()
@@ -306,8 +312,9 @@ describe("mission 8's texts (spoilers, BD10)", function()
         end
       end
       -- name, briefing, closing, report title, truth line, 2 places, 4 clue
-      -- keys, 9 site keys, 2 lore keys, 2 report lines on the drive
-      assert.are.equal(24, seen, lang .. " mission 8 keys")
+      -- keys, 9 site keys, 2 lore keys, 2 report lines on the drive;
+      -- C6.7: the old line's 11 of the story and 3 of the report
+      assert.are.equal(38, seen, lang .. " mission 8 keys")
     end
   end)
 
@@ -317,5 +324,186 @@ describe("mission 8's texts (spoilers, BD10)", function()
       local lore = strings(lang)["lore.OLD_LINES.text"]
       for _, w in ipairs(words[lang]) do assert.is_truthy(lore:find(w, 1, true), lang .. " " .. w) end
     end
+  end)
+end)
+
+describe("the flea behind the ear (C6.7, BD11, BD12)", function()
+  local HUD = require("domain.hud")
+  local Pl = require("domain.plan")
+  local J = require("domain.journal")
+  local def
+  before_each(function() def = boundary() end)
+
+  local function observeAll(state, d, list)
+    local out = {}
+    for _, p in ipairs(list) do
+      local r = H.observe(state, d, p.id)
+      assert.is_true(r.ok, p.id .. " " .. tostring(r.reason))
+      for _, e in ipairs(r.events) do out[#out + 1] = e end
+    end
+    return out
+  end
+  local function submit(state, d)
+    return M.command(state, d, H.cmd(state, "SUBMIT"), { X = d.base.markM })
+  end
+  local function markIds(state, d)
+    local ids = {}
+    for _, m in ipairs(Pl.map(state, d).marks) do ids[#ids + 1] = m.id end
+    return table.concat(ids, " ")
+  end
+
+  it("grades both old marks GOOD from either base, with the line and the land as the definition says", function()
+    for _, case in ipairs(def.suspicion.expected) do
+      local run = BC.apply(def, case.baseId)
+      for _, row in ipairs(case.points) do
+        local p = S.findPoint(run, row.pointId)
+        local r = S.grade({ { id = run.base.id, markM = run.base.markM, rangeM = run.base.rangeM, active = true } },
+          p.markM, S.coverAt(run, p.markM, p.id), run.quality)
+        assert.are.equal(row.expected, r.status, case.baseId .. " " .. p.id)
+        H.near(r.H, row.expectedMm[1], H.MM_TOL, p.id .. " H")
+        H.near(r.V, row.expectedMm[2], H.MM_TOL, p.id .. " V")
+      end
+    end
+    local length, land = Su.figures(def)
+    H.near(length, def.suspicion.expectedLengthM, H.M_TOL, "old line")
+    H.near(land, def.suspicion.expectedLandM2, 0.01, "land")
+    assert.are.equal("222.20 1.12", ("%.2f %.2f"):format(length, land / 10000))
+    -- The land takes in the ditch, the well and the hamlet.
+    for _, p in ipairs({ def.truths.sites[1].positionM, def.truths.sites[2].positionM, def.layout.hamletM }) do
+      assert.is_true(S.inPolygon(p[1], p[2], def.suspicion.landEN), table.concat(p, ","))
+    end
+  end)
+
+  it("keeps the holes only holes until the job is done and every site seen", function()
+    local state = H.surveying(def)
+    local X = S.findPoint(def, "J07").markM
+    assert.is_nil(M.surveyAction(state, def, X))
+    assert.are.equal("NO_TARGET", H.observe(state, def, "J07").reason)
+    assert.are.equal("J01 J02 J03 J04 J05", markIds(state, def))
+    observeAll(state, def, { def.points[1], def.points[2], def.points[3], def.points[4] })
+    assert.is_false(state.suspicion.raised)
+    assert.are.equal(3, state.suspicion.thoughts)
+    assert.are.equal("J05", select(2, HUD.pending(state, def)).ids)
+  end)
+
+  it("thinks once after each site, whichever comes first, then cannot go home", function()
+    local state = H.surveying(def)
+    local seen, n = {}, 0
+    local function watch(X, seconds)
+      for _, e in ipairs(H.run(state, def, seconds, 10, { X = X })) do
+        if e.type == "TRUTH_SEEN" then seen[#seen + 1] = e.siteId end
+        if e.type == "SUSPICION_GREW" then
+          n = n + 1
+          assert.are.equal(#seen, e.n, "after its site")
+          assert.are.same({ "story.oldline.thought." .. n, {} }, { HUD.eventMessage(e) })
+        end
+      end
+    end
+    for _, id in ipairs({ "J04", "J02", "J03", "J04" }) do watch(H.point(def, id).markM, 0.5) end
+    assert.are.same({ "S83", "S82", "S81" }, seen)
+    assert.are.equal(3, n)
+    -- The fifth mark: the job done, the flea, and nothing said of going back.
+    local events = {}
+    for _, p in ipairs(def.points) do
+      local X = p.markM
+      assert.is_true(M.command(state, def, H.cmd(state, "OBSERVE", p.id), { X = X }).ok)
+      for _, e in ipairs(H.run(state, def, def.rover.dwellSeconds + 0.1, 30, { X = X })) do events[#events + 1] = e end
+    end
+    local done, flea = H.hasEvent(events, "SUSPICION_JOB_DONE"), H.hasEvent(events, "SUSPICION_ITCHED")
+    assert.are.equal("story.oldline.go", (HUD.eventMessage(H.hasEvent(events, "SUSPICION_RAISED"))))
+    assert.are.equal("story.oldline.done", (HUD.eventMessage(done)))
+    assert.are.equal("story.oldline.flea", (HUD.eventMessage(flea)))
+    assert.is_nil(H.hasEvent(events, "RETURN_PROMPT"))
+    assert.are.equal("SURVEY", state.phase)
+    -- The marks, the list and the journal have the old line from now.
+    assert.are.equal("J01 J02 J03 J04 J05 J06 J07", markIds(state, def))
+    assert.are.equal("J06 J07", select(2, HUD.pending(state, def)).ids)
+    local keys = {}
+    for i, o in ipairs(Pl.objectives(state, def)) do keys[i] = o.key .. ":" .. o.status end
+    assert.are.same({ "plan.objective.setup:DONE", "plan.objective.observe:DONE", "story.oldline.objective:CURRENT",
+                      "plan.objective.submit:PENDING" }, keys)
+    local entry = J.select(J.entries(def, {}, { truths = state.truths, suspicion = true }), J.SUSPICION)
+    assert.are.same({ "suspicion", "story.oldline.title" }, { entry.id, entry.titleKey })
+    -- The report waits, in the Surveyor's words.
+    local r = submit(state, def)
+    assert.are.equal("OLD_LINE_UNMEASURED", r.reason)
+    assert.are.equal("story.oldline.unfinished", (HUD.commandMessage(def, r)))
+  end)
+
+  it("answers once both are measured, in either order, and files the same report", function()
+    for _, baseId in ipairs({ "B81", "B82" }) do
+      local run = BC.apply(def, baseId)
+      local state = H.surveying(run)
+      observeAll(state, run, run.points)
+      local X = S.findPoint(run, "J07").markM
+      assert.is_true(H.observe(state, run, "J07").ok)
+      assert.is_false(state.suspicion.answered)
+      X = S.findPoint(run, "J06").markM
+      assert.is_true(M.command(state, run, H.cmd(state, "OBSERVE", "J06"), { X = X }).ok)
+      local events = H.run(state, run, run.rover.dwellSeconds + 0.1, 30, { X = X })
+      assert.are.equal("story.oldline.answer", (HUD.eventMessage(H.hasEvent(events, "SUSPICION_ANSWERED"))))
+      assert.is_truthy(H.hasEvent(events, "RETURN_PROMPT"))
+      assert.are.equal("RETURN", state.phase)
+      local r = submit(state, run)
+      assert.is_true(r.ok, r.reason)
+      local rep = state.report
+      assert.are.same({ 5, 100 }, { #rep.observations, rep.completionPct })
+      H.near(rep.fenceLine.lengthM, run.boundaryLine.expectedLengthM, H.M_TOL, "the fence as before")
+      assert.are.same({ 4, 1, 2 }, { rep.suspicion.houses, rep.suspicion.wells, #rep.suspicion.observations })
+      local keys = {}
+      for _, l in ipairs(D.view(rep, run, "masc", entry().texts).left) do keys[l.key] = l.args end
+      assert.is_truthy(keys["report.oldline.heading"])
+      assert.are.equal("J07", keys["report.point.oldline"].point)
+      H.near(keys["report.oldline.length"].length, 222.2015, H.M_TOL, "length")
+      H.near(keys["report.oldline.length"].ha, 1.12325, 1e-6, "ha")
+      assert.are.equal(5, keys["report.completion"].required)
+    end
+  end)
+
+  it("keeps the suspicion over a restore and a load, not the marks measured", function()
+    local state = H.surveying(def)
+    observeAll(state, def, def.points)
+    assert.is_true(H.observe(state, def, "J06").ok)
+    local loaded = assert(M.load(def, M.save(state)))
+    assert.is_true(loaded.suspicion.raised)
+    assert.is_truthy(loaded.observations.J06)
+    M.restoreCheckpoint(state, def)
+    assert.is_true(state.suspicion.raised)
+    assert.are.equal("J01 J02 J03 J04 J05 J06 J07", select(2, HUD.pending(state, def)).ids)
+    assert.are.equal("MISSING_POINTS", submit(state, def).reason)
+    -- The old line first this time: nothing said twice, and the report files.
+    for _, id in ipairs({ "J07", "J06" }) do assert.is_true(H.observe(state, def, id).ok) end
+    assert.is_nil(H.hasEvent(observeAll(state, def, def.points), "SUSPICION_RAISED"))
+    assert.are.equal("RETURN", state.phase)
+    assert.is_true(submit(state, def).ok)
+  end)
+
+  it("reaches a save from before it whose job was already done", function()
+    local state = H.surveying(def)
+    observeAll(state, def, def.points)
+    local old = M.save(state)
+    old.suspicion, old.phase = nil, "RETURN"
+    local loaded = assert(M.load(def, old))
+    assert.are.same({ 3, false }, { loaded.suspicion.thoughts, loaded.suspicion.raised })
+    local events = M.update(loaded, def, { dt = 0.1, X = def.base.markM })
+    assert.is_truthy(H.hasEvent(events, "SUSPICION_RAISED"))
+    assert.is_nil(H.hasEvent(events, "SUSPICION_GREW"))
+    assert.are.equal("SURVEY", loaded.phase)
+    -- One already filed keeps its report, without the part it never had.
+    assert.is_nil(Su.summary(def, old.suspicion, old.observations))
+  end)
+
+  it("is checked in the definition", function()
+    local function invalid(change, want)
+      local d = boundary()
+      change(d.suspicion, d)
+      local ok, errs = V.validate(d)
+      assert.is_falsy(ok)
+      assert.is_truthy(table.concat(errs, "\n"):find(want, 1, true), want .. " in " .. table.concat(errs, "\n"))
+    end
+    invalid(function(s) s.points[1].id = "J05" end, "suspicion.points[1].id: missing or duplicate")
+    invalid(function(s) s.points[2].markM = { 170, -90, 4 } end, "suspicion.points[2]: not on suspicion.lineM")
+    invalid(function(s) s.points[1].markM = { 300, 132, 4 } end, "suspicion.points[1]: beyond the base's range")
+    invalid(function(_, d) d.truths = nil end, "suspicion: needs truths")
   end)
 end)

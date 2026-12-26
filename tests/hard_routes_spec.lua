@@ -7,6 +7,7 @@
 -- and all eight snare sites are kept clear of, not only the four drawn.
 local R = require("domain.route")
 local S = require("domain.survey")
+local Su = require("domain.suspicion")
 
 local MISSIONS = { "tutorial_01", "quarry_03", "flats_04", "watchpost_05", "orchard_06", "station_07", "boundary_08" }
 local STEP_M = 18
@@ -22,15 +23,18 @@ local function clearOf(A, B, traps, r)
   return true
 end
 
+-- A mission's marks, with those the Surveyor adds to it (mission 8, domain/suspicion.lua).
+local function marks(def) return Su.points(def, { raised = true }) end
+
 local function openGraph(def)
   local G = { nodes = {}, adj = {}, at = {}, brush = {} }
   local function add(x, y) G.nodes[#G.nodes + 1] = { x, y } G.adj[#G.nodes] = {} return #G.nodes end
   local lo, hi = { math.huge, math.huge }, { -math.huge, -math.huge }
   local function reach(p) for k = 1, 2 do lo[k], hi[k] = math.min(lo[k], p[k] - 35), math.max(hi[k], p[k] + 35) end end
-  for _, p in ipairs(def.points) do reach(p.markM) end
+  for _, p in ipairs(marks(def)) do reach(p.markM) end
   for _, p in ipairs(def.layout.patrols) do for _, n in ipairs(p.nodesM) do reach(n) end end
   for x = lo[1], hi[1], STEP_M do for y = lo[2], hi[2], STEP_M do add(x, y) end end
-  for _, p in ipairs(def.points) do G.at[p.id] = add(p.markM[1], p.markM[2]) end
+  for _, p in ipairs(marks(def)) do G.at[p.id] = add(p.markM[1], p.markM[2]) end
   G.at.home = add(def.base.markM[1], def.base.markM[2])
   local traps = {}
   for _, s in ipairs(def.layout.trapSites or {}) do traps[#traps + 1] = s.centerM end
@@ -95,7 +99,7 @@ describe("surveys on the hard levels", function()
         end
         error("no unnoticed way for " .. what)
       end
-      for _, p in ipairs(def.points) do go(p.id, { { observe = G.at[p.id] }, { goal = hides } }) end
+      for _, p in ipairs(marks(def)) do go(p.id, { { observe = G.at[p.id] }, { goal = hides } }) end
       go("home", { { goal = { [G.at.home] = true } } })
       assert.is_true(t < 600, ("%.0f s"):format(t))
     end)

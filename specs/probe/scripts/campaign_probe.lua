@@ -667,6 +667,13 @@ local function loadSteps()
       check('observe-' .. p.id, accepted[p.id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
     end)
   end
+  -- C6.7 (BD11): the old line, which nobody asked for.
+  for _, p in ipairs(boundary.suspicion.points) do
+    add(2.0, function() go(p.markM, BB) end)
+    add(boundary.rover.dwellSeconds + 2.0, function() act() end, function()
+      check('observe-' .. p.id, accepted[p.id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
+    end)
+  end
   add(2.0, function() go(BB, point('J03', boundary)) end)
   add(3.0, function() act() end, function() ask('boundary-report') end)
   add(1.5, nil, function()

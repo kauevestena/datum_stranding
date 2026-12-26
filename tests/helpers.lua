@@ -17,7 +17,7 @@ function H.near(actual, expected, tol, label)
 end
 
 function H.point(def, id)
-  for _, p in ipairs(def.points) do if p.id == id then return p end end
+  return require("domain.survey").findPoint(def, id)
 end
 
 function H.copy(t) return U.deepcopy(t) end
