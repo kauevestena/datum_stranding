@@ -126,6 +126,7 @@ The [campaign](world-and-story.md#campaign) is delivered after M6 in these miles
 | C6.4 · What becomes of the flash drive | The player hands the drive to the White Dovers or keeps it, and later missions remember it (the owner's choice, [Q24](open-questions.md#decided)). | **Done** ([results](openmw.md#c64-what-becomes-of-the-flash-drive-25-december-2026)): `Campaign.CHOICES` and its echoes in missions 6, 8, 9 and 10; the basement's window asks it. |
 | C6.5 · The outsider at the orchard | [Dalva](orchard.md#the-outsider), whom the Surveyor meets in mission 6 (the owner's choice, [Q25](open-questions.md#decided)): the talk in the domain, her figure and face, its window, [her page](divide.md#dalvas-page) in Kauê's account ([Q35](open-questions.md#decided)), and the probes for OR11, OR12 and DV09. | Specified; not built |
 | C6.6 · The station's truth, worked out | The three records of mission 7 [put in order](station.md#putting-it-together) by the player in the journal (the owner's choice, [Q26](open-questions.md#decided)): the texts without their conclusions, the order and its hints in the domain, the window, and the probes for MS11 and MS12. | Specified; not built |
+| C6.7 · The old line, measured | Mission 8's [flea behind the ear](boundary.md#the-flea-behind-the-ear) (the owner's choice, [Q27](open-questions.md#decided)): the growing suspicion, two mandatory marks on the old line, the land and the houses it cut off in the debrief, and the probes for BD11 and BD12. | Specified; not built |
 
 ## Parallel asset workstream
 
