@@ -219,7 +219,7 @@
   "luan": {
     "title": "Luan",
     "category": "Character",
-    "intro": "<p><strong>Luan</strong> is the protagonist, known as the Surveyor through the campaign. They are one of the last people able to put a defensible boundary on the ground. They know their own name and keep it private. At the start, they believe only they and their two deceased parents ever knew it.</p>",
+    "intro": "<p><strong>Luan</strong>, or <strong>Lua</strong> when the player chooses the woman, is the protagonist, known as the Surveyor through the campaign. They are one of the last people able to put a defensible boundary on the ground. They know their own name and keep it private. At the start, they believe only they and their two deceased parents ever knew it.</p>",
     "sections": [
       [
         "father-and-uncle",
@@ -252,7 +252,7 @@
       [
         "ending",
         "Confrontation and name reveal",
-        "<p>Kauê calls the Surveyor <strong>Luan</strong> during their fight. It is the first time the player hears the name, which echoes <span lang=\"pt-BR\">lua</span>, Portuguese for “moon”, with an <em>n</em> at the end. Luan breaks Kauê’s shield and wounds him fatally. Kauê tells Luan how his father once entrusted him with their names, and that his father took part in the White Dover genocide of the outsiders as a soldier. Luan ends the game kneeling and crying with Kauê’s body in his arms.</p>"
+        "<p>Kauê calls the Surveyor <strong>Luan</strong> during their fight. It is the first time the player hears the name, which echoes <span lang=\"pt-BR\">lua</span>, Portuguese for “moon”, with an <em>n</em> at the end. If the player chose the woman, Kauê calls her <strong>Lua</strong>. The game still says Luan for both, and the change is specified. This wiki writes “Luan” and “he” for either. Luan breaks Kauê’s shield and wounds him fatally. Kauê tells Luan how his father once entrusted him with their names, and that his father took part in the White Dover genocide of the outsiders as a soldier. Luan ends the game kneeling and crying with Kauê’s body in his arms.</p>"
       ],
       [
         "profession",
@@ -1393,7 +1393,7 @@
       [
         "name",
         "The first use of Luan’s name",
-        "<p>During the confrontation Kauê addresses the Surveyor as Luan. This is the first time the player hears the name. Luan knows his own name and asks how Kauê knows it, having believed that only he and his parents ever knew.</p>"
+        "<p>During the confrontation Kauê addresses the Surveyor as Luan. This is the first time the player hears the name. With the woman as the Surveyor, the name is <strong>Lua</strong>. Luan knows his own name and asks how Kauê knows it, having believed that only he and his parents ever knew.</p>"
       ],
       [
         "last-account",

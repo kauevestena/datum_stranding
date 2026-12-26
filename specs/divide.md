@@ -2,7 +2,7 @@
 
 The last mission of the [ten-mission campaign](world-and-story.md#campaign), and its third [story mission](world-and-story.md#canon-writers-only) after [the silent watchpost](watchpost.md) and [the breach](breach.md). It is the morning after the breach. The White Dovers send the Surveyor up the divide, the bare ridge above the upper settlement between their land and the outsiders' valley, to mark the crest's corners for an outer line. Halfway through the job the Surveyor's fix turns false: someone is spoofing the satellites, as the spoofer planted at [the watchpost](watchpost.md#the-planted-spoofer) did. The Surveyor stops, checks the solution and locks the pack's anti-spoofing filter on the true signals. Then every signal is drowned: a jammer. A few seconds later Kauê walks up from the valley, alone, the spoofer and jammer in his shield. He has come to talk. Enraged by the breach, the Surveyor tries to kill him. In the fight Kauê says the Surveyor's name, and when he falls, mortally wounded, he tells the rest: the friendship with the Surveyor's father, the father's part in the White Dovers' killings, and the morning raid. Then he dies, and the game ends.
 
-The definition is [specs/fixtures/divide-10.json](fixtures/divide-10.json). It uses the same schema and rules as [the breach](breach.md), with one base mark and, in place of the breach's `rescue`, a `duel` section of kind `divide` described here. Its numbers are prototype defaults. "The divide" / "O divisor" keeps its place and its name; the owner has made [the fight harder](#the-harder-fight) and [the friendship](#the-friendship) the main part of the story ([Q29](open-questions.md#decided)). What the Surveyor is called when the player chose the feminine model is pending too ([Q30](open-questions.md#pending)).
+The definition is [specs/fixtures/divide-10.json](fixtures/divide-10.json). It uses the same schema and rules as [the breach](breach.md), with one base mark and, in place of the breach's `rescue`, a `duel` section of kind `divide` described here. Its numbers are prototype defaults. "The divide" / "O divisor" keeps its place and its name; the owner has made [the fight harder](#the-harder-fight) and [the friendship](#the-friendship) the main part of the story ([Q29](open-questions.md#decided)). The Surveyor is called Luan or Lua, by the model the player chose ([the name](#the-name)).
 
 ## What it reveals
 
@@ -10,7 +10,7 @@ Everything the [revelation rules](world-and-story.md#campaign) kept for mission 
 
 | The Surveyor learns | How |
 | --- | --- |
-| The Surveyor's name, Luan, and how Kauê knows it. | Kauê says it in the fight, as his shield breaks (`story.divide.hud.name`); the Surveyor asks how he knows it. The account's first page answers: the father told him both their names. |
+| The Surveyor's name, [Luan or Lua](#the-name), and how Kauê knows it. | Kauê says it in the fight, as his shield breaks (`story.divide.hud.name`); the Surveyor asks how he knows it. The account's first page answers: the father told him both their names. |
 | Kauê and the father were best friends: **the main part of the story**. | The account's second page; from C6.9, [four pages of ten](#the-friendship) and two lines after the shield breaks. |
 | The White Dovers killed the outsiders in their camps, and the father went with them as a soldier, because refusing meant his family put outside, a death sentence. | The account's third and fourth pages. |
 | The morning raid: the White Dovers killed around two hundred of Kauê's people the morning before the breach, and that is why he opened the fence. | The account's fifth and sixth pages. |
@@ -84,6 +84,19 @@ No single hit brings the Surveyor down from full health. The windups, the recove
 | Kauê: I held you once. You were this small. | Kauê: Eu já te peguei no colo. Você era deste tamanho. |
 
 **The final blow does not kill him.** Whatever tool it comes from, it leaves him fatally wounded: he falls, still breathing, and lives as long as the story takes. He dies when he has finished telling it.
+
+### The name
+
+**Luan** for the man, **Lua** for the woman (the owner's choice, 26 December 2026, [Q30](open-questions.md#decided)). **Not built yet** (C6.9): today the game says Luan for both. This spec writes “Luan” for either. Each text that says the name takes it from the save's protagonist, in English too:
+
+| Text | Man | Woman |
+| --- | --- | --- |
+| Kauê's cry (`story.divide.hud.name`) | Kauê: Luan. Luan, stop! · Kauê: Luan. Luan, pare! | Kauê: Lua. Lua, stop! · Kauê: Lua. Lua, pare! |
+| The account, every page that says the name | Luan | Lua |
+| The last frame (`story.divide.end`) | Luan kneels… · Luan se ajoelha… abraçado… | Lua kneels… · Lua se ajoelha… abraçada… |
+
+- The account has no other word that depends on the Surveyor's gender.
+- “Lua” is as much a secret before the cry as “Luan” is. In Portuguese it is also the moon, so no text of missions 1 to 9 may use the word in a way that points at the name. No text uses it today.
 
 ### The friendship
 
@@ -209,10 +222,11 @@ Unless a row says otherwise, run its check on Medium.
 | DV12 · The check | Stand still after the hint; miss once, then press Space in the band. | No theory panel: the check opens at once over the paused game, with its three parts and without the watchpost's numbered steps, in both languages. The miss locks onto the counterfeit and the sweep restarts after 1 s; the press in the band locks the filter, the fix snaps back and the HUD says so. Esc closes the check with the spoof still on, and standing still opens it again. |
 | DV13 · Checkpoints after the jam | Be brought down before the break. | The restore keeps the filter locked and the jam on; neither panel opens again; no spoof. |
 | DV14 · The close-up | Wait for him; press the dodge and map keys and move the mouse while his face is shown. | His face for 3 s with his first line under it, the HUD away, no key answered; then the view behind the Surveyor, who has not moved, and the HUD. Not again after a knockout. |
-| DV10 · Spoilers | Nothing is told before its time. | The name Luan appears in no text of the game but Kauê's cry, the account and the last frame, in either language. The father, the camps and the raid appear only in the account and the last frame; from C6.9, Kauê's two lines after the break speak of a “he” without saying who. No line before he shows himself speaks of him: the spoof's and the jam's lines and refusals say only that the fix is false or that something is drowning the signals (C5.10 rewrites `story.divide.hud.jammed` and `story.divide.unfinished`, which say “he”). |
+| DV10 · Spoilers | Nothing is told before its time. | The name, Luan or Lua, appears in no text of the game but Kauê's cry, the account and the last frame, in either language. The father, the camps and the raid appear only in the account and the last frame; from C6.9, Kauê's two lines after the break speak of a “he” without saying who. No line before he shows himself speaks of him: the spoof's and the jam's lines and refusals say only that the fix is false or that something is drowning the signals (C5.10 rewrites `story.divide.hud.jammed` and `story.divide.unfinished`, which say “he”). |
 | DV15 · The harder fight (C6.9) | Fight him from the first charge to the break, on every level. | The charge read, dodged and punished; its damage and its knockdown; two bursts of the jam, 3 s each, with no key changed; the shield breaking at the level's count; no healing in the light until then. A tested way through on every level. |
 | DV16 · The final blow (C6.9) | Break the shield, then wait; then strike until he falls, with each tool. | He never attacks once it is broken, however long the player waits, and says his two lines. The last blow leaves him breathing, and he dies only when the account ends. |
 | DV17 · The friendship (C6.9) | Kneel by him. | Ten pages in both languages, eleven in the campaign, twelve with Dalva's; the order of the table. |
+| DV18 · The name (C6.9) | Play the end with each model, in both languages. | The cry, the account and the last frame say Luan with the man and Lua with the woman, and never the other. |
 
 ## Delivery
 
@@ -230,4 +244,4 @@ Mission 10 is built in milestone C5 of the [roadmap](roadmap.md#campaign-after-t
 - **C5.11b (done):** the false position on the map, the satellite count drawn, and the watchpost's spoofer: its prop, its map mark and its probe ([results](openmw.md#c511b-the-spoof-and-the-jam-on-the-pack-and-the-map-24-december-2026)).
 - **C5.12 (done):** Kauê's reveal, in plain sight a few seconds after the jam's lesson ([results](openmw.md#c512-kauês-reveal-24-december-2026)).
 - **C6.3 (done):** his close-up at his first line ([results](openmw.md#c63-kauês-close-up-25-december-2026)).
-- **C6.9 (next, after [C6.8](roadmap.md#campaign-after-the-slice)):** [the harder fight](#the-harder-fight) and [the friendship](#the-friendship): the charge, the bursts of the jam and the new numbers in the domain; his charge and his stumble in his figure; the account's ten pages; and the probes for DV15 to DV17, in the campaign too.
+- **C6.9 (next, after [C6.8](roadmap.md#campaign-after-the-slice)):** [the harder fight](#the-harder-fight) and [the friendship](#the-friendship): the charge, the bursts of the jam and the new numbers in the domain; his charge and his stumble in his figure; the account's ten pages; [the name](#the-name) by the model; and the probes for DV15 to DV18, in the campaign too.
