@@ -83,6 +83,7 @@ local camera = require('openmw.camera')
 local util = require('openmw.util')
 local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
+local Records = require('scripts.records')
 local BC = require('domain.basechoice')
 local M = require('domain.mission')
 local Campaign = require('domain.campaign')
@@ -140,6 +141,10 @@ local steps, current, stepStart = {}, 0, 0
 local events = {}       -- mission events seen, by type
 local clues = {}        -- clue id -> true, from CLUE_FOUND
 local truthsSeen = {}   -- C4.3b: truth site id -> TRUTH_SEEN count
+-- C6.6: the station's records, put together from its first mark.
+local PUZZLE = quarry.truths and quarry.truths.puzzle
+local SOLVES = PUZZLE and BASE == quarry.baseCandidates[1].id
+local offeredEarly = false
 local truthsShown = {}  -- the truth lines the HUD has shown, by key
 local accepted = {}     -- point id -> true
 local lastResult = nil
@@ -449,6 +454,23 @@ local function surveySteps(begun)
     end)
   end
   if OU and not HARD then outsiderSteps() end
+  if PUZZLE then
+    -- MS11: once the third is seen, a line, and an offer under each; put
+    -- together from the first mark, left undone from the other (MS12).
+    add(4.0, nil, function()
+      local v = interfaces.DatumJournal.view()
+      check('records-offered', offeredEarly == false and events.PUZZLE_READY ~= nil
+        and linesShown['story.puzzle.' .. quarry.truths.kind .. '.ready'] == true and #v.offered == #quarry.truths.sites,
+        ('early=%s offered=%s'):format(tostring(offeredEarly), table.concat(v.offered, ',')))
+    end)
+    if SOLVES then
+      add(1.5, function()
+        Records.start('S72', 'story.truth.S72.text,story.puzzle.waking.conclusion', 'q' .. quarry.missionId:match('%d+$'):gsub('^0', '') .. '-records')
+      end, function()
+        check('records-solved', Records.done and #Records.fails == 0 and events.PUZZLE_SOLVED ~= nil, table.concat(Records.fails, ' '))
+      end)
+    end
+  end
   -- RF05: on the flats, the causeway walked into each reed bed: blocked
   -- until the facão's cut clears it (scripts/datum/field.lua).
   for _, b in ipairs(quarry.layout.brushPatches) do brushSteps(b) end
@@ -508,7 +530,11 @@ local function surveySteps(begun)
           tostring(inJournal[s.id]))
       end
       check('truths', ok, table.concat(list, ','))
-      check('truth-line', lines[ENTRY.texts.truthKey] ~= nil, 'key=' .. tostring(ENTRY.texts.truthKey))
+      -- C6.6: with records to put together, what they mean only once they are.
+      local open = PUZZLE and not SOLVES
+      local want, other = ENTRY.texts.truthKey, ENTRY.texts.truthOpenKey
+      if open then want, other = other, want end
+      check('truth-line', lines[want] ~= nil and lines[other or ''] == nil, 'key=' .. tostring(want))
     end
     if OU then
       local has = lines[ENTRY.texts.outsiderKey] ~= nil
@@ -789,7 +815,7 @@ local function playCheck()
 end
 
 local function onFrame()
-  if playCheck() or playTalk() then return end
+  if playCheck() or playTalk() or Records.frame() then return end
   if interfaces.UI.getMode() == 'Interface' and submitted then
     if not debriefAt then
       debriefAt = core.getRealTime()
@@ -808,7 +834,7 @@ local function onFrame()
   local H = interfaces.DatumHud
   local key = H and H.view().messageKey
   if key and key:find('^story%.truth%.') then truthsShown[key] = true end
-  if key and key:find('^story%.outsider%.') then linesShown[key] = true end
+  if key and (key:find('^story%.outsider%.') or key:find('^story%.puzzle%.')) then linesShown[key] = true end
 end
 
 -- The dodge, sideways, as a blow winds up within reach. On Hard the wind-up
@@ -904,7 +930,11 @@ return {
         if ev.type == 'OBSERVATION_ACCEPTED' then accepted[ev.pointId] = true end
         if ev.type == 'CLUE_FOUND' then clues[ev.clueId] = true end
         if ev.outsiderId then outsider[ev.type] = (outsider[ev.type] or 0) + 1 end
-        if ev.type == 'TRUTH_SEEN' then truthsSeen[ev.siteId] = (truthsSeen[ev.siteId] or 0) + 1 end
+        if ev.type == 'TRUTH_SEEN' then
+          truthsSeen[ev.siteId] = (truthsSeen[ev.siteId] or 0) + 1
+          -- C6.6: nothing is offered with a record still unseen.
+          if ev.n and ev.n < ev.total then offeredEarly = offeredEarly or #interfaces.DatumJournal.view().offered > 0 end
+        end
       end
     end,
     DatumCommandResult = function(r) lastResult = r end,

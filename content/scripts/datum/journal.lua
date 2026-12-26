@@ -13,6 +13,11 @@
 -- DatumTheory { due, shown }; each due panel opens in this window on its own
 -- (title and its labelled parts) once nothing else is open, pausing play
 -- until Space or Esc, and is then selected for J to read again.
+--
+-- C6.6: a truth mission's records that belong together (domain/puzzle.lua)
+-- are offered under each of them, and afterwards under their lore entry:
+-- Space opens them as three cards over three questions, in this window. The
+-- right order is told to the mission and the campaign (DatumPuzzleSolved).
 local async = require('openmw.async')
 local core = require('openmw.core')
 local input = require('openmw.input')
@@ -20,6 +25,7 @@ local ui = require('openmw.ui')
 local util = require('openmw.util')
 local I = require('openmw.interfaces')
 local J = require('domain.journal')
+local Pz = require('domain.puzzle')
 local Current = require('scripts.datum.current')
 -- The current mission (C1.3b): DatumMissionSet moves it, the save keeps it.
 local def = Current.default()
@@ -32,6 +38,7 @@ local WHITE = util.color.rgb(1, 1, 1)
 local MUTED = util.color.rgb(0.78, 0.80, 0.76)
 local PAPER = util.color.rgb(0.08, 0.09, 0.08)
 local SELECTED = util.color.rgb(0.93, 0.85, 0.45)
+local BOX = util.color.rgb(0.16, 0.18, 0.16)
 -- The protagonist's gender for pt-BR forms; ICU's other (the masculine
 -- form) until the mission says.
 local GENDER = 'other'
@@ -48,6 +55,9 @@ local panel = nil     -- the panel this window shows, or nil for the journal
 -- current mission's missionId and briefingKeys }.
 local campaign = nil
 local spaceHeld = false
+local puzzle = nil    -- the records being put together: { def, try = Pz.start(def) }
+local KEYS = { { input.KEY._1, input.KEY.NP_1 }, { input.KEY._2, input.KEY.NP_2 }, { input.KEY._3, input.KEY.NP_3 } }
+local held = {}
 local selected = J.BRIEFING
 local element = nil
 local briefingShown = false
@@ -83,7 +93,64 @@ local function entries()
   local briefing = c.missionId == def.missionId and c.briefingKeys or m and m.briefingKeys
   return J.entries(def, clues, { briefingKeys = briefing, theory = all, lore = c.lore,
     samples = samples, commission = c.stage == 'BASEMENT' and c.commission or nil, story = story,
-    truths = truths })
+    truths = truths, solved = c.solved })
+end
+
+local redraw
+
+-- The records' window (specs/station.md#putting-it-together): the cards
+-- across the top, the questions under them, then the first wrong
+-- question's hint; once solved, what they mean.
+local function putCard(n)
+  if not puzzle then return end
+  local right = Pz.put(puzzle.try, n)
+  if right ~= nil then
+    print(('DATUM_PUZZLE tried right=%s hint=%s'):format(tostring(right), tostring(puzzle.try.hint)))
+  end
+  if right then
+    core.sendGlobalEvent('DatumPuzzleSolved', { missionId = puzzle.def.missionId, loreId = puzzle.def.truths.loreId,
+      order = puzzle.try.placed })
+  end
+  redraw()
+end
+
+local function puzzleLayout()
+  local d, try = puzzle.def, puzzle.try
+  local content = {
+    { type = ui.TYPE.Image, props = { resource = white, size = util.vector2(W, H), color = PAPER, alpha = 0.95 } },
+    text { text = L(Pz.key(d, 'title')), textSize = 26, position = util.vector2(PAD, PAD) },
+    text { text = L(try.solved and 'theory.close' or Pz.key(d, 'keys')), textSize = 18, textColor = MUTED,
+      relativePosition = util.vector2(1, 0), anchor = util.vector2(1, 0), position = util.vector2(-PAD, H - PAD - 22) },
+  }
+  local cardW, cardH = (W - PAD * 4) / 3, 176
+  for n, id in ipairs(try.cards) do
+    local x, used = PAD + (n - 1) * (cardW + PAD), Pz.placeOf(try, id) ~= nil
+    local click = { mouseClick = async:callback(function() putCard(n) end) }
+    content[#content + 1] = { type = ui.TYPE.Image, events = click, props = { resource = white,
+      position = util.vector2(x, PAD + 50), size = util.vector2(cardW, cardH), color = BOX, alpha = used and 0.35 or 1 } }
+    local function part(props) props.alpha = used and 0.4 or 1 local w = text(props) w.events = click content[#content + 1] = w end
+    part { text = tostring(n), textSize = 24, textColor = SELECTED, position = util.vector2(x + 12, PAD + 60) }
+    part { text = L('story.truth.' .. id .. '.title'), textSize = 20, position = util.vector2(x + 40, PAD + 63) }
+    part { text = L('story.truth.' .. id .. '.seen'), textSize = 17, textColor = MUTED, multiline = true, wordWrap = true,
+      autoSize = false, position = util.vector2(x + 12, PAD + 100), size = util.vector2(cardW - 24, cardH - 56) }
+  end
+  for i, id in ipairs(try.order) do
+    local y = PAD + 50 + cardH + 24 + (i - 1) * 56
+    local placed = try.placed[i]
+    content[#content + 1] = text { text = L(Pz.questionKey(id)), textSize = 21, position = util.vector2(PAD, y) }
+    content[#content + 1] = text { text = placed and L('story.truth.' .. placed .. '.title') or '—', textSize = 21,
+      textColor = placed and (try.kept[i] and SELECTED or WHITE) or MUTED, position = util.vector2(W * 0.52, y) }
+  end
+  local line = try.solved and Pz.key(d, 'conclusion') or try.hint and Pz.hintKey(try.hint)
+  if line then
+    content[#content + 1] = text { text = L(line), textSize = 20, textColor = SELECTED, multiline = true, wordWrap = true,
+      autoSize = false, position = util.vector2(PAD, H - 128), size = util.vector2(W - PAD * 2, 70) }
+  end
+  return {
+    layer = 'Windows',
+    props = { relativePosition = util.vector2(0.5, 0.5), anchor = util.vector2(0.5, 0.5), size = util.vector2(W, H) },
+    content = ui.content(content),
+  }
 end
 
 -- Each group's heading in the list (domain/journal.lua groups).
@@ -97,7 +164,7 @@ local function bodyText(entry)
     if entry.labelKeys then t = L(entry.labelKeys[i]) .. '\n' .. t end
     body[#body + 1] = t
   end
-  return table.concat(body, entry.labelKeys and '\n\n' or '\n')
+  return table.concat(body, (entry.labelKeys or entry.apart) and '\n\n' or '\n')
 end
 
 -- A theory panel on its own (specs/measurement-tutorial.md): its title, then
@@ -130,6 +197,7 @@ end
 
 local function layout()
   if panel then return panelLayout() end
+  if puzzle then return puzzleLayout() end
   local entries = entries()
   local entry = J.select(entries, selected)
   local list = {}
@@ -179,12 +247,30 @@ local function layout()
       text { text = bodyText(entry), multiline = true, wordWrap = true, autoSize = false,
         position = util.vector2(PAD * 2 + LIST_W, PAD + 90),
         size = util.vector2(W - LIST_W - PAD * 3, H - 160) },
+      text { text = entry.puzzle and L(Pz.key(entry.puzzle, 'offer')) or '', textSize = 20, textColor = SELECTED,
+        position = util.vector2(PAD * 2 + LIST_W, H - PAD - 58) },
       text { text = footerKey and L(footerKey, footerArgs) or '', textSize = 18, textColor = MUTED,
         position = util.vector2(PAD, H - PAD - 22) },
       text { text = L('journal.close'), textSize = 18, textColor = MUTED,
         relativePosition = util.vector2(1, 0), anchor = util.vector2(1, 0), position = util.vector2(-PAD, H - PAD - 22) },
     },
   }
+end
+
+redraw = function()
+  if element then element.layout = layout() element:update() end
+end
+
+-- Space on an entry whose records can be put together.
+local function startPuzzle()
+  local entry = J.select(entries(), selected)
+  if not entry.puzzle then return false end
+  puzzle = { def = entry.puzzle, try = Pz.start(entry.puzzle) }
+  for i, keys in ipairs(KEYS) do held[i] = input.isKeyPressed(keys[1]) or input.isKeyPressed(keys[2]) end
+  held.back = input.isKeyPressed(input.KEY.Backspace)
+  print('DATUM_PUZZLE opened truth=' .. entry.puzzle.truths.kind)
+  redraw()
+  return true
 end
 
 local function show()
@@ -194,6 +280,7 @@ end
 local function hide()
   if element then element:destroy() end
   element = nil
+  puzzle = nil
   -- A panel read is kept in the journal, selected for J.
   if panel then
     print('DATUM_THEORY closed id=' .. panel)
@@ -204,7 +291,7 @@ I.UI.registerWindow('Journal', show, hide)
 
 local function open(entry)
   selected = entry or selected
-  panel = nil
+  panel, puzzle = nil, nil
   if I.UI.getMode() == 'Journal' then
     if element then element.layout = layout() element:update() end
   else
@@ -216,12 +303,21 @@ return {
   interfaceName = 'DatumJournal',
   interface = {
     -- What the journal shows, for probes: { open, entries (IDs), selected,
-    -- panel (the theory panel open, or nil), queued (panels waiting) }.
+    -- panel (the theory panel open, or nil), queued (panels waiting),
+    -- textKeys (the selected entry's), offered (the IDs of those whose records
+    -- can be put together), puzzle (the records' window, or nil) }.
     view = function()
       local ids = {}
-      for _, e in ipairs(entries()) do ids[#ids + 1] = e.id end
+      local offered = {}
+      for _, e in ipairs(entries()) do
+        ids[#ids + 1] = e.id
+        if e.puzzle then offered[#offered + 1] = e.id end
+      end
       return { open = element ~= nil, entries = ids, selected = J.select(entries(), selected).id,
-        panel = element ~= nil and panel or nil, queued = #queue, briefingKeys = J.select(entries(), J.BRIEFING).textKeys }
+        panel = element ~= nil and panel or nil, queued = #queue, briefingKeys = J.select(entries(), J.BRIEFING).textKeys,
+        textKeys = J.select(entries(), selected).textKeys, offered = offered,
+        puzzle = puzzle and { cards = puzzle.try.cards, placed = puzzle.try.placed, kept = puzzle.try.kept, hint = puzzle.try.hint,
+                              solved = puzzle.try.solved } or nil }
     end,
   },
   engineHandlers = {
@@ -241,10 +337,28 @@ return {
     -- Space closes a panel (Esc closes it as it closes the journal).
     onFrame = function()
       local down = input.isKeyPressed(input.KEY.Space)
-      if down and not spaceHeld and panel and element and I.UI.getMode() == 'Journal' then
-        I.UI.removeMode('Journal')
+      if down and not spaceHeld and element and I.UI.getMode() == 'Journal' then
+        if panel then
+          I.UI.removeMode('Journal')
+        elseif puzzle and puzzle.try.solved then
+          -- What they mean, read: back to the entry, which now says it.
+          puzzle = nil
+          redraw()
+        elseif not puzzle then
+          startPuzzle()
+        end
       end
       spaceHeld = down
+      if puzzle and element and not puzzle.try.solved then
+        for i, keys in ipairs(KEYS) do
+          local on = input.isKeyPressed(keys[1]) or input.isKeyPressed(keys[2])
+          if on and not held[i] then putCard(i) end
+          held[i] = on
+        end
+        local back = input.isKeyPressed(input.KEY.Backspace)
+        if back and not held.back and Pz.back(puzzle.try) then redraw() end
+        held.back = back
+      end
     end,
     onSave = function()
       -- A panel due and not yet read is still due after a load.
@@ -286,7 +400,7 @@ return {
       story = e.story
       truths = nil
       if e.truths then
-        truths = { seen = {} }
+        truths = { seen = {}, solved = e.solved == true }
         for _, id in ipairs(e.truths) do truths.seen[id] = true end
       end
       if element then element.layout = layout() element:update() end

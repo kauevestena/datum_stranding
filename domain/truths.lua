@@ -4,12 +4,14 @@
 -- all. Pure data and rules; domain/mission.lua calls these from its update.
 -- What has been seen is knowledge, like a clue: no restore takes it back,
 -- and it never blocks a survey action or the report.
+local Pz = require("domain.puzzle")
 local S = require("domain.survey")
 
 local Tr = {}
 
 -- The truths state of a definition with a `truths` section, else nil.
--- seen: site ID -> the order it was seen in (1, 2, ...).
+-- seen: site ID -> the order it was seen in (1, 2, ...). solved: the records
+-- put together, for a section with a `puzzle` (domain/puzzle.lua).
 function Tr.new(def)
   if not def.truths then return nil end
   return { seen = {}, count = 0 }
@@ -25,8 +27,18 @@ function Tr.sight(def, truths, X, events)
       truths.seen[s.id] = truths.count
       events[#events + 1] = { type = "TRUTH_SEEN", truth = tr.kind, siteId = s.id, n = truths.count,
                               total = #tr.sites }
+      if Pz.offered(def, truths) then events[#events + 1] = { type = "PUZZLE_READY", truth = tr.kind } end
     end
   end
+end
+
+-- The records put in `order`: right, once, and only when they are all seen.
+function Tr.solve(def, truths, order, events)
+  if not Pz.offered(def, truths) then return false, truths and truths.solved and "ALREADY_SOLVED" or "NOT_OFFERED" end
+  if not Pz.isRight(def, order) then return false, "WRONG_ORDER" end
+  truths.solved = true
+  events[#events + 1] = { type = "PUZZLE_SOLVED", truth = def.truths.kind, loreId = def.truths.loreId }
+  return true
 end
 
 -- The seen site IDs in definition order.
@@ -43,7 +55,9 @@ end
 function Tr.summary(def, truths)
   if not truths then return nil end
   local total = #def.truths.sites
-  return { seen = truths.count, total = total, all = truths.count == total, loreId = def.truths.loreId }
+  local out = { seen = truths.count, total = total, all = truths.count == total, loreId = def.truths.loreId }
+  if Pz.of(def) then out.puzzle, out.solved = true, truths.solved == true end
+  return out
 end
 
 return Tr

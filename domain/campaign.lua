@@ -5,6 +5,8 @@
 -- each mission's definition from domain.fixtures.
 local M = require("domain.mission")
 local BC = require("domain.basechoice")
+local J = require("domain.journal")
+local Pz = require("domain.puzzle")
 local T = require("domain.teaching")
 local U = require("domain.util")
 
@@ -51,7 +53,7 @@ C.MISSIONS = {
   { id = "station-07", number = 7, fixture = "station_07", nameKey = "mission.station.name",
     briefingKeys = { "story.briefing.greeting", "story.station.briefing.body" },
     texts = { reportTitleKey = "report.station.title", closingKey = "story.station.closing",
-              truthKey = "report.station.truth" } },
+              truthKey = "report.station.truth", truthOpenKey = "report.station.open" } },
   { id = "boundary-08", number = 8, fixture = "boundary_08", nameKey = "mission.boundary.name",
     briefingKeys = { "story.briefing.greeting", "story.boundary.briefing.body" },
     echo = { choice = "DRIVE", report = "report.boundary.drive" },
@@ -189,6 +191,8 @@ function C.new(opts)
     completed = {},
     bases = {},
     choices = choices,
+    -- C6.6: the truths whose records have been put together, by lore ID.
+    solved = {},
     lore = lore,
     theory = theory,
     protagonist = opts.protagonist,
@@ -356,11 +360,28 @@ function C.deliver(camp, state)
   -- C6.5: and mission 6's outsider, when they spoke, hers.
   local ou = state.report.outsider
   if ou and ou.talked and ou.loreId then ids[#ids + 1] = ou.loreId end
+  -- C6.6: and the records put together during the mission stay so.
+  local tr = state.report.truths
+  if tr and tr.solved then camp.solved[tr.loreId] = true end
   local revealed = appendUnique(camp.lore, ids)
   return { ok = true, events = {
     { type = "BASEMENT_ENTERED", visit = camp.visits, missionId = current.id },
     { type = "LORE_REVEALED", ids = revealed },
   } }
+end
+
+-- C6.6: the records of a mission already delivered put in `order`
+-- (domain/puzzle.lua), in the basement or during a later mission: the lore
+-- entry says what they mean from then on.
+function C.solve(camp, loreId, order)
+  local def = Pz.forLore(loreId)
+  local known = false
+  for _, id in ipairs(camp.lore) do if id == loreId then known = true end end
+  if not def or not known then return { ok = false, reason = "NOT_OFFERED", events = {} } end
+  if camp.solved[loreId] then return { ok = false, reason = "ALREADY_SOLVED", events = {} } end
+  if not Pz.isRight(def, order) then return { ok = false, reason = "WRONG_ORDER", events = {} } end
+  camp.solved[loreId] = true
+  return { ok = true, events = { { type = "PUZZLE_SOLVED", truth = def.truths.kind, loreId = loreId } } }
 end
 
 -- The end of the final mission (specs/divide.md): once Kauê's account is
@@ -440,7 +461,8 @@ end
 function C.journal(camp)
   local out = {}
   for _, id in ipairs(camp.lore) do
-    out[#out + 1] = { id = "lore." .. id, titleKey = "lore." .. id .. ".title", textKeys = { "lore." .. id .. ".text" } }
+    local e = J.lore(id, camp.solved)
+    out[#out + 1] = { id = e.id, titleKey = e.titleKey, textKeys = e.textKeys }
   end
   for _, id in ipairs(camp.theory) do
     out[#out + 1] = { id = "theory." .. id, titleKey = "theory." .. id .. ".title",
@@ -484,6 +506,11 @@ function C.load(data)
   camp.completed = camp.completed or {}
   camp.bases = camp.bases or {}
   camp.lore = camp.lore or {}
+  -- A save from before C6.6 has read the records' conclusion already.
+  if not camp.solved then
+    camp.solved = {}
+    for _, id in ipairs(camp.lore) do if Pz.forLore(id) then camp.solved[id] = true end end
+  end
   camp.theory = camp.theory or {}
   camp.visits = camp.visits or #camp.completed
   camp.startIndex = camp.startIndex or 1

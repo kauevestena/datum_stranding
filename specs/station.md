@@ -67,11 +67,11 @@ The debrief's last line is the Surveyor's own (`report.station.truth`). The next
 
 ## Putting it together
 
-The records give the evidence, and the player draws the conclusion (the owner's choice, 26 December 2026, [Q26](open-questions.md#decided)). **Not built yet** ([C6.6](roadmap.md#campaign-after-the-slice)); as the game stands, the records and the debrief say it outright. The texts here are drafts.
+The records give the evidence, and the player draws the conclusion (the owner's choice, 26 December 2026, [Q26](open-questions.md#decided)). Built in C6.6 ([results](openmw.md#c66-the-records-put-together-26-december-2026)).
 
-**When.** Once the third record is seen, the HUD says once: *Three records. They belong together.* / *Três registros. Eles se completam.* From then on the journal's **What I saw** offers it under the three records: *Space: put them together* / *Espaço: juntar as peças*. It opens in the field, in the basement and in every later mission, until it is done.
+**When.** Once the third record is seen, the HUD says once: *Three records. They belong together.* / *Três registros. Eles se completam.* From then on the journal offers it under each of the three records, and once the mission is over under the lore entry “The station's records”: *Space: put them together* / *Espaço: juntar as peças*. It opens in the field, in the basement and in every later mission, until it is done.
 
-**The window.** The three records as cards, always in the same mixed order, and three questions under them. Keys 1 to 3 put a card at the next question, Backspace takes the last one back, and Esc closes the window. The game is paused, as with the journal.
+**The window.** The three records as cards, always in the same mixed order, and three questions under them. Keys 1 to 3, or a click on the card, put it at the next question, Backspace takes the last one back, and Esc closes the window. The game is paused, as with the journal.
 
 | Question | Pergunta | Its record |
 | --- | --- | --- |
@@ -97,7 +97,7 @@ The records give the evidence, and the player draws the conclusion (the owner's 
 | The debrief's last line | *Three records on that hill. I have not put them together yet.* / *Três registros naquele morro. Ainda não juntei as peças.* | `report.station.truth`, as now. |
 | The lore entry “The station's records” | What the three records say, and that they belong together. | As now, with the conclusion. Solved later, the entry changes then. |
 
-**The rules.** It is never in the way: no survey action, report, grade or later mission waits for it. No text in missions 8 to 10 may take for granted that the player has solved it. Solving it is knowledge, like a truth: a restore and a load keep it. Nobody in the basement ever learns it.
+**The rules.** It is never in the way: no survey action, report, grade or later mission waits for it. No text in missions 8 to 10 may take for granted that the player has solved it. Solving it is knowledge, like a truth: a restore and a load keep it. Nobody in the basement ever learns it. A save made after mission 7 before C6.6 counts as solved: that player has read the conclusion.
 
 ## Perils
 
@@ -161,4 +161,4 @@ Mission 7 is built in milestone C4 of the [roadmap](roadmap.md#campaign-after-th
 
 - **C4.4 (this spec):** the definition with its two candidates, its species and its records; the `waking` truth kind; the texts in both languages; and the domain tests (`tests/station_spec.lua`): the golden, reduction and base-choice cases, a complete run from each mark with all three records seen, the records' placement, the patrols within a cell of the refuge, and MS10. Mission 7 is listed in `Campaign.MISSIONS` with `built = false` and its lore entry STATION_RECORDS.
 - **C4.5:** the station's ground, props and map in the engine (C4.5a, [results](openmw.md#c45a-the-monitor-station-18-december-2026)); mission 7 joining the campaign after the orchard and the probes for MS01 to MS09 (C4.5b, [results](openmw.md#c45b-up-to-the-station-18-december-2026)). `tools/omw_probe.sh --station B71|B72 [--level medium]` runs MS03 to MS08, and the campaign probe MS01, MS02 and MS09.
-- **C6.6 (next, after [C6.5](roadmap.md#campaign-after-the-slice)):** [putting it together](#putting-it-together): the texts without their conclusions, the order and its hints in the domain, the window in the journal, and the probes for MS11 and MS12.
+- **C6.6:** [putting it together](#putting-it-together): the texts without their conclusions, the order and its hints (`domain/puzzle.lua`), the window in the journal, and the probes for MS11 and MS12 ([results](openmw.md#c66-the-records-put-together-26-december-2026)). `--station B71` puts the records together, `--station B72` and the campaign leave them, and the campaign does it in the basement.

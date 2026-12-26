@@ -841,6 +841,14 @@ function M.command(state, def, cmd, ctx)
     local ok, reason = Ou.close(def, state.outsider, cmd.action == "TALK_ENDED", events)
     return { ok = ok, reason = reason, ignored = not ok or nil, events = events }
 
+  elseif cmd.action == "SOLVE" then
+    -- The journal: a truth mission's records put in order (domain/puzzle.lua).
+    -- Knowledge: the report already filed learns it too.
+    if not state.truths then return { ok = false, reason = "NOT_OFFERED", ignored = true, events = events } end
+    local ok, reason = Tr.solve(def, state.truths, cmd.order, events)
+    if ok and state.report and state.report.truths then state.report.truths.solved = true end
+    return { ok = ok, reason = reason, ignored = not ok or nil, events = events }
+
   elseif cmd.action == "DISARM" then
     if ctx.incapacitated then return { ok = false, reason = "INCAPACITATED", events = events } end
     local id = disarmTarget(state, def, X)

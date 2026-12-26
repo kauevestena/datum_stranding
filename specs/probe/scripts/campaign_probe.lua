@@ -78,6 +78,7 @@ local station = require('domain.fixtures.station_07')
 local boundary = require('domain.fixtures.boundary_08')
 local breach = require('domain.fixtures.breach_09')
 local Campaign = require('domain.campaign')
+local Records = require('scripts.records')
 
 local t = 0
 local steps, current, stepStart = {}, 0, 0
@@ -611,7 +612,20 @@ local function loadSteps()
         tostring(c.delivered)))
     check('home-7-lore', has(jv.entries, 'lore.STATION_RECORDS') and has(jv.entries, 'lore.OUTSIDERS')
       and keepsCampaign(jv.entries), 'entries=' .. table.concat(jv.entries, ','))
+    -- MS12: the records left undone: neither the report nor the lore says it.
+    local d, said = debriefs['report.station.title'], {}
+    for _, k in ipairs(d and d.keys or {}) do said[k] = true end
+    check('station-open', said['report.station.open'] and not said['report.station.truth']
+      and not (c.solved or {}).STATION_RECORDS and Records.has(jv.offered, 'lore.STATION_RECORDS'),
+      ('open=%s truth=%s offered=%s'):format(tostring(said['report.station.open']), tostring(said['report.station.truth']),
+        table.concat(jv.offered, ',')))
     shot('home-7')
+  end)
+  -- MS12: put together in the basement; the lore entry says what they mean.
+  add(1.5, function() Records.start('lore.STATION_RECORDS', 'lore.STATION_RECORDS.solved', 'home-records', true) end, function() ask('home-records') end)
+  add(1.5, nil, function()
+    check('home-records', Records.done and #Records.fails == 0 and (camp().solved or {}).STATION_RECORDS == true,
+      table.concat(Records.fails, ' '))
   end)
   -- BD02: the register's window compares the old boundary's two marks.
   add(3.0, function() pickBase = nil choiceSeen = nil use('register') end, function()
@@ -781,7 +795,7 @@ end
 local function onFrame()
   -- C5.9: the campaign's end probe drives the run when it is loaded.
   if interfaces.DatumCampaignEnd then return end
-  if playCheck() then return end
+  if playCheck() or Records.frame() then return end
   -- C6.5: Dalva's talk, read to its end (Kauê's account is campaign_end.lua's).
   local TV = interfaces.DatumTalk and interfaces.DatumTalk.view()
   if TV and TV.open then

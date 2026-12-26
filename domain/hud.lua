@@ -116,6 +116,8 @@ function H.eventMessage(e)
   if e.type == "DRIVE_TAKEN" then return "story." .. e.story .. ".drive", {} end
   -- A truth site seen (domain/truths.lua), in the Surveyor's words.
   if e.type == "TRUTH_SEEN" then return "story.truth." .. e.siteId .. ".seen", {} end
+  -- Every record of a truth mission seen: they can be put together (domain/puzzle.lua).
+  if e.type == "PUZZLE_READY" then return "story.puzzle." .. e.truth .. ".ready", {} end
   -- The outsider of mission 6 (domain/outsider.lua).
   if OUTSIDER_EVENTS[e.type] then return "story.outsider." .. e.outsiderId .. "." .. OUTSIDER_EVENTS[e.type], {} end
   -- The breach's rescue (domain/rescue.lua).

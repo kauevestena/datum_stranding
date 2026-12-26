@@ -244,9 +244,11 @@ local function sendJournal(player)
   -- C4.3b: a truth mission's sites seen so far (domain/truths.lua).
   local seen = state.truths and Tr.seenIds(def, state.truths) or nil
   local sig = table.concat(ids, ',') .. (watched and ';watched' or '') .. (seen and (';' .. table.concat(seen, ',')) or '')
+    .. (state.truths and state.truths.solved and ';solved' or '')
   if sig == journalSent then return end
   journalSent = sig
-  player:sendEvent('DatumJournal', { clues = ids, story = state.story and { watched = watched } or nil, truths = seen })
+  player:sendEvent('DatumJournal', { clues = ids, story = state.story and { watched = watched } or nil, truths = seen,
+    solved = state.truths and state.truths.solved == true })
 end
 
 -- What the pack status and the map need (M3.3, domain/plan.lua), sent when it
@@ -613,7 +615,7 @@ function command(e)
   if not player or not state then return end
   commandId = commandId + 1
   local result = M.command(state, def,
-    { missionId = state.missionId, epoch = state.epoch, id = commandId, action = e.action, targetId = e.targetId,
+    { missionId = state.missionId, epoch = state.epoch, id = commandId, action = e.action, targetId = e.targetId, order = e.order,
       at = e.at, t = e.t },
     { X = V.enuOf(player, def), weaponDrawn = weaponDrawn(player), running = isRunning(player), dodging = dodging,
       breach = breachPositions(), kaue = kaueAt(), pursued = state.outsider ~= nil and pursued() })
@@ -824,6 +826,15 @@ return {
       local du = state.duel
       print(('DATUM_DIVIDE hit tool=%s ok=%s strikes=%d broken=%s wounds=%s down=%s'):format(tostring(e.tool),
         tostring(result and result.ok), du.strikes, tostring(du.broken), tostring(du.wounds), tostring(du.down)))
+    end,
+    -- C6.6: the journal's records put in the right order (scripts/datum/journal.lua),
+    -- those of this mission; the campaign hears it too (scripts/datum/campaign.lua).
+    DatumPuzzleSolved = function(e)
+      if not (state and state.missionId == e.missionId) then return end
+      local result = command({ action = 'SOLVE', order = e.order })
+      print(('DATUM_MISSION solved ok=%s reason=%s'):format(tostring(result and result.ok), tostring(result and result.reason)))
+      -- At once: the journal pauses the game, and with it the update.
+      sendJournal(world.players[1])
     end,
     -- The talk window closed (scripts/datum/talk.lua). C6.5: the outsider's,
     -- after its last page or left before. C5.8c: the account's: Kauê dies

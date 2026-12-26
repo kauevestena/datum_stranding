@@ -437,6 +437,24 @@ function V.validate(def)
     end
   end
 
+  -- Its puzzle (domain/puzzle.lua): the cards and the right order, each the
+  -- section's sites once, the cards not already in order.
+  local pz = type(def.truths) == "table" and def.truths.puzzle
+  if pz then
+    local function isEverySite(list)
+      local want, n = {}, 0
+      for _, s in ipairs(def.truths.sites or {}) do want[s.id] = true n = n + 1 end
+      for _, id in ipairs(type(list) == "table" and list or {}) do
+        if not want[id] then return false end
+        want[id], n = nil, n - 1
+      end
+      return n == 0
+    end
+    need(isEverySite(pz.cards), "truths.puzzle.cards: every site once")
+    need(isEverySite(pz.order), "truths.puzzle.order: every site once")
+    need(table.concat(pz.cards or {}, ",") ~= table.concat(pz.order or {}, ","), "truths.puzzle.cards: already in order")
+  end
+
   -- The truths of a truth mission (specs/orchard.md, missions 6 to 8): sites
   -- the Surveyor sees on the job. Each lies within its sight radius of a
   -- survey mark, so measuring every mark always shows it, and clear of the

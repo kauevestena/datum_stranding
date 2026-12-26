@@ -141,7 +141,9 @@ function D.view(report, def, gender, texts, echoKey)
   end
   -- A truth mission's, once every truth site has been seen (domain/truths.lua).
   if texts.truthKey and report.truths and report.truths.all then
-    add(right, texts.truthKey, { gender = gender or report.protagonist or "other" })
+    -- With a puzzle, what it means only once the player has worked it out.
+    local open = report.truths.puzzle and not report.truths.solved
+    add(right, open and texts.truthOpenKey or texts.truthKey, { gender = gender or report.protagonist or "other" })
     own = true
   end
   -- The outsider's, once her talk was finished (domain/outsider.lua).
