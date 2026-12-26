@@ -2,7 +2,7 @@
 
 The fifth mission of the [ten-mission campaign](world-and-story.md#campaign) and its midpoint: the first [story mission](world-and-story.md#canon-writers-only). The White Dovers send the Surveyor to mark out a fence line for their watchpost on the grass ridge at the edge of their land. The post's crew of five was to meet the Surveyor there. The crew is dead, shot, and one of them carries a flash drive whose video shows the bodies of people the White Dovers killed, and then Kauê. On the ridge's east end a spoofer planted on the fence line counterfeits the satellites: the mission teaches the solution check and the pack's anti-spoofing filter, as a tutorial, before the finale asks for them again ([the planted spoofer](#the-planted-spoofer); the owner's decision, 21 December 2026, [Q33](open-questions.md#decided)).
 
-The definition is [specs/fixtures/watchpost-05.json](fixtures/watchpost-05.json). It uses the same schema and rules as [Relay Valley](field-mission.md) and [the old quarry](quarry.md), plus the story stages and the extra checkpoints described here. Its numbers are prototype defaults. "The silent watchpost" / "O posto silencioso" is a working name, as is the place itself ([Q22](open-questions.md#pending)).
+The definition is [specs/fixtures/watchpost-05.json](fixtures/watchpost-05.json). It uses the same schema and rules as [Relay Valley](field-mission.md) and [the old quarry](quarry.md), plus the story stages and the extra checkpoints described here. Its numbers are prototype defaults. "The silent watchpost" / "O posto silencioso" is a working name, as is the place itself ([Q22](open-questions.md#decided)).
 
 ## What it reveals
 
@@ -19,7 +19,7 @@ It does not reveal who shot the crew, who planted the spoofer, where the recordi
 
 The watchpost is an east-north-up frame (`watchpost-enu`) centred on B51, the post's benchmark at the foot of the ridge. A sunlit clearing round it is the refuge: full sunlight within 18 m of B51, penumbra to 22 m. North-east of it the ground climbs to a grass ridge about 9 m higher, crowned with scrub. The watchpost hut stands just over the ridge's crest, out of sight from B51. The rest of the ground is at sun level 5 in the late afternoon's overcast.
 
-This mission offers one base mark, the watchpost's own: there is no choice of base ([Q22](open-questions.md#pending)).
+This mission offers one base mark, the watchpost's own: there is no choice of base ([Q22](open-questions.md#decided)).
 
 | Place | Position (m, E N U) | Cover | From B51 |
 | --- | --- | --- | --- |
@@ -93,7 +93,7 @@ Before the filter locks, the spoofer is hidden in the scrub: it has no map mark,
 
 **Knockouts and loads.** A knockout before the filter locks restores the checkpoint without the spoof: it starts again the next time the Surveyor comes within reach, and the SPOOFING panel does not open again. Once locked, the filter is part of the pack, like the story's knowledge: no restore takes it back, nor the spoofer found. A save and a load keep the spoof, its offset and the time left.
 
-**By level.** The spoof is the same on every level: it drifts 0.8 m/s up to 20 m, its hint after 3 s, the check after 2 s standing still, a sweep of 3.0 s and 1.0 s before a retry. The true peak's band is wider than the divide's, as a tutorial's should be: 30 % of the sweep on Easy, 24 % on Medium, 18 % on Hard and 14 % on Survival. These are prototype defaults ([Q31](open-questions.md#pending)). The check pauses the game, so no creature reaches the Surveyor while it is open; between the spoof and the check, the level's creatures are as anywhere on the ridge.
+**By level.** The spoof is the same on every level: it drifts 0.8 m/s up to 20 m, its hint after 3 s, the check after 2 s standing still, a sweep of 3.0 s and 1.0 s before a retry. The true peak's band is wider than the divide's, as a tutorial's should be: 30 % of the sweep on Easy, 24 % on Medium, 18 % on Hard and 14 % on Survival. The owner keeps these values for the first playtests ([Q31](open-questions.md#decided)). The check pauses the game, so no creature reaches the Surveyor while it is open; between the spoof and the check, the level's creatures are as anywhere on the ridge.
 
 ### The rules for the domain
 

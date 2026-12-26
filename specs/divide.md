@@ -166,7 +166,7 @@ Their sources are real ones (EUSPA on Galileo OSNMA; Humphreys and others, *Asse
 | Hard | 5 | 100 | 30 | 0.9 s · 1.6 s | 10 % |
 | Survival | 6 | 100 | 34 | 0.8 s · 1.4 s | 8 % |
 
-The spoof and the jam are otherwise the same on every level: the spoof drifts 1.0 m/s up to 35 m, its hint after 4 s, the check after 2 s standing still, a sweep of 2.5 s with 1.0 s before a retry, the jam's lesson over 3 s and Kauê 2 s after its panel closes. These are prototype defaults ([Q31](open-questions.md#pending)).
+The spoof and the jam are otherwise the same on every level: the spoof drifts 1.0 m/s up to 35 m, its hint after 4 s, the check after 2 s standing still, a sweep of 2.5 s with 1.0 s before a retry, the jam's lesson over 3 s and Kauê 2 s after its panel closes. The owner keeps these values for the first playtests ([Q31](open-questions.md#decided)).
 
 The pistol's six rounds do 25 each and the facão 12.5 a strike, as everywhere: on Medium three rounds, or six strikes, after the shield. No bash brings the Surveyor down alone; three in a row on Survival do.
 
