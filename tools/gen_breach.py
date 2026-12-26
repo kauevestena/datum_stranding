@@ -71,7 +71,7 @@ CONTOUR_M = 0.5
 YARD_LAMPS = 8             # the hall's lamp posts round the yard's edge
 
 # The quarter's own lights: the fence's Carbolife glow and a lamp in each
-# household's window (which goes out when the household is lost, C5.4).
+# house's window. They are all on one line, and go out with it (C6.8).
 GLOW_LIGHT = "ds_br_glow"
 GLOW_RADIUS_M, GLOW_RGB = 7.0, (206, 236, 168)
 WINDOW_LIGHT = "ds_br_window"
@@ -82,13 +82,35 @@ LAMP_RADIUS_M, LAMP_RGB, LAMP_HEIGHT_M = 9.0, (226, 240, 190), 3.2
 # The quarter's own statics (their meshes are built here). The pear row's
 # trees are the orchard's (ds_fruit_tree, tools/gen_orchard.py defines it).
 STATICS = ("ds_br_hall", "ds_br_house", "ds_br_fence", "ds_br_fallen", "ds_br_chalk", "ds_br_bridge",
-           "ds_br_lamppost", "ds_br_cart")
+           "ds_br_lamppost", "ds_br_cart", "ds_br_beacon", "ds_br_ammo", "ds_br_kit",
+           "ds_br_lantern")
 
-# C5.4: what the rescue switches on and off (scripts/datum/breach.lua). The
+# C6.8: the attack's own (specs/breach.md#the-attack). The yard's great lamp
+# goes out with the line, so it has a record of its own; the beacon shows a
+# small red light while it charges, a green one once charged and, lit, a white
+# one over the whole quarter. Blood, sheets and the wounds are placed by
+# scripts/datum/attack.lua, never here.
+YARD_LIGHT = "ds_br_yard_light"
+YARD_RADIUS_M, YARD_RGB = 34.0, (255, 236, 196)   # as every refuge's
+BEACON_LIGHTS = (("ds_br_beacon_red", 12.0, (255, 60, 34)), ("ds_br_beacon_green", 16.0, (90, 255, 120)),
+                 ("ds_br_beacon_white", 90.0, (255, 250, 232)))
+BEACON_LAMP_M = {"ds_br_beacon_red": 2.0, "ds_br_beacon_green": 2.0, "ds_br_beacon_white": 6.6}   # over the ground
+BEACON_LAMP_SIDE_M = -0.7      # the small ones, west of the mast: towards the hall
+# Oil lanterns on posts by the lane and the outer houses. They are not on the
+# line and burn through the attack, so that it can be seen; their light is
+# ordinary and stops no creature.
+LANTERN_LIGHT = "ds_br_lantern_light"
+LANTERN_RADIUS_M, LANTERN_RGB, LANTERN_HEIGHT_M = 19.0, (255, 164, 88), 2.05
+LANTERNS_EN = ((17.0, 4.0), (34.0, -3.5), (52.0, 5.0), (70.0, -2.5), (87.0, 8.0), (103.0, 0.5), (118.0, 11.5),
+               (132.0, 3.5), (112.0, -14.0), (108.0, 27.0))
+PLACED_LATER = ("ds_br_blood", "ds_br_sheet")
+OWN_MATERIALS = ("blood", "sheet", "blanket")
+
+# C5.4: what the attack switches on and off (scripts/datum/breach.lua). The
 # gap's own bays and glow, standing until the fence falls, under records of
 # their own so the script can tell them from the rest of the fence; the
 # fallen and chalked posts, there from the fall; and the guards' cart and
-# two lamps at the gap, from the rescue's end.
+# two lamps at the gap, from the attack's end.
 GAP_FENCE = "ds_br_gap_fence"       # the fence bay's mesh
 GAP_GLOW = "ds_br_gap_glow"         # the glow's light
 GUARD_LAMP = "ds_br_guard_lamp"     # the lamp post's mesh
@@ -110,9 +132,9 @@ class Breach:
         # The pads kept level: the marks, the doors, the post and where the
         # Surveyor starts. The rest (spawn and retreat nodes, the bridge's
         # ends, the tracks' vertices) follow the rise.
-        rs = fx["rescue"]
+        rs = fx["attack"]
         self.level = {"spawn", "checkpointSpawn", fx["base"]["id"], "fallenPost"} | \
-            {p["id"] for p in fx["points"]} | {h["id"] for h in rs["households"]}
+            {p["id"] for p in fx["points"]} | {h["id"] for h in rs["houses"]} | {b["id"] for b in rs["boxes"]} | {"beacon"}
         self._residual_base = {(pe, pn): self._hill(pe, pn) for _, pe, pn, _, _ in self.pads}
         self.lines = self._lines()
         self.heights = self._heights()
@@ -280,7 +302,7 @@ class Breach:
         return self.fx["layout"]["fenceEN"][0][0]
 
     def in_gap(self, n, margin=0.0):
-        ends = self.fx["rescue"]["breachEndsEN"]
+        ends = self.fx["attack"]["breachEndsEN"]
         lo, hi = min(ends[0][1], ends[1][1]), max(ends[0][1], ends[1][1])
         return lo - margin < n < hi + margin
 
@@ -336,10 +358,10 @@ class Breach:
         return [e, n, self.ground_m(e, n)]
 
     def houses(self):
-        """Each household's house: (id, east, north, yaw), its door (local +Y)
-        on the household's doorM, facing the lane's nearest point."""
+        """Each house: (id, east, north, yaw), its door (local +Y)
+        on its doorM, facing the lane's nearest point."""
         out = []
-        for h in self.fx["rescue"]["households"]:
+        for h in self.fx["attack"]["houses"]:
             d = h["doorM"]
             best = None
             for a, b in self.lines:
@@ -413,7 +435,7 @@ class Breach:
         """(object id, (east, north, up), yaw degrees, scale) for every placed object."""
         fx = self.fx
         lay = fx["layout"]
-        rs = fx["rescue"]
+        rs = fx["attack"]
         centre = fx["clearing"]["centerM"]
         out = [("ds_benchmark", fx["base"]["markM"], 0.0, 1.0)]
         out += [("ds_mark", p["markM"], 0.0, 1.0) for p in fx["points"]]
@@ -442,7 +464,7 @@ class Breach:
         for e, n in self.gap_bays():
             out.append((GAP_FENCE, self._on_ground(e, n), 0.0, 1.0))
         out.append((GAP_GLOW, [ge - 0.3, gn, self.ground_m(ge - 0.3, gn) + GLOW_HEIGHT_M], 0.0, 1.0))
-        # The guards' lamps and cart, from the rescue's end (C5.4).
+        # The guards' lamps and cart, from the attack's end (C5.4).
         for de, dn in GUARD_LAMPS_EN:
             e, n = ge + de, gn + dn
             out.append((GUARD_LAMP, self._on_ground(e, n), 0.0, 1.0))
@@ -455,6 +477,22 @@ class Breach:
         a, b = rs["bridgeM"]
         mid = [(a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0, (a[2] + b[2]) / 2.0]
         out.append(("ds_br_bridge", mid, _bearing(b, a), 1.0))
+        # The beacon on its mast with its three lights, the ammunition boxes
+        # and the first-aid kits on three of them (C6.8).
+        b = rs["beacon"]["positionM"]
+        out.append(("ds_br_beacon", self._on_ground(b[0], b[1]), 0.0, 1.0))
+        for rid, _, _ in BEACON_LIGHTS:
+            side = 0.0 if rid == "ds_br_beacon_white" else BEACON_LAMP_SIDE_M
+            out.append((rid, [b[0] + side, b[1], self.ground_m(b[0], b[1]) + BEACON_LAMP_M[rid]], 0.0, 1.0))
+        for k, x in enumerate(rs["boxes"]):
+            q = x["positionM"]
+            yaw = round(hash01(k, 141, SEED) * 60.0 - 30.0, 1)
+            out.append(("ds_br_ammo", self._on_ground(q[0], q[1]), yaw, 1.0))
+            if x.get("kit"):
+                out.append(("ds_br_kit", self._on_ground(q[0], q[1]), yaw, 1.0))
+        for e, n in LANTERNS_EN:
+            out.append(("ds_br_lantern", self._on_ground(e, n), 0.0 if n > 0 else 180.0, 1.0))
+            out.append((LANTERN_LIGHT, [e, n, self.ground_m(e, n) + LANTERN_HEIGHT_M], 0.0, 1.0))
         for e, n, yaw, scale in self.pear_trees():
             out.append(("ds_fruit_tree", [e, n, self.ground_m(e, n) - 0.1], yaw, scale))
         out += self._scatter()
@@ -500,7 +538,7 @@ class Breach:
                 return True
         if self.on_road(e, n, 4.0):
             return True
-        a, b = self.fx["rescue"]["bridgeM"]
+        a, b = self.fx["attack"]["bridgeM"]
         far = self.fx["layout"]["spawnNodesM"] + self.fx["layout"]["retreatNodesM"]
         for p in far:
             if _seg_param(e, n, a, p)[0] < margin + 2.0:
@@ -510,7 +548,7 @@ class Breach:
     def cell_refs(self, refnum0, light_id, light_height_m):
         refs = {}
         c = self.fx["clearing"]["centerM"]
-        places = self.placements() + [(light_id, (c[0], c[1], c[2] + light_height_m), 0.0, 1.0)]
+        places = self.placements() + [(YARD_LIGHT, (c[0], c[1], c[2] + light_height_m), 0.0, 1.0)]
         for k, (pid, (e, n, z), yaw, scale) in enumerate(places):
             x = self.origin[0] + e * self.u
             y = self.origin[1] + n * self.u
@@ -520,9 +558,13 @@ class Breach:
         return refs, len(places)
 
     def records(self, textures, refnum0, light_id, light_height_m):
-        """The quarter's statics and lights, the region, cells and land records,
+        """light_id is the other missions' great lamp; this yard's is its own.
+        The quarter's statics and lights, the region, cells and land records,
         and the number of references used."""
-        recs = [esm3.stat(sid, model_path(sid)) for sid in STATICS]
+        recs = [esm3.stat(sid, model_path(sid)) for sid in STATICS + PLACED_LATER]
+        recs += [esm3.ligh(rid, int(radius * self.u), rgb) for rid, radius, rgb in BEACON_LIGHTS]
+        recs.append(esm3.ligh(YARD_LIGHT, int(YARD_RADIUS_M * self.u), YARD_RGB))
+        recs.append(esm3.ligh(LANTERN_LIGHT, int(LANTERN_RADIUS_M * self.u), LANTERN_RGB))
         recs.append(esm3.stat(GAP_FENCE, model_path("ds_br_fence")))
         recs.append(esm3.stat(GUARD_LAMP, model_path("ds_br_lamppost")))
         recs.append(esm3.ligh(GLOW_LIGHT, int(GLOW_RADIUS_M * self.u), GLOW_RGB))
@@ -544,7 +586,7 @@ class Breach:
         """Shaded relief over the map bounds, north up: the path and the lane,
         the hall and the houses, the fence with its gap, the ravine and the bridge."""
         lay = self.fx["layout"]
-        rs = self.fx["rescue"]
+        rs = self.fx["attack"]
         (e0, n0), (e1, n1) = lay["mapBoundsEN"]
         w, h = round((e1 - e0) * MAP_PX_PER_M), round((n1 - n0) * MAP_PX_PER_M)
         step = 1.0 / MAP_PX_PER_M
@@ -552,7 +594,7 @@ class Breach:
                 for py in range(h + 1)]
         light = (-0.5, 0.5, 0.707)
         buildings = [((e, n), 2.6) for _, e, n, _ in self.houses()] + [((lay["hallM"][0], lay["hallM"][1]), 5.0)]
-        doors = [h["doorM"] for h in rs["households"]]
+        doors = [h["doorM"] for h in rs["houses"]]
         fe = self.fence_e()
         (fn_lo, fn_hi) = sorted((lay["fenceEN"][0][1], lay["fenceEN"][1][1]))
         a, b = rs["bridgeM"]
@@ -595,10 +637,10 @@ class Breach:
         """The steepest ground on the path, the lane and the creatures' way in
         (rise over run), for the report."""
         worst, where = 0.0, "-"
-        rs = self.fx["rescue"]
+        rs = self.fx["attack"]
         legs = [("path in", self.fx["layout"]["pathM"]), ("lane", self.fx["layout"]["laneM"])]
         gap = [(rs["breachEndsEN"][0][0] - 1.0, (rs["breachEndsEN"][0][1] + rs["breachEndsEN"][1][1]) / 2.0)]
-        for h in rs["households"]:
+        for h in rs["houses"]:
             legs.append((f"way to {h['id']}", [rs["bridgeM"][1], gap[0], h["doorM"]]))
         for name, nodes in legs:
             for a, b in zip(nodes, nodes[1:]):
@@ -615,10 +657,10 @@ class Breach:
         return worst, where
 
     def doors_inside(self):
-        """True when every household's door stands inside the fence, on dry
+        """True when every house's door stands inside the fence, on dry
         ground west of the ravine, out of the pear row, as the spec has them."""
         fe = self.fence_e()
-        for h in self.fx["rescue"]["households"]:
+        for h in self.fx["attack"]["houses"]:
             e, n = h["doorM"][0], h["doorM"][1]
             if e >= fe - 2.0 or self.in_cover(e, n) or self.ravine_depth(e, n) > 0.0:
                 return False
@@ -631,7 +673,7 @@ class Breach:
         count = {}
         for p in places:
             count[p[0]] = count.get(p[0], 0) + 1
-        a, b = self.fx["rescue"]["bridgeM"]
+        a, b = self.fx["attack"]["bridgeM"]
         return (f"breach: seed {SEED}, {GRID}x{GRID} vertices, cells x {CELLS_X[0]}..{CELLS_X[-1]} "
                 f"y {CELLS_Y[0]}..{CELLS_Y[-1]}, height range {lo:.1f} .. {hi:.1f} m, "
                 f"steepest walk {math.degrees(math.atan(worst)):.0f} deg on {where}, "
@@ -644,11 +686,13 @@ class Breach:
 def anchors(fx):
     """Named pads (id, east, north, height, radius): every position the mission uses."""
     lay = fx["layout"]
-    rs = fx["rescue"]
+    rs = fx["attack"]
     out = [("spawn", fx["spawnM"], 3.0), ("checkpointSpawn", fx["checkpointSpawnM"], 3.0)]
     out += [(fx["base"]["id"], fx["base"]["markM"], 4.0)]
     out += [(p["id"], p["markM"], 3.5) for p in fx["points"]]
-    out += [(h["id"], h["doorM"], 2.0) for h in rs["households"]]
+    out += [(h["id"], h["doorM"], 2.0) for h in rs["houses"]]
+    out += [(b["id"], b["positionM"], 1.0) for b in rs["boxes"]]
+    out += [("beacon", rs["beacon"]["positionM"], 1.5)]
     out += [("fallenPost", rs["fallenPostM"], 1.5)]
     out += [(f"bridge{k + 1}", p, 1.0) for k, p in enumerate(rs["bridgeM"])]
     out += [(f"spawnNode{k + 1}", node, 3.0) for k, node in enumerate(lay["spawnNodesM"])]
@@ -676,11 +720,17 @@ def hall():
         m.box("rust", (-w - 0.4, 0.0, -0.08), (w + 0.4, d + 0.6, 0.06),
               mk.Transform(at=(0.0, 0.0, h + 1.5), yaw=90.0 * (1 - s), tilt=-25.0), tile=1.6)
     m.box("paper", (-0.4, -d - 0.2, 2.75), (0.4, -d - 0.05, 3.05), collide=False)            # the lamp over the door
+    # Blankets hung across the doorway against the light (C6.8): people run
+    # in between them and are out of sight.
+    for k in range(8):
+        x = -1.6 + 0.4 * k
+        y = -d + 0.34 + 0.07 * (k % 2)
+        m.box("blanket", (x - 0.02, y, 0.16), (x + 0.42, y + 0.02, 2.62), tile=0.9, collide=False)
     return m
 
 
 def house():
-    """A household's cottage, 6 m by 5 m, its door in local +Y and a lit
+    """A family's cottage, 6 m by 5 m, its door in local +Y and a lit
     window beside it, a roof of corrugated iron."""
     m = mk.Mesh()
     w, d, h = 3.0, HOUSE_DEPTH_M / 2.0, 2.6
@@ -775,8 +825,20 @@ def lamppost():
     return m
 
 
+def lantern():
+    """An oil lantern hung from the arm of a low post, over the lane's side."""
+    m = mk.Mesh()
+    m.box("deadwood", (-0.05, -0.05, -0.3), (0.05, 0.05, 2.5), tile=0.6)
+    m.box("deadwood", (-0.04, -0.62, 2.36), (0.04, 0.05, 2.44), tile=0.6, collide=False)
+    m.box("rust", (-0.01, -0.56, 2.26), (0.01, -0.54, 2.36), collide=False)
+    m.box("rust", (-0.1, -0.65, 2.2), (0.1, -0.45, 2.26), collide=False)
+    m.box("paper", (-0.075, -0.625, 1.96), (0.075, -0.475, 2.2), collide=False)
+    m.box("rust", (-0.1, -0.65, 1.9), (0.1, -0.45, 1.96), collide=False)
+    return m
+
+
 def cart():
-    """The guards' handcart, dragged up to the gap at the rescue's end: a
+    """The guards' handcart, dragged up to the gap at the attack's end: a
     plank bed on two wheels, its shafts on the ground, posts and wire on it.
     It blocks nothing: its only collision is a small box underground (a mesh
     with no collision node collides with its whole shape)."""
@@ -796,8 +858,164 @@ def cart():
     return m
 
 
+def beacon():
+    """The emergency beacon: a mast 7 m high with a caged lamp on top, its
+    battery cabinet at the foot with the lever and the two small lamps (red
+    while it charges, green once charged) on its west face, towards the hall."""
+    m = mk.Mesh()
+    m.cylinder("concrete", 0.5, -0.3, 0.15, segments=10, tile=0.8)
+    m.cylinder("rust", 0.09, 0.15, 6.2, segments=8, radius_top=0.07, tile=1.5)
+    for k in range(3):                                                                       # guys
+        yaw = 120.0 * k + 30.0
+        m.box("rust", (-0.01, 0.0, 0.0), (0.01, 0.02, 4.9), mk.Transform(at=(1.55 * mk.dsin(yaw * mk.PI / 180.0),
+              1.55 * mk.dcos(yaw * mk.PI / 180.0), 0.0), yaw=yaw, tilt=18.0), collide=False)
+    m.box("wood", (-0.42, -0.42, 6.2), (0.42, 0.42, 6.26), tile=0.6, collide=False)          # the head
+    m.cylinder("paper", 0.26, 6.26, 6.86, segments=12, collide=False)
+    for k in range(6):
+        a = mk.PI * k / 3.0
+        x, y = 0.33 * mk.dsin(a), 0.33 * mk.dcos(a)
+        m.box("rust", (x - 0.015, y - 0.015, 6.26), (x + 0.015, y + 0.015, 6.9), collide=False)
+    m.cylinder("rust", 0.42, 6.9, 7.0, segments=12, radius_top=0.1, collide=False)
+    m.box("paint", (-0.55, -0.35, 0.15), (-0.1, 0.35, 1.35), tile=0.8)                        # the cabinet
+    m.box("rust", (-0.58, -0.38, 1.35), (-0.07, 0.38, 1.40), collide=False)
+    m.box("brass", (-0.60, -0.03, 0.85), (-0.55, 0.03, 1.2), collide=False)   # the lever
+    m.box("ribbon", (-0.57, 0.14, 1.12), (-0.55, 0.22, 1.20), collide=False)
+    m.box("paper", (-0.57, -0.24, 0.55), (-0.55, 0.24, 0.72), collide=False)                 # its label
+    return m
+
+
+def ammo():
+    """An ammunition box: a painted crate, its lid thrown back, rounds in it."""
+    m = mk.Mesh()
+    w, d, h = 0.38, 0.22, 0.34
+    m.merge_collision_box((-w, -d, 0.0), (w, d, h))
+    m.box("wood", (-w, -d, 0.0), (w, d, 0.04), tile=0.5, collide=False)
+    for y in (-d, d - 0.03):
+        m.box("paint", (-w, y, 0.04), (w, y + 0.03, h), tile=0.5, collide=False)
+    for x in (-w, w - 0.03):
+        m.box("paint", (x, -d, 0.04), (x + 0.03, d, h), tile=0.5, collide=False)
+    m.box("paint", (-w, d, h - 0.02), (w, d + 0.03, h + 0.38), tile=0.5, collide=False)
+    m.box("paper", (-0.2, -d - 0.004, 0.12), (0.2, -d, 0.24), collide=False)                 # its label
+    m.box("wood", (-w + 0.03, -d + 0.03, 0.2), (w - 0.03, d - 0.03, 0.24), tile=0.4, collide=False)
+    for k in range(18):
+        x = -0.31 + 0.077 * (k % 9)
+        y = -0.12 + 0.12 * (k // 9) + 0.03 * hash01(k, 151, SEED)
+        m.cylinder("brass", 0.016, 0.24, 0.30 + 0.02 * hash01(k, 152, SEED), mk.Transform(at=(x, y, 0.0)), segments=6,
+                   radius_top=0.010, collide=False)
+    return m
+
+
+def kit():
+    """A first-aid kit beside an ammunition box: a white case on a stool, its
+    lid open against the box's, bandages rolled in it."""
+    m = mk.Mesh()
+    m.merge_collision_box((0.5, -0.2, 0.0), (0.95, 0.2, 0.62))
+    for x in (0.52, 0.89):
+        for y in (-0.16, 0.12):
+            m.box("deadwood", (x, y, 0.0), (x + 0.04, y + 0.04, 0.42), tile=0.4, collide=False)
+    m.box("wood", (0.5, -0.18, 0.42), (0.95, 0.18, 0.45), tile=0.4, collide=False)
+    m.box("sheet", (0.53, -0.13, 0.45), (0.92, 0.13, 0.60), tile=0.5, collide=False)
+    m.box("sheet", (0.53, 0.13, 0.58), (0.92, 0.16, 0.86), tile=0.5, collide=False)
+    m.box("paint", (0.70, 0.125, 0.66), (0.75, 0.131, 0.80), collide=False)
+    m.box("paint", (0.655, 0.125, 0.705), (0.795, 0.131, 0.755), collide=False)
+    for k in range(4):
+        m.cylinder("sheet", 0.035, 0.0, 0.09, mk.Transform(at=(0.585 + 0.09 * k, -0.02, 0.60)), segments=8, collide=False)
+    return m
+
+
+def _blot(m, mat, cx, cy, r, seed, z=0.012, points=16, uneven=0.45):
+    """A flat, uneven blot facing up."""
+    ring = []
+    for k in range(points):
+        a = 2 * mk.PI * k / points
+        rr = r * (1.0 - uneven * hash01(k, seed, SEED))
+        ring.append((cx + rr * mk.dcos(a), cy + rr * mk.dsin(a), z))
+    pts = [(cx, cy, z + 0.004)] + ring
+    for k in range(points):
+        a, b, c = pts[0], pts[1 + k], pts[1 + (k + 1) % points]
+        m.tri(mat, a, b, c, [(q[0], q[1] + q[2]) for q in (a, b, c)], collide=False)
+
+
+def blood():
+    """A pool on the ground, with what fell round it."""
+    m = mk.Mesh()
+    m.merge_collision_box((-0.05, -0.05, -1.2), (0.05, 0.05, -1.1))
+    _blot(m, "blood", 0.0, 0.0, 0.62, 161)
+    _blot(m, "blood", 0.42, 0.30, 0.36, 162, z=0.010)
+    for k in range(9):
+        a = 2 * mk.PI * hash01(k, 163, SEED)
+        d = 0.7 + 0.6 * hash01(k, 164, SEED)
+        _blot(m, "blood", d * mk.dcos(a), d * mk.dsin(a), 0.05 + 0.07 * hash01(k, 165, SEED), 170 + k, z=0.009, points=8)
+    return m
+
+
+def sheet():
+    """One of the dead under a sheet: a body's length along local +Y, the
+    cloth drawn over the head, the chest and the feet, stained."""
+    m = mk.Mesh()
+    m.merge_collision_box((-0.05, -0.05, -1.2), (0.05, 0.05, -1.1))
+    nx, ny = 10, 22
+
+    def h(u, v):
+        """Height at u across (-1 to 1) and v along (0 feet to 1 head)."""
+        body = 0.11 + 0.10 * _bump(v, 0.60, 0.20) + 0.09 * _bump(v, 0.93, 0.05) + 0.07 * _bump(v, 0.03, 0.05)
+        side = max(0.0, 1.0 - (abs(u) / 0.86) ** 3)
+        fold = 0.012 * hash01(int(v * 40), int(u * 9 + 20), SEED)
+        return 0.012 + body * side + fold
+
+    def at(i, j):
+        u, v = 2.0 * i / nx - 1.0, j / ny
+        wide = 0.40 + 0.03 * hash01(j, 201 + (i == 0), SEED)
+        return (u * wide, (v - 0.5) * 1.95, h(u, v) if 0 < i < nx and 0 < j < ny else 0.006)
+
+    for i in range(nx):
+        for j in range(ny):
+            a, b, c, d = at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)
+            u, v = 2.0 * (i + 0.5) / nx - 1.0, (j + 0.5) / ny
+            red = (u - 0.15) ** 2 / 0.20 + (v - 0.62) ** 2 / 0.012 < 0.75 + 0.5 * hash01(i * 31 + j, 211, SEED)
+            mat = "blood" if red else "sheet"
+            for tri in ((a, b, c), (a, c, d)):
+                m.tri(mat, *tri, [(q[0] * 1.5, q[1] * 1.5) for q in tri], collide=False)
+    return m
+
+
+def _bump(x, at, width):
+    """A hill of height 1 at `at`, from arithmetic alone."""
+    t = (x - at) / width
+    return 1.0 / (1.0 + t * t) ** 2
+
+
+def material_rgb(mat, u, v):
+    """The quarter's own textures: dried blood, linen and a woollen blanket."""
+    s = SEED + 300 + 17 * OWN_MATERIALS.index(mat)
+    base = fbm(u * 6.0, v * 6.0, s, 4, period=6) * 0.5 + 0.5
+    if mat == "blood":
+        return 0.20 + 0.16 * base, 0.016 + 0.02 * base, 0.014 + 0.014 * base
+    weave = 0.5 + 0.5 * (((int(u * 128) + int(v * 128)) % 2) - 0.5)
+    if mat == "sheet":
+        g = 0.52 + 0.14 * base + 0.05 * weave
+        return g, g * 0.97, g * 0.90
+    stripe = 0.6 if int(v * 8) % 4 == 0 else 1.0
+    g = (0.20 + 0.08 * base + 0.06 * weave) * stripe
+    return g * 1.05, g * 0.92, g * 0.80
+
+
+def tex_path(mat):
+    return f"textures/datum/breach_{mat}.png"
+
+
+def textures(png, size=128):
+    out = {}
+    for mat in OWN_MATERIALS:
+        rows = [b"".join(bytes(max(0, min(255, int(c * 255))) for c in material_rgb(mat, px / size, py / size))
+                         for px in range(size)) for py in range(size)]
+        out[tex_path(mat)] = png(size, size, rows)
+    return out
+
+
 MESHES = {"ds_br_hall": hall, "ds_br_house": house, "ds_br_fence": fence, "ds_br_fallen": fallen,
-          "ds_br_chalk": chalk, "ds_br_bridge": bridge, "ds_br_lamppost": lamppost, "ds_br_cart": cart}
+          "ds_br_chalk": chalk, "ds_br_bridge": bridge, "ds_br_lamppost": lamppost, "ds_br_lantern": lantern, "ds_br_cart": cart,
+          "ds_br_beacon": beacon, "ds_br_ammo": ammo, "ds_br_kit": kit, "ds_br_blood": blood, "ds_br_sheet": sheet}
 
 
 def model_path(model_id):
@@ -807,5 +1025,6 @@ def model_path(model_id):
 def meshes(units_per_metre):
     mats = {m: gen_props.tex_path(m) for m in gen_props.MATERIALS}
     mats.update({m: gen_flora.tex_path(m) for m in gen_flora.MATERIALS})
+    mats.update({m: tex_path(m) for m in OWN_MATERIALS})
     return {f"meshes/{model_path(mid)}": mk.collada(build(), mats, units_per_metre, mid, tool="tools/gen_breach.py")
             for mid, build in MESHES.items()}

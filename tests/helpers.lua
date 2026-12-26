@@ -94,6 +94,21 @@ function H.observeThrough(state, def, id, hz)
   return r
 end
 
+-- The breach's attack played through (domain/attack.lua) from the fall: hold
+-- on in the lane until the beacon is charged, light it, and wait for the end.
+function H.surviveAttack(state, def)
+  local B = def.attack.beacon.positionM
+  H.run(state, def, math.max(0, def.attack.surviveSeconds - state.attack.clock) + 0.5, 10, { X = B })
+  assert(state.attack.charged, "the beacon did not charge")
+  local r = M.command(state, def, H.cmd(state, "LIGHT_BEACON"), { X = B })
+  assert(r.ok, tostring(r.reason))
+  for _ = 1, 100 do
+    H.run(state, def, 1, 10, { X = B })
+    if state.attack.ended then return end
+  end
+  error("the attack did not end")
+end
+
 -- Deep equality that ignores metatables (dkjson tags arrays and objects).
 function H.deepEqual(a, b, path)
   path = path or "root"

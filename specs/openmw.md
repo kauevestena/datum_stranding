@@ -1668,6 +1668,32 @@ In mission 8 the Surveyor [cannot go home](boundary.md#the-flea-behind-the-ear) 
 
 Captures: `specs/evidence/c6/oldline.jpg`.
 
+## C6.8 The attack (26 December 2026)
+
+Mission 9's rescue, one door at a time, is now [the attack](breach.md#the-attack): three minutes to survive while people run for the hall, the beacon, and the soldiers.
+
+- **Two simulations, one state.** `domain/attack.lua` moves all forty people and every creature. `scripts/datum/attack.lua` draws those within 86 m of the Surveyor and takes them away beyond 94 m, since the engine moves no actor much farther than 100 m from the player. In each update the domain takes the engine's position for whoever is drawn and walks the rest. A restore, a load or a new mission needs nothing of its own: the figures follow the state in the next frame.
+- **The figures.** Two women, two men, a child and a soldier (`tools/gen_people.py`), with two faces sculpted for them (`tools/gen_people_heads.py`). They run by their own controls, not by the engine's AI packages, and step round what stands in their way. A person killed is given a second figure in the same place, with the wound in its mesh, which falls and stays; the creatures' bodies are kept too, ten at a time.
+- **No refuge.** A creature of the attack sees the quarter without a refuge (`At.darkDef`), and the player's scripts are told that the lamps are out (`DatumDark`): no protection, no healing, no saving by hand.
+- **The end** changes the quarter behind a moment of black (`scripts/datum/fade.lua`): sheets, people kneeling, the soldiers at the gap, the lamps.
+
+Found while building it:
+
+- **The engine crashed in the middle of the attack**, in three of the first six runs, as somebody died in sight. The wound was first worn as an effect (`anim.addVfx`). In 0.51 `Animation::addEffect` puts a new attribute into the render state of the effect's mesh, which every copy on screen shares, and frees the old one while the drawing thread may be using it. One wearer is safe (the rover pack); a dozen dead with the same wound are not. **An effect's mesh must have one wearer at a time.**
+- **Creatures after the Surveyor never let go.** One now turns back to a person nearer to it than they are, unless they stand close or have just hit it.
+- **It was too dark to see.** With the Carbolife out nothing lit the lane. Ten oil lanterns now do, off the line, with ordinary light that stops no creature.
+- **People came out inside their own walls.** Each group formed up around its door, and the back row was indoors. They now form up on the lane's side.
+- **Every figure leaned backwards**, Kauê and Dalva too: in the rig a pitch that swings a hanging limb forwards tips an upward bone back. `gen_kaue_figure.upright` turns the spine, neck and head over, and their meshes are written again.
+
+| Check | How |
+| --- | --- |
+| Rules | `tests/breach_spec.lua`: the caps, who is killed and never a child, the beacon, the boxes, the soldiers, the restores, a load, an old save, the definition's faults. |
+| BR02 to BR08, BR11 to BR13 | `--breach B91` on Medium, Hard and Survival, the last in Portuguese: every row, a load of the charged beacon's autosave in the middle of the attack, no creature in the ravine or through the fence. |
+| BR01, BR09 | The campaign, in both languages. |
+| BR14 | Not measured here: the reference machine's, by the owner. |
+
+Captures: `specs/evidence/c6/attack.jpg`.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

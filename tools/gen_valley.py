@@ -829,7 +829,7 @@ def outputs(fx):
         files[os.path.join(content, rel)] = data
     for rel, data in gen_boundary.meshes(UNITS_PER_METRE).items():
         files[os.path.join(content, rel)] = data
-    for rel, data in gen_breach.meshes(UNITS_PER_METRE).items():
+    for rel, data in {**gen_breach.meshes(UNITS_PER_METRE), **gen_breach.textures(png)}.items():
         files[os.path.join(content, rel)] = data
     for rel, data in gen_divide.meshes(UNITS_PER_METRE).items():
         files[os.path.join(content, rel)] = data

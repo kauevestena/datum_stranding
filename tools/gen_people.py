@@ -8,9 +8,16 @@ wear and what they carry. Dalva (specs/orchard.md#the-outsider): a mended
 cardigan over a pale blouse, a long skirt, a man's rubber boots and an empty
 fruit sack in her left hand.
 
+The people of the lower quarter (specs/breach.md#the-people): four adults on
+two heads, a child hooded in the same scarf, and a White Dover soldier behind
+a helmet, goggles and a scarf, with a rifle. They only ever run, so their walk
+is a run; the adults also kneel, and the soldier's idle is his aim. Each adult has a
+second figure with a wound on the chest, for those the creatures kill.
+
 Animation groups: idle, walkforward, walkback, runforward, talk (on the arms),
-hit1 and death1. The same standard-library arithmetic as every figure, so
-tools/gen_valley.py writes identical files everywhere.
+hit1 and death1; the runners have kneel instead of talk, the soldier shoot.
+The same standard-library arithmetic as every figure, so tools/gen_valley.py
+writes identical files everywhere.
 
 Usage (development aid): python3 tools/gen_people.py SHEET.png
 writes a model sheet of everyone.
@@ -27,23 +34,52 @@ SEED = 10207
 ATLAS = "textures/datum/people_atlas.png"
 ROOT = KF.ROOT
 WALK_MPS, RUN_MPS = 1.2, 3.6
+RUNNER_MPS = 3.2           # the lower quarter's people (attack.people.runMps); the soldiers a little faster
 
 COLOURS = {
     "dark": (22, 16, 14), "leather": (74, 54, 40), "rubber": (40, 44, 42), "sole": (24, 24, 24), "button": (150, 138, 112),
     "sack": (142, 122, 86), "sack_dark": (96, 80, 54), "wool": (92, 84, 78),
     "dalva_skin": (160, 114, 84), "dalva_cardigan": (124, 84, 74), "dalva_patch": (126, 112, 88),
     "dalva_blouse": (170, 160, 138), "dalva_skirt": (74, 68, 82), "dalva_cloth": (92, 108, 128),
+    "man_skin": (150, 108, 82), "woman_skin": (168, 120, 90), "brown_coat": (86, 66, 50), "green_coat": (70, 78, 58),
+    "red_coat": (112, 58, 50), "blue_coat": (62, 74, 92), "child_coat": (134, 104, 66), "shirt": (150, 142, 126),
+    "trousers": (62, 58, 56), "grey_skirt": (84, 78, 76), "mend": (120, 108, 90),
+    "uniform": (74, 78, 74), "vest": (52, 54, 50), "helmet": (86, 90, 86), "glass": (30, 36, 40), "mask": (118, 114, 104),
+    "gun": (38, 38, 40), "dove": (196, 194, 186), "blood": (84, 14, 14),
 }
 MATERIALS = ["dark", "leather", "rubber", "sole", "button", "sack", "sack_dark", "wool",
-             "dalva_skin", "dalva_cardigan", "dalva_patch", "dalva_blouse", "dalva_skirt", "dalva_cloth"]
-CLOTH = {"sack", "sack_dark", "wool", "dalva_cardigan", "dalva_patch", "dalva_blouse", "dalva_skirt", "dalva_cloth"}
+             "dalva_skin", "dalva_cardigan", "dalva_patch", "dalva_blouse", "dalva_skirt", "dalva_cloth",
+             "man_skin", "woman_skin", "brown_coat", "green_coat", "red_coat", "blue_coat", "child_coat", "shirt",
+             "trousers", "grey_skirt", "mend", "uniform", "vest", "helmet", "glass", "mask", "gun", "dove", "blood"]
+CLOTH = {"sack", "sack_dark", "wool", "dalva_cardigan", "dalva_patch", "dalva_blouse", "dalva_skirt", "dalva_cloth",
+         "brown_coat", "green_coat", "red_coat", "blue_coat", "child_coat", "shirt", "trousers", "grey_skirt", "mend",
+         "uniform", "vest", "mask"}
 PALETTE = KF.Palette("people", ATLAS, MATERIALS, COLOURS, CLOTH, SEED, side=8)
 
 # Each person by their record ID.
 PEOPLE = {
     "ds_dalva": dict(name="Dalva", head="dalva", scale=0.90, skin="dalva_skin", coat="dalva_cardigan", patch="dalva_patch",
                      shirt="dalva_blouse", legs="dalva_skirt", skirt=True, boots="rubber", stockings="wool", sack=True),
+    "ds_townsman_a": dict(name="A man", head="townsman", scale=0.99, skin="man_skin", coat="brown_coat", patch="mend", shirt="shirt",
+                          legs="trousers", boots="leather", kind="runner"),
+    "ds_townsman_b": dict(name="A man", head="townsman", scale=0.95, skin="man_skin", coat="green_coat", patch="wool", shirt="wool",
+                          legs="trousers", boots="rubber", kind="runner"),
+    "ds_townswoman_a": dict(name="A woman", head="townswoman", scale=0.92, skin="woman_skin", coat="red_coat", patch="mend", shirt="shirt",
+                            legs="grey_skirt", skirt=True, boots="leather", stockings="wool", kind="runner"),
+    "ds_townswoman_b": dict(name="A woman", head="townswoman", scale=0.95, skin="woman_skin", coat="blue_coat", patch="wool", shirt="shirt",
+                            legs="trousers", boots="rubber", kind="runner"),
+    "ds_child": dict(name="A child", head="townswoman", scale=0.63, head_scale=1.34, skin="woman_skin", coat="child_coat", patch="mend",
+                     shirt="wool", legs="trousers", boots="rubber", kind="runner"),
+    "ds_soldier": dict(name="A soldier", scale=1.02, skin="leather", coat="uniform", patch="vest", shirt="uniform",
+                       legs="uniform", boots="leather", kind="soldier"),
 }
+# Each grown-up of the quarter once a creature has killed them: the same
+# figure with the wound in the mesh. The engine takes a wound worn as an
+# effect (anim.addVfx) only once at a time: it writes to the render state that
+# every copy of an effect's mesh shares, while the copies are being drawn.
+HURT = "_hurt"
+PEOPLE.update({rid + HURT: {**p, "kind": "hurt"} for rid, p in list(PEOPLE.items())
+               if p.get("kind") == "runner" and rid != "ds_child"})
 
 segment, chain, ellipsoid = KF.segment, KF.chain, KF.ellipsoid
 S, C, track, _set, _sides = KF.S, KF.C, KF.track, KF._set, KF._sides
@@ -89,9 +125,19 @@ def body(p):
     for k, (y, z) in enumerate(((0.128, 1.33), (0.139, 1.26), (0.130, 1.19))):
         ellipsoid(m, "button", (0.012, y, z), (0.008, 0.005, 0.008), sub=0, seed=12 + k)
 
-    path = head_path(p["head"])
-    K.part(part("Neck"), "scarf", path)
-    K.part(part("Head"), "head", path)
+    if p.get("kind") == "hurt":
+        wound(m)
+
+    if p.get("head"):
+        path = head_path(p["head"])
+        for bone, name in (("Neck", "scarf"), ("Head", "head")):
+            m = part(bone)
+            K.part(m, name, path)
+            if p.get("head_scale"):
+                grown(m, p["head_scale"])
+    else:
+        soldier_head(part("Neck"), part("Head"))
+        soldier_vest(part("Spine"))
 
     for s, x in _sides():
         sh, el, wr = ((q[0] * x, q[1], q[2]) for q in (KF.SHOULDER, KF.ELBOW, KF.WRIST))
@@ -112,6 +158,8 @@ def body(p):
                                  (wr[0] - 0.024 * x, y, wr[2] - 0.124)], [0.0105, 0.0095, 0.0080], sides=5)
         segment(m, p["skin"], (wr[0] - 0.012 * x, wr[1] + 0.036, wr[2] - 0.025), (wr[0] - 0.028 * x, wr[1] + 0.054, wr[2] - 0.075),
                 0.012, 0.010, sides=5)
+        if s == "R" and p.get("kind") == "soldier":
+            rifle(m, wr)
         if s == "L" and p.get("sack"):
             sack(m, (wr[0] - 0.012, wr[1], wr[2] - 0.110))
 
@@ -135,6 +183,24 @@ def body(p):
         ellipsoid(m, p["boots"], (0.10 * x, -0.015, 0.10), (0.054, 0.062, 0.060), sub=1, seed=21)
         m.box("sole", (0.10 * x - 0.052, -0.080, 0.0), (0.10 * x + 0.052, 0.165, 0.016), collide=False)
     return out
+
+
+def wound(m):
+    """What a creature's strike leaves on a coat, over the front of the chest."""
+    for k in range(10):
+        x = -0.13 + 0.27 * G.hash01(k, 181, SEED)
+        z = 1.06 + 0.32 * G.hash01(k, 182, SEED)
+        r = 0.035 + 0.045 * G.hash01(k, 183, SEED)
+        y = 0.150 - 1.6 * x * x
+        pts = []
+        for j in range(8):
+            a = 2 * mk.PI * j / 8
+            rr = r * (1.0 - 0.4 * G.hash01(j, 190 + k, SEED))
+            pts.append((x + rr * mk.dcos(a), y - 0.4 * abs(rr * mk.dcos(a)), z + 1.25 * rr * mk.dsin(a)))
+        c = (x, y + 0.012, z)
+        for j in range(8):
+            a, b = pts[j], pts[(j + 1) % 8]
+            m.tri("blood", c, b, a, [(q[0] * 2, q[2] * 2) for q in (c, b, a)], collide=False)
 
 
 # The torso's outline: (height, half its width, its depth in front and behind).
@@ -162,6 +228,49 @@ def loft(m, mat, rings, k=1.0, opening=0.0, sides=24):
             a, b, c, d = at(r0, j), at(r0, j + 1), at(r1, j + 1), at(r1, j)
             G._tri(m, mat, a, c, b)
             G._tri(m, mat, a, d, c)
+
+
+def grown(m, k, at=(0.0, 0.0, 1.50)):
+    """A head k times its size about the neck: a child's, on a small body."""
+    for mat, tris in m.groups.items():
+        m.groups[mat] = [(tuple(tuple(at[i] + (q[i] - at[i]) * k for i in range(3)) for q in pts), n, uv) for pts, n, uv in tris]
+
+
+def soldier_head(neck, m):
+    """No face to see: a scarf up over the nose, goggles, a steel helmet with
+    a white dove's mark on its front."""
+    segment(neck, "mask", (0.0, -0.005, 1.46), (0.0, 0.004, 1.60), 0.082, 0.070, sides=14, bulge=0.12)
+    ellipsoid(m, "mask", (0.0, 0.012, 1.655), (0.082, 0.100, 0.085), sub=2, seed=31)
+    ellipsoid(m, "mask", (0.0, 0.088, 1.640), (0.034, 0.030, 0.040), sub=1, seed=32)
+    segment(m, "leather", (-0.088, 0.0, 1.705), (0.088, 0.0, 1.705), 0.018, 0.018, sides=6)
+    for x in (-0.034, 0.034):
+        ellipsoid(m, "vest", (x, 0.090, 1.705), (0.036, 0.022, 0.026), sub=1, seed=33)
+        ellipsoid(m, "glass", (x, 0.101, 1.705), (0.028, 0.018, 0.020), sub=2, seed=34)
+    ellipsoid(m, "helmet", (0.0, -0.012, 1.752), (0.108, 0.128, 0.088), sub=3, seed=35)
+    segment(m, "helmet", (0.0, -0.012, 1.745), (0.0, -0.012, 1.728), 0.112, 0.128, sides=20)
+    ellipsoid(m, "dove", (0.0, 0.112, 1.778), (0.018, 0.010, 0.010), sub=1, seed=36)
+    for x in (-1.0, 1.0):
+        segment(m, "dove", (0.008 * x, 0.114, 1.782), (0.034 * x, 0.104, 1.800), 0.008, 0.003, sides=5)
+
+
+def soldier_vest(m):
+    """A padded vest over the jacket, pouches across it."""
+    loft(m, "vest", TORSO[1:6], 1.10)
+    for x in (-0.085, 0.0, 0.085):
+        m.box("vest", (x - 0.034, 0.142, 1.10), (x + 0.034, 0.178, 1.20), collide=False)
+    m.box("dove", (-0.115, 0.148, 1.305), (-0.060, 0.160, 1.335), collide=False)
+
+
+def rifle(m, wr):
+    """A rifle in the right hand, its barrel along the forearm (down in the
+    bind pose, forward once the arm is raised), its sights to local +Y."""
+    x, y, z = wr[0] - 0.012, wr[1] + 0.030, wr[2] - 0.075
+    m.box("leather", (x - 0.018, y - 0.012, z + 0.02), (x + 0.018, y + 0.045, z + 0.34), collide=False)     # the stock, along the arm
+    m.box("gun", (x - 0.020, y + 0.005, z - 0.26), (x + 0.020, y + 0.060, z + 0.05), collide=False)
+    m.box("gun", (x - 0.013, y - 0.120, z - 0.17), (x + 0.013, y + 0.010, z - 0.12), collide=False)       # the magazine
+    segment(m, "leather", (x, y + 0.030, z - 0.25), (x, y + 0.030, z - 0.46), 0.026, 0.022, sides=8)
+    segment(m, "gun", (x, y + 0.036, z - 0.45), (x, y + 0.036, z - 0.68), 0.011, 0.011, sides=6)
+    m.box("gun", (x - 0.004, y + 0.045, z - 0.66), (x + 0.004, y + 0.075, z - 0.64), collide=False)
 
 
 def smooth(mesh, sharpest=0.35):
@@ -265,17 +374,114 @@ def talk(p):
     return pose_at
 
 
+def kneel(p):
+    """On both knees by someone, bent over them."""
+    def pose_at(t):
+        q = t / 4.0
+        pose = {}
+        _set(pose, "Pelvis", dz=-0.47, dy=-0.06, pitch=-4.0)
+        _set(pose, "Spine", pitch=38.0 + 3.0 * S(q))
+        _set(pose, "Neck", pitch=8.0)
+        _set(pose, "Head", pitch=20.0 + 3.0 * S(q + 0.2), yaw=4.0 * S(q))
+        for s, x in _sides():
+            _set(pose, f"Thigh_{s}", pitch=16.0, roll=-x * 5.0)
+            _set(pose, f"Shin_{s}", pitch=-104.0)
+            _set(pose, f"Foot_{s}", pitch=-38.0)
+            _set(pose, upper(s), pitch=4.0 + 4.0 * S(q), roll=-x * 6.0)
+            _set(pose, fore(s), pitch=26.0, yaw=x * 16.0)
+            _set(pose, hand(s), pitch=-20.0)
+        return pose
+    return pose_at
+
+
+# Both arms on the rifle, solved so that the barrel points the way it should
+# and the left hand holds the fore-end: aimed level ahead, and carried across
+# the body on the run. Right upper arm (pitch, roll, yaw), forearm (pitch,
+# yaw) and hand (pitch, yaw), then the left's, its hand (pitch, roll).
+RIFLE_AIMED = (30, 3, 18, 125, 31, -84, 32, 76, 24, -39, 17, -45, 19, -15)
+RIFLE_CARRIED = (-56, -13, 20, 111, 5, -6, 4, 15, -30, 9, 15, -35, -10, 0)
+
+
+def rifle_arms(pose, arms, kick=0.0):
+    a = [float(x) for x in arms]
+    _set(pose, upper("R"), pitch=a[0] - 5.0 * kick, roll=a[1], yaw=a[2])
+    _set(pose, fore("R"), pitch=a[3] + 3.0 * kick, yaw=a[4])
+    _set(pose, hand("R"), pitch=a[5] + 6.0 * kick, yaw=a[6])
+    _set(pose, upper("L"), pitch=a[7] - 3.0 * kick, roll=a[8], yaw=a[9])
+    _set(pose, fore("L"), pitch=a[10] + 6.0 * kick, yaw=a[11])
+    _set(pose, hand("L"), pitch=a[12], roll=a[13])
+
+
+def aim(p, kicks=False):
+    """A soldier's stance, the rifle at the shoulder; with kicks, one shot."""
+    def pose_at(t):
+        q, kick = t / 4.0, track(t, [(0.0, 0.0), (0.05, 1.0), (0.4, 0.0)]) if kicks else 0.0
+        pose = {}
+        _set(pose, "Pelvis", dz=-0.03, yaw=-14.0, dy=-0.02 * kick)
+        _set(pose, "Spine", pitch=10.0 + 0.8 * S(q) - 3.0 * kick, yaw=4.0)
+        _set(pose, "Head", pitch=2.0, yaw=8.0, roll=-6.0)
+        for s, x in _sides():
+            _set(pose, f"Thigh_{s}", pitch=20.0 if s == "L" else -10.0, roll=-x * 4.0)
+            _set(pose, f"Shin_{s}", pitch=-20.0 if s == "L" else -14.0)
+            _set(pose, f"Foot_{s}", pitch=2.0 if s == "L" else 22.0)
+        rifle_arms(pose, RIFLE_AIMED, kick)
+        return pose
+    return pose_at
+
+
+def jog(p, mps, period, stride):
+    """A soldier's run, the rifle carried low in both hands."""
+    base = gait(p, mps, period, stride)
+
+    def pose_at(t):
+        pose = base(t)
+        rifle_arms(pose, RIFLE_CARRIED)
+        return pose
+    return pose_at
+
+
 def clips(p):
-    return [rigkit.Clip("idle", 4.0, idle(p)),
-            rigkit.Clip("walkforward", 1.1, gait(p, WALK_MPS, 1.1, 21.0)),
-            rigkit.Clip("walkback", 1.1, gait(p, WALK_MPS, 1.1, 16.0, back=True)),
-            rigkit.Clip("runforward", 0.66, gait(p, RUN_MPS, 0.66, 40.0)),
-            rigkit.Clip("hit1", 0.6, KF.hit(True)),
-            rigkit.Clip("talk", TALK_SECONDS, talk(p)),
-            rigkit.Clip("death1", 1.6, KF.death(True))]
+    if p.get("kind") == "hurt":
+        # They only fall; the engine asks for the rest.
+        return [KF.Clip("idle", 1.0, idle(p)),
+                KF.Clip("walkforward", 0.62, gait(p, RUNNER_MPS, 0.62, 38.0)),
+                KF.Clip("walkback", 1.1, gait(p, WALK_MPS, 1.1, 16.0, back=True)),
+                KF.Clip("runforward", 0.62, gait(p, RUNNER_MPS, 0.62, 38.0)),
+                KF.Clip("hit1", 0.6, KF.hit(True)),
+                KF.Clip("death1", 1.6, KF.death(True))]
+    if p.get("kind") == "runner":
+        # They only run: the group the engine walks them with is their run.
+        return [KF.Clip("idle", 4.0, idle(p)),
+                KF.Clip("walkforward", 0.62, gait(p, RUNNER_MPS, 0.62, 38.0)),
+                KF.Clip("walkback", 1.1, gait(p, WALK_MPS, 1.1, 16.0, back=True)),
+                KF.Clip("runforward", 0.62, gait(p, RUNNER_MPS, 0.62, 38.0)),
+                KF.Clip("hit1", 0.6, KF.hit(True)),
+                KF.Clip("kneel", 4.0, kneel(p)),
+                KF.Clip("death1", 1.6, KF.death(True))]
+    if p.get("kind") == "soldier":
+        return [KF.Clip("idle", 4.0, aim(p)),
+                KF.Clip("walkforward", 0.66, jog(p, RUN_MPS, 0.66, 38.0)),
+                KF.Clip("walkback", 1.1, gait(p, WALK_MPS, 1.1, 16.0, back=True)),
+                KF.Clip("runforward", 0.66, jog(p, RUN_MPS, 0.66, 38.0)),
+                KF.Clip("hit1", 0.6, KF.hit(True)),
+                KF.Clip("shoot", 0.5, aim(p, kicks=True)),
+                KF.Clip("death1", 1.6, KF.death(True))]
+    return [KF.Clip("idle", 4.0, idle(p)),
+            KF.Clip("walkforward", 1.1, gait(p, WALK_MPS, 1.1, 21.0)),
+            KF.Clip("walkback", 1.1, gait(p, WALK_MPS, 1.1, 16.0, back=True)),
+            KF.Clip("runforward", 0.66, gait(p, RUN_MPS, 0.66, 40.0)),
+            KF.Clip("hit1", 0.6, KF.hit(True)),
+            KF.Clip("talk", TALK_SECONDS, talk(p)),
+            KF.Clip("death1", 1.6, KF.death(True))]
 
 
-REQUIRED_GROUPS = ("idle", "walkforward", "walkback", "runforward", "hit1", "talk", "death1")
+REQUIRED_GROUPS = ("idle", "walkforward", "walkback", "runforward", "hit1", "death1")
+OWN_GROUP = {"runner": "kneel", "soldier": "shoot", "hurt": "death1", None: "talk"}
+
+
+def speeds(p):
+    """Metres per second of the walk and run clips' root motion."""
+    return {"runner": (RUNNER_MPS, RUNNER_MPS), "hurt": (RUNNER_MPS, RUNNER_MPS), "soldier": (RUN_MPS, RUN_MPS)}.get(p.get("kind"), (WALK_MPS, RUN_MPS))
 
 
 # ---------------------------------------------------------------- output
@@ -289,7 +495,7 @@ def meshes(units_per_metre):
         # Metres times the units per metre times her own height; root motion
         # is drawn with it, so the clips' speeds are divided by it (records).
         out[f"meshes/{model_path(rid)}"] = rigkit.collada(
-            KF.skeleton(), parts, cs, {"people": ATLAS, "face": face_path(p["head"])}, units_per_metre * h, rid,
+            KF.skeleton(), parts, cs, {"people": ATLAS, **({"face": face_path(p["head"])} if p.get("head") else {})}, units_per_metre * h, rid,
             KF.COLLISION_BOX, "tools/gen_people.py")
         out[f"meshes/datum/{rid}.txt"] = rigkit.text_keys(cs)
     return out
@@ -304,7 +510,9 @@ def records(units_per_metre, esm3):
     lo, hi = G.CREATURE_WALK_UNITS
     out = []
     for rid, p in sorted(PEOPLE.items()):
-        speed = int((WALK_MPS * p["scale"] * units_per_metre - lo) / (hi - lo) * 100.0 + 0.5)
+        # A runner's is their own speed, whatever their height; the rest walk with their legs' length.
+        mps = speeds(p)[0] if p.get("kind") else WALK_MPS * p["scale"]
+        speed = int((mps * units_per_metre - lo) / (hi - lo) * 100.0 + 0.5)
         out.append(esm3.crea(rid, model_path(rid), attributes=(50, 50, 50, 40, speed, 60, 50, 40), health=1000, fatigue=300,
                              combat=0, attack=(0, 0)))
     return out
@@ -315,13 +523,13 @@ def verify():
     problems = []
     for rid, p in PEOPLE.items():
         cs = {c.name: c for c in clips(p)}
-        problems += [f"{rid}: missing group {g}" for g in REQUIRED_GROUPS if g not in cs]
-        for name, want in (("walkforward", WALK_MPS), ("walkback", -WALK_MPS), ("runforward", RUN_MPS)):
+        problems += [f"{rid}: missing group {g}" for g in (*REQUIRED_GROUPS, OWN_GROUP[p.get("kind")]) if g not in cs]
+        for name, want in (("walkforward", speeds(p)[0]), ("walkback", -WALK_MPS), ("runforward", speeds(p)[1])):
             c = cs[name]
             moved = c.pose(c.duration)["Bip01"][1] - c.pose(0.0)["Bip01"][1]
             if abs(moved / c.duration - want) > 1e-9:
                 problems.append(f"{rid}: {name} root motion {moved / c.duration} m/s")
-        if not os.path.exists(head_path(p["head"])):
+        if p.get("head") and not os.path.exists(head_path(p["head"])):
             problems.append(f"{rid}: no head {head_path(p['head'])} (tools/gen_people_heads.py)")
     return problems
 
@@ -332,7 +540,15 @@ def preview_sheet(png):
         ps = body(p)
         frames = [(idle(p)(0.6), 25.0), (idle(p)(0.6), 100.0), (idle(p)(0.6), 200.0), (gait(p, WALK_MPS, 1.1, 21.0)(0.25), 80.0),
                   (gait(p, RUN_MPS, 0.66, 40.0)(0.16), 80.0), (talk(p)(1.0), 20.0)]
-        tiles = [rigkit.preview(KF.skeleton(), ps, pose, {**COLOURS, "face": COLOURS[p["skin"]]}, view_yaw=yaw, metres=2.1)
+        if p.get("kind") == "runner":
+            frames = [(idle(p)(0.6), 25.0), (idle(p)(0.6), 200.0), (gait(p, RUNNER_MPS, 0.62, 38.0)(0.16), 80.0), (kneel(p)(0.5), 60.0),
+                      (kneel(p)(0.5), 20.0), (KF.death(True)(1.6), 60.0)]
+        elif p.get("kind") == "hurt":
+            frames = [(idle(p)(0.6), 25.0), (idle(p)(0.6), 340.0), (KF.hit(True)(0.2), 25.0)] + [(KF.death(True)(t), 40.0) for t in (0.4, 0.8, 1.6)]
+        elif p.get("kind") == "soldier":
+            frames = [(aim(p)(0.6), 25.0), (aim(p)(0.6), 90.0), (aim(p)(0.6), 200.0), (aim(p, True)(0.05), 60.0),
+                      (jog(p, RUN_MPS, 0.66, 38.0)(0.16), 80.0), (jog(p, RUN_MPS, 0.66, 38.0)(0.3), 30.0)]
+        tiles = [rigkit.preview(KF.skeleton(), ps, KF.upright(lambda _t, q=pose: q)(0.0), {**COLOURS, "face": COLOURS[p["skin"]]}, view_yaw=yaw, metres=2.1)
                  for pose, yaw in frames]
         rows_all += [b"".join(tile[r] for tile in tiles) for r in range(len(tiles[0]))]
     return png(len(rows_all[0]) // 3, len(rows_all), rows_all)

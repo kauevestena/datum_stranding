@@ -76,12 +76,14 @@ function V.anchors(def)
   if def.truths then
     for _, s in ipairs(def.truths.sites) do add(s.id, s.positionM) end
   end
-  -- The breach mission's rescue (mission 9): the households' doors, the
-  -- fallen post and the bridge's two ends.
-  if def.rescue then
-    for _, h in ipairs(def.rescue.households) do add(h.id, h.doorM) end
-    add('fallenPost', def.rescue.fallenPostM)
-    for k, p in ipairs(def.rescue.bridgeM) do add('bridge' .. k, p) end
+  -- The breach mission's attack (mission 9): the houses' doors, the
+  -- ammunition boxes, the beacon, the fallen post and the bridge's two ends.
+  if def.attack then
+    for _, h in ipairs(def.attack.houses) do add(h.id, h.doorM) end
+    for _, b in ipairs(def.attack.boxes) do add(b.id, b.positionM) end
+    add('beacon', def.attack.beacon.positionM)
+    add('fallenPost', def.attack.fallenPostM)
+    for k, p in ipairs(def.attack.bridgeM) do add('bridge' .. k, p) end
   end
   if lay.rockM then add('rock', lay.rockM.centerM) end
   if lay.brokenMastM then add('mast', lay.brokenMastM) end
@@ -183,7 +185,7 @@ function V.views(def)
     -- R04, and back from the gap over the quarter to the hall.
     local p = {}
     for _, pt in ipairs(def.points) do p[pt.id] = pt.markM end
-    local rs = def.rescue
+    local rs = def.attack
     return {
       { id = 'breach-path', at = def.spawnM, towards = lay.hallM },
       { id = 'breach-lane', at = def.clearing.centerM, towards = rs.fallenPostM },

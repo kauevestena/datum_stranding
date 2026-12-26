@@ -1,0 +1,12 @@
+idle: start 0.033333
+idle: stop 1.033333
+walkforward: start 1.066667
+walkforward: stop 1.686667
+walkback: start 1.720000
+walkback: stop 2.820000
+runforward: start 2.853333
+runforward: stop 3.473333
+hit1: start 3.506667
+hit1: stop 4.106667
+death1: start 4.140000
+death1: stop 5.740000

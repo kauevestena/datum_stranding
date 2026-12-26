@@ -5,10 +5,15 @@ headcloth baked into one texture. Their figures (tools/gen_people.py) wear them.
 
 Dalva (specs/orchard.md#the-outsider): in her sixties, brown skin lined by the
 sun, thin grey brows, heavy lids, a narrow jaw, a faded blue headscarf with
-small pale flowers tied under her chin. She is no real person.
+small pale flowers tied under her chin.
+
+The people of the lower quarter (specs/breach.md#the-people) share two heads,
+seen at night and on the run: a man in a knitted cap with a grey moustache and
+a woman in a plain ochre headscarf. None of them is a real person.
 
 Usage: python3 tools/gen_people_heads.py [NAME ...] [--check]
 """
+import functools
 import os
 import sys
 
@@ -145,7 +150,126 @@ class Old(cf.Face):
         return c, np.zeros_like(a), lip
 
 
-FACES = {"dalva": Old(noise, fbm, stern=0.10, lid=0.14)}
+class Young(Old):
+    """A woman of thirty or so on the same frame: the flesh full, few lines."""
+
+    def lips(self, q, j):
+        w = self.wide / 0.0240
+        up = ball(q, (0.0084 * w, 0.0950, 1.6226), (0.0138 * w, 0.0060, 0.0031), (0, 9, -9))
+        up = join(up, ball(q, (0, 0.0968, 1.6224), (0.0058, 0.0054, 0.0027)), 0.003)
+        low = ball(j, (0, 0.0950, 1.6138), (0.0178 * w, 0.0074, 0.0046))
+        return up, low
+
+    def sdf(self, p):
+        q = self.fold(p)
+        d = ball(q, (0, -0.012, 1.720), (0.0745, 0.0930, 0.0780))                       # the skull
+        d = join(d, ball(q, (0, 0.034, 1.730), (0.0600, 0.0540, 0.0450)), 0.025)         # the forehead
+        d = join(d, ball(q, (0, 0.026, 1.668), (0.0570, 0.0570, 0.0560)), 0.025)
+        d = join(d, rod(q, (0, -0.012, 1.64), (0, -0.028, 1.50), 0.0450, 0.0480), 0.020)     # the neck
+        d = join(d, ball(q, (0, 0.024, 1.620), (0.0480, 0.0570, 0.0330)), 0.024)         # the jaw
+        d = join(d, ball(q, (0, 0.0760, 1.5930), (0.0170, 0.0140, 0.0115)), 0.017)           # the chin
+        d = join(d, ball(q, (0, 0.0420, 1.5930), (0.0380, 0.0420, 0.0170)), 0.022)
+        d = join(d, ball(q, (0.0440, 0.0470, 1.6690), (0.0200, 0.0225, 0.0165), (0, 14, -28)), 0.026)   # the cheeks
+        d = join(d, ball(q, (0.0340, 0.0640, 1.6470), (0.0195, 0.0175, 0.0210)), 0.020)
+        d = carve(d, ball(q, (0.0880, 0.0580, 1.7230), (0.0210, 0.0260, 0.0200)), 0.020)      # the temple
+        d = join(d, ball(q, (0.0060, 0.0755, 1.6290), (0.0240, 0.0190, 0.0170)), 0.012)       # over the teeth
+        d = join(d, rod(q, (0.0100, 0.0805, 1.7090), (0.0460, 0.0635, 1.7120), 0.0058, 0.0052), 0.014)
+        d = carve(d, ball(q, (0.0315, 0.0945, 1.6900), (0.0190, 0.0190, 0.0118), (0, 0, -14)), 0.012)
+        shell, opening = self.lids(q)
+        d = join(d, shell, 0.0045)
+        d = join(d, ball(q, (0.0350, 0.0750, 1.7015), (0.0165, 0.0062, 0.0036), (0, 10, -17)), 0.0060)   # the lids' fold
+        d = np.where(q[..., 1] > cf.EYE[1], carve(d, opening, 0.0012), d)
+        n = rod(q, (0, 0.0805, 1.7010), (0, 0.1000, 1.6620), 0.0066, 0.0082)                  # the nose
+        n = join(n, ball(q, (0, 0.1025, 1.6555), (0.0100, 0.0096, 0.0084)), 0.0080)
+        n = join(n, ball(q, (0.0120, 0.0925, 1.6520), (0.0060, 0.0105, 0.0062), (0, 0, 14)), 0.0080)
+        n = carve(n, ball(q, (0.0072, 0.0985, 1.6448), (0.0032, 0.0060, 0.0036), (0, 0, 18)), 0.0022)
+        d = join(d, n, 0.0080)
+        d = carve(d, rod(q, (0, 0.1010, 1.6400), (0, 0.1025, 1.6310), 0.0022, 0.0026), 0.0060)
+        up, low = self.lips(q, q)
+        d = join(d, np.minimum(up, low), 0.0070)
+        mz, mh = self.gap()
+        return carve(d, ball(q, (0, 0.0975, mz), (self.wide * 0.94, 0.0330, mh)), 0.0014)
+
+    def crop(self, q):
+        a, y, z = q[..., 0], q[..., 1], q[..., 2]
+        front = line(a, [0, 0.020, 0.036, 0.048, 0.058, 0.066, 0.08], [1.7265, 1.7285, 1.7255, 1.7160, 1.7010, 1.6860, 1.6740])
+        return smooth(-0.0040, 0.0060, z - front) * smooth(0.0, 0.03, y)
+
+    def brow(self, q):
+        a, z = q[..., 0], q[..., 2]
+        mid = line(a, [0.010, 0.022, 0.036, 0.047, 0.056], [1.7090, 1.7120, 1.7145, 1.7130, 1.7070])
+        half = line(a, [0.010, 0.018, 0.034, 0.054], [0.0030, 0.0036, 0.0028, 0.0012])
+        return smooth(half + 0.0022, half - 0.0022, np.abs(z - mid)) * smooth(0.0080, 0.0165, a) * smooth(0.0570, 0.0450, a) * smooth(0.04, 0.06, q[..., 1])
+
+    def relief(self, p):
+        q = self.fold(p)
+        a, y, z, x = q[..., 0], q[..., 1], q[..., 2], p[..., 0]
+        h = -0.00060 * bump(a - 0.0205 - 0.55 * (1.6560 - z) + 6 * (1.6560 - z) ** 2, 0, 0.0024) * smooth(1.620, 1.634, z) * smooth(1.662, 1.652, z)
+        crop, brow = self.crop(q), self.brow(q)
+        rough = self.fbm(x * 330 + y * 170, z * 330, 275, 3) - 0.5
+        lumps = self.fbm(x * 95 + y * 60, z * 95, 276, 3) - 0.5
+        h = h + (1 - np.clip(crop + brow, 0, 1)) * (0.00022 * rough + 0.00045 * lumps)
+        h += crop * 0.0010 * (self.fbm(x * 520, z * 160 + y * 160, 277, 2) - 0.5)
+        return h + brow * (0.0003 + 0.0008 * (self.fbm(a * 260 + z * 480, z * 700 - a * 420, 278, 2) - 0.5))
+
+    HAIR = (0.050, 0.038, 0.030), (0.105, 0.078, 0.058)
+
+    def colour(self, p):
+        q = self.fold(p)
+        a, y, z, x = q[..., 0], q[..., 1], q[..., 2], p[..., 0]
+        crop, brow = self.crop(q), self.brow(q)
+        patch = self.fbm(x * 42 + 24, z * 42 + y * 20, 281, 4) - 0.5
+        c = v(0.440, 0.275, 0.190) * (1 + 0.24 * patch)[..., None]
+        red = 0.40 * bump(a, 0, 0.018) * bump(z, 1.655, 0.014) * smooth(0.085, 0.10, y) + 0.60 * bump(a, 0.044, 0.018) * bump(z, 1.660, 0.015)
+        c = c * (1 + red[..., None] * v(0.16, -0.10, -0.12))
+        shade = 0.20 * bump(a, 0.030, 0.019) * bump(z, 1.6860, 0.0115) * smooth(0.04, 0.06, y)
+        c = c * (1 - shade[..., None] * v(0.75, 0.95, 0.95))
+        up, low = self.lips(q, q)
+        lip = smooth(0.0018, 0.0002, np.minimum(up, low)) * smooth(0.080, 0.090, y)
+        c = c * (1 - lip[..., None]) + v(0.340, 0.160, 0.130) * (0.9 + 0.35 * patch)[..., None] * lip[..., None]
+        lash = smooth(0.0015, 0.0001, self.lids(q)[1]) * smooth(0.070, 0.074, y) * smooth(cf.EYE[2] - 0.0035, cf.EYE[2] + 0.0015, z)
+        c = c * (1 - 0.78 * lash)[..., None]
+        strand = self.fbm(x * 620, z * 160 + y * 160, 277, 2)
+        fine = self.fbm(a * 260 + z * 480, z * 700 - a * 420, 278, 2)
+        dark, light = v(*self.HAIR[0]), v(*self.HAIR[1])
+        for cover, lie, most in ((crop, strand, 0.95), (brow, fine, 0.85)):
+            k = most * smooth(0.16, 0.86, cover * (0.45 + 1.1 * lie))
+            hairs = dark + (light - dark) * smooth(0.30, 0.62, lie)[..., None]
+            c = c * (1 - k[..., None]) + hairs * k[..., None]
+        return c, np.zeros_like(a), lip
+
+
+class Man(cf.Face):
+    """A man past fifty: Kauê's sculpture made another's, the face longer and
+    softer, no beard but a grey moustache, the hair under his cap."""
+
+    def fold(self, p):
+        x, y, z = p[..., 0], p[..., 1], p[..., 2]
+        # Narrower below, longer in the nose and the chin.
+        k = 1 + 0.07 * smooth(1.70, 1.60, z)
+        return np.stack([np.sqrt((x * k) ** 2 + 1e-8), y - 0.0030 * bump(z, 1.655, 0.014) * smooth(0.03, 0.0, np.abs(x)), z + 0.0040 * smooth(1.63, 1.59, z)], -1)
+
+    def crop(self, q):
+        return np.zeros_like(q[..., 0])
+
+    def beard(self, q, j):
+        a, y, z = q[..., 0], q[..., 1], q[..., 2]
+        mid = 1.6315 - 8.0 * a * a
+        return smooth(0.0086, 0.0040, np.abs(z - mid)) * smooth(0.0360, 0.0270, a) * smooth(0.06, 0.075, y)
+
+    def colour(self, p):
+        c, gloss, lip = super().colour(p)
+        q = self.fold(p)
+        # Kauê's black in the moustache and the brows goes grey, and his chin is a shade darker for the stubble.
+        hair = np.clip(self.beard(q, q) + 0.7 * self.brow(q), 0, 1) * smooth(0.10, 0.04, c.max(-1))
+        grey = v(0.235, 0.225, 0.210) * (0.6 + 0.8 * self.fbm(q[..., 0] * 700, q[..., 2] * 320, 291, 2))[..., None]
+        c = c * (1 - 0.8 * hair)[..., None] + grey * (0.8 * hair)[..., None]
+        stubble = 0.20 * smooth(1.640, 1.610, q[..., 2]) * smooth(1.55, 1.57, q[..., 2]) * smooth(0.0, 0.03, q[..., 1]) * (1 - lip)
+        return c * (1 - stubble * (0.6 + 0.8 * self.noise(p[..., 0] * 900, p[..., 2] * 900, 292)))[..., None], gloss, lip
+
+
+FACES = {"dalva": Old(noise, fbm, stern=0.10, lid=0.14), "townswoman": Young(noise, fbm, stern=0.0, lid=0.04),
+         "townsman": Man(noise, fbm, stern=0.25, lid=0.10)}
 
 
 # ---------------------------------------------------------------- Dalva's headscarf
@@ -269,10 +393,90 @@ def neck_dalva(p):
     return gk.relit(c, fine, coarse, np.clip(sky, 0.1, 1), 0.32, 0.55)
 
 
+# ---------------------------------------------------------------- the lower quarter's
+
+def cap(p):
+    """A knitted cap pulled down over the ears, its brim turned up."""
+    q = np.stack([np.abs(p[..., 0]), p[..., 1], p[..., 2]], -1)
+    a, y, z = q[..., 0], q[..., 1], q[..., 2]
+    low = line(y, [-0.10, -0.03, 0.020, 0.055, 0.075, 0.12], [1.6420, 1.6480, 1.6560, 1.7000, 1.7230, 1.7290])
+    d = ball(q, (0, -0.012, 1.7180), (0.0900, 0.1065, 0.0960))
+    d = np.minimum(d, ball(q, (0, -0.010, 1.6800), (0.0895, 0.1030, 0.0900)))
+    turn = np.arctan2(p[..., 0], y + 0.01)
+    ribs = 0.0013 * np.abs(np.sin(turn * 34 + 1.2 * noise(turn * 2, z * 30, 301))) * smooth(1.815, 1.790, z)
+    brim = 0.0050 * smooth(0.0300, 0.0260, z - low)
+    d = d - ribs - brim - 0.0030 * (fbm(p[..., 0] * 24, z * 24 + y * 18, 302, 3) - 0.5)
+    return np.maximum(d, low - z)
+
+
+def plain(p):
+    """An ochre headscarf's colour, woven and worn, with a darker border."""
+    a = np.arctan2(p[..., 0], p[..., 1] + 0.01)
+    weave = 0.5 + 0.5 * (fbm(a * 60, p[..., 2] * 900, 311, 2) - 0.5)
+    worn = fbm(a * 5, p[..., 2] * 60, 312, 3)
+    return v(0.330, 0.200, 0.080) * (0.72 + 0.35 * weave + 0.6 * (worn - 0.35))[..., None]
+
+
+def knit(p):
+    """Blue-grey wool, row upon row."""
+    a = np.arctan2(p[..., 0], p[..., 1] + 0.01)
+    rows = 0.5 + 0.5 * np.sin(p[..., 2] * 2100 + 1.5 * np.sin(a * 68))
+    worn = fbm(a * 6, p[..., 2] * 40, 313, 3)
+    return v(0.110, 0.135, 0.170) * (0.62 + 0.40 * rows + 0.7 * (worn - 0.35))[..., None]
+
+
+# Head: its cloth, the cloth's colour and that colour's middle, the neck's cloth.
+TOWN = {"townswoman": dict(cloth=kerchief, colour=plain, like=(0.330, 0.200, 0.080), neck=under_chin),
+        "townsman": dict(cloth=cap, colour=knit, like=(0.110, 0.135, 0.170), neck=cf.scarf(noise, fbm))}
+
+
+def bare_town(name, p):
+    return np.minimum(FACES[name].sdf(p), gk.eyeball(p))
+
+
+def surface_town(name, p):
+    return np.minimum(bare_town(name, p), TOWN[name]["cloth"](p))
+
+
+def cloth_town(name, f, q, fine, depth):
+    """A cloth's colour where it is, its folds in shade."""
+    t = TOWN[name]
+    coarse, small = gk.slope(f, q, 0.0060), gk.slope(f, q, fine)
+    shut = 1.0
+    for r, k in ((0.006, 0.5), (0.016, 0.45)):
+        shut = shut - k * np.clip(r - f(q + coarse * r), 0, r) / r
+    return gk.relit(gk.tone(t["colour"](q), t["like"], CLOTH[name], 0.80), small, coarse, np.clip(shut, 0.1, 1), depth, 0.55)
+
+
+def head_town(name, p):
+    face, cover = FACES[name], TOWN[name]["cloth"]
+    q = gk.straight_in(p, functools.partial(surface_town, name))
+    cloth = cover(q) < bare_town(name, q)
+    coarse, fine = gk.slope(functools.partial(surface_town, name), q, 0.0040), face.normal(q)
+    c, _, _ = face.colour(q)
+    c = gk.tone(c, (0.440, 0.275, 0.190) if name == "townswoman" else (0.415, 0.258, 0.176), SKIN[name], 0.80)
+    a, z = np.abs(q[..., 0]), q[..., 2]
+    mouth = smooth(0.0280, 0.0220, a) * smooth(1.6070, 1.6105, z) * smooth(1.6280, 1.6252, z) * smooth(0.078, 0.086, q[..., 1])
+    sky = np.clip(face.open(q, coarse) - 0.55 * smooth(0.010, 0.0, cover(q)), 0.18, 1)
+    c = gk.relit(c, coarse + (fine - coarse) * (1 - 0.85 * mouth)[..., None], coarse, sky + (0.86 - sky) * mouth, 0.55, 0.50)
+    lip_line = 1.6181 - 0.0024 * (a / 0.024) ** 2
+    c = c * (1 - 0.88 * mouth * bump(z, lip_line, 0.0021) - 0.12 * mouth * smooth(0, 0.0040, z - lip_line))[..., None]
+    if cloth.any():
+        c[cloth] = cloth_town(name, cover, q[cloth], 0.0020, 0.45)
+    return eyes(c, p, q, face, cloth)
+
+
+def neck_town(name, p):
+    f = TOWN[name]["neck"]
+    return cloth_town(name, f, gk.onto(f, p), 0.0022, 0.32)
+
+
 # The skin and the cloth as the engine's textures (sRGB), which the figures' hands and clothes match.
-SKIN = {"dalva": (160, 114, 84)}
-CLOTH = {"dalva": (92, 108, 128)}
+SKIN = {"dalva": (160, 114, 84), "townswoman": (168, 120, 90), "townsman": (150, 108, 82)}
+CLOTH = {"dalva": (92, 108, 128), "townswoman": (124, 92, 54), "townsman": (74, 84, 98)}
 HEADS = {"dalva": dict(surface=surface_dalva, paint_head=head_dalva, scarf=under_chin, paint_scarf=neck_dalva, with_ears=False)}
+HEADS.update({name: dict(surface=functools.partial(surface_town, name), paint_head=functools.partial(head_town, name), scarf=t["neck"],
+                         paint_scarf=functools.partial(neck_town, name), with_ears=False) for name, t in TOWN.items()})
 
 
 def mesh_path(name):

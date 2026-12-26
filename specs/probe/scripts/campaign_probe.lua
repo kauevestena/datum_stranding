@@ -57,9 +57,9 @@
 --     home, the eighth visit, with “The old lines” in the journal (BD09);
 --   - (C5.4b) the stairs start the breach from its one mark, B91, at its
 --     spawn, at 22:00 (BR01); on Easy the strip is measured, the fence falls,
---     the six households are brought to the hall before the first creature
---     of the breach reaches a door, the rescue ends, the gap's two posts are
---     measured and the report filed; closing its debrief takes the Surveyor
+--     the beacon is lit once it is charged (its clock put forward), the
+--     soldiers come, the attack ends, the gap's two posts are measured and
+--     the report filed; closing its debrief takes the Surveyor
 --     home, the ninth visit, with “The breach” in the journal (BR09);
 --   - (C5.9) the register hands over the divide (DV01), and a save is made
 --     in the basement for the --campaign-end run.
@@ -106,7 +106,10 @@ local function act() lastResult = nil core.sendGlobalEvent('DatumSurveyAction', 
 local function use(what) core.sendGlobalEvent('DatumBasementUse', { what = what }) end
 local function shot(name) print('DATUM_SHOT cp-' .. name) end
 local function near(a, b, tol) return a and math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) <= tol end
-local function add(dur, start, finish) steps[#steps + 1] = { dur = dur, start = start, finish = finish } end
+local guarded = false   -- the attack's: the Surveyor's health is refilled every frame
+local function add(dur, start, finish, until_)
+  steps[#steps + 1] = { dur = dur, start = start, finish = finish, until_ = until_ }
+end
 local function camp() return (report or {}).campaign or {} end
 local function has(list, id)
   for _, x in ipairs(list) do if x == id then return true end end
@@ -715,7 +718,7 @@ local function loadSteps()
   end)
   -- The strip from B91; R03 brings the fence down.
   local RB = breach.base.markM
-  local RS = breach.rescue
+  local RS = breach.attack
   add(2.0, function() go(RB, point('R01', breach)) end)
   add(2.0, function() act() end)
   add(breach.base.setupSeconds + 2.0, nil, function() check('breach-active', events.BASE_ACTIVE ~= nil) end)
@@ -725,22 +728,27 @@ local function loadSteps()
       check('observe-' .. id, accepted[id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
     end)
   end
-  add(0.5, nil, function() check('breach-fall', events.BREACH_STARTED == true) end)
-  -- Easy's first creature comes over the bridge 10 s after the fall: the
-  -- households nearest the gap first, each from a step outside its door.
-  local order = { 'H91', 'H92', 'H93', 'H94', 'H95', 'H96' }
-  local saved = 0
-  for _, id in ipairs(order) do
-    local d
-    for _, h in ipairs(RS.households) do if h.id == id then d = h.doorM end end
-    add(1.0, function() go({ d[1], d[2] - 1.0, d[3] }, d) end)
-    add(1.5, function() act() end, function()
-      local ok = lastResult and lastResult.action == 'SAVE_HOUSEHOLD' and lastResult.ok == true
-      if ok then saved = saved + 1 end
-      check('save-' .. id, ok, 'result=' .. tostring(lastResult and lastResult.reason))
-    end)
-  end
-  add(1.0, nil, function() check('breach-ended', events.RESCUE_ENDED == true and saved == #RS.households, 'saved=' .. saved) end)
+  add(0.5, nil, function() check('breach-fall', events.ATTACK_STARTED == true) end)
+  -- The three minutes are the --breach probe's to play whole: here the
+  -- beacon's clock is put near its end once the attack is under way. The
+  -- Surveyor's health is refilled meanwhile.
+  add(1.0, function() guarded = true go({ 60, -4, 0.3 }, RS.beacon.positionM) end)
+  add(12.0, nil, function() shot('breach-attack') core.sendGlobalEvent('DatumProbeAttackClock', { left = 3 }) end)
+  add(20.0, nil, function() check('breach-charged', events.BEACON_CHARGED == true) end,
+    function() return events.BEACON_CHARGED == true and t - stepStart > 1.0 end)
+  local BEACON = RS.beacon.positionM
+  local pressed = -10
+  add(60.0, function() go({ BEACON[1] - 1.2, BEACON[2] - 1.0, BEACON[3] }, BEACON) end, function()
+    check('breach-lit', events.BEACON_LIT == true)
+  end, function()
+    if t - pressed > 1.0 and t - stepStart > 1.5 and not events.BEACON_LIT then pressed = t act() end
+    return events.BEACON_LIT == true
+  end)
+  add(150.0, nil, function()
+    check('breach-ended', events.ATTACK_ENDED == true and events.SOLDIERS_CAME == true)
+    guarded = false
+  end, function() return events.ATTACK_ENDED == true end)
+  add(5.0)
   for _, id in ipairs(RS.gapPointIds) do
     add(2.0, function() go(point(id, breach), RB) end)
     add(breach.rover.dwellSeconds + 2.0, function() act() end, function()
@@ -800,6 +808,10 @@ local function playCheck()
 end
 
 local function onFrame()
+  if guarded then
+    local h = types.Actor.stats.dynamic.health(self)
+    h.current = h.base
+  end
   -- C5.9: the campaign's end probe drives the run when it is loaded.
   if interfaces.DatumCampaignEnd then return end
   if playCheck() or Records.frame() then return end
@@ -911,7 +923,7 @@ local function onUpdate(dt)
   end
   local s = steps[current]
   if not s then return end
-  if t - stepStart >= (s.dur or 0) then
+  if t - stepStart >= (s.dur or 0) or (s.until_ and s.until_()) then
     if s.finish then s.finish() end
     current, stepStart = current + 1, t
     local n = steps[current]

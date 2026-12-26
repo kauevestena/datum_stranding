@@ -57,9 +57,11 @@ describe("the soundtrack's cues", function()
   end)
 
   it("keep the breach's music through its pursuits, only while it lasts", function()
-    assert.equal("field", cue({ rescue = {} }))
-    assert.equal("breach", cue({ hunted = true, rescue = { started = true } }))
-    assert.equal("refuge", cue({ refuge = true, rescue = { started = true, ended = true } }))
+    assert.equal("field", cue({ attack = {} }))
+    assert.equal("breach", cue({ hunted = true, attack = { started = true } }))
+    -- The dead lie by the lane: no music until the report is filed.
+    assert.is_nil(cue({ refuge = true, attack = { started = true, ended = true } }))
+    assert.equal("refuge", cue({ refuge = true, reported = true, attack = { started = true, ended = true } }))
   end)
 
   it("have a file for each piece, both versions of three", function()

@@ -52,12 +52,13 @@
 -- (DatumTheory). Their state is saved beside the mission's but is no part of
 -- it, so a checkpoint restore shows no panel again.
 --
--- C5.4: in the breach mission (specs/breach.md) the domain's rescue gets
--- where the live creatures of the breach are in each update and command
--- (`breach`), and each defeat (BREACH_DOWN); the encounter director releases,
--- withdraws and retires them on the rescue's events, and each is told the
--- door it raids (Rs.target) whenever that changes. E at a household's door is
--- the survey action there (SAVE_HOUSEHOLD).
+-- C6.8: in the breach mission (specs/breach.md) the domain's attack gets
+-- where the people and the creatures near the Surveyor really are in each
+-- update (`attack`), from scripts/datum/attack.lua, which draws them as its
+-- events and its state say, and each creature the Surveyor brings down
+-- (BREACH_DOWN). E at the beacon or at an ammunition box is the survey action
+-- there; a box's rounds and first aid are handed over here. While the lamps
+-- are out the player's scripts know there is no refuge (DatumDark).
 --
 -- C5.8b: in the final mission (specs/divide.md) the domain's duel gets
 -- where Kauê stands in each update and command (`kaue`), from
@@ -77,7 +78,7 @@ local HUD = require('domain.hud')
 local T = require('domain.teaching')
 local Tr = require('domain.truths')
 local Ou = require('domain.outsider')
-local Rs = require('domain.rescue')
+local At = require('domain.attack')
 local Sp = require('domain.spoof')
 local Current = require('scripts.datum.current')
 local Content = require('domain.validate')
@@ -149,7 +150,7 @@ end
 local function updateSaving(player)
   -- No mission (content that failed its check, a save this version refused):
   -- no save either, so the refused save is not overwritten by an empty one.
-  local value = state and (autosave or M.canSave(def, V.enuOf(player, def))) and CAN_SAVE or CANNOT_SAVE
+  local value = state and (autosave or M.canSave(def, V.enuOf(player, def), state)) and CAN_SAVE or CANNOT_SAVE
   if value == allowed then return end
   world.mwscript.getGlobalVariables(player).chargenstate = value
   allowed = value
@@ -355,6 +356,7 @@ local function useDefinition(d)
     TRAP_CENTRE[site.id] = site.centerM
   end
   FACING = { ENTRY = def.clearing.centerM, ACTIVE_BASE = def.points[1].markM }
+  if def.attack then FACING.BREACH, FACING.BEACON = def.attack.beacon.positionM, def.attack.beacon.positionM end
 end
 useDefinition(def)
 
@@ -374,51 +376,28 @@ local function restoreWorld(player, e)
     e.checkpoint, e.lost, e.ammo, state.epoch, state.incapacitations))
 end
 
--- C5.4: the creatures of the breach, through the encounter director.
-local function breachPositions()
-  if not (state and state.rescue and I.DatumEncounter) then return nil end
-  return I.DatumEncounter.raiderPositions()
-end
-
-local function rescueEvents(events)
-  if not I.DatumEncounter then return end
+-- C6.8: the attack's events: its figures' (scripts/datum/attack.lua), and
+-- what an ammunition box gives.
+local function attackEvents(events)
+  if not (state and state.attack and I.DatumAttack) then return end
+  I.DatumAttack.events(def, state.attack, events)
   for _, e in ipairs(events) do
-    if e.type == 'CREATURE_RELEASED' then I.DatumEncounter.releaseRaider(e.creatureId, e.fromM) end
-    if e.type == 'CREATURES_WITHDRAWN' then I.DatumEncounter.withdrawRaiders(e.creatureIds) end
-    if e.type == 'RESCUE_ENDED' then
-      print(('DATUM_BREACH ended saved=%d lost=%d people=%d survivors=%d'):format(e.saved, e.lost, e.people,
-        #e.creatureIds))
-      I.DatumEncounter.retireRaiders(e.creatureIds)
+    local player = world.players[1]
+    if e.type == 'BOX_OPENED' and player then
+      I.DatumField.setRounds(player, e.rounds)
+      player:sendEvent('DatumRefill', { health = e.health })
     end
-    if e.type == 'BREACH_STARTED' then print('DATUM_BREACH started') end
     if e.type == 'BREACH_SIGHTED' then print('DATUM_BREACH sighted') end
-    if e.type == 'HOUSEHOLD_SAVED' or e.type == 'HOUSEHOLD_LOST' then
-      print(('DATUM_BREACH %s id=%s by=%s'):format(e.type == 'HOUSEHOLD_SAVED' and 'saved' or 'lost', e.householdId,
-        tostring(e.creatureId)))
-    end
-    if e.type == 'RESCUE_FAILED' then print(('DATUM_BREACH failed lost=%d'):format(e.lost)) end
-    if e.type == 'CREATURE_DEFEATED' then print('DATUM_BREACH defeated id=' .. e.creatureId) end
   end
 end
 
--- Each live creature of the breach is told the door it raids, when that changes.
-local raidTargets = {}
-local function sendRaidTargets(positions)
-  if not (state and state.rescue and I.DatumEncounter) then return end
-  for id, ant in pairs(I.DatumEncounter.raiders()) do
-    local X = positions and positions[id]
-    if X and ant:isValid() then
-      local t = Rs.target(def, state.rescue, id, X)
-      local sig = t and (t[1] .. ',' .. t[2]) or 'surveyor'
-      if raidTargets[id] ~= sig then
-        raidTargets[id] = sig
-        ant:sendEvent('DatumRaidTarget', { target = t })
-        print(('DATUM_BREACH target id=%s at=%s'):format(id, sig))
-      end
-    else
-      raidTargets[id] = nil
-    end
-  end
+-- C6.8: whether the lamps are out, for the player's scripts: no refuge.
+local darkSent = nil
+local function sendDark(player)
+  local dark = At.dark(state.attack)
+  if dark == darkSent then return end
+  darkSent = dark
+  player:sendEvent('DatumDark', { dark = dark })
 end
 
 -- The selected traps, for the log: each with set or waiting.
@@ -560,22 +539,24 @@ local function onUpdate(dt)
   end
   lastX = X
   local v = { smoothV[1], smoothV[2] }
-  -- C5.4: a creature of the breach found dead is reported before the update.
-  if state.rescue and I.DatumEncounter then
+  -- C6.8: a creature of the attack found dead is reported before the update.
+  if state.attack and I.DatumEncounter then
+    local dead = {}
     for id, ant in pairs(I.DatumEncounter.raiders()) do
-      if ant:isValid() and types.Actor.isDead(ant) and state.rescue.released[id] and not state.rescue.defeated[id] then
-        command({ action = 'BREACH_DOWN', targetId = id })
-      end
+      if ant:isValid() and types.Actor.isDead(ant) then dead[#dead + 1] = id end
+    end
+    for _, id in ipairs(dead) do
+      if state.attack.creatures[id] then command({ action = 'BREACH_DOWN', targetId = id }) end
+      I.DatumEncounter.buryRaider(id)
     end
   end
-  local breach = breachPositions()
   local events, coverage = M.update(state, def, {
     dt = dt, X = X, running = isRunning(player), dodging = dodging,
     weaponDrawn = weaponDrawn(player), damaged = damaged, incapacitated = incapacitated,
     velocityEN = v, seenTraps = seenTraps or ALL_SEEN,
     -- In an interior V.enuOf puts the player at the base mark: sight nothing from there.
     indoors = player.cell ~= nil and not player.cell.isExterior,
-    breach = breach,
+    attack = I.DatumAttack and I.DatumAttack.input(def, state.attack) or nil,
     kaue = kaueAt(),
   })
   local wasIncapacitated = incapacitated
@@ -592,8 +573,9 @@ local function onUpdate(dt)
       player:sendEvent('DatumSnared', { trapId = e.trapId, damage = trap.damage, seconds = trap.immobiliseSeconds })
     end
   end
-  rescueEvents(events)
-  sendRaidTargets(breach)
+  attackEvents(events)
+  if I.DatumAttack then I.DatumAttack.sync(def, state.attack, X, dt) end
+  sendDark(player)
   duelEvents(events)
   spoofEvents(events)
   outsiderEvents(events)
@@ -623,10 +605,10 @@ function command(e)
     { missionId = state.missionId, epoch = state.epoch, id = commandId, action = e.action, targetId = e.targetId, order = e.order,
       at = e.at, t = e.t },
     { X = V.enuOf(player, def), weaponDrawn = weaponDrawn(player), running = isRunning(player), dodging = dodging,
-      breach = breachPositions(), kaue = kaueAt(), pursued = state.outsider ~= nil and pursued() })
+      kaue = kaueAt(), pursued = state.outsider ~= nil and pursued() })
   print(('DATUM_MISSION command=%s ok=%s reason=%s'):format(e.action, tostring(result.ok), tostring(result.reason)))
   publish(player, result.events)
-  rescueEvents(result.events)
+  attackEvents(result.events)
   duelEvents(result.events)
   spoofEvents(result.events)
   outsiderEvents(result.events)
@@ -707,7 +689,7 @@ local function resetSync()
   planSent, hunchSent = nil, nil
   seenTraps, lastX = nil, nil
   teachEvents, teachRejections, theorySent = {}, {}, nil
-  raidTargets = {}
+  darkSent = nil
   accountSent, finaleSent, checkSent = false, false, false
 end
 

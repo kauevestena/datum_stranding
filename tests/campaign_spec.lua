@@ -22,14 +22,8 @@ local function complete(state, def)
     H.run(state, def, def.base.setupSeconds, 30, { X = B })
   end
   for _, p in ipairs(def.points) do
-    -- The breach's rescue (C5.4b): every household brought to the hall once
-    -- the fence has fallen, before the gap's marks.
-    if def.rescue and p.id == def.rescue.gapPointIds[1] then
-      for _, h in ipairs(def.rescue.households) do
-        local s = M.command(state, def, H.cmd(state, "SAVE_HOUSEHOLD", h.id), { X = h.doorM, breach = {} })
-        assert(s.ok, h.id .. " " .. tostring(s.reason))
-      end
-    end
+    -- The breach's attack (C6.8), once the fence has fallen, before the gap's marks.
+    if def.attack and p.id == def.attack.gapPointIds[1] then H.surviveAttack(state, def) end
     local r = H.observeThrough(state, def, p.id)
     assert(r.ok, p.id .. " " .. tostring(r.reason))
   end
@@ -67,7 +61,7 @@ describe("campaign", function()
       local makes = { ENTRY = true, ACTIVE_BASE = true }
       local own = {}
       for _, cp in ipairs(def.story and def.story.checkpoints or {}) do own[#own + 1] = cp end
-      for _, cp in ipairs(def.rescue and def.rescue.checkpoints or {}) do own[#own + 1] = cp end
+      for _, cp in ipairs(def.attack and def.attack.checkpoints or {}) do own[#own + 1] = cp end
       for _, cp in ipairs(def.duel and def.duel.checkpoints or {}) do own[#own + 1] = cp end
       for _, cp in ipairs(own) do
         makes[cp.id] = true
@@ -262,7 +256,7 @@ describe("campaign", function()
     assert.is_true(r.ok, r.reason)
     assert.are.equal("OLD_LINES", camp.lore[#camp.lore])
     assert.are.equal("lore.OLD_LINES", C.journal(camp)[#camp.lore].id)
-    -- C5.4b: the breach, from its one mark, and its rescue.
+    -- C5.4b: the breach, from its one mark, and its attack.
     assert.are.equal("breach-09", C.basement(camp).nextMission)
     assert.is_true(C.leaveBasement(camp).ok, "one mark: no choice")
     state, def = C.startMission(camp)

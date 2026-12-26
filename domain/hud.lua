@@ -4,6 +4,7 @@
 -- decides them, so headless tests cover every message the slice can show.
 local M = require("domain.mission")
 local Su = require("domain.suspicion")
+local At = require("domain.attack")
 
 local H = {}
 
@@ -22,8 +23,8 @@ local COMMAND_MESSAGES = {
 -- story's own, story.<kind>.<name>.
 local STORY_MESSAGES = { STORY_UNFINISHED = "unfinished", NO_DRIVE = "noDrive" }
 
--- The breach mission's reasons (domain/rescue.lua): story.<kind>.<name>.
-local RESCUE_MESSAGES = { RESCUE_UNFINISHED = "unfinished", CREATURE_AT_DOOR = "hud.door" }
+-- The breach mission's reasons (domain/attack.lua): story.<kind>.<name>.
+local ATTACK_MESSAGES = { ATTACK_UNFINISHED = "unfinished", BEACON_CHARGING = "hud.charging" }
 
 -- The final mission's reasons (domain/duel.lua): story.<kind>.<name>.
 local DUEL_MESSAGES = { JAMMED = "unfinished" }
@@ -41,9 +42,10 @@ local DUEL_EVENTS = { KAUE_CAME = "approach", KAUE_JAMMED = "jammed", DUEL_OBJEC
                       KAUE_BLOCKED = "blocked", SHIELD_BROKEN = "shield", NAME_SPOKEN = "name",
                       NAME_ASKED = "ask", KAUE_DOWN = "down" }
 
--- The rescue's events, in the Surveyor's words: story.<kind>.hud.<name>.
-local RESCUE_EVENTS = { BREACH_STARTED = "started", BREACH_SIGHTED = "sighted", HOUSEHOLD_SAVED = "rescued",
-                        HOUSEHOLD_LOST = "lost", RESCUE_FAILED = "failed", RESCUE_ENDED = "guards" }
+-- The attack's events, in the Surveyor's words: story.<kind>.hud.<name>;
+-- the rage's lines are story.<kind>.rage.<n>.
+local ATTACK_EVENTS = { ATTACK_STARTED = "started", BREACH_SIGHTED = "sighted", BEACON_CHARGED = "charged",
+                        BEACON_LIT = "lit", SOLDIERS_CAME = "soldiers", ATTACK_ENDED = "over" }
 
 -- The outsider's lines (domain/outsider.lua): story.outsider.<id>.<name>.
 local OUTSIDER_EVENTS = { OUTSIDER_CALLED = "call", OUTSIDER_AGAIN = "again", OUTSIDER_WARNED = "warning" }
@@ -69,8 +71,8 @@ function H.commandMessage(def, result)
   if STORY_MESSAGES[result.reason] and def.story then
     return "story." .. def.story.kind .. "." .. STORY_MESSAGES[result.reason], {}
   end
-  if RESCUE_MESSAGES[result.reason] and def.rescue then
-    return "story." .. def.rescue.kind .. "." .. RESCUE_MESSAGES[result.reason], {}
+  if ATTACK_MESSAGES[result.reason] and def.attack then
+    return "story." .. def.attack.kind .. "." .. ATTACK_MESSAGES[result.reason], {}
   end
   -- A counterfeit holds the fix (domain/spoof.lua): story.<kind>.spoofed.
   if result.reason == "SPOOFED" and (def.story or def.duel) then
@@ -104,8 +106,10 @@ function H.supersededMessage(e)
 end
 
 -- Whether an event's line cannot wait for the one on screen to be read: the
--- outsider's warning of a creature.
-function H.isUrgent(e) return e.type == "OUTSIDER_WARNED" end
+-- outsider's warning of a creature, and in the attack the fence down and the
+-- beacon charged.
+local URGENT = { OUTSIDER_WARNED = true, ATTACK_STARTED = true, BEACON_CHARGED = true }
+function H.isUrgent(e) return URGENT[e.type] == true end
 
 -- The message for a mission event, or nil.
 function H.eventMessage(e)
@@ -131,8 +135,11 @@ function H.eventMessage(e)
   if SUSPICION_EVENTS[e.type] then return "story." .. e.suspicion .. "." .. SUSPICION_EVENTS[e.type], {} end
   -- The outsider of mission 6 (domain/outsider.lua).
   if OUTSIDER_EVENTS[e.type] then return "story.outsider." .. e.outsiderId .. "." .. OUTSIDER_EVENTS[e.type], {} end
-  -- The breach's rescue (domain/rescue.lua).
-  if RESCUE_EVENTS[e.type] and e.rescue then return "story." .. e.rescue .. ".hud." .. RESCUE_EVENTS[e.type], {} end
+  -- The breach's attack (domain/attack.lua).
+  if ATTACK_EVENTS[e.type] and e.attack then return "story." .. e.attack .. ".hud." .. ATTACK_EVENTS[e.type], {} end
+  if e.type == "RAGE" then return "story." .. e.attack .. ".rage." .. e.n, {} end
+  if e.type == "BOX_OPENED" then return e.health and "hud.message.boxKit" or "hud.message.box", { n = e.rounds } end
+  if e.type == "BEACON_INTERRUPTED" then return "hud.message.beaconInterrupted", { cause = e.cause } end
   -- The spoof and the filter (domain/spoof.lua).
   if SPOOF_EVENTS[e.type] and e.spoof then return "story." .. e.spoof .. ".hud." .. SPOOF_EVENTS[e.type], {} end
   -- The final mission's duel (domain/duel.lua).
@@ -149,13 +156,15 @@ end
 -- The cause label inside an interruption message.
 function H.causeKey(cause) return "hud.cause." .. cause end
 
--- The top-left protection state at X: "PROTECTED" or "EXPOSED".
-function H.protection(def, X)
-  return M.isProtected(def, X) and "PROTECTED" or "EXPOSED"
+-- The top-left protection state at X: "PROTECTED" or "EXPOSED". dark: the
+-- refuge's lamps are out (domain/attack.lua).
+function H.protection(def, X, dark)
+  return not dark and M.isProtected(def, X) and "PROTECTED" or "EXPOSED"
 end
 
--- The bottom-centre progress bar, only during the base setup, a dwell or a
--- disarm: { kind, key, t, total } with whole seconds shown, or nil.
+-- The bottom-centre progress bar, only during the base setup, a dwell, a
+-- disarm or the breach's attack (its beacon charging, then being lit):
+-- { kind, key, t, total } with whole seconds shown, or nil.
 function H.progress(state, def)
   local b = state.base
   if b.state == "INITIALIZING" then
@@ -168,6 +177,15 @@ function H.progress(state, def)
   if state.disarm then
     return { kind = "disarm", key = "hud.state.DISARMING", t = state.disarm.elapsed,
              total = def.encounter.trap.disarmSeconds }
+  end
+  local at = state.attack
+  if at and at.lighting then
+    return { kind = "beacon", key = "story." .. def.attack.kind .. ".hud.lighting", t = at.lighting,
+             total = def.attack.beacon.lightSeconds }
+  end
+  if at and at.started and not at.charged then
+    return { kind = "charge", key = "story." .. def.attack.kind .. ".hud.charge", t = at.clock,
+             total = def.attack.surviveSeconds, left = math.ceil(At.left(def, at)) }
   end
   return nil
 end
@@ -220,8 +238,14 @@ function H.rtkPanel(state, def, coverage, jammed, satellites)
 end
 
 -- The top-right pending point IDs, in fixture order, or the all-recorded line.
+-- During the breach's attack, what it asks of the Surveyor instead.
 function H.pending(state, def)
   local ids = {}
+  local at = state.attack
+  if At.dark(at) then
+    local stem = "story." .. def.attack.kind .. ".objective."
+    return stem .. (at.lit and "clear" or at.charged and "light" or "survive"), {}, ids
+  end
   for _, p in ipairs(Su.points(def, state.suspicion)) do
     if not state.observations[p.id] then ids[#ids + 1] = p.id end
   end

@@ -1,134 +1,107 @@
--- The lower quarter's props follow the rescue (C5.4, specs/breach.md):
+-- The lower quarter's props follow the attack (C5.4, C6.8, specs/breach.md):
 -- global. tools/gen_breach.py places them all; this script enables and
--- disables them from the mission's rescue state (domain/rescue.lua):
+-- disables them from the mission's attack state (domain/attack.lua):
 --
 --   the gap's own fence bays and glow   until the fence falls
 --   the fallen and the chalked posts    from the fall
---   the guards' cart and two lamps      from the rescue's end
---   each house's window light           until its household is lost
+--   the hall's lamps, the strip's glow  dark from the fall to the quiet after
+--     and the houses' windows
+--   the beacon's small red light        while it charges
+--   its small green light               charged, until it is lit
+--   its white light                     lit, until the quiet after
+--   the soldiers' cart and two lamps    in the quiet after
 --
--- Out of mission 9 the script does nothing: nobody is there to see the
--- quarter, which the addon places with every prop enabled. In it, before the
--- fall, the quarter stands whole. The objects are found as their cells become active (onObjectActive)
--- and, since a disabled object never becomes active again, in the cells
--- they stand in (cell:getAll) whenever what they should show changes. Each
--- is set to what it should show then. The engine keeps an object's enabled
--- state in the save.
+-- The quiet after begins in the moment of black at the attack's end
+-- (scripts/datum/attack.lua). Out of mission 9 the script does nothing:
+-- nobody is there to see the quarter, which the addon places with every prop
+-- enabled. In it, before the fall, the quarter stands whole. The objects are
+-- found in the quarter's cells (cell:getAll), since a disabled object never
+-- becomes active again, once a game or load, and set whenever what they
+-- should show changes. The engine keeps an object's enabled state in the save.
 local I = require('openmw.interfaces')
 local world = require('openmw.world')
 local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
-local S = require('domain.survey')
 local quarter = require('domain.fixtures.breach_09')
 
 local GROUP = {
   ds_br_gap_fence = 'intact', ds_br_gap_glow = 'intact',
   ds_br_fallen = 'fallen', ds_br_chalk = 'fallen',
   ds_br_cart = 'guards', ds_br_guard_lamp = 'guards', ds_br_guard_light = 'guards',
-  ds_br_window = 'window',
+  ds_br_yard_light = 'lamps', ds_br_lamp_light = 'lamps', ds_br_glow = 'lamps', ds_br_window = 'lamps',
+  ds_br_beacon_red = 'red', ds_br_beacon_green = 'green', ds_br_beacon_white = 'white',
 }
+local GROUPS = { 'intact', 'fallen', 'guards', 'lamps', 'red', 'green', 'white' }
 
-local objects = {}   -- object id -> { object, group, householdId }
+local objects = {}   -- object id -> { object, group }
+local scanned = false
 local shown = nil    -- the last state applied, as a signature
 
--- The exterior cells the switched props stand in: the gap's and the houses'.
-local CELLS = {}
-do
-  local seen = {}
-  local r = quarter.rescue
-  local at = { r.fallenPostM, { r.breachEndsEN[1][1] - 5, r.breachEndsEN[1][2] - 7, 0 },
-               { r.breachEndsEN[2][1] - 5, r.breachEndsEN[2][2] + 7, 0 } }
-  for _, h in ipairs(r.households) do at[#at + 1] = h.doorM end
-  for _, p in ipairs(at) do
-    for _, de in ipairs({ -8, 8 }) do
-      for _, dn in ipairs({ -8, 8 }) do
-        local cx, cy = ENU.cellOf(V.toEngine({ p[1] + de, p[2] + dn, p[3] or 0 }, quarter))
-        local key = cx .. ',' .. cy
-        if not seen[key] then seen[key] = true CELLS[#CELLS + 1] = { cx, cy } end
-      end
-    end
-  end
-end
+-- The quarter's cells: tools/gen_breach.py CELLS_X and CELLS_Y, about B91's.
+local CX, CY = ENU.cellOf(V.toEngine(quarter.base.markM, quarter))
+local WEST, EAST, SOUTH, NORTH = -2, 3, -2, 3
 
--- The household whose house a window light stands in: the nearest door.
-local function householdOf(object)
-  local p = object.position
-  local X = V.toEnu({ p.x, p.y, p.z }, quarter)
-  local best, bestD = nil, nil
-  for _, h in ipairs(quarter.rescue.households) do
-    local d = S.distH(X, h.doorM)
-    if not bestD or d < bestD then best, bestD = h.id, d end
-  end
-  return best
-end
-
--- What the rescue shows now: started, ended and the households lost.
+-- What the attack shows now.
 local function current()
   local state = I.DatumMission and I.DatumMission.state()
   local def = I.DatumMission and I.DatumMission.definition()
-  local rs = state and def and def.rescue and state.rescue or nil
-  if not rs then return nil end
-  local lost = {}
-  if rs then
-    for id, v in pairs(rs.households) do if v == 'LOST' then lost[id] = true end end
-  end
-  return { started = rs.started, ended = rs.ended, lost = lost }
+  local at = state and def and def.attack and state.attack or nil
+  if not at then return nil end
+  return { started = at.started, charged = at.charged, lit = at.lit,
+           quiet = at.ended and (not I.DatumAttack or I.DatumAttack.settled()) }
 end
 
 local function signature(now)
-  local ids = {}
-  for id in pairs(now.lost) do ids[#ids + 1] = id end
-  table.sort(ids)
-  return tostring(now.started) .. tostring(now.ended) .. table.concat(ids, ',')
+  return ('%s,%s,%s,%s'):format(tostring(now.started), tostring(now.charged), tostring(now.lit), tostring(now.quiet))
 end
 
-local function wanted(entry, now)
-  if entry.group == 'intact' then return not now.started end
-  if entry.group == 'fallen' then return now.started end
-  if entry.group == 'guards' then return now.ended end
-  return not now.lost[entry.householdId]
+local function wanted(group, now)
+  local attacked = now.started and not now.quiet
+  if group == 'intact' then return not now.started end
+  if group == 'fallen' then return now.started end
+  if group == 'guards' then return now.quiet == true end
+  if group == 'lamps' then return not attacked end
+  if group == 'red' then return attacked and not now.charged end
+  if group == 'green' then return attacked and now.charged and not now.lit end
+  return attacked and now.lit
 end
 
 local function register(object)
   local group = GROUP[object.recordId]
-  if not group or objects[object.id] then return end
-  local entry = { object = object, group = group }
-  if group == 'window' then entry.householdId = householdOf(object) end
-  objects[object.id] = entry
-  return entry
+  if group and not objects[object.id] then objects[object.id] = { object = object, group = group } end
 end
 
 local function scan()
-  for _, c in ipairs(CELLS) do
-    for _, o in ipairs(world.getExteriorCell(c[1], c[2]):getAll()) do register(o) end
+  scanned = true
+  for cx = CX + WEST, CX + EAST do
+    for cy = CY + SOUTH, CY + NORTH do
+      for _, o in ipairs(world.getExteriorCell(cx, cy):getAll()) do register(o) end
+    end
   end
 end
 
-local function apply(entry, now)
-  local o = entry.object
-  if not o:isValid() then return false end
-  local want = wanted(entry, now)
-  if o.enabled ~= want then o.enabled = want end
-  return true
-end
-
 local function applyAll(now)
-  local n = { intact = 0, fallen = 0, guards = 0, window = 0 }
+  local n = {}
+  for _, g in ipairs(GROUPS) do n[g] = 0 end
   for id, entry in pairs(objects) do
-    if apply(entry, now) then
-      if wanted(entry, now) then n[entry.group] = n[entry.group] + 1 end
+    local o = entry.object
+    if o:isValid() then
+      local want = wanted(entry.group, now) == true
+      if o.enabled ~= want then o.enabled = want end
+      if want then n[entry.group] = n[entry.group] + 1 end
     else
       objects[id] = nil
     end
   end
-  print(('DATUM_BREACH props started=%s ended=%s intact=%d fallen=%d guards=%d windows=%d'):format(
-    tostring(now.started), tostring(now.ended), n.intact, n.fallen, n.guards, n.window))
+  local parts = {}
+  for _, g in ipairs(GROUPS) do parts[#parts + 1] = g .. '=' .. n[g] end
+  print(('DATUM_BREACH props state=%s %s'):format(signature(now), table.concat(parts, ' ')))
 end
 
 return {
   interfaceName = 'DatumBreach',
   interface = {
-    -- The props found so far, by group: how many are enabled and how many in all.
+    -- The props by group: how many are enabled and how many in all.
     counts = function()
       local out = {}
       for _, entry in pairs(objects) do
@@ -142,29 +115,16 @@ return {
       end
       return out
     end,
-    -- Whether a household's window light is on (nil while none is found).
-    window = function(householdId)
-      for _, entry in pairs(objects) do
-        if entry.group == 'window' and entry.householdId == householdId and entry.object:isValid() then
-          return entry.object.enabled
-        end
-      end
-      return nil
-    end,
   },
   engineHandlers = {
-    onObjectActive = function(object)
-      local entry = register(object)
-      local now = current()
-      if entry and now then apply(entry, now) end
-    end,
+    onLoad = function() objects, scanned, shown = {}, false, nil end,
     onUpdate = function()
       local now = current()
       if not now then shown = nil return end
       local sig = signature(now)
       if sig == shown then return end
       shown = sig
-      scan()
+      if not scanned then scan() end
       applyAll(now)
     end,
   },

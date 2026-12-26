@@ -71,14 +71,13 @@
 #                     the water (RF07)
 #   --breach BASE     run the mission 9 probe instead (C5.4a): a new game, then
 #                     the breach started from BASE (B91, its one mark), on
-#                     Medium: the strip, the fall and its props, the post,
-#                     the gap's marks refused, the knockouts after BREACH and
-#                     HALF, three households lost and the restore, a door
-#                     refused and a household lost to its creature, the
-#                     others shot down, the rescue's end with the guards'
-#                     cart and lamps, the gap's marks and the report
-#                     (BR02 to BR09); Medium unless --level says hard or
-#                     survival
+#                     Medium: the strip, the fall and its props, the gap's
+#                     marks refused, the knockouts after BREACH and BEACON,
+#                     no refuge, a box and a first-aid kit, the three minutes
+#                     (C6.8), a load in the middle of them, the beacon, the
+#                     soldiers, the quiet after, the post, the gap's marks
+#                     and the report (BR02 to BR13); Medium unless --level
+#                     says hard or survival. About 7 minutes
 #   --divide BASE     run the mission 10 probe instead (C5.8b): a new game,
 #                     then the divide started from BASE (B101, its one mark),
 #                     on Medium: the crest, Kauê's coming and his way up, the
@@ -637,7 +636,7 @@ if [ -n "$quarry" ]; then
 fi
 
 if [ "$breach" = 1 ]; then
-  # C5.4a: mission 9 on Medium, its strip, the fall, the rescue and the gap (BR02 to BR08).
+  # C5.4a, C6.8: mission 9 on Medium, its strip, the fall, the attack and the gap (BR02 to BR13).
   grep "DATUM_BR \|DATUM_BREACH " "$log" || true
   grep -q "DATUM_BR done ok=true level=${m1level:-medium} " "$log" || { echo "MISSION PROBE FAILED: breach-09"; exit 1; }
   exit 0

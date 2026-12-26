@@ -6,6 +6,7 @@ GLOBAL: scripts/datum/outsider.lua
 GLOBAL: scripts/datum/mission.lua
 GLOBAL: scripts/datum/campaign.lua
 GLOBAL: scripts/datum/breach.lua
+GLOBAL: scripts/datum/attack.lua
 GLOBAL: scripts/datum/music.lua
 PLAYER: scripts/datum/player.lua
 PLAYER: scripts/datum/hud.lua
@@ -19,9 +20,11 @@ PLAYER: scripts/datum/check.lua
 PLAYER: scripts/datum/talk.lua
 PLAYER: scripts/datum/closeup.lua
 PLAYER: scripts/datum/ending.lua
+PLAYER: scripts/datum/fade.lua
 PLAYER: scripts/datum/settings.lua
 CUSTOM: scripts/datum/creature.lua
 CUSTOM: scripts/datum/kaue.lua
 CUSTOM: scripts/datum/person.lua
+CUSTOM: scripts/datum/runner.lua
 MENU: scripts/datum/menu.lua
 MENU: scripts/datum/musictitle.lua

@@ -376,6 +376,29 @@ def shield_broken():
 S, C, track, pulse, _set = G.S, G.C, G.track, G.pulse, G._set
 
 
+def upright(pose_at):
+    """The poses are written with a positive pitch leaning the back, neck and
+    head forward, but the rig's positive pitch swings a hanging limb forward,
+    which tips the bones that point up backward: turned over here, once, for
+    every clip. The arms hang from the back and keep the way they point."""
+    def turned(t):
+        pose = dict(pose_at(t))
+        lean = pose.get("Spine", (0.0,) * 6)[3]
+        for bone in ("Spine", "Neck", "Head"):
+            if bone in pose:
+                e = pose[bone]
+                pose[bone] = (e[0], e[1], e[2], -e[3], e[4], e[5])
+        for s in "LR":
+            e = pose.get(upper(s), (0.0,) * 6)
+            pose[upper(s)] = (e[0], e[1], e[2], e[3] + 2.0 * lean, e[4], e[5])
+        return pose
+    return turned
+
+
+def Clip(name, duration, pose_at, **kw):
+    return rigkit.Clip(name, duration, upright(pose_at), **kw)
+
+
 def guard(pose, f=1.0, lift=0.0):
     """The shield held in guard on the left arm, by f (0: hanging, 1: up)."""
     # The forearm level across the body, the upper arm near upright: the
@@ -567,14 +590,14 @@ def walk_mps(fx):
 
 def clips(fx, bare):
     mps = walk_mps(fx)
-    return [rigkit.Clip("idle", 2.4, idle(bare)),
-            rigkit.Clip("walkforward", 1.05, gait(bare, mps)),
-            rigkit.Clip("walkback", 1.05, gait(bare, mps, back=True)),
-            rigkit.Clip("runforward", 1.05, gait(bare, mps)),
-            rigkit.Clip("attack1", 1.1, attack(bare), events={"hit": ATTACK_HIT}),
-            rigkit.Clip("hit1", 0.6, hit(bare)),
-            rigkit.Clip("talk", TALK_SECONDS, talk(bare)),
-            rigkit.Clip("death1", 1.6, death(bare))]
+    return [Clip("idle", 2.4, idle(bare)),
+            Clip("walkforward", 1.05, gait(bare, mps)),
+            Clip("walkback", 1.05, gait(bare, mps, back=True)),
+            Clip("runforward", 1.05, gait(bare, mps)),
+            Clip("attack1", 1.1, attack(bare), events={"hit": ATTACK_HIT}),
+            Clip("hit1", 0.6, hit(bare)),
+            Clip("talk", TALK_SECONDS, talk(bare)),
+            Clip("death1", 1.6, death(bare))]
 
 
 COLLISION_BOX = ((-0.30, -0.30, 0.0), (0.30, 0.30, 1.84))
@@ -659,7 +682,7 @@ def preview_sheet(png):
         frames = [({}, 30.0), (idle(bare)(0.6), 30.0), (idle(bare)(0.6), 150.0), (gait(bare, 1.4)(0.25), 90.0),
                   (attack(bare)(0.45), 60.0), (attack(bare)(0.6), 60.0), (talk(bare)(0.9), 20.0),
                   (death(bare)(1.6), 60.0)]
-        tiles = [rigkit.preview(sk, ps, pose, {**COLOURS, "face": COLOURS["skin"]}, view_yaw=yaw) for pose, yaw in frames]
+        tiles = [rigkit.preview(sk, ps, upright(lambda _t, q=pose: q)(0.0), {**COLOURS, "face": COLOURS["skin"]}, view_yaw=yaw) for pose, yaw in frames]
         rows_all += [b"".join(tile[r] for tile in tiles) for r in range(len(tiles[0]))]
     del fx
     return png(len(rows_all[0]) // 3, len(rows_all), rows_all)

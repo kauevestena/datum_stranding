@@ -17,7 +17,7 @@ local L = {}
 L.BUDGET = { en = 48, pt_BR = 60 }
 -- A special mission's story lines (domain/hud.lua) show on the same line.
 L.ONE_LINE = { "^hud%.reason%.", "^hud%.message%.", "^story%.%w+%.crew%.", "^story%.%w+%.drive$",
-               "^story%.%w+%.sighted$", "^story%.%w+%.noDrive$", "^story%.%w+%.unfinished$", "^story%.%w+%.hud%.",
+               "^story%.%w+%.sighted$", "^story%.%w+%.noDrive$", "^story%.%w+%.unfinished$", "^story%.%w+%.hud%.", "^story%.%w+%.rage%.",
                "^story%.outsider%.%w+%.call$", "^story%.outsider%.%w+%.again$", "^story%.outsider%.%w+%.warning$",
                "^story%.puzzle%.%w+%.ready$", "^story%.oldline%.thought%.", "^story%.oldline%.done$",
                "^story%.oldline%.flea$", "^story%.oldline%.go$", "^story%.oldline%.answer$" }
