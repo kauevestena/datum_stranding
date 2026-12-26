@@ -88,7 +88,12 @@
 #                     SHIELD restore, his fall and the kneel (DV02 to DV08);
 #                     then (C5.8c) his account page by page, his death, the
 #                     last frame, the credits and the title screen (DV09);
-#                     Medium unless --level says hard or survival
+#                     C6.9: his charge taken and dodged, the jam's two
+#                     bursts, no healing in the light, his two lines after
+#                     the break and his breathing on the ground (DV15 to
+#                     DV18); Medium unless --level says hard or survival
+#   --surveyor WHO    with --divide: play it as masc (the default) or fem, by
+#                     whom the name is Luan or Lua (DV18)
 #   --watchpost BASE  run the mission 5 probe instead (C3.4): a new game, then
 #                     the silent watchpost started from BASE (B51, its one
 #                     mark). On Easy (the default) its
@@ -170,6 +175,7 @@ while [ $# -gt 0 ]; do
     --perf) perf=1; shift ;;
     --mission1) mission1=1; shift ;;
     --level) m1level=$2; shift 2 ;;
+    --surveyor) surveyor=$2; shift 2 ;;
     --campaign) campaign=1; shift ;;
     --campaign-end) campaign=1; cend=1; shift ;;
     --quarry) quarry=$2; qmission=quarry-03; shift 2 ;;
@@ -317,6 +323,8 @@ fi
 if [ "$divide" = 1 ]; then
   [ "$dbase" = B101 ] || usage
   fieldlevel
+  case "${surveyor:-masc}" in masc|fem) ;; *) usage ;; esac
+  echo "return '${surveyor:-masc}'" > "$out/stage/scripts/probe_surveyor.lua"
   sed -i 's/^content=probe.omwscripts$/content=divide.omwscripts/' "$out/config/openmw/openmw.cfg"
 fi
 if [ "$mission1" = 1 ]; then
@@ -644,8 +652,9 @@ fi
 
 if [ "$divide" = 1 ]; then
   # C5.8b: mission 10 on Medium, the crest and the duel up to his fall (DV02 to DV08);
-  # C5.8c: his account, the last frame, the credits and the title screen (DV09).
-  grep "DATUM_DV \|DATUM_DIVIDE \|DATUM_TALK \|DATUM_ENDING " "$log" || true
+  # C5.8c: his account, the last frame, the credits and the title screen (DV09);
+  # C6.9: his charge, the jam's bursts, his pleas and the name (DV15 to DV18).
+  grep "DATUM_DV \|DATUM_DIVIDE \|DATUM_BURST \|DATUM_KNOCK \|DATUM_TALK \|DATUM_ENDING " "$log" || true
   grep -q "DATUM_DV done ok=true level=${m1level:-medium} " "$log" || { echo "MISSION PROBE FAILED: divide-10"; exit 1; }
   exit 0
 fi

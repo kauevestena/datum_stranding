@@ -11,7 +11,9 @@
 --   KAUE_WITHDRAWN  no figure
 --   SHIELD_BROKEN   the figure without it (ds_kaue_bare) in his place, and the
 --                   shield's two halves (ds_dv_shield_broken) on the ground where it broke
---   KAUE_SPOKE      his talk, the first of all in close-up (scripts/datum/closeup.lua); KAUE_DOWN his fall
+--   JAM_BURST       the jam into the pack (C6.9): he runs round the Surveyor, and the
+--                   haze and the shriek (scripts/datum/interference.lua) until it ends
+--   KAUE_SPOKE      his talk, the first of all in close-up (scripts/datum/closeup.lua); KAUE_DOWN his fall, breathing
 --
 -- His own script (scripts/datum/kaue.lua) runs his conduct. A script runs only
 -- while its object's cell is loaded, and the engine moves an actor only
@@ -41,6 +43,8 @@ local pendingAt = nil         -- where a figure created this frame will stand (E
 local level = nil             -- the level his figure was last given
 local active = false          -- his own script runs (his cell is loaded)
 local downSent = false        -- his figure was told it fell
+local lies = false            -- his figure lies on the ground, breathing
+local chargeTold = false      -- the line on how to meet his charge has been shown
 local walker, walkClock = nil, 0
 local leaving = {}            -- objects to remove once their teleport has landed
 
@@ -78,6 +82,7 @@ local function spawn(def, at, broken, towards)
   kaue = world.createObject(broken and BARE or RECORD)
   kaue:addScript(SCRIPT, { missionId = def.missionId, baseId = def.chosenBaseId, level = level, broken = broken })
   teleportTo(kaue, def, at, V.yawTowards(at, towards), true)
+  lies = false
   pendingAt, active, downSent, walker = { at[1], at[2], at[3] or 0 }, false, false, nil
   print(('DATUM_DIVIDE kaue record=%s at=%.1f,%.1f'):format(kaue.recordId, at[1], at[2]))
 end
@@ -147,6 +152,12 @@ local function events(def, list)
       spawn(def, e.atM, e.broken, def.checkpointSpawnM)
     end
     if e.type == 'KAUE_WITHDRAWN' then clear() end
+    if e.type == 'JAM_BURST' then
+      if valid(kaue) then kaue:sendEvent('DatumKaueBurst', { seconds = e.seconds }) end
+      world.players[1]:sendEvent('DatumBurst', { on = true, seconds = e.seconds })
+      print(('DATUM_DIVIDE burst n=%d seconds=%.1f'):format(e.n, e.seconds))
+    end
+    if e.type == 'JAM_BURST_ENDED' or e.type == 'SHIELD_BROKEN' then world.players[1]:sendEvent('DatumBurst', { on = false }) end
     if e.type == 'SHIELD_BROKEN' then breakShield(def) end
     if e.type == 'KAUE_SPOKE' and valid(kaue) then
       kaue:sendEvent('DatumKaueSpoke', { lineId = e.lineId })
@@ -235,16 +246,21 @@ return {
     halves = function() return valid(halves) and halves or nil end,
     -- Whether his own script runs now (his cell is loaded).
     active = function() return active end,
+    -- Whether he lies on the ground, breathing.
+    lying = function() return valid(kaue) and lies end,
     position = position,
     events = events,
     sync = sync,
   },
   engineHandlers = {
-    onSave = function() return { kaue = kaue, halves = halves, level = level, downSent = downSent } end,
+    onSave = function() return { kaue = kaue, halves = halves, level = level, downSent = downSent,
+      chargeTold = chargeTold } end,
     onLoad = function(data)
       data = data or {}
       kaue, halves, level, downSent = data.kaue, data.halves, data.level, data.downSent == true
+      chargeTold = data.chargeTold == true
       pendingAt, active, walker, walkClock, leaving = nil, false, nil, 0, {}
+      lies = false
     end,
   },
   eventHandlers = {
@@ -256,6 +272,18 @@ return {
       end
     end,
     DatumKaueWindup = function(e) print(('DATUM_DIVIDE windup seconds=%s'):format(tostring(e.seconds))) end,
+    -- C6.9: his charge, crouch to hit or stumble; the first time, how to meet it.
+    DatumKaueCharge = function(e)
+      print(('DATUM_DIVIDE charge stage=%s damage=%s'):format(e.stage, tostring(e.damage)))
+      if e.stage == 'crouch' and not chargeTold then
+        chargeTold = true
+        world.players[1]:sendEvent('DatumHudMessage', { key = 'story.divide.hud.charge' })
+      end
+    end,
+    DatumKaueLies = function(e) if e.object == kaue then lies = true end end,
+    DatumDodge = function(e)
+      if valid(kaue) then kaue:sendEvent('DatumSurveyorDodge', { on = e.phase == 'start' }) end
+    end,
     DatumKaueBash = function(e) print(('DATUM_DIVIDE bash damage=%s'):format(tostring(e.damage))) end,
   },
 }

@@ -129,21 +129,24 @@ describe("mission 10's duel", function()
     assert.are.same({ "wait", "look", "help" }, du.lineIds)
   end)
 
-  it("hardens with the level, and no bash brings the Surveyor down alone", function()
+  it("hardens with the level, and no blow brings the Surveyor down alone", function()
     local prev
     for _, level in ipairs(P.LEVELS) do
       local lv = du.levels[level]
       assert.is_true(lv.bashDamage < def.encounter.player.health, level)
+      assert.is_true(lv.chargeDamage < def.encounter.player.health, level)
+      assert.is_true(lv.chargeDamage > lv.bashDamage, level)
       if prev then
         assert.is_true(lv.shieldStrikes >= prev.shieldStrikes, level .. " shield")
         assert.is_true(lv.health >= prev.health, level .. " health")
         assert.is_true(lv.bashDamage >= prev.bashDamage, level .. " bash")
+        assert.is_true(lv.chargeDamage >= prev.chargeDamage, level .. " charge")
         assert.is_true(lv.windupSeconds <= prev.windupSeconds, level .. " windup")
       end
       prev = lv
     end
-    assert.are.same({ 3, 50 }, { du.levels.easy.shieldStrikes, du.levels.easy.health })
-    assert.are.same({ 4, 75 }, { du.levels.medium.shieldStrikes, du.levels.medium.health })
+    assert.are.same({ 6, 50 }, { du.levels.easy.shieldStrikes, du.levels.easy.health })
+    assert.are.same({ 8, 75 }, { du.levels.medium.shieldStrikes, du.levels.medium.health })
   end)
 
   it("makes KAUE at his coming and SHIELD at its break", function()
@@ -189,6 +192,20 @@ describe("mission 10's duel", function()
     assert.is_truthy(errorsOf(d):find("duel.levels.easy.shieldStrikes", 1, true))
     d = divide(); d.duel.levels.survival.bashDamage = 100
     assert.is_truthy(errorsOf(d):find("duel.levels.survival.bashDamage: one bash", 1, true))
+    d = divide(); d.duel.levels.survival.chargeDamage = 100
+    assert.is_truthy(errorsOf(d):find("duel.levels.survival.chargeDamage: one charge", 1, true))
+    d = divide(); d.duel.charge = nil
+    assert.is_truthy(errorsOf(d):find("duel.charge: required", 1, true))
+    d = divide(); d.duel.charge.minM = 7
+    assert.is_truthy(errorsOf(d):find("duel.charge.minM: duel.holdM must lie", 1, true))
+    d = divide(); d.duel.charge.mps = 5
+    assert.is_truthy(errorsOf(d):find("duel.charge.mps: must exceed", 1, true))
+    d = divide(); d.duel.charge.hitM = 2.6
+    assert.is_truthy(errorsOf(d):find("duel.charge.hitM: a dodge", 1, true))
+    d = divide(); d.duel.burst.seconds = 0
+    assert.is_truthy(errorsOf(d):find("duel.burst.seconds", 1, true))
+    d = divide(); d.duel.pleaIds = { "wait" }
+    assert.is_truthy(errorsOf(d):find("duel.pleaIds[1]", 1, true))
     d = divide(); d.duel.accountPages = 0
     assert.is_truthy(errorsOf(d):find("duel.accountPages", 1, true))
     d = divide(); d.duel.checkpoints[2].afterPointIds = { "D01" }
@@ -237,18 +254,20 @@ describe("mission 10's texts", function()
   -- Where the Surveyor's name may be said: Kauê saying it, his account and
   -- the last frame. Nowhere else in the game, in either language.
   local NAMES_LUAN = { ["story.divide.hud.name"] = true, ["story.divide.end"] = true }
-  for k = 1, 7 do NAMES_LUAN["story.divide.account." .. k] = true end
+  local PAGES = divide().duel.accountPages
+  for k = 1, PAGES do NAMES_LUAN["story.divide.account." .. k] = true end
 
   it("has every text in both languages, each of Kauê's lines and each page of his account", function()
     for _, lang in ipairs({ "en", "pt_BR" }) do
       local t, seen = strings(lang), 0
       for key in pairs(t) do if missionText(key) then seen = seen + 1 end end
-      -- name, briefing, eleven HUD lines, unfinished, seven pages, the
+      -- name, briefing, eleven HUD lines, unfinished, ten pages, the
       -- account's speaker, the end, the credits' skip
       -- hint, five checkpoint labels (the end's own since C5.9) and two
       -- restore lines; the spoof's refusal and its three HUD lines (C5.10);
-      -- 2 account pages on the drive (C6.4) and one on Dalva (C6.5)
-      assert.are.equal(38, seen, lang .. " mission 10 keys")
+      -- 2 account pages on the drive (C6.4) and one on Dalva (C6.5); the
+      -- charge's and the burst's lines and his two pleas (C6.9)
+      assert.are.equal(45, seen, lang .. " mission 10 keys")
       -- DV10: no line before he shows himself speaks of him.
       local who = lang == "en" and { "he", "him", "his", "Kauê" } or { "ele", "dele", "Kauê" }
       for _, key in ipairs({ "story.divide.spoofed", "story.divide.hud.spoofed", "story.divide.hud.check",
@@ -257,8 +276,10 @@ describe("mission 10's texts", function()
           assert.is_falsy(t[key]:lower():find("%f[%w]" .. w:lower() .. "%f[%W]"), lang .. " " .. key .. " says " .. w)
         end
       end
-      for _, id in ipairs(divide().duel.lineIds) do
-        assert.is_truthy(t["story.divide.hud.kaue." .. id], lang .. " line " .. id)
+      for _, ids in ipairs({ divide().duel.lineIds, divide().duel.pleaIds }) do
+        for _, id in ipairs(ids) do
+          assert.is_truthy(t["story.divide.hud.kaue." .. id], lang .. " line " .. id)
+        end
       end
       for k = 1, divide().duel.accountPages do
         assert.is_truthy(t["story.divide.account." .. k], lang .. " page " .. k)
@@ -278,8 +299,45 @@ describe("mission 10's texts", function()
       for key, value in pairs(t) do
         if value:find("Luan", 1, true) then assert.is_true(NAMES_LUAN[key] == true, lang .. " " .. key .. " names Luan") end
       end
-      for _, key in ipairs({ "story.divide.hud.name", "story.divide.account.1", "story.divide.account.7", "story.divide.end" }) do
+      for _, key in ipairs({ "story.divide.hud.name", "story.divide.account.1", "story.divide.account.7",
+                             "story.divide.account.10", "story.divide.end" }) do
         assert.is_truthy(t[key]:find("Luan", 1, true), lang .. " " .. key .. " says Luan")
+      end
+    end
+  end)
+
+  it("says Luan for the man and Lua for the woman, never the other, and neither before its time (DV18)", function()
+    -- A text as the engine renders it for a gender: its select's branch.
+    local function as(gender, value)
+      return (value:gsub("{gender, select, (.-})}", function(branches) return branches:match(gender .. " {(.-)}") end))
+    end
+    for _, lang in ipairs({ "en", "pt_BR" }) do
+      for key, value in pairs(strings(lang)) do
+        local man, woman = as("masc", value), as("fem", value)
+        if NAMES_LUAN[key] then
+          assert.is_falsy(man:find("%f[%w]Lua%f[%W]"), lang .. " " .. key .. " says Lua to the man")
+          assert.is_falsy(woman:find("%f[%w]Luan%f[%W]"), lang .. " " .. key .. " says Luan to the woman")
+          local _, m = man:gsub("%f[%w]Luan%f[%W]", "")
+          local _, w = woman:gsub("%f[%w]Lua%f[%W]", "")
+          assert.are.equal(m, w, lang .. " " .. key)
+          assert.are.equal(man, as("other", value), lang .. " " .. key .. ": the default is the man's")
+        else
+          assert.is_falsy(value:lower():find("%f[%w]lua%f[%W]"), lang .. " " .. key .. " says Lua")
+        end
+      end
+    end
+  end)
+
+  it("tells the friendship before what was done to it, in the spec's order (DV17)", function()
+    local about = { en = { "told me that name", "had him by the leg", "sewed it himself", "in my arms", "who would stay inside",
+                           "He did not choose it", "my best friend", "two hundred", "opened their fence", "Say mine" },
+                    pt_BR = { "me disse esse nome", "tinha pela perna", "quem costurou", "no meu colo", "quem ficaria dentro",
+                              "Ele não escolheu isso", "meu melhor amigo", "duzentos", "abri a cerca", "Diga o meu" } }
+    for _, lang in ipairs({ "en", "pt_BR" }) do
+      local t = strings(lang)
+      assert.are.equal(PAGES, #about[lang])
+      for k, words in ipairs(about[lang]) do
+        assert.is_truthy(t["story.divide.account." .. k]:find(words, 1, true), lang .. " page " .. k)
       end
     end
   end)
@@ -297,7 +355,7 @@ describe("mission 10's texts", function()
         end
       end
       local account = {}
-      for k = 1, 7 do account[#account + 1] = t["story.divide.account." .. k] end
+      for k = 1, PAGES do account[#account + 1] = t["story.divide.account." .. k] end
       account = table.concat(account, " ")
       for _, word in ipairs(told[lang]) do
         if word ~= "Dad" then assert.is_truthy(account:find(word, 1, true), lang .. " the account tells " .. word) end
