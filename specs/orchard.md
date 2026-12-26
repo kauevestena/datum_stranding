@@ -104,8 +104,9 @@ The Surveyor says nothing, as the rule taught them. There is no choice to make h
 - **Nothing hurts her.** The Surveyor's tools and the creatures do not affect her, and she cannot be robbed.
 - **What is kept.** A finished talk is knowledge, like a truth: a restore and a load keep it. The report tells whether they spoke.
 - **Afterwards.** The debrief gains the Surveyor's own line after the mission's last one: *Her name is Dalva. She told me without my asking.* / *O nome dela é Dalva. Ela me disse sem eu perguntar.* The next visit to the basement adds the entry “Dalva” in the Surveyor's words, which also says that they told nobody. Neither appears if they did not speak.
+- **For the campaign.** Mission 6's result keeps whether the talk was finished, for the end of her story.
 
-Whether the campaign hears of her again is [Q35](open-questions.md#pending).
+**The end of her story** (the owner's choice, 26 December 2026, [Q35](open-questions.md#decided)). Dalva dies in the morning raid, and the player learns it from Kauê in his [last account](divide.md#dalvas-page), only if the Surveyor finished the talk here. Nothing before that says or hints at it: missions 7 to 9 do not mention her.
 
 ## Perils
 

@@ -14,6 +14,7 @@ Everything the [revelation rules](world-and-story.md#campaign) kept for mission 
 | Kauê and the father were best friends. | The account's second page. |
 | The White Dovers killed the outsiders in their camps, and the father went with them as a soldier, because refusing meant his family put outside, a death sentence. | The account's third and fourth pages. |
 | The morning raid: the White Dovers killed around two hundred of Kauê's people the morning before the breach, and that is why he opened the fence. | The account's fifth and sixth pages. |
+| Dalva, whom the Surveyor met at [the orchard](orchard.md#the-outsider), died in that raid. | [Her page](#dalvas-page), only if they spoke. |
 
 How the creatures set snares is never answered ([Q08](open-questions.md)). The account tells of the killings without showing them, as the [tone](world-and-story.md#characters) requires: no attack on a person is shown, in the account or on the divide.
 
@@ -54,6 +55,16 @@ Mission 10 is one of the special missions with more checkpoints between its stag
 | 8 · The end | The last frame: Luan kneels in the grass of the divide and weeps, holding the body of his father's best friend (`story.divide.end`). Then the credits roll and the game returns to the title screen. | — |
 
 Nothing can bring the Surveyor down before Kauê shows himself: the divide has no creatures, and he is not in the world until the jam's lesson ends. A save and a load during the spoof, the check or the jam's lesson keep the stage, the false position and the time left. A knockout before the shield breaks restores `KAUE`: the Surveyor by the pillar with D01 and D02 kept, the filter locked and the jam on, Kauê back at his way in with his shield whole, coming again; neither theory panel opens again, and the spoof does not come back. After it breaks, it restores `SHIELD`: Kauê at his hold with his shield broken and his health whole. D03 can be measured once the jam has ended, but nothing waits for it: the outer line is never filed.
+
+### Dalva's page
+
+If the Surveyor finished the talk with [Dalva](orchard.md#the-outsider) in mission 6, Kauê's account has a page about her, straight after the fifth, on the raid (the owner's choice, 26 December 2026, [Q35](open-questions.md#decided)). **Not built yet** ([C6.5](roadmap.md#campaign-after-the-slice)). The words are a draft:
+
+| English | Português |
+| --- | --- |
+| Dalva was among them. You met her by the orchard. She told me that one of theirs had stopped and listened to her, and I did not believe it. | A Dalva estava entre eles. Você a conheceu perto do pomar. Ela me contou que alguém de lá tinha parado para ouvir o que ela dizia, e eu não acreditei. |
+
+It says that she died and nothing of how. If they did not speak, or the mission is played outside the campaign, the page is not there and nothing says that one is missing. The campaign's account then has eight pages without her and nine with her.
 
 ### The close-up
 
@@ -145,7 +156,7 @@ Unless a row says otherwise, run its check on Medium.
 | DV06 · The shield | Shoot him; then strike the shield with the facão. | Each round blocked, with its line; the shield breaks at the fourth strike; the fix returns; his cry of the name and the Surveyor's question. |
 | DV07 · The bash | Close in while the shield holds. | The bash after its windup, its damage; a dodge in the window escapes it. |
 | DV08 · Checkpoints | Be brought down before the break, and again after it. | Each restore puts the Surveyor by the pillar with D01 and D02 kept; Kauê 30 m off on the valley's side with his shield whole, then at his hold with it broken. |
-| DV09 · The account | Bring him down and kneel by him. | Seven pages in both languages, eight in the campaign; he dies when the last closes; the last frame; the credits; the title screen. |
+| DV09 · The account | Bring him down and kneel by him. | Seven pages in both languages, eight in the campaign, nine if the Surveyor spoke to Dalva (C6.5); he dies when the last closes; the last frame; the credits; the title screen. |
 | DV11 · The spoof | Accept D02 and stand still. | No Kauê in the world. The panel keeps a valid class while the reported position drifts towards the valley, 1.0 m/s up to 35 m, and the map's marker with it; D03 refused as spoofed; after 4 s the Surveyor's doubt, then how to check. |
 | DV12 · The check | Stand still after the hint; miss once, then press Space in the band. | No theory panel: the check opens at once over the paused game, with its three parts and without the watchpost's numbered steps, in both languages. The miss locks onto the counterfeit and the sweep restarts after 1 s; the press in the band locks the filter, the fix snaps back and the HUD says so. Esc closes the check with the spoof still on, and standing still opens it again. |
 | DV13 · Checkpoints after the jam | Be brought down before the break. | The restore keeps the filter locked and the jam on; neither panel opens again; no spoof. |
