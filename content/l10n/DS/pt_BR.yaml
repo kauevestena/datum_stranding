@@ -1,7 +1,7 @@
 # DS: Crepúsculo da Agrimensura - textos em português do Brasil.
 # Traduz content/l10n/DS/en.yaml chave por chave (specs/localization.md).
 # Formas [masc|fem] usam {gender, select, masc {...} fem {...} other {...}}.
-# Revisão de falante nativo pendente antes do M6.
+# Textos aprovados pelo dono do projeto, falante nativo, em 28/12/2026.
 
 # Menus e nomes
 menu.language.en: "English"
@@ -109,24 +109,24 @@ hud.message.checkpointRestored.BEACON: "De volta ao salão, sinalizador carregad
 hud.message.checkpointRestored.KAUE: "De volta ao marco. Ele está vindo. Perdidas: {n}."
 hud.message.checkpointRestored.SHIELD: "De volta ao marco, o escudo partido. Perdidas: {n}."
 hud.message.unsupportedSave: "Este jogo salvo é de uma versão não suportada ({v})."
-save.checkpoint.ENTRY: "Ponto de controle: entrada pela estrada"
-save.checkpoint.ACTIVE_BASE: "Ponto de controle: clareira, base ativa"
-save.checkpoint.BASEMENT: "Ponto de controle: o porão"
-save.checkpoint.tutorial.ENTRY: "Ponto de controle: campo de casa, caminho do povoado"
-save.checkpoint.tutorial.ACTIVE_BASE: "Ponto de controle: campo de casa, base ativa"
-save.checkpoint.watchpost.ENTRY: "Ponto de controle: a estrada de carroça"
-save.checkpoint.watchpost.ACTIVE_BASE: "Ponto de controle: clareira do posto, base ativa"
-save.checkpoint.watchpost.WEST_FENCE: "Ponto de controle: cerca oeste medida"
-save.checkpoint.watchpost.DRIVE: "Ponto de controle: pen drive recolhido"
-save.checkpoint.breach.ENTRY: "Ponto de controle: a rua do salão"
-save.checkpoint.breach.ACTIVE_BASE: "Ponto de controle: pátio do salão, base ativa"
-save.checkpoint.breach.BREACH: "Ponto de controle: a cerca no chão"
-save.checkpoint.breach.BEACON: "Ponto de controle: o sinalizador carregado"
-save.checkpoint.divide.ENTRY: "Ponto de controle: a trilha do divisor"
-save.checkpoint.divide.ACTIVE_BASE: "Ponto de controle: marco da crista, base ativa"
-save.checkpoint.divide.KAUE: "Ponto de controle: o Kauê na crista"
-save.checkpoint.divide.SHIELD: "Ponto de controle: o escudo partido"
-save.checkpoint.divide.ENDED: "Ponto de controle: o fim da campanha"
+save.checkpoint.ENTRY: "Ponto de retorno: entrada pela estrada"
+save.checkpoint.ACTIVE_BASE: "Ponto de retorno: clareira, base ativa"
+save.checkpoint.BASEMENT: "Ponto de retorno: o porão"
+save.checkpoint.tutorial.ENTRY: "Ponto de retorno: campo do povoado, caminho do povoado"
+save.checkpoint.tutorial.ACTIVE_BASE: "Ponto de retorno: campo do povoado, base ativa"
+save.checkpoint.watchpost.ENTRY: "Ponto de retorno: a estrada de carroça"
+save.checkpoint.watchpost.ACTIVE_BASE: "Ponto de retorno: clareira do posto, base ativa"
+save.checkpoint.watchpost.WEST_FENCE: "Ponto de retorno: cerca oeste medida"
+save.checkpoint.watchpost.DRIVE: "Ponto de retorno: pen drive recolhido"
+save.checkpoint.breach.ENTRY: "Ponto de retorno: a rua do salão"
+save.checkpoint.breach.ACTIVE_BASE: "Ponto de retorno: pátio do salão, base ativa"
+save.checkpoint.breach.BREACH: "Ponto de retorno: a cerca no chão"
+save.checkpoint.breach.BEACON: "Ponto de retorno: o sinalizador carregado"
+save.checkpoint.divide.ENTRY: "Ponto de retorno: a trilha do divisor"
+save.checkpoint.divide.ACTIVE_BASE: "Ponto de retorno: marco da crista, base ativa"
+save.checkpoint.divide.KAUE: "Ponto de retorno: o Kauê na crista"
+save.checkpoint.divide.SHIELD: "Ponto de retorno: o escudo partido"
+save.checkpoint.divide.ENDED: "Ponto de retorno: o fim da campanha"
 hud.message.disarmHandsBusy: "Guarde a arma para desarmar."
 hud.message.disarmRunning: "Pare ou caminhe para desarmar."
 hud.message.beaconInterrupted: "Acendimento interrompido: {cause}. Tente de novo."
@@ -242,7 +242,7 @@ protagonist.hint: "Clique em quem vai ou tecle 1 ou 2. Só um novo jogo muda a e
 
 # Missão 1, o tutorial de medição (specs/measurement-tutorial.md)
 mission.tutorial.name: "Primeira luz"
-story.tutorial.briefing.body: "Antes de ir mais longe, meça o nosso campo. O registro dá o B00 junto ao portão. Coloque a base em operação ali, registre os três marcos e entregue o seu relatório. A nova cerca da horta vai do E02 ao E03, e cortamos o arame pelos seus números. Fique no sol: eles não seguem ninguém até lá.\n— Pombas Brancas"
+story.tutorial.briefing.body: "Antes de ir mais longe, meça o nosso campo. O registro indica o B00 junto ao portão. Coloque a base em operação ali, registre os três marcos e entregue o seu relatório. A nova cerca da horta vai do E02 ao E03, e cortamos o arame pelos seus números. Fique no sol: eles não seguem ninguém até lá.\n— Pombas Brancas"
 journal.theory: "Teoria"
 journal.sampleReport: "Relatório de exemplo"
 theory.label.real: "Prática real"
@@ -254,7 +254,7 @@ theory.SATELLITES.real: "Os satélites de navegação transmitem sinais que leva
 theory.SATELLITES.fiction: "Neste mundo, os centros de controle funcionam sem ninguém lá dentro, e ninguém consegue lançar um satélite novo."
 theory.SATELLITES.sources: "GPS.gov, o segmento espacial e o segmento de controle."
 theory.BASE_ROVER.title: "Base e rover"
-theory.BASE_ROVER.real: "Uma posição só por satélite vale poucos metros. O RTK faz melhor: um receptor base sobre um marco de coordenadas conhecidas envia correções a um rover, e a posição do rover em relação à base vale centímetros. Primeiro se instala a base; depois o rover percorre os pontos."
+theory.BASE_ROVER.real: "Uma posição só por satélite tem erro de poucos metros. O RTK faz melhor: um receptor base sobre um marco de coordenadas conhecidas envia correções a um rover, e a posição do rover em relação à base tem erro de centímetros. Primeiro se instala a base; depois o rover percorre os pontos."
 theory.BASE_ROVER.fiction: "Nenhuma rede envia correções hoje, então você leva a sua própria base. O alcance de 250 m, as faixas de precisão e o teto de 3 mm são regras do jogo."
 theory.BASE_ROVER.sources: "NOAA NGS, diretrizes para levantamento em tempo real com base única; ESA Navipedia, fundamentos do RTK."
 theory.INITIALIZATION.title: "Instalando a base"
@@ -266,8 +266,8 @@ theory.BASELINE.real: "A distância da base ao rover é a linha de base. Quanto 
 theory.BASELINE.fiction: "A estimativa de precisão do jogo cresce um valor fixo por metro. Receptores reais variam com o céu, a estação do ano e o equipamento."
 theory.BASELINE.sources: "NOAA NGS, diretrizes para levantamento em tempo real com base única; ESA Navipedia, fundamentos do RTK."
 theory.CANOPY.title: "Copa e obstrução"
-theory.CANOPY.real: "Folhas, paredes e o relevo bloqueiam e refletem os sinais dos satélites. Um céu encoberto deixa menos satélites à vista, e os sinais refletidos somam erros, então as leituras sob as árvores são piores. Um passo em direção ao céu aberto pode fazer a diferença."
-theory.CANOPY.fiction: "A unidade inercial (IMU) desta mochila acompanha a sua inclinação e sustenta a posição sob uma copa rala, e os seus lasers apontados para baixo mantêm o afastamento da antena sobre o marco. O único passo que livra a obstrução no E03 é uma regra do jogo."
+theory.CANOPY.real: "Folhas, paredes e o relevo bloqueiam e refletem os sinais dos satélites. Um céu obstruído deixa menos satélites à vista, e os sinais refletidos somam erros, então as leituras sob as árvores são piores. Um passo em direção ao céu aberto pode fazer a diferença."
+theory.CANOPY.fiction: "A unidade inercial (IMU) desta mochila acompanha a sua inclinação e sustenta a posição sob uma copa rala, e os seus lasers apontados para baixo mantêm o afastamento da antena sobre o marco. Que um só passo baste para sair da obstrução no E03 é uma regra do jogo."
 theory.CANOPY.sources: "NOAA NGS, diretrizes para levantamento em tempo real com base única."
 theory.REPORT.title: "O relatório de levantamento"
 theory.REPORT.real: "Um levantamento vale o que vale o seu relatório: a referência usada, o método, cada ponto com a sua precisão e as observações de que o leitor precisa para confiar no trabalho ou conferi-lo."
@@ -295,7 +295,7 @@ check.locked: "Filtro travado nos sinais verdadeiros."
 check.close: "Esc: fechar"
 report.sample.SAMPLE_EAST_WELL.title: "Relatório de levantamento · Lote do poço leste"
 report.sample.SAMPLE_EAST_WELL.body: "Referência: base no W00, coordenadas do registro. Altura da antena 1,80 m.\nMétodo: RTK a partir de uma única base. Cada ponto observado por 2 s após a inicialização da base.\nW01 controle · FIXA · H 0,52 mm V 0,96 mm · 58,2 m do W00\nW02 divisa · UTILIZÁVEL · H 1,20 mm V 2,08 mm · 140,6 m do W00, sob a copa\nW03 divisa · FIXA · H 0,68 mm V 1,20 mm · 120,0 m do W00\nLinha de cerca W02–W03: 48,7 m.\nObservações: H e V são a dispersão esperada de cada leitura, não um erro medido. Toda coordenada depende do valor registrado do W00.\n— Agrimensor das Pombas Brancas"
-report.tutorial.title: "Relatório do levantamento · Campo de casa"
+report.tutorial.title: "Relatório do levantamento · Campo do povoado"
 report.tutorial.consequence.PATCH_OBSTRUCTION: "Em {point} a copa do bosque escondia parte do céu e a leitura foi rejeitada; a meio passo, sobre o mesmo marco, foi aceita. O que bloqueia o céu importa, não só a distância."
 story.tutorial.closing: "{gender, select, masc {Agrimensor} fem {Agrimensora} other {Agrimensor}}, o seu relatório chegou. Cortamos {length, number, ::.0 group-off} m de arame para a cerca da horta, na medida certa, e ela sobe hoje. Desça ao porão quando estiver {gender, select, masc {pronto} fem {pronta} other {pronto}}: há coisas que você precisa saber antes de ir mais longe."
 
@@ -326,7 +326,7 @@ lore.TWILIGHT.text: "Os satélites ainda giram e transmitem, e os centros de con
 
 # Missão 3, a pedreira velha (specs/quarry.md)
 mission.quarry.name: "A pedreira velha"
-story.quarry.briefing.body: "As famílias que cultivam os terraços da pedreira velha precisam de uma cerca antes das chuvas. O registro dá dois marcos de base ali: o B31 no pátio, no sol, e o B32 na borda, de céu aberto e sem abrigo. Escolha um, meça os quatro marcos e entregue o seu relatório. A cerca vai do Q02 ao Q04, ao longo dos terraços.\n— Pombas Brancas"
+story.quarry.briefing.body: "As famílias que cultivam os terraços da pedreira velha precisam de uma cerca antes das chuvas. O registro indica dois marcos de base ali: o B31 no pátio, no sol, e o B32 na borda, de céu aberto e sem abrigo. Escolha um, meça os quatro marcos e entregue o seu relatório. A cerca vai do Q02 ao Q04, ao longo dos terraços.\n— Pombas Brancas"
 basechoice.title: "Escolha o marco da base"
 basechoice.hint: "Clique num marco ou aperte o número dele. A base sobe onde você escolher, e o relatório guarda o outro marco para comparação."
 basechoice.place.yard: "o pátio da pedreira"
@@ -351,7 +351,7 @@ story.quarry.closing: "{gender, select, masc {Agrimensor} fem {Agrimensora} othe
 
 # Missão 4, os juncais (specs/reed-flats.md)
 mission.flats.name: "Os juncais"
-story.flats.briefing.body: "As famílias de pescadores dos juncais precisam de uma cerca ao longo da vala dos salgueiros antes que a água suba. O registro dá três marcos de base ali: o B41 junto à cabana de pesca, no sol; o B42 na velha casa de bombas, a uma corrida curta dali; e o B43 lá no aterro, depois dos juncos. Escolha um, meça os cinco marcos e entregue o seu relatório. A cerca vai do M02 ao M04, ao longo da vala.\n— Pombas Brancas"
+story.flats.briefing.body: "As famílias de pescadores dos juncais precisam de uma cerca ao longo da vala dos salgueiros antes que a água suba. O registro indica três marcos de base ali: o B41 junto à cabana de pesca, no sol; o B42 na velha casa de bombas, a uma corrida curta dali; e o B43 lá no aterro, depois dos juncos. Escolha um, meça os cinco marcos e entregue o seu relatório. A cerca vai do M02 ao M04, ao longo da vala.\n— Pombas Brancas"
 basechoice.place.hut: "a cabana de pesca"
 basechoice.place.pump: "a casa de bombas"
 basechoice.place.causeway: "o aterro"
@@ -366,7 +366,7 @@ story.flats.closing: "{gender, select, masc {Agrimensor} fem {Agrimensora} other
 
 # Missão 5, o posto silencioso (specs/watchpost.md)
 mission.watchpost.name: "O posto silencioso"
-story.watchpost.briefing.body: "Nosso posto de vigia na crista de capim precisa da sua cerca antes dos meses escuros. O registro dá o B51, o marco do próprio posto, no pé da crista, no sol. A equipe do posto, cinco pessoas, vai encontrar você lá e mostrar o terreno. Ponha a base em operação, meça os cinco marcos e entregue o seu relatório. A cerca vai do W02 ao W04, ao longo da crista.\n— Pombas Brancas"
+story.watchpost.briefing.body: "Nosso posto de vigia na crista de capim precisa da sua cerca antes dos meses escuros. O registro indica o B51, o marco do próprio posto, no pé da crista, no sol. A equipe do posto, cinco pessoas, vai encontrar você lá e mostrar o terreno. Ponha a base em operação, meça os cinco marcos e entregue o seu relatório. A cerca vai do W02 ao W04, ao longo da crista.\n— Pombas Brancas"
 story.watchpost.crew.D1: "Um da equipe. De bruços. Não foram garras."
 story.watchpost.crew.D2: "Outro. Furos no casaco, em fila."
 story.watchpost.crew.D3: "Cápsulas no capim. Balas."
@@ -404,7 +404,7 @@ lore.PLANTED_SPOOFER.text: "No mato da ponta leste da crista alguém tinha escon
 
 # Missão 6, o pomar distante (specs/orchard.md)
 mission.orchard.name: "O pomar distante"
-story.orchard.briefing.body: "O velho pomar além do córrego ainda dá fruta, e os nossos colhedores precisam de uma cerca ao longo das fileiras do leste antes da colheita. O registro dá dois marcos de base ali: o B61 na porteira do pomar, no sol, e o B62 no velho moinho de vento junto às fileiras do leste, a céu aberto. Escolha um, meça os cinco marcos e entregue o seu relatório. A cerca vai do G02 ao G04, ao longo das fileiras do leste.\n— Pombas Brancas"
+story.orchard.briefing.body: "O velho pomar além do córrego ainda dá fruta, e os nossos colhedores precisam de uma cerca ao longo das fileiras do leste antes da colheita. O registro indica dois marcos de base ali: o B61 na porteira do pomar, no sol, e o B62 no velho moinho de vento junto às fileiras do leste, a céu aberto. Escolha um, meça os cinco marcos e entregue o seu relatório. A cerca vai do G02 ao G04, ao longo das fileiras do leste.\n— Pombas Brancas"
 story.orchard.briefing.drive.GIVEN: "P.S. O assunto do pen drive está encerrado. Não fale dele no pomar."
 story.orchard.briefing.drive.KEPT: "P.S. Alguém usou o terminal do posto antes de a nova equipe chegar. Se você viu o que havia nele, conte para nós."
 basechoice.place.gate: "a porteira do pomar"
@@ -441,7 +441,7 @@ lore.DALVA.text: "Uma mulher me chamou da beira do pomar distante. O nome dela �
 
 # Missão 7, a estação de monitoramento (specs/station.md)
 mission.station.name: "A estação de monitoramento"
-story.station.briefing.body: "No morro a leste da porteira de baixo fica uma das velhas estações de monitoramento, as que vigiavam os satélites. Os painéis dela ainda geram energia, e nós queremos essa energia. O registro dá dois marcos de base ali: o B71 na porteira de baixo, no sol, e o B72 no próprio pilar da estação, no alto do morro, a céu aberto. Escolha um, meça os cinco marcos e entregue o seu relatório. A cerca vai do H02 ao H04, ao longo do quebra-vento abaixo do alto. Ninguém entra na estação.\n— Pombas Brancas"
+story.station.briefing.body: "No morro a leste da porteira de baixo fica uma das velhas estações de monitoramento, as que vigiavam os satélites. Os painéis dela ainda geram energia, e nós queremos essa energia. O registro indica dois marcos de base ali: o B71 na porteira de baixo, no sol, e o B72 no próprio pilar da estação, no alto do morro, a céu aberto. Escolha um, meça os cinco marcos e entregue o seu relatório. A cerca vai do H02 ao H04, ao longo do quebra-vento abaixo do alto. Ninguém entra na estação.\n— Pombas Brancas"
 basechoice.place.lowergate: "a porteira de baixo"
 basechoice.place.pillar: "o pilar da estação"
 story.clue.K71.title: "Libélulas na caixa d'água"
@@ -479,7 +479,7 @@ lore.STATION_RECORDS.solved: "No morro da estação de monitoramento, a estaçã
 
 # Missão 8, a divisa antiga (specs/boundary.md)
 mission.boundary.name: "A divisa antiga"
-story.boundary.briefing.body: "A leste da encruzilhada corre o velho muro de pedra que sempre marcou a nossa terra. A cerca viva cresceu por cima dele, e queremos tudo cercado antes do inverno. O registro dá dois marcos de base ali: o B81 na encruzilhada, no sol, e o B82, um velho marco de divisa no campo depois do muro, a céu aberto. Escolha um, meça os cinco marcos e entregue o seu relatório. A cerca vai do J02 ao J04, ao longo do muro. O que fica depois dele não é nosso para cercar.\n— Pombas Brancas"
+story.boundary.briefing.body: "A leste da encruzilhada corre o velho muro de pedra que sempre marcou a nossa terra. A cerca viva cresceu por cima dele, e queremos tudo cercado antes do inverno. O registro indica dois marcos de base ali: o B81 na encruzilhada, no sol, e o B82, um velho marco de divisa no campo depois do muro, a céu aberto. Escolha um, meça os cinco marcos e entregue o seu relatório. A cerca vai do J02 ao J04, ao longo do muro. O que fica depois dele não é nosso para cercar.\n— Pombas Brancas"
 basechoice.place.crossroads: "a encruzilhada"
 basechoice.place.boundarystone: "o velho marco de divisa"
 story.clue.K81.title: "Mel no oratório"
@@ -519,7 +519,7 @@ lore.OLD_LINES.text: "A divisa das Pombas Brancas nem sempre foi o muro. As pedr
 
 # Missão 9, a brecha (specs/breach.md)
 mission.breach.name: "A brecha"
-story.breach.briefing.body: "Sabemos que é tarde, e sabemos o quanto você está {gender, select, masc {cansado} fem {cansada} other {cansado}}. A faixa de Carbolife ao longo da cerca leste do bairro de baixo está enfraquecendo, e as equipes da faixa precisam dos cantos dela antes de cortar novos trechos. O registro dá o B91 no pátio do salão, sob as lâmpadas. Ponha a base em operação e meça do R01 ao R03 esta noite. As famílias do bairro estão dormindo: vá em silêncio. Leve as balas extras.\n— Pombas Brancas"
+story.breach.briefing.body: "Sabemos que é tarde, e sabemos o quanto você está {gender, select, masc {cansado} fem {cansada} other {cansado}}. A faixa de Carbolife ao longo da cerca leste do bairro de baixo está enfraquecendo, e as equipes da faixa precisam dos cantos dela antes de cortar novos trechos. O registro indica o B91 no pátio do salão, sob as lâmpadas. Ponha a base em operação e meça do R01 ao R03 esta noite. As famílias do bairro estão dormindo: vá em silêncio. Leve as balas extras.\n— Pombas Brancas"
 story.breach.hud.started: "A cerca caiu. As lâmpadas também. Eles estão vindo."
 story.breach.hud.charge: "O sinalizador está carregando: {min}:{sec}"
 story.breach.hud.charging: "Ainda está carregando."
@@ -547,7 +547,7 @@ lore.THE_BREACH.text: "A noite em que caiu a cerca leste do bairro de baixo. Dez
 
 # Missão 10, o divisor (specs/divide.md)
 mission.divide.name: "O divisor"
-story.divide.briefing.body: "Depois de ontem à noite não vamos esperar pela próxima ponte. O divisor acima do povoado de cima é o alto entre a nossa terra e o vale. O registro dá o B101 junto ao marco da crista, sob o primeiro sol. Ponha a base em operação e meça do D01 ao D03: os dois cantos da crista são os primeiros postes de uma linha de fora. Nada foi visto no divisor desde que clareou."
+story.divide.briefing.body: "Depois de ontem à noite não vamos esperar pela próxima ponte. O divisor acima do povoado de cima é o alto entre a nossa terra e o vale. O registro indica o B101 junto ao marco da crista, sob o primeiro sol. Ponha a base em operação e meça do D01 ao D03: os dois cantos da crista são os primeiros postes de uma linha de fora. Nada foi visto no divisor desde que clareou."
 story.divide.hud.approach: "Alguém subindo do vale. Sozinho."
 story.divide.spoofed: "A fixa não confere com o marco."
 story.divide.hud.spoofed: "A fixa se afasta de novo, como no posto."

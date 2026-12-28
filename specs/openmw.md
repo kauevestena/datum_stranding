@@ -1394,7 +1394,7 @@ Once Kauê is down and the Surveyor kneels by him, his account, the last frame, 
 
 Mission 10 is built: `built = false` is gone from `Campaign.MISSIONS`, so after the breach's debrief the basement hands the divide over, and the campaign ends with it ([the divide](divide.md#delivery)).
 
-- **The end's save.** When the account's last page closes, `mission.lua` sends `DatumFinale` at once and then calls the campaign's new `finish()`: `Campaign.finish` records the stage `ENDED` with the ten missions delivered, and the mission's autosave writes the checkpoint `ENDED` ("Checkpoint: the end of the campaign"; "Ponto de controle: o fim da campanha").
+- **The end's save.** When the account's last page closes, `mission.lua` sends `DatumFinale` at once and then calls the campaign's new `finish()`: `Campaign.finish` records the stage `ENDED` with the ten missions delivered, and the mission's autosave writes the checkpoint `ENDED` ("Checkpoint: the end of the campaign"; "Ponto de retorno: o fim da campanha").
   - The finale is sent from that handler and not on the next update: the next update would find the campaign already `ENDED` and go straight to the title screen. The first run did that, without the last frame or the credits.
   - The save is made while the game is paused under the end: global handlers run in Interface mode.
 - **Its load.** A save in `FINALE` whose campaign is `ENDED` asks `ending.lua` for the title screen alone (`DatumTitle`): no account, no last frame, no credits.
