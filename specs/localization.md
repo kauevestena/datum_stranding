@@ -46,7 +46,7 @@ The engine ships no pt-BR text for its own contexts (`Interface`, `OMWControls`,
 The slice ships them for `Interface`, `OMWEngine`, `OMWControls`, `OMWCamera`, `OMWCombat`, `OMWMusic`, `OMWShaders` and `Calendar` (and an English `Calendar` over the engine's Morrowind one), and `tools/check_engine_l10n.py` keeps them in step with the engine's English. The package sets `gmst overrides l10n = false`, so these tables win over the template's English game settings, and leaves out the engine's other languages, so the settings list English and Portuguese only. The engine names them in the current language, not each in its own as L01 says, and stores the choice in lower case (`pt_br`) ([M6.3](openmw.md#m63-engine-menus-in-portuguese-11-december-2026)).
 The engine's title screen, menu buttons and credits are images and a video, not strings. Each language has its own set in `content/menu/<locale>/` (`tools/gen_menu.py`), and the launcher loads the one for the language in the settings ([M6.2](openmw.md#m62-title-screen-and-credits-11-december-2026)).
 The engine's inventory and spell windows draw their labels from the template's English game settings, which no `l10n` table reaches. The game never shows them: `scripts/datum/plan.lua` replaces both with windows that show nothing, so a right click opens the game's map alone ([L03 in the engine](openmw.md#l03-the-right-click-shows-the-games-map-alone-13-december-2026)).
-4. A native pt-BR speaker (the owner) reviews every player-facing string before M6.
+4. A native pt-BR speaker (the owner) reviews every player-facing string before M6. Mission 1 was reviewed text by text, and the owner approved all the other missions as they stand (28 December 2026). A new or changed text needs approval again.
 
 ## Terminology
 
@@ -58,7 +58,7 @@ Status labels that describe the player avoid gendered adjectives. For example �
 
 Translations of the English drafts in [world and story](world-and-story.md#draft-texts-english-source). Forms in `[masc|fem]` become a `select` on the protagonist's gender. Approved (Q14), with the K01 Day 4 entry later revised to hint at the canon.
 
-The [mission 1](measurement-tutorial.md) texts (its briefing, the six theory panels and the sample report) live only in the string tables, under `story.tutorial.*`, `theory.*` and `report.sample.*`. Their pt-BR forms are drafts awaiting the owner's native-speaker review, with the rest of the pt-BR text (M6.9).
+The [mission 1](measurement-tutorial.md) texts (its briefing, the six theory panels and the sample report) live only in the string tables, under `story.tutorial.*`, `theory.*` and `report.sample.*`. The owner, a native speaker, approved their pt-BR forms with the rest of the pt-BR text (28 December 2026).
 
 **Briefing.**
 > [Agrimensor|Agrimensora],
@@ -91,7 +91,7 @@ The [mission 1](measurement-tutorial.md) texts (its briefing, the six theory pan
 **Comparação de planejamento.**
 > Planejamento: a partir do marco perdido {alt}, os {altGood} pontos teriam sido BONS e sua maior linha de base seria {altLongest} m em vez de {longest} m. Mas o monumento de {alt} não existe mais, e a inicialização teria sido na floresta aberta, fora do refúgio. Escolher a base é trocar precisão por segurança.
 
-**Nota de campo** (M5.2, pending the native-speaker review in M6).
+**Nota de campo** (M5.2, approved 28 December 2026).
 > Prática real: uma estação base sobre um marco conhecido ancora o levantamento, e cada ponto é medido a partir dela. A copa real das árvores pode bloquear ou refletir os sinais dos satélites. O Galileo HAS fornece correções para o posicionamento por ponto preciso (PPP) pelo sinal E6-B ou pela internet.
 > Ficção do jogo: esta mochila nivela a antena sozinha e consegue manter uma solução corrigida sob as árvores. Os alcances curtos, as faixas de precisão e as ocupações rápidas são regras do jogo.
 > Nesta missão, nossa estação base local fornece o enlace RTK.
