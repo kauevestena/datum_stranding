@@ -1,6 +1,7 @@
 -- Difficulty, traps, the hunch and sunlight tolerance (specs/difficulty.md,
 -- specs/encounter-tuning.md). Pure functions over plain data.
 local S = require("domain.survey")
+local Bestiary = require("domain.fixtures.bestiary")
 
 local P = {}
 
@@ -38,6 +39,20 @@ function P.species(def, patrolId)
   end
   local common = def.encounter.creatureCommon
   return common and common.species or "mutant-ant"
+end
+
+-- One of a creature's numbers at a level (specs/bestiary.md): the mission's
+-- own when its level has one (mission 1's slow ants, mission 9's attack),
+-- else its kind's, else what every kind shares at that level. Without a
+-- species, only what is shared. nil on a level without creatures.
+function P.stat(def, level, species, key)
+  local own = def.encounter.difficulties[level][key]
+  if own ~= nil then return own end
+  local kind = species and Bestiary.kinds[species]
+  local row = kind and kind[level]
+  if row and row[key] ~= nil then return row[key] end
+  local common = Bestiary.common[level]
+  return common and common[key]
 end
 
 -- Creatures to remove (highest patrol ID first) and add when the level changes.
@@ -188,7 +203,7 @@ end
 
 -- Whether a creature of this difficulty level may stand at X.
 function P.creatureMayEnter(def, level, X)
-  local tolerance = def.encounter.difficulties[level].sunTolerance
+  local tolerance = P.stat(def, level, nil, "sunTolerance")
   if tolerance == nil then return false end
   return sunRank(def, P.sunLevelAt(def, X)) <= sunRank(def, tolerance)
 end

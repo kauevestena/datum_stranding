@@ -63,7 +63,7 @@ local function trackAnts()
       -- The ground of the Surveyor it was after, near enough to be seen: a
       -- creature leaves its patrol's heights for its prey's.
       local S = V.enuOf(player(), def)
-      if HUNTING[modes[id]] and math.sqrt((X[1] - S[1]) ^ 2 + (X[2] - S[2]) ^ 2) <= def.encounter.difficulties[level].sightM then
+      if HUNTING[modes[id]] and math.sqrt((X[1] - S[1]) ^ 2 + (X[2] - S[2]) ^ 2) <= P.stat(def, level, 'mutant-ant', 'sightM') then
         h.preyLo, h.preyHi = math.min(h.preyLo or S[3], S[3]), math.max(h.preyHi or S[3], S[3])
       end
       track.heights[id] = h

@@ -26,6 +26,7 @@ local ENU = require('scripts.datum.enu')
 local At = require('domain.attack')
 local C = require('domain.creature')
 local M = require('domain.mission')
+local P = require('domain.perils')
 local V = require('scripts.datum.valley')
 local Current = require('scripts.datum.current')
 local def = Current.default()
@@ -47,7 +48,7 @@ local retreatHidden = nil   -- whether the chosen retreat node was hidden from t
 local reportPending = false -- report the mode once after a load or a spawn
 local goneSent = false      -- a dismissed ant told the director it is out of sight
 local raiderId = nil        -- C6.8: a creature of the attack's id
-local species = nil         -- its species
+local species = nil         -- its kind (specs/bestiary.md)
 local target = nil          -- whom it goes for (ENU), or nil for the Surveyor
 local busy, slowed = false, nil   -- on someone; the beacon is lit: its speed's share
 local rules = nil           -- the definition as it sees it (domain/attack.lua darkDef)
@@ -72,13 +73,14 @@ local function setSpeed(mps)
   if math.abs(speed.base - want) > 0.01 then speed.base = want end
 end
 
+local function stat(key) return P.stat(def, level, species, key) end
+
 local function applyLevel(newLevel)
-  local d = def.encounter.difficulties[newLevel]
+  level = newLevel
   local health = Actor.stats.dynamic.health(self)
   local fraction = health.base > 0 and health.current / health.base or 1
-  health.base = d.creatureHealth
-  health.current = d.creatureHealth * fraction
-  level = newLevel
+  health.base = stat('creatureHealth')
+  health.current = health.base * fraction
 end
 
 local function report()
@@ -121,7 +123,7 @@ local function attack(seconds)
   standStill()
   local start = anim.getTextKeyTime(self, 'attack1: start') or 0
   local hit = anim.getTextKeyTime(self, 'attack1: hit')
-  local windup = seconds or def.encounter.difficulties[level].windupSeconds
+  local windup = seconds or stat('windupSeconds')
   local speed = hit and (hit - start) / windup or 1
   I.AnimationController.playBlendedAnimation('attack1', {
     startKey = 'start', stopKey = 'stop', priority = anim.PRIORITY.Scripted, speed = speed, autoDisable = true,
@@ -151,7 +153,7 @@ local function strike(player)
   player:sendEvent('Hit', {
     attacker = self.object, successful = true, strength = 1,
     sourceType = I.Combat.ATTACK_SOURCE_TYPES.Melee, type = I.Combat.ATTACK_TYPES.Chop,
-    damage = { health = def.encounter.difficulties[level].hitDamage },
+    damage = { health = stat('hitDamage') },
   })
 end
 
@@ -248,9 +250,10 @@ return {
   engineHandlers = {
     onInit = function(data)
       def = Current.fromSave(data)
-      raiderId, species, rules = data.raiderId, data.species, nil
+      raiderId, rules = data.raiderId, nil
       patrolId = data.patrolId or raiderId
-      st = raiderId and C.newRaider(def, raiderId) or C.new(def, patrolId, data.node)
+      species = data.species or P.species(def, patrolId)
+      st = raiderId and C.newRaider(def, raiderId, species) or C.new(def, patrolId, data.node)
       applyLevel(data.level)
       if data.health then Actor.stats.dynamic.health(self).current = data.health end
       setSpeed(def.encounter.creatureCommon.patrolMps)
@@ -266,7 +269,8 @@ return {
       if not data then return end
       def = Current.fromSave(data)
       st, level, patrolId = data.st, data.level, data.patrolId
-      raiderId, species, target, rules = data.raiderId, data.species, data.target, nil
+      raiderId, target, rules = data.raiderId, data.target, nil
+      species = data.species or P.species(def, patrolId)
       busy, slowed = data.busy == true, data.slowed
       reportPending = true   -- the director restarts with every ant on patrol
     end,
@@ -295,7 +299,7 @@ return {
         local health = Actor.stats.dynamic.health(self)
         health.current = health.base
       end
-      st = raiderId and C.newRaider(def, raiderId) or C.new(def, patrolId, e.node)
+      st = raiderId and C.newRaider(def, raiderId, species) or C.new(def, patrolId, e.node)
       issued = nil
       I.AI.removePackages()
       report()

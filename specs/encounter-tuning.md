@@ -24,15 +24,15 @@ Creatures investigate noises within these radii (horizontal, metres): walk 5, ru
 
 ## Creatures by level
 
-Every creature in Relay Valley is a mutant ant (see [world and story](world-and-story.md#creatures)). This table is what is built. [The bestiary](bestiary.md) has the eleven kinds, the numbers and the bullets that replace it for the first playtests ([Q40](open-questions.md#decided)).
+Every creature in Relay Valley is a mutant ant (see [world and story](world-and-story.md#creatures)). This table is the ant's, as built. [The bestiary](bestiary.md#numbers-by-level) has every kind's numbers, which are shared by missions 2 to 8 (`specs/fixtures/bestiary.json`), and how many creatures and bullets each mission will have ([Q40](open-questions.md#decided)).
 
 | Parameter | Easy | Medium | Hard | Survival |
 | --- | --- | --- | --- | --- |
 | Creatures (patrols) | 0 | 2 (C1, C2) | 4 (C1–C4) | 4 (C1–C4) |
-| Health | – | 50 (2 pistol / 4 facão) | 100 (4 pistol / 8 facão) | 100 |
-| Damage per hit | – | 25 (4 hits incapacitate) | 34 (3 hits) | 34 |
+| Health | – | 25 (1 pistol / 2 facão) | 50 (2 pistol / 4 facão) | 50 |
+| Damage per hit | – | 15 (7 hits incapacitate) | 20 (5 hits) | 20 |
 | Sight range | – | 25 m | 35 m | 35 m |
-| Pursue speed | – | 4.0 m/s | 4.5 m/s | 4.5 m/s |
+| Pursue speed | – | 4.6 m/s | 4.8 m/s | 4.8 m/s |
 | Attack windup / recovery | – | 0.8 / 1.5 s | 0.6 / 1.2 s | 0.6 / 1.2 s |
 | Search before patrol | – | 8 s | 12 s | 12 s |
 | Traps | 0 | 0 | 0 | 4 |
@@ -66,4 +66,4 @@ See [difficulty](difficulty.md#traps-survival-only): 1.0 m trigger radius, 40 da
 - On every level, record a zero-kill, zero-shot route from the clearing through all five points and back.
 - On Medium, a first-time tester should complete the mission in 8–15 minutes (see the roadmap). Log retries, lost points and travel time.
 - On Hard and Survival, record at least one escape using cover, one using a dodge and one trap avoided after the hunch.
-- If a value changes, update the fixture, this table and any affected acceptance row together.
+- If a value changes, update the fixture (or `specs/fixtures/bestiary.json` for a kind's own), this table and any affected acceptance row together.

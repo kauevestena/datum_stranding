@@ -16,6 +16,9 @@ to the actual speed.
 
 Called by tools/gen_valley.py, like the props and the vegetation.
 """
+import json
+import os
+
 import meshkit as mk
 import rigkit
 from procnoise import fbm, hash01, smoothstep, value_noise
@@ -352,11 +355,19 @@ def gait(t, period, speed, stride, knee, lean, arm_lift, arm_swing, bob, jaw):
     return pose
 
 
-def gait_speeds(fx):
-    """Root-motion speeds in m/s: the patrol speed, and the mean pursuit speed."""
-    e = fx["encounter"]
-    pursue = [d["pursueMps"] for d in e["difficulties"].values() if "pursueMps" in d]
-    return e["creatureCommon"]["patrolMps"], sum(pursue) / len(pursue)
+BESTIARY = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "specs", "fixtures", "bestiary.json")
+
+
+def kind(name):
+    """A kind's numbers by level (specs/bestiary.md)."""
+    with open(BESTIARY, encoding="utf-8") as f:
+        return json.load(f)["kinds"][name]
+
+
+def gait_speeds(fx, species="mutant-ant"):
+    """Root-motion speeds in m/s: the patrol speed, and the kind's mean pursuit speed."""
+    pursue = [level["pursueMps"] for level in kind(species).values()]
+    return fx["encounter"]["creatureCommon"]["patrolMps"], sum(pursue) / len(pursue)
 
 
 def walk(t, mps=2.0):
@@ -462,17 +473,17 @@ def meshes(units_per_metre, fx):
 CREATURE_WALK_UNITS = (5.0, 300.0)
 
 
-def record(fx, units_per_metre, esm3):
+def record(fx, units_per_metre, esm3, species="mutant-ant", model_id=None, model=None):
     """The CREA record. Base stats are the default difficulty's; the encounter
     scripts (M0b) change health, damage and speed per level at runtime. The record
     is not hostile and has no engine name: player-facing names come from l10n."""
     e = fx["encounter"]
-    level = e["difficulties"][e["defaultDifficulty"]]
+    level = kind(species)[e["defaultDifficulty"]]
     lo, hi = CREATURE_WALK_UNITS
     speed = int((e["creatureCommon"]["patrolMps"] * units_per_metre - lo) / (hi - lo) * 100.0 + 0.5)
     attrs = (60, 10, 30, 50, speed, 60, 10, 30)
     dmg = int(level["hitDamage"])
-    return esm3.crea(MODEL_ID, model_path(), attributes=attrs, health=int(level["creatureHealth"]),
+    return esm3.crea(model_id or MODEL_ID, model or model_path(), attributes=attrs, health=int(level["creatureHealth"]),
                      fatigue=200, combat=50, attack=(dmg, dmg))
 
 

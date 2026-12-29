@@ -1,5 +1,6 @@
 -- Validate mission content before play (N07): every mission definition under
--- domain/fixtures, or the definition files named, through domain/validate.lua.
+-- domain/fixtures, or the definition files named, through domain/validate.lua,
+-- and with them the creatures' shared numbers (domain/fixtures/bestiary.lua).
 -- Prints each error, the field first, and exits 1 if any definition fails.
 -- Usage (repository root): luajit tools/check_content.lua [definition.lua ...]
 package.path = "./?.lua;" .. package.path
@@ -21,9 +22,10 @@ for _, path in ipairs(paths) do
     print(("%s: does not load as a definition: %s"):format(path, tostring(err or def)))
     failed = failed + 1
   else
-    local valid, errs = V.validate(def)
+    local shared = def.kinds ~= nil
+    local valid, errs = (shared and V.validateBestiary or V.validate)(def)
     if valid then
-      print(("%s: %s OK"):format(path, tostring(def.missionId)))
+      print(("%s: %s OK"):format(path, shared and "the creatures' numbers" or tostring(def.missionId)))
     else
       failed = failed + 1
       for _, e in ipairs(errs) do print(("%s: %s"):format(path, e)) end

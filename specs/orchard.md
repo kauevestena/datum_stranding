@@ -113,9 +113,9 @@ The Surveyor says nothing, as the rule taught them. There is no choice to make h
 | Level | Creatures | Pursuit | Hit | Snares |
 | --- | --- | --- | --- | --- |
 | Easy | none | — | — | none |
-| Medium | 2: a winged mutant (W61) in the east rows, an ant (A61) along the stream's far bank | 4.0 m/s | 25 | none |
-| Hard | 4: W61 and A61, a second winged mutant (W62) north of the gate, a second ant (A62) by the track | 4.5 m/s | 34 | none |
-| Survival | as Hard | 4.5 m/s | 34 | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
+| Medium | 2: a winged mutant (W61) in the east rows, an ant (A61) along the stream's far bank | ant 4.6 m/s, winged 4.0 m/s | ant 15, winged 25 | none |
+| Hard | 4: W61 and A61, a second winged mutant (W62) north of the gate, a second ant (A62) by the track | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | none |
+| Survival | as Hard | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
 
 The levels' other values are the quarry's. W61's walk passes within 25 m of G02, G03 and G04. A61 walks the far bank among the outsiders' ruins, past the broken fence. The creatures follow [the quarry's rules](quarry.md#crooked-winged-mutants).
 

@@ -14,6 +14,8 @@ local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
 local HUD_CELLS = require('domain.hud').HUNCH_CELLS
 local def = require('domain.fixtures.relay_01')
+-- The valley's ants' numbers at a level (specs/bestiary.md).
+local function antStat(level, key) return require('domain.perils').stat(def, level, 'mutant-ant', key) end
 
 local U = ENU.UNITS_PER_METRE
 local t, frames = 0, 0
@@ -86,13 +88,16 @@ local function lockInput(on)
     types.Player.setControlSwitch(self, types.Player.CONTROL_SWITCH[k], not on)
   end
 end
+-- The engine moves the player after the scripts of a frame, so the position
+-- a script reads belongs to the clock of the frame before (samples.at), not to
+-- `t`. Timed by `t`, one long frame at either end reads as a wrong speed.
 local function beginMove(name)
   samples.moves = samples.moves or {}
-  table.insert(samples.moves, { name = name, a = pos(), t0 = t, yaw0 = self.rotation:getYaw() })
+  table.insert(samples.moves, { name = name, a = pos(), t0 = samples.at, yaw0 = self.rotation:getYaw() })
 end
 local function endMove()
   local m = samples.moves[#samples.moves]
-  m.z, m.t1, m.yaw1 = pos(), t, self.rotation:getYaw()
+  m.z, m.t1, m.yaw1 = pos(), samples.at, self.rotation:getYaw()
   m.engine = types.Actor.getCurrentSpeed(self)
 end
 local function fmt(v) return ('%.4f'):format(v) end
@@ -548,7 +553,7 @@ local function encounterSteps(steps)
     done = function() return health.current < 100 or (encMode.attack and t - encMode.attack > 3.0) end })
   table.insert(steps, { dur = 0.1, start = function()
       enc('pursue')
-      enc('strike', { expect = 100 - def.encounter.difficulties.medium.hitDamage })
+      enc('strike', { expect = 100 - antStat('medium', 'hitDamage') })
     end })
   -- Retreat: C1 recovers and attacks again; during that windup the player
   -- steps into the refuge. The attack in progress lands nothing and C1 leaves
@@ -560,7 +565,7 @@ local function encounterSteps(steps)
     start = function() encMode = {} stand(P1, A0, 25) end,
     done = function() return encMode.search ~= nil end })
   table.insert(steps, { dur = 0.1, start = function()
-      enc('retreat', { lost = wounds.lost, damage = def.encounter.difficulties.medium.hitDamage, attacks = encCount.attack or 0 })
+      enc('retreat', { lost = wounds.lost, damage = antStat('medium', 'hitDamage'), attacks = encCount.attack or 0 })
     end })
   -- Edge: pursued again, the player stops in the bright ring, which a Medium
   -- ant does not endure: it stops at the edge and searches.
@@ -595,7 +600,6 @@ local function encounterSteps(steps)
   -- 34. Its sunlight tolerance of 6 lets it into the bright ring, so it
   -- follows the player in there and strikes again; inside the refuge it
   -- retreats from the 18 m edge.
-  local hard = def.encounter.difficulties.hard
   -- 32 m from P0, with P0 on its way to its next patrol node, so the ant
   -- still faces the player when it turns to walk on.
   local N1 = def.layout.patrols[1].nodesM[1]
@@ -614,7 +618,7 @@ local function encounterSteps(steps)
     done = function() return health.current < 100 or (encMode.attack and t - encMode.attack > 3.0) end })
   table.insert(steps, { dur = 0.1, start = function()
       enc('pursue')
-      enc('strike', { expect = 100 - hard.hitDamage })
+      enc('strike', { expect = 100 - antStat('hard', 'hitDamage') })
       enc('seen', { from = 32 })
     end })
   -- Chased again from A0; two seconds in, the player steps into the ring,
@@ -626,12 +630,12 @@ local function encounterSteps(steps)
       shotAfter('enc-hard-ring', 5.0)(st)
     end,
     start = function() enc('place', { id = 'C1', at = A0, towards = P0, node = 1 }) end,
-    done = function() return health.current <= 100 - 2 * hard.hitDamage + 0.01 end })
-  table.insert(steps, { dur = 0.1, start = function() enc('ring', { health = 100 - 2 * hard.hitDamage }) end })
+    done = function() return health.current <= 100 - 2 * antStat('hard', 'hitDamage') + 0.01 end })
+  table.insert(steps, { dur = 0.1, start = function() enc('ring', { health = 100 - 2 * antStat('hard', 'hitDamage') }) end })
   table.insert(steps, { dur = 40.0, start = function() encMode = {} stand(P1, A0, 25) end,
     done = function() return encMode.search ~= nil end })
   table.insert(steps, { dur = 0.1, start = function()
-      enc('retreat', { lost = wounds.lost, damage = 2 * hard.hitDamage, attacks = 2 })
+      enc('retreat', { lost = wounds.lost, damage = 2 * antStat('hard', 'hitDamage'), attacks = 2 })
     end })
   -- M6.8 (F02): on Hard, at the boundary itself and one step outside it,
   -- on two sides of the refuge: blows at 17.98 m (the boundary included)
@@ -739,31 +743,33 @@ local function toolSteps(steps)
     end })
   table.insert(steps, { dur = 0.1, start = function()
       self.controls.use = 0
-      tools('hit', { label = 'facao', weapon = 'ds_facao' })
+      tools('hit', { label = 'facao', weapon = 'ds_facao', kills = false })
       hud('weapon-facao', function(v) return v.weaponKey == 'hud.weapon.facao' end)
     end })
-  -- Pistol: C1 8 m ahead.
+  -- Pistol: C2 8 m ahead, and one round ends it (BE02); C1, wounded, behind.
   table.insert(steps, { dur = 2.2, start = function()
-      enc('place', { id = 'C1', at = ahead(8), towards = ahead(20), node = 1 })
+      local back = { P[1] - dx / n * 45, P[2] - dy / n * 45, 0 }
+      enc('place', { id = 'C1', at = back, towards = { back[1] - dx, back[2] - dy, 0 }, node = 1 })
+      enc('place', { id = 'C2', at = ahead(8), towards = ahead(20), node = 1 })
       wield('ds_pistol', 'ds_pistol_round')
     end })
   table.insert(steps, closeUp('tools-hand-pistol'))
   table.insert(steps, thirdPerson())
-  -- C1 held on its spot until the shot: sent back to patrol, it walks off
+  -- C2 held on its spot until the shot: sent back to patrol, it walks off
   -- towards its next node (once the engine's Travel limit kept it standing,
   -- 128 m from it), out of the line of fire.
   table.insert(steps, { dur = 1.8, tick = function(st)
-      if t - stepStart < 0.6 then enc('place', { id = 'C1', at = ahead(8), towards = ahead(20), node = 1 }) end
+      if t - stepStart < 0.6 then enc('place', { id = 'C2', at = ahead(8), towards = ahead(20), node = 1 }) end
       swing(st)
       shotAt('tools-pistol', 0.5)(st)
     end,
     start = function()
-      enc('place', { id = 'C1', at = ahead(8), towards = ahead(20), node = 1 })
-      tools('arm')
+      enc('place', { id = 'C2', at = ahead(8), towards = ahead(20), node = 1 })
+      tools('arm', { id = 'C2' })
     end })
   table.insert(steps, { dur = 0.1, start = function()
       self.controls.use = 0
-      tools('hit', { label = 'pistol', weapon = 'ds_pistol', rounds = def.encounter.pistol.rounds - 1 })
+      tools('hit', { label = 'pistol', weapon = 'ds_pistol', kills = true, rounds = def.encounter.pistol.rounds - 1 })
       hud('weapon-pistol', function(v)
         return v.weaponKey == 'hud.weapon.pistol' and v.rounds:find(tostring(def.encounter.pistol.rounds - 1), 1, true) ~= nil
       end)
@@ -1060,7 +1066,7 @@ local function recoverySteps(steps, opts)
   local health = types.Actor.stats.dynamic.health(self)
   local function enc(cmd, e) e = e or {} e.cmd = cmd core.sendGlobalEvent('DatumEnc', e) end
   local function rec(cmd, e) e = e or {} e.cmd = cmd core.sendGlobalEvent('DatumRecovery', e) end
-  local hits = math.ceil(def.encounter.player.health / def.encounter.difficulties.medium.hitDamage)
+  local hits = math.ceil(def.encounter.player.health / antStat('medium', 'hitDamage'))
   table.insert(steps, { dur = 1.5, start = function()
       lockInput(true)
       enc('level', { level = 'medium' })
@@ -1075,7 +1081,7 @@ local function recoverySteps(steps, opts)
     end })
   for i = 1, hits do
     table.insert(steps, { dur = 0.3, start = function()
-        enc('hit', { id = 'C1', damage = def.encounter.difficulties.medium.hitDamage })
+        enc('hit', { id = 'C1', damage = antStat('medium', 'hitDamage') })
       end, done = i == hits and function() return missionEv.CHECKPOINT_RESTORED ~= nil end or nil })
   end
   table.insert(steps, { dur = 2.0, start = function() end,
@@ -2073,6 +2079,7 @@ viewSteps(STEPS)
 
 local function onUpdate(dt)
   if dt <= 0 then return end
+  samples.at = t
   t = t + dt
   frames = frames + 1
   local s = STEPS[step]

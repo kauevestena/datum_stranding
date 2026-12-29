@@ -7,6 +7,9 @@ local Sky = require("domain.sky")
 local S = require("domain.survey")
 local P = require("domain.perils")
 
+-- How far a level's creatures see (specs/bestiary.md): what every kind shares.
+local function sightOf(def, level) return P.stat(def, level, nil, "sightM") end
+
 local R = {}
 
 R.RUN_MPS = 5.0 -- the surveyor's run speed (specs/encounter-tuning.md)
@@ -94,7 +97,7 @@ function R.notices(def, level, A, dir, P, running)
   local common = def.encounter.creatureCommon
   local d = S.distH(A, P)
   if running and d < def.encounter.noiseRadiusM.run then return true end
-  if d > def.encounter.difficulties[level].sightM then return false end
+  if d > sightOf(def, level) then return false end
   if d < 1e-9 then return true end
   local cos = ((P[1] - A[1]) * dir[1] + (P[2] - A[2]) * dir[2]) / d
   return cos >= math.cos(math.rad(common.fieldOfViewDeg / 2))
@@ -313,7 +316,7 @@ function R.context(def, level, margins)
   local enc = def.encounter
   local ctx = {
     ants = {}, walls = R.walls(def, margins.doorM or 0, margins.cornerM or 0),
-    sight = (enc.difficulties[level].sightM or 0) + (margins.sightM or 0),
+    sight = (sightOf(def, level) or 0) + (margins.sightM or 0),
     half = math.rad(enc.creatureCommon.fieldOfViewDeg / 2 + (margins.fovDeg or 0)),
     cos = math.cos(math.rad(enc.creatureCommon.fieldOfViewDeg / 2 + (margins.fovDeg or 0))),
     noise = { run = enc.noiseRadiusM.run + (margins.noiseM or 0), walk = enc.noiseRadiusM.walk + (margins.noiseM or 0),

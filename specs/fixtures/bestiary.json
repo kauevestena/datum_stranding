@@ -1,0 +1,61 @@
+{
+  "common": {
+    "medium": {
+      "sunTolerance": "5",
+      "sightM": 25,
+      "windupSeconds": 0.8,
+      "recoverySeconds": 1.5,
+      "searchSeconds": 8
+    },
+    "hard": {
+      "sunTolerance": "6",
+      "sightM": 35,
+      "windupSeconds": 0.6,
+      "recoverySeconds": 1.2,
+      "searchSeconds": 12
+    },
+    "survival": {
+      "sunTolerance": "6",
+      "sightM": 35,
+      "windupSeconds": 0.6,
+      "recoverySeconds": 1.2,
+      "searchSeconds": 12
+    }
+  },
+  "kinds": {
+    "mutant-ant": {
+      "medium": {
+        "creatureHealth": 25,
+        "hitDamage": 15,
+        "pursueMps": 4.6
+      },
+      "hard": {
+        "creatureHealth": 50,
+        "hitDamage": 20,
+        "pursueMps": 4.8
+      },
+      "survival": {
+        "creatureHealth": 50,
+        "hitDamage": 20,
+        "pursueMps": 4.8
+      }
+    },
+    "winged-mutant": {
+      "medium": {
+        "creatureHealth": 50,
+        "hitDamage": 25,
+        "pursueMps": 4.0
+      },
+      "hard": {
+        "creatureHealth": 100,
+        "hitDamage": 34,
+        "pursueMps": 4.5
+      },
+      "survival": {
+        "creatureHealth": 100,
+        "hitDamage": 34,
+        "pursueMps": 4.5
+      }
+    }
+  }
+}

@@ -3,13 +3,38 @@ local Sky = require("domain.sky")
 local S = require("domain.survey")
 local P = require("domain.perils")
 local T = require("domain.teaching")
+local Bestiary = require("domain.fixtures.bestiary")
 
 local V = {}
 
--- The creature species a patrol may name (specs/quarry.md#crooked-winged-mutants).
-V.SPECIES = { ["mutant-ant"] = true, ["winged-mutant"] = true }
+-- The creature species a patrol may name: the kinds of the bestiary that are
+-- built (specs/bestiary.md, specs/fixtures/bestiary.json).
+V.SPECIES = {}
+for name in pairs(Bestiary.kinds) do V.SPECIES[name] = true end
+-- What a creature needs to be met, at each level that has any.
+V.CREATURE_STATS = { "creatureHealth", "hitDamage", "pursueMps", "sightM", "windupSeconds", "recoverySeconds", "searchSeconds" }
 -- The truths a truth mission may show (specs/world-and-story.md#campaign).
 V.TRUTHS = { outsiders = true, waking = true, contradictions = true }
+
+-- The shared table itself (specs/fixtures/bestiary.json): each kind complete
+-- at every level that can have creatures. Returns ok, errors.
+function V.validateBestiary(b)
+  local errs = {}
+  for name, kind in pairs(type(b) == "table" and b.kinds or {}) do
+    for _, level in ipairs({ "medium", "hard", "survival" }) do
+      for _, key in ipairs(V.CREATURE_STATS) do
+        local x = kind[level] and kind[level][key]
+        if x == nil then x = b.common and b.common[level] and b.common[level][key] end
+        if type(x) ~= "number" or x <= 0 or x == math.huge then
+          errs[#errs + 1] = ("kinds.%s.%s.%s: expected a positive number"):format(tostring(name), level, key)
+        end
+      end
+    end
+  end
+  if type(b) ~= "table" or type(b.kinds) ~= "table" or next(b.kinds) == nil then errs[#errs + 1] = "kinds: none" end
+  table.sort(errs)
+  return #errs == 0, errs
+end
 
 local function isFinite(x) return type(x) == "number" and x == x and x ~= math.huge and x ~= -math.huge end
 
@@ -189,6 +214,18 @@ function V.validate(def)
     for j, n in ipairs(patrol.nodesM) do outsideRing("layout.patrols." .. patrol.id .. ".nodesM[" .. j .. "]", n) end
     need(patrol.species == nil or V.SPECIES[patrol.species],
          "layout.patrols." .. tostring(patrol.id) .. ".species: unknown species " .. tostring(patrol.species))
+  end
+  -- Every creature of a level has its numbers there, and none is as fast as
+  -- the Surveyor's run (specs/bestiary.md, BE02).
+  for _, level in ipairs(P.LEVELS) do
+    for _, id in ipairs(diffs[level] and P.population(def, level) or {}) do
+      local species = P.species(def, id)
+      local where = "creature " .. tostring(id) .. " (" .. tostring(species) .. ") on " .. level .. ": "
+      for _, key in ipairs(V.CREATURE_STATS) do positive(errs, where .. key, P.stat(def, level, species, key)) end
+      need(P.stat(def, level, species, "sunTolerance") ~= nil, where .. "sunTolerance: missing")
+      local mps = P.stat(def, level, species, "pursueMps")
+      need(not isFinite(mps) or mps < def.encounter.player.runMps, where .. "pursueMps: not below the player's run")
+    end
   end
   for j, n in ipairs(def.layout.spawnNodesM) do outsideRing("layout.spawnNodesM[" .. j .. "]", n) end
   for j, n in ipairs(def.layout.retreatNodesM) do outsideRing("layout.retreatNodesM[" .. j .. "]", n) end

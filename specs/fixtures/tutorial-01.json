@@ -408,7 +408,7 @@
         "creatures": 1,
         "traps": 0,
         "sunTolerance": "5",
-        "creatureHealth": 50,
+        "creatureHealth": 25,
         "windupSeconds": 1.0,
         "recoverySeconds": 1.8,
         "searchSeconds": 6,

@@ -1,6 +1,6 @@
 # The bestiary
 
-Eleven risen insects, each with a way of its own to be met (the owner's decisions, 29 December 2026, [Q39](open-questions.md#decided) to [Q41](open-questions.md#decided)). This page says what each does, how many a mission has and how many bullets the Surveyor gets. It is milestones C7.1 to C7.7 of the [roadmap](roadmap.md). Today only the ant and the wasp are built, two on Medium and four on Hard, with six bullets a mission ([encounter tuning](encounter-tuning.md)); this page replaces those counts as it is built.
+Eleven risen insects, each with a way of its own to be met (the owner's decisions, 29 December 2026, [Q39](open-questions.md#decided) to [Q42](open-questions.md#decided)). This page says what each does, how many a mission has and how many bullets the Surveyor gets. It is milestones C7.1 to C7.7 of the [roadmap](roadmap.md). Today only the ant and the wasp are built, each with [its own numbers](#numbers-by-level), two creatures on Medium and four on Hard, with six bullets a mission; this page replaces those counts as it is built.
 
 Every number is the owner's for the first playtests, or a working value where it says so.
 
@@ -31,6 +31,15 @@ Medium. A bullet does 25 and a facão strike 12.5, as everywhere. The Surveyor h
 | **Rhinoceros Bug** · besouro-rinoceronte | [The legend](#the-rhinoceros-bug) | never, with what the Surveyor carries | below the run | brings the Surveyor down |
 
 Nothing that hunts is faster than the Surveyor's run. In [mission 1](measurement-tutorial.md#perils) the ant stays slow, as [Q19](open-questions.md#decided) has it.
+
+### Numbers by level
+
+The kinds that are built, in missions 2 to 8 (`specs/fixtures/bestiary.json`). What a kind does not have of its own it shares with the others at that level: sight, wind-up, recovery, search and sunlight tolerance ([encounter tuning](encounter-tuning.md#creatures-by-level)). A mission may keep its own, as [mission 1](measurement-tutorial.md#perils)'s slow ant and [mission 9](breach.md#the-numbers)'s attack do.
+
+| | Medium | Hard and Survival (working values) |
+| --- | --- | --- |
+| **Ant** | Health 25 (1 bullet, 2 strikes), blow 15, chase 4.6 m/s | Health 50 (2, 4), blow 20, chase 4.8 m/s |
+| **Wasp** | Health 50 (2, 4), blow 25, chase 4.0 m/s | Health 100 (4, 8), blow 34, chase 4.5 m/s |
 
 ### The ant
 
@@ -66,7 +75,11 @@ A trickster. It appears at the edge of sight, comes closer, sways and dances, mo
 
 ### The butterfly
 
-It limps, dragging wings that will never open, and pays no heed to anybody. It harms no one, and nothing it does can be a danger. It cries, a lament without words, heard before it is seen. One blow or one bullet ends it, and then there is silence. The game never asks for it and never rewards it.
+It limps, dragging wings that will never open, and pays no heed to anybody. It harms no one, and nothing it does can be a danger. It cries, a lament without words, heard before it is seen.
+
+One blow or one bullet ends it. Its last sound is sad, and yet it sounds like relief: a long breath let go. Then there is silence.
+
+**The game says nothing about it** (the owner's decision, 29 December 2026, [Q42](open-questions.md#decided)). To leave it be is neither a good deed nor a bad one: a surveyor cannot afford to lose bullets. To end its misery is understandable, and may even bring some peace. So nothing asks for it, thanks for it or blames for it: no line on the HUD or in the journal, no count in the report, no echo in the basement or in mission 10. What the player felt stays the player's.
 
 ### The Rhinoceros Bug
 
@@ -108,7 +121,6 @@ It needs two things that the game does not have: **crouching**, and **hiding** i
 
 ## Still to decide
 
-- What the game says or remembers, if anything, when the Surveyor ends a butterfly or walks past it.
 - The side mission's place, name and commission, and what it is worth.
 - Every new line that the player reads: the legend, the found bullets, the sickness, the side mission's texts.
 
@@ -124,14 +136,14 @@ It needs two things that the game does not have: **crouching**, and **hiding** i
 | BE06 | The cricket is heard before it is met, falls silent before it leaps, and misses a Surveyor who dodges. |
 | BE07 | The fly's smell drains health only within its reach, shows by the icon and the word with the green turned off, and ends with the fly. |
 | BE08 | The mantis is never hit and never harms, on no mark and across no path, however many bullets are spent. |
-| BE09 | The butterfly never turns to the Surveyor, falls to one blow, and its lament stops with it. |
+| BE09 | The butterfly never turns to the Surveyor and falls to one blow. Its lament gives way to its last sound, then silence. Ended or left alone, no message, journal entry or report line follows, and nothing about it is kept in the campaign. |
 | BE10 | The cockroach can be led away and outrun, and stops only at a refuge or a Carbolife fence. |
 | BE11 | The Rhinoceros Bug takes no harm, loses a Surveyor hidden out of its sight, and the side mission can be finished without being caught, on every level. |
 | BE12 | The no-kill, no-shot way through every mission still passes on every level. |
 
 ## Implementation notes
 
-- A `species` table in the domain gives each kind its health, speeds, senses and blow, and each patrol names its kind, as `species` does today.
+- `specs/fixtures/bestiary.json` gives each kind its health, speeds, senses and blow, and each patrol names its kind (`species`). `P.stat` (`domain/perils.lua`) reads one number: the mission's own if its level has one, else the kind's, else what the level's kinds share.
 - A creature's leap is new to the game. The first step is a trial in the engine, built as the Surveyor's dodge is.
 - The mantis is not left to the engine's aim: a bullet or a strike on it is refused, as Kauê's shield refuses one.
 - The Rhinoceros Bug's size asks for wide paths: the side mission's ground is laid out for it.
