@@ -8,12 +8,15 @@ local U = require("domain.util")
 local def = require("domain.fixtures.relay_01")
 
 -- Moves the creatures of `ids` as scripts/datum/encounter.lua and
--- creature.lua do, at 20 Hz: whether the first of a pack patrols, a sighting
+-- creature.lua do, at 20 Hz or in steps of dt: a creature sent to a goal a
+-- metre from its last one stands for the frame it gets the order in, as in
+-- the engine; whether the first of a pack patrols, a sighting
 -- and a turn to strike arrive on the next step. player(t) is the
 -- Surveyor's position or nil. Returns, per id, its log of { t, X, mode },
 -- and every blow begun, in order.
-local function walk(level, ids, player, seconds, at)
-  local dt, t = 0.05, 0
+local function walk(level, ids, player, seconds, at, dt)
+  dt = dt or 0.05
+  local t = 0
   local ants, logs, blows, turns = {}, {}, {}, C.newTurns()
   for _, id in ipairs(ids) do
     local nodes
@@ -46,7 +49,9 @@ local function walk(level, ids, player, seconds, at)
       }, dt)
       a.told = {}
       if first then C.packReady(turns, id, cmd.ready) end
-      if cmd.goal then
+      local ordered = cmd.goal and (not a.goal or math.abs(a.goal[1] - cmd.goal[1]) + math.abs(a.goal[2] - cmd.goal[2]) >= 1)
+      if ordered or not cmd.goal then a.goal = cmd.goal end
+      if cmd.goal and not ordered then
         local dx, dy = cmd.goal[1] - a.X[1], cmd.goal[2] - a.X[2]
         local d = math.sqrt(dx * dx + dy * dy)
         local m = math.min(d, cmd.speed * dt)
@@ -155,6 +160,18 @@ describe("the ants' packs", function()
     end
     -- And the two never on one another.
     for i, e in ipairs(logs.C1b) do assert.is_true(S.distH(e.X, logs.C1c[i].X) > 1.5) end
+  end)
+
+  it("keep together at five frames a second, each order a frame of standing (BE14)", function()
+    for _, ids in ipairs({ { "C1", "C1b", "C1c" }, { "C2", "C2b" }, { "C4", "C4b" } }) do
+      local logs = walk("hard", ids, nil, 120, nil, 0.2)
+      for k = 2, #ids do
+        for i, e in ipairs(logs[ids[k]]) do
+          local d = S.distH(e.X, logs[ids[1]][i].X)
+          if e.t > 5 then assert.is_true(d < 6, ("%s %.1f m from the first at %.1f s"):format(ids[k], d, e.t)) end
+        end
+      end
+    end
   end)
 
   it("go on without their first one, along their own loop", function()

@@ -47,12 +47,19 @@ C.STALL_MOVE_M = 0.25
 C.STALL_SECONDS = 3.0
 C.NO_NEARER_SECONDS = 15.0  -- moving about, yet no nearer the goal for this long: given up too
 
--- A pack on patrol: each heads for a point this far ahead of its place, up
--- to PACK_HURRY times the patrol's walk, and stands when it is at it. The
--- call reaches the others within PACK_CALL_M.
+-- A pack on patrol: each walks its own round to the node its first one walks
+-- to, and takes its pace from it: as fast as that one at its own place, up to
+-- PACK_HURRY times the patrol's walk behind it, and none PACK_AHEAD_M past it.
+-- More than PACK_LINE_M beside its place, or with the first one turning, it
+-- heads for the point that far ahead of its place instead. A new order costs
+-- the engine a standing frame, and a point that moves with the first one is a
+-- new order every metre: at a few frames a second the followers fell 5 m
+-- behind (C7.1c). The call reaches the others within PACK_CALL_M.
 C.PACK_AHEAD_M = 2.5
 C.PACK_HURRY = 1.5
 C.PACK_STAND_M = 0.6
+C.PACK_LINE_M = 2.0
+C.PACK_NODE_DEG = 25
 C.PACK_CALL_M = 15
 
 -- A pack on the Surveyor: each has its own side of them. Within PACK_CLOSE_M
@@ -325,6 +332,19 @@ function C.packSide(X, Pl, before)
   if not best then return nil end
   local b = math.rad(mine + math.max(-C.PACK_ROUND_DEG, math.min(C.PACK_ROUND_DEG, best)))
   return { Pl[1] + math.sin(b) * C.PACK_SIDE_M, Pl[2] + math.cos(b) * C.PACK_SIDE_M, Pl[3] }
+end
+
+-- The node of its patrol the first one of a pack walks to, by where it is and
+-- looks; nil while it turns or goes round something.
+function C.leadNode(nodes, lead)
+  local best, bestOff = nil, C.PACK_NODE_DEG
+  for i, n in ipairs(nodes) do
+    if S.distH(lead.at, n) > C.ARRIVE_M then
+      local off = math.abs(turnBetween(lead.heading, bearingOf(lead.at, n)))
+      if off < bestOff then best, bestOff = i, off end
+    end
+  end
+  return best
 end
 
 local function enter(st, mode)
@@ -635,12 +655,19 @@ function C.step(def, level, st, sense, dt)
     if first and before > 0 and sense.lead then
       -- Its place by the first of the pack, which finds the way.
       local h = math.rad(sense.lead.heading)
-      local ahead = C.clampToEdge(def, level, { sense.lead.at[1] + off[1] + math.sin(h) * C.PACK_AHEAD_M,
-        sense.lead.at[2] + off[2] + math.cos(h) * C.PACK_AHEAD_M, sense.lead.at[3] or 0 })
-      local d = S.distH(X, ahead)
+      local ux, uy = math.sin(h), math.cos(h)
+      local px, py = sense.lead.at[1] + off[1], sense.lead.at[2] + off[2]
+      local node = nodes[C.leadNode(patrol(def, first).nodesM, sense.lead) or 0]
+      local goal, d
       st.led = true
-      if d > C.PACK_STAND_M then
-        cmd.goal = route(def, level, X, ahead)
+      if node and math.abs((px - X[1]) * uy - (py - X[2]) * ux) <= C.PACK_LINE_M then
+        goal, d = node, (px - X[1]) * ux + (py - X[2]) * uy + C.PACK_AHEAD_M
+      else
+        goal = C.clampToEdge(def, level, { px + ux * C.PACK_AHEAD_M, py + uy * C.PACK_AHEAD_M, sense.lead.at[3] or 0 })
+        d = S.distH(X, goal)
+      end
+      if d > C.PACK_STAND_M and S.distH(X, goal) > C.PACK_STAND_M then
+        cmd.goal = route(def, level, X, goal)
         cmd.speed = common.patrolMps * math.min(C.PACK_HURRY, d / C.PACK_AHEAD_M)
       end
       return cmd

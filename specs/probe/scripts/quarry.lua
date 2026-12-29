@@ -905,7 +905,8 @@ end
 
 -- C6.1: the second pair, out on Hard: its species, record and ground (within
 -- 4 m of its patrol's heights, or of the Surveyor's while it hunted them: R1
--- goes down to the quarry's snare T37, 6 m below its patrol, for its catch),
+-- goes down to the quarry's snare T37, 6 m below its patrol, for its catch;
+-- or of the place it walked away to once they were in the refuge),
 -- and walking once the surveyor is near.
 local function rangeOf(p)
   local lo, hi = math.huge, -math.huge

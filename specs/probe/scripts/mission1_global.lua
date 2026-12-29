@@ -28,6 +28,7 @@ local function player() return world.players[1] end
 -- Every ant's track since the mission was set: samples, those on ground its
 -- level forbids, the brightest sunlight stood in, the nearest it came to B00.
 local modes = {}
+local awayTo = {}   -- patrol id -> the retreat node it walks to
 local HUNTING = { pursue = true, attack = true }
 local cues = {}
 local track = { samples = 0, bright = 0, maxSun = nil, minBaseM = nil, def = nil, heights = {}, apart = {}, refugeM = nil }
@@ -66,6 +67,9 @@ local function trackAnts()
       if HUNTING[modes[id]] and math.sqrt((X[1] - S[1]) ^ 2 + (X[2] - S[2]) ^ 2) <= P.stat(def, level, 'mutant-ant', 'sightM') then
         h.preyLo, h.preyHi = math.min(h.preyLo or S[3], S[3]), math.max(h.preyHi or S[3], S[3])
       end
+      -- And for those of the place it walks away to when they reach the refuge.
+      local away = modes[id] == 'retreat' and def.layout.retreatNodesM[awayTo[id] or 0]
+      if away then h.preyLo, h.preyHi = math.min(h.preyLo or away[3], away[3]), math.max(h.preyHi or away[3], away[3]) end
       track.heights[id] = h
       -- C7.1c: how far one of a pack goes from its first one while both patrol.
       local first, order = P.pack(def, id)
@@ -286,6 +290,7 @@ return {
         if pl then pl:sendEvent('DatumM1Mode', { id = e.id, mode = e.mode, object = e.object }) end
       end
       modes[e.id] = e.mode
+      awayTo[e.id] = e.node
     end,
     -- C2.5: each threat cue, kept in order and passed on.
     DatumCreatureCue = function(e)
