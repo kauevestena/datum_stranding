@@ -635,6 +635,45 @@ function V.validate(def)
     end
   end
 
+  -- The bags with bullets (domain/supply.lua): outside every refuge, and far
+  -- enough from all else E works on that it never means two things at once.
+  if def.supplies ~= nil then
+    local reach = 2 * def.rover.targetRadiusM
+    local bases = { def.base }
+    for _, c in ipairs(def.baseCandidates or {}) do bases[#bases + 1] = c end
+    local others = {}
+    local function other(id, at) others[#others + 1] = { id = id, at = at } end
+    for _, b in ipairs(bases) do other(b.id, b.markM) end
+    for _, p in ipairs(def.points) do other(p.id, p.markM) end
+    for _, p in ipairs(def.suspicion and def.suspicion.points or {}) do other(p.id, p.markM) end
+    for _, k in ipairs(def.clues) do other(k.id, k.positionM) end
+    for _, s in ipairs(def.truths and def.truths.sites or {}) do other(s.id, s.positionM) end
+    for _, t in ipairs(def.layout.trapSites or {}) do other(t.id, t.centerM) end
+    if def.outsider then other(def.outsider.id, def.outsider.positionM) end
+    for _, c in ipairs(def.story and def.story.crew or {}) do other(c.id, c.positionM) end
+    if def.story and def.story.terminalM then other("terminal", def.story.terminalM) end
+    if def.story and def.story.spoofer then other(def.story.spoofer.id, def.story.spoofer.positionM) end
+    local seen = {}
+    for i, b in ipairs(def.supplies) do
+      local f = "supplies." .. tostring(b.id or i)
+      need(type(b.id) == "string" and b.id ~= "" and not seen[b.id], f .. ".id: required, once")
+      seen[b.id or i] = true
+      need(type(b.rounds) == "number" and b.rounds >= 1 and b.rounds % 1 == 0, f .. ".rounds: expected a whole number")
+      if triple(errs, f .. ".positionM", b.positionM) then
+        for _, o in ipairs(others) do
+          need(S.distH(o.at, b.positionM) >= reach, f .. ".positionM: within reach of " .. tostring(o.id))
+        end
+        for j = 1, i - 1 do
+          local c = def.supplies[j]
+          need(type(c.positionM) ~= "table" or S.distH(c.positionM, b.positionM) >= reach, f .. ".positionM: within reach of " .. tostring(c.id))
+        end
+        for _, base in ipairs(bases) do
+          need(S.distH(base.markM, b.positionM) > def.clearing.penumbraRadiusM, f .. ".positionM: inside the refuge of " .. tostring(base.id))
+        end
+      end
+    end
+  end
+
   -- The outsider of mission 6 (domain/outsider.lua): clear of every mark by
   -- more than her reach, so E by her is never a survey action, and near
   -- enough to one that a complete survey hears her call.

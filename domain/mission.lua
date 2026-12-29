@@ -13,6 +13,7 @@ local Ou = require("domain.outsider")
 local At = require("domain.attack")
 local Du = require("domain.duel")
 local Sp = require("domain.spoof")
+local Sy = require("domain.supply")
 
 local M = {}
 
@@ -67,8 +68,8 @@ function M.heals(state, def, X)
 end
 
 -- Checkpoint snapshot: equipment, health, brush, ammunition, base and ledger
--- together, and an attack's people (domain/attack.lua). Clues and the
--- difficulty are deliberately outside it.
+-- together, the bags emptied (domain/supply.lua) and an attack's people
+-- (domain/attack.lua). Clues and the difficulty are deliberately outside it.
 local function snapshot(state, def, spawn)
   return {
     phase = state.phase,
@@ -77,6 +78,7 @@ local function snapshot(state, def, spawn)
     observationCount = state.observationCount,
     ammo = state.player.ammo,
     brushCleared = U.deepcopy(state.player.brushCleared),
+    supplies = Sy.snapshot(state.supplies),
     spawnM = U.deepcopy(spawn),
     attack = At.snapshot(state.attack),
     duel = Du.snapshot(state.duel),
@@ -132,6 +134,8 @@ function M.new(def, opts)
     -- The spoof and the anti-spoofing filter of missions 5 and 10
     -- (domain/spoof.lua); nil without one.
     spoof = Sp.new(def),
+    -- The bags with bullets off the way (domain/supply.lua); nil without them.
+    supplies = Sy.new(def),
   }
   if def.base.permanent then
     state.base.state = "ACTIVE"
@@ -320,6 +324,7 @@ function M.restoreCheckpoint(state, def, events)
   state.observationCount = cp.observationCount
   state.player.health = def.encounter.player.health
   state.player.ammo = cp.ammo
+  state.supplies = Sy.restore(def, cp.supplies)
   state.player.brushCleared = U.deepcopy(cp.brushCleared)
   state.epoch = state.epoch + 1
   state.retries = state.retries + 1
@@ -591,6 +596,11 @@ function M.surveyAction(state, def, X, kaueX)
     local box = At.boxAt(def, X)
     if box then return "OPEN_BOX", box end
   end
+  -- C7.1b: E at a bag that still has its bullets: it lies clear of every mark.
+  if state.supplies then
+    local bag = Sy.at(def, state.supplies, X)
+    if bag then return "SEARCH_BAG", bag end
+  end
   local dB = S.dist3(X, def.base.markM)
   local p = targetPoint(state, def, X)
   local atBase = dB <= def.rover.targetRadiusM
@@ -809,6 +819,14 @@ function M.command(state, def, cmd, ctx)
     end
     return { ok = ok, reason = reason, events = events }
 
+  elseif cmd.action == "SEARCH_BAG" then
+    -- E at a bag with bullets (domain/supply.lua).
+    if not state.supplies then return { ok = false, reason = "NO_TARGET", events = events } end
+    if ctx.incapacitated then return { ok = false, reason = "INCAPACITATED", events = events } end
+    local ok, reason, ammo = Sy.take(def, state.supplies, cmd.targetId, X, state.player.ammo, events)
+    if ok then state.player.ammo = ammo end
+    return { ok = ok, reason = reason, events = events }
+
   elseif cmd.action == "BREACH_DOWN" then
     -- The engine reports a creature of the attack brought down.
     if not state.attack then return { ok = false, reason = "NO_TARGET", ignored = true, events = events } end
@@ -976,6 +994,8 @@ function M.load(def, data)
   -- A save from before the outsider (C6.5): she has not been met.
   if state.outsider == nil then state.outsider = Ou.new(def) end
   Ou.restore(state.outsider)
+  -- A save from before the bags (C7.1b): none has been searched.
+  if state.supplies == nil then state.supplies = Sy.new(def) end
   -- A save from before the attack (C6.8): the rescue of before is not
   -- carried on. With the strip measured the fence falls again; with the
   -- gap's posts marked it is over.

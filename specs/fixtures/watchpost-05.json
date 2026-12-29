@@ -175,6 +175,10 @@
     "expectedLengthM": 166.525788
   },
   "clues": [],
+  "supplies": [
+    {"id": "X51", "positionM": [178, 150, 5.7], "rounds": 2},
+    {"id": "X52", "positionM": [134, 100, 8.2], "rounds": 2}
+  ],
   "layout": {
     "pathM": [
       [
@@ -426,7 +430,7 @@
       "cooldownSeconds": 1.0
     },
     "pistol": {
-      "rounds": 6,
+      "rounds": 4,
       "damage": 25
     },
     "facao": {

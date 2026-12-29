@@ -167,7 +167,7 @@ return {
     },
     ["pistol"] = {
       ["damage"] = 25,
-      ["rounds"] = 6,
+      ["rounds"] = 4,
     },
     ["player"] = {
       ["health"] = 100,
@@ -335,6 +335,19 @@ return {
   },
   ["spawnM"] = {-50, 45, 0},
   ["sunLevels"] = {"0", "1", "2", "3", "4", "5", "6", "6K", "7"},
+  ["supplies"] = {{
+      ["id"] = "X81",
+      ["positionM"] = {149, 121, 4},
+      ["rounds"] = 2,
+    }, {
+      ["id"] = "X82",
+      ["positionM"] = {134, -93, 4},
+      ["rounds"] = 2,
+    }, {
+      ["id"] = "X83",
+      ["positionM"] = {62, -27, 0.6},
+      ["rounds"] = 2,
+    }},
   ["suspicion"] = {
     ["expected"] = {{
         ["baseId"] = "B81",

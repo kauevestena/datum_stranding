@@ -375,7 +375,7 @@
       "cooldownSeconds": 1.0
     },
     "pistol": {
-      "rounds": 6,
+      "rounds": 4,
       "damage": 25
     },
     "facao": {

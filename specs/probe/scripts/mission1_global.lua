@@ -176,6 +176,15 @@ local function report(e)
   out.track = { samples = track.samples, bright = track.bright, maxSun = track.maxSun, minBaseM = track.minBaseM,
                 refugeM = track.refugeM, crewM = track.crewM }
   out.cues = cues
+  -- C7.1b: the bags with bullets, each as its object is.
+  out.bags = {}
+  for _, b in ipairs(def and def.supplies or {}) do
+    local o = I.DatumSupply.bag(b.id)
+    if o and o.cell then
+      local at = V.toEnu({ o.position.x, o.position.y, o.position.z }, def)
+      out.bags[b.id] = { record = o.recordId, at = { at[1], at[2], at[3] } }
+    end
+  end
   if out.here then out.protected = M.isProtected(def, out.here) end
   if pl then
     out.health = types.Actor.stats.dynamic.health(pl).current

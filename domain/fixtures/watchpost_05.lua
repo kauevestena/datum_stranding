@@ -85,7 +85,7 @@ return {
     },
     ["pistol"] = {
       ["damage"] = 25,
-      ["rounds"] = 6,
+      ["rounds"] = 4,
     },
     ["player"] = {
       ["health"] = 100,
@@ -307,6 +307,15 @@ return {
     ["videoFrames"] = {"V1", "V2", "V3", "V4"},
   },
   ["sunLevels"] = {"0", "1", "2", "3", "4", "5", "6", "6K", "7"},
+  ["supplies"] = {{
+      ["id"] = "X51",
+      ["positionM"] = {178, 150, 5.7},
+      ["rounds"] = 2,
+    }, {
+      ["id"] = "X52",
+      ["positionM"] = {134, 100, 8.2},
+      ["rounds"] = 2,
+    }},
   ["teaching"] = {
     ["panels"] = {{
         ["id"] = "SPOOFING",

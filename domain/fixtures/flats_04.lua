@@ -207,7 +207,7 @@ return {
     },
     ["pistol"] = {
       ["damage"] = 25,
-      ["rounds"] = 6,
+      ["rounds"] = 4,
     },
     ["player"] = {
       ["health"] = 100,
@@ -381,6 +381,15 @@ return {
   },
   ["spawnM"] = {-40, -60, 1},
   ["sunLevels"] = {"0", "1", "2", "3", "4", "5", "6", "6K", "7"},
+  ["supplies"] = {{
+      ["id"] = "X41",
+      ["positionM"] = {156, 68, 0.1},
+      ["rounds"] = 2,
+    }, {
+      ["id"] = "X42",
+      ["positionM"] = {-50, 100, 0.5},
+      ["rounds"] = 2,
+    }},
   ["timing"] = {
     ["completionEpsilonSeconds"] = 1e-09,
     ["maxStepSeconds"] = 0.25,

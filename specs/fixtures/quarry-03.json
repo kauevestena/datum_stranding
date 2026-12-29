@@ -222,6 +222,9 @@
       ]
     }
   ],
+  "supplies": [
+    {"id": "X31", "positionM": [143, -32, 3.4], "rounds": 2}
+  ],
   "layout": {
     "pathM": [
       [
@@ -513,7 +516,7 @@
       "cooldownSeconds": 1.0
     },
     "pistol": {
-      "rounds": 6,
+      "rounds": 4,
       "damage": 25
     },
     "facao": {

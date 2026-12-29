@@ -1735,6 +1735,23 @@ Captures: `specs/evidence/c6/fight.jpg`.
 
 Captures: `specs/evidence/c6/twilight.jpg`.
 
+## C7.1 The bestiary's numbers and bullets (29 December 2026)
+
+[The bestiary](bestiary.md) begins with what it needs before any new creature.
+
+- **C7.1a, the numbers.** Each kind's own are in `specs/fixtures/bestiary.json`, read through `P.stat` in `domain/perils.lua`. The ant is fast and weak, the wasp as it was.
+- **C7.1b, the bullets.** Four in the pack, and the rest in [bags](bestiary.md#the-bags). `domain/supply.lua` has the rules, `scripts/datum/supply.lua` places the bags when a mission is loaded and swaps each for its open model once searched, `tools/gen_props.py` makes both models.
+- **A probe that measured wrong.** The regular probe's walk was read as 1.54 to 1.65 m/s and failed now and then. In OpenMW a position that a script reads belongs to the frame before, so with uneven frames the last frame's time was counted against the wrong distance. `specs/probe/scripts/probe.lua` now gives each position the clock it belongs to, and reads 1.598 m/s for a walk of 1.6. The tolerance is the same 3%.
+
+| Check | How |
+| --- | --- |
+| BE01, the bullets | `tests/supply_spec.lua`: every mission's pack and bags against the bestiary's table. |
+| BE02, and BE03 for the two kinds built | `tests/bestiary_spec.lua`; in the engine the regular probe (one bullet ends an ant on Medium), `--mission1 --level medium`, `--quarry B31` on Medium and Survival. |
+| BE13 | `tests/supply_spec.lua`: once each, a restore, a save, a save from before. In the engine, in every mission from 3 to 8 (`bag-…`, `bag-line-…`, `bag-empty-…`, `bags-restored`): on Easy from its first mark, and in mission 5 on Medium. |
+| F07 | `--route` on Medium, Hard and Survival with the ant's new numbers. |
+
+Captures: `specs/evidence/c7/bags.jpg`.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

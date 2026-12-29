@@ -1,6 +1,6 @@
 # The bestiary
 
-Eleven risen insects, each with a way of its own to be met (the owner's decisions, 29 December 2026, [Q39](open-questions.md#decided) to [Q42](open-questions.md#decided)). This page says what each does, how many a mission has and how many bullets the Surveyor gets. It is milestones C7.1 to C7.7 of the [roadmap](roadmap.md). Today only the ant and the wasp are built, each with [its own numbers](#numbers-by-level), two creatures on Medium and four on Hard, with six bullets a mission; this page replaces those counts as it is built.
+Eleven risen insects, each with a way of its own to be met (the owner's decisions, 29 December 2026, [Q39](open-questions.md#decided) to [Q42](open-questions.md#decided)). This page says what each does, how many a mission has and how many bullets the Surveyor gets. It is milestones C7.1 to C7.7 of the [roadmap](roadmap.md). Today only the ant and the wasp are built, each with [its own numbers](#numbers-by-level), and two creatures on Medium and four on Hard; this page replaces those counts as it is built. The bullets are as it says.
 
 Every number is the owner's for the first playtests, or a working value where it says so.
 
@@ -108,10 +108,37 @@ Medium, with the bullets for about half of them.
 | 10 · The divide | Kauê alone | – | – | 6 |
 
 - **The totals and the bullets** are the owner's (29 December 2026). The cricket and the fly came after them, and each takes the place of an ant, which costs the same bullet: a working choice, as are the places of the harmless ones.
-- **To find.** The other bullets lie where it is worth a risk: a dead patrol's bag, a shed off the path, a drawer. They are found one place at a time, and a place once emptied stays so until a restore.
+- **To find.** The other bullets lie where it is worth a risk, in [the bags](#the-bags).
 - **Hard and Survival** have about half as many again, tougher, as now. The cricket, the fly and the butterfly still take one blow. Each mission has at most one cockroach on every level.
 - **Easy** has nothing that hunts, except in mission 9, as now. The butterfly and the mantis can be there: they cannot harm.
 - **The frame rate.** More creatures cost more. The largest numbers wait for the measurement on the reference machine ([N03](acceptance.md)).
+
+### The bags
+
+A canvas bag that somebody left behind, two bullets in it. Each is off the way to the marks and by something that already stands there, and in most of them a creature walks near.
+
+| Mission | Bag | Where (east, north) | By |
+| --- | --- | --- | --- |
+| 2 · Relay Valley | X21 | 198, 172 | The repeater, past the last mark |
+| 3 · The old quarry | X31 | 143, −32 | The drums by the spoil heap |
+| 4 · The reed flats | X41 | 156, 68 | The duster's wreck |
+| | X42 | −50, 100 | The old outfall |
+| 5 · The silent watchpost | X51 | 178, 150 | Behind the crew's hut |
+| | X52 | 134, 100 | The scrub on the crest |
+| 6 · The far orchard | X61 | 147, 113 | Behind the houses on the rise |
+| | X62 | 32, 61 | The dead hives |
+| 7 · The monitor station | X71 | 127, 103 | Behind the laboratory |
+| | X72 | 133, −85 | The cages |
+| | X73 | 178, 42 | The mast |
+| 8 · The old boundary | X81 | 149, 121 | The empty hamlet |
+| | X82 | 134, −93 | The patrol post |
+| | X83 | 62, −27 | The boundary notice, off the lane |
+
+- **E beside one** takes both bullets, and the HUD says how many the Surveyor has now, with the line that mission 9's boxes already use. The bag stays where it is, open and empty.
+- **Until a restore.** A checkpoint keeps the bullets and the bags together. A restore gives back what the checkpoint had, so bullets found since are in their bag again.
+- **The same on every level**, Easy included: the number of bullets is for Medium, and Hard and Survival have more to fear with no more to shoot.
+- **Nothing points to them.** They are not on the map, not in the journal and not in the report. Finding one is the reward for looking round.
+- Each bag is at least 6 m from every mark, clue, site and snare, so E never means two things at once, and outside every refuge.
 
 ## The side mission
 
@@ -140,10 +167,12 @@ It needs two things that the game does not have: **crouching**, and **hiding** i
 | BE10 | The cockroach can be led away and outrun, and stops only at a refuge or a Carbolife fence. |
 | BE11 | The Rhinoceros Bug takes no harm, loses a Surveyor hidden out of its sight, and the side mission can be finished without being caught, on every level. |
 | BE12 | The no-kill, no-shot way through every mission still passes on every level. |
+| BE13 | Each bag gives its two bullets once. A restore puts back both the bullets and the bag as the checkpoint had them, and so does a save. |
 
 ## Implementation notes
 
 - `specs/fixtures/bestiary.json` gives each kind its health, speeds, senses and blow, and each patrol names its kind (`species`). `P.stat` (`domain/perils.lua`) reads one number: the mission's own if its level has one, else the kind's, else what the level's kinds share.
+- `supplies` in a mission's fixture lists its bags (`domain/supply.lua`), `encounter.pistol.rounds` what the pack starts with. The bags are placed when a mission is loaded (`scripts/datum/supply.lua`), so they need nothing in the generated ground.
 - A creature's leap is new to the game. The first step is a trial in the engine, built as the Surveyor's dodge is.
 - The mantis is not left to the engine's aim: a bullet or a strike on it is refused, as Kauê's shield refuses one.
 - The Rhinoceros Bug's size asks for wide paths: the side mission's ground is laid out for it.

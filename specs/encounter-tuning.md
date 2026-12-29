@@ -16,7 +16,7 @@ Starting values for the player, field tools and creatures. Every value is *(prov
 | Tool | Value | Notes |
 | --- | --- | --- |
 | Facão | 12.5 damage per hit | Cuts a tagged brush patch in one hit (`brushCutsToClear` = 1) when the patch's edge is within 1.5 m, and within 60° of the player's facing. Emergency melee defense. |
-| Pistol | 6 rounds, 25 damage | No ammunition pickups in the slice. One valid action spends one round. An empty action spends nothing and causes no hit. Rounds are stored in checkpoints. |
+| Pistol | 4 rounds, 25 damage | Two more in each of the mission's [bags](bestiary.md#the-bags); mission 10 starts with 6 and [mission 9](breach.md) with 12 and its boxes. One valid action spends one round. An empty action spends nothing and causes no hit. Rounds are stored in checkpoints. |
 
 ## Noise
 

@@ -395,6 +395,18 @@ local function attackEvents(events)
   end
 end
 
+-- C7.1b: a bag searched (domain/supply.lua): its bullets go in the pack.
+local function supplyEvents(events)
+  for _, e in ipairs(events) do
+    local player = world.players[1]
+    if e.type == 'SUPPLY_TAKEN' and player then
+      I.DatumField.setRounds(player, e.rounds)
+      player:sendEvent('DatumRefill', {})
+      print(('DATUM_SUPPLY taken id=%s found=%d rounds=%d'):format(e.supplyId, e.found, e.rounds))
+    end
+  end
+end
+
 -- C6.8: whether the lamps are out, for the player's scripts: no refuge; and
 -- C6.9, whether its light heals (not while Kauê stands with his shield whole).
 local darkSent = nil
@@ -587,6 +599,7 @@ local function onUpdate(dt)
   spoofEvents(events)
   outsiderEvents(events)
   if I.DatumOutsider then I.DatumOutsider.sync(def, state.outsider) end
+  if I.DatumSupply then I.DatumSupply.sync(def, state.supplies) end
   if I.DatumDivide then I.DatumDivide.sync(def, state.duel, state.difficulty, dt) end
   if restoredNow and state.difficulty == 'survival' then printTraps('restore') end
   -- After the report there is no checkpoint to return to (M5): the player
@@ -619,6 +632,7 @@ function command(e)
   duelEvents(result.events)
   spoofEvents(result.events)
   outsiderEvents(result.events)
+  supplyEvents(result.events)
   noteTeaching(e.action, result)
   syncStation()
   player:sendEvent('DatumCommandResult', { action = e.action, ok = result.ok, reason = result.reason,

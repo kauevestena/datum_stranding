@@ -55,6 +55,9 @@
     {"id": "K03", "kind": "world", "positionM": [22, 14, 1]},
     {"id": "K04", "kind": "world", "positionM": [-12, 10, 0]}
   ],
+  "supplies": [
+    {"id": "X21", "positionM": [198, 172, 11.7], "rounds": 2}
+  ],
   "layout": {
     "roadM": [[-110, -48, 3], [-90, -40, 3], [-50, -28, 2], [-20, -14, 0], [10, 10, 0], [26, 36, 0], [40, 60, 0], [60, 80, 0]],
     "rockM": {"centerM": [-62, -36, 2], "radiusM": 3},
@@ -91,7 +94,7 @@
     "defaultDifficulty": "medium",
     "player": {"health": 100, "walkMps": 1.6, "runMps": 5.0, "jumpEnabled": false, "refugeRegenPerSecond": 10},
     "dodge": {"distanceM": 2.5, "durationSeconds": 0.35, "invulnerableSeconds": 0.25, "cooldownSeconds": 1.0},
-    "pistol": {"rounds": 6, "damage": 25},
+    "pistol": {"rounds": 4, "damage": 25},
     "facao": {"damage": 12.5, "brushCutsToClear": 1},
     "noiseRadiusM": {"walk": 5, "run": 15, "dodge": 8, "facaoCut": 12, "shot": 60, "trapTrigger": 30},
     "creatureCommon": {"species": "mutant-ant", "patrolMps": 2.0, "fieldOfViewDeg": 110, "attackReachM": 2, "retreatMinFromClearingM": 25, "spawnMinDistanceM": 40},

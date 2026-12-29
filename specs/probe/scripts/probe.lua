@@ -664,7 +664,7 @@ local function encounterSteps(steps)
     end })
 end
 -- M0b.2: the field tools. The surveyor starts with the facão, the pistol
--- and six rounds. Each tool hits C1 once for exactly its damage; the shot
+-- and its rounds. Each tool hits C1 once for exactly its damage; the shot
 -- spends one round and is heard 45 m away; with no rounds the pistol does
 -- nothing; a facão cut clears BR01 and the weed cut opens.
 local function toolSteps(steps)

@@ -259,6 +259,10 @@
       ]
     }
   ],
+  "supplies": [
+    {"id": "X41", "positionM": [156, 68, 0.1], "rounds": 2},
+    {"id": "X42", "positionM": [-50, 100, 0.5], "rounds": 2}
+  ],
   "layout": {
     "pathM": [
       [
@@ -570,7 +574,7 @@
       "cooldownSeconds": 1.0
     },
     "pistol": {
-      "rounds": 6,
+      "rounds": 4,
       "damage": 25
     },
     "facao": {

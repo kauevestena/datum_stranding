@@ -62,6 +62,13 @@
 -- refuge the same way. No creature ever stands in the refuge or on ground
 -- brighter than its tolerance.
 --
+-- C7.1b, BE13 (specs/bestiary.md#the-bags): the mission's bags with bullets,
+-- on Easy from its first mark (mission 5, which has one mark, on Medium):
+-- each stands closed on its ground, E beside it adds its two bullets with the
+-- line that says how many there are, and leaves it open and empty; a second E
+-- gives nothing; and a knockout gives back bullets and bags as they were when
+-- the base went active.
+--
 -- C6.1, on Hard and Survival (missions 3 to 8): the level's own checks. All
 -- four creatures are out with the level's health; each in turn gives chase
 -- and is lost, the first one's quicker blow dodged; none enters the refuge.
@@ -165,6 +172,7 @@ local outsider = {}     -- C6.5: the outsider's events, counted by type
 local linesShown = {}   -- her lines the HUD has shown, by key
 local hunches = {}      -- trap id -> the warning distance its hunch fired at (C6.1)
 local surveying = false   -- on the survey's marks, on Hard and Survival
+local restored = nil    -- C7.1b: the last checkpoint restored
 local snared = nil      -- the last snare that caught the surveyor, and where
 
 local function log(fmt, ...) print(('DATUM_Q' .. ENTRY.number .. ' ' .. fmt):format(...)) end
@@ -401,6 +409,73 @@ local function outsiderSteps()
   end)
 end
 
+-- C7.1b: every bag searched, and then a knockout (BE13).
+local function bagView(name, p)
+  add(1.2, function()
+    local U = ENU.UNITS_PER_METRE
+    local e = V.toEngine(p, quarry)
+    local yaw = V.yawTowards(p, quarry.base.markM) + math.rad(25)
+    camera.setMode(camera.MODE.Static)
+    camera.setStaticPosition(util.vector3(e[1] + math.sin(yaw) * 1.7 * U, e[2] + math.cos(yaw) * 1.7 * U, e[3] + 1.0 * U))
+    camera.setYaw(yaw + math.pi)
+    camera.setPitch(math.rad(26))
+  end, function() shot(name) end)
+  add(1.0, nil, function() camera.setMode(camera.MODE.ThirdPerson) end)
+end
+local HAS_BAGS = quarry.supplies and (not CANDIDATES or BASE == quarry.baseCandidates[1].id)
+local function supplySteps()
+  local start = quarry.encounter.pistol.rounds
+  local function bagOf(id) return report and report.bags and report.bags[id] or {} end
+  for k, bag in ipairs(quarry.supplies) do
+    local p = bag.positionM
+    -- From the base's side, the way its front looks.
+    local d = math.sqrt(p[1] ^ 2 + p[2] ^ 2)
+    local by = { p[1] - p[1] / d * 2.2, p[2] - p[2] / d * 2.2, p[3] }
+    local want = start + bag.rounds * k
+    -- As a player comes upon it, 7 m off and a little to its side.
+    add(2.0, function() go({ p[1] - (p[1] + 0.35 * p[2]) / d * 7, p[2] - (p[2] - 0.35 * p[1]) / d * 7, p[3] }, p) end,
+      function() shot('bag-' .. bag.id:lower() .. '-far') end)
+    add(1.0)
+    add(2.0, function() go(by, p) end, function() ask('bag') end)
+    add(0.6, nil, function()
+      local b = bagOf(bag.id)
+      check('bag-' .. bag.id, b.record == 'ds_patrol_bag' and near(b.at, p, 0.2) and math.abs(b.at[3] - p[3]) < 1.0
+        and report.rounds == want - bag.rounds, ('record=%s at=%s rounds=%s'):format(tostring(b.record),
+          b.at and ('%.1f,%.1f,%.1f'):format(b.at[1], b.at[2], b.at[3]) or '-', tostring(report and report.rounds)))
+    end)
+    bagView('bag-' .. bag.id:lower(), p)
+    add(1.5, function() act() end, function()
+      local v = interfaces.DatumHud.view()
+      check('bag-line-' .. bag.id, lastResult and lastResult.ok and v.messageKey == 'hud.message.box'
+        and v.message:find(tostring(want), 1, true) ~= nil,
+        ('result=%s message=%s'):format(tostring(lastResult and lastResult.reason), tostring(v.message)))
+      act()
+    end)
+    add(0.6, nil, function() ask('searched') end)
+    add(0.6, nil, function()
+      local b = bagOf(bag.id)
+      check('bag-empty-' .. bag.id, b.record == 'ds_patrol_bag_open' and near(b.at, p, 0.2) and report.rounds == want
+        and lastResult == nil, ('record=%s rounds=%s want=%d again=%s'):format(tostring(b.record),
+          tostring(report and report.rounds), want, tostring(lastResult and (lastResult.reason or 'ok'))))
+    end)
+    bagView('bag-' .. bag.id:lower() .. '-open', p)
+  end
+  add(6.0, function()
+    restored = nil
+    core.sendGlobalEvent('DatumPlayerHurt', { damage = 500, lethal = true })
+  end, function() ask('bags-restored') end, function() return restored ~= nil and t - stepStart > 1.5 end)
+  add(1.0, nil, function()
+    local ok, ids = restored ~= nil and restored.checkpoint == 'ACTIVE_BASE' and report and report.rounds == start, {}
+    for _, bag in ipairs(quarry.supplies) do
+      local r = bagOf(bag.id).record
+      ok = ok and r == 'ds_patrol_bag'
+      ids[#ids + 1] = bag.id .. '=' .. tostring(r)
+    end
+    check('bags-restored', ok, ('checkpoint=%s rounds=%s %s'):format(tostring(restored and restored.checkpoint),
+      tostring(report and report.rounds), table.concat(ids, ' ')))
+  end)
+end
+
 -- Out of a creature's sight on Hard: the refuge, or from ground too far from
 -- it for the engine to move creatures there, 65 m towards it.
 local function retreatFrom(X)
@@ -486,6 +561,7 @@ local function surveySteps(begun)
     startSteps()
     baseSteps()
   end
+  if HAS_BAGS and not HARD then supplySteps() end
   local want = case(BASE)
   for _, row in ipairs(want.points) do
     local id = row.pointId
@@ -648,6 +724,7 @@ local WING, ANT = medium('winged-mutant'), medium('mutant-ant')
 local function creaturesSteps()
   startSteps()
   baseSteps()
+  if HAS_BAGS and not CANDIDATES then supplySteps() end
   -- Their patrols, while the base sets up and after, for the heights: in the
   -- quarry the winged mutant (R1) walks the terraces and the rim and the ant
   -- (F1) the pit floor; on the flats W1 walks the willow ditch and A1 the
@@ -998,6 +1075,7 @@ return {
     end,
     DatumCommandResult = function(r) lastResult = r end,
     DatumMissionSet = function(e) missionSet = e.missionId end,
+    DatumRestored = function(e) if e.checkpoint then restored = e end end,
     DatumM1Report = function(r) report = r end,
     DatumDodge = function(e)
       if not dodgeFor or e.phase ~= 'end' then return end
