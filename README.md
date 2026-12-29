@@ -33,6 +33,7 @@ Set **Settings → Pages → Build and deployment → Source** to **GitHub Actio
 | [World layout](specs/world-layout.md) | Place landmarks, paths, cover regions, patrols and trap sites in the AI-agent-generated fictional landscape. |
 | [Controls and HUD](specs/controls-and-hud.md) | Bind input, arbitrate survey and weapon actions, and show states and messages. |
 | [World and story](specs/world-and-story.md) | Write the setting, the mystery and its clues, the briefing and the debrief, keeping real practice and fiction apart. |
+| [The bestiary](specs/bestiary.md) | Build the eleven kinds of risen insects, how many each mission has and the bullets to find; the Rhinoceros Bug's side mission |
 | [Soundtrack](specs/soundtrack.md) | Compose original dark, industrial metal with electronics, synthesised without samples; all nine pieces are in the game, three of them in two versions. |
 | [Localization](specs/localization.md) | Ship every string in English and Brazilian Portuguese, including gendered forms, number formats and fonts. |
 | [Relay Valley fixture](specs/fixtures/relay-01.json) | Load the reference layout and exercise its known survey, trap and reduction cases. |

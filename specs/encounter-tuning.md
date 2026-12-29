@@ -24,7 +24,7 @@ Creatures investigate noises within these radii (horizontal, metres): walk 5, ru
 
 ## Creatures by level
 
-Every creature in Relay Valley is a mutant ant (see [world and story](world-and-story.md#creatures)). Groundbound mutants descended from formerly flying insects can appear in later missions.
+Every creature in Relay Valley is a mutant ant (see [world and story](world-and-story.md#creatures)). This table is what is built. [The bestiary](bestiary.md) has the eleven kinds, the numbers and the bullets that replace it for the first playtests ([Q40](open-questions.md#decided)).
 
 | Parameter | Easy | Medium | Hard | Survival |
 | --- | --- | --- | --- | --- |
