@@ -114,9 +114,9 @@ The debrief is a survey report like every mission's, its closing message the Whi
 | Level | Creatures | Pursuit | Hit | Snares |
 | --- | --- | --- | --- | --- |
 | Easy | none | — | — | none |
-| Medium | 2: an ant (A51) in the west pasture, a winged mutant (W51) along the ridge | 4.0 m/s | 25 | none |
-| Hard | 4: A51 and W51, a second ant (A52) by the ford, a second winged mutant (W52) behind the hut | 4.5 m/s | 34 | none |
-| Survival | as Hard | 4.5 m/s | 34 | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
+| Medium | 2: an ant (A51) in the west pasture, a winged mutant (W51) along the ridge | ant 4.6 m/s, winged 4.0 m/s | ant 15, winged 25 | none |
+| Hard | 4: A51 and W51, a second ant (A52) by the ford, a second winged mutant (W52) behind the hut | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | none |
+| Survival | as Hard | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
 
 The levels' other values are the quarry's. No creature walks within 25 m of the bodies: whatever killed the crew, the creatures have left it alone. The creatures follow [the quarry's rules](quarry.md#crooked-winged-mutants).
 

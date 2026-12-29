@@ -1,5 +1,6 @@
 local C = require("domain.creature")
 local S = require("domain.survey")
+local P = require("domain.perils")
 local H = require("tests.helpers")
 
 -- Moves a creature along the commands it gives, at 20 Hz, for up to
@@ -107,7 +108,7 @@ describe("creature", function()
       local log = run(def, "medium", st, { 60, 50 }, { player = function() return player end }, 12,
         function(_, cmd) return cmd.strike end)
       assert.are.same({ "pursue", "attack" }, modes(log))
-      assert.are.equal(4, log[1].cmd.speed)
+      assert.are.equal(P.stat(def, "medium", "mutant-ant", "pursueMps"), log[1].cmd.speed)
       local windup, strike
       for _, e in ipairs(log) do
         if e.cmd.windup then windup = e.t end
@@ -341,7 +342,6 @@ end)
 -- C1.6 (TU05): mission 1's ants keep to the woodlot shade. The meadow
 -- around it (sun level 6) is as closed to them as the refuge.
 describe("creature in mission 1's woodlot", function()
-  local P = require("domain.perils")
   local home = require("domain.fixtures.tutorial_01")
 
   local function allOnShade(log)

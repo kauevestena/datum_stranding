@@ -45,9 +45,9 @@ Content validation (`domain/validate.lua`) requires unique candidate ids that ar
 | Level | Creatures | Pursuit | Hit | Snares |
 | --- | --- | --- | --- | --- |
 | Easy | none | — | — | none |
-| Medium | 2: a winged mutant (R1) over the terraces and the rim, an ant (F1) on the pit floor | 4.0 m/s | 25 | none |
-| Hard | 4: R1 and F1, a second winged mutant (R2) on the west bench, a second ant (F2) east of Q01 | 4.5 m/s | 34 | none |
-| Survival | as Hard | 4.5 m/s | 34 | 4, out of sight ([Q09](open-questions.md)) |
+| Medium | 2: a winged mutant (R1) over the terraces and the rim, an ant (F1) on the pit floor | ant 4.6 m/s, winged 4.0 m/s | ant 15, winged 25 | none |
+| Hard | 4: R1 and F1, a second winged mutant (R2) on the west bench, a second ant (F2) east of Q01 | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | none |
+| Survival | as Hard | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | 4, out of sight ([Q09](open-questions.md)) |
 
 The levels' other values are Relay Valley's. Each patrol names its species (`layout.patrols[].species`, else `encounter.creatureCommon.species`, else the mutant ant; `P.species`).
 
@@ -57,7 +57,7 @@ Mutants descended from winged insects, groundbound like every creature in the ca
 
 - They roost on the rim and the upper terraces, on patrol loops like the ants', and walk and climb the terrace steps as the ants do. They never fly.
 - Their wings are their threat cue: on sighting the Surveyor, and again in each attack's wind-up, they rattle and buzz their crooked wings in a failed take-off. The rattle is a sound heard farther than footsteps and an animation, so the Surveyor hears them before seeing them.
-- Otherwise they follow the ants' rules on the same level: the same sunlight tolerance, never into the refuge or past the bright ring, the same pursuit, hit, wind-up, reach and recovery, so the dodge works on them alike, and the same health against the pistol and the facão.
+- Otherwise they follow the ants' rules on the same level: the same sunlight tolerance, never into the refuge or past the bright ring, the same wind-up, reach and recovery, so the dodge works on them alike. Their pursuit, hit and health are their own ([the bestiary](bestiary.md#numbers-by-level)): slower than an ant, tougher, and a harder blow.
 
 Their difference is where they wait: on the rim and the terraces, the ground the rim mark and the fence corners need. Choosing B32 means setting up beside their roost.
 

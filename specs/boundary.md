@@ -106,9 +106,9 @@ The two values are golden cases for the definition. The White Dovers' closing me
 | Level | Creatures | Pursuit | Hit | Snares |
 | --- | --- | --- | --- | --- |
 | Easy | none | — | — | none |
-| Medium | 2: a winged mutant (W81) along the wall, an ant (A81) on the old line past it | 4.0 m/s | 25 | none |
-| Hard | 4: W81 and A81, a second winged mutant (W82) north of the crossroads, a second ant (A82) by the south-west road | 4.5 m/s | 34 | none |
-| Survival | as Hard | 4.5 m/s | 34 | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
+| Medium | 2: a winged mutant (W81) along the wall, an ant (A81) on the old line past it | ant 4.6 m/s, winged 4.0 m/s | ant 15, winged 25 | none |
+| Hard | 4: W81 and A81, a second winged mutant (W82) north of the crossroads, a second ant (A82) by the south-west road | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | none |
+| Survival | as Hard | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
 
 The levels' other values are the quarry's. W81 walks the crossroads' side of the wall, passing 25 m from J03. A81 walks the old line, round B82. The creatures follow [the quarry's rules](quarry.md#crooked-winged-mutants).
 

@@ -51,9 +51,9 @@ Two reed beds, BR41 and BR42, stand on the causeway between B42 and B43 (`layout
 | Level | Creatures | Pursuit | Hit | Snares |
 | --- | --- | --- | --- | --- |
 | Easy | none | — | — | none |
-| Medium | 2: a winged mutant (W1) along the willow ditch, an ant (A1) in the reeds east of the causeway | 4.0 m/s | 25 | none |
-| Hard | 4: W1 and A1, a second winged mutant (W2) on the east bank, a second ant (A2) on the west levee | 4.5 m/s | 34 | none |
-| Survival | as Hard | 4.5 m/s | 34 | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
+| Medium | 2: a winged mutant (W1) along the willow ditch, an ant (A1) in the reeds east of the causeway | ant 4.6 m/s, winged 4.0 m/s | ant 15, winged 25 | none |
+| Hard | 4: W1 and A1, a second winged mutant (W2) on the east bank, a second ant (A2) on the west levee | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | none |
+| Survival | as Hard | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
 
 The levels' other values are the quarry's. W1's walk passes within 25 m of B43, M03 and M04. A1 walks the reeds between the causeway and the east bank, by the duster wreck. On the ground the creatures follow [the quarry's rules](quarry.md#crooked-winged-mutants): groundbound, never into the refuge or past the bright ring, the rattle as the winged mutants' cue.
 

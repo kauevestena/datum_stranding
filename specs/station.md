@@ -104,9 +104,9 @@ The records give the evidence, and the player draws the conclusion (the owner's 
 | Level | Creatures | Pursuit | Hit | Snares |
 | --- | --- | --- | --- | --- |
 | Easy | none | — | — | none |
-| Medium | 2: a winged mutant (W71) below the windbreak, an ant (A71) on the crest by the station | 4.0 m/s | 25 | none |
-| Hard | 4: W71 and A71, a second winged mutant (W72) north of the gate, a second ant (A72) by the west road | 4.5 m/s | 34 | none |
-| Survival | as Hard | 4.5 m/s | 34 | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
+| Medium | 2: a winged mutant (W71) below the windbreak, an ant (A71) on the crest by the station | ant 4.6 m/s, winged 4.0 m/s | ant 15, winged 25 | none |
+| Hard | 4: W71 and A71, a second winged mutant (W72) north of the gate, a second ant (A72) by the west road | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | none |
+| Survival | as Hard | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
 
 The levels' other values are the quarry's. W71 walks the field's side of the windbreak, passing 17 m from H02. A71 walks the crest between the mast and the cages, round B72. The creatures follow [the quarry's rules](quarry.md#crooked-winged-mutants).
 

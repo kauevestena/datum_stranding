@@ -31,6 +31,7 @@ from procnoise import fbm, smoothstep, value_noise
 
 SEED = 5323
 MODEL_ID = "ds_winged_mutant"
+SPECIES = "winged-mutant"
 # Its own carapace and wings; the ant's dark chitin for the abdomen's bands,
 # its membrane for the joints and its eyes.
 OWN = ["carapace", "wing"]
@@ -344,7 +345,7 @@ def rattle(t):
 
 
 def clips(fx):
-    walk_mps, run_mps = G.gait_speeds(fx)
+    walk_mps, run_mps = G.gait_speeds(fx, SPECIES)
     return [rigkit.Clip("idle", 2.4, idle),
             rigkit.Clip("walkforward", 1.0, lambda t: walk(t, walk_mps)),
             rigkit.Clip("runforward", 0.6, lambda t: run(t, run_mps)),
@@ -366,16 +367,8 @@ def meshes(units_per_metre, fx):
 
 
 def record(fx, units_per_metre, esm3):
-    """The CREA record, as the ant's (gen_creature.record): the default level's
-    stats, changed per level at runtime by the encounter scripts."""
-    e = fx["encounter"]
-    level = e["difficulties"][e["defaultDifficulty"]]
-    lo, hi = G.CREATURE_WALK_UNITS
-    speed = int((e["creatureCommon"]["patrolMps"] * units_per_metre - lo) / (hi - lo) * 100.0 + 0.5)
-    attrs = (60, 10, 30, 50, speed, 60, 10, 30)
-    dmg = int(level["hitDamage"])
-    return esm3.crea(MODEL_ID, model_path(), attributes=attrs, health=int(level["creatureHealth"]),
-                     fatigue=200, combat=50, attack=(dmg, dmg))
+    """The CREA record, as the ant's (gen_creature.record) with this kind's numbers."""
+    return G.record(fx, units_per_metre, esm3, SPECIES, MODEL_ID, model_path())
 
 
 def preview_sheet(png):
@@ -405,7 +398,7 @@ def verify(fx):
     hit_t = cs["attack1"].events.get("hit") if "attack1" in cs else None
     if hit_t is None or not 0.0 < hit_t < cs["attack1"].duration:
         problems.append("attack1 has no hit key inside it")
-    for name, mps in zip(("walkforward", "runforward"), G.gait_speeds(fx)):
+    for name, mps in zip(("walkforward", "runforward"), G.gait_speeds(fx, SPECIES)):
         c = cs.get(name)
         if c:
             moved = c.pose(c.duration)["Bip01"][1] - c.pose(0.0)["Bip01"][1]

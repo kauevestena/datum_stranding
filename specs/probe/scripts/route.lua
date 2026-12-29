@@ -21,6 +21,7 @@ local types = require('openmw.types')
 local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
 local def = require('domain.fixtures.relay_01')
+local Pe = require('domain.perils')
 local R = require('domain.route')
 local LEVEL = require('scripts.route_level')
 -- M5.2: the protagonist is picked at the start, a different one by level,
@@ -44,9 +45,9 @@ local DOUBT_AHEAD = 8     -- seconds: a foretold sighting further ahead than thi
 local lastDoubtLog = nil
 local HORIZON = 120       -- seconds a search looks ahead
 local TURN = 8            -- radians per second
-local PURSUE = def.encounter.difficulties[LEVEL].pursueMps or 4
+local PURSUE = Pe.stat(def, LEVEL, 'mutant-ant', 'pursueMps') or 4
 local REACH = def.encounter.creatureCommon.attackReachM
-local WINDUP = def.encounter.difficulties[LEVEL].windupSeconds or 0.8
+local WINDUP = Pe.stat(def, LEVEL, 'mutant-ant', 'windupSeconds') or 0.8
 
 local function here() local p = self.position return ENU.toEnu(ENU.VALLEY_ORIGIN, { p.x, p.y, p.z }) end
 local function distH(a, b) return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) end

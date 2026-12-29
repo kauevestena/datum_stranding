@@ -41,6 +41,7 @@ domain/                 pure rules, no openmw.* requires
                         figures, kept out of the report
   validate.lua          mission content validation (N07)
   util.lua              deep copy and ordered helpers
+  fixtures/bestiary.lua generated from specs/fixtures/bestiary.json (each creature kind's numbers, shared by the missions)
   fixtures/relay_01.lua generated from specs/fixtures/relay-01.json
   fixtures/tutorial_01.lua generated from specs/fixtures/tutorial-01.json
   fixtures/quarry_03.lua generated from specs/fixtures/quarry-03.json (mission 3)

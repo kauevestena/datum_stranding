@@ -22,6 +22,7 @@ local types = require('openmw.types')
 local interfaces = require('openmw.interfaces')
 local Sky = require('domain.sky')
 local home = require('domain.fixtures.tutorial_01')
+local Pe = require('domain.perils')
 local okLevel, LEVEL = pcall(require, 'scripts.mission1_level')
 if not okLevel then LEVEL = 'easy' end
 local MEDIUM = LEVEL ~= 'easy'   -- the woodlot's ants, two of them on Hard and Survival (C6.1)
@@ -125,7 +126,7 @@ local function newGameSteps()
   if MEDIUM then
     -- TU07: knocked out at E01 after its panel; the restore shows no panel again.
     local before, health = nil, types.Actor.stats.dynamic.health(self)
-    local hitDamage = home.encounter.difficulties[LEVEL].hitDamage
+    local hitDamage = Pe.stat(home, LEVEL, 'mutant-ant', 'hitDamage')
     local hits = math.ceil(health.base / hitDamage)
     add(1.0, function() before = #panels events.CHECKPOINT_RESTORED = nil end)
     for i = 1, hits do add(0.4, function() core.sendGlobalEvent('DatumM1Hit', { damage = hitDamage }) end) end

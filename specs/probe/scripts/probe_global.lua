@@ -10,6 +10,7 @@ local ran = false
 local I = require('openmw.interfaces')
 local types = require('openmw.types')
 local def = require('domain.fixtures.relay_01')
+local Pe = require('domain.perils')
 local U = require('domain.util')
 local Sky = require('domain.sky')
 
@@ -204,7 +205,7 @@ local function encReport(e)
       if ant and ant:isValid() then
         local h = types.Actor.stats.dynamic.health(ant)
         health[#health + 1] = ('%s:%.0f/%.0f'):format(id, h.current, h.base)
-        ok = ok and h.base == def.encounter.difficulties[E.level()].creatureHealth
+        ok = ok and h.base == Pe.stat(def, E.level(), 'mutant-ant', 'creatureHealth')
       end
     end
     local all = {}
@@ -229,7 +230,7 @@ local function encReport(e)
       if a and s.mode == 'pursue' and s.t - a.t <= 1.0 then b = s end
     end
     local mps = (a and b and b.t > a.t) and distH(a.p, b.p) / (b.t - a.t) or 0
-    local want = def.encounter.difficulties[E.level()].pursueMps
+    local want = Pe.stat(def, E.level(), 'mutant-ant', 'pursueMps')
     local ant = E.ants()[watch.id]
     print(('DATUM_ENC pursue ok=%s speed=%.2f target=%.2f m/s engine=%.2f speedAttr=%.0f seen=%s'):format(
       tostring(math.abs(mps / want - 1) < 0.1), mps, want,
@@ -273,8 +274,8 @@ local function encReport(e)
     end
     local d = first and distH(first.p, enu(player)) or -1
     print(('DATUM_ENC seen ok=%s level=%s distance=%.1f m sight=%d m'):format(
-      tostring(first ~= nil and d >= e.from - 4 and d <= def.encounter.difficulties[E.level()].sightM), E.level(), d,
-      def.encounter.difficulties[E.level()].sightM))
+      tostring(first ~= nil and d >= e.from - 4 and d <= Pe.stat(def, E.level(), 'mutant-ant', 'sightM')), E.level(), d,
+      Pe.stat(def, E.level(), 'mutant-ant', 'sightM')))
   elseif e.cmd == 'ring' and watch then
     -- A Hard ant follows the player into the bright ring and strikes there.
     local minR = math.huge
@@ -335,7 +336,9 @@ local function toolsCommand(e)
     local want = e.weapon == 'ds_pistol' and def.encounter.pistol.damage or def.encounter.facao.damage
     local h = hurts[1]
     local ok = #hurts == 1 and h.weapon == e.weapon and math.abs(h.damage - want) < 1e-6
-      and before ~= nil and math.abs(h.health - (before - want)) < 1e-6
+      and before ~= nil and math.abs(h.health - math.max(0, before - want)) < 1e-6
+    -- BE02: the blow that ends it, when the probe says this one does.
+    if e.kills ~= nil then ok = ok and (h.health <= 0) == e.kills end
     local rounds = inv:countOf('ds_pistol_round')
     if e.rounds then ok = ok and rounds == e.rounds end
     print(('DATUM_TOOLS %s ok=%s hits=%d weapon=%s damage=%s health=%s rounds=%d source=%s'):format(e.label,
@@ -447,7 +450,7 @@ local function persistCommand(e)   -- e.since: seconds since the load (restored)
   elseif e.cmd == 'live' then
     -- Stats changed during a pursuit: the ant still pursues, at the new level's health.
     local a = now.ants[e.id]
-    local want = require('domain.fixtures.relay_01').encounter.difficulties[now.level].creatureHealth
+    local want = Pe.stat(require('domain.fixtures.relay_01'), now.level, 'mutant-ant', 'creatureHealth')
     local ok = a ~= nil and a.base == want and a.mode == 'pursue'
     print(('DATUM_LOAD live ok=%s id=%s %s'):format(tostring(ok), e.id, describe(now)))
   elseif e.cmd == 'restored' then

@@ -60,7 +60,7 @@ return {
         ["windupSeconds"] = 1,
       },
       ["medium"] = {
-        ["creatureHealth"] = 50,
+        ["creatureHealth"] = 25,
         ["creatures"] = 1,
         ["hitDamage"] = 20,
         ["pursueMps"] = 2.6,

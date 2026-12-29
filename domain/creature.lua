@@ -66,7 +66,7 @@ end
 -- woodlot shade is not. A level without creatures counts every ground as
 -- dark enough, as before.
 function C.groundAllowed(def, level, X)
-  local tolerance = def.encounter.difficulties[level].sunTolerance
+  local tolerance = P.stat(def, level, nil, "sunTolerance")
   if tolerance == nil then return true end
   return P.sunRank(def, P.groundSunLevel(def, X)) <= P.sunRank(def, tolerance)
 end
@@ -98,7 +98,7 @@ local function clampToGround(def, level, X)
   if C.groundAllowed(def, level, X) then return X end
   local best, bestD = nil, nil
   for _, r in ipairs(def.shadeRegions or {}) do
-    local tolerance = def.encounter.difficulties[level].sunTolerance
+    local tolerance = P.stat(def, level, nil, "sunTolerance")
     if P.sunRank(def, r.sunLevel) <= P.sunRank(def, tolerance) then
       local qx, qy, d = nearestOnPolygon(r.polygonEN, X[1], X[2])
       if bestD == nil or d < bestD then
@@ -146,12 +146,12 @@ end
 
 -- Whether a creature at X facing headingDeg sees the player at Pl. clear:
 -- the engine's line-of-sight test (nothing solid between their eyes).
-function C.sees(def, level, X, headingDeg, Pl, clear)
+-- species: its kind (specs/bestiary.md), or nil for what every kind shares.
+function C.sees(def, level, X, headingDeg, Pl, clear, species)
   if not clear then return false end
-  local d = def.encounter.difficulties[level]
   local dx, dy = Pl[1] - X[1], Pl[2] - X[2]
   local dist = math.sqrt(dx * dx + dy * dy)
-  if dist > d.sightM then return false end
+  if dist > P.stat(def, level, species, "sightM") then return false end
   if dist < 1e-9 then return true end
   local bearing = math.deg(math.atan2(dx, dy))
   local off = math.abs((bearing - headingDeg + 540) % 360 - 180)
@@ -190,10 +190,13 @@ function C.new(def, patrolId, node)
 end
 
 -- A creature of the breach (C5.4): no patrol, raiding from the start.
-function C.newRaider(def, raiderId)
+function C.newRaider(def, raiderId, species)
   assert(def.attack, "a raider needs an attack section")
-  return { raiderId = raiderId, mode = "raid", timer = 0 }
+  return { raiderId = raiderId, species = species, mode = "raid", timer = 0 }
 end
+
+-- A creature's kind (specs/bestiary.md): a raider's own, or its patrol's.
+function C.kind(def, st) return st.species or P.species(def, st.patrolId) end
 
 -- The way a creature of the breach takes to goal from X (C5.4): the quarter
 -- lies west of the fence, the ravine east of it, crossed only by the bridge
@@ -346,8 +349,9 @@ end
 --               and starts a pursuit (C.cue)
 --   gone        a dismissed creature the player cannot see: remove it
 function C.step(def, level, st, sense, dt)
-  local d = def.encounter.difficulties[level]
   local common = def.encounter.creatureCommon
+  local kind = C.kind(def, st)
+  local function stat(key) return P.stat(def, level, kind, key) end
   local X, Pl = sense.X, sense.player
 
   -- Dismissed: it hears, sees and strikes nothing, and walks away until the
@@ -374,7 +378,7 @@ function C.step(def, level, st, sense, dt)
     return cmd
   end
 
-  local seen = Pl ~= nil and C.sees(def, level, X, sense.heading or 0, Pl, sense.clear)
+  local seen = Pl ~= nil and C.sees(def, level, X, sense.heading or 0, Pl, sense.clear, kind)
   local reachable = Pl ~= nil and not sense.protected and not C.beyondEdge(def, level, Pl)
   -- Damage from a reachable player reveals where they are, seen or not.
   local aware = seen or (reachable and sense.hurt == true)
@@ -424,7 +428,7 @@ function C.step(def, level, st, sense, dt)
         -- Stopped at the edge with the target beyond it: unreachable.
         startSearch(st, X)
       else
-        cmd.goal, cmd.speed = route(def, level, X, goal), d.pursueMps
+        cmd.goal, cmd.speed = route(def, level, X, goal), stat("pursueMps")
         return cmd
       end
     else
@@ -433,7 +437,7 @@ function C.step(def, level, st, sense, dt)
       if S.distH(X, at) <= C.ARRIVE_M then
         startSearch(st, X)
       else
-        cmd.goal, cmd.speed = route(def, level, X, at), d.pursueMps
+        cmd.goal, cmd.speed = route(def, level, X, at), stat("pursueMps")
         return cmd
       end
     end
@@ -443,7 +447,7 @@ function C.step(def, level, st, sense, dt)
     if Pl ~= nil and sense.protected then
       startRetreat(def, st, X, sense.hidden)
     elseif st.phase == "recover" then
-      if st.timer >= d.recoverySeconds then
+      if st.timer >= stat("recoverySeconds") then
         if Pl ~= nil and reachable and seen then
           startPursuit(st, Pl)
         else
@@ -452,7 +456,7 @@ function C.step(def, level, st, sense, dt)
       else
         return cmd
       end
-    elseif st.timer >= d.windupSeconds then
+    elseif st.timer >= stat("windupSeconds") then
       -- The blow lands now; a player who dodged out of reach is missed.
       cmd.strike = Pl ~= nil and reachable and S.distH(X, Pl) <= common.attackReachM
       st.phase, st.timer = "recover", 0
@@ -488,7 +492,7 @@ function C.step(def, level, st, sense, dt)
       return cmd
     end
     st.searchAt = nil
-    if st.timer < d.searchSeconds then return cmd end
+    if st.timer < stat("searchSeconds") then return cmd end
     if st.raiderId then
       enter(st, "raid")
     else

@@ -95,6 +95,7 @@ local MISSION = CONF.mission or 'quarry-03'
 local ENTRY
 for _, m in ipairs(Campaign.MISSIONS) do if m.id == MISSION then ENTRY = m end end
 local quarry = require('domain.fixtures.' .. ENTRY.fixture)
+local Pe = require('domain.perils')
 local CANDIDATES = quarry.baseCandidates ~= nil   -- mission 5 has one mark, its base
 local BASE = CONF.base or (CANDIDATES and quarry.baseCandidates[1].id or quarry.base.id)
 local LEVEL = CONF.level or 'easy'
@@ -730,11 +731,10 @@ local function rangeOf(p)
   return lo, hi
 end
 local function hardCreatureSteps()
-  local dif = quarry.encounter.difficulties[LEVEL]
   add(1.0, function() ask('hard') end, function()
     for _, p in ipairs(quarry.layout.patrols) do
       local c = creature(p.id)
-      check('stats-' .. p.id, c and c.species == p.species and c.health == dif.creatureHealth
+      check('stats-' .. p.id, c and c.species == p.species and c.health == Pe.stat(quarry, LEVEL, p.species, 'creatureHealth')
         and c.record == (p.species == 'winged-mutant' and 'ds_winged_mutant' or 'ds_mutant_ant') and c.canFly == false,
         ('species=%s record=%s health=%s'):format(tostring(c and c.species), tostring(c and c.record), tostring(c and c.health)))
     end
@@ -923,7 +923,7 @@ local function watchDodge()
   if modes[dodgeFor] == 'attack' and o and o:isValid() then
     local d = (o.position - self.position):length() / ENU.UNITS_PER_METRE
     if not windupSeen then windupSeen, healthAtDodge = t, health() end
-    local wait = HARD and quarry.encounter.difficulties[LEVEL].windupSeconds - 0.5 or 0
+    local wait = HARD and Pe.stat(quarry, LEVEL, nil, 'windupSeconds') - 0.5 or 0
     if d < 4 and t - windupSeen >= wait then
       dodged = t
       frames = 0
