@@ -150,7 +150,7 @@ describe("campaign", function()
     local ids = {}
     for _, e in ipairs(C.journal(camp)) do ids[#ids + 1] = e.id end
     assert.are.same({ "lore.WAKING", "lore.SUNLIGHT", "lore.CARBOLIFE", "lore.WIRE", "lore.NO_NAMES",
-                      "lore.SURVEYORS", "lore.TWILIGHT", "theory.SATELLITES", "theory.BASE_ROVER",
+                      "lore.SURVEYORS", "lore.TWILIGHT", "lore.SKY_15", "theory.SATELLITES", "theory.BASE_ROVER",
                       "report.sample.SAMPLE_EAST_WELL" }, ids)
 
     local leave = C.leaveBasement(camp)
@@ -184,7 +184,7 @@ describe("campaign", function()
     complete(state, def)
     local r = C.deliver(camp, state)
     assert.is_true(r.ok, r.reason)
-    assert.are.same({}, r.events[2].ids)
+    assert.are.same({ "SKY_14" }, r.events[2].ids)
     assert.are.equal("quarry-03", C.basement(camp).nextMission)
     assert.is_true(C.chooseBase(camp, "B31").ok)
     assert.is_true(C.leaveBasement(camp).ok)
@@ -303,7 +303,11 @@ describe("campaign", function()
     assert.are.equal("watchpost-05", C.current(camp).id)
     assert.are.equal(4, camp.visits)
     assert.is_true(C.returnsHome(camp))
-    assert.are.same(C.LORE["tutorial-01"], camp.lore)
+    -- TW07: the sky's entries of the visits passed over are known too.
+    local known = {}
+    for i = 1, 4 do for _, id in ipairs(C.LORE[C.MISSIONS[i].id]) do known[#known + 1] = id end end
+    assert.are.equal("SKY_12", known[#known])
+    assert.are.same(known, camp.lore)
     assert.are.equal(6, #camp.theory)
     assert.is_not_nil(C.load(C.save(camp)))
     local state, def = C.startMission(camp)

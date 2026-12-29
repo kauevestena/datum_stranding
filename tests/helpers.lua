@@ -1,4 +1,5 @@
 -- Test helpers: fixture loading, tolerant comparisons and a small simulator.
+local Sky = require("domain.sky")
 local M = require("domain.mission")
 local U = require("domain.util")
 
@@ -64,7 +65,7 @@ end
 function H.observe(state, def, id, hz)
   local X = H.point(def, id).markM
   local r = M.command(state, def, H.cmd(state, "OBSERVE"), { X = X })
-  if r.ok then H.run(state, def, def.rover.dwellSeconds, hz or 30, { X = X }) end
+  if r.ok then H.run(state, def, Sky.dwellAt(def, id), hz or 30, { X = X }) end
   return r
 end
 

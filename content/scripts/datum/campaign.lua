@@ -19,6 +19,7 @@ local util = require('openmw.util')
 local world = require('openmw.world')
 local I = require('openmw.interfaces')
 local Campaign = require('domain.campaign')
+local Sky = require('domain.sky')
 local ENU = require('scripts.datum.enu')
 local Current = require('scripts.datum.current')
 local B = require('scripts.datum.basement_layout')
@@ -192,6 +193,9 @@ local function stairs(p)
   core.sendGlobalEvent('DatumStartMission', { missionId = Campaign.current(c).id,
     baseId = Campaign.chosenBase(c, Campaign.current(c).id) })
   sent = false
+  -- C6.10: the time gone by and the satellites left, on a title card.
+  local card = Sky.card(Current.load(Campaign.current(c).id))
+  if card then p:sendEvent('DatumTitleCard', card) end
   return true
 end
 

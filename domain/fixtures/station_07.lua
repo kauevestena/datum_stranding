@@ -354,6 +354,9 @@ return {
     ["targetRadiusM"] = 3,
   },
   ["schemaVersion"] = 1,
+  ["sky"] = {
+    ["satellites"] = 12,
+  },
   ["spawnM"] = {-45, -55, 0},
   ["sunLevels"] = {"0", "1", "2", "3", "4", "5", "6", "6K", "7"},
   ["timing"] = {

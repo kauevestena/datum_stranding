@@ -54,6 +54,7 @@
     "submitRadiusM": 3,
     "rangeM": 250
   },
+  "sky": {"satellites": 12, "season": "autumn"},
   "rover": {
     "targetRadiusM": 3,
     "occupyRadiusM": 0.75,

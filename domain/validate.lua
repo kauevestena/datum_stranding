@@ -1,4 +1,5 @@
 -- Mission definition validation. Fails before play, naming the field.
+local Sky = require("domain.sky")
 local S = require("domain.survey")
 local P = require("domain.perils")
 local T = require("domain.teaching")
@@ -84,6 +85,11 @@ function V.validate(def)
     positive(errs, "rover." .. k, def.rover[k])
   end
   need(def.rover.occupyRadiusM <= def.rover.targetRadiusM, "rover.occupyRadiusM: must not exceed rover.targetRadiusM")
+  -- The sky (domain/sky.lua).
+  local sky = type(def.sky) == "table" and def.sky or {}
+  need(type(sky.satellites) == "number" and sky.satellites % 1 == 0 and sky.satellites >= Sky.FEWEST
+       and sky.satellites <= Sky.FULL, "sky.satellites: expected a whole number from 5 to 16")
+  need(sky.season == nil or Sky.SEASONS[sky.season], "sky.season: expected spring or autumn")
   positive(errs, "timing.maxStepSeconds", def.timing.maxStepSeconds)
 
   local ids = {}
@@ -475,8 +481,6 @@ function V.validate(def)
     spoofRules(errs, "duel.spoof", du.spoof, "duel.filter", du.filter)
     local jam = type(du.jam) == "table" and du.jam or {}
     need(type(du.jam) == "table", "duel.jam: required")
-    need(type(jam.satellites) == "number" and jam.satellites >= 1 and jam.satellites % 1 == 0,
-         "duel.jam.satellites: expected a whole number from 1")
     positive(errs, "duel.jam.lessonSeconds", jam.lessonSeconds)
     local lines = {}
     for _, k in ipairs({ "lineIds", "pleaIds" }) do

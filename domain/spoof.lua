@@ -133,8 +133,6 @@ function Sp.band(def, level)
   return f.band[level] or f.band.medium
 end
 
--- The satellites tracked where the definition names no count.
-Sp.SATELLITES = 9
 -- How far along the scale the counterfeit's peak is from the true one, on
 -- the side with room for it; and the peaks' width and the true one's height.
 local PEAK_APART, PEAK_WIDTH, TRUE_HEIGHT = 0.28, 0.045, 0.55
@@ -167,7 +165,7 @@ function Sp.check(def, sp, level)
   return { kind = c.kind, tutorial = c.tutorial, offsetM = sp.offsetM, driftMps = c.spoof.driftMps,
            maxOffsetM = c.spoof.maxOffsetM, truePeak = c.filter.truePeak, band = Sp.band(def, level),
            retrySeconds = c.filter.retrySeconds,
-           satellites = def.duel and def.duel.jam and def.duel.jam.satellites or Sp.SATELLITES }
+           satellites = def.sky.satellites }
 end
 
 -- A press of Space in the check, the sweep at `at` (0 to 1) and `t` seconds

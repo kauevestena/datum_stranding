@@ -74,7 +74,6 @@ return {
     ["holdM"] = 6,
     ["jam"] = {
       ["lessonSeconds"] = 3,
-      ["satellites"] = 9,
     },
     ["kind"] = "divide",
     ["kneelReachM"] = 2,
@@ -320,6 +319,9 @@ return {
     ["targetRadiusM"] = 3,
   },
   ["schemaVersion"] = 1,
+  ["sky"] = {
+    ["satellites"] = 12,
+  },
   ["spawnM"] = {-60, -10, -6},
   ["sunLevels"] = {"0", "1", "2", "3", "4", "5", "6", "6K", "7"},
   ["teaching"] = {

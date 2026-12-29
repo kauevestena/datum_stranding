@@ -1,6 +1,7 @@
 -- Mission rules (specs/field-mission.md, specs/survey-model.md).
 -- The mission owns the objective ledger. State is a plain table that
 -- serializes with onSave. Functions return codes and numbers, never text.
+local Sky = require("domain.sky")
 local S = require("domain.survey")
 local Su = require("domain.suspicion")
 local T = require("domain.timer")
@@ -479,7 +480,7 @@ function M.update(state, def, input)
         if sample.V > dw.worstV then dw.worstV = sample.V end
         dw.lastD = sample.d
         dw.elapsed = dw.elapsed + dt
-        if T.isComplete(dw.elapsed, def.rover.dwellSeconds, def.timing.completionEpsilonSeconds) then
+        if T.isComplete(dw.elapsed, Sky.dwellSeconds(def, p.coverClass), def.timing.completionEpsilonSeconds) then
           commitObservation(state, def, events)
           if state.attack then At.afterObservation(def, state.attack, state.observations, events) end
           if state.duel and Du.afterObservation(def, state.duel, state.observations, events) then

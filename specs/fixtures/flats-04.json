@@ -98,6 +98,7 @@
       "place": "causeway"
     }
   ],
+  "sky": {"satellites": 13, "season": "spring"},
   "rover": {
     "targetRadiusM": 3,
     "occupyRadiusM": 0.75,

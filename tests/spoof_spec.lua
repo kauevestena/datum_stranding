@@ -50,13 +50,13 @@ describe("the solution check's window (C5.11)", function()
     assert.is_nil(Sp.check(def, state.spoof, "medium"))
     state = opened(def, H.point(def, "W04").markM)
     local v = Sp.check(def, state.spoof, "medium")
-    assert.are.same({ "watchpost", true, 0.24, 9, 20 }, { v.kind, v.tutorial, v.band, v.satellites, v.maxOffsetM })
+    assert.are.same({ "watchpost", true, 0.24, 12, 20 }, { v.kind, v.tutorial, v.band, v.satellites, v.maxOffsetM })
     H.near(v.offsetM, state.spoof.offsetM, 1e-9, "offset")
     assert.is_true(v.offsetM > 0)
     local d = divide()
     state = opened(d, H.point(d, "D02").markM, { "D01", "D02" })
     v = Sp.check(d, state.spoof, "survival")
-    assert.are.same({ "divide", false, 0.08, 9, 35 }, { v.kind, v.tutorial, v.band, v.satellites, v.maxOffsetM })
+    assert.are.same({ "divide", false, 0.08, 12, 35 }, { v.kind, v.tutorial, v.band, v.satellites, v.maxOffsetM })
   end)
 
   it("sweeps the scale in sweepSeconds, over and over", function()
@@ -446,9 +446,9 @@ describe("the divide's checkpoints and loads after the jam (DV13)", function()
     local X = def.base.markM
     local _, coverage = M.update(state, def, { dt = 0.01, X = X })
     local panel = HUD.rtkPanel(state, def, coverage, M.jammed(state), M.satellites(state, def))
-    assert.are.same({ n = 0, total = def.duel.jam.satellites }, panel.satellites)
+    assert.are.same({ n = 0, total = 16 }, panel.satellites)
     panel = HUD.rtkPanel(state, def, coverage, false)
-    assert.is_nil(panel.satellites)
+    assert.are.same({ n = 12, total = 16 }, panel.satellites)
     local p = { phase = state.phase, base = state.base, observations = state.observations, duel = state.duel,
                 observationCount = state.observationCount, coverage = { status = "JAMMED" },
                 fix = Sp.fix(def, state.spoof) }

@@ -70,7 +70,7 @@ end
 function Du.filterLocked(def, du, events)
   if du.jamStarted then return false end
   du.jamStarted, du.jamClock = true, 0
-  events[#events + 1] = { type = "JAM_STARTED", duel = def.duel.kind, satellites = def.duel.jam.satellites }
+  events[#events + 1] = { type = "JAM_STARTED", duel = def.duel.kind, satellites = def.sky.satellites }
   return true
 end
 
@@ -81,14 +81,14 @@ function Du.jammed(def, du)
   return du.jamStarted and not du.broken
 end
 
--- The satellites the pack tracks while the jam holds: from duel.jam's
--- count down to none over its lesson. nil when no jam holds.
+-- The satellites the pack tracks while the jam holds: from the
+-- mission's count down to none over its lesson. nil when no jam holds.
 function Du.satellites(def, du)
   if not du or not Du.jammed(def, du) then return nil end
   local j = def.duel.jam
   local left = 1 - du.jamClock / j.lessonSeconds
   if left <= 1e-9 then return 0 end
-  return math.ceil(j.satellites * left - 1e-9)
+  return math.ceil(def.sky.satellites * left - 1e-9)
 end
 
 -- One update at X, dt seconds on, with Kauê at kaueX. The jam's lesson runs
@@ -166,7 +166,7 @@ end
 
 -- What the pack reads during a burst: numbers that mean nothing, new ones
 -- every NONSENSE_SECONDS. nil when there is none.
---   n        satellites, 0 to the jam's count
+--   n        satellites, 0 to the mission's count
 --   h, v     the fix's precision, mm
 --   d        the baseline, m
 --   offsetM  how far off the map puts the Surveyor, {E, N}
@@ -182,7 +182,7 @@ function Du.nonsense(def, du)
   end
   draw()
   local off = Du.NONSENSE_OFFSET_M
-  return { n = math.floor(draw() * (def.duel.jam.satellites + 1)), h = draw() * 99, v = draw() * 99, d = draw() * 9999,
+  return { n = math.floor(draw() * (def.sky.satellites + 1)), h = draw() * 99, v = draw() * 99, d = draw() * 9999,
            offsetM = { (2 * draw() - 1) * off, (2 * draw() - 1) * off } }
 end
 

@@ -54,6 +54,7 @@
     "submitRadiusM": 3,
     "rangeM": 250
   },
+  "sky": {"satellites": 12},
   "rover": {
     "targetRadiusM": 3,
     "occupyRadiusM": 0.75,
@@ -374,7 +375,6 @@
       }
     },
     "jam": {
-      "satellites": 9,
       "lessonSeconds": 3
     },
     "revealSeconds": 2,

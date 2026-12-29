@@ -23,6 +23,7 @@ local V = require('scripts.datum.valley')
 
 local L = core.l10n('DS')
 local dv = require('domain.fixtures.divide_10')
+local Sky = require('domain.sky')
 local D = dv.duel
 local LV = D.levels.easy
 local MISSION = 'divide-10'
@@ -88,9 +89,9 @@ local function waitDuel(dur, label, cond, finish)
 end
 local function observeSteps(id)
   add(2.0, function() go(point(id), B) end)
-  add(dv.rover.dwellSeconds + 2.0, function() act() end, function()
+  add(Sky.dwellAt(dv, id) + 2.0, function() act() end, function()
     check('observe-' .. id, accepted[id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
-  end, function() return accepted[id] == true and t - stepStart > dv.rover.dwellSeconds end)
+  end, function() return accepted[id] == true and t - stepStart > Sky.dwellAt(dv, id) end)
 end
 
 -- The ENDED save: the title screen, and nothing before it.

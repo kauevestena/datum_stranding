@@ -215,7 +215,7 @@ describe("mission 4 in the campaign (C2.6, C2.7b)", function()
     assert.are.equal("flats-04", m.id)
     assert.are.equal(4, m.number)
     assert.is_nil(m.built)
-    assert.are.same({}, C.LORE["flats-04"])
+    assert.are.same({ "SKY_12" }, C.LORE["flats-04"])
     assert.are.equal(m, C.next({ missionIndex = 3 }))
   end)
 

@@ -1113,7 +1113,7 @@ end
 -- it ends (only damage interrupts it).
 local function dwellOutlasts(h)
   if not (act and act.act == 'observe' and missionEv.DWELL_STARTED) then return false end
-  local left = math.max(0, def.rover.dwellSeconds - (t - missionEv.DWELL_STARTED))
+  local left = math.max(0, R.dwellNear(def, G.nodes[act.to]) - (t - missionEv.DWELL_STARTED))
   return distH(h.X, here()) >= REACH + 1 + PURSUE * (left + WINDUP)
 end
 

@@ -35,6 +35,7 @@ local types = require('openmw.types')
 local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
 local Campaign = require('domain.campaign')
+local Sky = require('domain.sky')
 
 local MISSION = 'breach-09'
 local ENTRY
@@ -126,9 +127,9 @@ end
 
 local function observeSteps(id)
   add(2.0, function() go(point(id), B) end)
-  add(br.rover.dwellSeconds + 2.0, function() act() end, function()
+  add(Sky.dwellAt(br, id) + 2.0, function() act() end, function()
     check('observe-' .. id, accepted[id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
-  end, function() return accepted[id] == true and t - stepStart > br.rover.dwellSeconds end)
+  end, function() return accepted[id] == true and t - stepStart > Sky.dwellAt(br, id) end)
 end
 
 -- A knockout: restored in the hall's yard at the checkpoint, with what it kept.
@@ -208,7 +209,7 @@ local function build()
   add(4.0, nil, function() shot('rush') end)
   -- BR08: the gap's marks wait.
   add(1.5, function() go(point('R04'), { 100, 0, 0.6 }) end, function() shot('people') end)
-  add(br.rover.dwellSeconds + 1.5, function() act() end, function()
+  add(Sky.dwellAt(br, 'R04') + 1.5, function() act() end, function()
     check('r04-waits', lastResult and lastResult.reason == 'ATTACK_UNFINISHED' and hud('story.breach.unfinished') >= 1,
       'result=' .. tostring(lastResult and lastResult.reason))
     check('not-sighted', events.BREACH_SIGHTED == nil)

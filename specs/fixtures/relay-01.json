@@ -12,6 +12,7 @@
     "permanent": false, "installRadiusM": 1, "setupRadiusM": 3, "setupSeconds": 30,
     "submitRadiusM": 3, "rangeM": 250
   },
+  "sky": {"satellites": 15, "season": "spring"},
   "rover": {"targetRadiusM": 3, "occupyRadiusM": 0.75, "dwellSeconds": 2, "antennaHeightM": 1.8},
   "timing": {"maxStepSeconds": 0.25, "completionEpsilonSeconds": 1e-9},
   "quality": {

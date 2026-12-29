@@ -87,6 +87,7 @@ local Records = require('scripts.records')
 local S = require('domain.survey')
 local BC = require('domain.basechoice')
 local M = require('domain.mission')
+local Sky = require('domain.sky')
 local Campaign = require('domain.campaign')
 local okConf, CONF = pcall(require, 'scripts.quarry_config')
 if not okConf then CONF = {} end
@@ -427,7 +428,7 @@ local function measure(id)
       return true
     end)
     add(1.5, function() if not accepted[id] then go(point(id), B) end end, nil, function() return accepted[id] == true end)
-    add(quarry.rover.dwellSeconds + 1.0, function() if not accepted[id] then act() end end, nil, function() return accepted[id] == true end)
+    add(Sky.dwellAt(quarry, id) + 1.0, function() if not accepted[id] then act() end end, nil, function() return accepted[id] == true end)
     -- Interrupted: the chase is led away and lost, as a player would.
     add(20.0, function() if not accepted[id] then go(retreatFrom(point(id)), B) end end, nil, function()
       if accepted[id] then return true end
@@ -436,7 +437,7 @@ local function measure(id)
     end)
   end
   add(2.0, function() restHealth() go(point(id), B) end)
-  add(quarry.rover.dwellSeconds + 2.0, function() if not accepted[id] then act() end end, function()
+  add(Sky.dwellAt(quarry, id) + 2.0, function() if not accepted[id] then act() end end, function()
     check('observe-' .. id, accepted[id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
     ask(id)
   end)

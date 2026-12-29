@@ -84,6 +84,7 @@
       "place": "boundarystone"
     }
   ],
+  "sky": {"satellites": 12},
   "rover": {
     "targetRadiusM": 3,
     "occupyRadiusM": 0.75,
