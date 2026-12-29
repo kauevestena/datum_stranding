@@ -13,7 +13,7 @@ Two things kept working:
 - **The satellites.** The navigation constellations still circle overhead and broadcast as they always did.
 - **The land control centres.** Automated ground stations still track the satellites and upload fresh orbit and clock data to them. In this world they need no human operators, and none are left.
 
-Neither will last. Real satellites wear out and real ground equipment fails without maintenance. Nobody knows how to launch a replacement or repair a control centre any more. Every season of working signals may be the last, and that is the *twilight* of the title.
+Neither will last. Real satellites wear out and real ground equipment fails without maintenance. Nobody knows how to launch a replacement or repair a control centre any more. Every season of working signals may be the last, and that is the *twilight* of the title. A receiver tracked more than 40 satellites in the time of the Surveyor's father; the campaign begins with 16 and [ends with 12](twilight.md).
 
 What did not survive is everything local: the internet, the correction networks and the relay stations that once carried corrections to receivers in the field. Relay Valley is named after one of those dead relays.
 
@@ -49,7 +49,7 @@ Educational panels and the field note label each statement as real practice or g
 | --- | --- |
 | Satellites broadcast orbit and clock predictions uploaded by a ground control segment. Without fresh uploads those predictions age and positioning gets worse. | The control centres run with no human operators. |
 | Satellites have finite design lives and constellations are maintained by launching replacements. | Nobody can launch or repair anything any more. |
-| A base on a known point sends corrections to a rover (RTK). Accuracy falls as the baseline grows. | The short ranges, precision bands and two-second dwell are authored game rules. |
+| A base on a known point sends corrections to a rover (RTK). Accuracy falls as the baseline grows. | The short ranges, precision bands, two-second dwell and longer readings under a [thinner sky](twilight.md) are authored game rules. |
 | Precise point positioning reaches decimetre level after a convergence period. | The pack's IMU and downward lasers, its assistance under canopy, and a precision never worse than 3 mm. |
 | RTK on a short baseline reaches about a centimetre horizontally and two vertically. Modern rovers use an IMU for tilt compensation. | A rover that holds every reading within 3 mm. |
 | Tree canopy blocks and reflects satellite signals. | The sunlit refuge, the creatures, their traps and the hunch. |
@@ -221,7 +221,6 @@ The names are invented and must not refer to real people.
 
 - **Winged mutants.** Groundbound descendants of winged insects, including ladybugs, appear from mission 3 on. Their crooked wings can be used for threat sounds and animations.
 - **Choosing the base.** From mission 3, the register offers two or three candidate base marks. The player compares their coverage on the map before setting out, trading precision against a safe setup. The Relay Valley [planning comparison](field-mission.md#walkthrough-and-feature-acceptance) prepares this choice.
-- **Constellation decay.** In later missions satellites fall silent one by one, so precision and the dwell get worse over the campaign. Survey while you still can.
 - **Visiting a control centre.** A mission at one of the automated centres, rich in clues: a candidate for mission 7.
 - **More communities.** Each with its own boundary needs, choices about where to install bases, and disputes that only a survey can settle.
 - **The reference registry.** Marks surveyed in one mission become permanent bases in the next (F12).

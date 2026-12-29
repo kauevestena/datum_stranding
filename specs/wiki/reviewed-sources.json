@@ -6,9 +6,9 @@
   "specs/field-mission.md": "b2f437f7aca2868cde8f295644f6b09fbc849a5ef04a23719d5e79028ad624dd",
   "specs/localization.md": "5fd81e19f1b98f062d18f718b6b17e7ec17f1be76b22c4e5573c52f68bae7491",
   "specs/openmw.md": "176c5e0fdc2f4350fc89394678cc26b56a8f7ebdceb890926fa09a370e3d4504",
-  "specs/roadmap.md": "fabaf729c78f3701aa7a8ffe5a9df3aa4baec2866a444298e5013bf111948a97",
-  "specs/survey-model.md": "7f4df160fd3daabdcd6b96a43baed6aa7d01b48fb9eaa09946ffb9361a665b53",
-  "specs/world-and-story.md": "d831e49c5c7eea6cb44873ec4e76029d9f65936c6114a37767d22f541a6a7362",
+  "specs/roadmap.md": "e997cbaced8ee043b701c9fbb375437e4c65fa8dc22b1861b160130a3e9fe810",
+  "specs/survey-model.md": "71b11ba43f63b2547ece2bfd69b14852ff676628dc996d249fab79a82af4aa98",
+  "specs/world-and-story.md": "32153a9e94037a5d12427e8e79adf9ece020540cc37f41fc7b1ad20aeb57d33f",
   "specs/world-layout.md": "a376761f1147a08b8efeeb7ab1c1d934d61c057be3c2a3a89539e8db9278e83c",
   "tools/omw_probe.sh": "fe51ddf9fc494f0ab6fdc96cb4ada79885b5193556c1b4c14ee381bf6195e689"
 }
