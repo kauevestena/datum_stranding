@@ -701,8 +701,20 @@ local dodgeTries, DODGE_TRIES = 0, 5
 local windupSeen, frames = nil, 0   -- when its wind-up was seen; the frames since the dodge began
 local function lureSteps(id, dodge)
   local placed = nil
-  -- One still backing off from the chase before heeds no lure.
-  add(60.0, nil, nil, function() return modes[id] ~= 'retreat' end)
+  -- One still backing off from the chase before heeds no lure, and no call
+  -- of its pack (Survival, A81b): the pack is let gather first, within the
+  -- call's reach of its first one.
+  add(90.0, nil, nil, function()
+    for _, p in ipairs(quarry.layout.patrols) do
+      if p.id == id or p.pack == id then
+        if modes[p.id] == 'retreat' then return false end
+        local a, b = objects[id], objects[p.id]
+        if a and b and a:isValid() and b:isValid()
+            and (a.position - b.position):length() > (require('domain.creature').PACK_CALL_M - 3) * ENU.UNITS_PER_METRE then return false end
+      end
+    end
+    return true
+  end)
   add(20.0, function()
     if dodge then dodgeFor, dodged, healthAtDodge, windupSeen = id, nil, health(), nil end
     core.sendGlobalEvent('DatumM1Lure', { id = id })
