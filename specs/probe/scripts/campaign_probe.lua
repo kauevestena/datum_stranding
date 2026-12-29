@@ -67,6 +67,7 @@ local core = require('openmw.core')
 local self = require('openmw.self')
 local types = require('openmw.types')
 local interfaces = require('openmw.interfaces')
+local Sky = require('domain.sky')
 local home = require('domain.fixtures.tutorial_01')
 local relay = require('domain.fixtures.relay_01')
 local quarry = require('domain.fixtures.quarry_03')
@@ -111,6 +112,29 @@ local function add(dur, start, finish, until_)
   steps[#steps + 1] = { dur = dur, start = start, finish = finish, until_ = until_ }
 end
 local function camp() return (report or {}).campaign or {} end
+-- C6.10 (TW06): the title card that the stairs to a mission show, once each.
+-- The game is paused under it, so onFrame notes it (noteCard) and lets it run out.
+local cards, cardFrom = {}, nil
+local dwellSeen = {}   -- the progress bar's text while each mark is read
+local function noteCard()
+  local v = interfaces.DatumTitleCard and interfaces.DatumTitleCard.view()
+  if not (v and v.open) then cardFrom = nil return false end
+  if not cardFrom then
+    cardFrom = core.getRealTime()
+    cards[#cards + 1] = { text = v.text, mode = interfaces.UI.getMode(), count = v.count }
+    shot('card-' .. #cards)
+  elseif v.fading and not cards[#cards].held then
+    cards[#cards].held = core.getRealTime() - cardFrom
+  end
+  return not v.fading
+end
+local function cardCheck(def)
+  local L, want, c = core.l10n('DS'), Sky.card(def), cards[16 - def.sky.satellites] or {}
+  check('card-' .. def.missionId, #cards == 16 - def.sky.satellites and c.count == #cards and c.mode == 'Interface'
+    and c.text == L('sky.card.later', { season = L(want.seasonKey) }) .. ' / ' .. L('sky.card.count', { n = want.satellites })
+    and c.held and c.held >= 2.9 and not interfaces.DatumTitleCard.view().open,
+    ('cards=%d held=%.1f mode=%s text=%s'):format(#cards, c.held or -1, tostring(c.mode), tostring(c.text)))
+end
 local function has(list, id)
   for _, x in ipairs(list) do if x == id then return true end end
   return false
@@ -170,7 +194,7 @@ local function newGameSteps()
   add(home.base.setupSeconds + 2.0, nil, function() check('active', events.BASE_ACTIVE ~= nil) end)
   for _, id in ipairs({ 'E01', 'E02', 'E03' }) do
     add(2.0, function() go(point(id), B) end)
-    add(home.rover.dwellSeconds + 2.0, function() act() end, function()
+    add(Sky.dwellAt(home, id) + 2.0, function() act() end, function()
       check('observe-' .. id, accepted[id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
     end)
   end
@@ -220,7 +244,7 @@ local function loadSteps()
   -- BA05: up the stairs to Relay Valley.
   local before = nil
   add(1.0, function() ask('before') end, function() before = report or {} end)
-  add(5.0, function() use('stairs') end, function() ask('relay') end)
+  add(5.0, function() use('stairs') end, function() cardCheck(relay) ask('relay') end)
   add(1.5, nil, function()
     local r, c, jv = report or {}, camp(), journal()
     check('relay', r.missionId == relay.missionId and r.interior == false and r.cellX and r.cellX >= -2 and r.cellX <= 3
@@ -243,7 +267,15 @@ local function loadSteps()
   add(relay.base.setupSeconds + 2.0, nil, function() check('relay-active', events.BASE_ACTIVE ~= nil) end)
   for _, p in ipairs(relay.points) do
     add(2.0, function() go(p.markM, RB) end)
-    add(relay.rover.dwellSeconds + 2.0, function() act() end, function()
+    -- C6.10 (TW02): the reading's own time on the bar, 2 s in the open and
+    -- 2.5 s under the trees, whose dwell is still running after 2 s.
+    add(2.2, function() act() end, function()
+      local open = Sky.dwellAt(relay, p.id) <= 2
+      check('time-' .. p.id, open == (accepted[p.id] == true), 'accepted=' .. tostring(accepted[p.id]))
+    end)
+    add(2.5, nil, function()
+      local want = Sky.dwellAt(relay, p.id) == 2 and '2' or '2[.,]5'
+      check('bar-' .. p.id, (dwellSeen[p.id] or ''):find('/ ' .. want .. ' s$') ~= nil, 'text=' .. tostring(dwellSeen[p.id]))
       check('observe-' .. p.id, accepted[p.id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
     end)
   end
@@ -261,7 +293,7 @@ local function loadSteps()
     check('home', inBasement(r) and c.stage == 'BASEMENT' and c.visits == 2 and c.delivered == 2,
       ('cell=%s stage=%s visits=%s delivered=%s'):format(tostring(r.cellId), tostring(c.stage), tostring(c.visits),
         tostring(c.delivered)))
-    check('home-journal', jv.selected == 'commission' and keepsCampaign(jv.entries), 'selected=' .. tostring(jv.selected))
+    check('home-journal', jv.selected == 'lore.SKY_14' and keepsCampaign(jv.entries), 'selected=' .. tostring(jv.selected))
     shot('home')
   end)
   -- QU02: the register's window compares the two marks; closed unchosen, the
@@ -287,7 +319,7 @@ local function loadSteps()
       'base=' .. tostring(c.bases and c.bases['quarry-03']))
   end)
   -- QU01: up the stairs to the quarry, from B32.
-  add(6.0, function() use('stairs') end, function() ask('quarry') end)
+  add(6.0, function() use('stairs') end, function() cardCheck(quarry) ask('quarry') end)
   add(1.5, nil, function()
     local r, c = report or {}, camp()
     check('quarry', r.missionId == quarry.missionId and r.baseId == 'B32' and r.interior == false
@@ -306,7 +338,7 @@ local function loadSteps()
   add(quarry.base.setupSeconds + 2.0, nil, function() check('quarry-active', events.BASE_ACTIVE ~= nil) end)
   for _, p in ipairs(quarry.points) do
     add(2.0, function() go(p.markM, QB) end)
-    add(quarry.rover.dwellSeconds + 2.0, function() act() end, function()
+    add(Sky.dwellAt(quarry, p.id) + 2.0, function() act() end, function()
       check('observe-' .. p.id, accepted[p.id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
     end)
   end
@@ -327,7 +359,7 @@ local function loadSteps()
       and c.bases['quarry-03'] == 'B32',
       ('cell=%s stage=%s visits=%s delivered=%s'):format(tostring(r.cellId), tostring(c.stage), tostring(c.visits),
         tostring(c.delivered)))
-    check('home-3-journal', jv.selected == 'commission' and keepsCampaign(jv.entries),
+    check('home-3-journal', jv.selected == 'lore.SKY_13' and keepsCampaign(jv.entries),
       'selected=' .. tostring(jv.selected))
     shot('home-3')
   end)
@@ -348,7 +380,7 @@ local function loadSteps()
       'base=' .. tostring(c.bases and c.bases['flats-04']))
   end)
   -- RF01: up the stairs to the reed flats, from B43.
-  add(6.0, function() use('stairs') end, function() ask('flats') end)
+  add(6.0, function() use('stairs') end, function() cardCheck(flats) ask('flats') end)
   add(1.5, nil, function()
     local r, c = report or {}, camp()
     check('flats', r.missionId == flats.missionId and r.baseId == 'B43' and r.interior == false
@@ -367,7 +399,7 @@ local function loadSteps()
   add(flats.base.setupSeconds + 2.0, nil, function() check('flats-active', events.BASE_ACTIVE ~= nil) end)
   for _, p in ipairs(flats.points) do
     add(2.0, function() go(p.markM, FB) end)
-    add(flats.rover.dwellSeconds + 2.0, function() act() end, function()
+    add(Sky.dwellAt(flats, p.id) + 2.0, function() act() end, function()
       check('observe-' .. p.id, accepted[p.id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
     end)
   end
@@ -388,12 +420,12 @@ local function loadSteps()
       and c.bases['quarry-03'] == 'B32' and c.bases['flats-04'] == 'B43',
       ('cell=%s stage=%s visits=%s delivered=%s'):format(tostring(r.cellId), tostring(c.stage), tostring(c.visits),
         tostring(c.delivered)))
-    check('home-4-journal', jv.selected == 'commission' and keepsCampaign(jv.entries),
+    check('home-4-journal', jv.selected == 'lore.SKY_12' and keepsCampaign(jv.entries),
       'selected=' .. tostring(jv.selected))
     shot('home-4')
   end)
   -- C3.4, WP01: up the stairs to the watchpost, from its one mark.
-  add(6.0, function() use('stairs') end, function() ask('watchpost') end)
+  add(6.0, function() use('stairs') end, function() cardCheck(watchpost) ask('watchpost') end)
   add(1.5, nil, function()
     local r, c = report or {}, camp()
     check('watchpost', r.missionId == watchpost.missionId and r.baseId == 'B51' and r.interior == false
@@ -423,7 +455,7 @@ local function loadSteps()
         function() return events.FILTER_LOCKED == true end)
     end
     add(2.0, function() go(p.markM, WB) end)
-    add(watchpost.rover.dwellSeconds + 2.0, function() act() end, function()
+    add(Sky.dwellAt(watchpost, p.id) + 2.0, function() act() end, function()
       check('observe-' .. p.id, accepted[p.id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
     end)
   end
@@ -514,7 +546,7 @@ local function loadSteps()
   add(orchard.base.setupSeconds + 2.0, nil, function() check('orchard-active', events.BASE_ACTIVE ~= nil) end)
   for _, p in ipairs(orchard.points) do
     add(2.0, function() go(p.markM, OB) end)
-    add(orchard.rover.dwellSeconds + 2.0, function() act() end, function()
+    add(Sky.dwellAt(orchard, p.id) + 2.0, function() act() end, function()
       check('observe-' .. p.id, accepted[p.id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
     end)
   end
@@ -588,7 +620,7 @@ local function loadSteps()
   add(station.base.setupSeconds + 2.0, nil, function() check('station-active', events.BASE_ACTIVE ~= nil) end)
   for _, p in ipairs(station.points) do
     add(2.0, function() go(p.markM, SB) end)
-    add(station.rover.dwellSeconds + 2.0, function() act() end, function()
+    add(Sky.dwellAt(station, p.id) + 2.0, function() act() end, function()
       check('observe-' .. p.id, accepted[p.id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
     end)
   end
@@ -666,14 +698,14 @@ local function loadSteps()
   add(boundary.base.setupSeconds + 2.0, nil, function() check('boundary-active', events.BASE_ACTIVE ~= nil) end)
   for _, p in ipairs(boundary.points) do
     add(2.0, function() go(p.markM, BB) end)
-    add(boundary.rover.dwellSeconds + 2.0, function() act() end, function()
+    add(Sky.dwellAt(boundary, p.id) + 2.0, function() act() end, function()
       check('observe-' .. p.id, accepted[p.id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
     end)
   end
   -- C6.7 (BD11): the old line, which nobody asked for.
   for _, p in ipairs(boundary.suspicion.points) do
     add(2.0, function() go(p.markM, BB) end)
-    add(boundary.rover.dwellSeconds + 2.0, function() act() end, function()
+    add(Sky.dwellAt(boundary, p.id) + 2.0, function() act() end, function()
       check('observe-' .. p.id, accepted[p.id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
     end)
   end
@@ -724,7 +756,7 @@ local function loadSteps()
   add(breach.base.setupSeconds + 2.0, nil, function() check('breach-active', events.BASE_ACTIVE ~= nil) end)
   for _, id in ipairs(RS.afterPointIds) do
     add(2.0, function() go(point(id, breach), RB) end)
-    add(breach.rover.dwellSeconds + 2.0, function() act() end, function()
+    add(Sky.dwellAt(breach, id) + 2.0, function() act() end, function()
       check('observe-' .. id, accepted[id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
     end)
   end
@@ -751,7 +783,7 @@ local function loadSteps()
   add(5.0)
   for _, id in ipairs(RS.gapPointIds) do
     add(2.0, function() go(point(id, breach), RB) end)
-    add(breach.rover.dwellSeconds + 2.0, function() act() end, function()
+    add(Sky.dwellAt(breach, id) + 2.0, function() act() end, function()
       check('observe-' .. id, accepted[id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
     end)
   end
@@ -781,6 +813,7 @@ local function loadSteps()
   add(2.0, function() use('register') end, function() ask('divide-commission') end)
   add(1.5, nil, function()
     local r, c, jv = report or {}, camp(), journal()
+    check('cards-end', #cards == 4, 'cards=' .. #cards)
     check('divide-commission', inBasement(r) and c.stage == 'BASEMENT' and c.next == 'divide-10'
       and jv.selected == 'commission' and has(jv.entries, 'commission'),
       ('stage=%s next=%s selected=%s'):format(tostring(c.stage), tostring(c.next), tostring(jv.selected)))
@@ -867,7 +900,14 @@ local function onFrame()
   -- choice window stays long enough for its capture and the key.
   -- The hold restarts with each window: the choice window closes by itself,
   -- and a time left over from it would close the next debrief unseen.
-  if interfaces.UI.getMode() == 'Interface' and (loadedRun or #panels > 0) then
+  local onCard = noteCard()
+  local bar = interfaces.DatumHud.view()
+  local mark = bar.progressKind == 'dwell' and bar.progressText and bar.progressText:match('%u%d+%d')
+  if mark then
+    if dwellSeen[mark] == nil and mark == 'P02' then shot('reading-P02') end
+    dwellSeen[mark] = bar.progressText
+  end
+  if not onCard and interfaces.UI.getMode() == 'Interface' and (loadedRun or #panels > 0) then
     debriefAt = debriefAt or core.getRealTime()
     local hold = (bv and bv.open) and 4.0 or 1.5
     if core.getRealTime() - debriefAt > hold then interfaces.UI.removeMode('Interface') debriefAt = nil end

@@ -172,8 +172,8 @@ describe("mission 10's duel", function()
     assert.is_truthy(errorsOf(d):find("duel.filter.band.easy: the band runs off the sweep", 1, true))
     d = divide(); d.duel.filter.band.hard = nil
     assert.is_truthy(errorsOf(d):find("duel.filter.band.hard", 1, true))
-    d = divide(); d.duel.jam.satellites = 0
-    assert.is_truthy(errorsOf(d):find("duel.jam.satellites", 1, true))
+    d = divide(); d.duel.jam.lessonSeconds = 0
+    assert.is_truthy(errorsOf(d):find("duel.jam.lessonSeconds", 1, true))
     d = divide(); d.duel.revealSeconds = nil
     assert.is_truthy(errorsOf(d):find("duel.revealSeconds", 1, true))
     d = divide(); d.duel.closeUpSeconds = 0

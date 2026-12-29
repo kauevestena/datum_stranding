@@ -2,6 +2,7 @@
 -- of content/l10n/DS with their arguments, and the progress bar. The engine
 -- adapter (content/scripts/datum/hud.lua) formats and draws them; this module
 -- decides them, so headless tests cover every message the slice can show.
+local Sky = require("domain.sky")
 local M = require("domain.mission")
 local Su = require("domain.suspicion")
 local At = require("domain.attack")
@@ -172,7 +173,7 @@ function H.progress(state, def)
     return { kind = "setup", key = "hud.state.INITIALIZING", t = b.setupElapsed, total = def.base.setupSeconds }
   end
   if state.dwell then
-    return { kind = "dwell", key = "hud.state.OBSERVING", t = state.dwell.elapsed, total = def.rover.dwellSeconds,
+    return { kind = "dwell", key = "hud.state.OBSERVING", t = state.dwell.elapsed, total = Sky.dwellAt(def, state.dwell.pointId),
              point = state.dwell.pointId }
   end
   if state.disarm then
@@ -224,11 +225,13 @@ function H.rtkPanel(state, def, coverage, jammed, satellites)
     return { status = wild.n % 2 == 0 and "GOOD" or "USABLE", icon = r.icon, key = r.key, nonsense = true,
              args = { h = math.floor(wild.h * 100) / 100, v = math.floor(wild.v * 100) / 100 },
              base = { key = "hud.rtk.baseline", args = { base = def.base.id, d = wild.d } },
-             satellites = { n = wild.n, total = def.duel.jam.satellites } }
+             satellites = { n = wild.n, total = Sky.FULL } }
   end
   local status = jammed and "JAMMED" or coverage.status
   local r = RTK[status]
-  local panel = { status = status, icon = r.icon, key = r.key, args = {} }
+  -- One bar per satellite of mission 1's sky, lit while it is tracked (C6.10).
+  local panel = { status = status, icon = r.icon, key = r.key, args = {},
+                  satellites = { n = jammed and satellites or Sky.tracked(def), total = Sky.FULL } }
   if status == "GOOD" or status == "USABLE" then
     -- Hundredths of a millimetre, as the strings show them (L06, P1).
     panel.args = { h = math.floor(coverage.H * 100 + 0.5) / 100, v = math.floor(coverage.V * 100 + 0.5) / 100 }
@@ -236,8 +239,6 @@ function H.rtkPanel(state, def, coverage, jammed, satellites)
   if jammed and satellites ~= nil then
     panel.base = satellites > 0 and { key = "hud.rtk.satellites", args = { n = satellites } }
       or { key = "hud.rtk.noSatellites", args = {} }
-    -- One bar per satellite, lit while it is tracked.
-    panel.satellites = { n = satellites, total = def.duel.jam.satellites }
   elseif status == "NO_BASE" then
     panel.base = { key = "hud.rtk.noBase", args = {} }
   elseif status == "OUT_OF_RANGE" then

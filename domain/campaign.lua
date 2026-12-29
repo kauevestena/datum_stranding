@@ -91,10 +91,10 @@ C.MISSIONS = {
 -- what survivors already share: never the Waking's cause, why sunlight
 -- works, the Surveyor's name or Kauê.
 C.LORE = {
-  ["tutorial-01"] = { "WAKING", "SUNLIGHT", "CARBOLIFE", "WIRE", "NO_NAMES", "SURVEYORS", "TWILIGHT" },
-  ["relay-01"] = {},
-  ["quarry-03"] = {},
-  ["flats-04"] = {},
+  ["tutorial-01"] = { "WAKING", "SUNLIGHT", "CARBOLIFE", "WIRE", "NO_NAMES", "SURVEYORS", "TWILIGHT", "SKY_15" },
+  ["relay-01"] = { "SKY_14" },
+  ["quarry-03"] = { "SKY_13" },
+  ["flats-04"] = { "SKY_12" },
   ["watchpost-05"] = { "FLASH_DRIVE" },
   ["orchard-06"] = { "OUTSIDERS" },
   ["station-07"] = { "STATION_RECORDS" },

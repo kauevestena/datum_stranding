@@ -393,7 +393,7 @@ describe("route", function()
       local away = { cut[1] + 8, cut[2] }
       local c = { ants = { { id = "X", nodes = { away, { away[1] + 0.01, away[2] } }, loop = 0.02 } },
                   walls = {}, sight = 30, half = math.rad(45), cos = math.cos(math.rad(45)),
-                  noise = { run = 15, walk = 5, cut = 12, still = 0 }, mps = 0, dwell = 2, offsets = { 0 },
+                  noise = { run = 15, walk = 5, cut = 12, still = 0 }, mps = 0, dwellAt = function() return 2 end, offsets = { 0 },
                   speed = ctx.speed }
       assert.is_false(R.noticed(c, cut, "walk", { 0 }, 0))
       assert.is_true(R.noticed(c, cut, "cut", { 0 }, 0))

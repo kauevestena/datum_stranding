@@ -29,6 +29,7 @@ local ui = require('openmw.ui')
 local util = require('openmw.util')
 local I = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
+local Sky = require('domain.sky')
 local HUD = require('domain.hud')
 local V = require('scripts.datum.valley')
 local Current = require('scripts.datum.current')
@@ -104,8 +105,8 @@ local function bar(name, props, color, width)
 end
 
 -- The satellites the pack tracks, as one bar each along the panel's title
--- (C5.11b): lit while tracked, out as the jam drowns them. Hidden otherwise.
-local SAT_W, SAT_H, SAT_STEP, SATS = 10, 14, 14, 9
+-- (C5.11b): lit while tracked, dark once lost (C6.10) or as the jam drowns them.
+local SAT_W, SAT_H, SAT_STEP, SATS = 10, 14, 14, Sky.FULL
 local function satelliteBars()
   local items = {}
   for i = 1, SATS do

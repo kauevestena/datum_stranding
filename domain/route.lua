@@ -3,6 +3,7 @@
 -- often the ants of a level on their patrols leave it unseen and unheard.
 -- The engine's route probe (specs/probe/scripts/route.lua) runs these legs;
 -- the headless tests show a no-kill route exists on each level by timing.
+local Sky = require("domain.sky")
 local S = require("domain.survey")
 local P = require("domain.perils")
 
@@ -99,6 +100,17 @@ function R.notices(def, level, A, dir, P, running)
   return cos >= math.cos(math.rad(common.fieldOfViewDeg / 2))
 end
 
+-- How long an observation from X takes: that of the mark X stands on
+-- (domain/sky.lua: longer under canopy), or the open sky's.
+function R.dwellNear(def, X)
+  for _, list in ipairs({ def.points, def.suspicion and def.suspicion.points or {} }) do
+    for _, p in ipairs(list) do
+      if S.distH(X, p.markM) <= def.rover.occupyRadiusM then return Sky.dwellSeconds(def, p.coverClass) end
+    end
+  end
+  return def.rover.dwellSeconds
+end
+
 -- The fraction of an ant's patrol phases at which a leg run at run speed,
 -- with the dwell at its end when dwell is set, goes unnoticed by it.
 -- samples phases evenly over the loop; the leg is checked every step s.
@@ -107,7 +119,7 @@ function R.window(def, level, path, dwell, nodes, samples, step)
   local loop = 0
   for k = 1, #nodes do loop = loop + S.distH(nodes[k], nodes[k % #nodes + 1]) end
   local mps = def.encounter.creatureCommon.patrolMps
-  local T = R.length(path) / R.RUN_MPS + (dwell and def.rover.dwellSeconds or 0)
+  local T = R.length(path) / R.RUN_MPS + (dwell and R.dwellNear(def, path[#path]) or 0)
   local clear = 0
   for i = 0, samples - 1 do
     local phase, ok, tau = loop * i / samples, true, 0
@@ -306,7 +318,7 @@ function R.context(def, level, margins)
     cos = math.cos(math.rad(enc.creatureCommon.fieldOfViewDeg / 2 + (margins.fovDeg or 0))),
     noise = { run = enc.noiseRadiusM.run + (margins.noiseM or 0), walk = enc.noiseRadiusM.walk + (margins.noiseM or 0),
               cut = enc.noiseRadiusM.facaoCut + (margins.noiseM or 0), still = 0 },
-    mps = enc.creatureCommon.patrolMps, dwell = def.rover.dwellSeconds + (margins.dwellS or 0),
+    mps = enc.creatureCommon.patrolMps, dwellAt = function(X) return R.dwellNear(def, X) + (margins.dwellS or 0) end,
     offsets = (margins.seconds or 0) > 0 and { -margins.seconds, 0, margins.seconds } or { 0 },
     speed = { run = R.RUN_MPS, walk = def.player and def.player.walkMps or 1.6 },
   }
@@ -551,7 +563,6 @@ end
 function R.search(G, ctx, start, phases, stages, opts)
   opts = opts or {}
   local dt, H = opts.dt or 0.25, math.floor((opts.horizon or 120) / (opts.dt or 0.25))
-  local D = math.ceil(ctx.dwell / dt)
   local chase = opts.chase
   local seen, layers = {}, { [0] = { { s = 1, n = start, k = 0 } } }
   -- The ants at each step, worked out once: every state and edge of the
@@ -605,7 +616,8 @@ function R.search(G, ctx, start, phases, stages, opts)
         chasers = st.chasers or {}
         if stg.goal and stg.goal[st.n] then push(st.s + 1, st.n, k, "next") end
         if stg.observe == st.n then
-          local ok, Ds, mode = true, stg.dwell and math.ceil(stg.dwell / dt) or D, stg.mode or "still"
+          local ok, Ds, mode = true, stg.dwell and math.ceil(stg.dwell / dt)
+            or math.ceil(ctx.dwellAt(G.nodes[st.n]) / dt), stg.mode or "still"
           for j = 1, Ds do
             if noticed(G.nodes[st.n], mode, k + j) then ok = false break end
           end

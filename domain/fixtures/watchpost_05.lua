@@ -267,6 +267,10 @@ return {
     ["targetRadiusM"] = 3,
   },
   ["schemaVersion"] = 1,
+  ["sky"] = {
+    ["satellites"] = 12,
+    ["season"] = "autumn",
+  },
   ["spawnM"] = {-30, -70, 0},
   ["story"] = {
     ["checkpoints"] = {{

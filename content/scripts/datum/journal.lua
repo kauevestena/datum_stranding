@@ -325,6 +325,8 @@ return {
     onUpdate = function()
       -- The briefing appears on the pack at the spawn of a new game, after
       -- the protagonist choice.
+      -- Nor under a title card (C6.10): it waits until the black has faded.
+      if I.DatumTitleCard and I.DatumTitleCard.view().busy then return end
       if not briefingShown and chosen then
         briefingShown = true
         open(J.BRIEFING)

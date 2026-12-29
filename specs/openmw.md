@@ -1714,6 +1714,27 @@ Mission 10's fight is [harder](divide.md#the-harder-fight), and Kauê's account 
 
 Captures: `specs/evidence/c6/fight.jpg`.
 
+## C6.10 The satellites' twilight (29 December 2026)
+
+[Satellites are lost](twilight.md) between missions 1 and 5, and nobody can replace them.
+
+- **The rules.** `domain/sky.lua` gives each mission its count and each mark its reading time. The mission, the HUD and the route planner ask it; precision is untouched.
+- **The panel.** Sixteen bars, always. In mission 10 the jam takes them from 12 to none, and the fix brings the 12 back.
+- **The card.** `scripts/datum/titlecard.lua`, sent only by the basement's stairs. Two faults were found by the campaign probe and fixed: loading the ground puts the engine in a mode of its own, which the card took for Esc and closed after 0.2 to 1.3 s; and the briefing opened over it. The lines now wait for the ground, and the briefing for the card.
+
+| Check | How |
+| --- | --- |
+| TW01, TW02, TW05, TW07 | `tests/sky_spec.lua`: the table, the refused skies, a mark in the open and one under trees timed to a tenth of a second, the bars and the entries. |
+| TW02 in the engine | `--campaign --load`: in mission 2 the open marks are accepted at 2 s and those under trees still counting, with “/ 2.5 s” on the bar. |
+| TW03 | The baselines and grades of every mission's own tests, unchanged. |
+| TW04 | `tests/hard_routes_spec.lua` and CI's route probes, with the longer readings. |
+| TW05 | `--divide B101` (`rtk-jammed`, `no-satellites`, `fix-back`) and `--watchpost B51` (`satellites`). |
+| TW06 | `--campaign --load` in both languages: `card-relay-01` to `card-watchpost-05`, each held 3 s, and none after (`cards-end`); `--watchpost B51`: none in a mission on its own (`no-card`). |
+| TW07 | The same run: each visit's journal opens at its new entry. |
+| TW08 | A campaign save from before C6.10 loads and goes on, with its mission's count. It keeps the entries it had. |
+
+Captures: `specs/evidence/c6/twilight.jpg`.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

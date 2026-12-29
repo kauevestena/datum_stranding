@@ -23,7 +23,7 @@ The specs use these terms with one meaning each. Player-facing text may use plai
 | Coverage | cobertura | Where an active base's corrections reach: 3D baseline ≤ range (250 m). | “signal” in specs |
 | Baseline | linha de base | 3D distance d from the base mark to the player position X. | |
 | Cover class | classe de obstrução | 0 open, 1 forest with assistance, 2 severe obstruction. | |
-| Occupation / dwell | ocupação / permanência | Standing at a point while the pack collects a reading for 2 s. | |
+| Occupation / dwell | ocupação / permanência | Standing at a point while the pack collects a reading: 2 s in the open, up to 4 s under trees ([twilight](twilight.md)). | |
 | Observation | observação | A committed, accepted point record in the ledger. | “reading” (one sample during a dwell) |
 | Ledger | caderneta de observações | The set of accepted observations for the current attempt. | |
 | Field book | caderneta de campo | The old crew's notebook, clue K01. | |

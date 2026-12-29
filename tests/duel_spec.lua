@@ -186,7 +186,7 @@ describe("mission 10's duel (C5.6, domain/duel.lua)", function()
     local X = H.point(def, "D03").markM
     H.beatSpoof(state, def, H.point(def, "D02").markM)
     local j = def.duel.jam
-    assert.are.equal(j.satellites, M.satellites(state, def))
+    assert.are.equal(def.sky.satellites, M.satellites(state, def))
     -- Anywhere on the divide, the refuge included.
     local _, coverage = M.update(state, def, { dt = 0.01, X = def.base.markM })
     local panel = HUD.rtkPanel(state, def, coverage, M.jammed(state), M.satellites(state, def))
@@ -195,7 +195,7 @@ describe("mission 10's duel (C5.6, domain/duel.lua)", function()
     assert.are.equal("hud.rtk.satellites", panel.base.key)
     -- Half the lesson: half the satellites.
     local events = H.run(state, def, j.lessonSeconds / 2, 30, { X = X })
-    assert.are.equal(math.ceil(j.satellites / 2), M.satellites(state, def))
+    assert.are.equal(math.ceil(def.sky.satellites / 2), M.satellites(state, def))
     assert.is_nil(H.hasEvent(events, "KAUE_JAMMED"))
     events = H.run(state, def, j.lessonSeconds / 2 + 0.1, 30, { X = X })
     assert.are.equal(0, M.satellites(state, def))

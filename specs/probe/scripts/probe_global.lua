@@ -11,6 +11,7 @@ local I = require('openmw.interfaces')
 local types = require('openmw.types')
 local def = require('domain.fixtures.relay_01')
 local U = require('domain.util')
+local Sky = require('domain.sky')
 
 -- The same checks the headless suite makes, on the engine's Lua runtime.
 local function domainSelfTest()
@@ -51,7 +52,7 @@ local function domainSelfTest()
   check(state.phase == 'SURVEY', 'activation')
   for _, p in ipairs(def.points) do
     M.command(state, def, cmd('OBSERVE'), { X = p.markM })
-    for _ = 1, 2 * 60 do M.update(state, def, { dt = 1 / 60, X = p.markM }) end
+    for _ = 1, math.ceil(Sky.dwellSeconds(def, p.coverClass) * 60) do M.update(state, def, { dt = 1 / 60, X = p.markM }) end
   end
   local r = M.command(state, def, cmd('SUBMIT'), { X = def.base.markM })
   check(r.ok and r.report.goodCount == 2, 'report')

@@ -84,6 +84,7 @@
       "place": "rim"
     }
   ],
+  "sky": {"satellites": 14, "season": "autumn"},
   "rover": {
     "targetRadiusM": 3,
     "occupyRadiusM": 0.75,

@@ -1,6 +1,7 @@
 -- Mission 9, the breach (specs/breach.md): its definition, the attack's data
 -- and rules (domain/attack.lua, C6.8), its creatures' way, its place in the
 -- campaign and its texts.
+local Sky = require("domain.sky")
 local json = require("dkjson")
 local V = require("domain.validate")
 local S = require("domain.survey")
@@ -377,7 +378,7 @@ describe("mission 9's attack (C6.8, domain/attack.lua)", function()
     assert.is_true(M.protects(state, def, B))
     local X = H.point(def, "R03").markM
     assert(M.command(state, def, H.cmd(state, "OBSERVE"), { X = X }).ok)
-    local events = H.run(state, def, def.rover.dwellSeconds, 30, { X = X })
+    local events = H.run(state, def, Sky.dwellAt(def, "R03"), 30, { X = X })
     assert.is_truthy(H.hasEvent(events, "ATTACK_STARTED"))
     assert.is_truthy(H.hasEvent(events, "CHECKPOINT_CREATED", "checkpoint", "BREACH"))
     assert.are.same({ "hud.state.ACCEPTED", "story.breach.hud.started" }, { messages(events)[1], messages(events)[2] })

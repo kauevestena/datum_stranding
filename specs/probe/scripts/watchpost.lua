@@ -38,6 +38,7 @@ local self = require('openmw.self')
 local interfaces = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
+local Sky = require('domain.sky')
 local Campaign = require('domain.campaign')
 local Clip = require('domain.clip')
 
@@ -114,9 +115,9 @@ end
 
 local function observeSteps(id)
   add(2.0, function() go(point(id), B) end)
-  add(wp.rover.dwellSeconds + 2.0, function() act() end, function()
+  add(Sky.dwellAt(wp, id) + 2.0, function() act() end, function()
     check('observe-' .. id, accepted[id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
-  end, function() return accepted[id] == true and t - stepStart > wp.rover.dwellSeconds end)
+  end, function() return accepted[id] == true and t - stepStart > Sky.dwellAt(wp, id) end)
 end
 
 -- A knockout after a checkpoint: restored at the clearing, its points kept.
@@ -149,6 +150,8 @@ local function surveySteps()
       ('mission=%s set=%s base=%s'):format(tostring(r.missionId), tostring(missionSet), tostring(r.baseId)))
     check('spawn', r.here and near(r.here, wp.spawnM, 3.0) and r.cellX == SPAWN_CELL[1] and r.cellY == SPAWN_CELL[2],
       ('cell=%s,%s'):format(tostring(r.cellX), tostring(r.cellY)))
+    check('no-card', interfaces.DatumTitleCard.view().count == 0 and not interfaces.DatumTitleCard.view().open)
+    check('satellites', interfaces.DatumHud.view().rtkSats == wp.sky.satellites, 'sats=' .. tostring(interfaces.DatumHud.view().rtkSats))
     check('hour', r.hour and math.abs(r.hour - HOUR) < 0.05, ('hour=%.2f'):format(r.hour or -1))
     check('encounter', r.encounter == MISSION and r.ants == 0 and r.level == 'easy',
       ('encounter=%s creatures=%s level=%s'):format(tostring(r.encounter), tostring(r.ants), tostring(r.level)))

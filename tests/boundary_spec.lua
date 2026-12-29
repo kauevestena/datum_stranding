@@ -1,6 +1,7 @@
 -- Mission 8, the old boundary (C4.6, specs/boundary.md): its definition,
 -- the choice between its two candidate base marks, the contradictions it
 -- shows and its texts.
+local Sky = require("domain.sky")
 local json = require("dkjson")
 local V = require("domain.validate")
 local S = require("domain.survey")
@@ -407,7 +408,7 @@ describe("the flea behind the ear (C6.7, BD11, BD12)", function()
     for _, p in ipairs(def.points) do
       local X = p.markM
       assert.is_true(M.command(state, def, H.cmd(state, "OBSERVE", p.id), { X = X }).ok)
-      for _, e in ipairs(H.run(state, def, def.rover.dwellSeconds + 0.1, 30, { X = X })) do events[#events + 1] = e end
+      for _, e in ipairs(H.run(state, def, Sky.dwellAt(def, p.id) + 0.1, 30, { X = X })) do events[#events + 1] = e end
     end
     local done, flea = H.hasEvent(events, "SUSPICION_JOB_DONE"), H.hasEvent(events, "SUSPICION_ITCHED")
     assert.are.equal("story.oldline.go", (HUD.eventMessage(H.hasEvent(events, "SUSPICION_RAISED"))))
@@ -440,7 +441,7 @@ describe("the flea behind the ear (C6.7, BD11, BD12)", function()
       assert.is_false(state.suspicion.answered)
       X = S.findPoint(run, "J06").markM
       assert.is_true(M.command(state, run, H.cmd(state, "OBSERVE", "J06"), { X = X }).ok)
-      local events = H.run(state, run, run.rover.dwellSeconds + 0.1, 30, { X = X })
+      local events = H.run(state, run, Sky.dwellAt(run, "J06") + 0.1, 30, { X = X })
       assert.are.equal("story.oldline.answer", (HUD.eventMessage(H.hasEvent(events, "SUSPICION_ANSWERED"))))
       assert.is_truthy(H.hasEvent(events, "RETURN_PROMPT"))
       assert.are.equal("RETURN", state.phase)

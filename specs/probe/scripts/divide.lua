@@ -52,6 +52,7 @@ local nearby = require('openmw.nearby')
 local interfaces = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
+local Sky = require('domain.sky')
 local Campaign = require('domain.campaign')
 local Du = require('domain.duel')
 
@@ -260,9 +261,9 @@ end
 
 local function observeSteps(id)
   add(2.0, function() go(point(id), B) end)
-  add(dv.rover.dwellSeconds + 2.0, function() act() end, function()
+  add(Sky.dwellAt(dv, id) + 2.0, function() act() end, function()
     check('observe-' .. id, accepted[id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
-  end, function() return accepted[id] == true and t - stepStart > dv.rover.dwellSeconds end)
+  end, function() return accepted[id] == true and t - stepStart > Sky.dwellAt(dv, id) end)
 end
 
 -- A knockout: restored by the pillar, with D01 and D02 kept.
@@ -616,11 +617,11 @@ local function spoofSteps()
   add(2.0, nil, function()
     local v = hud()
     check('rtk-jammed', v.rtkStatus == 'JAMMED' and v.rtkIcon == 'jammed' and not (v.rtkText or ''):find('%d')
-      and (v.rtkBase or ''):find('%d') ~= nil and v.rtkSats and v.rtkSats > 0 and v.rtkSats < D.jam.satellites,
+      and (v.rtkBase or ''):find('%d') ~= nil and v.rtkSats and v.rtkSats > 0 and v.rtkSats < dv.sky.satellites,
       ('rtk=%s text=%s base=%s sats=%s'):format(tostring(v.rtkStatus), tostring(v.rtkText), tostring(v.rtkBase),
         tostring(v.rtkSats)))
     shot('jamming')
-  end, function() local n = hud().rtkSats return n ~= nil and n < D.jam.satellites end)
+  end, function() local n = hud().rtkSats return n ~= nil and n < dv.sky.satellites end)
   -- The filter's line waits behind the story lines on screen.
   add(6.0, nil, function() check('filter-line', hasHud('story.divide.hud.filter')) end,
     function() return hasHud('story.divide.hud.filter') end)
@@ -833,8 +834,9 @@ local function build()
     end)
   add(2.0, nil, function()
     local v = hud()
-    check('fix-back', not duel.jammed and v.rtkStatus ~= 'JAMMED' and (v.rtkStatus == 'GOOD' or v.rtkStatus == 'USABLE'),
-      ('jammed=%s rtk=%s text=%s'):format(tostring(duel.jammed), tostring(v.rtkStatus), tostring(v.rtkText)))
+    check('fix-back', not duel.jammed and v.rtkStatus ~= 'JAMMED' and (v.rtkStatus == 'GOOD' or v.rtkStatus == 'USABLE')
+      and v.rtkSats == dv.sky.satellites,
+      ('jammed=%s rtk=%s text=%s sats=%s'):format(tostring(duel.jammed), tostring(v.rtkStatus), tostring(v.rtkText), tostring(v.rtkSats)))
   end)
   add(12.0, nil, function()
     local a, b, c = hudAt('story.divide.hud.shield'), hudAt('story.divide.hud.name'), hudAt('story.divide.hud.ask')

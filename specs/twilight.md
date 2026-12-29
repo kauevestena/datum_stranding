@@ -37,10 +37,10 @@ Only readings under trees take longer. The canopy hides part of a sky that is al
 ## How the player learns of it
 
 1. **The RTK panel** shows one bar for each of the 16 satellites of mission 1, all the time: lit while tracked, dark once lost. Kauê's jam puts out the ones still lit, from 12 to none, and the solution check draws as many bars as the pack tracks.
-2. **A title card** as each of missions 2 to 5 starts in the campaign: two lines on a black screen, held for 3 s and then faded, with nothing moving behind them. Any key ends it early. It shows once, not after a load or a restored checkpoint, nor in a mission run on its own.
+2. **A title card** as each of missions 2 to 5 starts in the campaign: two lines on a black screen, held for 3 s with the game paused, then faded off the mission's ground in 1 s. Space, E, Enter, Esc or a click ends it early. It shows once, not after a load or a restored checkpoint, nor in a mission run on its own.
 3. **The Surveyor's journal**, under What we know. Each visit to the basement after missions 1 to 4 adds an entry, last among that visit's.
 
-The words are drafts until the owner approves them.
+The owner approved the words (29 December 2026).
 
 | String | English | Português |
 | --- | --- | --- |
@@ -80,5 +80,7 @@ The pt-BR entry on the trees takes the protagonist's gender (parado, parada).
 ## Implementation notes
 
 - `sky.satellites` in each fixture, checked by `domain/validate.lua`; `domain/sky.lua` holds the full count (16), the seconds a loss costs and `Sky.dwellSeconds(def, coverClass)`, which the mission, the HUD and the route planner all use in place of `rover.dwellSeconds`.
-- Mission 10's `duel.jam.satellites` and the check's default count follow `sky.satellites`.
-- The entries are `C.LORE` rows (`SKY_15` to `SKY_12`); the card is a player script of its own.
+- `sky.season` (`spring` or `autumn`) is there only in missions 2 to 5: it is what makes the campaign show a card.
+- Mission 10's jam and the solution check count from `sky.satellites`; `duel.jam.satellites` is gone.
+- The route planner takes each mark's own time (`R.dwellNear`).
+- The entries are `C.LORE` rows (`SKY_15` to `SKY_12`); the card is `scripts/datum/titlecard.lua`. The screen goes black as the stairs are taken, and the lines come once the ground has loaded; the briefing opens after the black has faded.
