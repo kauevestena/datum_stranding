@@ -176,6 +176,16 @@ The specifications are the source of truth for lore, backstory, installation, an
 
 Use `python3 tools/build_wiki.py --check` to run the same check locally. The generated HTML is what GitHub Pages serves from `docs/`.
 
+### Creature and character pages
+
+Every kind of risen insect and every human character has a page of its own ([Q43](open-questions.md#decided)), with a sidebar beside its first paragraph as the large game wikis have: the name, a picture with its caption, then facts in titled groups.
+
+- **An insect's sidebar** gives its name in Portuguese, the insect it was, its role, size and first mission; its health, the bullets and strikes that end it, its damage and its speed on Medium and on Hard and Survival; the light it endures; and whether it is in the game yet. The page says how it behaves, where it is met and how to deal with it.
+- **A kind's numbers come from `specs/fixtures/bestiary.json`**, read by the builder, once the kind is in it. A change of the game's numbers shows on the wiki as soon as it is rebuilt, and `--check` fails until it is.
+- **A person's sidebar** gives their role, community, first mission, ties, what they carry and what becomes of them. A page with the campaign's secrets keeps the spoiler warning.
+- **Pictures** are in `docs/images/` and are all the project's own. Whoever is in the game has a portrait of the game's own model in good light (`tools/gen_wiki_images.py`). A kind not built yet has a concept picture from a rough sculpt, and its caption says so; the portrait takes its place when the kind is built. Someone who is never seen in the game has a plain silhouette, and the caption says that nobody has a picture of them.
+- Every picture has a text for those who cannot see it. `--check` fails when a picture is missing.
+
 ## Saves
 
 OpenMW `onSave` returns a plain Lua table with `saveVersion = 1` and the fields of the runtime save record in the [survey model](survey-model.md#data-and-integration-contract). `onLoad` restores plain domain data first, then reconnects scene objects when they become active. A save with an unknown `saveVersion` is refused with the unsupported-save message and left untouched.

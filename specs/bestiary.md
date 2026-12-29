@@ -1,6 +1,6 @@
 # The bestiary
 
-Eleven risen insects, each with a way of its own to be met (the owner's decisions, 29 December 2026, [Q39](open-questions.md#decided) to [Q41](open-questions.md#decided)). This page says what each does, how many a mission has and how many bullets the Surveyor gets. It is milestones C7.1 to C7.7 of the [roadmap](roadmap.md). Today only the ant and the wasp are built, each with [its own numbers](#numbers-by-level), two creatures on Medium and four on Hard, with six bullets a mission; this page replaces those counts as it is built.
+Eleven risen insects, each with a way of its own to be met (the owner's decisions, 29 December 2026, [Q39](open-questions.md#decided) to [Q42](open-questions.md#decided)). This page says what each does, how many a mission has and how many bullets the Surveyor gets. It is milestones C7.1 to C7.7 of the [roadmap](roadmap.md). Today only the ant and the wasp are built, each with [its own numbers](#numbers-by-level), two creatures on Medium and four on Hard, with six bullets a mission; this page replaces those counts as it is built.
 
 Every number is the owner's for the first playtests, or a working value where it says so.
 
@@ -121,7 +121,6 @@ It needs two things that the game does not have: **crouching**, and **hiding** i
 
 ## Still to decide
 
-- What the game says or remembers, if anything, when the Surveyor ends a butterfly or walks past it.
 - The side mission's place, name and commission, and what it is worth.
 - Every new line that the player reads: the legend, the found bullets, the sickness, the side mission's texts.
 
@@ -137,7 +136,7 @@ It needs two things that the game does not have: **crouching**, and **hiding** i
 | BE06 | The cricket is heard before it is met, falls silent before it leaps, and misses a Surveyor who dodges. |
 | BE07 | The fly's smell drains health only within its reach, shows by the icon and the word with the green turned off, and ends with the fly. |
 | BE08 | The mantis is never hit and never harms, on no mark and across no path, however many bullets are spent. |
-| BE09 | The butterfly never turns to the Surveyor, falls to one blow, and its lament stops with it. |
+| BE09 | The butterfly never turns to the Surveyor and falls to one blow. Its lament gives way to its last sound, then silence. Ended or left alone, no message, journal entry or report line follows, and nothing about it is kept in the campaign. |
 | BE10 | The cockroach can be led away and outrun, and stops only at a refuge or a Carbolife fence. |
 | BE11 | The Rhinoceros Bug takes no harm, loses a Surveyor hidden out of its sight, and the side mission can be finished without being caught, on every level. |
 | BE12 | The no-kill, no-shot way through every mission still passes on every level. |
