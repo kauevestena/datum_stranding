@@ -321,9 +321,10 @@
           ]
         ]
       },
+      {"id": "A81b", "pack": "A81", "minDifficulty": "medium", "species": "mutant-ant", "nodesM": [[147.8, 113, 4], [159.8, 58, 4], [157.8, -42, 4], [142.8, -107, 4]]},
       {
         "id": "W82",
-        "minDifficulty": "hard",
+        "minDifficulty": "medium",
         "species": "winged-mutant",
         "nodesM": [
           [
@@ -364,7 +365,8 @@
             0
           ]
         ]
-      }
+      },
+      {"id": "A82b", "pack": "A82", "minDifficulty": "hard", "species": "mutant-ant", "nodesM": [[-92.2, -47, 0], [-42.2, -102, 0], [-102.2, -7, 0]]}
     ],
     "spawnNodesM": [
       [
@@ -595,15 +597,15 @@
         "teachingPrompts": true
       },
       "medium": {
-        "creatures": 2,
+        "creatures": 4,
         "traps": 0
       },
       "hard": {
-        "creatures": 4,
+        "creatures": 6,
         "traps": 0
       },
       "survival": {
-        "creatures": 4,
+        "creatures": 6,
         "traps": 4
       }
     },

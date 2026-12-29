@@ -124,7 +124,7 @@ describe("mission 5 definition", function()
     assert.is_table(closing)
   end)
 
-  it("fields an ant and a winged mutant from Medium, two of each from Hard, and four snares on Survival", function()
+  it("fields a pack of ants and a winged mutant from Medium, one more of each from Hard, and four snares on Survival", function()
     local function species(level)
       local out = {}
       for _, id in ipairs(P.population(def, level)) do out[#out + 1] = P.species(def, id) end
@@ -132,9 +132,9 @@ describe("mission 5 definition", function()
       return table.concat(out, ",")
     end
     assert.are.equal("", species("easy"))
-    assert.are.equal("mutant-ant,winged-mutant", species("medium"))
-    assert.are.equal("mutant-ant,mutant-ant,winged-mutant,winged-mutant", species("hard"))
-    assert.are.same({ "A51", "W51" }, P.population(def, "medium"))
+    assert.are.equal("mutant-ant,mutant-ant,mutant-ant,winged-mutant", species("medium"))
+    assert.are.equal("mutant-ant,mutant-ant,mutant-ant,mutant-ant,winged-mutant,winged-mutant", species("hard"))
+    assert.are.same({ "A51", "A51b", "A51c", "W51" }, P.population(def, "medium"))
     assert.are.equal(4, def.encounter.difficulties.survival.traps)
     assert.are.equal(0, #def.clues)
   end)
@@ -180,7 +180,7 @@ describe("mission 5's story stage (data)", function()
 
   it("refuses a definition whose creatures come near the bodies, or whose drive has no carrier", function()
     local near = watchpost()
-    near.layout.patrols[2].nodesM[2] = { 150, 125, 7 }
+    for _, p in ipairs(near.layout.patrols) do if p.id == "W51" then p.nodesM[2] = { 150, 125, 7 } end end
     local ok, errs = V.validate(near)
     assert.is_false(ok)
     assert.is_truthy(table.concat(errs, "\n"):find("patrol W51 passes within story.creatureClearM", 1, true))

@@ -113,8 +113,8 @@ The Surveyor says nothing, as the rule taught them. There is no choice to make h
 | Level | Creatures | Pursuit | Hit | Snares |
 | --- | --- | --- | --- | --- |
 | Easy | none | — | — | none |
-| Medium | 2: a winged mutant (W61) in the east rows, an ant (A61) along the stream's far bank | ant 4.6 m/s, winged 4.0 m/s | ant 15, winged 25 | none |
-| Hard | 4: W61 and A61, a second winged mutant (W62) north of the gate, a second ant (A62) by the track | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | none |
+| Medium | 3: a winged mutant (W61) in the east rows, a [pack](bestiary.md#the-ant) of two ants (A61) along the stream's far bank | ant 4.6 m/s, winged 4.0 m/s | ant 15, winged 25 | none |
+| Hard | 5: those of Medium, a second winged mutant (W62) north of the gate, an ant alone (A62) by the track | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | none |
 | Survival | as Hard | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
 
 The levels' other values are the quarry's. W61's walk passes within 25 m of G02, G03 and G04. A61 walks the far bank among the outsiders' ruins, past the broken fence. The creatures follow [the quarry's rules](quarry.md#crooked-winged-mutants).
@@ -156,7 +156,7 @@ Unless a row says otherwise, run its check on Medium.
 | OR04 · From the windmill | Choose B62: set up 134 m beyond the bright ring. | All but G04 GOOD; the fence worst H is 1.18 mm. |
 | OR05 · Unchosen mark | Read the debrief. | It names the other mark with its grades, as a choice and not a lost mark. |
 | OR06 · The truths | Measure the fence corners. | At each, the truth site beyond the stream comes into sight: its HUD line once and its journal entry. Any complete survey shows all three; a restore or a load keeps them. |
-| OR07 · Creatures | On Medium, W61 walks the east rows and A61 the far bank. | Both stay on the ground and out of the refuge, W61 rattles on sighting and in its wind-up, and both can be dodged. |
+| OR07 · Creatures | On Medium, W61 walks the east rows and A61's pack the far bank. | All stay on the ground and out of the refuge, W61 rattles on sighting and in its wind-up, and both can be dodged. |
 | OR08 · Clues | Find K61 and K62. | Each is added to the journal; the report shows clues found out of two. |
 | OR09 · Basement | Close the debrief. | Its last line is the Surveyor's own; home in the basement the journal has the lore entry “The outsiders”. |
 | OR10 · Spoilers | Nothing more than this mission's truth is told. | No mission 6 text names the Surveyor, explains the Waking or why sunlight works, or tells of White Dover attacks, soldiers or raids, in either language. Kauê may be named. |

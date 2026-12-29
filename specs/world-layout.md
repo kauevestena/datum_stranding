@@ -59,10 +59,10 @@ At each survey point the region class equals the point's own class, so the HUD a
 
 | Patrol | Levels | Nodes |
 | --- | --- | --- |
-| C1 | Medium and up | [70, 100] → [100, 128] → [130, 118] → [104, 92], loops past the pump house |
-| C2 | Medium and up | [140, 130] → [165, 125] → [160, 100] → [135, 105], around P05 |
+| C1, a [pack](bestiary.md#the-ant) of three | Medium and up | [70, 100] → [100, 128] → [130, 118] → [104, 92], loops past the pump house. The two others walk north of the first, away from the Surveyor's way home |
+| C2, a pack of two | Medium and up | [140, 130] → [165, 125] → [160, 100] → [135, 105], around P05. The other walks east of the first |
 | C3 | Hard and up | [45, 55] → [60, 95] → [40, 110] → [30, 75], forest edge near P01–P02 |
-| C4 | Hard and up | [180, 150] → [210, 160] → [195, 130], toward the repeater |
+| C4, a pack of two | Hard and up | [180, 150] → [210, 160] → [195, 130], toward the repeater |
 
 Every patrol node is at least 25 m from the clearing center. Spawn nodes for creatures added mid-mission: [100, 140], [175, 95], [20, 120], [215, 175]. Retreat nodes outside the refuge: [42, −38], [−44, 34], [55, 25]. Place each retreat node behind a rock or ruin that hides it from the clearing.
 

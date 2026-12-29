@@ -12,6 +12,10 @@
 -- stops it: the hall's lamps are out. Its id stands where a patrol's would in
 -- the events it sends.
 --
+-- C7.1c: in a pack the encounter names the first ant (DatumPackLead), and
+-- tells it that another sees the Surveyor (DatumPackCall) and when its turn to
+-- strike has come (DatumPackTurn), once it is within reach (DatumPackReady).
+--
 -- The engine runs creatures at their walk speed whether they walk or run
 -- (M0a.2e), so the Speed attribute sets each mode's speed:
 -- walk = fMinWalkSpeedCreature + Speed / 100 * (fMax - fMin), in units/s.
@@ -52,6 +56,9 @@ local species = nil         -- its kind (specs/bestiary.md)
 local target = nil          -- whom it goes for (ENU), or nil for the Surveyor
 local busy, slowed = false, nil   -- on someone; the beacon is lit: its speed's share
 local rules = nil           -- the definition as it sees it (domain/attack.lua darkDef)
+local lead, leads = nil, false   -- the first of its pack, and whether it patrols
+local called, turn = false, false   -- told by its pack since the last step
+local ready = false              -- what it last said of being within reach
 
 local function enu(p) return V.toEnu({ p.x, p.y, p.z }, def) end
 local function engine(x) local p = V.toEngine(x, def) return util.vector3(p[1], p[2], p[3]) end
@@ -83,8 +90,8 @@ local function applyLevel(newLevel)
   health.current = health.base * fraction
 end
 
-local function report()
-  core.sendGlobalEvent('DatumCreatureMode', { id = patrolId, mode = st.mode, object = self.object,
+local function report(sighted)
+  core.sendGlobalEvent('DatumCreatureMode', { id = patrolId, mode = st.mode, object = self.object, sighted = sighted == true,
     node = st.mode == 'retreat' and st.retreat or nil, hidden = st.mode == 'retreat' and tostring(retreatHidden) or nil })
 end
 
@@ -190,12 +197,21 @@ local function onUpdate(dt)
       hidden[i] = not lineClear(eye, engine({ n[1], n[2], n[3] + 1 }))
     end
   end
+  local ahead = nil
+  if leads and lead and lead:isValid() and lead.count > 0 and not Actor.isDead(lead) then
+    ahead = { at = enu(lead.position), heading = math.deg(lead.rotation:getYaw()) }
+  end
   local before = st.mode
   local cmd = C.step(law, level, st, {
     X = X, heading = math.deg(self.rotation:getYaw()), player = Pl, clear = clear,
     protected = protected, hidden = hidden, hurt = hurt, noise = heard, target = target, busy = busy,
+    lead = ahead, called = called, turn = P.pack(def, patrolId) and turn,
   }, dt)
-  hurt, heard = false, nil
+  hurt, heard, called, turn = false, nil, false, false
+  if (cmd.ready == true) ~= ready then
+    ready = cmd.ready == true
+    core.sendGlobalEvent('DatumPackReady', { id = patrolId, ready = ready, object = self.object })
+  end
   if st.mode == 'retreat' and before ~= 'retreat' then retreatHidden = hidden and hidden[st.retreat] == true end
   if cmd.gone and not goneSent then
     goneSent = true
@@ -211,7 +227,7 @@ local function onUpdate(dt)
   if cmd.strike and player then strike(player) end
   cue(C.cue(def, patrolId, cmd, species), cmd.windup)
   if st.mode ~= before then
-    report()
+    report(cmd.sighted)
   end
 end
 
@@ -286,6 +302,9 @@ return {
       report()
     end,
     DatumNoise = function(e) heard = e.at end,
+    DatumPackLead = function(e) lead, leads = e.object, e.patrols == true end,
+    DatumPackCall = function() called = true end,
+    DatumPackTurn = function() turn = true end,
     -- C6.8: whom this creature of the attack goes for now (nil: the Surveyor),
     -- whether it is on someone, and how much the beacon's light slows it.
     DatumRaidTarget = function(e) target, busy, slowed = e.target, e.busy == true, e.slowed end,

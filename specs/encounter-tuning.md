@@ -28,7 +28,8 @@ Every creature in Relay Valley is a mutant ant (see [world and story](world-and-
 
 | Parameter | Easy | Medium | Hard | Survival |
 | --- | --- | --- | --- | --- |
-| Creatures (patrols) | 0 | 2 (C1, C2) | 4 (C1–C4) | 4 (C1–C4) |
+| Creatures, in [packs](bestiary.md#the-ant) (patrols) | 0 | 5: 3 (C1), 2 (C2) | 8: 3 (C1), 2 (C2), 1 (C3), 2 (C4) | 8, as Hard |
+| Between two blows of a pack | – | 1.0 s | 0.6 s | 0.6 s |
 | Health | – | 25 (1 pistol / 2 facão) | 50 (2 pistol / 4 facão) | 50 |
 | Damage per hit | – | 15 (7 hits incapacitate) | 20 (5 hits) | 20 |
 | Sight range | – | 25 m | 35 m | 35 m |

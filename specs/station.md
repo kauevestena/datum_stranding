@@ -104,8 +104,8 @@ The records give the evidence, and the player draws the conclusion (the owner's 
 | Level | Creatures | Pursuit | Hit | Snares |
 | --- | --- | --- | --- | --- |
 | Easy | none | — | — | none |
-| Medium | 2: a winged mutant (W71) below the windbreak, an ant (A71) on the crest by the station | ant 4.6 m/s, winged 4.0 m/s | ant 15, winged 25 | none |
-| Hard | 4: W71 and A71, a second winged mutant (W72) north of the gate, a second ant (A72) by the west road | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | none |
+| Medium | 4: a winged mutant (W71) below the windbreak, a [pack](bestiary.md#the-ant) of three ants (A71) on the crest by the station | ant 4.6 m/s, winged 4.0 m/s | ant 15, winged 25 | none |
+| Hard | 6: those of Medium, a second winged mutant (W72) north of the gate, an ant alone (A72) by the west road | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | none |
 | Survival | as Hard | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
 
 The levels' other values are the quarry's. W71 walks the field's side of the windbreak, passing 17 m from H02. A71 walks the crest between the mast and the cages, round B72. The creatures follow [the quarry's rules](quarry.md#crooked-winged-mutants).
@@ -148,7 +148,7 @@ Unless a row says otherwise, run its check on Medium.
 | MS04 · From the pillar | Choose B72: set up on the crest, 129 m beyond the bright ring. | H01, H03 and H05 GOOD; the fence worst H is 1.12 mm. |
 | MS05 · Unchosen mark | Read the debrief. | It names the other mark with its grades, as a choice and not a lost mark. |
 | MS06 · The records | Measure the fence corners. | At each, a record on the crest comes into sight: its HUD line once and its journal entry. Any complete survey shows all three; a restore or a load keeps them. |
-| MS07 · Creatures | On Medium, W71 walks below the windbreak and A71 the crest. | Both stay on the ground and out of the refuge, both walk while the Surveyor is at the gate, W71 rattles on sighting and in its wind-up, and both can be dodged. |
+| MS07 · Creatures | On Medium, W71 walks below the windbreak and A71's pack the crest. | All stay on the ground and out of the refuge, all walk while the Surveyor is at the gate, W71 rattles on sighting and in its wind-up, and both can be dodged. |
 | MS08 · Clues | Find K71 and K72. | Each is added to the journal; the report shows clues found out of two. |
 | MS09 · Basement | Close the debrief. | Its last line is the Surveyor's own; home in the basement the journal has the lore entry “The station's records”. |
 | MS10 · Spoilers | Nothing more than this mission's truth is told. | No mission 7 text names the Surveyor, or tells of White Dover attacks, outsiders, soldiers or raids, in either language. |

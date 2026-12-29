@@ -5,21 +5,24 @@
       "sightM": 25,
       "windupSeconds": 0.8,
       "recoverySeconds": 1.5,
-      "searchSeconds": 8
+      "searchSeconds": 8,
+      "packGapSeconds": 1.0
     },
     "hard": {
       "sunTolerance": "6",
       "sightM": 35,
       "windupSeconds": 0.6,
       "recoverySeconds": 1.2,
-      "searchSeconds": 12
+      "searchSeconds": 12,
+      "packGapSeconds": 0.6
     },
     "survival": {
       "sunTolerance": "6",
       "sightM": 35,
       "windupSeconds": 0.6,
       "recoverySeconds": 1.2,
-      "searchSeconds": 12
+      "searchSeconds": 12,
+      "packGapSeconds": 0.6
     }
   },
   "kinds": {

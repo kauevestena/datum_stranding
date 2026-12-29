@@ -167,6 +167,9 @@ local debriefSeen = false
 local modes = {}        -- patrol id -> mode, as the creatures report it
 local objects = {}      -- patrol id -> creature object
 local cues = {}         -- the threat cues, in order
+local blows = {}        -- the blows begun, { id, t }, in order
+local called = {}       -- C7.1c: the ones of a pack seen to give chase, by id
+local keptUp = false    -- health put back every frame, for the pack's fight
 local fails = {}
 local outsider = {}     -- C6.5: the outsider's events, counted by type
 local linesShown = {}   -- her lines the HUD has shown, by key
@@ -421,6 +424,16 @@ local function bagView(name, p)
     camera.setPitch(math.rad(26))
   end, function() shot(name) end)
   add(1.0, nil, function() camera.setMode(camera.MODE.ThirdPerson) end)
+end
+-- C7.1c: a camera of its own set down by an object, dM metres off on its left
+-- and ahead of it, hM up, looking at it.
+local function watchFrom(o, dM, hM)
+  local U = ENU.UNITS_PER_METRE
+  local yaw = o.rotation:getYaw() - math.rad(60)
+  camera.setMode(camera.MODE.Static)
+  camera.setStaticPosition(o.position + util.vector3(math.sin(yaw) * dM * U, math.cos(yaw) * dM * U, hM * U))
+  camera.setYaw(yaw + math.pi)
+  camera.setPitch(math.atan2(hM - 0.9, dM))
 end
 local HAS_BAGS = quarry.supplies and (not CANDIDATES or BASE == quarry.baseCandidates[1].id)
 local function supplySteps()
@@ -684,7 +697,7 @@ local windupSeen, frames = nil, 0   -- when its wind-up was seen; the frames sin
 local function lureSteps(id, dodge)
   local placed = nil
   -- One still backing off from the chase before heeds no lure.
-  if HARD then add(60.0, nil, nil, function() return modes[id] ~= 'retreat' end) end
+  add(60.0, nil, nil, function() return modes[id] ~= 'retreat' end)
   add(20.0, function()
     if dodge then dodgeFor, dodged, healthAtDodge, windupSeen = id, nil, health(), nil end
     core.sendGlobalEvent('DatumM1Lure', { id = id })
@@ -709,6 +722,9 @@ local function refugeSteps(id, at)
     check('lost-' .. id, m ~= 'pursue' and m ~= 'attack', 'mode=' .. tostring(m))
   end, function()
     poll('refuge')
+    for _, p in ipairs(quarry.layout.patrols) do
+      if p.pack == id and (modes[p.id] == 'pursue' or modes[p.id] == 'attack') then return false end
+    end
     local m = modes[id]
     return t - stepStart > 3 and m ~= nil and m ~= 'pursue' and m ~= 'attack'
   end)
@@ -720,6 +736,58 @@ local function medium(species)
   end
 end
 local WING, ANT = medium('winged-mutant'), medium('mutant-ant')
+-- C7.1c: the patrols that walk with this one, itself first.
+local function packOf(id)
+  local out = {}
+  for _, p in ipairs(quarry.layout.patrols) do
+    if p.id == id or p.pack == id then out[#out + 1] = p.id end
+  end
+  return out
+end
+local function hunting(m) return m == 'pursue' or m == 'attack' end
+
+-- BE14: after a lure of the pack's first ant, all of it comes; and for a
+-- while within its reach, health kept up, no two blows of it begin within the
+-- pack's wait of each other.
+local PACK_FIGHT_S = 9.0
+local function packSteps(first)
+  local pack, from, seen = packOf(first), 0, nil
+  if #pack < 2 then return end
+  add(6.0, nil, function()
+    local list = {}
+    for _, id in ipairs(pack) do list[#list + 1] = id .. ':' .. tostring(modes[id]) end
+    local all = true
+    for _, id in ipairs(pack) do all = all and called[id] == true end
+    check('pack-called-' .. first, all, table.concat(list, ','))
+  end, function()
+    local all = true
+    for _, id in ipairs(pack) do
+      if hunting(modes[id]) then called[id] = true end
+      all = all and called[id] == true
+    end
+    return all
+  end)
+  add(PACK_FIGHT_S, function() from = #blows + 1 end, function()
+    keptUp = false
+    local who, n, list, gap = {}, 0, {}, math.huge
+    for i = from, #blows do
+      if not who[blows[i].id] then who[blows[i].id] = true n = n + 1 end
+      if i > from then gap = math.min(gap, blows[i].t - blows[i - 1].t) end
+      list[#list + 1] = ('%s@%.2f'):format(blows[i].id, blows[i].t)
+    end
+    local want = Pe.stat(quarry, LEVEL, 'mutant-ant', 'packGapSeconds')
+    check('pack-turns-' .. first, n >= 2 and #blows - from >= 3 and gap >= want - 0.1,
+      ('gap=%.2f want=%.1f blows=%s'):format(gap, want, table.concat(list, ',')))
+  end, function()
+    keptUp = true
+    -- Seen from the side for a while, and back before the Surveyor leaves.
+    local s = t - stepStart
+    if s > 3 and not seen then seen = 'camera' watchFrom(self, 6.5, 2.4) end
+    if s > 4.5 and seen == 'camera' then seen = 'shot' shot('pack-' .. first:lower()) end
+    if s > 6.5 and seen == 'shot' then seen = 'done' camera.setMode(camera.MODE.ThirdPerson) end
+    return false
+  end)
+end
 
 local function creaturesSteps()
   startSteps()
@@ -745,8 +813,22 @@ local function creaturesSteps()
       ('lo=%s hi=%s walked=%s'):format(tostring(w and w.lo), tostring(w and w.hi), tostring(w and w.walked)))
     check('ground-' .. ANT, a and a.hi and g.ant(a) and a.walked > 10,
       ('lo=%s hi=%s walked=%s'):format(tostring(a and a.lo), tostring(a and a.hi), tostring(a and a.walked)))
+    -- BE14: the pack kept together on its patrol.
+    for _, id in ipairs(packOf(ANT)) do
+      if id ~= ANT then
+        local m = creature(id)
+        check('pack-together-' .. id, m and m.apart and m.apart < 7 and m.walked > 10,
+          ('apart=%s walked=%s'):format(tostring(m and m.apart), tostring(m and m.walked)))
+      end
+    end
     shot('patrols')
   end)
+  -- The pack on its patrol, seen from its side.
+  add(1.5, function()
+    local o = objects[ANT]
+    if o and o:isValid() then watchFrom(o, 7, 2.4) end
+  end, function() shot('pack-patrol') end)
+  add(1.0, nil, function() camera.setMode(camera.MODE.ThirdPerson) end)
   -- QU06, RF07: the winged mutant rattles on sighting, rattles in its
   -- wind-up, the blow dodged.
   lureSteps(WING, true)
@@ -775,6 +857,7 @@ local function creaturesSteps()
   refugeSteps(WING)
   -- QU07, RF07: the ant as Relay Valley's ants, with no cue.
   lureSteps(ANT)
+  packSteps(ANT)
   refugeSteps(ANT, WATCH[MISSION])
   add(1.0, function() ask('end') end, function()
     local r = report or {}
@@ -816,10 +899,12 @@ local function hardCreatureSteps()
         ('species=%s record=%s health=%s'):format(tostring(c and c.species), tostring(c and c.record), tostring(c and c.health)))
     end
   end)
-  for i, p in ipairs(quarry.layout.patrols) do
+  -- The blow to dodge is the first winged mutant's, which comes alone (one of
+  -- a pack is not all there is to dodge); a pack comes with its first ant.
+  for _, p in ipairs(quarry.layout.patrols) do if not p.pack then
     add(0.2, restHealth)
-    lureSteps(p.id, i == 1)
-    if i == 1 then
+    lureSteps(p.id, p.id == WING)
+    if p.id == WING then
       add(60.0, nil, function()
         check('dodged', dodged ~= nil and health() == healthAtDodge,
           ('dodged=%s health=%s/%s'):format(tostring(dodged), tostring(health()), tostring(healthAtDodge)))
@@ -830,8 +915,9 @@ local function hardCreatureSteps()
     end
     local e, n = 0, 0
     for _, q in ipairs(p.nodesM) do e, n = e + q[1] / #p.nodesM, n + q[2] / #p.nodesM end
+    if p.id ~= WING then packSteps(p.id) end
     refugeSteps(p.id, retreatFrom({ e, n }))
-  end
+  end end
   add(1.0, function() ask('hard-end') end, function()
     for _, p in ipairs(quarry.layout.patrols) do
       local c = creature(p.id)
@@ -1025,6 +1111,10 @@ local function onUpdate(dt)
     return
   end
   if surveying or snared and snared.health then restHealth() end
+  if keptUp then
+    local h = types.Actor.stats.dynamic.health(self)
+    h.current = h.base
+  end
   if snared and not snared.health and t - snared.t > 0.1 then snared.health = health() end
   frames = frames + 1
   watchDodge()
@@ -1082,7 +1172,10 @@ return {
       log('dodged %s %.2f m in %.2f s and %d frames, health=%s', e.direction, (self.position - e.from):length() / ENU.UNITS_PER_METRE,
         e.seconds, frames, tostring(health()))
     end,
-    DatumM1Mode = function(e) modes[e.id], objects[e.id] = e.mode, e.object end,
+    DatumM1Mode = function(e)
+      modes[e.id], objects[e.id] = e.mode, e.object
+      if e.mode == 'attack' then blows[#blows + 1] = { id = e.id, t = t } end
+    end,
     DatumHudHunch = function(e)
       for _, f in ipairs(e.fired or {}) do hunches[f.id] = f.s end
     end,

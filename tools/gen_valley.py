@@ -771,25 +771,26 @@ def verify(fx, addon, pads=None, origin=ORIGIN):
     return len(points), max(errors), [name for err, name in errors if err > TOLERANCE_M]
 
 
+def mission(path):
+    """A mission's fixture as the ground needs it. The creatures that follow
+    another in a pack (`pack`, specs/bestiary.md) walk by their first one, whose
+    loop shapes the ground, so theirs are left out."""
+    with open(path, encoding="utf-8") as f:
+        fx = json.load(f)
+    fx["layout"]["patrols"] = [p for p in fx["layout"]["patrols"] if "pack" not in p]
+    return fx
+
+
 def outputs(fx):
-    with open(gen_home.FIXTURE, encoding="utf-8") as f:
-        home = gen_home.Home(json.load(f), UNITS_PER_METRE, HOME_ORIGIN)
-    with open(gen_quarry.FIXTURE, encoding="utf-8") as f:
-        quarry = gen_quarry.Quarry(json.load(f), UNITS_PER_METRE, QUARRY_ORIGIN)
-    with open(gen_flats.FIXTURE, encoding="utf-8") as f:
-        flats = gen_flats.Flats(json.load(f), UNITS_PER_METRE, FLATS_ORIGIN)
-    with open(gen_watchpost.FIXTURE, encoding="utf-8") as f:
-        watchpost = gen_watchpost.Watchpost(json.load(f), UNITS_PER_METRE, WATCHPOST_ORIGIN)
-    with open(gen_orchard.FIXTURE, encoding="utf-8") as f:
-        orchard = gen_orchard.Orchard(json.load(f), UNITS_PER_METRE, ORCHARD_ORIGIN)
-    with open(gen_station.FIXTURE, encoding="utf-8") as f:
-        station = gen_station.Station(json.load(f), UNITS_PER_METRE, STATION_ORIGIN)
-    with open(gen_boundary.FIXTURE, encoding="utf-8") as f:
-        boundary = gen_boundary.Boundary(json.load(f), UNITS_PER_METRE, BOUNDARY_ORIGIN)
-    with open(gen_breach.FIXTURE, encoding="utf-8") as f:
-        breach = gen_breach.Breach(json.load(f), UNITS_PER_METRE, BREACH_ORIGIN)
-    with open(gen_divide.FIXTURE, encoding="utf-8") as f:
-        divide = gen_divide.Divide(json.load(f), UNITS_PER_METRE, DIVIDE_ORIGIN)
+    home = gen_home.Home(mission(gen_home.FIXTURE), UNITS_PER_METRE, HOME_ORIGIN)
+    quarry = gen_quarry.Quarry(mission(gen_quarry.FIXTURE), UNITS_PER_METRE, QUARRY_ORIGIN)
+    flats = gen_flats.Flats(mission(gen_flats.FIXTURE), UNITS_PER_METRE, FLATS_ORIGIN)
+    watchpost = gen_watchpost.Watchpost(mission(gen_watchpost.FIXTURE), UNITS_PER_METRE, WATCHPOST_ORIGIN)
+    orchard = gen_orchard.Orchard(mission(gen_orchard.FIXTURE), UNITS_PER_METRE, ORCHARD_ORIGIN)
+    station = gen_station.Station(mission(gen_station.FIXTURE), UNITS_PER_METRE, STATION_ORIGIN)
+    boundary = gen_boundary.Boundary(mission(gen_boundary.FIXTURE), UNITS_PER_METRE, BOUNDARY_ORIGIN)
+    breach = gen_breach.Breach(mission(gen_breach.FIXTURE), UNITS_PER_METRE, BREACH_ORIGIN)
+    divide = gen_divide.Divide(mission(gen_divide.FIXTURE), UNITS_PER_METRE, DIVIDE_ORIGIN)
     addon, con, heights = build_addon(fx, home, quarry, flats, watchpost, orchard, station, boundary, breach, divide)
     files = {ADDON: addon}
     for name in TEXTURES:
@@ -944,9 +945,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--check", action="store_true", help="fail if the committed output differs")
     args = ap.parse_args()
-    with open(FIXTURE, encoding="utf-8") as f:
-        fx = json.load(f)
-    files, text = outputs(fx)
+    files, text = outputs(mission(FIXTURE))
     print(text)
     if args.check:
         stale = [os.path.relpath(p, ROOT) for p, d in files.items() if not same(p, d)]

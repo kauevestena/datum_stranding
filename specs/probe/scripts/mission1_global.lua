@@ -30,12 +30,12 @@ local function player() return world.players[1] end
 local modes = {}
 local HUNTING = { pursue = true, attack = true }
 local cues = {}
-local track = { samples = 0, bright = 0, maxSun = nil, minBaseM = nil, def = nil, heights = {}, refugeM = nil }
+local track = { samples = 0, bright = 0, maxSun = nil, minBaseM = nil, def = nil, heights = {}, apart = {}, refugeM = nil }
 local function trackAnts()
   if not (I.DatumEncounter and I.DatumMission) then return end
   local def = I.DatumMission.definition()
   if track.def ~= def.missionId then
-    track = { samples = 0, bright = 0, maxSun = nil, minBaseM = nil, def = def.missionId, heights = {}, refugeM = nil }
+    track = { samples = 0, bright = 0, maxSun = nil, minBaseM = nil, def = def.missionId, heights = {}, apart = {}, refugeM = nil }
   end
   -- Only the ants of the mission running: at the switch from the new game's
   -- Relay Valley, its ants are still out for a moment.
@@ -67,6 +67,13 @@ local function trackAnts()
         h.preyLo, h.preyHi = math.min(h.preyLo or S[3], S[3]), math.max(h.preyHi or S[3], S[3])
       end
       track.heights[id] = h
+      -- C7.1c: how far one of a pack goes from its first one while both patrol.
+      local first, order = P.pack(def, id)
+      local lead = first and order > 0 and I.DatumEncounter.ants()[first]
+      if lead and lead:isValid() and (modes[id] or 'patrol') == 'patrol' and (modes[first] or 'patrol') == 'patrol' then
+        local L = V.toEnu({ lead.position.x, lead.position.y, lead.position.z }, def)
+        track.apart[id] = math.max(track.apart[id] or 0, math.sqrt((X[1] - L[1]) ^ 2 + (X[2] - L[2]) ^ 2))
+      end
       local r = math.sqrt((X[1] - def.clearing.centerM[1]) ^ 2 + (X[2] - def.clearing.centerM[2]) ^ 2)
       if not track.refugeM or r < track.refugeM then track.refugeM = r end
       -- C3.4b: the nearest any came to a story's body.
@@ -90,7 +97,8 @@ local function antView(def)
                         species = P.species(def, id), record = ant.recordId,
                         canFly = rec and rec.canFly, canWalk = rec and rec.canWalk,
                         health = types.Actor.stats.dynamic.health(ant).base,
-                        lo = h and h.lo, hi = h and h.hi, preyLo = h and h.preyLo, preyHi = h and h.preyHi, walked = h and h.walked }
+                        lo = h and h.lo, hi = h and h.hi, preyLo = h and h.preyLo, preyHi = h and h.preyHi, walked = h and h.walked,
+                        apart = track.apart[id] }
     end
   end
   table.sort(out, function(a, b) return a.id < b.id end)

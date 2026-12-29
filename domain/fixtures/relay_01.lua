@@ -75,15 +75,15 @@ return {
         ["traps"] = 0,
       },
       ["hard"] = {
-        ["creatures"] = 4,
+        ["creatures"] = 8,
         ["traps"] = 0,
       },
       ["medium"] = {
-        ["creatures"] = 2,
+        ["creatures"] = 5,
         ["traps"] = 0,
       },
       ["survival"] = {
-        ["creatures"] = 4,
+        ["creatures"] = 8,
         ["traps"] = 4,
       },
     },
@@ -230,9 +230,24 @@ return {
         ["minDifficulty"] = "medium",
         ["nodesM"] = {{70, 100, 2}, {100, 128, 4}, {130, 118, 8}, {104, 92, 5}},
       }, {
+        ["id"] = "C1b",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{67.8, 102, 2}, {97.8, 130, 4}, {127.8, 120, 8}, {101.8, 94, 5}},
+        ["pack"] = "C1",
+      }, {
+        ["id"] = "C1c",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{72, 102.3, 2}, {102, 130.3, 4}, {132, 120.3, 8}, {106, 94.3, 5}},
+        ["pack"] = "C1",
+      }, {
         ["id"] = "C2",
         ["minDifficulty"] = "medium",
         ["nodesM"] = {{140, 130, 10}, {165, 125, 12}, {160, 100, 10}, {135, 105, 8}},
+      }, {
+        ["id"] = "C2b",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{142.2, 128, 10}, {167.2, 123, 12}, {162.2, 98, 10}, {137.2, 103, 8}},
+        ["pack"] = "C2",
       }, {
         ["id"] = "C3",
         ["minDifficulty"] = "hard",
@@ -241,6 +256,11 @@ return {
         ["id"] = "C4",
         ["minDifficulty"] = "hard",
         ["nodesM"] = {{180, 150, 13}, {210, 160, 13}, {195, 130, 12}},
+      }, {
+        ["id"] = "C4b",
+        ["minDifficulty"] = "hard",
+        ["nodesM"] = {{177.8, 148, 13}, {207.8, 158, 13}, {192.8, 128, 12}},
+        ["pack"] = "C4",
       }},
     ["pumpHouse"] = {
       ["centerM"] = {118, 95, 8},

@@ -48,15 +48,15 @@ return {
         ["traps"] = 0,
       },
       ["hard"] = {
-        ["creatures"] = 4,
+        ["creatures"] = 6,
         ["traps"] = 0,
       },
       ["medium"] = {
-        ["creatures"] = 2,
+        ["creatures"] = 4,
         ["traps"] = 0,
       },
       ["survival"] = {
-        ["creatures"] = 4,
+        ["creatures"] = 6,
         ["traps"] = 4,
       },
     },
@@ -143,6 +143,18 @@ return {
         ["id"] = "A51",
         ["minDifficulty"] = "medium",
         ["nodesM"] = {{-90, 60, 2}, {-50, 80, 2}, {-40, 45, 2}, {-100, 20, 2}},
+        ["species"] = "mutant-ant",
+      }, {
+        ["id"] = "A51b",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{-92.2, 58, 2}, {-52.2, 78, 2}, {-42.2, 43, 2}, {-102.2, 18, 2}},
+        ["pack"] = "A51",
+        ["species"] = "mutant-ant",
+      }, {
+        ["id"] = "A51c",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{-88, 57.7, 2}, {-48, 77.7, 2}, {-38, 42.7, 2}, {-98, 17.7, 2}},
+        ["pack"] = "A51",
         ["species"] = "mutant-ant",
       }, {
         ["id"] = "W51",

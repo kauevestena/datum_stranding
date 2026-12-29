@@ -51,8 +51,8 @@ Two reed beds, BR41 and BR42, stand on the causeway between B42 and B43 (`layout
 | Level | Creatures | Pursuit | Hit | Snares |
 | --- | --- | --- | --- | --- |
 | Easy | none | — | — | none |
-| Medium | 2: a winged mutant (W1) along the willow ditch, an ant (A1) in the reeds east of the causeway | ant 4.6 m/s, winged 4.0 m/s | ant 15, winged 25 | none |
-| Hard | 4: W1 and A1, a second winged mutant (W2) on the east bank, a second ant (A2) on the west levee | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | none |
+| Medium | 4: a winged mutant (W1) along the willow ditch, a [pack](bestiary.md#the-ant) of three ants (A1) in the reeds east of the causeway | ant 4.6 m/s, winged 4.0 m/s | ant 15, winged 25 | none |
+| Hard | 6: those of Medium, a second winged mutant (W2) on the east bank, an ant alone (A2) on the west levee | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | none |
 | Survival | as Hard | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
 
 The levels' other values are the quarry's. W1's walk passes within 25 m of B43, M03 and M04. A1 walks the reeds between the causeway and the east bank, by the duster wreck. On the ground the creatures follow [the quarry's rules](quarry.md#crooked-winged-mutants): groundbound, never into the refuge or past the bright ring, the rattle as the winged mutants' cue.
@@ -95,7 +95,7 @@ Unless a row says otherwise, run its check on Medium.
 | RF04 · From the pump house | Choose B42: set up 35 m beyond the bright ring. | M01, M02 and M05 GOOD; the fence worst H is 1.32 mm. |
 | RF05 · From the causeway | Choose B43: cut through the reed beds, set up on the causeway. | All but M02 GOOD; the fence worst H is 1.18 mm. BR41 and BR42 block the causeway until cut. |
 | RF06 · Unchosen mark | Read the debrief. | It names B43 after B41 or B42, and B42 after B43, with its grades, as a choice and not a lost mark. |
-| RF07 · Creatures | On Medium, W1 walks the willow ditch and A1 the reeds. | Both stay on the ground and out of the refuge, W1 rattles on sighting and in its wind-up, and both can be dodged. |
+| RF07 · Creatures | On Medium, W1 walks the willow ditch and A1's pack the reeds. | All stay on the ground and out of the refuge, W1 rattles on sighting and in its wind-up, and both can be dodged. |
 | RF08 · Clues | Find K41 to K43. | Each is added to the journal; the report shows clues found out of three. |
 | RF09 · Spoilers | Nothing early is told. | No mission 4 text names the Surveyor or Kauê, or explains the Waking or why sunlight works, in either language. |
 

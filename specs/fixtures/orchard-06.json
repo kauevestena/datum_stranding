@@ -328,6 +328,7 @@
           ]
         ]
       },
+      {"id": "A61b", "pack": "A61", "minDifficulty": "medium", "species": "mutant-ant", "nodesM": [[172.8, 93, 3.5], [187.8, 8, 3], [162.8, -57, 3], [175.8, 38, 3]]},
       {
         "id": "W62",
         "minDifficulty": "hard",
@@ -630,15 +631,15 @@
         "teachingPrompts": true
       },
       "medium": {
-        "creatures": 2,
+        "creatures": 3,
         "traps": 0
       },
       "hard": {
-        "creatures": 4,
+        "creatures": 5,
         "traps": 0
       },
       "survival": {
-        "creatures": 4,
+        "creatures": 5,
         "traps": 4
       }
     },

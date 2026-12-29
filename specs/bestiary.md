@@ -45,6 +45,13 @@ The kinds that are built, in missions 2 to 8 (`specs/fixtures/bestiary.json`). W
 
 The fast one. Alone it is weak: a bullet, or two strikes. It comes in packs of two to four that hear the same noise and arrive together. On Hard and Survival it still sets the snares.
 
+**A pack** (working values, for the first playtests):
+
+- It walks one patrol in formation, about 3 m between one ant and the next, so from afar it reads as one thing to watch and not as three.
+- One that sees the Surveyor brings the others within 15 m: they run to where it saw them. Nothing else changes: each is lost, hidden from and outrun as a single ant is.
+- They do not strike at once. After one begins its blow, the next waits 1.0 s on Medium and 0.6 s on Hard and Survival, so each blow can be seen and dodged.
+- After a chase they gather again on their patrol. Without its first ant the pack goes on.
+
 ### The cockroach
 
 As tall as a doorway, about 2.4 m, and wide, hunched under a shell grown too thick, dragging its legs. It walks a little faster than the Surveyor's walk and never loses interest. It can always be outrun, and a mark cannot be read with it close behind: it has to be led away. It is the first of the elite creatures: it endures very strong sun (tolerance 6K), and only a full refuge or a Carbolife fence stops it. Never more than one in a mission, from mission 5 on, and one or two late in mission 9's attack.
@@ -110,6 +117,18 @@ Medium, with the bullets for about half of them.
 - **The totals and the bullets** are the owner's (29 December 2026). The cricket and the fly came after them, and each takes the place of an ant, which costs the same bullet: a working choice, as are the places of the harmless ones.
 - **To find.** The other bullets lie where it is worth a risk, in [the bags](#the-bags).
 - **Hard and Survival** have about half as many again, tougher, as now. The cricket, the fly and the butterfly still take one blow. Each mission has at most one cockroach on every level.
+- **As built so far** (C7.1c), with the ants and the wasps only. The orchard's and the station's wasps are not in the table above: they stay until the bees and the termites take their places.
+
+| Mission | Medium | Hard and Survival |
+| --- | --- | --- |
+| 2 · Relay Valley | 5: packs of 3 and 2 ants | 8: packs of 3, 2 and 2, and 1 alone |
+| 3 · The old quarry | 5: a pack of 3 ants, 2 wasps | 8: 2 packs of 3 ants, 2 wasps |
+| 4 · The reed flats | 4: a pack of 3 ants, 1 wasp | 6: a pack of 3 ants and 1 alone, 2 wasps |
+| 5 · The silent watchpost | 4: a pack of 3 ants, 1 wasp | 6: a pack of 3 ants and 1 alone, 2 wasps |
+| 6 · The far orchard | 3: a pack of 2 ants, 1 wasp | 5: a pack of 2 ants and 1 alone, 2 wasps |
+| 7 · The monitor station | 4: a pack of 3 ants, 1 wasp | 6: a pack of 3 ants and 1 alone, 2 wasps |
+| 8 · The old boundary | 4: a pack of 2 ants, 2 wasps | 6: 2 packs of 2 ants, 2 wasps |
+
 - **Easy** has nothing that hunts, except in mission 9, as now. The butterfly and the mantis can be there: they cannot harm.
 - **The frame rate.** More creatures cost more. The largest numbers wait for the measurement on the reference machine ([N03](acceptance.md)).
 
@@ -169,10 +188,12 @@ It needs two things that the game does not have: **crouching**, and **hiding** i
 | BE11 | The Rhinoceros Bug takes no harm, loses a Surveyor hidden out of its sight, and the side mission can be finished without being caught, on every level. |
 | BE12 | The no-kill, no-shot way through every mission still passes on every level. |
 | BE13 | Each bag gives its two bullets once. A restore puts back both the bullets and the bag as the checkpoint had them, and so does a save. |
+| BE14 | A pack keeps together on its patrol, comes together when one of it sees the Surveyor, and no two of it begin a blow within the pack's wait of each other. |
 
 ## Implementation notes
 
 - `specs/fixtures/bestiary.json` gives each kind its health, speeds, senses and blow, and each patrol names its kind (`species`). `P.stat` (`domain/perils.lua`) reads one number: the mission's own if its level has one, else the kind's, else what the level's kinds share.
+- A pack is written as patrols: the first ant's, and for each other ant one with `pack` naming the first and the same loop moved a few metres (`layout.patrols`). In the domain an ant of a pack keeps its place by the first one (`domain/creature.lua`); in the engine `scripts/datum/encounter.lua` tells each who that is, passes on the call, and gives those within reach their turns to strike, the one that has waited longest first (`C.packTurn`). The ground is shaped by the first ant's loop alone, so a pack can grow or shrink without a new valley.
 - `supplies` in a mission's fixture lists its bags (`domain/supply.lua`), `encounter.pistol.rounds` what the pack starts with. The bags are placed when a mission is loaded (`scripts/datum/supply.lua`), so they need nothing in the generated ground.
 - A creature's leap is new to the game. The first step is a trial in the engine, built as the Surveyor's dodge is.
 - The mantis is not left to the engine's aim: a bullet or a strike on it is refused, as Kauê's shield refuses one.

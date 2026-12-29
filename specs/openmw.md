@@ -1741,6 +1741,10 @@ Captures: `specs/evidence/c6/twilight.jpg`.
 
 - **C7.1a, the numbers.** Each kind's own are in `specs/fixtures/bestiary.json`, read through `P.stat` in `domain/perils.lua`. The ant is fast and weak, the wasp as it was.
 - **C7.1b, the bullets.** Four in the pack, and the rest in [bags](bestiary.md#the-bags). `domain/supply.lua` has the rules, `scripts/datum/supply.lua` places the bags when a mission is loaded and swaps each for its open model once searched, `tools/gen_props.py` makes both models.
+- **C7.1c, how many.** The [packs](bestiary.md#the-ant) of ants and the numbers in missions 2 to 8, with the kinds built so far.
+  - A follower is a patrol with `pack`: the first ant's loop, moved about 3 m. `domain/creature.lua` keeps it at its place by the first one, and `scripts/datum/encounter.lua` passes on who patrols and who has seen the Surveyor.
+  - **Turns to strike.** At first each ant only waited a while after another's blow. Two that waited together then struck together. Now the encounter gives the turns, to the one that has been within reach the longest.
+  - **Where a pack walks** decides whether the Surveyor can still pass. With its followers south of it, C1's pack in Relay Valley closed the way home on Medium; north of it, every part of the survey has its way again. The route search in the tests found it, before any run in the engine.
 - **A probe that measured wrong.** The regular probe's walk was read as 1.54 to 1.65 m/s and failed now and then. In OpenMW a position that a script reads belongs to the frame before, so with uneven frames the last frame's time was counted against the wrong distance. `specs/probe/scripts/probe.lua` now gives each position the clock it belongs to, and reads 1.598 m/s for a walk of 1.6. The tolerance is the same 3%.
 
 | Check | How |
@@ -1748,7 +1752,10 @@ Captures: `specs/evidence/c6/twilight.jpg`.
 | BE01, the bullets | `tests/supply_spec.lua`: every mission's pack and bags against the bestiary's table. |
 | BE02, and BE03 for the two kinds built | `tests/bestiary_spec.lua`; in the engine the regular probe (one bullet ends an ant on Medium), `--mission1 --level medium`, `--quarry B31` on Medium and Survival. |
 | BE13 | `tests/supply_spec.lua`: once each, a restore, a save, a save from before. In the engine, in every mission from 3 to 8 (`bag-…`, `bag-line-…`, `bag-empty-…`, `bags-restored`): on Easy from its first mark, and in mission 5 on Medium. |
-| F07 | `--route` on Medium, Hard and Survival with the ant's new numbers. |
+| BE01, the creatures | `tests/pack_spec.lua`: every mission's packs and lone creatures, on every level. |
+| BE12 | `tests/hard_routes_spec.lua`: a way without being noticed through missions 3 to 8 on Medium too, a pack walking together; `tests/route_spec.lua`: Relay Valley's on Medium. |
+| BE14 | `tests/pack_spec.lua`; in the engine `--quarry B31` and each later mission on Medium, Hard and Survival (`pack-together-…`, `pack-called-…`, `pack-turns-…`). |
+| F07 | `--route` on Medium, Hard and Survival. |
 
 Captures: `specs/evidence/c7/bags.jpg`.
 

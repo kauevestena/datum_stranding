@@ -329,6 +329,8 @@
           ]
         ]
       },
+      {"id": "A71b", "pack": "A71", "minDifficulty": "medium", "species": "mutant-ant", "nodesM": [[157.8, 73, 14], [163.8, 46, 14], [163.8, -42, 14], [147.8, -74, 14]]},
+      {"id": "A71c", "pack": "A71", "minDifficulty": "medium", "species": "mutant-ant", "nodesM": [[162, 72.7, 14], [168, 45.7, 14], [168, -42.3, 14], [152, -74.3, 14]]},
       {
         "id": "W72",
         "minDifficulty": "hard",
@@ -586,15 +588,15 @@
         "teachingPrompts": true
       },
       "medium": {
-        "creatures": 2,
+        "creatures": 4,
         "traps": 0
       },
       "hard": {
-        "creatures": 4,
+        "creatures": 6,
         "traps": 0
       },
       "survival": {
-        "creatures": 4,
+        "creatures": 6,
         "traps": 4
       }
     },

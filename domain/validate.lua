@@ -12,7 +12,8 @@ local V = {}
 V.SPECIES = {}
 for name in pairs(Bestiary.kinds) do V.SPECIES[name] = true end
 -- What a creature needs to be met, at each level that has any.
-V.CREATURE_STATS = { "creatureHealth", "hitDamage", "pursueMps", "sightM", "windupSeconds", "recoverySeconds", "searchSeconds" }
+V.CREATURE_STATS = { "creatureHealth", "hitDamage", "pursueMps", "sightM", "windupSeconds", "recoverySeconds", "searchSeconds",
+  "packGapSeconds" }
 -- The truths a truth mission may show (specs/world-and-story.md#campaign).
 V.TRUTHS = { outsiders = true, waking = true, contradictions = true }
 
@@ -214,6 +215,27 @@ function V.validate(def)
     for j, n in ipairs(patrol.nodesM) do outsideRing("layout.patrols." .. patrol.id .. ".nodesM[" .. j .. "]", n) end
     need(patrol.species == nil or V.SPECIES[patrol.species],
          "layout.patrols." .. tostring(patrol.id) .. ".species: unknown species " .. tostring(patrol.species))
+  end
+  -- A pack (specs/bestiary.md#the-ant): written after its first ant, of its
+  -- kind and levels, on the same loop moved two to five metres.
+  local earlier = {}
+  for _, patrol in ipairs(def.layout.patrols) do
+    if patrol.pack ~= nil then
+      local f, first = "layout.patrols." .. tostring(patrol.id) .. ".pack", earlier[patrol.pack]
+      need(first ~= nil and first.pack == nil, f .. ": no such patrol before it, or one of a pack itself: " .. tostring(patrol.pack))
+      if first then
+        need(first.species == patrol.species and first.minDifficulty == patrol.minDifficulty, f .. ": not of the first one's species and level")
+        local dx, dy = patrol.nodesM[1][1] - first.nodesM[1][1], patrol.nodesM[1][2] - first.nodesM[1][2]
+        local same = #patrol.nodesM == #first.nodesM
+        for j, n in ipairs(patrol.nodesM) do
+          local m = first.nodesM[j]
+          same = same and m ~= nil and math.abs(n[1] - m[1] - dx) < 1e-6 and math.abs(n[2] - m[2] - dy) < 1e-6
+        end
+        local d = math.sqrt(dx * dx + dy * dy)
+        need(same and d >= 2 and d <= 5, f .. ": expected the first one's loop, moved 2 to 5 m")
+      end
+    end
+    earlier[patrol.id] = patrol
   end
   -- Every creature of a level has its numbers there, and none is as fast as
   -- the Surveyor's run (specs/bestiary.md, BE02).

@@ -78,14 +78,13 @@ describe("route", function()
 
   it("leaves out an absent ant (phase false) and counts the others", function()
     local ctx = R.context(def, "hard")
-    local C4 = ctx.ants[4]
-    assert.are.equal("C4", C4.id)
+    local phases, C4 = {}, nil
+    for i, a in ipairs(ctx.ants) do phases[i] = 0 if a.id == "C4" then C4 = a end end
     local at = R.onLoop(C4.nodes, 0)
-    local phases = { 0, 0, 0, 0 }
     -- Standing on C4's loop where it stands, running: heard.
     assert.is_true(R.noticed(ctx, at, "run", phases, 0))
-    -- C4 absent (its cell not loaded): nothing there notices.
-    phases[4] = false
+    -- C4 and its follower absent (their cell not loaded): nothing there notices.
+    for i, a in ipairs(ctx.ants) do if a.id == "C4" or a.id == "C4b" then phases[i] = false end end
     assert.is_false(R.noticed(ctx, at, "run", phases, 0))
     -- C1 on its loop still does.
     assert.is_true(R.noticed(ctx, R.onLoop(ctx.ants[1].nodes, 0), "run", phases, 0))
@@ -506,7 +505,7 @@ describe("route", function()
 
     it("times P04 from inside the pump house on Medium, unnoticed", function()
       local dist = R.distances(G, G.at.beside)
-      local phases = { 0, 0 }
+      local phases = { 0, 0, 0, 0, 0 }
       local acts = R.search(G, ctx, G.at.inside, phases, R.markStages(G, hides, dist, "P04"), { horizon = 120 })
       assert.is_not_nil(acts)
       assert.is_true(hides[acts[#acts].to])
@@ -515,7 +514,7 @@ describe("route", function()
 
     it("keeps a plan that is still safe from where the ants are, and drops one that is not", function()
       local dist = R.distances(G, G.at.beside)
-      local phases = { 0, 0 }
+      local phases = { 0, 0, 0, 0, 0 }
       local acts = R.search(G, ctx, G.at.inside, phases, R.markStages(G, hides, dist, "P04"), { horizon = 120 })
       assert.is_not_nil(acts)
       -- As searched: safe from its start, and from any moment on.
@@ -538,8 +537,10 @@ describe("route", function()
     -- unnoticed by the ants without margins.
     it("completes the survey on Medium without being noticed", function()
       for _, start in ipairs({ { 0.1, 0.6 }, { 0.7, 0.2 } }) do
+        -- C1's pack at one of the two moments, C2's at the other.
         local phases = {}
-        for i, a in ipairs(ctx.ants) do phases[i] = a.loop * start[i] end
+        for i, a in ipairs(ctx.ants) do phases[i] = a.loop * start[(a.first or i) == 1 and 1 or 2] end
+        phases = R.together(ctx, phases)
         local r = R.tour(def, "medium", phases, { graph = G, ctx = ctx, hides = hides })
         assert.is_true(r.ok, "stopped at " .. tostring(r.at))
         assert.is_true(r.seconds < 600, ("%.0f s"):format(r.seconds))

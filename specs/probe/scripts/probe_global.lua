@@ -215,6 +215,14 @@ local function encReport(e)
     print(('DATUM_ENC population level=%s ok=%s ids=%s health=%s'):format(E.level(), tostring(ok),
       table.concat(all, ','), table.concat(health, ',')))
   elseif e.cmd == 'place' then
+    -- C7.1c: these scenes are one ant's. The rest of its pack waits far off,
+    -- in cells the engine does not move.
+    local first, away = Pe.pack(def, e.id), enu(player)[1] > 40 and { -105, -46, 3 } or { 205, 165, 13 }
+    for id, ant in pairs(E.ants()) do
+      if first and id ~= e.id and Pe.pack(def, id) == first and distH(enu(ant), away) > 20 then
+        E.place(id, away, { 0, 0, 0 }, 1)
+      end
+    end
     E.place(e.id, e.at, e.towards, e.node)
     watch = { id = e.id, track = {}, since = {}, t0 = clock }
   elseif e.cmd == 'hit' then

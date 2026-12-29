@@ -173,9 +173,9 @@ describe("perils", function()
       for _, level in ipairs(P.LEVELS) do
         assert.are.equal(def.encounter.difficulties[level].creatures, #P.population(def, level), level)
       end
-      assert.are.same({ remove = {}, add = { "C3", "C4" } }, P.populationChange(def, "medium", "hard"))
-      assert.are.same({ remove = { "C4", "C3" }, add = {} }, P.populationChange(def, "survival", "medium"))
-      assert.are.same({ remove = { "C4", "C3", "C2", "C1" }, add = {} }, P.populationChange(def, "hard", "easy"))
+      assert.are.same({ remove = {}, add = { "C3", "C4", "C4b" } }, P.populationChange(def, "medium", "hard"))
+      assert.are.same({ remove = { "C4b", "C4", "C3" }, add = {} }, P.populationChange(def, "survival", "medium"))
+      assert.are.same({ remove = { "C4b", "C4", "C3", "C2b", "C2", "C1c", "C1b", "C1" }, add = {} }, P.populationChange(def, "hard", "easy"))
     end)
 
     it("spawns an added creature at the first node far enough and out of sight", function()

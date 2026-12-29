@@ -91,8 +91,10 @@ function V.anchors(def)
   if lay.pumpHouse then add('pumpHouse', lay.pumpHouse.centerM) end
   for _, b in ipairs(lay.brushPatches) do add(b.id, b.centerM) end
   for _, t in ipairs(lay.trapSites) do add(t.id, t.centerM) end
+  -- The followers of a pack walk by their first creature: its loop alone is
+  -- the ground's (tools/gen_valley.py mission()).
   for _, p in ipairs(lay.patrols) do
-    for k, n in ipairs(p.nodesM) do add(p.id .. '.' .. k, n) end
+    for k, n in ipairs(p.pack and {} or p.nodesM) do add(p.id .. '.' .. k, n) end
   end
   for k, n in ipairs(lay.spawnNodesM) do add('spawnNode' .. k, n) end
   for k, n in ipairs(lay.retreatNodesM) do add('retreat' .. k, n) end

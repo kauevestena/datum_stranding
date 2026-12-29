@@ -45,8 +45,8 @@ Content validation (`domain/validate.lua`) requires unique candidate ids that ar
 | Level | Creatures | Pursuit | Hit | Snares |
 | --- | --- | --- | --- | --- |
 | Easy | none | — | — | none |
-| Medium | 2: a winged mutant (R1) over the terraces and the rim, an ant (F1) on the pit floor | ant 4.6 m/s, winged 4.0 m/s | ant 15, winged 25 | none |
-| Hard | 4: R1 and F1, a second winged mutant (R2) on the west bench, a second ant (F2) east of Q01 | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | none |
+| Medium | 5: a winged mutant (R1) over the terraces and the rim, a second (R2) on the west bench, a [pack](bestiary.md#the-ant) of three ants (F1) on the pit floor | ant 4.6 m/s, winged 4.0 m/s | ant 15, winged 25 | none |
+| Hard | 8: those of Medium, and a second pack of three ants (F2) east of Q01 | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | none |
 | Survival | as Hard | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | 4, out of sight ([Q09](open-questions.md)) |
 
 The levels' other values are Relay Valley's. Each patrol names its species (`layout.patrols[].species`, else `encounter.creatureCommon.species`, else the mutant ant; `P.species`).
@@ -135,7 +135,7 @@ Unless a row says otherwise, run its check on Medium.
 | QU04 · From the rim | Choose B32: climb the ramp, set up on the rim, measure the four marks. | All four GOOD; the fence worst H is 0.99 mm. The setup's 30 s is spent outside the refuge. |
 | QU05 · Unchosen mark | Read the debrief. | The planning comparison names the mark not chosen, with its grades, and says it was a choice, not a lost mark. |
 | QU06 · Crooked-winged mutants | On Medium, R1 patrols the terraces and the rim. | It stays on the ground, rattles its wings on sighting the Surveyor and in each wind-up, can be dodged, and never enters the refuge. |
-| QU07 · Ground ant | On Medium, F1 patrols the pit floor. | As Relay Valley's ants. |
+| QU07 · Ground ants | On Medium, F1's pack patrols the pit floor. | As Relay Valley's ants. |
 | QU08 · Clues | Find K31 to K33. | Each is added to the journal; the report shows clues found out of three. |
 | QU09 · Spoilers | Nothing early is told. | No mission 3 text names the Surveyor or Kauê, or explains the Waking or why sunlight works, in either language. |
 

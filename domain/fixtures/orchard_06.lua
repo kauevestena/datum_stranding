@@ -130,15 +130,15 @@ return {
         ["traps"] = 0,
       },
       ["hard"] = {
-        ["creatures"] = 4,
+        ["creatures"] = 5,
         ["traps"] = 0,
       },
       ["medium"] = {
-        ["creatures"] = 2,
+        ["creatures"] = 3,
         ["traps"] = 0,
       },
       ["survival"] = {
-        ["creatures"] = 4,
+        ["creatures"] = 5,
         ["traps"] = 4,
       },
     },
@@ -232,6 +232,12 @@ return {
         ["id"] = "A61",
         ["minDifficulty"] = "medium",
         ["nodesM"] = {{175, 95, 3.5}, {190, 10, 3}, {165, -55, 3}, {178, 40, 3}},
+        ["species"] = "mutant-ant",
+      }, {
+        ["id"] = "A61b",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{172.8, 93, 3.5}, {187.8, 8, 3}, {162.8, -57, 3}, {175.8, 38, 3}},
+        ["pack"] = "A61",
         ["species"] = "mutant-ant",
       }, {
         ["id"] = "W62",
