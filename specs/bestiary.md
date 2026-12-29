@@ -75,7 +75,11 @@ A trickster. It appears at the edge of sight, comes closer, sways and dances, mo
 
 ### The butterfly
 
-It limps, dragging wings that will never open, and pays no heed to anybody. It harms no one, and nothing it does can be a danger. It cries, a lament without words, heard before it is seen. One blow or one bullet ends it, and then there is silence. The game never asks for it and never rewards it.
+It limps, dragging wings that will never open, and pays no heed to anybody. It harms no one, and nothing it does can be a danger. It cries, a lament without words, heard before it is seen.
+
+One blow or one bullet ends it. Its last sound is sad, and yet it sounds like relief: a long breath let go. Then there is silence.
+
+**The game says nothing about it** (the owner's decision, 29 December 2026, [Q42](open-questions.md#decided)). To leave it be is neither a good deed nor a bad one: a surveyor cannot afford to lose bullets. To end its misery is understandable, and may even bring some peace. So nothing asks for it, thanks for it or blames for it: no line on the HUD or in the journal, no count in the report, no echo in the basement or in mission 10. What the player felt stays the player's.
 
 ### The Rhinoceros Bug
 
