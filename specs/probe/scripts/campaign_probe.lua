@@ -813,7 +813,7 @@ local function loadSteps()
   add(2.0, function() use('register') end, function() ask('divide-commission') end)
   add(1.5, nil, function()
     local r, c, jv = report or {}, camp(), journal()
-    check('cards-end', #cards == (loadedRun and 3 or 4), 'cards=' .. #cards)
+    check('cards-end', #cards == 4, 'cards=' .. #cards)
     check('divide-commission', inBasement(r) and c.stage == 'BASEMENT' and c.next == 'divide-10'
       and jv.selected == 'commission' and has(jv.entries, 'commission'),
       ('stage=%s next=%s selected=%s'):format(tostring(c.stage), tostring(c.next), tostring(jv.selected)))
