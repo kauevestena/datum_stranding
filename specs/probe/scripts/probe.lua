@@ -88,13 +88,16 @@ local function lockInput(on)
     types.Player.setControlSwitch(self, types.Player.CONTROL_SWITCH[k], not on)
   end
 end
+-- The engine moves the player after the scripts of a frame, so the position
+-- a script reads belongs to the clock of the frame before (samples.at), not to
+-- `t`. Timed by `t`, one long frame at either end reads as a wrong speed.
 local function beginMove(name)
   samples.moves = samples.moves or {}
-  table.insert(samples.moves, { name = name, a = pos(), t0 = t, yaw0 = self.rotation:getYaw() })
+  table.insert(samples.moves, { name = name, a = pos(), t0 = samples.at, yaw0 = self.rotation:getYaw() })
 end
 local function endMove()
   local m = samples.moves[#samples.moves]
-  m.z, m.t1, m.yaw1 = pos(), t, self.rotation:getYaw()
+  m.z, m.t1, m.yaw1 = pos(), samples.at, self.rotation:getYaw()
   m.engine = types.Actor.getCurrentSpeed(self)
 end
 local function fmt(v) return ('%.4f'):format(v) end
@@ -2076,6 +2079,7 @@ viewSteps(STEPS)
 
 local function onUpdate(dt)
   if dt <= 0 then return end
+  samples.at = t
   t = t + dt
   frames = frames + 1
   local s = STEPS[step]
