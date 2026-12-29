@@ -749,7 +749,7 @@ local function hunting(m) return m == 'pursue' or m == 'attack' end
 -- BE14: after a lure of the pack's first ant, all of it comes; and for a
 -- while within its reach, health kept up, no two blows of it begin within the
 -- pack's wait of each other.
-local PACK_FIGHT_S = 9.0
+local PACK_FIGHT_S = 9.0      -- watched from the first blow, once they have come
 local function packSteps(first)
   local pack, from, seen = packOf(first), 0, nil
   if #pack < 2 then return end
@@ -767,7 +767,7 @@ local function packSteps(first)
     end
     return all
   end)
-  add(PACK_FIGHT_S, function() from = #blows + 1 end, function()
+  add(PACK_FIGHT_S + 15, function() from = #blows + 1 end, function()
     keptUp = false
     local who, n, list, gap = {}, 0, {}, math.huge
     for i = from, #blows do
@@ -781,11 +781,11 @@ local function packSteps(first)
   end, function()
     keptUp = true
     -- Seen from the side for a while, and back before the Surveyor leaves.
-    local s = t - stepStart
-    if s > 3 and not seen then seen = 'camera' watchFrom(self, 6.5, 2.4) end
-    if s > 4.5 and seen == 'camera' then seen = 'shot' shot('pack-' .. first:lower()) end
-    if s > 6.5 and seen == 'shot' then seen = 'done' camera.setMode(camera.MODE.ThirdPerson) end
-    return false
+    local s = blows[from] and t - blows[from].t or 0
+    if s > 2 and not seen then seen = 'camera' watchFrom(self, 6.5, 2.4) end
+    if s > 3.5 and seen == 'camera' then seen = 'shot' shot('pack-' .. first:lower()) end
+    if s > 5.5 and seen == 'shot' then seen = 'done' camera.setMode(camera.MODE.ThirdPerson) end
+    return seen == 'done' and s > PACK_FIGHT_S
   end)
 end
 
