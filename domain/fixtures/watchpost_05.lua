@@ -313,7 +313,7 @@ return {
       ["rounds"] = 2,
     }, {
       ["id"] = "X52",
-      ["positionM"] = {134, 100, 8.2},
+      ["positionM"] = {170, 102, 8.2},
       ["rounds"] = 2,
     }},
   ["teaching"] = {

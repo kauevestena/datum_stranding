@@ -124,7 +124,7 @@ A canvas bag that somebody left behind, two bullets in it. Each is off the way t
 | 4 · The reed flats | X41 | 156, 68 | The duster's wreck |
 | | X42 | −50, 100 | The old outfall |
 | 5 · The silent watchpost | X51 | 178, 150 | Behind the crew's hut |
-| | X52 | 134, 100 | The scrub on the crest |
+| | X52 | 170, 102 | The scrub on the crest, at its far end from the wasp's round |
 | 6 · The far orchard | X61 | 147, 113 | Behind the houses on the rise |
 | | X62 | 32, 61 | The dead hives |
 | 7 · The monitor station | X71 | 127, 103 | Behind the laboratory |
@@ -139,6 +139,7 @@ A canvas bag that somebody left behind, two bullets in it. Each is off the way t
 - **The same on every level**, Easy included: the number of bullets is for Medium, and Hard and Survival have more to fear with no more to shoot.
 - **Nothing points to them.** They are not on the map, not in the journal and not in the report. Finding one is the reward for looking round.
 - Each bag is at least 6 m from every mark, clue, site and snare, so E never means two things at once, and outside every refuge.
+- None sits where a creature that sees the Surveyor beside it would be drawn to the crew's bodies in mission 5 on Medium: [nothing has touched them](watchpost.md#perils).
 
 ## The side mission
 
