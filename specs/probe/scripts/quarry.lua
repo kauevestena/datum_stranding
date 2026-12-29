@@ -144,7 +144,9 @@ local GROUND = {
 -- cell on, both of the orchard's patrols are in play, and W61's walk is
 -- 38 m away, beyond its sight. A61, lured on the far bank, is lost from
 -- there too, out of its sight, rather than in the refuge, a cell beyond it.
-local WATCH = { ['orchard-06'] = { 62, 0, 2.5 } }
+-- C7.1c: from B71 the station's far patrol, 160 m off, stands still as well;
+-- from the slope north of it both of the station's walk.
+local WATCH = { ['orchard-06'] = { 62, 0, 2.5 }, ['station-07'] = { 125, 118, 12.8 } }
 
 local t = 0
 local steps, current, stepStart = {}, 0, 0
