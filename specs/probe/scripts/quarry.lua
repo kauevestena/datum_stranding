@@ -146,6 +146,9 @@ local GROUND = {
 -- there too, out of its sight, rather than in the refuge, a cell beyond it.
 -- C7.1c: from B71 the station's far patrol, 160 m off, stands still as well;
 -- from the slope north of it both of the station's walk.
+-- A61's loop is 117 to 148 m from the orchard's: in one run of three it stood
+-- still all the while, so it is watched from the ridge east of it as well.
+local WATCH_ANT = { ['orchard-06'] = { 230, 20, 4.7 } }
 local WATCH = { ['orchard-06'] = { 62, 0, 2.5 }, ['station-07'] = { 125, 118, 12.8 } }
 
 local t = 0
@@ -753,7 +756,7 @@ local function hunting(m) return m == 'pursue' or m == 'attack' end
 -- pack's wait of each other.
 local PACK_FIGHT_S = 9.0      -- watched from the first blow, once they have come
 local function packSteps(first)
-  local pack, from, seen = packOf(first), 0, nil
+  local pack, from, seen, apart = packOf(first), 0, nil, math.huge
   if #pack < 2 then return end
   add(6.0, nil, function()
     local list = {}
@@ -780,6 +783,7 @@ local function packSteps(first)
     local want = Pe.stat(quarry, LEVEL, 'mutant-ant', 'packGapSeconds')
     check('pack-turns-' .. first, n >= 2 and #blows - from >= 3 and gap >= want - 0.1,
       ('gap=%.2f want=%.1f blows=%s'):format(gap, want, table.concat(list, ',')))
+    check('pack-sides-' .. first, apart < math.huge and apart > 1.2, ('nearest two=%.2f m'):format(apart))
   end, function()
     keptUp = true
     -- Seen from the side for a while, and back before the Surveyor leaves.
@@ -787,6 +791,18 @@ local function packSteps(first)
     if s > 2 and not seen then seen = 'camera' watchFrom(self, 6.5, 2.4) end
     if s > 3.5 and seen == 'camera' then seen = 'shot' shot('pack-' .. first:lower()) end
     if s > 5.5 and seen == 'shot' then seen = 'done' camera.setMode(camera.MODE.ThirdPerson) end
+    -- Each on its own side of the Surveyor once they have come round.
+    if s > 4 then
+      for i, a in ipairs(pack) do
+        for j = i + 1, #pack do
+          local p, q = objects[a], objects[pack[j]]
+          if p and q and p:isValid() and q:isValid() then
+            local d = p.position - q.position
+            apart = math.min(apart, math.sqrt(d.x * d.x + d.y * d.y) / ENU.UNITS_PER_METRE)
+          end
+        end
+      end
+    end
     return seen == 'done' and s > PACK_FIGHT_S
   end)
 end
@@ -801,6 +817,10 @@ local function creaturesSteps()
   -- reeds, neither in the water.
   if WATCH[MISSION] then add(2.0, function() go(WATCH[MISSION], B) end) end
   add(20.0, nil, function() ask('patrols') end, function() poll('patrols') return false end)
+  if WATCH_ANT[MISSION] then
+    add(2.0, function() go(WATCH_ANT[MISSION], B) end)
+    add(14.0, nil, function() ask('patrols') end, function() poll('patrols') return false end)
+  end
   add(1.0, nil, function()
     local w, a = creature(WING), creature(ANT)
     check('species', w and w.species == 'winged-mutant' and w.record == 'ds_winged_mutant'

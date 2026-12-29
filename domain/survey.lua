@@ -15,6 +15,14 @@ function S.distH(a, b)
   return sqrt(dx * dx + dy * dy)
 end
 
+-- Horizontal distance from p to the segment a-c.
+function S.distToSegment(p, a, c)
+  local dx, dy = c[1] - a[1], c[2] - a[2]
+  local len2 = dx * dx + dy * dy
+  local t = len2 > 0 and math.max(0, math.min(1, ((p[1] - a[1]) * dx + (p[2] - a[2]) * dy) / len2)) or 0
+  return sqrt((p[1] - a[1] - dx * t) ^ 2 + (p[2] - a[2] - dy * t) ^ 2)
+end
+
 -- Rule 4: horizontal and vertical precision estimates in millimetres.
 function S.estimate(d, c, quality)
   local h, v = quality.horizontalMm, quality.verticalMm

@@ -32,11 +32,17 @@ local function walk(level, ids, player, seconds, at)
     for _, id in ipairs(ids) do
       local a, first = ants[id], P.pack(def, id)
       local lead = first and first ~= id and ants[first]
+      local before = first and {} or nil
+      for _, other in ipairs(ids) do
+        if first and P.pack(def, other) == first and select(2, P.pack(def, other)) < select(2, P.pack(def, id)) then
+          before[#before + 1] = ants[other].X
+        end
+      end
       local cmd = C.step(def, level, a.st, {
         X = a.X, heading = a.heading, player = Pl, clear = true,
         protected = Pl ~= nil and S.distH(Pl, def.clearing.centerM) <= def.clearing.radiusM,
         lead = lead and lead.st.mode == "patrol" and { at = lead.X, heading = lead.heading } or nil,
-        called = a.told.called, turn = first and a.told.turn == true,
+        called = a.told.called, turn = first and a.told.turn == true, before = before,
       }, dt)
       a.told = {}
       if first then C.packReady(turns, id, cmd.ready) end
@@ -49,7 +55,15 @@ local function walk(level, ids, player, seconds, at)
           a.heading = math.deg(math.atan2(dx, dy))
         end
       end
-      if cmd.windup then blows[#blows + 1] = { id = id, t = t } end
+      if cmd.face then
+        local want = math.deg(math.atan2(Pl[1] - a.X[1], Pl[2] - a.X[2]))
+        local off = (want - a.heading + 540) % 360 - 180
+        a.heading = a.heading + math.max(-340 * dt, math.min(340 * dt, off))
+      end
+      if cmd.windup then
+        local want = math.deg(math.atan2(Pl[1] - a.X[1], Pl[2] - a.X[2]))
+        blows[#blows + 1] = { id = id, t = t, aside = math.abs((want - a.heading + 540) % 360 - 180) }
+      end
       for _, other in ipairs(ids) do
         if other ~= id and first and P.pack(def, other) == first then
           tell[other] = tell[other] or {}
@@ -197,5 +211,43 @@ describe("the ants' packs", function()
       end
       assert.is_true(who.C1 and who.C1b and who.C1c, level .. ": one never struck")
     end
+  end)
+
+  it("stand round the Surveyor, never in one another, each blow facing them (BE14)", function()
+    -- They come close together from every direction, one behind the other or side by side.
+    for deg = 0, 330, 30 do
+      for _, line in ipairs({ false, true }) do
+        local Pl, h = { 100, 106, 0 }, math.rad(deg)
+        local at = {}
+        for i, id in ipairs({ "C1", "C1b", "C1c" }) do
+          local out, across = 8 + (line and i * 0.8 or 0), line and 0 or (i - 2) * 0.8
+          at[id] = { Pl[1] + math.sin(h) * out + math.cos(h) * across, Pl[2] + math.cos(h) * out - math.sin(h) * across, 0 }
+        end
+        local what = ("from %d, %s"):format(deg, line and "in line" or "abreast")
+        local logs, blows = walk("medium", { "C1", "C1b", "C1c" }, function() return Pl end, 14, at)
+        local n = #logs.C1
+        for i = math.floor(n / 2), n do
+          for _, pair in ipairs({ { "C1", "C1b" }, { "C1", "C1c" }, { "C1b", "C1c" } }) do
+            local d = S.distH(logs[pair[1]][i].X, logs[pair[2]][i].X)
+            assert.is_true(d > 1.5, ("%s: %s and %s %.2f m apart at %.1f s"):format(what, pair[1], pair[2], d, logs.C1[i].t))
+          end
+        end
+        local who = {}
+        for _, b in ipairs(blows) do who[b.id] = true assert.is_true(b.aside <= C.PACK_FACE_DEG + 1e-6, what) end
+        assert.is_true(who.C1 and who.C1b and who.C1c, what .. ": one never struck")
+      end
+    end
+  end)
+
+  it("strike from where they are when kept from their side", function()
+    local st = C.new(def, "C1b", 2)
+    local Pl, X = { 100, 106, 0 }, { 100, 107.7, 0 }
+    local ready
+    for i = 1, 80 do
+      local cmd = C.step(def, "medium", st, { X = X, heading = 180, player = Pl, clear = true, turn = false,
+        before = { { 100.1, 107.7, 0 } } }, 0.05)
+      if cmd.ready then ready = ready or i * 0.05 end
+    end
+    assert.is_true(ready ~= nil and ready > 2 and ready < 3.5, tostring(ready))
   end)
 end)

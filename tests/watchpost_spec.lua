@@ -178,6 +178,29 @@ describe("mission 5's story stage (data)", function()
     assert.are.same({ "DRIVE", true }, { cps[2].id, cps[2].afterDrive })
   end)
 
+  it("sends no creature past the bodies as it walks away (WP06)", function()
+    local C, S = require("domain.creature"), require("domain.survey")
+    local def = watchpost()
+    -- From wherever a chase left it, whichever places the Surveyor sees.
+    for e = -100, 240, 10 do
+      for n = -120, 200, 10 do
+        local near, hit = math.huge, {}
+        for _, c in ipairs(def.story.crew) do near = math.min(near, S.distH(c.positionM, { e, n })) end
+        if near >= def.story.creatureClearM + 5 then
+          for mask = 0, 7 do
+            local hidden = { mask % 2 == 1, math.floor(mask / 2) % 2 == 1, mask >= 4 }
+            local node = def.layout.retreatNodesM[C.retreatNode(def, { e, n }, hidden)]
+            for _, c in ipairs(def.story.crew) do
+              local d = S.distToSegment(c.positionM, { e, n }, node)
+              if d < def.story.creatureClearM then hit[#hit + 1] = ("%s %.1f m"):format(c.id, d) end
+            end
+          end
+          assert.are.equal("", table.concat(hit, ", "), ("from %d, %d"):format(e, n))
+        end
+      end
+    end
+  end)
+
   it("refuses a definition whose creatures come near the bodies, or whose drive has no carrier", function()
     local near = watchpost()
     for _, p in ipairs(near.layout.patrols) do if p.id == "W51" then p.nodesM[2] = { 150, 125, 7 } end end

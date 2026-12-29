@@ -339,17 +339,11 @@ function V.validate(def)
     end
     if positive(errs, "story.creatureClearM", st.creatureClearM) then
       local clear = st.creatureClearM
-      local function segDist(p, a, c)
-        local dx, dy = c[1] - a[1], c[2] - a[2]
-        local len2 = dx * dx + dy * dy
-        local t = len2 > 0 and math.max(0, math.min(1, ((p[1] - a[1]) * dx + (p[2] - a[2]) * dy) / len2)) or 0
-        return math.sqrt((p[1] - a[1] - dx * t) ^ 2 + (p[2] - a[2] - dy * t) ^ 2)
-      end
       for id, at in pairs(crew) do
         for _, patrol in ipairs(def.layout.patrols) do
           local n = patrol.nodesM
           for j = 1, #n do
-            if segDist(at, n[j], n[j % #n + 1]) < clear then
+            if S.distToSegment(at, n[j], n[j % #n + 1]) < clear then
               errs[#errs + 1] = "story.crew." .. id .. ": patrol " .. tostring(patrol.id) .. " passes within story.creatureClearM"
               break
             end

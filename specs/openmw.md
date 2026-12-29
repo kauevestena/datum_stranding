@@ -1744,6 +1744,9 @@ Captures: `specs/evidence/c6/twilight.jpg`.
 - **C7.1c, how many.** The [packs](bestiary.md#the-ant) of ants and the numbers in missions 2 to 8, with the kinds built so far.
   - A follower is a patrol with `pack`: the first ant's loop, moved about 3 m. `domain/creature.lua` keeps it at its place by the first one, and `scripts/datum/encounter.lua` passes on who patrols and who has seen the Surveyor.
   - **Turns to strike.** At first each ant only waited a while after another's blow. Two that waited together then struck together. Now the encounter gives the turns, to the one that has been within reach the longest.
+  - **Sides.** In the first captures two ants stood in one another beside the Surveyor. Now each goes round to a side of its own (`C.packSide`) and turns to the Surveyor before it waits for its turn. The engine's AI turns an actor only where it walks, so the ant's script turns that off for the while and turns it itself, as Kauê's does.
+  - **The way from a refuge.** In the watchpost the wasp, walking away from the refuge, passed 24.4 m from a body, inside the 25 m of WP06, though no patrol does. `C.retreatNode` now takes only a place whose straight way keeps clear, and the mission has a fourth one, north-east of the ridge.
+  - **Far patrols stand still** in the engine: it moves only actors within about 100 m of the player. The probe watches the station's from the slope between them, and the orchard's far pack from the ground east of it (`WATCH` and `WATCH_ANT` in `specs/probe/scripts/quarry.lua`).
   - **Where a pack walks** decides whether the Surveyor can still pass. With its followers south of it, C1's pack in Relay Valley closed the way home on Medium; north of it, every part of the survey has its way again. The route search in the tests found it, before any run in the engine.
 - **A probe that measured wrong.** The regular probe's walk was read as 1.54 to 1.65 m/s and failed now and then. In OpenMW a position that a script reads belongs to the frame before, so with uneven frames the last frame's time was counted against the wrong distance. `specs/probe/scripts/probe.lua` now gives each position the clock it belongs to, and reads 1.598 m/s for a walk of 1.6. The tolerance is the same 3%.
 
@@ -1754,10 +1757,11 @@ Captures: `specs/evidence/c6/twilight.jpg`.
 | BE13 | `tests/supply_spec.lua`: once each, a restore, a save, a save from before. In the engine, in every mission from 3 to 8 (`bag-…`, `bag-line-…`, `bag-empty-…`, `bags-restored`): on Easy from its first mark, and in mission 5 on Medium. |
 | BE01, the creatures | `tests/pack_spec.lua`: every mission's packs and lone creatures, on every level. |
 | BE12 | `tests/hard_routes_spec.lua`: a way without being noticed through missions 3 to 8 on Medium too, a pack walking together; `tests/route_spec.lua`: Relay Valley's on Medium. |
-| BE14 | `tests/pack_spec.lua`; in the engine `--quarry B31` and each later mission on Medium, Hard and Survival (`pack-together-…`, `pack-called-…`, `pack-turns-…`). |
+| BE14 | `tests/pack_spec.lua`; in the engine `--quarry B31` and each later mission on Medium, Hard and Survival (`pack-together-…`, `pack-called-…`, `pack-turns-…`, `pack-sides-…`). |
+| WP06, walking away | `tests/watchpost_spec.lua`: from every 10 m of the map, whichever places the Surveyor sees; in the engine `crew-clear`. |
 | F07 | `--route` on Medium, Hard and Survival. |
 
-Captures: `specs/evidence/c7/bags.jpg`.
+Captures: `specs/evidence/c7/bags.jpg`, `specs/evidence/c7/packs.jpg`.
 
 ## Candidate interfaces and required proofs
 

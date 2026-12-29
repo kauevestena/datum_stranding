@@ -55,6 +55,17 @@ C.PACK_HURRY = 1.5
 C.PACK_STAND_M = 0.6
 C.PACK_CALL_M = 15
 
+-- A pack on the Surveyor: each has its own side of them. Within PACK_CLOSE_M
+-- an ant goes round until PACK_APART_DEG lie between it and each of its pack
+-- before it in order, PACK_SIDE_M from them, PACK_ROUND_DEG of the way at a
+-- time. One kept from its side for PACK_SETTLE_S strikes from where it is.
+C.PACK_CLOSE_M = 4
+C.PACK_APART_DEG = 80
+C.PACK_SIDE_M = 1.6
+C.PACK_ROUND_DEG = 45
+C.PACK_SETTLE_S = 2.5
+C.PACK_FACE_DEG = 35       -- it strikes only what is this near to straight ahead
+
 local function patrol(def, id)
   for _, p in ipairs(def.layout.patrols) do
     if p.id == id then return p end
@@ -173,13 +184,24 @@ end
 
 -- Retreat node for a creature at X: the nearest node hidden from the player
 -- (hidden[i] true), or the nearest node when none is hidden.
+-- Where a story has bodies (WP06), only among those whose straight way
+-- keeps story.creatureClearM from them, if there is one.
 function C.retreatNode(def, X, hidden)
-  local best, bestD, anyHidden = nil, nil, false
+  local best, bestD, anyHidden, clear, anyClear = nil, nil, false, {}, false
+  local crew = def.story and def.story.crew or {}
+  for i, n in ipairs(def.layout.retreatNodesM) do
+    clear[i] = true
+    for _, body in ipairs(crew) do
+      if S.distToSegment(body.positionM, X, n) < def.story.creatureClearM then clear[i] = false end
+    end
+    anyClear = anyClear or clear[i]
+  end
   for i in ipairs(def.layout.retreatNodesM) do
-    if hidden and hidden[i] then anyHidden = true end
+    clear[i] = clear[i] or not anyClear
+    if hidden and hidden[i] and clear[i] then anyHidden = true end
   end
   for i, n in ipairs(def.layout.retreatNodesM) do
-    if not anyHidden or hidden[i] then
+    if clear[i] and (not anyHidden or hidden[i]) then
       local d = S.distH(X, n)
       if bestD == nil or d < bestD then best, bestD = i, d end
     end
@@ -273,6 +295,36 @@ function C.packTurn(turns, gap, dt)
   if turns.hold > 0 or #turns.waiting == 0 then return nil end
   turns.hold = gap
   return table.remove(turns.waiting, 1)
+end
+
+local function turnBetween(from, to) return (to - from + 540) % 360 - 180 end
+local function bearingOf(from, to) return math.deg(math.atan2(to[1] - from[1], to[2] - from[2])) end
+
+-- Where an ant of a pack at X goes round to, to strike the Surveyor at Pl
+-- from its own side; nil where it has its side already. before: where those
+-- before it in the pack are.
+function C.packSide(X, Pl, before)
+  if S.distH(X, Pl) > C.PACK_CLOSE_M then return nil end
+  local mine, taken = bearingOf(Pl, X), {}
+  for _, other in ipairs(before) do
+    if S.distH(other, Pl) <= C.PACK_CLOSE_M then taken[#taken + 1] = bearingOf(Pl, other) end
+  end
+  local function free(b, margin)
+    for _, o in ipairs(taken) do if math.abs(turnBetween(o, b)) < C.PACK_APART_DEG - margin then return false end end
+    return true
+  end
+  if free(mine, 10) then return nil end
+  -- The nearest side that is free; between two as near, one to each hand.
+  local best, hand = nil, #before % 2 == 1 and 1 or -1
+  for _, o in ipairs(taken) do
+    for _, s in ipairs({ hand, -hand }) do
+      local b = o + s * C.PACK_APART_DEG
+      if free(b, 1) and (best == nil or math.abs(turnBetween(mine, b)) < math.abs(best) - 1) then best = turnBetween(mine, b) end
+    end
+  end
+  if not best then return nil end
+  local b = math.rad(mine + math.max(-C.PACK_ROUND_DEG, math.min(C.PACK_ROUND_DEG, best)))
+  return { Pl[1] + math.sin(b) * C.PACK_SIDE_M, Pl[2] + math.cos(b) * C.PACK_SIDE_M, Pl[3] }
 end
 
 local function enter(st, mode)
@@ -377,10 +429,12 @@ end
 --   lead        the first of its pack, on patrol: { at = position, heading }
 --   called      one of its pack has just seen the player
 --   turn        in a pack: whether its blow is due (C.packTurn); nil alone
+--   before      in a pack: where the living ones before it in order are
 -- dt: seconds since the last step.
 -- Returns the command for the adapter:
 --   goal        where to walk (nil: stand still)
 --   ready       in a pack and within reach: it waits for its turn to strike
+--   face        it stands and turns to the player
 --   speed       m/s for the walk
 --   windup      true on the step an attack starts (play the attack)
 --   strike      true on the step the attack lands (deal hitDamage)
@@ -420,7 +474,10 @@ function C.step(def, level, st, sense, dt)
   local seen = Pl ~= nil and C.sees(def, level, X, sense.heading or 0, Pl, sense.clear, kind)
   local reachable = Pl ~= nil and not sense.protected and not C.beyondEdge(def, level, Pl)
   -- Damage from a reachable player reveals where they are, seen or not.
-  local aware = seen or (reachable and sense.hurt == true)
+  -- Nor does one of a pack lose them by going round them (C.packSide).
+  local close = sense.turn ~= nil and st.mode == "pursue" and Pl ~= nil and sense.clear == true
+                and S.distH(X, Pl) <= C.PACK_CLOSE_M
+  local aware = seen or (reachable and (sense.hurt == true or close))
   local cmd = { speed = common.patrolMps }
   st.timer = st.timer + dt
 
@@ -459,9 +516,25 @@ function C.step(def, level, st, sense, dt)
       startRetreat(def, st, X, sense.hidden)
     elseif aware then
       st.lastSeen = copy3(Pl)
-      if reachable and S.distH(X, Pl) <= common.attackReachM then
-        if sense.turn == false then
-          cmd.ready = true
+      local side = sense.turn ~= nil and reachable and C.packSide(X, Pl, sense.before or {}) or nil
+      if side and S.distH(side, C.clampToEdge(def, level, side)) > 0.1 then side = nil end
+      local within = reachable and S.distH(X, Pl) <= common.attackReachM
+      if not side then
+        st.settle = 0
+      elseif within then
+        st.settle = (st.settle or 0) + dt
+        if st.settle > C.PACK_SETTLE_S then side = nil end
+      end
+      if side then
+        cmd.goal, cmd.speed = side, within and common.patrolMps * C.PACK_HURRY or stat("pursueMps")
+        return cmd
+      end
+      if within then
+        if sense.turn ~= nil and math.abs(turnBetween(sense.heading or 0, bearingOf(X, Pl))) > C.PACK_FACE_DEG then
+          cmd.face = true
+          return cmd
+        elseif sense.turn == false then
+          cmd.ready, cmd.face = true, true
           return cmd
         end
         enter(st, "attack")

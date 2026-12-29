@@ -49,6 +49,7 @@ The fast one. Alone it is weak: a bullet, or two strikes. It comes in packs of t
 
 - It walks one patrol in formation, about 3 m between one ant and the next, so from afar it reads as one thing to watch and not as three.
 - One that sees the Surveyor brings the others within 15 m: they run to where it saw them. Nothing else changes: each is lost, hidden from and outrun as a single ant is.
+- Each comes at the Surveyor from its own side. Within 4 m, an ant that finds another of its pack in its way goes round until about 80° lie between them, and turns to face the Surveyor before it waits for its turn. They never stand in one another.
 - They do not strike at once. After one begins its blow, the next waits 1.0 s on Medium and 0.6 s on Hard and Survival, so each blow can be seen and dodged.
 - After a chase they gather again on their patrol. Without its first ant the pack goes on.
 
@@ -188,7 +189,7 @@ It needs two things that the game does not have: **crouching**, and **hiding** i
 | BE11 | The Rhinoceros Bug takes no harm, loses a Surveyor hidden out of its sight, and the side mission can be finished without being caught, on every level. |
 | BE12 | The no-kill, no-shot way through every mission still passes on every level. |
 | BE13 | Each bag gives its two bullets once. A restore puts back both the bullets and the bag as the checkpoint had them, and so does a save. |
-| BE14 | A pack keeps together on its patrol, comes together when one of it sees the Surveyor, and no two of it begin a blow within the pack's wait of each other. |
+| BE14 | A pack keeps together on its patrol, comes together when one of it sees the Surveyor, stands round them with no two in one place, and no two of it begin a blow within the pack's wait of each other. |
 
 ## Implementation notes
 

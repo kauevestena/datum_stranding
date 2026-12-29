@@ -93,17 +93,22 @@ local function mates(id, fn)
   end
 end
 
--- The first of a pack and whether it patrols, told to those that follow it:
--- to all of them when the first one changes, else to `id` alone.
+-- The first of a pack and whether it patrols, and the ones before it in
+-- order, told to ant `id` and to those after it.
 local function tellPack(id)
   local first, order = P.pack(def, id)
   if not first then return end
-  local lead = { object = ants[first], patrols = ants[first] ~= nil and modes[first] == 'patrol' }
-  if order == 0 then
-    mates(id, function(ant) ant:sendEvent('DatumPackLead', lead) end)
-  elseif ants[id] and ants[id]:isValid() then
-    ants[id]:sendEvent('DatumPackLead', lead)
+  local patrols = ants[first] ~= nil and modes[first] == 'patrol'
+  local function tell(ant, own)
+    local mine, before = select(2, P.pack(def, own)), {}
+    if mine < order or mine == 0 then return end
+    mates(own, function(other, otherId)
+      if select(2, P.pack(def, otherId)) < mine then before[#before + 1] = other end
+    end)
+    ant:sendEvent('DatumPackLead', { object = ants[first], patrols = patrols, before = before })
   end
+  if ants[id] and ants[id]:isValid() then tell(ants[id], id) end
+  mates(id, tell)
 end
 
 -- An ant of a pack came within reach of the Surveyor, or no longer is.
