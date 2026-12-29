@@ -499,7 +499,7 @@
       [
         "types",
         "Known creature types",
-        "<ul class=\"directory\" aria-label=\"Creature types\"><li><a href=\"mutant-ant.html\">Mutant ant</a><p>Relay Valley’s ground predator.</p></li><li><a href=\"winged-mutants.html\">Crooked-winged mutants</a><p>Descendants of once-flying insects.</p></li><li><a href=\"mutant-ladybug.html\">Mutant ladybug</a><p>A winged ground threat planned for later missions.</p></li></ul>"
+        "<table><caption>The eleven kinds</caption><thead><tr><th scope=\"col\">Kind</th><th scope=\"col\">What it does</th><th scope=\"col\">In the game</th></tr></thead><tbody><tr><th scope=\"row\"><a href=\"mutant-ant.html\">Ant</a></th><td>Fast, in packs</td><td>Built</td></tr><tr><th scope=\"row\"><a href=\"winged-mutants.html\">Wasp</a></th><td>Scares with its crooked wings</td><td>Built</td></tr><tr><th scope=\"row\"><a href=\"mutant-ladybug.html\">Ladybug</a></th><td>A beetle without the armour, in between the others</td><td>Planned</td></tr><tr><th scope=\"row\">Bee</th><td>Guards the orchard’s hives, stings once and dies</td><td>Planned</td></tr><tr><th scope=\"row\">Termite</th><td>Blind: it feels steps, and passes whoever stands still</td><td>Planned</td></tr><tr><th scope=\"row\">Cockroach</th><td>Very strong and very slow, with nothing thrown</td><td>Planned</td></tr><tr><th scope=\"row\">Cricket</th><td>Rare and easy to hear; it leaps, and one blow ends it</td><td>Planned</td></tr><tr><th scope=\"row\">Fly</th><td>Its smell sickens whoever is near; one blow ends it</td><td>Planned</td></tr><tr><th scope=\"row\">Mantis</th><td>A trickster that dances, never attacks and is never hit</td><td>Planned</td></tr><tr><th scope=\"row\">Butterfly</th><td>Limps and laments, and harms nobody</td><td>Planned</td></tr><tr><th scope=\"row\"><a href=\"rhinoceros-bug.html\">Rhinoceros Bug</a></th><td>A legend that no bullet can kill</td><td>Planned</td></tr></tbody></table><p>All of them stay on the ground. Missions 2 to 8 are planned to have five to eight that hunt on the Medium setting, with bullets for about half of them. Every mission can still be finished without a fight.</p>"
       ],
       [
         "behaviour",
@@ -514,6 +514,10 @@
     ],
     "facts": [],
     "sources": [
+      [
+        "The bestiary",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/bestiary.md"
+      ],
       [
         "World and story specification",
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
@@ -530,7 +534,8 @@
       "the-waking",
       "refuge",
       "difficulty",
-      "snares-and-hunch"
+      "snares-and-hunch",
+      "rhinoceros-bug"
     ]
   },
   "mutant-ant": {
@@ -618,7 +623,7 @@
       [
         "appearances",
         "Appearances",
-        "<p>They first appear in mission 3, the old quarry, where two of them patrol the rim and the upper terraces. The mutant ladybug is one identified type.</p>"
+        "<p>They first appear in mission 3, the old quarry, where two of them, wasps, patrol the rim and the upper terraces. The ladybug, the bee, the fly and the butterfly are planned as other kinds whose wings no longer carry them.</p>"
       ],
       [
         "design",
@@ -633,6 +638,10 @@
     ],
     "facts": [],
     "sources": [
+      [
+        "The bestiary",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/bestiary.md"
+      ],
       [
         "World and story specification",
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
@@ -660,7 +669,7 @@
       [
         "place",
         "Place in the bestiary",
-        "<p>The ladybug is one of the once-familiar insects the Waking turns into a human threat. Like the other winged types, it moves on the ground. The current story specification places it in later missions and assigns the first valley encounters to mutant ants.</p>"
+        "<p>The ladybug is one of the once-familiar insects the Waking turned into a human threat. It is planned from mission 4, the reed flats. It stands in between the others: slower than an ant and tougher, a beetle whose shell protects it no better than any other’s.</p>"
       ],
       [
         "defences",
@@ -671,7 +680,7 @@
     "facts": [
       [
         "Campaign",
-        "Later missions"
+        "From mission 4"
       ],
       [
         "Movement",
@@ -679,6 +688,10 @@
       ]
     ],
     "sources": [
+      [
+        "The bestiary",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/bestiary.md"
+      ],
       [
         "World and story specification",
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
@@ -692,6 +705,59 @@
       "the-waking",
       "carbolife",
       "refuge"
+    ]
+  },
+  "rhinoceros-bug": {
+    "title": "Rhinoceros Bug",
+    "category": "Bestiary",
+    "intro": "<p>The <strong>Rhinoceros Bug</strong> is a legend among the survivors: a risen beetle about 3.6 metres tall, half as big again as the largest cockroach. It is planned for an optional side mission.</p>",
+    "sections": [
+      [
+        "legend",
+        "The legend",
+        "<p>People speak of it in the basement and beyond the fences, and nobody agrees on where it was seen. What it leaves behind is easier to believe: a gouged tree, a crushed cart, a trail as wide as a road. They say that only fire or grenades ever stopped one. A surveyor carries neither.</p>"
+      ],
+      [
+        "meeting",
+        "Meeting it",
+        "<p>Bullets and the facão do it no harm, and a shot tells it where the Surveyor is. The way through is to run, break its line of sight and hide where it does not fit, then measure the marks between its rounds.</p>"
+      ],
+      [
+        "place",
+        "Its ground",
+        "<p>Nothing else is alive there. Even the ants have left.</p>"
+      ]
+    ],
+    "facts": [
+      [
+        "Height",
+        "About 3.6 metres"
+      ],
+      [
+        "Met in",
+        "The optional side mission"
+      ],
+      [
+        "Movement",
+        "Ground only"
+      ]
+    ],
+    "sources": [
+      [
+        "The bestiary",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/bestiary.md"
+      ],
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "monsters",
+      "campaign",
+      "mutant-ladybug",
+      "difficulty"
     ]
   },
   "carbolife": {
@@ -1009,6 +1075,11 @@
         "<table><caption>Campaign missions</caption><thead><tr><th scope=\"col\">Mission</th><th scope=\"col\">Kind</th><th scope=\"col\">What happens</th></tr></thead><tbody><tr><th scope=\"row\">1 · First light</th><td>Teaching</td><td>A first measurement in the field with GNSS theory and technical reports, then the first visit to the basement (<a href='campaign-opening.html'>campaign opening</a>).</td></tr><tr><th scope=\"row\">2 · Relay Valley</th><td>Survey</td><td>Reoccupy B01 and measure five marks for the valley fence (<a href='relay-valley.html'>Relay Valley</a>).</td></tr><tr><th scope=\"row\">3 · The old quarry</th><td>Survey</td><td>Terraces to fence in an abandoned quarry, a choice between two candidate base marks and the first crooked-winged mutants.</td></tr><tr><th scope=\"row\">4 · The reed flats</th><td>Survey</td><td>A fence along a willow ditch across marshy flats, with three candidate base marks, from the fishing hut in the light to a causeway past the reed beds.</td></tr><tr><th scope=\"row\">5 · The dead White Dovers</th><td>Story</td><td>At the silent watchpost, on a ridge at the edge of the White Dovers’ land, a planted spoofer (<a href='spoofing-and-jamming.html'>the anti-spoofing filter’s tutorial</a>), the bodies of the shot crew and <a href='flash-drive.html'>the flash-drive recording</a>. Back in the basement, the player hands the drive over or keeps it.</td></tr><tr><th scope=\"row\">6 · The far orchard</th><td>Truth</td><td>A fence along the east rows of an orchard beyond a stream, with two candidate base marks. Across the stream lie the <a href='outsiders.html'>outsiders</a>’ broken fence of wire and wood, their empty houses and the culvert where their families shelter: what Kauê protects. One of them, <a href='outsiders.html#dalva'>Dalva</a>, is to speak to the Surveyor there.</td></tr><tr><th scope=\"row\">7 · The monitor station</th><td>Truth</td><td>A fence along the panel field of an old satellite monitor station on a hill, with two candidate base marks. On the crest, three records hold the cause of <a href='the-waking.html'>the Waking</a> and why sunlight works, and the player puts them in order to see it.</td></tr><tr><th scope=\"row\">8 · The old boundary</th><td>Truth</td><td>A fence along an old stone wall east of a crossroads, with two candidate base marks. Past the wall, what the White Dovers' line leaves outside shows the <a href='white-dovers.html'>White Dovers</a>' contradictions. With <a href='white-dovers.html#old-line'>a flea behind the ear</a>, the Surveyor goes on to measure the old line itself.</td></tr><tr><th scope=\"row\">9 · The breach</th><td>Story</td><td><a href='perimeter-breach.html'>The night breach</a> in the lower quarter. The Surveyor survives three minutes among the people and the creatures that pour in, lights an emergency beacon that brings the White Dovers’ soldiers, then marks the gap for the repair.</td></tr><tr><th scope=\"row\">10 · The final confrontation</th><td>Story</td><td><a href='final-confrontation.html'>The confrontation with Kauê</a> and his last account.</td></tr></tbody></table>"
       ],
       [
+        "side-mission",
+        "The side mission",
+        "<p>One more job is planned outside the ten. It is optional, on the register after mission 7 and until the Surveyor leaves for mission 9. Its ground belongs to the <a href='rhinoceros-bug.html'>Rhinoceros Bug</a>, which can only be fled from and hidden from.</p>"
+      ],
+      [
         "basement",
         "The basement between missions",
         "<p>After mission 1 the Surveyor returns to the White Dovers’ basement between missions. It is a protected place without combat where a finished job is delivered, the next commission is given and the journal keeps what has been learned so far.</p>"
@@ -1041,6 +1112,10 @@
       [
         "Implementation order",
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/roadmap.md"
+      ],
+      [
+        "The bestiary",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/bestiary.md"
       ]
     ],
     "spoiler": true,
@@ -1050,7 +1125,8 @@
       "relay-valley",
       "flash-drive",
       "perimeter-breach",
-      "final-confrontation"
+      "final-confrontation",
+      "rhinoceros-bug"
     ]
   },
   "luans-father": {
