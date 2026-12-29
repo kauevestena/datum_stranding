@@ -49,7 +49,7 @@ C.NO_NEARER_SECONDS = 15.0  -- moving about, yet no nearer the goal for this lon
 
 -- A pack on patrol: each walks its own round to the node its first one walks
 -- to, and takes its pace from it: as fast as that one at its own place, up to
--- PACK_HURRY times the patrol's walk behind it, and none PACK_AHEAD_M past it.
+-- PACK_HURRY times the patrol's walk behind it, and none PACK_EASE_M past it.
 -- More than PACK_LINE_M beside its place, or with the first one turning, it
 -- heads for the point that far ahead of its place instead. A new order costs
 -- the engine a standing frame, and a point that moves with the first one is a
@@ -58,6 +58,7 @@ C.NO_NEARER_SECONDS = 15.0  -- moving about, yet no nearer the goal for this lon
 C.PACK_AHEAD_M = 2.5
 C.PACK_HURRY = 1.5
 C.PACK_STAND_M = 0.6
+C.PACK_EASE_M = 1.0
 C.PACK_LINE_M = 2.0
 C.PACK_NODE_DEG = 25
 C.PACK_CALL_M = 15
@@ -65,11 +66,14 @@ C.PACK_CALL_M = 15
 -- A pack on the Surveyor: each has its own side of them. Within PACK_CLOSE_M
 -- an ant goes round until PACK_APART_DEG lie between it and each of its pack
 -- before it in order, PACK_SIDE_M from them, PACK_ROUND_DEG of the way at a
--- time. One kept from its side for PACK_SETTLE_S strikes from where it is.
+-- time, for a point PACK_PAST_DEG past its side: the engine ends a walk 0.6 m
+-- short of its goal. One kept from its side for PACK_SETTLE_S strikes from
+-- where it is.
 C.PACK_CLOSE_M = 4
 C.PACK_APART_DEG = 80
 C.PACK_SIDE_M = 1.6
-C.PACK_ROUND_DEG = 45
+C.PACK_ROUND_DEG = 70
+C.PACK_PAST_DEG = 25
 C.PACK_SETTLE_S = 2.5
 C.PACK_FACE_DEG = 35       -- it strikes only what is this near to straight ahead
 
@@ -330,6 +334,7 @@ function C.packSide(X, Pl, before)
     end
   end
   if not best then return nil end
+  best = best + (best < 0 and -C.PACK_PAST_DEG or C.PACK_PAST_DEG)
   local b = math.rad(mine + math.max(-C.PACK_ROUND_DEG, math.min(C.PACK_ROUND_DEG, best)))
   return { Pl[1] + math.sin(b) * C.PACK_SIDE_M, Pl[2] + math.cos(b) * C.PACK_SIDE_M, Pl[3] }
 end
@@ -658,17 +663,18 @@ function C.step(def, level, st, sense, dt)
       local ux, uy = math.sin(h), math.cos(h)
       local px, py = sense.lead.at[1] + off[1], sense.lead.at[2] + off[2]
       local node = nodes[C.leadNode(patrol(def, first).nodesM, sense.lead) or 0]
-      local goal, d
+      local goal, pace
       st.led = true
       if node and math.abs((px - X[1]) * uy - (py - X[2]) * ux) <= C.PACK_LINE_M then
-        goal, d = node, (px - X[1]) * ux + (py - X[2]) * uy + C.PACK_AHEAD_M
+        local behind = (px - X[1]) * ux + (py - X[2]) * uy
+        goal, pace = node, 1 + behind / (behind > 0 and C.PACK_AHEAD_M or C.PACK_EASE_M)
       else
         goal = C.clampToEdge(def, level, { px + ux * C.PACK_AHEAD_M, py + uy * C.PACK_AHEAD_M, sense.lead.at[3] or 0 })
-        d = S.distH(X, goal)
+        pace = S.distH(X, goal) / C.PACK_AHEAD_M
       end
-      if d > C.PACK_STAND_M and S.distH(X, goal) > C.PACK_STAND_M then
+      if pace > C.PACK_STAND_M / C.PACK_AHEAD_M and S.distH(X, goal) > C.PACK_STAND_M then
         cmd.goal = route(def, level, X, goal)
-        cmd.speed = common.patrolMps * math.min(C.PACK_HURRY, d / C.PACK_AHEAD_M)
+        cmd.speed = common.patrolMps * math.min(C.PACK_HURRY, pace)
       end
       return cmd
     elseif st.led then

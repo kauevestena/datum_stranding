@@ -6,15 +6,24 @@ local S = require("domain.survey")
 local V = require("domain.validate")
 local U = require("domain.util")
 local def = require("domain.fixtures.relay_01")
+local MISSIONS = { "relay_01", "quarry_03", "flats_04", "watchpost_05", "orchard_06", "station_07", "boundary_08" }
+
+-- Two ants touch at this distance and slide along one another, as the engine's
+-- bodies do.
+local BODY_M = 1.15
+-- And the engine's walk ends this short of its goal.
+local SHORT_M = 0.6
 
 -- Moves the creatures of `ids` as scripts/datum/encounter.lua and
--- creature.lua do, at 20 Hz or in steps of dt: a creature sent to a goal a
--- metre from its last one stands for the frame it gets the order in, as in
--- the engine; whether the first of a pack patrols, a sighting
--- and a turn to strike arrive on the next step. player(t) is the
--- Surveyor's position or nil. Returns, per id, its log of { t, X, mode },
--- and every blow begun, in order.
-local function walk(level, ids, player, seconds, at, dt)
+-- creature.lua do, at 20 Hz or in steps of dt. A creature sent to a goal a
+-- metre from its last one, or to any other once its walk has ended, stands
+-- for the frame it gets the order in, as in the engine. The first one stands
+-- for `still` seconds before it sets off for the last node of its round.
+-- Whether the first of a pack patrols, a sighting and a turn to strike arrive
+-- on the next step. player(t) is the Surveyor's position or nil. Returns, per
+-- id, its log of { t, X, mode }, and every blow begun, in order.
+local function walk(level, ids, player, seconds, at, dt, mission, still)
+  local def = mission or def
   dt = dt or 0.05
   local t = 0
   local ants, logs, blows, turns = {}, {}, {}, C.newTurns()
@@ -49,14 +58,28 @@ local function walk(level, ids, player, seconds, at, dt)
       }, dt)
       a.told = {}
       if first then C.packReady(turns, id, cmd.ready) end
-      local ordered = cmd.goal and (not a.goal or math.abs(a.goal[1] - cmd.goal[1]) + math.abs(a.goal[2] - cmd.goal[2]) >= 1)
-      if ordered or not cmd.goal then a.goal = cmd.goal end
-      if cmd.goal and not ordered then
-        local dx, dy = cmd.goal[1] - a.X[1], cmd.goal[2] - a.X[2]
+      local moved = cmd.goal and a.goal and math.abs(a.goal[1] - cmd.goal[1]) + math.abs(a.goal[2] - cmd.goal[2])
+      local ordered = cmd.goal and (not moved or moved >= (a.done and 0.1 or 1))
+      if ordered or not cmd.goal then a.goal, a.done = cmd.goal, false end
+      local held = still and id == ids[1] and t < still
+      if held then a.st.node, a.heading = 4, 82 end
+      if cmd.goal and not ordered and not held then
+        local dx, dy = a.goal[1] - a.X[1], a.goal[2] - a.X[2]
         local d = math.sqrt(dx * dx + dy * dy)
+        if d <= SHORT_M then a.done = true end
+        if a.done then d = 0 end
         local m = math.min(d, cmd.speed * dt)
         if d > 1e-9 then
-          a.X = { a.X[1] + dx / d * m, a.X[2] + dy / d * m, 0 }
+          local mx, my = dx / d * m, dy / d * m
+          for other, o in pairs(ants) do
+            local bx, by = o.X[1] - a.X[1], o.X[2] - a.X[2]
+            local b = math.sqrt(bx * bx + by * by)
+            local towards = b > 1e-9 and (mx * bx + my * by) / b or 0
+            if other ~= id and b - towards < BODY_M and towards > 0 then
+              mx, my = mx - bx / b * towards, my - by / b * towards
+            end
+          end
+          a.X = { a.X[1] + mx, a.X[2] + my, 0 }
           a.heading = math.deg(math.atan2(dx, dy))
         end
       end
@@ -163,12 +186,38 @@ describe("the ants' packs", function()
   end)
 
   it("keep together at five frames a second, each order a frame of standing (BE14)", function()
-    for _, ids in ipairs({ { "C1", "C1b", "C1c" }, { "C2", "C2b" }, { "C4", "C4b" } }) do
-      local logs = walk("hard", ids, nil, 120, nil, 0.2)
-      for k = 2, #ids do
-        for i, e in ipairs(logs[ids[k]]) do
-          local d = S.distH(e.X, logs[ids[1]][i].X)
-          if e.t > 5 then assert.is_true(d < 6, ("%s %.1f m from the first at %.1f s"):format(ids[k], d, e.t)) end
+    for _, name in ipairs(MISSIONS) do
+      local d = require("domain.fixtures." .. name)
+      for _, p in ipairs(d.layout.patrols) do
+        if P.pack(d, p.id) == p.id then
+          local ids = { p.id }
+          for _, q in ipairs(d.layout.patrols) do if q.pack == p.id then ids[#ids + 1] = q.id end end
+          local logs, far = walk("hard", ids, nil, 180, nil, 0.2, d), 0
+          for k = 2, #ids do
+            for i, e in ipairs(logs[ids[k]]) do
+              local apart = S.distH(e.X, logs[ids[1]][i].X)
+              if e.t > 5 and apart > far then far = apart end
+            end
+          end
+          assert.is_true(far < 6, ("%s %s: %.1f m apart"):format(name, p.id, far))
+        end
+      end
+    end
+  end)
+
+  it("wait at their places by a first one that stands, and turn back with it (BE14)", function()
+    local d = require("domain.fixtures.quarry_03")
+    -- It looks along its first leg (82 degrees), stands ten seconds and then
+    -- goes the other way, to its last node.
+    for _, dt in ipairs({ 0.05, 0.2 }) do
+      local ids = { "F1", "F1b", "F1c" }
+      local logs = walk("hard", ids, nil, 40, nil, dt, d, 10)
+      for k = 2, 3 do
+        local log = logs[ids[k]]
+        for i, e in ipairs(log) do
+          local apart, crept = S.distH(e.X, logs.F1[i].X), S.distH(e.X, log[1].X)
+          assert.is_true(apart < 6, ("%s %.1f m from the first at %.1f s"):format(ids[k], apart, e.t))
+          if e.t < 10 then assert.is_true(crept < 1.2, ("%s crept %.1f m on by %.1f s"):format(ids[k], crept, e.t)) end
         end
       end
     end
@@ -246,7 +295,7 @@ describe("the ants' packs", function()
         for i = math.floor(n / 2), n do
           for _, pair in ipairs({ { "C1", "C1b" }, { "C1", "C1c" }, { "C1b", "C1c" } }) do
             local d = S.distH(logs[pair[1]][i].X, logs[pair[2]][i].X)
-            assert.is_true(d > 1.5, ("%s: %s and %s %.2f m apart at %.1f s"):format(what, pair[1], pair[2], d, logs.C1[i].t))
+            assert.is_true(d > 1.6, ("%s: %s and %s %.2f m apart at %.1f s"):format(what, pair[1], pair[2], d, logs.C1[i].t))
           end
         end
         local who = {}

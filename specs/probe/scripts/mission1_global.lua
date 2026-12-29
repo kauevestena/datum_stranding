@@ -71,12 +71,17 @@ local function trackAnts()
       local away = modes[id] == 'retreat' and def.layout.retreatNodesM[awayTo[id] or 0]
       if away then h.preyLo, h.preyHi = math.min(h.preyLo or away[3], away[3]), math.max(h.preyHi or away[3], away[3]) end
       track.heights[id] = h
-      -- C7.1c: how far one of a pack goes from its first one while both patrol.
+      -- C7.1c: how far one of a pack goes from its first one while both patrol,
+      -- from when it has first gathered to it. After the Surveyor is set down
+      -- somewhere the engine starts each creature in its own time: with its
+      -- order in hand one stood 2 to 3 s more than the others. One that never
+      -- gathers has no distance here, and fails the check.
       local first, order = P.pack(def, id)
       local lead = first and order > 0 and I.DatumEncounter.ants()[first]
       if lead and lead:isValid() and (modes[id] or 'patrol') == 'patrol' and (modes[first] or 'patrol') == 'patrol' then
         local L = V.toEnu({ lead.position.x, lead.position.y, lead.position.z }, def)
-        track.apart[id] = math.max(track.apart[id] or 0, math.sqrt((X[1] - L[1]) ^ 2 + (X[2] - L[2]) ^ 2))
+        local apart = math.sqrt((X[1] - L[1]) ^ 2 + (X[2] - L[2]) ^ 2)
+        if track.apart[id] or (h.walked > 3 and apart <= 5) then track.apart[id] = math.max(track.apart[id] or 0, apart) end
       end
       local r = math.sqrt((X[1] - def.clearing.centerM[1]) ^ 2 + (X[2] - def.clearing.centerM[2]) ^ 2)
       if not track.refugeM or r < track.refugeM then track.refugeM = r end

@@ -42,6 +42,7 @@ local EYE_M = 0.6           -- the ant's eye height
 local PLAYER_EYE_M = 1.6
 local SIGHT_PERIOD = 0.1    -- seconds between line-of-sight rays
 local REPATH_M = 1.0        -- re-issue a walk when its goal moved this far
+local REPATH_ENDED_M = 0.1  -- and this far when the walk has ended
 local MAX_LEG_M = 60.0      -- the farthest a single Travel package is sent (see walkTo)
 
 local st, level, patrolId = nil, nil, nil
@@ -121,7 +122,13 @@ local function walkTo(goal, mps)
     local k = MAX_LEG_M / d
     goal = { X[1] + dx * k, X[2] + dy * k, (X[3] or 0) + ((goal[3] or 0) - (X[3] or 0)) * k }
   end
-  if issued and math.abs(issued[1] - goal[1]) + math.abs(issued[2] - goal[2]) < REPATH_M then return end
+  if issued then
+    -- A walk the engine has ended, up to 0.6 m short of its goal, is ordered
+    -- anew as soon as the goal moves.
+    local active = I.AI.getActivePackage()
+    local moved = math.abs(issued[1] - goal[1]) + math.abs(issued[2] - goal[2])
+    if moved < (active and active.type == 'Travel' and REPATH_M or REPATH_ENDED_M) then return end
+  end
   issued = goal
   I.AI.startPackage({ type = 'Travel', destPosition = engine(goal) })
 end
