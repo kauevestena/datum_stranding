@@ -190,6 +190,21 @@ for i, ant in ipairs(ctx.ants) do
   ant.track, ant.omni = learn[i].track, true
   ANTS[i] = ant
 end
+-- An ant of a pack keeps its place by the first one (domain/creature.lua),
+-- not a round of its own: LEAD[i] is its first one's index, and its lap is
+-- told by that one's clock. By a clock of its own, which starts wherever it
+-- happened to pass its reference, C2b was foretold 5 to 20 m from where it
+-- was, and two whole plans for P04 were dropped at P03 (Medium, C7.1c).
+local LEAD, PACK = {}, {}
+for i, ant in ipairs(ANTS) do
+  local first = Pe.pack(def, ant.id)
+  for k, other in ipairs(ANTS) do
+    if first == other.id and k ~= i then
+      LEAD[i], PACK[k] = k, PACK[k] or {}
+      table.insert(PACK[k], i)
+    end
+  end
+end
 -- ctx.ants (shared by BARE, HALF and BOLD) is what the search foretells:
 -- each ant's clock lap once it has one and has passed its reference since
 -- it was last off its patrol, else its learnt track in metres (phases).
@@ -244,6 +259,28 @@ local function clockAnt(ant, rec, lap)
     if turn > SNAP then tr[k][6], tr[k][7] = tr[far][3], tr[far][4] end
   end
   return { id = ant.id, loop = lap, nodes = ant.nodes, track = tr, mps = 1, clock = true }
+end
+
+-- How far a lap by the clock lies from the one before it, on average and at
+-- the most, in metres: what a plan made with it can count on.
+local function lapsApart(old, new)
+  local sum, most, n = 0, 0, 0
+  for k, e in pairs(new.track) do
+    local o = old.track[k]
+    if o then
+      local d = distH(o, e)
+      sum, most, n = sum + d, math.max(most, d), n + 1
+    end
+  end
+  return n > 0 and sum / n or 0, most
+end
+
+local function setClock(i, c)
+  local mean, most = 0, 0
+  if CLOCK[i] then mean, most = lapsApart(CLOCK[i], c) end
+  CLOCK[i] = c
+  print(('DATUM_ROUTE clock %s%s lap=%.1f s apart=%.1f/%.1f m t=%.1f'):format(c.id, c.lead and ' by ' .. ANTS[c.lead].id or '', c.loop,
+    mean, most, t))
 end
 
 local function circ(d, loop) return (d + loop / 2) % loop - loop / 2 end
@@ -343,6 +380,14 @@ local function watch(list)
       if L.clockT and (not L.rec[#L.rec] or t - L.clockT - L.rec[#L.rec][1] >= 0.2) then
         L.rec[#L.rec + 1] = { t - L.clockT, a.X[1], a.X[2], a.face[1], a.face[2] }
       end
+      local lead = LEAD[i] and learn[LEAD[i]]
+      if lead and lead.clockT then
+        if L.packT ~= lead.clockT then L.packT, L.packRec = lead.clockT, {} end
+        local last = L.packRec[#L.packRec]
+        if not last or t - L.packT - last[1] >= 0.2 then
+          L.packRec[#L.packRec + 1] = { t - L.packT, a.X[1], a.X[2], a.face[1], a.face[2] }
+        end
+      end
       local near = L.s and L.t and (L.s + (ant.mps or ctx.mps) * (t - L.t)) or nil
       local s, d = project(ant, a.X, near)
       if d <= 6 then
@@ -367,9 +412,14 @@ local function watch(list)
         if L.rel and rel < 10 and L.rel > ant.loop - 10 then
           if L.clockT then
             local c = clockAnt(ant, L.rec, t - L.clockT)
-            if c then
-              CLOCK[i] = c
-              print(('DATUM_ROUTE clock %s lap=%.1f s t=%.1f'):format(ant.id, c.loop, t))
+            if c and not (CLOCK[i] and CLOCK[i].lead) then setClock(i, c) end
+            for _, k in ipairs(c and PACK[i] or {}) do
+              local F = learn[k]
+              local f = F.packT == L.clockT and clockAnt(ANTS[k], F.packRec, t - L.clockT)
+              if f then
+                f.lead = i
+                setClock(k, f)
+              end
             end
           end
           L.clockT, L.rec = t - rel / (ant.mps or ctx.mps), {}
@@ -484,7 +534,12 @@ local function phases()
       out[i] = false
     elseif not L.s or t - L.t > 0.6 then
       return nil, ant.id
-    elseif CLOCK[i] and L.clockT then
+    elseif CLOCK[i] and CLOCK[i].lead and CLOCK[CLOCK[i].lead] and learn[CLOCK[i].lead].clockT and out[CLOCK[i].lead] then
+      -- Where its first one is on their lap, so it is on its own.
+      local k = CLOCK[i].lead
+      ctx.ants[i] = CLOCK[i]
+      out[i] = clockPhase(CLOCK[k], learn[k]) / CLOCK[k].loop * CLOCK[i].loop
+    elseif CLOCK[i] and not CLOCK[i].lead and L.clockT then
       ctx.ants[i] = CLOCK[i]
       out[i] = clockPhase(CLOCK[i], L)
     else
