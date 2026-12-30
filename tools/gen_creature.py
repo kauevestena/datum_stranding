@@ -8,11 +8,12 @@ animation set serve every difficulty level.
 
 The skeleton is humanoid in layout (pelvis, spine, neck, head, two arms, two
 legs) with the extra limbs, mandibles, antennae and gaster as secondary bones.
-Every plate is rigid on its bone. Animation groups: idle, walkforward,
+Every plate is rigid on its bone. Animation groups: idle, walkforward, walkback,
 runforward, attack1 (with an "attack1: hit" key), hit1 and death1. Bip01
 carries the forward root motion of the walk (the fixture's patrol speed) and
 the run (the mean of the pursuit speeds), so the engine can match the stride
-to the actual speed.
+to the actual speed, and backward root motion in walkback: the engine moves a
+creature by its animation alone, and one without that group cannot step back.
 
 Called by tools/gen_valley.py, like the props and the vegetation.
 """
@@ -378,6 +379,18 @@ def run(t, mps=4.25):
     return gait(t, 0.6, mps, stride=40.0, knee=70.0, lean=22.0, arm_lift=48.0, arm_swing=20.0, bob=0.04, jaw=16.0)
 
 
+BACK_MPS = 1.5   # the step back that leaves the Surveyor room (C.BACK_MPS in domain/creature.lua)
+
+
+def backwards(walk, seconds):
+    """A walk's stride in reverse, its root motion backwards."""
+    def pose_at(t):
+        pose = walk(seconds - t, 0.0)
+        _set(pose, "Bip01", dy=-BACK_MPS * t)
+        return pose
+    return rigkit.Clip("walkback", seconds, pose_at)
+
+
 ATTACK_HIT = 0.55
 
 
@@ -451,6 +464,7 @@ def clips(fx):
     walk_mps, run_mps = gait_speeds(fx)
     return [rigkit.Clip("idle", 2.4, idle),
             rigkit.Clip("walkforward", 1.0, lambda t: walk(t, walk_mps)),
+            backwards(walk, 1.0),
             rigkit.Clip("runforward", 0.6, lambda t: run(t, run_mps)),
             rigkit.Clip("attack1", 1.1, attack, events={"hit": ATTACK_HIT}),
             rigkit.Clip("hit1", 0.6, hit),
@@ -497,7 +511,7 @@ def preview_sheet(png, path_rows=None):
     return png(len(rows[0]) // 3, len(rows), rows)
 
 
-REQUIRED_GROUPS = ("idle", "walkforward", "runforward", "attack1", "hit1", "death1")
+REQUIRED_GROUPS = ("idle", "walkforward", "walkback", "runforward", "attack1", "hit1", "death1")
 
 
 def verify(fx):
@@ -512,7 +526,7 @@ def verify(fx):
     hit_t = cs["attack1"].events.get("hit") if "attack1" in cs else None
     if hit_t is None or not 0.0 < hit_t < cs["attack1"].duration:
         problems.append("attack1 has no hit key inside it")
-    for name, mps in zip(("walkforward", "runforward"), gait_speeds(fx)):
+    for name, mps in zip(("walkforward", "runforward", "walkback"), gait_speeds(fx) + (-BACK_MPS,)):
         c = cs.get(name)
         if c:
             moved = c.pose(c.duration)["Bip01"][1] - c.pose(0.0)["Bip01"][1]

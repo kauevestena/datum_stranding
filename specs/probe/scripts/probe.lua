@@ -1245,6 +1245,53 @@ end
 -- incapacitates, and the restore selects afresh for the new epoch; leaving
 -- Survival clears every trap.
 local trapState = nil
+-- C7.1c: two ants set down on the Surveyor, one on either side. These places
+-- and headings held them for good before the ants left room (C.ROOM_M); now
+-- the Surveyor runs on as soon as they have backed off.
+local SQUEEZED = { { 0.488, 147 }, { 0.480, -123 }, { 0.480, 147 }, { 0.450, 147 } }
+
+local function squeezeSteps(steps)
+  local health = types.Actor.stats.dynamic.health(self)
+  local function enc(cmd, e) e = e or {} e.cmd = cmd core.sendGlobalEvent('DatumEnc', e) end
+  local P, free, from = { -26, -26, 0 }, 0, nil
+  local function moved()
+    local z = pos()
+    return math.sqrt((z[1] - from[1]) ^ 2 + (z[2] - from[2]) ^ 2) / U
+  end
+  for n, s in ipairs(SQUEEZED) do
+    table.insert(steps, { dur = n == 1 and 1.5 or 0.7, start = function()
+        if n == 1 then enc('level', { level = 'hard' }) end
+        stop()
+        lockInput(true)
+        health.base, health.current = 1000, 1000
+        local p = V.toEngine(P)
+        teleportTo({ p[1], p[2], p[3] + 100 }, true, math.rad(s[2]))
+      end })
+    table.insert(steps, { dur = 0.4, start = function()
+        enc('place', { id = 'C1', at = { P[1] + s[1], P[2] + 0.11, 0 }, towards = P, node = 1 })
+        enc('place', { id = 'C2', at = { P[1] - s[1], P[2] + 0.23, 0 }, towards = P, node = 1 })
+      end })
+    table.insert(steps, { dur = 6.0, start = function()
+        from = pos()
+        self.controls.movement, self.controls.run = 1, true
+      end, done = function() return moved() > 3 end })
+    table.insert(steps, { dur = 0.3, start = function()
+        local d = moved()
+        free = free + (d > 3 and 1 or 0)
+        print(('DATUM_ENC squeezed at=%.3f heading=%d moved=%.2f m'):format(s[1], s[2], d))
+        stop()
+      end })
+  end
+  table.insert(steps, { dur = 1.0, start = function()
+      print(('DATUM_ENC squeezed-between-two ok=%s free=%d of %d'):format(tostring(free == #SQUEEZED), free, #SQUEEZED))
+      enc('level', { level = 'easy' })
+      health.base, health.current = 100, 100
+      local p = V.toEngine({ 0, 0, 0 })
+      teleportTo({ p[1], p[2], p[3] + 100 }, true, 0)
+      lockInput(false)
+    end })
+end
+
 local function trapSteps(steps)
   local health = types.Actor.stats.dynamic.health(self)
   local lay = def.layout
@@ -2076,6 +2123,7 @@ wingedSteps(STEPS)
 kaueSteps(STEPS)
 kitSteps(STEPS)
 encounterSteps(STEPS)
+squeezeSteps(STEPS)
 entryRecoverySteps(STEPS)
 trapSteps(STEPS)
 fieldEncounterSteps(STEPS)

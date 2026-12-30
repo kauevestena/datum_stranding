@@ -141,7 +141,8 @@ local function standStill()
   end
 end
 
-local function faceTo(at, dt)
+-- back: m/s at which it steps back from what it faces (C.ROOM_M), or nil.
+local function faceTo(at, dt, back)
   if issued then standStill() end
   if not turning then
     turning = true
@@ -149,7 +150,8 @@ local function faceTo(at, dt)
   end
   local X = enu(self.position)
   local delta = util.normalizeAngle(math.atan2(at[1] - X[1], at[2] - X[2]) - self.rotation:getYaw())
-  self.controls.movement = 0
+  if back then setSpeed(back) end
+  self.controls.movement, self.controls.run = back and math.abs(delta) < 0.5 and -1 or 0, false
   self.controls.yawChange = util.clamp(delta, -TURN_RAD_S * dt, TURN_RAD_S * dt)
 end
 
@@ -260,7 +262,7 @@ local function onUpdate(dt)
   elseif cmd.goal then
     walkTo(cmd.goal, cmd.speed * (slowed or 1))
   elseif cmd.face and Pl then
-    faceTo(Pl, dt)
+    faceTo(Pl, dt, cmd.back and cmd.speed * (slowed or 1) or nil)
   else
     standStill()
   end
