@@ -111,14 +111,21 @@ def timeline(clips):
     return out
 
 
+# How long before the end of its clip a group's last key lies. The engine reads
+# a clip only up to its start plus its length, added up in single precision:
+# a key a digit past that has no pose and no place, and a creature there is
+# thrown back by the whole length of its stride (tools/check_assets.py).
+INSIDE_S = 0.0005
+
+
 def text_keys(clips):
     lines = []
     for c, start, stop in timeline(clips):
         keys = [(start, "start")]
         if c.loop:
-            keys += [(start + c.loop[0], "loop start"), (start + c.loop[1], "loop stop")]
+            keys += [(start + c.loop[0], "loop start"), (min(start + c.loop[1], stop - INSIDE_S), "loop stop")]
         keys += [(start + t, name) for name, t in c.events.items()]
-        keys.append((stop, "stop"))
+        keys.append((stop - INSIDE_S, "stop"))
         lines += [f"{c.name}: {name} {t:.6f}" for t, name in sorted(keys)]
     return ("\n".join(lines) + "\n").encode("ascii")
 

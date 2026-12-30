@@ -59,7 +59,7 @@ At each survey point the region class equals the point's own class, so the HUD a
 
 | Patrol | Levels | Nodes |
 | --- | --- | --- |
-| C1, a [pack](bestiary.md#the-ant) of three | Medium and up | [70, 100] → [100, 128] → [130, 118] → [104, 92], loops past the pump house. The two others walk north of the first, away from the Surveyor's way home |
+| C1, a [pack](bestiary.md#the-ant) of three | Medium and up | [70, 108] → [100, 136] → [130, 126] → [104, 100], loops north of the pump house. The two others walk north of the first, away from the Surveyor's way home |
 | C2, a pack of two | Medium and up | [140, 130] → [165, 125] → [160, 100] → [135, 105], around P05. The other walks east of the first |
 | C3 | Hard and up | [45, 55] → [60, 95] → [40, 110] → [30, 75], forest edge near P01–P02 |
 | C4, a pack of two | Hard and up | [180, 150] → [210, 160] → [195, 130], toward the repeater |
@@ -122,7 +122,7 @@ The clue props are static for now. M3 makes them activatable.
 
 | Asset ID | Where | Interface |
 | --- | --- | --- |
-| `ds_mutant_ant` | Not placed. Encounter scripts spawn patrols at runtime (M0b, M4a). | Creature record. Root bone `Bip01`. Groups idle, walkforward, runforward, attack1 (with a hit key), hit1, death1. About 2 m tall, facing +Y. |
+| `ds_mutant_ant` | Not placed. Encounter scripts spawn patrols at runtime (M0b, M4a). | Creature record. Root bone `Bip01`. Groups idle, walkforward, walkback, runforward, attack1 (with a hit key), hit1, death1. About 2 m tall, facing +Y. |
 | `ds_base_station` | Installed over B01 at runtime (M2). | Tripod, tribrach and smart antenna, with a battery case and cable. `socket_mark` on the mark, `socket_arp` at `rover.antennaHeightM`. A slim central collision column keeps the mark reachable. |
 | `ds_rover_pack` | Worn on the animated `Chest` bone. | In bind pose, `socket_wearer` marks the feet and `socket_arp` sits at `rover.antennaHeightM` on the centered mast. The `ds_rover_head.osgt` antenna levels around this moving pivot. [Standing, running and crouching in OpenMW](evidence/m6/rover-pack.jpg). |
 | `ds_controller` | Not placed yet. | Handheld controller. `socket_grip` at its handle. |

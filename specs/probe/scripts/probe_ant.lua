@@ -14,7 +14,7 @@ local I = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local def = require('domain.fixtures.relay_01')
 
-local GROUPS = { 'idle', 'walkforward', 'runforward', 'attack1', 'hit1', 'death1' }
+local GROUPS = { 'idle', 'walkforward', 'walkback', 'runforward', 'attack1', 'hit1', 'death1' }
 local TAG = 'ANT'
 local RATTLE = 'ds_wing_rattle'
 local rattle = nil   -- the rattle played during a walk: what was seen while it played

@@ -575,20 +575,24 @@ local function encounterSteps(steps)
       enc('retreat', { lost = wounds.lost, damage = antStat('medium', 'hitDamage'), attacks = encCount.attack or 0 })
     end })
   -- Edge: pursued again, the player stops in the bright ring, which a Medium
-  -- ant does not endure: it stops at the edge and searches.
+  -- ant does not endure: it stops at the edge and searches. On the far side of
+  -- the refuge from C1's nodes: the engine can keep the heading of an ant's
+  -- walk when it sets it down elsewhere, and there it looks the player's way
+  -- with that heading too (at A0 it looked past them, up to 15 s of placings).
+  local PS, A1 = { -20, -20, 0 }, { -34, -34, 0 }
   table.insert(steps, { dur = 1.0, start = function()
       unhurt(100)
-      stand(P0, A0, 25)
+      stand(PS, A1, 25)
       encMode = {}
     end })
-  local P2 = { -15, 12, 0 }   -- 19.2 m from the centre: the bright ring
+  local P2 = { -13.6, -13.6, 0 }   -- 19.2 m from the centre: the bright ring
   table.insert(steps, { dur = 15.0, tick = function(st)
-      holdC1(A0, P0)()
+      holdC1(A1, PS)()
       -- Into the ring two seconds into the chase, still in the ant's sight.
-      if encMode.pursue and t - encMode.pursue > 2.0 and not st.moved then st.moved = true stand(P2, A0, 25) end
+      if encMode.pursue and t - encMode.pursue > 2.0 and not st.moved then st.moved = true stand(P2, A1, 25) end
       shotAfter('enc-edge', 6.0)(st)
     end,
-    start = function() enc('place', { id = 'C1', at = A0, towards = P0, node = 1 }) end,
+    start = function() enc('place', { id = 'C1', at = A1, towards = PS, node = 1 }) end,
     done = function() return encMode.search ~= nil and t - encMode.search > 1.0 end })
   table.insert(steps, { dur = 0.1, start = function() enc('edge', { lost = wounds.lost, damage = 0 }) end })
   -- The veto across repeated crossings: hits from C1 at 17.6 m (inside) do
@@ -628,15 +632,15 @@ local function encounterSteps(steps)
       enc('strike', { expect = 100 - antStat('hard', 'hitDamage') })
       enc('seen', { from = 32 })
     end })
-  -- Chased again from A0; two seconds in, the player steps into the ring,
+  -- Chased again from A1; two seconds in, the player steps into the ring,
   -- still in the ant's sight, and it follows.
-  table.insert(steps, { dur = 1.0, start = function() stand(P0, A0, 25) encMode = {} end })
+  table.insert(steps, { dur = 1.0, start = function() stand(PS, A1, 25) encMode = {} end })
   table.insert(steps, { dur = 15.0, tick = function(st)
-      holdC1(A0, P0)()
-      if encMode.pursue and t - encMode.pursue > 2.0 and not st.moved then st.moved = true stand(P2, A0, 25) end
+      holdC1(A1, PS)()
+      if encMode.pursue and t - encMode.pursue > 2.0 and not st.moved then st.moved = true stand(P2, A1, 25) end
       shotAfter('enc-hard-ring', 5.0)(st)
     end,
-    start = function() enc('place', { id = 'C1', at = A0, towards = P0, node = 1 }) end,
+    start = function() enc('place', { id = 'C1', at = A1, towards = PS, node = 1 }) end,
     done = function() return health.current <= 100 - 2 * antStat('hard', 'hitDamage') + 0.01 end })
   table.insert(steps, { dur = 0.1, start = function() enc('ring', { health = 100 - 2 * antStat('hard', 'hitDamage') }) end })
   table.insert(steps, { dur = 40.0, start = function() encMode = {} stand(P1, A0, 25) end,
@@ -1241,6 +1245,53 @@ end
 -- incapacitates, and the restore selects afresh for the new epoch; leaving
 -- Survival clears every trap.
 local trapState = nil
+-- C7.1c: two ants set down on the Surveyor, one on either side. These places
+-- and headings held them for good before the ants left room (C.ROOM_M); now
+-- the Surveyor runs on as soon as they have backed off.
+local SQUEEZED = { { 0.488, 147 }, { 0.480, -123 }, { 0.480, 147 }, { 0.450, 147 } }
+
+local function squeezeSteps(steps)
+  local health = types.Actor.stats.dynamic.health(self)
+  local function enc(cmd, e) e = e or {} e.cmd = cmd core.sendGlobalEvent('DatumEnc', e) end
+  local P, free, from = { -26, -26, 0 }, 0, nil
+  local function moved()
+    local z = pos()
+    return math.sqrt((z[1] - from[1]) ^ 2 + (z[2] - from[2]) ^ 2) / U
+  end
+  for n, s in ipairs(SQUEEZED) do
+    table.insert(steps, { dur = n == 1 and 1.5 or 0.7, start = function()
+        if n == 1 then enc('level', { level = 'hard' }) end
+        stop()
+        lockInput(true)
+        health.base, health.current = 1000, 1000
+        local p = V.toEngine(P)
+        teleportTo({ p[1], p[2], p[3] + 100 }, true, math.rad(s[2]))
+      end })
+    table.insert(steps, { dur = 0.4, start = function()
+        enc('place', { id = 'C1', at = { P[1] + s[1], P[2] + 0.11, 0 }, towards = P, node = 1 })
+        enc('place', { id = 'C2', at = { P[1] - s[1], P[2] + 0.23, 0 }, towards = P, node = 1 })
+      end })
+    table.insert(steps, { dur = 6.0, start = function()
+        from = pos()
+        self.controls.movement, self.controls.run = 1, true
+      end, done = function() return moved() > 3 end })
+    table.insert(steps, { dur = 0.3, start = function()
+        local d = moved()
+        free = free + (d > 3 and 1 or 0)
+        print(('DATUM_ENC squeezed at=%.3f heading=%d moved=%.2f m'):format(s[1], s[2], d))
+        stop()
+      end })
+  end
+  table.insert(steps, { dur = 1.0, start = function()
+      print(('DATUM_ENC squeezed-between-two ok=%s free=%d of %d'):format(tostring(free == #SQUEEZED), free, #SQUEEZED))
+      enc('level', { level = 'easy' })
+      health.base, health.current = 100, 100
+      local p = V.toEngine({ 0, 0, 0 })
+      teleportTo({ p[1], p[2], p[3] + 100 }, true, 0)
+      lockInput(false)
+    end })
+end
+
 local function trapSteps(steps)
   local health = types.Actor.stats.dynamic.health(self)
   local lay = def.layout
@@ -1501,7 +1552,7 @@ local function persistSteps(steps)
       if not st.shot and t - stepStart > delay then st.shot = true print('DATUM_SHOT ' .. name) end
     end
   end
-  local P0, A0 = { -22, 18, 0 }, { -35, 34, 0 }   -- as in the encounter steps, clear of the boulder
+  local P0, A0 = { -20, -20, 0 }, { -34, -34, 0 }   -- as in the encounter steps, where C1 looks the player's way
   local FAR = { 255, 20, 0 }   -- beyond B01's 250 m range
   local B, OUT = { 0.7, 0, 0 }, { 5, 0, 0 }   -- within B01's 1 m install radius, clear of the station's column, and 5 m away: outside its 3 m setup radius
   local before
@@ -2072,6 +2123,7 @@ wingedSteps(STEPS)
 kaueSteps(STEPS)
 kitSteps(STEPS)
 encounterSteps(STEPS)
+squeezeSteps(STEPS)
 entryRecoverySteps(STEPS)
 trapSteps(STEPS)
 fieldEncounterSteps(STEPS)

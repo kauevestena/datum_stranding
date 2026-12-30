@@ -77,6 +77,14 @@ C.PACK_PAST_DEG = 25
 C.PACK_SETTLE_S = 2.5
 C.PACK_FACE_DEG = 35       -- it strikes only what is this near to straight ahead
 
+-- One that stands nearer to the Surveyor than ROOM_M backs off, facing them,
+-- until it is ROOM_PAST_M beyond that. The engine cannot move an actor that
+-- two others touch from opposite sides, wherever it wants to go: a Surveyor
+-- who ran between two ants was held there for good (C7.1c).
+C.ROOM_M = 0.9
+C.ROOM_PAST_M = 0.2
+C.BACK_MPS = 1.5
+
 local function patrol(def, id)
   for _, p in ipairs(def.layout.patrols) do
     if p.id == id then return p end
@@ -460,13 +468,14 @@ end
 --   goal        where to walk (nil: stand still)
 --   ready       in a pack and within reach: it waits for its turn to strike
 --   face        it stands and turns to the player
+--   back        with face: it steps back from them, at speed (C.ROOM_M)
 --   speed       m/s for the walk
 --   windup      true on the step an attack starts (play the attack)
 --   strike      true on the step the attack lands (deal hitDamage)
 --   sighted     true on the step a calm creature becomes aware of the player
 --               and starts a pursuit (C.cue)
 --   gone        a dismissed creature the player cannot see: remove it
-function C.step(def, level, st, sense, dt)
+local function step(def, level, st, sense, dt)
   local common = def.encounter.creatureCommon
   local kind = C.kind(def, st)
   local function stat(key) return P.stat(def, level, kind, key) end
@@ -541,6 +550,8 @@ function C.step(def, level, st, sense, dt)
       startRetreat(def, st, X, sense.hidden)
     elseif aware then
       st.lastSeen = copy3(Pl)
+      st.stallAt, st.stallT = nil, 0
+      st.bestD, st.bestT = nil, 0
       local side = sense.turn ~= nil and reachable and C.packSide(X, Pl, sense.before or {}) or nil
       if side and S.distH(side, C.clampToEdge(def, level, side)) > 0.1 then side = nil end
       local within = reachable and S.distH(X, Pl) <= common.attackReachM
@@ -575,9 +586,12 @@ function C.step(def, level, st, sense, dt)
         return cmd
       end
     else
-      -- Sight lost: run on to where the player was last seen, then search.
+      -- Sight lost: run on to where the player was last seen, or as near to
+      -- it as it gets (another of its pack may stand there), then search. One
+      -- of the attack hit a moment ago (st.grudge) does not give up for being
+      -- held on the way.
       local at = st.lastSeen and C.clampToEdge(def, level, st.lastSeen) or X
-      if S.distH(X, at) <= C.ARRIVE_M then
+      if reached(st, X, at, dt) and (S.distH(X, at) <= C.ARRIVE_M or (st.grudge or 0) <= 0) then
         startSearch(st, X)
       else
         cmd.goal, cmd.speed = route(def, level, X, at), stat("pursueMps")
@@ -686,6 +700,24 @@ function C.step(def, level, st, sense, dt)
   end
   -- Otherwise a mode entered this step (a pursuit after recovery) stands
   -- still until the next step.
+  return cmd
+end
+
+function C.step(def, level, st, sense, dt)
+  local cmd = step(def, level, st, sense, dt)
+  local X, Pl = sense.X, sense.player
+  local near = Pl ~= nil and S.distH(X, Pl) or math.huge
+  local room = C.ROOM_M + (st.backing and C.ROOM_PAST_M or 0)
+  st.backing = nil
+  local stands = not cmd.goal and not cmd.windup and (st.mode == "pursue" or st.mode == "attack" and st.phase == "recover")
+  if stands and near < room and near > 1e-6 and not sense.protected then
+    local k = room / near
+    local to = { Pl[1] + (X[1] - Pl[1]) * k, Pl[2] + (X[2] - Pl[2]) * k, X[3] or 0 }
+    -- Never into the light.
+    if not C.beyondEdge(def, level, to) then
+      st.backing, cmd.back, cmd.face, cmd.speed = true, true, true, C.BACK_MPS
+    end
+  end
   return cmd
 end
 

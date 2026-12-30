@@ -731,9 +731,14 @@ local function lureSteps(id, dodge)
   end)
 end
 
--- Back in the refuge (or at the mission's WATCH point): the chase ends.
+-- Back in the refuge (or at the mission's WATCH point): the chase ends. at =
+-- 'near': out of its sight, but in the cells the engine moves creatures in. A
+-- creature beyond them stops as it stands, and its chase never ends there.
 local function refugeSteps(id, at)
-  add(1.0, function() go(at or quarry.checkpointSpawnM, quarry.clearing.centerM) end)
+  add(1.0, function()
+    local to = at == 'near' and retreatFrom(V.enuOf(objects[id], quarry)) or at
+    go(to or quarry.checkpointSpawnM, quarry.clearing.centerM)
+  end)
   add(25.0, nil, function()
     local m = modes[id]
     check('lost-' .. id, m ~= 'pursue' and m ~= 'attack', 'mode=' .. tostring(m))
@@ -892,7 +897,9 @@ local function creaturesSteps()
   -- QU07, RF07: the ant as Relay Valley's ants, with no cue.
   lureSteps(ANT)
   packSteps(ANT)
-  refugeSteps(ANT, WATCH[MISSION])
+  -- The station's pack is met anywhere on its loop, 150 m long: from the watch
+  -- point its south end lies beyond the cells in play.
+  refugeSteps(ANT, MISSION == 'station-07' and 'near' or WATCH[MISSION])
   add(1.0, function() ask('end') end, function()
     local r = report or {}
     local tr = r.track or {}

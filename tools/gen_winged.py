@@ -18,7 +18,7 @@ alone (blend mask LeftArm + RightArm) while the creature keeps walking or
 running. The attack's wind-up rattles them too. The sound is
 tools/gen_audio.py's wing rattle, played by scripts/datum/creature.lua.
 
-Animation groups: idle, walkforward, runforward, attack1 (with an
+Animation groups: idle, walkforward, walkback, runforward, attack1 (with an
 "attack1: hit" key), hit1, death1 and rattle. Root motion as the ant's: the
 fixture's patrol speed and the mean pursuit speed.
 
@@ -348,6 +348,7 @@ def clips(fx):
     walk_mps, run_mps = G.gait_speeds(fx, SPECIES)
     return [rigkit.Clip("idle", 2.4, idle),
             rigkit.Clip("walkforward", 1.0, lambda t: walk(t, walk_mps)),
+            G.backwards(walk, 1.0),
             rigkit.Clip("runforward", 0.6, lambda t: run(t, run_mps)),
             rigkit.Clip("attack1", 1.1, attack, events={"hit": ATTACK_HIT}),
             rigkit.Clip("hit1", 0.6, hit),
@@ -398,7 +399,7 @@ def verify(fx):
     hit_t = cs["attack1"].events.get("hit") if "attack1" in cs else None
     if hit_t is None or not 0.0 < hit_t < cs["attack1"].duration:
         problems.append("attack1 has no hit key inside it")
-    for name, mps in zip(("walkforward", "runforward"), G.gait_speeds(fx, SPECIES)):
+    for name, mps in zip(("walkforward", "runforward", "walkback"), G.gait_speeds(fx, SPECIES) + (-G.BACK_MPS,)):
         c = cs.get(name)
         if c:
             moved = c.pose(c.duration)["Bip01"][1] - c.pose(0.0)["Bip01"][1]

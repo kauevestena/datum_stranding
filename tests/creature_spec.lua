@@ -117,6 +117,40 @@ describe("creature", function()
       H.near(strike - windup, 0.8, 0.051, "windup")
     end)
 
+    it("leaves room: one that stands too near backs off between its blows, facing the player (C7.1c)", function()
+      local st = C.new(def, "C3")
+      C.step(def, "hard", st, { X = { 60, 60, 0 }, heading = 0, player = { 60, 62, 0 }, clear = true, protected = false }, 0.05)
+      assert.are.equal("attack", st.mode)
+      local X, Pl, t, struck, after, least = { 60, 61.5, 0 }, { 60, 62, 0 }, 0, nil, nil, math.huge
+      while t < 1.5 do
+        t = t + 0.05
+        local cmd = C.step(def, "hard", st, { X = X, heading = 0, player = Pl, clear = true, protected = false }, 0.05)
+        if cmd.strike then struck = t end
+        if cmd.back then
+          assert.is_truthy(struck, "not while it winds up")
+          assert.is_true(cmd.face)
+          assert.is_nil(cmd.goal)
+          X = { X[1], X[2] - cmd.speed * 0.05, 0 }
+          after = after or t
+        end
+        least = math.min(least, S.distH(X, Pl))
+      end
+      assert.is_true(after - struck <= 0.051, "as soon as the blow is over")
+      assert.is_true(S.distH(X, Pl) >= C.ROOM_M + C.ROOM_PAST_M - 0.001 and S.distH(X, Pl) < 1.3, tostring(S.distH(X, Pl)))
+      assert.are.equal(0.5, least)
+    end)
+
+    it("does not back off into the light", function()
+      local st = C.new(def, "C3")
+      local edge = C.edgeRadius(def, "medium")
+      local X, Pl = { edge + 0.3, 0, 0 }, { edge + 0.8, 0, 0 }
+      C.step(def, "medium", st, { X = { edge + 2.5, 0, 0 }, heading = 270, player = Pl, clear = true, protected = false }, 0.05)
+      for _ = 1, 60 do
+        local cmd = C.step(def, "medium", st, { X = X, heading = 90, player = Pl, clear = true, protected = false }, 0.05)
+        assert.is_nil(cmd.back)
+      end
+    end)
+
     it("misses a player who dodged out of reach during the windup", function()
       local st = C.new(def, "C3")
       local dodged = nil
@@ -153,6 +187,21 @@ describe("creature", function()
       local searchEnd
       for _, e in ipairs(log) do if e.mode == "patrol" then searchEnd = e.t break end end
       assert.is_true(searchEnd >= 8, "searched " .. searchEnd)
+    end)
+
+    it("searches from where it is held when it cannot reach the last known position", function()
+      -- One of its pack stands there already, or a rock does.
+      local st = C.new(def, "C3")
+      local X, Pl = { 100, 100, 0 }, { 104, 100, 0 }
+      C.step(def, "medium", st, { X = X, heading = 90, player = Pl, clear = true, protected = false }, 0.05)
+      assert.are.equal("pursue", st.mode)
+      local held, t = { 102.5, 100, 0 }, 0
+      while st.mode == "pursue" and t < 60 do
+        t = t + 0.05
+        C.step(def, "medium", st, { X = held, heading = 90, player = { 180, 100, 0 }, clear = false, protected = false }, 0.05)
+      end
+      assert.are.equal("search", st.mode)
+      assert.is_true(t < C.STALL_SECONDS + 0.2, "held for " .. t)
     end)
   end)
 

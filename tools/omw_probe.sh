@@ -750,7 +750,7 @@ done
 grep -q 'DATUM_KIT base ok=true' "$log" || { echo "BASE STATION NOT ON B01"; status=1; }
 n=$(grep -c 'DATUM_ENC population .*ok=true' "$log" || true)
 [ "$n" -ge 7 ] || { echo "RUNTIME POPULATION CHECK FAILED ($n/7)"; status=1; }
-for check in pursue strike retreat edge veto seen ring boundary-hard; do
+for check in pursue strike retreat edge veto seen ring boundary-hard squeezed-between-two; do
   grep -q "DATUM_ENC $check ok=true" "$log" || { echo "ENCOUNTER CHECK FAILED: $check"; status=1; }
 done
 # M4b.1: Medium's and Hard's runs of a check both pass.
