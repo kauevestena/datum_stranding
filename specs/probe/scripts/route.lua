@@ -32,7 +32,7 @@ local BODY = CHOSEN == 'fem' and 'ds_surveyor_b' or 'ds_surveyor_a'
 local milestone   -- the run's record (M5.3), defined by onFrame
 
 local Actor = types.Actor
-local ANT = 'ds_mutant_ant'
+local ANT = '^ds_mutant_ant'      -- in any of its looks
 local MARGINS = { sightM = 1, fovDeg = 5, seconds = 0.5, noiseM = 1, cornerM = 0.5 }
 local LATE = 1.0          -- seconds behind the plan before searching again
 local SPREAD = 2.0        -- the field of view widens by this many mean wanderings of an ant's facing
@@ -149,7 +149,7 @@ end
 local function ants()
   local out = {}
   for _, a in ipairs(nearby.actors) do
-    if a.recordId == ANT and not Actor.isDead(a) and modes[a.id] ~= 'leave' then
+    if a.recordId:find(ANT) and not Actor.isDead(a) and modes[a.id] ~= 'leave' then
       local p = a.position
       local X = ENU.toEnu(ENU.VALLEY_ORIGIN, { p.x, p.y, p.z })
       local tr = tracks[a.id]

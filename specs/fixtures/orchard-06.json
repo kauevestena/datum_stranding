@@ -275,33 +275,6 @@
     "brushPatches": [],
     "patrols": [
       {
-        "id": "W61",
-        "minDifficulty": "medium",
-        "species": "winged-mutant",
-        "nodesM": [
-          [
-            100,
-            72,
-            2
-          ],
-          [
-            118,
-            40,
-            3
-          ],
-          [
-            115,
-            -20,
-            3
-          ],
-          [
-            100,
-            -45,
-            2
-          ]
-        ]
-      },
-      {
         "id": "A61",
         "minDifficulty": "medium",
         "species": "mutant-ant",
@@ -329,28 +302,12 @@
         ]
       },
       {"id": "A61b", "pack": "A61", "minDifficulty": "medium", "species": "mutant-ant", "nodesM": [[172.8, 93, 3.5], [187.8, 8, 3], [162.8, -57, 3], [175.8, 38, 3]]},
-      {
-        "id": "W62",
-        "minDifficulty": "hard",
-        "species": "winged-mutant",
-        "nodesM": [
-          [
-            -30,
-            90,
-            0
-          ],
-          [
-            30,
-            110,
-            0
-          ],
-          [
-            60,
-            60,
-            2
-          ]
-        ]
-      },
+      {"id": "H61", "minDifficulty": "medium", "species": "bee", "nodesM": [[100, 72, 2], [118, 40, 3], [115, -20, 3], [100, -45, 2]]},
+      {"id": "H62", "minDifficulty": "medium", "species": "bee", "nodesM": [[24, 48, 0.3], [50, 48, 1.2], [40, 80, 0.7]]},
+      {"id": "H63", "minDifficulty": "medium", "species": "bee", "nodesM": [[-30, 90, 0], [30, 110, 0], [5, 78, 0.1]]},
+      {"id": "L61", "minDifficulty": "medium", "species": "ladybug", "nodesM": [[48, -62, 0.7], [78, -92, 1.7], [45, -112, 0.7]]},
+      {"id": "L62", "minDifficulty": "medium", "species": "ladybug", "nodesM": [[-55, 48, 0.1], [-92, 55, 0.1], [-100, 18, 0.1]]},
+      {"id": "C61", "minDifficulty": "medium", "species": "cricket", "nodesM": [[44, -32, 0.5], [64, -46, 1.2], [72, -28, 1.5]]},
       {
         "id": "A62",
         "minDifficulty": "hard",
@@ -372,7 +329,10 @@
             0
           ]
         ]
-      }
+      },
+      {"id": "H64", "minDifficulty": "hard", "species": "bee", "nodesM": [[60, 88, 1.4], [85, 105, 2], [72, 60, 2]]},
+      {"id": "H65", "minDifficulty": "hard", "species": "bee", "nodesM": [[138, 60, 4.9], [146, 38, 3.6], [150, 75, 3.2]]},
+      {"id": "L63", "minDifficulty": "hard", "species": "ladybug", "nodesM": [[130, -85, 4.3], [150, -60, 3.3], [140, -100, 3.6]]}
     ],
     "spawnNodesM": [
       [
@@ -631,15 +591,15 @@
         "teachingPrompts": true
       },
       "medium": {
-        "creatures": 3,
+        "creatures": 8,
         "traps": 0
       },
       "hard": {
-        "creatures": 5,
+        "creatures": 12,
         "traps": 0
       },
       "survival": {
-        "creatures": 5,
+        "creatures": 12,
         "traps": 4
       }
     },

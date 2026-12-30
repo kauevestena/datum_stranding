@@ -122,7 +122,9 @@ The clue props are static for now. M3 makes them activatable.
 
 | Asset ID | Where | Interface |
 | --- | --- | --- |
-| `ds_mutant_ant` | Not placed. Encounter scripts spawn patrols at runtime (M0b, M4a). | Creature record. Root bone `Bip01`. Groups idle, walkforward, walkback, runforward, attack1 (with a hit key), hit1, death1. About 2 m tall, facing +Y. |
+| `ds_mutant_ant`, `_b`, `_c` | Not placed. Encounter scripts spawn patrols at runtime (M0b, M4a). | Creature record. Root bone `Bip01`. Groups idle, walkforward, walkback, runforward, attack1 (with a hit key), hit1, death1. About 2 m tall, facing +Y. The three are [the ant's looks](bestiary.md#how-they-look), as `ds_winged_mutant` and its two are the wasp's. |
+| `ds_ladybug`, `ds_bee`, each with `_b` and `_c`; `ds_fly` | As the ant. | As the ant, on its bone names, 1.8 to 2.0 m tall. The bee's attack1 is the thrust of its sting. The fly's is there for the engine and never plays. |
+| `ds_cricket` | As the ant. | As the ant, but on six legs, with its own bones under the biped's trunk and arm names. attack1 is the gathering before a leap; `leap` plays once in 0.7 s and carries the body 1.5 m up while the root stays on the ground. |
 | `ds_base_station` | Installed over B01 at runtime (M2). | Tripod, tribrach and smart antenna, with a battery case and cable. `socket_mark` on the mark, `socket_arp` at `rover.antennaHeightM`. A slim central collision column keeps the mark reachable. |
 | `ds_rover_pack` | Worn on the animated `Chest` bone. | In bind pose, `socket_wearer` marks the feet and `socket_arp` sits at `rover.antennaHeightM` on the centered mast. The `ds_rover_head.osgt` antenna levels around this moving pivot. [Standing, running and crouching in OpenMW](evidence/m6/rover-pack.jpg). |
 | `ds_controller` | Not placed yet. | Handheld controller. `socket_grip` at its handle. |

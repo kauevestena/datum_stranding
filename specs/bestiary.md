@@ -10,7 +10,7 @@ Every number is the owner's for the first playtests, or a working value where it
 - **They are dead insects**, twisted by the Waking ([creatures](world-and-story.md#creatures)). Why one kind behaves as it does may be guessed at, never explained.
 - **Fighting stays a choice.** Every mission can be finished without a kill or a shot, on every level.
 - **They are our own.** The owner's reference for how many monsters and bullets a fight has is *The Last of Us Part I*. It is a reference for that balance only: no creature, look, sound, name or infection of it is used ([originality](world-and-story.md#creatures)). There is no fungus and there are no spores.
-- **No two alike.** The ant and the wasp are rebuilt with the rest: better surfaces, broken plates and missing pieces, and differences of size and colour from one to the next.
+- **No two alike.** Broken plates, missing pieces, and differences of size and colour from one to the next: [how they look](#how-they-look).
 
 ## The cast
 
@@ -40,6 +40,10 @@ The kinds that are built, in missions 2 to 8 (`specs/fixtures/bestiary.json`). W
 | --- | --- | --- |
 | **Ant** | Health 25 (1 bullet, 2 strikes), blow 15, chase 4.6 m/s | Health 50 (2, 4), blow 20, chase 4.8 m/s |
 | **Wasp** | Health 50 (2, 4), blow 25, chase 4.0 m/s | Health 100 (4, 8), blow 34, chase 4.5 m/s |
+| **Ladybug** | Health 75 (3, 6), blow 25, chase 3.2 m/s | Health 125 (5, 10), blow 34, chase 3.6 m/s |
+| **Bee** | Health 25 (1, 2), sting 45, chase 4.0 m/s | Health 50 (2, 4), sting 60, chase 4.5 m/s |
+| **Cricket** | One blow, landing 25, gathers 0.8 s, rests 2.0 s | One blow, landing 34, gathers 0.6 s, rests 1.4 s |
+| **Fly** | One blow, smell 5 a second within 6 m, 1.2 m/s | One blow, smell 5 a second within 6 m, 1.4 m/s |
 
 ### The ant
 
@@ -48,11 +52,15 @@ The fast one. Alone it is weak: a bullet, or two strikes. It comes in packs of t
 **A pack** (working values, for the first playtests):
 
 - It walks one patrol in formation, about 3 m between one ant and the next, so from afar it reads as one thing to watch and not as three.
-- One that sees the Surveyor brings the others within 15 m: they run to where it saw them. Nothing else changes: each is lost, hidden from and outrun as a single ant is.
+- One that sees the Surveyor brings the others within 15 m: they run to where it saw them. Each blow calls them again, so none stands with its back turned while another strikes. Nothing else changes: each is lost, hidden from and outrun as a single ant is.
 - Each comes at the Surveyor from its own side. Within 4 m, an ant that finds another of its pack in its way goes round until about 80° lie between them, and turns to face the Surveyor before it waits for its turn. They never stand in one another.
 - They leave room. One that stands nearer than 0.9 m backs off a step, still facing the Surveyor, as soon as its blow is over. Between two that touch, the Surveyor could not move at all, not even to the open side. Every hunting creature does this, in a pack or alone.
 - They do not strike at once. After one begins its blow, the next waits 1.0 s on Medium and 0.6 s on Hard and Survival, so each blow can be seen and dodged.
 - After a chase they gather again on their patrol. Without its first ant the pack goes on.
+
+### The ladybug
+
+In between, and the plainest of them: it comes on at an even pace, takes three bullets and hits as the wasp does. A beetle, though not an armoured one. Its round shell looks like armour and is not: half of it hangs open over the soft back, and a bullet or a strike counts the same from every side. It is slower than the wasp, so it can be left behind, and alone, so it can be waited out. What it costs is bullets.
 
 ### The cockroach
 
@@ -64,18 +72,31 @@ Most real termites are blind, and feel the ground tremble. This one does not see
 
 ### The bee
 
-It guards the hives of the [far orchard](orchard.md). It stings once, very hard, tears itself and dies, as a honeybee does.
+It guards the hives of the [far orchard](orchard.md). It stings once, very hard, its abdomen swung forward under it, tears itself and dies, as a honeybee does.
+
+- It winds up as the ant does, so the sting can be seen and dodged. One that meets nothing does not kill it: it draws back and tries again.
+- Once the sting has landed the bee falls, on every level. That death is its own: nothing counts it as the Surveyor's.
+- It hums, heard from about 15 m.
 
 ### The cricket
 
 Rare. It chirps, heard from about 40 m, and the chirp stops a moment before it leaps. The leap covers up to 8 m and comes down where the Surveyor was: a step or a dodge aside avoids it, and it needs a moment to gather itself for the next. One strike or one bullet ends it, on every level.
 
+- **On its round** it walks and chirps, once every 1.5 s or so.
+- **When it sees the Surveyor** it does not run. It turns to them, falls silent and gathers itself, 0.8 s on Medium. Then it leaps to where they stand at that moment, in the air for 0.7 s whatever the distance.
+- **Where it comes down** is just in front of where they stood, 0.9 m short of it, never inside them. It hurts whoever is then within 1.4 m of it. A Surveyor who keeps walking has left that reach by then, unless they walk towards it.
+- **After a leap** it rests 2.0 s on Medium, and chirps again. It turns to them as it rests, if they are within a leap of it and nothing stands between: a step aside avoids the blow, not the cricket. If the Surveyor is farther off than 8 m it leaps towards them, as far as it can, and so it comes on in leaps, slower than a run.
+- **What stops it** is what stops a walk: walls, fences, trees and steep ground. A leap that would end on ground too bright for it, or pass over the refuge, stops short of the edge.
+
 ### The fly
 
 It smells. Within about 6 m the screen turns greener and the Surveyor feels sick, and health drains for as long as they stay: the only harm in the game that comes from a distance. It does not strike, and wanders slowly. One strike or one bullet ends it, on every level, and the smell goes with it. The bullet can come from outside the smell, the facão cannot.
 
+- The smell takes effect after a second inside it and then every second, 5 health each time. Two flies near do not make it worse.
+- It wanders at 1.2 m/s, slower than the Surveyor's walk. When it sees them it comes after them at that pace, to 1.5 m, and does no more than smell. Whoever walks away loses it.
+- It buzzes, heard from about 15 m: more than twice as far as it smells.
 - The drain is damage, so it interrupts a reading, a setup or a disarming. A fly's round never keeps a mark inside its smell for good, so waiting is always a way out.
-- The HUD says it with an icon and a word as well, so nothing depends on seeing the green ([N04](acceptance.md)). The green can be turned to low or off, as [the jam's haze](divide.md) can.
+- The HUD says it with an icon and a word as well, under the health bar, so nothing depends on seeing the green ([N04](acceptance.md)). The green can be turned to low or off, as [the jam's haze](divide.md) can.
 - The refuge's light protects from it, as from everything.
 
 ### The mantis
@@ -98,6 +119,35 @@ A legend, until it is not. About 3.6 m tall, one and a half times the cockroach.
 - **[The side mission](#the-side-mission)** is the only place where it is met.
 - **Meeting it.** Bullets and strikes do nothing but tell it where the Surveyor is. The Surveyor runs, breaks its sight and hides where it does not fit, and measures the marks between its rounds.
 
+## How they look
+
+Each kind is sculpted for this game and nothing else (`tools/gen_bugs.py`), at the size the table's creature needs: a figure to be read from 25 m off in fog, and looked at from an arm's length.
+
+- **One surface, not beads.** A limb narrows at its joint, swells and narrows again, out of softer skin. The body is plates that overlap, each a little proud of the next, with the pale skin showing between them.
+- **Dead for years.** The shell is cracked, pitted and worn pale on its high places, its colours gone dull. Plates are broken, and what is under them is dry and grey-brown. No wet gore, no growths, nothing that spreads from one to another.
+- **Three of each** of the kinds that come often. The three differ in colour, in size and in what they have lost, never in strength: nothing about a creature's look says how hard it hits.
+
+| | The ant | The wasp |
+| --- | --- | --- |
+| Shape | A heavy, heart-shaped head with broad toothed jaws, elbowed antennae, a spined back, a round gaster in plates. | A narrow face between two huge eyes, a humped thorax, a thread of a waist, a long banded abdomen and its sting; two pairs of crooked, torn wings. |
+| First | Dark red-brown, a plate of its gaster broken open. | Faded yellow and black. |
+| Second | Nearly black and larger (1.05), one antenna broken off at the elbow, a jaw chipped. | Rust and black and larger (1.04), a hind wing gone. |
+| Third | Pale amber, as an ant that died young, and smaller (0.94), one of its small arms gone. | Pale straw and grey and smaller (0.95), an antenna and a small arm gone. |
+
+| | The ladybug | The bee |
+| --- | --- | --- |
+| Shape | A dome of faded red with black spots over a soft, ringed, dark belly; a small head with two pale marks; clubbed feelers. It waddles. | A round chest in a coat of dead fur, a fat banded abdomen, a barbed sting as long as a hand, the last pollen dry on its shins. |
+| First | Red, the right wing case hanging open over the torn wing under it. | Amber and black, its fur gone in patches. |
+| Second | Orange and smaller (0.95), both cases shut and cracked. | Rust and black and smaller (0.95), nearly bald, a feeler broken. |
+| Third | Straw yellow and larger (1.04), the right case torn off and the back bare. | Pale straw and black and larger (1.04), a forewing gone. |
+
+The cricket and the fly come alone, so each has one look.
+
+- **The cricket** is dry straw, all leg: it goes on six, its knees stand higher than its back, and its feelers sweep back over it, longer than itself. When it gathers to leap it sinks between its knees and lays the feelers back.
+- **The fly** is swollen: a green belly, gone matt, split and leaking, under a grey hunched chest, two great dull red eyes, black bristles. It rubs its forelegs together, standing and walking, as flies do.
+
+Which of the three a creature is follows from its patrol, so it is the same one after a save, a restore or a return, and the ants of a pack are not two of the same side by side.
+
 ## How many
 
 Medium, with the bullets for about half of them.
@@ -119,17 +169,17 @@ Medium, with the bullets for about half of them.
 - **The totals and the bullets** are the owner's (29 December 2026). The cricket and the fly came after them, and each takes the place of an ant, which costs the same bullet: a working choice, as are the places of the harmless ones.
 - **To find.** The other bullets lie where it is worth a risk, in [the bags](#the-bags).
 - **Hard and Survival** have about half as many again, tougher, as now. The cricket, the fly and the butterfly still take one blow. Each mission has at most one cockroach on every level.
-- **As built so far** (C7.1c), with the ants and the wasps only. The orchard's and the station's wasps are not in the table above: they stay until the bees and the termites take their places.
+- **As built so far** (C7.3), without the termites, the cockroaches and the harmless ones, which C7.4 and C7.5 add. The station's wasps are not in the table above: they stay until the termites take their places.
 
 | Mission | Medium | Hard and Survival |
 | --- | --- | --- |
 | 2 · Relay Valley | 5: packs of 3 and 2 ants | 8: packs of 3, 2 and 2, and 1 alone |
-| 3 · The old quarry | 5: a pack of 3 ants, 2 wasps | 8: 2 packs of 3 ants, 2 wasps |
-| 4 · The reed flats | 4: a pack of 3 ants, 1 wasp | 6: a pack of 3 ants and 1 alone, 2 wasps |
-| 5 · The silent watchpost | 4: a pack of 3 ants, 1 wasp | 6: a pack of 3 ants and 1 alone, 2 wasps |
-| 6 · The far orchard | 3: a pack of 2 ants, 1 wasp | 5: a pack of 2 ants and 1 alone, 2 wasps |
+| 3 · The old quarry | 6: a pack of 3 ants, 2 wasps, 1 cricket | 9: 2 packs of 3 ants, 2 wasps, 1 cricket |
+| 4 · The reed flats | 7: a pack of 3 ants, 1 wasp, 2 ladybugs, 1 fly | 10: a pack of 3 ants and 1 alone, 2 wasps, 3 ladybugs, 1 fly |
+| 5 · The silent watchpost | 5: a pack of 3 ants, 1 wasp, 1 fly | 7: a pack of 3 ants and 1 alone, 2 wasps, 1 fly |
+| 6 · The far orchard | 8: a pack of 2 ants, 3 bees, 2 ladybugs, 1 cricket | 12: a pack of 2 ants and 1 alone, 5 bees, 3 ladybugs, 1 cricket |
 | 7 · The monitor station | 4: a pack of 3 ants, 1 wasp | 6: a pack of 3 ants and 1 alone, 2 wasps |
-| 8 · The old boundary | 4: a pack of 2 ants, 2 wasps | 6: 2 packs of 2 ants, 2 wasps |
+| 8 · The old boundary | 5: a pack of 2 ants, 2 wasps, 1 fly | 7: 2 packs of 2 ants, 2 wasps, 1 fly |
 
 - **Easy** has nothing that hunts, except in mission 9, as now. The butterfly and the mantis can be there: they cannot harm.
 - **The frame rate.** More creatures cost more. The largest numbers wait for the measurement on the reference machine ([N03](acceptance.md)).
@@ -191,6 +241,7 @@ It needs two things that the game does not have: **crouching**, and **hiding** i
 | BE12 | The no-kill, no-shot way through every mission still passes on every level. |
 | BE13 | Each bag gives its two bullets once. A restore puts back both the bullets and the bag as the checkpoint had them, and so does a save. |
 | BE14 | A pack keeps together on its patrol, comes together when one of it sees the Surveyor, stands round them with no two in one place, and no two of it begin a blow within the pack's wait of each other. |
+| BE15 | The ants of a pack differ in look, a patrol's creature looks the same after a restore, and a look changes no number: health, blow, speed and reach are its kind's. |
 | BE18 | A Surveyor with a creature touching them on either side can run on: both back off between their blows. |
 
 ## Implementation notes
@@ -198,6 +249,7 @@ It needs two things that the game does not have: **crouching**, and **hiding** i
 - `specs/fixtures/bestiary.json` gives each kind its health, speeds, senses and blow, and each patrol names its kind (`species`). `P.stat` (`domain/perils.lua`) reads one number: the mission's own if its level has one, else the kind's, else what the level's kinds share.
 - A pack is written as patrols: the first ant's, and for each other ant one with `pack` naming the first and the same loop moved a few metres (`layout.patrols`). In the domain an ant of a pack walks its own round and takes its pace from the first one (`domain/creature.lua`); in the engine `scripts/datum/encounter.lua` tells each who that is, passes on the call, and gives those within reach their turns to strike, the one that has waited longest first (`C.packTurn`). The ground is shaped by the first ant's loop alone, so a pack can grow or shrink without a new valley.
 - `supplies` in a mission's fixture lists its bags (`domain/supply.lua`), `encounter.pistol.rounds` what the pack starts with. The bags are placed when a mission is loaded (`scripts/datum/supply.lua`), so they need nothing in the generated ground.
-- A creature's leap is new to the game. The first step is a trial in the engine, built as the Surveyor's dodge is.
+- A creature's leap is built as the Surveyor's dodge is: for its 0.7 s the creature runs straight ahead at the speed that covers the distance, by its own controls with the engine's AI off, and the animation lifts the body off the ground. To the engine it never leaves the ground, so what stops a walk stops a leap. No animation at the engine's scripted priority may play meanwhile, or the creature stands: the one it gathers itself with is ended first, and the leap's own plays on the body alone, over the walk that carries it.
+- The smell: each living fly tells the Surveyor's script while they are within its reach (`C.smell`), and that script does the harm, once a second whoever tells it, by the way of a snare's damage. The picture's green and the HUD's icon and word come as soon as they step in, a second before the first harm.
 - The mantis is not left to the engine's aim: a bullet or a strike on it is refused, as Kauê's shield refuses one.
 - The Rhinoceros Bug's size asks for wide paths: the side mission's ground is laid out for it.

@@ -7,9 +7,9 @@ its two pairs of wings until they cannot fly: each forewing bends sharply at
 a crook and hangs down, torn, and the hind wings droop behind. It walks and
 climbs as the ant does, and it has the ant's bones under the same names, so
 its gait, attack, hit and death follow gen_creature.py's poses, with
-different proportions and a body of its own: a domed thorax, a narrow
-waist, a long banded abdomen ending in a sting, huge compound eyes and
-hooked raptorial forearms.
+different proportions and a body of its own, in three looks that
+tools/gen_bugs.py sculpts: a domed thorax, a narrow waist, a long banded
+abdomen ending in a sting, huge compound eyes and hooked forearms.
 
 The wings are its threat cue. Their bones carry the biped arm names
 (bip01_l_clavicle down to bip01_l_hand: see fore_wing below), so the
@@ -24,67 +24,16 @@ fixture's patrol speed and the mean pursuit speed.
 
 Called by tools/gen_valley.py, like the ant.
 """
-import meshkit as mk
 import rigkit
 import gen_creature as G
-from procnoise import fbm, smoothstep, value_noise
 
-SEED = 5323
 MODEL_ID = "ds_winged_mutant"
 SPECIES = "winged-mutant"
-# Its own carapace and wings; the ant's dark chitin for the abdomen's bands,
-# its membrane for the joints and its eyes.
-OWN = ["carapace", "wing"]
-SHARED = {"chitin": G.tex_path("chitin"), "membrane": G.tex_path("membrane"), "eye": G.tex_path("eye")}
-PREVIEW_COLOURS = {"carapace": (96, 84, 46), "wing": (150, 128, 92), "chitin": (52, 40, 34),
-                   "membrane": (150, 132, 96), "eye": (24, 22, 26)}
+KIND = "wasp"                                  # tools/bugs/wasp.json
+SCALES = (1.0, 1.04, 0.95)                     # the size of each look
+PREVIEW_COLOURS = {"band": (150, 112, 40), "dark": (40, 34, 30), "wing": (128, 108, 80), "horn": (52, 34, 26),
+                   "soft": (150, 128, 98), "hair": (128, 108, 78), "eye": (40, 26, 24)}
 RATTLE_HZ = 7.5      # the wings' buzz in the animation (four keys a beat at 30 fps)
-
-
-def tex_path(mat):
-    return f"textures/datum/winged_{mat}.png" if mat in OWN else SHARED[mat]
-
-
-def model_path():
-    return f"datum/{MODEL_ID}.dae"
-
-
-# ---------------------------------------------------------------- textures
-
-def material_rgb(mat, u, v):
-    s = SEED + 131 * (OWN.index(mat) + 1)
-    base = fbm(u * 6.0, v * 6.0, s, 5, period=6) * 0.5 + 0.5
-    fine = value_noise(u * 64.0, v * 64.0, s + 5, 64)
-    if mat == "carapace":
-        # Dull olive bronze, pitted, with a faint oily sheen and dark scars.
-        pit = smoothstep(0.80, 0.95, value_noise(u * 24.0, v * 24.0, s + 9, 24))
-        scar = smoothstep(0.965, 0.995, 1.0 - abs(fbm(u * 5.0, v * 5.0, s + 7, 4, period=5)))
-        sheen = smoothstep(0.62, 0.9, base) * 0.06
-        g = 0.16 + 0.10 * base + 0.03 * fine + sheen - 0.07 * pit
-        k = 1.0 - 0.6 * scar
-        return g * 1.15 * k, g * 1.0 * k, g * 0.48 * k
-    # wing: a dull, smoky amber membrane with a dark network of veins and
-    # pale, frayed patches where it has worn through.
-    vein = smoothstep(0.90, 0.985, 1.0 - abs(fbm(u * 7.0, v * 2.5, s + 3, 3, period=7)))
-    cell = smoothstep(0.92, 0.99, 1.0 - abs(fbm(u * 18.0, v * 18.0, s + 11, 2, period=18)))
-    worn = smoothstep(0.70, 0.85, fbm(u * 3.0, v * 3.0, s + 17, 3, period=3) * 0.5 + 0.5)
-    g = 0.36 + 0.10 * base + 0.04 * fine + 0.18 * worn
-    d = max(vein, 0.6 * cell)
-    return g * 1.05 * (1 - 0.75 * d), g * 0.88 * (1 - 0.75 * d), g * 0.60 * (1 - 0.7 * d)
-
-
-def textures(png, size=128):
-    out = {}
-    for mat in OWN:
-        rows = []
-        for py in range(size):
-            row = bytearray()
-            for px in range(size):
-                r, g, b = material_rgb(mat, px / size, py / size)
-                row += bytes(max(0, min(255, int(c * 255))) for c in (r, g, b))
-            rows.append(row)
-        out[tex_path(mat)] = png(size, size, rows)
-    return out
 
 
 # ---------------------------------------------------------------- skeleton (metres, facing +Y, feet at 0)
@@ -144,129 +93,8 @@ def skeleton():
     return rigkit.Skeleton(b)
 
 
-# ---------------------------------------------------------------- geometry
-
-segment, chain, cone, ellipsoid = G.segment, G.chain, G.cone, G.ellipsoid
-
-
-def panel(m, mat, pts):
-    """A thin membrane: a fan over the outline pts, drawn on both sides."""
-    c = tuple(sum(p[i] for p in pts) / len(pts) for i in range(3))
-    for k in range(len(pts)):
-        a, b = pts[k], pts[(k + 1) % len(pts)]
-        G._tri(m, mat, c, a, b)
-        G._tri(m, mat, c, b, a)
-
-
-def parts():
-    """[(bone, Mesh)] in the bind pose."""
-    out = []
-
-    def part(bone):
-        m = mk.Mesh()
-        out.append((bone, m))
-        return m
-
-    m = part("Pelvis")
-    ellipsoid(m, "carapace", (0.0, -0.04, 1.03), (0.10, 0.08, 0.07), sub=1, rough=0.15, seed=21)
-    segment(m, "chitin", (0.0, -0.06, 1.02), (0.0, -0.13, 0.98), 0.035, 0.03, sides=6)       # the waist
-    for _, x in _sides():
-        ellipsoid(m, "membrane", (0.12 * x, 0.0, 1.02), (0.065, 0.065, 0.065), sub=1, seed=22)
-
-    m = part("Gaster")
-    # The long abdomen hangs down and back in banded segments, to the sting.
-    rings = [((0.0, -0.17, 0.95), (0.15, 0.13, 0.12)), ((0.0, -0.27, 0.86), (0.17, 0.15, 0.14)),
-             ((0.0, -0.35, 0.74), (0.16, 0.14, 0.13)), ((0.0, -0.40, 0.62), (0.13, 0.12, 0.11)),
-             ((0.0, -0.43, 0.52), (0.09, 0.08, 0.08))]
-    for k, (c, r) in enumerate(rings):
-        ellipsoid(m, "carapace" if k % 2 == 0 else "chitin", c, r, tilt=-35.0, sub=2, rough=0.08, seed=23 + k)
-    cone(m, "chitin", (0.0, -0.45, 0.46), (0.0, -0.47, 0.32), 0.03, sides=5)                 # the sting
-
-    m = part("Spine")
-    ellipsoid(m, "carapace", (0.0, 0.02, 1.36), (0.17, 0.19, 0.23), tilt=8.0, sub=2, rough=0.10, seed=31)
-    ellipsoid(m, "carapace", (0.0, 0.07, 1.54), (0.20, 0.16, 0.09), sub=2, rough=0.10, seed=32)  # collar
-    ellipsoid(m, "carapace", (0.0, -0.10, 1.50), (0.13, 0.10, 0.08), sub=1, rough=0.15, seed=33)  # scutum
-    ellipsoid(m, "membrane", (0.0, 0.02, 1.36), (0.162, 0.18, 0.22), tilt=8.0, sub=2, seed=34)
-    for _, x in _sides():
-        ellipsoid(m, "membrane", (0.18 * x, 0.14, 1.50), (0.055, 0.055, 0.055), sub=1, seed=35)
-        ellipsoid(m, "membrane", (0.15 * x, 0.04, 1.24), (0.045, 0.045, 0.045), sub=1, seed=36)
-        ellipsoid(m, "chitin", (0.08 * x, -0.14, 1.52), (0.05, 0.05, 0.05), sub=1, rough=0.2, seed=37)  # wing socket
-
-    m = part("Neck")
-    segment(m, "membrane", (0.0, 0.10, 1.56), (0.0, 0.18, 1.70), 0.05, 0.045, sides=7)
-
-    m = part("Head")
-    ellipsoid(m, "carapace", (0.0, 0.25, 1.75), (0.13, 0.11, 0.12), sub=2, rough=0.08, seed=41)
-    ellipsoid(m, "carapace", (0.0, 0.33, 1.69), (0.07, 0.05, 0.06), sub=1, seed=42)              # face plate
-    for _, x in _sides():
-        ellipsoid(m, "eye", (0.10 * x, 0.27, 1.77), (0.055, 0.085, 0.10), sub=2, seed=43)       # compound eyes
-    for k in range(3):
-        ellipsoid(m, "eye", ((k - 1) * 0.025, 0.27, 1.865), (0.012, 0.012, 0.012), sub=1, seed=44)  # ocelli
-
-    for s, x in _sides():
-        m = part(f"Mandible_{s}")
-        chain(m, "chitin", [(0.05 * x, 0.33, 1.66), (0.07 * x, 0.40, 1.63), (0.02 * x, 0.44, 1.62)],
-              [0.024, 0.016, 0.005], sides=5)
-
-        m = part(f"Antenna1_{s}")
-        segment(m, "chitin", (0.05 * x, 0.31, 1.84), (0.12 * x, 0.40, 1.96), 0.013, 0.011, sides=5)
-        m = part(f"Antenna2_{s}")
-        chain(m, "chitin", [(0.12 * x, 0.40, 1.96), (0.18 * x, 0.50, 1.93), (0.22 * x, 0.58, 1.86)],
-              [0.011, 0.009, 0.006], sides=5)
-
-        m = part(f"UpperArm_{s}")
-        segment(m, "carapace", (0.18 * x, 0.14, 1.50), (0.27 * x, 0.18, 1.20), 0.045, 0.036)
-        m = part(f"Forearm_{s}")
-        ellipsoid(m, "membrane", (0.27 * x, 0.18, 1.20), (0.04, 0.04, 0.04), sub=1, seed=45)
-        # Raptorial: the forearm folds forward and up, spined on its inner edge.
-        segment(m, "carapace", (0.27 * x, 0.18, 1.20), (0.26 * x, 0.44, 1.30), 0.038, 0.028)
-        for k in range(4):
-            t = 0.2 + 0.2 * k
-            p = (0.27 * x - 0.01 * x * t, 0.18 + 0.26 * t, 1.20 + 0.10 * t)
-            cone(m, "chitin", (p[0] - 0.02 * x, p[1], p[2]), (p[0] - 0.06 * x, p[1] + 0.01, p[2] - 0.03), 0.01, 4)
-        m = part(f"Claw_{s}")
-        chain(m, "chitin", [(0.26 * x, 0.44, 1.30), (0.25 * x, 0.55, 1.25), (0.23 * x, 0.60, 1.14),
-                            (0.22 * x, 0.57, 1.06)], [0.026, 0.018, 0.010, 0.003], sides=5)
-
-        m = part(f"ExtraArm_{s}")
-        segment(m, "carapace", (0.15 * x, 0.04, 1.24), (0.30 * x, 0.08, 1.08), 0.026, 0.02, sides=6)
-        m = part(f"ExtraFore_{s}")
-        chain(m, "chitin", [(0.30 * x, 0.08, 1.08), (0.34 * x, 0.12, 0.86), (0.33 * x, 0.18, 0.74)],
-              [0.02, 0.013, 0.004], sides=5)
-
-        m = part(f"Thigh_{s}")
-        segment(m, "carapace", (0.12 * x, 0.0, 1.02), (0.18 * x, 0.14, 0.58), 0.058, 0.04)
-        m = part(f"Shin_{s}")
-        ellipsoid(m, "membrane", (0.18 * x, 0.14, 0.58), (0.048, 0.048, 0.048), sub=1, seed=46)
-        segment(m, "carapace", (0.18 * x, 0.14, 0.58), (0.16 * x, -0.06, 0.10), 0.04, 0.026)
-        for k in range(3):
-            p = (0.17 * x, 0.08 - 0.06 * k, 0.44 - 0.11 * k)
-            cone(m, "chitin", (p[0], p[1] - 0.02, p[2]), (p[0], p[1] - 0.08, p[2] + 0.02), 0.01, 4)
-        m = part(f"Foot_{s}")
-        chain(m, "chitin", [(0.16 * x, -0.06, 0.10), (0.16 * x, 0.04, 0.035), (0.17 * x, 0.16, 0.012),
-                            (0.17 * x, 0.22, 0.006)], [0.026, 0.02, 0.014, 0.006], sides=6)
-        cone(m, "chitin", (0.16 * x, -0.08, 0.08), (0.16 * x, -0.15, 0.006), 0.012, 4)        # heel spur
-
-        # The wings, crooked: the forewing's inner panel out to the crook,
-        # then its outer panel bent down, torn; the hind wing drooping behind.
-        m = part(fore_wing(s))
-        panel(m, "wing", [(0.08 * x, -0.14, 1.52), (0.20 * x, -0.13, 1.60), (0.34 * x, -0.20, 1.58),
-                          (0.46 * x, -0.32, 1.40), (0.30 * x, -0.32, 1.30), (0.16 * x, -0.22, 1.38)])
-        chain(m, "chitin", [(0.08 * x, -0.14, 1.52), (0.20 * x, -0.13, 1.60), (0.34 * x, -0.20, 1.58),
-                            (0.46 * x, -0.32, 1.40)], [0.014, 0.011, 0.009, 0.008], sides=4)
-        m = part(crook_wing(s))
-        panel(m, "wing", [(0.46 * x, -0.32, 1.40), (0.55 * x, -0.27, 1.26), (0.53 * x, -0.33, 1.10),
-                          (0.56 * x, -0.30, 0.96), (0.48 * x, -0.36, 0.90), (0.44 * x, -0.42, 1.04),
-                          (0.40 * x, -0.38, 1.18)])
-        chain(m, "chitin", [(0.46 * x, -0.32, 1.40), (0.55 * x, -0.27, 1.26), (0.53 * x, -0.33, 1.10),
-                            (0.56 * x, -0.30, 0.96)], [0.009, 0.008, 0.007, 0.004], sides=4)
-        ellipsoid(m, "chitin", (0.46 * x, -0.32, 1.40), (0.022, 0.022, 0.022), sub=1, seed=47)  # the crook
-        m = part(hind_wing(s))
-        panel(m, "wing", [(0.07 * x, -0.17, 1.42), (0.22 * x, -0.26, 1.36), (0.32 * x, -0.40, 1.14),
-                          (0.24 * x, -0.44, 0.98), (0.16 * x, -0.36, 1.06), (0.10 * x, -0.28, 1.24)])
-        chain(m, "chitin", [(0.07 * x, -0.17, 1.42), (0.22 * x, -0.26, 1.36), (0.32 * x, -0.40, 1.14)],
-              [0.010, 0.008, 0.005], sides=4)
-    return out
+def parts(look=0):
+    return G.worn(KIND, look)
 
 
 # ---------------------------------------------------------------- animation
@@ -356,20 +184,16 @@ def clips(fx):
             rigkit.Clip("rattle", RATTLE_SECONDS, rattle)]
 
 
-COLLISION_BOX = ((-0.30, -0.30, 0.0), (0.30, 0.30, 1.95))
-
-
 def meshes(units_per_metre, fx):
-    mats = {m: tex_path(m) for m in PREVIEW_COLOURS}
-    dae = rigkit.collada(skeleton(), parts(), clips(fx), mats, units_per_metre, MODEL_ID, COLLISION_BOX,
-                         "tools/gen_winged.py")
-    return {f"meshes/{model_path()}": dae,
-            f"meshes/datum/{MODEL_ID}.txt": rigkit.text_keys(clips(fx))}
+    files = {}
+    for look in range(len(G.LOOKS)):
+        files.update(G.dressed(KIND, look, skeleton(), clips(fx), units_per_metre, MODEL_ID, "tools/gen_winged.py"))
+    return files
 
 
-def record(fx, units_per_metre, esm3):
-    """The CREA record, as the ant's (gen_creature.record) with this kind's numbers."""
-    return G.record(fx, units_per_metre, esm3, SPECIES, MODEL_ID, model_path())
+def records(fx, units_per_metre, esm3):
+    """The CREA records, as the ant's (gen_creature.records) with this kind's numbers."""
+    return G.records(fx, units_per_metre, esm3, SPECIES, MODEL_ID, SCALES)
 
 
 def preview_sheet(png):

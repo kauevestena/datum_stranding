@@ -20,9 +20,10 @@ local SHORT_M = 0.6
 -- for the frame it gets the order in, as in the engine. The first one stands
 -- for `still` seconds before it sets off for the last node of its round.
 -- Whether the first of a pack patrols, a sighting and a turn to strike arrive
--- on the next step. player(t) is the Surveyor's position or nil. Returns, per
+-- on the next step. player(t) is the Surveyor's position or nil; begin(ants)
+-- may change how they start. Returns, per
 -- id, its log of { t, X, mode }, and every blow begun, in order.
-local function walk(level, ids, player, seconds, at, dt, mission, still)
+local function walk(level, ids, player, seconds, at, dt, mission, still, begin)
   local def = mission or def
   dt = dt or 0.05
   local t = 0
@@ -37,6 +38,7 @@ local function walk(level, ids, player, seconds, at, dt, mission, still)
       st = C.new(def, id, 2), told = {} }
     logs[id] = {}
   end
+  if begin then begin(ants) end
   while t < seconds do
     t = t + dt
     local Pl = player and player(t) or nil
@@ -95,7 +97,7 @@ local function walk(level, ids, player, seconds, at, dt, mission, still)
       for _, other in ipairs(ids) do
         if other ~= id and first and P.pack(def, other) == first then
           tell[other] = tell[other] or {}
-          if cmd.sighted and S.distH(a.X, ants[other].X) <= C.PACK_CALL_M then tell[other].called = true end
+          if cmd.call and S.distH(a.X, ants[other].X) <= C.PACK_CALL_M then tell[other].called = true end
         end
       end
       table.insert(logs[id], { t = t, X = a.X, mode = a.st.mode })
@@ -107,7 +109,7 @@ local function walk(level, ids, player, seconds, at, dt, mission, still)
   return logs, blows
 end
 
--- The packs and the lone creatures of a level, as "3 ants, 2 ants, wasp".
+-- The packs and the lone creatures of a level, as "2 ants, 3 ants, bee, bee, wasp".
 local function groups(d, level)
   local size, order = {}, {}
   for _, id in ipairs(P.population(d, level)) do
@@ -117,8 +119,10 @@ local function groups(d, level)
   end
   local out = {}
   for _, id in ipairs(order) do
-    local ant = P.species(d, id) == "mutant-ant"
-    out[#out + 1] = ant and (size[id] == 1 and "ant" or size[id] .. " ants") or "wasp"
+    local names = { ["mutant-ant"] = "ant", ["winged-mutant"] = "wasp" }
+    local kind = P.species(d, id)
+    kind = names[kind] or kind
+    out[#out + 1] = size[id] == 1 and kind or size[id] .. " " .. kind .. "s"
   end
   table.sort(out)
   return table.concat(out, ", ")
@@ -128,12 +132,12 @@ describe("the ants' packs", function()
   it("are as specs/bestiary.md lists them (BE01)", function()
     local want = {
       relay_01 = { "2 ants, 3 ants", "2 ants, 2 ants, 3 ants, ant" },
-      quarry_03 = { "3 ants, wasp, wasp", "3 ants, 3 ants, wasp, wasp" },
-      flats_04 = { "3 ants, wasp", "3 ants, ant, wasp, wasp" },
-      watchpost_05 = { "3 ants, wasp", "3 ants, ant, wasp, wasp" },
-      orchard_06 = { "2 ants, wasp", "2 ants, ant, wasp, wasp" },
+      quarry_03 = { "3 ants, cricket, wasp, wasp", "3 ants, 3 ants, cricket, wasp, wasp" },
+      flats_04 = { "3 ants, fly, ladybug, ladybug, wasp", "3 ants, ant, fly, ladybug, ladybug, ladybug, wasp, wasp" },
+      watchpost_05 = { "3 ants, fly, wasp", "3 ants, ant, fly, wasp, wasp" },
+      orchard_06 = { "2 ants, bee, bee, bee, cricket, ladybug, ladybug", "2 ants, ant, bee, bee, bee, bee, bee, cricket, ladybug, ladybug, ladybug" },
       station_07 = { "3 ants, wasp", "3 ants, ant, wasp, wasp" },
-      boundary_08 = { "2 ants, wasp, wasp", "2 ants, 2 ants, wasp, wasp" },
+      boundary_08 = { "2 ants, fly, wasp, wasp", "2 ants, 2 ants, fly, wasp, wasp" },
     }
     for name, w in pairs(want) do
       local d = require("domain.fixtures." .. name)
@@ -253,6 +257,22 @@ describe("the ants' packs", function()
     for _, id in ipairs({ "C1b", "C1c" }) do
       assert.are.equal("patrol", logs[id][n].mode, id)
       assert.is_true(S.distH(logs[id][n].X, logs.C1[n].X) < 6, id .. " did not gather")
+    end
+  end)
+
+  it("come to one that strikes, though they had lost the Surveyor themselves (BE14)", function()
+    -- C1b searches 7 m off with its back to them, for longer than this lasts.
+    local at = { C1 = { 100, 109, 0 }, C1b = { 100, 99, 0 } }
+    for level, most in pairs({ medium = 5, survival = 5 }) do
+      local logs, blows = walk(level, { "C1", "C1b" }, function() return { 100, 106, 0 } end, most, at, nil, nil, nil, function(ants)
+        ants.C1b.heading = 180
+        ants.C1b.st.mode, ants.C1b.st.timer = "search", 0
+        ants.C1.st.mode, ants.C1.st.lastSeen = "pursue", { 100, 106, 0 }
+      end)
+      assert.are.equal("search", logs.C1b[1].mode, level)
+      local who = {}
+      for _, blow in ipairs(blows) do who[blow.id] = true end
+      assert.is_true(who.C1 and who.C1b, level)
     end
   end)
 

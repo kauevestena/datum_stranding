@@ -1771,9 +1771,60 @@ Captures: `specs/evidence/c6/twilight.jpg`.
 | BE18 | `tests/creature_spec.lua`; in the engine the regular probe (`squeezed-between-two`). |
 | BE14 | `tests/pack_spec.lua`; in the engine `--quarry B31` and each later mission on Medium, Hard and Survival (`pack-together-…`, `pack-called-…`, `pack-turns-…`, `pack-sides-…`). |
 | WP06, walking away | `tests/watchpost_spec.lua`: from every 10 m of the map, whichever places the Surveyor sees; in the engine `crew-clear`. |
-| F07 | `--route` on Medium, Hard and Survival. |
+| F07 | `--route` on Medium and Hard, below. |
+
+**The no-kill walk with the packs.** On Medium the survey was delivered in 697 s without a hit (`escapes=2 incapacitations=0 hurt=0 rounds=4/4 delivery=true`). On Hard it was delivered too, without a blow or a shot, but after being knocked out once (`ok=false level=hard seconds=2454 escapes=6 dodges=13 incapacitations=1 rounds=4/4 delivery=true`). Chased from P04 by a pair, the Surveyor ran through the ground of two packs, and seven of the level's eight ants were after them when they fell, with three marks lost. Before the packs, Hard passed at the first try in some runs and not in others. The unit tests' search does find a way unnoticed on Hard and Survival, so the way is there, and it is narrow. Whether seven at once is too many on Hard is for the first playtest to say.
 
 Captures: `specs/evidence/c7/bags.jpg`, `specs/evidence/c7/packs.jpg`.
+
+## C7.2 The ant and the wasp, rebuilt (29 December 2026)
+
+The owner found the creatures poor, and they were: chains of ellipsoids over a skeleton, one of each. [Both are sculpted again](bestiary.md#how-they-look), three looks each.
+
+- **The bodies.** `tools/gen_bugs.py` builds them from the shapes in `tools/sculptkit.py`: tubes that swell and narrow, overlapping plates with a lip and breaks, faceted eyes, bristles, torn wings with veins. It writes one piece per bone, look and material to `tools/bugs/ant.json` and `wasp.json`, and the shell textures, with cracks, pits, stains, dust and pale worn edges.
+- **The rig stays.** `tools/gen_creature.py` and `tools/gen_winged.py` put the pieces on the skeletons they had, with the same keys and sockets, so nothing in the game's rules or in the probes' timing changes.
+- **They had leaned backwards since the first ant**, in the run and in the strike, and forwards when hit: the same slip of the rig's signs that Kauê had until C6.8. `upright` in `tools/gen_creature.py` now turns the back, neck and head over for every pose, the people's and the creatures' alike.
+- **Weight.** About 16,000 triangles for an ant and 18,000 for a wasp, up from about 7,000 each. The engine skins every point on the processor, so points that agree are now shared (`rigkit.collada(shared=True)`): 12,000 to 14,000 points, against 20,600 before.
+- **Looks.** Each is a creature record of its own (`ds_mutant_ant`, `_b`, `_c`; `ds_winged_mutant` and its two), with its size in the record's scale. `P.look` in `domain/perils.lua` chooses by the patrol's ID, so nothing is saved, and the ants of a pack take the looks in turn.
+- **What the pictures corrected.** The first colours were too bright for something long dead. The ant's jaws closed into a beak, and are now two short toothed sickles that stand apart.
+
+| Check | How |
+| --- | --- |
+| BE15 | `tests/bestiary_spec.lua`: every patrol of missions 2 to 8 has one look, no two alike in a pack, and each look is met. In the engine each mission's probe checks every creature's record (`species`, `pack-look-…`, `stats-…`). |
+| The models | `tools/gen_bugs.py --check` builds them again and compares. The generators' own checks: every point on the skin of its bones, the sockets and the keys. |
+| In the game | The regular probe (`DATUM_ANT`, `DATUM_WINGED`), `--quarry B31` on Medium and Survival. |
+
+Captures, in the studio of the wiki's portraits: `specs/evidence/c7/ant-and-wasp.jpg`.
+
+## C7.3 The ladybug, the bee, the cricket and the fly (30 December 2026)
+
+Four kinds more, two of them on the ant's pattern and two with a way of their own ([the cast](bestiary.md#the-cast)).
+
+- **The leap, tried first.** OpenMW gives a creature no leap. The cricket's is made as the Surveyor's dodge is: for 0.7 s the creature's script takes its controls from the engine's AI, runs it straight at the point the domain names, at whatever speed covers the way in that time, and the `leap` animation carries the body up and over while the root stays on the ground. What stops a walk stops a leap, and nothing falls through the ground.
+- **A trap in the priorities.** While any animation plays at `Scripted` priority, the engine holds an actor still. The gathering plays at that priority, so it is cancelled on the step the leap begins, and the leap plays at `Hit`, on the body and arms alone, over the run whose motion carries it.
+- **A rig for it.** The cricket walks on six legs. The engine's blend masks go by the biped's bone names, so each of its bones but the root bears one of the trunk's or the arms' names: that way the whole body, legs and all, follows the leap and not the run beneath.
+- **Whom a leap lands on.** The blow was first judged from where the cricket's body was when the leap's time was up. At ten frames a second the body is then still about 2 m behind, and a Surveyor who had not moved at all was missed. The probe had passed that as a dodge, without asking whether there had been one. The blow now goes by where the leap comes down, unless something stopped the body more than 2.5 m short of it (`C.LEAP_LAG_M`), and the probe measures the dodge.
+- **It turns as it rests.** One who stepped aside stood 2.9 m away and out of its sight, and it searched for them for 8 s. It now turns to them while it rests.
+- **A pack that left one behind.** In the orchard on Survival one ant struck at the Surveyor while the other stood 6 m off with its back turned: it had lost them, and the call to the pack went out only at the first sighting. Every blow calls the others now.
+- **Feet on the ground.** The first walks sank 10 to 18 cm, since a new body's legs are not the ant's. The root's height now comes from the pose's lowest point, frame by frame (`grounded` in `tools/gen_creature.py`), for the four of them.
+- **The sting.** A bee's blow says it is a sting. The Surveyor's script, which alone knows whether they dodged, answers that it hurt, and only then does the bee fall.
+- **The smell.** Each fly tells the Surveyor's script while they are within its reach; that script does the harm, once a second whoever tells it, so two flies are no worse than one. `scripts/datum/smell.lua` draws the green, as the jam's haze is drawn, with its own setting; the HUD shows the icon and the word whatever the setting.
+- **Creatures that stand at first.** On a busy machine the quarry's first wasp stood 34 s to over 50 s after the start with its order in hand, 137 m from the Surveyor, and then walked as it should at 150 m. In OpenMW's source (`AiPackage::pathTo`, `PathFinder::buildPath`) a creature finds no path until the navigation mesh under it is built, and the engine builds that around the player outwards. So it is a matter of the first minute and of the far ones only, out of anyone's sight. The probe now starts its watch once the patrols walk.
+- **One size for the engine.** It builds a navigation mesh for each size of creature there is, so all kinds share one collision box (0.6 × 0.6 × 1.95 m), the cricket too, though it is lower. That also favours the player: in the air its body rises, and the box, which takes the bullets, stays on the ground.
+- **A dodge at eight frames a second.** With three engines on the machine a frame lasted 0.15 s. The dodge began two frames after the key, and the wasp's blow landed first, once in the 22 runs on Medium that got that far. The probe on Hard had known this since C6.1 and tried again, up to five times; on Medium it now does the same. The exact moments are the unit tests' to check.
+- **Voices.** The bee hums and the fly buzzes for as long as they live, in loops of 2 s; the cricket chirps every 1.5 s and stops as it gathers itself. A probe normally runs with the sound off, where nothing ever plays, so the creature probes on Medium now play to OpenAL's null device and can ask whether a creature is heard.
+- **The route search** (`domain/route.lua`) knows a kind's own pace on patrol, and counts anyone within a fly's smell as noticed. It also counts the first footfall of a run now: a second look over a found way showed a ladybug 14.8 m off that would have heard one start, at 15 m.
+
+| Check | How |
+| --- | --- |
+| BE05 | `--orchard B61` on Medium: H61 comes at a hum, stings a Surveyor who stands still for 45 of 45, and falls dead 0.2 s later. Its health and its look are its kind's. |
+| BE06 | `--quarry B31` on Medium: C31 chirps on its round. It gathers itself, leaps 5.8 m in 0.70 s and misses a Surveyor who dodged 2.7 m aside. It leaps again at one who stands still and takes 25 of 25. No chirp sounds from the gathering to the landing, and one strike of the facão ends it. |
+| BE07 | `--flats B41` on Medium: F41 heard as it comes; inside its smell the icon and FOUL SMELL, the green at its full, and 20 health gone in 4.3 s. With the green off the picture is as before and the word still there. Past 6 m the health stands still. The smell ends with the fly. |
+| BE01, BE02, BE15 | Each mission's probe checks every creature's kind, record and health (`kind-…` on Medium, `stats-…` on Hard and Survival); `tests/pack_spec.lua` the numbers of each mission. |
+| BE03 | The same probes' `kept-out`: no creature stood in a refuge or on ground too bright for it. The leap's edge is `tests/conduct_spec.lua`'s. |
+| BE12 | `tests/hard_routes_spec.lua`: a way without being noticed through missions 1 and 3 to 8, on Medium and Survival. |
+
+Captures: `specs/evidence/c7/ladybug-bee-cricket-fly.jpg` in the studio of the wiki's portraits, `specs/evidence/c7/smell.jpg` on the reed flats, with the green and without.
 
 ## Candidate interfaces and required proofs
 

@@ -14,6 +14,8 @@ for name in pairs(Bestiary.kinds) do V.SPECIES[name] = true end
 -- What a creature needs to be met, at each level that has any.
 V.CREATURE_STATS = { "creatureHealth", "hitDamage", "pursueMps", "sightM", "windupSeconds", "recoverySeconds", "searchSeconds",
   "packGapSeconds" }
+-- And what the kinds with a way of their own need besides (domain/creature.lua).
+V.KIND_STATS = { cricket = { "leapM", "leapSeconds", "leapHitM" }, fly = { "patrolMps", "smellM", "nearM" } }
 -- The truths a truth mission may show (specs/world-and-story.md#campaign).
 V.TRUTHS = { outsiders = true, waking = true, contradictions = true }
 
@@ -23,7 +25,11 @@ function V.validateBestiary(b)
   local errs = {}
   for name, kind in pairs(type(b) == "table" and b.kinds or {}) do
     for _, level in ipairs({ "medium", "hard", "survival" }) do
-      for _, key in ipairs(V.CREATURE_STATS) do
+      local keys = {}
+      for _, list in ipairs({ V.CREATURE_STATS, V.KIND_STATS[name] or {} }) do
+        for _, key in ipairs(list) do keys[#keys + 1] = key end
+      end
+      for _, key in ipairs(keys) do
         local x = kind[level] and kind[level][key]
         if x == nil then x = b.common and b.common[level] and b.common[level][key] end
         if type(x) ~= "number" or x <= 0 or x == math.huge then

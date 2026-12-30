@@ -13,9 +13,16 @@
 -- the events it sends.
 --
 -- C7.1c: in a pack the encounter names the first ant (DatumPackLead), and
--- tells it that another sees the Surveyor (DatumPackCall) and when its turn to
+-- tells it that another sees the Surveyor or strikes at them (DatumPackCall) and when its turn to
 -- strike has come (DatumPackTurn), once it is within reach (DatumPackReady).
 -- It strikes from its own side of the Surveyor (C.packSide), facing them.
+--
+-- C7.3: the cricket leaps as the Surveyor dodges (scripts/datum/player.lua):
+-- by its own controls, the engine's AI off, it runs straight at the point the
+-- domain names (cmd.leap) while its `leap` animation carries the body through
+-- the air. A bee's sting that lands is its death: the Surveyor's script, which
+-- alone knows whether they were hurt, answers DatumStung. Each kind that is
+-- heard has its voice (C.voice): a chirp at a time, or a hum that goes on.
 --
 -- The engine runs creatures at their walk speed whether they walk or run
 -- (M0a.2e), so the Speed attribute sets each mode's speed:
@@ -94,8 +101,8 @@ local function applyLevel(newLevel)
   health.current = health.base * fraction
 end
 
-local function report(sighted)
-  core.sendGlobalEvent('DatumCreatureMode', { id = patrolId, mode = st.mode, object = self.object, sighted = sighted == true,
+local function report(call)
+  core.sendGlobalEvent('DatumCreatureMode', { id = patrolId, mode = st.mode, object = self.object, call = call == true,
     node = st.mode == 'retreat' and st.retreat or nil, hidden = st.mode == 'retreat' and tostring(retreatHidden) or nil })
 end
 
@@ -105,7 +112,7 @@ local TURN_RAD_S = 6.0
 local function aiOn()
   if not turning then return end
   turning = false
-  self.controls.yawChange = 0
+  self.controls.yawChange, self.controls.movement = 0, 0
   self:enableAI(true)
 end
 
@@ -155,6 +162,33 @@ local function faceTo(at, dt, back)
   self.controls.yawChange = util.clamp(delta, -TURN_RAD_S * dt, TURN_RAD_S * dt)
 end
 
+local BODY = anim.BLEND_MASK.Torso + anim.BLEND_MASK.LeftArm + anim.BLEND_MASK.RightArm
+
+-- One frame of a leap (cmd.leap): straight at where it comes down.
+local function leapOn(leap)
+  if issued then standStill() end
+  if not turning then
+    turning = true
+    self:enableAI(false)
+  end
+  -- While anything plays at scripted priority the engine stands an actor
+  -- still: the gathering ends here, and the leap plays below that, on the body
+  -- alone, over the walk whose motion carries it.
+  if leap.start then anim.cancel(self, 'attack1') end
+  if leap.start and anim.hasGroup(self, 'leap') then
+    I.AnimationController.playBlendedAnimation('leap', {
+      startKey = 'start', stopKey = 'stop', priority = anim.PRIORITY.Hit, blendMask = BODY, autoDisable = true,
+      speed = (anim.getTextKeyTime(self, 'leap: stop') - anim.getTextKeyTime(self, 'leap: start')) / stat('leapSeconds'),
+    })
+  end
+  setSpeed(leap.speed)
+  local X = enu(self.position)
+  local dx, dy = leap.to[1] - X[1], leap.to[2] - X[2]
+  self.controls.movement = 1
+  self.controls.yawChange = dx * dx + dy * dy > 0.1
+    and util.normalizeAngle(math.atan2(dx, dy) - self.rotation:getYaw()) or 0
+end
+
 -- The definition its rules run on: no refuge for a creature of the attack.
 local function lawOf()
   if not raiderId then return def end
@@ -192,8 +226,42 @@ local function cue(c, windup)
   core.sendGlobalEvent('DatumCreatureCue', { id = patrolId, cue = c, windup = windup == true, object = self.object })
 end
 
-local function strike(player)
+-- C7.3: its voice, a sound record each (tools/gen_audio.py): the chirps come
+-- CHIRP_S apart, the hum and the buzz go on until it falls silent or dies.
+local CHIRP_S = 1.5
+local VOICE = { CHIRP = 'ds_cricket_chirp', HUM = 'ds_bee_hum', BUZZ = 'ds_fly_buzz' }
+local humming, chirpIn = nil, 0
+
+local function speak(voice, dt)
+  local hum = voice ~= 'CHIRP' and VOICE[voice] or nil
+  if humming and humming ~= hum then core.sound.stopSound3d(humming, self) humming = nil end
+  if hum and not core.sound.isSoundPlaying(hum, self) then
+    humming = hum
+    core.sound.playSound3d(hum, self, { loop = true })
+  end
+  if voice ~= 'CHIRP' then chirpIn = 0 return end
+  chirpIn = chirpIn - dt
+  if chirpIn > 0 then return end
+  chirpIn = CHIRP_S
+  core.sound.playSound3d(VOICE.CHIRP, self)
+end
+
+-- A fly tells the Surveyor's script while they are inside its smell (C.smell),
+-- a few times a second; the harm is that script's, once whoever tells it.
+local SMELL_S = 0.2
+local smellIn = 0
+
+local function smell(player, law, X, Pl, protected, dt)
+  smellIn = smellIn - dt
+  if smellIn > 0 or not Pl or C.kind(law, st) ~= 'fly' then return end
+  smellIn = SMELL_S
+  local harm = C.smell(law, level, { X }, Pl, protected)
+  if harm > 0 then player:sendEvent('DatumSmell', { damage = harm }) end
+end
+
+local function strike(player, sting)
   player:sendEvent('Hit', {
+    sting = sting,
     attacker = self.object, successful = true, strength = 1,
     sourceType = I.Combat.ATTACK_SOURCE_TYPES.Melee, type = I.Combat.ATTACK_TYPES.Chop,
     damage = { health = stat('hitDamage') },
@@ -201,7 +269,11 @@ local function strike(player)
 end
 
 local function onUpdate(dt)
-  if dt <= 0 or not st or Actor.isDead(self) then return end
+  if dt <= 0 or not st then return end
+  if Actor.isDead(self) then
+    speak(nil, dt)
+    return
+  end
   if reportPending then
     reportPending = false
     report()
@@ -257,7 +329,9 @@ local function onUpdate(dt)
     goneSent = true
     core.sendGlobalEvent('DatumCreatureGone', { id = patrolId, object = self.object })
   end
-  if cmd.windup then
+  if cmd.leap then
+    leapOn(cmd.leap)
+  elseif cmd.windup then
     attack()
   elseif cmd.goal then
     walkTo(cmd.goal, cmd.speed * (slowed or 1))
@@ -266,10 +340,12 @@ local function onUpdate(dt)
   else
     standStill()
   end
-  if cmd.strike and player then strike(player) end
+  if cmd.strike and player then strike(player, cmd.sting) end
+  smell(player, law, X, Pl, protected, dt)
+  speak(C.voice(def, st), dt)
   cue(C.cue(def, patrolId, cmd, species), cmd.windup)
   if st.mode ~= was then
-    report(cmd.sighted)
+    report(cmd.call)
   end
 end
 
@@ -353,6 +429,8 @@ return {
     DatumRaidTarget = function(e) target, busy, slowed = e.target, e.busy == true, e.slowed end,
     -- It has hold of someone: the blow, landing when the domain says.
     DatumRaidStrike = function(e) if not Actor.isDead(self) then busy = true attack(e.seconds) end end,
+    -- C7.3: its sting is in the Surveyor.
+    DatumStung = function() Actor.stats.dynamic.health(self).current = 0 end,
     -- A soldier's shot.
     DatumShotDown = function() Actor.stats.dynamic.health(self).current = 0 end,
     -- Back to patrol from node `node` (the encounter moved the ant).

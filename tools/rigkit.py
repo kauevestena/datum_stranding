@@ -143,25 +143,31 @@ def _matrix(m):
     return " ".join(_f(v) for v in m)
 
 
-def collada(skeleton, parts, clips, materials, units_per_metre, name, collision_box, tool):
+def collada(skeleton, parts, clips, materials, units_per_metre, name, collision_box, tool, shared=False):
     """parts: [(bone name, meshkit.Mesh in bind-pose metres)]. materials: {name:
-    texture path}. collision_box: ((x0, y0, z0), (x1, y1, z1)) in metres."""
+    texture path}. collision_box: ((x0, y0, z0), (x1, y1, z1)) in metres.
+    shared: triangles share the points they have in common, which a smooth body
+    has many of (the engine moves every point of a rigged mesh each frame)."""
     u = units_per_metre
     mats = sorted({m for _, mesh in parts for m in mesh.groups})
     pos, nor, uvs, weights_v, tri_blocks = [], [], [], [], []
     for mat in mats:
         start = len(pos) // 3
+        at, corners = {}, []
         for bone, mesh in parts:
             j = skeleton.index[bone]
             for pts, n, uv in mesh.groups.get(mat, []):
-                for p, pn in zip(pts, mk.corner_normals(n)):
-                    pos += [p[0] * u, p[1] * u, p[2] * u]
-                    nor += list(pn)
-                    weights_v.append(j)
-                for t in uv:
-                    uvs += [t[0], t[1]]
-        count = len(pos) // 3 - start
-        idx = " ".join(str(i) for i in range(start, start + count))
+                for p, pn, t in zip(pts, mk.corner_normals(n), uv):
+                    key = (j, p, pn, t) if shared else len(corners)
+                    if key not in at:
+                        at[key] = start + len(at)
+                        pos += [p[0] * u, p[1] * u, p[2] * u]
+                        nor += list(pn)
+                        weights_v.append(j)
+                        uvs += [t[0], t[1]]
+                    corners.append(at[key])
+        count = len(corners)
+        idx = " ".join(str(i) for i in corners)
         tri_blocks.append(
             f'<triangles count="{count // 3}" material="tm-{mat}">'
             f'<input semantic="VERTEX" source="#skin-v" offset="0"/>'

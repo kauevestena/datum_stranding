@@ -75,7 +75,7 @@ describe("surveys with creatures about", function()
       local t, cur = 0, G.at.home
       local function phasesAt(when)
         local out = {}
-        for i in ipairs(ctx.ants) do out[i] = at0[i] + ctx.mps * when end
+        for i, a in ipairs(ctx.ants) do out[i] = at0[i] + (a.mps or ctx.mps) * when end
         return R.together(ctx, out)
       end
       local function go(what, stages)

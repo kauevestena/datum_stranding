@@ -73,7 +73,7 @@ describe("mission 3 definition", function()
     assert.are.equal(0, S.coverAt(def, H.point(def, "Q03").markM, "Q03"))
   end)
 
-  it("fields packs of ants on the floor and winged mutants on the rim, from Medium", function()
+  it("fields packs of ants on the floor, winged mutants on the rim and a cricket, from Medium", function()
     local function species(level)
       local out = {}
       for _, id in ipairs(P.population(def, level)) do out[#out + 1] = P.species(def, id) end
@@ -81,8 +81,8 @@ describe("mission 3 definition", function()
       return table.concat(out, ",")
     end
     assert.are.equal("", species("easy"))
-    assert.are.equal("mutant-ant,mutant-ant,mutant-ant,winged-mutant,winged-mutant", species("medium"))
-    assert.are.equal("mutant-ant,mutant-ant,mutant-ant,mutant-ant,mutant-ant,mutant-ant,winged-mutant,winged-mutant", species("hard"))
+    assert.are.equal("cricket,mutant-ant,mutant-ant,mutant-ant,winged-mutant,winged-mutant", species("medium"))
+    assert.are.equal("cricket,mutant-ant,mutant-ant,mutant-ant,mutant-ant,mutant-ant,mutant-ant,winged-mutant,winged-mutant", species("hard"))
     -- Earlier missions name no species of their own: all ants.
     assert.are.equal("mutant-ant", P.species(H.def(), "C1"))
   end)

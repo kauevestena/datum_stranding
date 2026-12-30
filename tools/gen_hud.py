@@ -17,7 +17,8 @@ STROKE = 0.13   # outline half-width, in icon units
 
 ICONS = ["protected", "exposed", "initializing", "no_corrections", "corrected", "marginal", "rejected",
          "accepted", "clue", "disarming", "disarmed", "chevron", "out_of_range", "obstructed", "jammed",
-         "map_pending", "map_accepted", "map_base", "map_base_off", "map_you", "map_repeater", "map_spoofer"]
+         "map_pending", "map_accepted", "map_base", "map_base_off", "map_you", "map_repeater", "map_spoofer",
+         "smell"]
 
 
 def tex_path(name):
@@ -122,6 +123,9 @@ def shapes():
                              polyline([(0.0, -0.25), (0.0, 0.5)]),
                              polyline([(-0.4, 0.15), (-0.62, 0.5), (-0.4, 0.85)]),
                              polyline([(0.4, 0.15), (0.62, 0.5), (0.4, 0.85)])),
+        # A fly's smell (C7.3): three waves rising.
+        "smell": union(*[polyline([(cx - 0.12, -0.85), (cx + 0.14, -0.45), (cx - 0.14, 0.0), (cx + 0.14, 0.45), (cx - 0.08, 0.85)])
+                         for cx in (-0.62, 0.0, 0.62)]),
     }
 
 
@@ -282,6 +286,24 @@ def haze():
     return png_rgba(w, h, rows)
 
 
+def smell():
+    """A fly's smell (C7.3): a sick yellow-green over the whole picture, thin in
+    the middle and thick at the edges, in slow wisps."""
+    w, h = HAZE_SIZE
+    rows = []
+    for j in range(h):
+        y = (j + 0.5) / h * 2 - 1
+        row = bytearray()
+        for i in range(w):
+            x = (i + 0.5) / w * 2 - 1
+            edge = min(1.0, (abs(x) ** 2.6 + abs(y) ** 2.6) ** (1 / 2.6))
+            n = 0.6 * value_noise(i / 34, j / 24, 7304) + 0.4 * value_noise(i / 12, j / 9, 7305)
+            k = 0.16 + 0.60 * edge * edge * (0.55 + 0.45 * n)
+            row += bytes((round(96 + 44 * n), round(124 + 40 * n), round(34 + 22 * n), round(255 * min(0.8, k))))
+        rows.append(row)
+    return png_rgba(w, h, rows)
+
+
 def textures():
     out = {tex_path(name): icon(test) for name, test in shapes().items()}
     out[EQUIP_FRAME] = equip_frame()
@@ -292,4 +314,5 @@ def textures():
         out[icon_path(name)] = icon(shape())
     assert sorted(n for n in shapes()) == sorted(ICONS)
     out["textures/datum/jam_haze.png"] = haze()
+    out["textures/datum/smell_haze.png"] = smell()
     return out

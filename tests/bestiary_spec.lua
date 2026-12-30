@@ -17,7 +17,12 @@ end
 describe("the bestiary", function()
   it("gives each kind its bullets and strikes (BE02)", function()
     local want = { ["mutant-ant"] = { medium = { 1, 2 }, hard = { 2, 4 }, survival = { 2, 4 } },
-                   ["winged-mutant"] = { medium = { 2, 4 }, hard = { 4, 8 }, survival = { 4, 8 } } }
+                   ["winged-mutant"] = { medium = { 2, 4 }, hard = { 4, 8 }, survival = { 4, 8 } },
+                   ladybug = { medium = { 3, 6 }, hard = { 5, 10 }, survival = { 5, 10 } },
+                   bee = { medium = { 1, 2 }, hard = { 2, 4 }, survival = { 2, 4 } },
+                   cricket = { medium = { 1, 1 }, hard = { 1, 1 }, survival = { 1, 1 } },
+                   fly = { medium = { 1, 1 }, hard = { 1, 1 }, survival = { 1, 1 } } }
+    for species in pairs(Bestiary.kinds) do assert.is_not_nil(want[species], species) end
     for species, levels in pairs(want) do
       for level, n in pairs(levels) do
         assert.are.same(n, { blows(def, level, species, "pistol"), blows(def, level, species, "facao") }, species .. " " .. level)
@@ -30,6 +35,7 @@ describe("the bestiary", function()
       local ant, wasp = P.stat(def, level, "mutant-ant", "pursueMps"), P.stat(def, level, "winged-mutant", "pursueMps")
       assert.is_true(ant > wasp, level)
       for species in pairs(Bestiary.kinds) do
+        assert.is_true(P.stat(def, level, species, "pursueMps") <= ant, species .. " " .. level)
         assert.is_true(P.stat(def, level, species, "pursueMps") < def.encounter.player.runMps, species .. " " .. level)
       end
     end
@@ -79,6 +85,30 @@ describe("the bestiary", function()
     assert.are.equal("mutant-ant", C.kind(quarry, st))
   end)
 
+  it("gives each creature one look of its kind's three, no two alike in a pack (BE15)", function()
+    local seen = {}
+    for _, name in ipairs({ "relay_01", "quarry_03", "flats_04", "watchpost_05", "orchard_06", "station_07", "boundary_08" }) do
+      local d = require("domain.fixtures." .. name)
+      local packs = {}
+      for _, p in ipairs(d.layout.patrols) do
+        local look, first, order = P.look(d, p.id), P.pack(d, p.id)
+        assert.is_true(look == math.floor(look) and look >= 1 and look <= P.LOOKS, p.id)
+        assert.are.equal(look, P.look(U.deepcopy(d), p.id))   -- from its ID alone, whatever happened since
+        seen[(p.species or "mutant-ant") .. look] = true
+        if first and order < P.LOOKS then
+          packs[first] = packs[first] or {}
+          assert.is_nil(packs[first][look], name .. " " .. p.id)
+          packs[first][look] = p.id
+        end
+      end
+    end
+    -- Each of the three is met in the campaign.
+    for look = 1, P.LOOKS do
+      assert.is_true(seen["mutant-ant" .. look], "ant " .. look)
+      assert.is_true(seen["winged-mutant" .. look], "wasp " .. look)
+    end
+  end)
+
   it("fails before play when a kind lacks a number, or outruns the Surveyor (N07)", function()
     assert.is_true((V.validateBestiary(Bestiary)))
     local b = U.deepcopy(Bestiary)
@@ -86,9 +116,19 @@ describe("the bestiary", function()
     b.common.medium.sightM = 0
     local ok, errs = V.validateBestiary(b)
     assert.is_false(ok)
-    assert.are.same({ "kinds.mutant-ant.hard.hitDamage: expected a positive number",
+    assert.are.same({ "kinds.bee.medium.sightM: expected a positive number",
+      "kinds.cricket.medium.sightM: expected a positive number",
+      "kinds.fly.medium.sightM: expected a positive number",
+      "kinds.ladybug.medium.sightM: expected a positive number",
+      "kinds.mutant-ant.hard.hitDamage: expected a positive number",
       "kinds.mutant-ant.medium.sightM: expected a positive number",
       "kinds.winged-mutant.medium.sightM: expected a positive number" }, errs)
+    b = U.deepcopy(Bestiary)
+    b.kinds.cricket.hard.leapSeconds, b.kinds.fly.medium.smellM = nil, 0
+    ok, errs = V.validateBestiary(b)
+    assert.is_false(ok)
+    assert.are.same({ "kinds.cricket.hard.leapSeconds: expected a positive number",
+      "kinds.fly.medium.smellM: expected a positive number" }, errs)
     assert.is_false((V.validateBestiary({})))
     local d = U.deepcopy(def)
     d.encounter.difficulties.hard.pursueMps = 5.0

@@ -377,22 +377,7 @@ S, C, track, pulse, _set = G.S, G.C, G.track, G.pulse, G._set
 
 
 def upright(pose_at):
-    """The poses are written with a positive pitch leaning the back, neck and
-    head forward, but the rig's positive pitch swings a hanging limb forward,
-    which tips the bones that point up backward: turned over here, once, for
-    every clip. The arms hang from the back and keep the way they point."""
-    def turned(t):
-        pose = dict(pose_at(t))
-        lean = pose.get("Spine", (0.0,) * 6)[3]
-        for bone in ("Spine", "Neck", "Head"):
-            if bone in pose:
-                e = pose[bone]
-                pose[bone] = (e[0], e[1], e[2], -e[3], e[4], e[5])
-        for s in "LR":
-            e = pose.get(upper(s), (0.0,) * 6)
-            pose[upper(s)] = (e[0], e[1], e[2], e[3] + 2.0 * lean, e[4], e[5])
-        return pose
-    return turned
+    return G.upright(pose_at, tuple(upper(s) for s in "LR"))
 
 
 def Clip(name, duration, pose_at, **kw):

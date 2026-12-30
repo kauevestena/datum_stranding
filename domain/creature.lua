@@ -25,6 +25,14 @@
 -- player calls the others (sense.called); and they strike one at a time, the
 -- one longest in reach first, packGapSeconds apart (C.packTurn, sense.turn).
 --
+-- Kinds with a way of their own (specs/bestiary.md):
+--   cricket      does not run at the player: it gathers itself (an attack's
+--                wind-up), leaps to where they stood when it took off
+--                (cmd.leap) and strikes where it comes down; then it rests
+--   bee          an ant's attack, but a sting that lands is its last (cmd.sting)
+--   fly          follows at its own slow pace and never strikes: its smell is
+--                the harm, and the player's own script's (C.smell)
+--
 -- A pursuer that loses sight runs on to the last position it saw the player
 -- at before it searches, so a line of sight that flickers over uneven ground
 -- does not end a chase.
@@ -76,6 +84,15 @@ C.PACK_ROUND_DEG = 70
 C.PACK_PAST_DEG = 25
 C.PACK_SETTLE_S = 2.5
 C.PACK_FACE_DEG = 35       -- it strikes only what is this near to straight ahead
+
+-- A leap stops this often along its way to ask whether the ground is still
+-- dark enough for its kind.
+C.LEAP_STEP_M = 0.25
+C.LEAP_SHORT_M = 0.9     -- it comes down this short of where they stood, not in them
+-- On a slow machine's few frames the body is still up to two metres behind
+-- when the leap's time is up: whom it lands on goes by where it comes down,
+-- unless something stopped it farther short than this.
+C.LEAP_LAG_M = 2.5
 
 -- One that stands nearer to the Surveyor than ROOM_M backs off, facing them,
 -- until it is ROOM_PAST_M beyond that. The engine cannot move an actor that
@@ -360,6 +377,46 @@ function C.leadNode(nodes, lead)
   return best
 end
 
+-- Where a leap from X at Pl comes down: just short of Pl, or as far towards them as the
+-- kind leaps, or short of the first ground beyond the creature's edge.
+-- Returns the point and its distance.
+function C.leapTo(def, level, X, Pl, reachM)
+  local d = S.distH(X, Pl)
+  if d <= C.LEAP_SHORT_M then return copy3(X), 0 end
+  local ux, uy, want = (Pl[1] - X[1]) / d, (Pl[2] - X[2]) / d, math.min(d - C.LEAP_SHORT_M, reachM)
+  local best = 0
+  for k = 1, math.ceil(want / C.LEAP_STEP_M) do
+    local s = math.min(want, k * C.LEAP_STEP_M)
+    local at = { X[1] + ux * s, X[2] + uy * s, X[3] or 0 }
+    if C.beyondEdge(def, level, at) or S.distH(at, C.clampToEdge(def, level, at)) > 1e-6 then break end
+    best = s
+  end
+  return { X[1] + ux * best, X[2] + uy * best, (X[3] or 0) + ((Pl[3] or 0) - (X[3] or 0)) * best / d }, best
+end
+
+-- What the flies' smell does to a player at X each second: the strongest of
+-- those near enough, not their sum; 0 out of reach, or while the refuge
+-- protects them. flies: the living ones' positions.
+function C.smell(def, level, flies, X, protected)
+  local reach, harm = P.stat(def, level, "fly", "smellM"), P.stat(def, level, "fly", "hitDamage")
+  if not reach or protected then return 0 end
+  for _, at in ipairs(flies) do
+    local dz = (at[3] or 0) - (X[3] or 0)
+    if S.distH(at, X) ^ 2 + dz * dz <= reach * reach then return harm end
+  end
+  return 0
+end
+
+-- The sound a kind makes of itself now, or nil when it is silent: the cricket
+-- from the moment it gathers itself until it has come down.
+C.VOICES = { cricket = "CHIRP", bee = "HUM", fly = "BUZZ" }
+
+function C.voice(def, st)
+  local voice = C.VOICES[C.kind(def, st)]
+  if voice == "CHIRP" and st.mode == "attack" and st.phase ~= "recover" then return nil end
+  return voice
+end
+
 local function enter(st, mode)
   st.mode, st.timer, st.phase = mode, 0, nil
   st.stallAt, st.stallT = nil, 0
@@ -460,7 +517,7 @@ end
 --               for the Surveyor
 --   busy        a raider is on someone: it stands
 --   lead        the first of its pack, on patrol: { at = position, heading }
---   called      one of its pack has just seen the player
+--   called      one of its pack has just seen the player, or strikes at them
 --   turn        in a pack: whether its blow is due (C.packTurn); nil alone
 --   before      in a pack: where the living ones before it in order are
 -- dt: seconds since the last step.
@@ -472,9 +529,14 @@ end
 --   speed       m/s for the walk
 --   windup      true on the step an attack starts (play the attack)
 --   strike      true on the step the attack lands (deal hitDamage)
+--   sting       with strike: the blow is a bee's, and its last if it lands
+--   leap        { to, speed, start } while it leaps: run straight at `to`,
+--               start true on the step it takes off
 --   sighted     true on the step a calm creature becomes aware of the player
 --               and starts a pursuit (C.cue)
 --   gone        a dismissed creature the player cannot see: remove it
+--   call        true on a step the others of its pack are called: it has
+--               just become aware of the player, or begins a blow
 local function step(def, level, st, sense, dt)
   local common = def.encounter.creatureCommon
   local kind = C.kind(def, st)
@@ -512,7 +574,7 @@ local function step(def, level, st, sense, dt)
   local close = sense.turn ~= nil and st.mode == "pursue" and Pl ~= nil and sense.clear == true
                 and S.distH(X, Pl) <= C.PACK_CLOSE_M
   local aware = seen or (reachable and (sense.hurt == true or close))
-  local cmd = { speed = common.patrolMps }
+  local cmd = { speed = stat("patrolMps") or common.patrolMps }
   st.timer = st.timer + dt
 
   -- Reactions shared by the calm modes: a seen reachable player, damage from
@@ -524,7 +586,7 @@ local function step(def, level, st, sense, dt)
   end
   if calm and aware and reachable then
     startPursuit(st, Pl)
-    cmd.sighted = true
+    cmd.sighted, cmd.call = true, true
   elseif calm and sense.called and reachable then
     startPursuit(st, Pl)
   elseif calm and sense.noise and st.mode ~= "investigate"
@@ -555,6 +617,16 @@ local function step(def, level, st, sense, dt)
       local side = sense.turn ~= nil and reachable and C.packSide(X, Pl, sense.before or {}) or nil
       if side and S.distH(side, C.clampToEdge(def, level, side)) > 0.1 then side = nil end
       local within = reachable and S.distH(X, Pl) <= common.attackReachM
+      if kind == "cricket" and reachable then
+        enter(st, "attack")
+        cmd.windup, cmd.face = true, true
+        return cmd
+      elseif kind == "fly" and reachable and S.distH(X, Pl) <= stat("nearM") then
+        cmd.face = true
+        return cmd
+      elseif kind == "fly" then
+        within = false
+      end
       if not side then
         st.settle = 0
       elseif within then
@@ -574,7 +646,7 @@ local function step(def, level, st, sense, dt)
           return cmd
         end
         enter(st, "attack")
-        cmd.windup = true
+        cmd.windup, cmd.call = true, true
         return cmd
       end
       local goal = C.clampToEdge(def, level, Pl)
@@ -601,7 +673,19 @@ local function step(def, level, st, sense, dt)
   end
 
   if st.mode == "attack" then
-    if Pl ~= nil and sense.protected then
+    if st.phase == "air" then
+      -- It comes down where it meant to, whatever the player has done since.
+      local leap = st.leap
+      if st.timer >= stat("leapSeconds") - 1e-6 then
+        local down = S.distH(X, leap.to) <= C.LEAP_LAG_M and leap.to or X
+        cmd.strike = Pl ~= nil and reachable and S.distH(down, Pl) <= stat("leapHitM")
+        st.phase, st.timer, st.leap = "recover", 0, nil
+      else
+        cmd.leap = { to = leap.to, speed = math.min(leap.speed, (leap.length - leap.done) / dt) }
+        leap.done = leap.done + cmd.leap.speed * dt
+      end
+      return cmd
+    elseif Pl ~= nil and sense.protected then
       startRetreat(def, st, X, sense.hidden)
     elseif st.phase == "recover" then
       if st.timer >= stat("recoverySeconds") then
@@ -611,11 +695,27 @@ local function step(def, level, st, sense, dt)
           startSearch(st, st.lastSeen and C.clampToEdge(def, level, st.lastSeen) or X)
         end
       else
+        -- A cricket turns to the player as it rests, near and in the open:
+        -- one who stepped aside is out of its sight otherwise, two metres off.
+        cmd.face = kind == "cricket" and reachable and sense.clear == true and S.distH(X, Pl) <= stat("leapM") or nil
         return cmd
       end
+    elseif kind == "cricket" then
+      if aware then st.lastSeen = copy3(Pl) end
+      if st.timer < stat("windupSeconds") then
+        cmd.face = true
+        return cmd
+      end
+      local to, length = C.leapTo(def, level, X, st.lastSeen or X, stat("leapM"))
+      local speed = length / stat("leapSeconds")
+      st.phase, st.timer = "air", 0
+      st.leap = { to = to, speed = speed, length = length, done = speed * dt }
+      cmd.leap = { to = to, speed = speed, start = true }
+      return cmd
     elseif st.timer >= stat("windupSeconds") then
       -- The blow lands now; a player who dodged out of reach is missed.
       cmd.strike = Pl ~= nil and reachable and S.distH(X, Pl) <= common.attackReachM
+      cmd.sting = cmd.strike and kind == "bee" or nil
       st.phase, st.timer = "recover", 0
       return cmd
     else
@@ -688,7 +788,7 @@ local function step(def, level, st, sense, dt)
       end
       if pace > C.PACK_STAND_M / C.PACK_AHEAD_M and S.distH(X, goal) > C.PACK_STAND_M then
         cmd.goal = route(def, level, X, goal)
-        cmd.speed = common.patrolMps * math.min(C.PACK_HURRY, pace)
+        cmd.speed = cmd.speed * math.min(C.PACK_HURRY, pace)
       end
       return cmd
     elseif st.led then
@@ -709,7 +809,7 @@ function C.step(def, level, st, sense, dt)
   local near = Pl ~= nil and S.distH(X, Pl) or math.huge
   local room = C.ROOM_M + (st.backing and C.ROOM_PAST_M or 0)
   st.backing = nil
-  local stands = not cmd.goal and not cmd.windup and (st.mode == "pursue" or st.mode == "attack" and st.phase == "recover")
+  local stands = not cmd.goal and not cmd.windup and not cmd.leap and (st.mode == "pursue" or st.mode == "attack" and st.phase == "recover")
   if stands and near < room and near > 1e-6 and not sense.protected then
     local k = room / near
     local to = { Pl[1] + (X[1] - Pl[1]) * k, Pl[2] + (X[2] - Pl[2]) * k, X[3] or 0 }

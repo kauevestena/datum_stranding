@@ -22,15 +22,15 @@
 -- far orchard: its survey from either mark (OR03, OR04, OR05, OR08) and,
 -- at the fence's corners, the truth sites beyond the stream (OR06): each
 -- seen once, its line on the HUD and its entry in the journal, and the
--- debrief's truth line once all are seen. On Medium W61 and A61 as the
--- quarry's (OR07). Its lines are DATUM_Q6.
+-- debrief's truth line once all are seen. On Medium H61, a bee, and A61 as
+-- the quarry's (OR07). Its lines are DATUM_Q6.
 --
 -- C6.5: its outsider, Dalva. From B61 the Surveyor speaks to her (OR11): her
 -- call, once, as G04 is surveyed; her figure on her place, turned to the
 -- Surveyor; the talk left on its first page and started again, its four
 -- pages, her short line after it, and her place empty once the Surveyor has
 -- gone; then her line in the debrief. From B62 the Surveyor passes her by
--- (OR12): the call alone, and no line. On Medium, E by her with W61 in
+-- (OR12): the call alone, and no line. On Medium, E by her with H61 in
 -- pursuit: her warning and no window (OR12).
 --
 -- C4.5b: and mission 7 (--station B71|B72, specs/station.md), the monitor
@@ -52,6 +52,14 @@
 -- clues K31 to K33 activated as E does (QU08), the report filed: the fence's
 -- worst H, the clues found out of three, and the debrief naming the mark not
 -- chosen with its count of FIX points (QU05).
+--
+-- C7.3: on Medium, the kinds with a way of their own, one mission each. In the
+-- orchard the winged mutant's part is a bee's: it hums, its sting is dodged,
+-- and the next one lands and is its death (BE05). In the quarry the cricket:
+-- its chirp, its silence as it gathers itself, a leap dodged and a leap that
+-- lands, and one strike of the facão (BE06). On the flats the fly: its smell's
+-- harm, its icon and word with the green off, nothing past its reach, and its
+-- end with the fly (BE07).
 --
 -- On Medium, the quarry's creatures (QU06, QU07): R1 a crooked-winged mutant
 -- and F1 a mutant ant, of their records; R1 walks the terraces and the rim
@@ -123,7 +131,7 @@ local GROUND = {
                    ant = function(c) return c.lo > WATER_M + 0.3 and c.hi < 3 end },
   -- The watchpost: W51 on the ridge's near side, A51 on the western upland.
   ['watchpost-05'] = { wing = function(c) return c.hi > 3 end, ant = function(c) return c.lo > -1 end },
-  -- The orchard: W61 in the east rows, A61 on the far bank, neither in the
+  -- The orchard: H61 in the east rows, A61 on the far bank, neither in the
   -- stream's bed.
   ['orchard-06'] = { wing = function(c) return c.lo > 1 and c.hi < 7 end,
                      ant = function(c) return c.lo > 1 and c.hi < 7 end },
@@ -141,7 +149,7 @@ local GROUND = {
 -- Where the patrols are watched from, if not the base. The engine moves
 -- actors only within the cells around the player's: from B61's cell the far
 -- bank's A61 stops at the next cell's edge. From 62 m east of the gate, a
--- cell on, both of the orchard's patrols are in play, and W61's walk is
+-- cell on, both of the orchard's patrols are in play, and H61's walk is
 -- 38 m away, beyond its sight. A61, lured on the far bank, is lost from
 -- there too, out of its sight, rather than in the refuge, a cell beyond it.
 -- C7.1c: from B71 the station's far patrol, 160 m off, stands still as well;
@@ -697,8 +705,15 @@ end
 -- waits for the pursuit.
 local dodgeFor = nil      -- the patrol whose wind-up is to be dodged
 local dodged, healthAtDodge = nil, nil
+local sidestep = nil      -- how far the dodge out of a leap's way went, in metres
 local dodgeTries, DODGE_TRIES = 0, 5
 local windupSeen, frames = nil, 0   -- when its wind-up was seen; the frames since the dodge began
+-- A bee that has stung is dead: one that came across the Surveyor while they
+-- waited for others has nothing left to show.
+local function spent(id)
+  local o = objects[id]
+  return Pe.species(quarry, id) == 'bee' and o ~= nil and o:isValid() and types.Actor.isDead(o)
+end
 local function lureSteps(id, dodge)
   local placed = nil
   -- One still backing off from the chase before heeds no lure, and no call
@@ -717,9 +732,9 @@ local function lureSteps(id, dodge)
   end)
   add(20.0, function()
     if dodge then dodgeFor, dodged, healthAtDodge, windupSeen = id, nil, health(), nil end
-    core.sendGlobalEvent('DatumM1Lure', { id = id })
+    if not spent(id) then core.sendGlobalEvent('DatumM1Lure', { id = id }) end
   end, function()
-    check('lure-' .. id, modes[id] == 'pursue' or modes[id] == 'attack', 'mode=' .. tostring(modes[id]))
+    check('lure-' .. id, modes[id] == 'pursue' or modes[id] == 'attack' or spent(id), 'mode=' .. tostring(modes[id]) .. (spent(id) and ' spent' or ''))
     shot('pursued-' .. id:lower())
   end, function()
     poll('lure')
@@ -741,14 +756,14 @@ local function refugeSteps(id, at)
   end)
   add(25.0, nil, function()
     local m = modes[id]
-    check('lost-' .. id, m ~= 'pursue' and m ~= 'attack', 'mode=' .. tostring(m))
+    check('lost-' .. id, m ~= 'pursue' and m ~= 'attack' or spent(id), 'mode=' .. tostring(m) .. (spent(id) and ' spent' or ''))
   end, function()
     poll('refuge')
     for _, p in ipairs(quarry.layout.patrols) do
       if p.pack == id and (modes[p.id] == 'pursue' or modes[p.id] == 'attack') then return false end
     end
     local m = modes[id]
-    return t - stepStart > 3 and m ~= nil and m ~= 'pursue' and m ~= 'attack'
+    return t - stepStart > 3 and m ~= nil and (m ~= 'pursue' and m ~= 'attack' or spent(id))
   end)
 end
 
@@ -757,7 +772,18 @@ local function medium(species)
     if p.minDifficulty == 'medium' and p.species == species then return p.id end
   end
 end
-local WING, ANT = medium('winged-mutant'), medium('mutant-ant')
+local BEE = not medium('winged-mutant') and medium('bee')
+local WING, ANT = medium('winged-mutant') or BEE, medium('mutant-ant')
+-- Whose blow is dodged on Hard, where one may be taken and tried again: a bee
+-- would be dead by then.
+local DODGED = medium('winged-mutant') or medium('ladybug')
+-- C7.2, BE15: the record a patrol's creature must have, its kind's in its own look.
+local function wanted(id)
+  local kind = Pe.species(quarry, id)
+  local name = 'ds_' .. kind:gsub('-', '_')
+  if kind == 'cricket' or kind == 'fly' then return name end   -- C7.3: one look
+  return name .. ({ '', '_b', '_c' })[Pe.look(quarry, id)]
+end
 -- C7.1c: the patrols that walk with this one, itself first.
 local function packOf(id)
   local out = {}
@@ -824,6 +850,182 @@ local function packSteps(first)
   end)
 end
 
+-- C7.3: a creature's voice, playing on it now.
+local function heard(id, sound)
+  local o = objects[id]
+  return o ~= nil and o:isValid() and core.sound.isSoundPlaying(sound, o)
+end
+local function whole()
+  local h = types.Actor.stats.dynamic.health(self)
+  h.current = h.base
+end
+local function dead(id)
+  local o = objects[id]
+  return o ~= nil and o:isValid() and types.Actor.isDead(o)
+end
+-- A picture of it from its side.
+local function pictureSteps(id, name)
+  add(0.6, function()
+    local o = objects[id]
+    if o and o:isValid() then watchFrom(o, 4.5, 2.0) end
+  end, function() shot(name) end)
+  add(1.6, nil, function() camera.setMode(camera.MODE.ThirdPerson) end)
+end
+-- One strike of the facão on it, as the engine tells its script.
+local function strikeAt(id)
+  objects[id]:sendEvent('Hit', { attacker = self.object, successful = true, strength = 1,
+    weapon = types.Actor.inventory(self):find('ds_facao'), sourceType = interfaces.Combat.ATTACK_SOURCE_TYPES.Melee,
+    type = interfaces.Combat.ATTACK_TYPES.Chop, damage = {} })
+end
+
+-- BE05: a bee's sting, taken.
+local function stingSteps(id)
+  local want = Pe.stat(quarry, LEVEL, 'bee', 'hitDamage')
+  local before, lost, at, fell
+  lureSteps(id)
+  add(25.0, function() before = health() end, function()
+    check('sting-' .. id, lost == want, ('lost=%s want=%s'):format(tostring(lost), tostring(want)))
+    check('dies-of-it-' .. id, fell and dead(id) and not heard(id, 'ds_bee_hum'),
+      ('fell=%s after=%.1f s'):format(tostring(fell), fell and fell - at or -1))
+    whole()
+  end, function()
+    if not lost and health() < before then lost, at = before - health(), t end
+    if lost and not fell and dead(id) then fell = t end
+    return fell ~= nil and t - fell > 1.5
+  end)
+  pictureSteps(id, 'stung')
+end
+
+-- To the side that is clear, as a player would: a tree beside the surveyor
+-- stops a dodge short of the blow's reach.
+local DODGE_CLEAR_M = 3.2
+local function clearSide()
+  local U = ENU.UNITS_PER_METRE
+  for _, side in ipairs({ 1, -1 }) do
+    local way = self.rotation:apply(util.vector3(side * DODGE_CLEAR_M * U, 0, 0))
+    -- Three rays, as wide as the surveyor.
+    local blocked
+    for _, off in ipairs({ -0.3, 0, 0.3 }) do
+      local from = self.position + self.rotation:apply(util.vector3(0, off * U, 0)) + util.vector3(0, 0, 0.9 * U)
+      local r = nearby.castRay(from, from + way, { ignore = self })
+      blocked = blocked or r.hit and (('%s at %.1f m'):format(r.hitObject and r.hitObject.recordId or 'ground', (r.hitPos - from):length() / U))
+    end
+    if not blocked then return side end
+    log('dodge %s blocked by %s', side == 1 and 'right' or 'left', blocked)
+  end
+  return 1
+end
+
+-- BE06: the cricket, from the refuge and then before it.
+local function leapSteps(id)
+  local kind = 'cricket'
+  local reach, want = Pe.stat(quarry, LEVEL, kind, 'leapM'), Pe.stat(quarry, LEVEL, kind, 'hitDamage')
+  local chirps, was = 0, false
+  add(8.0, nil, function()
+    check('chirps-' .. id, chirps >= 3 and not hunting(modes[id]), ('chirps=%d mode=%s'):format(chirps, tostring(modes[id])))
+  end, function()
+    local now = heard(id, 'ds_cricket_chirp')
+    if now and not was then chirps = chirps + 1 end
+    was = now
+    return false
+  end)
+  lureSteps(id)
+  -- Its leaps, each { from, t0, length, quiet, lost, dodge }: the first dodged as it
+  -- takes off, the second, from where that left the Surveyor, waited for. It
+  -- stands still while it gathers itself, so what moves it then is a leap: a
+  -- short one is slow, as every leap takes the same time.
+  local leaps, air, at0, tAt = {}, nil, nil, nil
+  local LEAP_S = Pe.stat(quarry, LEVEL, kind, 'leapSeconds')
+  add(30.0, function() at0, dodgeFor, dodged, sidestep = nil, nil, nil, nil end, function()
+    local a, b = leaps[1], leaps[2]
+    check('leaps-' .. id, a and b and a.length > 3 and a.length <= reach + 0.6 and b.length > 0.8 and b.length < a.length,
+      ('first=%.1f m in %.2f s, second=%.1f m'):format(a and a.length or -1, a and a.t1 or -1, b and b.length or -1))
+    check('leap-dodged-' .. id, a and a.dodge and a.dodge > 2 and a.lost == 0, ('dodge=%.2f m lost=%s'):format(a and a.dodge or -1, tostring(a and a.lost)))
+    check('leap-lands-' .. id, b and b.lost == want, ('lost=%s want=%s'):format(tostring(b and b.lost), tostring(want)))
+    check('silent-' .. id, a and b and a.quiet and b.quiet)
+  end, function()
+    local o = objects[id]
+    if not (o and o:isValid()) then return false end
+    local p = o.position
+    local speed = at0 and t > tAt and (p - at0):length() / ENU.UNITS_PER_METRE / (t - tAt) or 0
+    at0, tAt = p, t
+    if not air and modes[id] == 'attack' and speed > (#leaps == 0 and 2 or 1) then
+      air = { from = p, t0 = t, quiet = true, health = health() }
+      if #leaps == 0 then
+        sidestep = 0
+        self.controls.movement, self.controls.sideMovement = 0, clearSide()
+        input.activateTrigger('Jump')
+      end
+    end
+    if not air then return #leaps >= 2 end
+    air.length = (p - air.from):length() / ENU.UNITS_PER_METRE
+    -- The first metre was gone when the leap was seen, and it may chirp again as it comes down.
+    if t - air.t0 < LEAP_S - 0.35 then air.quiet = air.quiet and not heard(id, 'ds_cricket_chirp') end
+    if speed > 0.5 then air.t1 = t - air.t0 end
+    if t - air.t0 > LEAP_S + 0.6 then
+      air.lost, air.dodge = air.health - health(), sidestep
+      leaps[#leaps + 1], air, at0 = air, nil, nil
+    end
+    return #leaps >= 2
+  end)
+  add(3.0, function() strikeAt(id) end, function()
+    check('one-strike-' .. id, dead(id) and not heard(id, 'ds_cricket_chirp'))
+    whole()
+  end)
+  pictureSteps(id, 'cricket-dead')
+end
+
+-- BE07: the fly's smell. The Surveyor stands this many metres in front of it,
+-- where it sees them and comes: from behind, it would walk its round away.
+local function beforeFly(id, dM)
+  local a = creature(id)
+  if not a then return end
+  go({ a.at[1] + a.front[1] * dM, a.at[2] + a.front[2] * dM, a.at[3] }, a.at)
+end
+local function smellSteps(id)
+  local harm, reach = Pe.stat(quarry, LEVEL, 'fly', 'hitDamage'), Pe.stat(quarry, LEVEL, 'fly', 'smellM')
+  local Sm = interfaces.DatumSmell
+  local before, since
+  local function smells() return Sm.view().on and interfaces.DatumHud.view().smell ~= '' end
+  add(0.5, function() ask('fly') end)
+  add(6.0, function() before, since = health(), nil beforeFly(id, reach - 2.5) end, function()
+    local lost, s = before - health(), since and t - since or 0
+    check('smell-' .. id, smells() and Sm.view().alpha > 0.5 and heard(id, 'ds_fly_buzz'),
+      ('on=%s word=%s green=%.2f buzz=%s'):format(tostring(Sm.view().on), interfaces.DatumHud.view().smell, Sm.view().alpha,
+        tostring(heard(id, 'ds_fly_buzz'))))
+    check('smell-harm-' .. id, lost >= 2 * harm and lost % harm == 0 and lost <= harm * s, ('lost=%s in %.1f s'):format(tostring(lost), s))
+  end, function()
+    if not since and Sm.view().on then since = t shot('smell') end
+    return since ~= nil and t - since > 4.2
+  end)
+  add(1.5, function() Sm.set('off') end, function()
+    check('smell-green-off-' .. id, smells() and Sm.view().alpha == 0, ('word=%s green=%.2f'):format(interfaces.DatumHud.view().smell, Sm.view().alpha))
+    shot('smell-off')
+  end)
+  add(1.2, nil, function()
+    Sm.set('full')
+    ask('fly')
+  end)
+  pictureSteps(id, 'fly')
+  add(1.2, function() beforeFly(id, reach + 6) end, function() before = health() end)
+  add(2.0, nil, function()
+    check('smell-reach-' .. id, not Sm.view().on and interfaces.DatumHud.view().smell == '' and health() == before,
+      ('on=%s health=%s/%s'):format(tostring(Sm.view().on), tostring(health()), tostring(before)))
+    ask('fly')
+  end)
+  add(0.3)
+  add(2.5, function() beforeFly(id, 2.5) end, function()
+    check('smell-again-' .. id, smells())
+    strikeAt(id)
+  end)
+  add(1.2, nil, function() before = health() end)
+  add(2.5, nil, function()
+    check('smell-ends-' .. id, dead(id) and not smells() and health() == before and not heard(id, 'ds_fly_buzz'),
+      ('dead=%s on=%s health=%s/%s'):format(tostring(dead(id)), tostring(Sm.view().on), tostring(health()), tostring(before)))
+    whole()
+  end)
+end
+
 local function creaturesSteps()
   startSteps()
   baseSteps()
@@ -833,15 +1035,32 @@ local function creaturesSteps()
   -- (F1) the pit floor; on the flats W1 walks the willow ditch and A1 the
   -- reeds, neither in the water.
   if WATCH[MISSION] then add(2.0, function() go(WATCH[MISSION], B) end) end
+  -- The engine stands a creature until it has built the navigation mesh under
+  -- it, the far ones last, and on a busy machine that has taken over 50 s: the
+  -- watch begins once they walk.
+  local function walking(ids)
+    return function()
+      poll('patrols')
+      for _, id in ipairs(ids) do
+        local c = creature(id)
+        if not (c and (c.walked or 0) > 5) then return false end
+      end
+      return true
+    end
+  end
+  local all = packOf(ANT)
+  all[#all + 1] = WING
+  add(120.0, nil, function() ask('watch') end, walking(WATCH_ANT[MISSION] and { WING } or all))
   add(20.0, nil, function() ask('patrols') end, function() poll('patrols') return false end)
   if WATCH_ANT[MISSION] then
     add(2.0, function() go(WATCH_ANT[MISSION], B) end)
+    add(120.0, nil, nil, walking(packOf(ANT)))
     add(14.0, nil, function() ask('patrols') end, function() poll('patrols') return false end)
   end
   add(1.0, nil, function()
     local w, a = creature(WING), creature(ANT)
-    check('species', w and w.species == 'winged-mutant' and w.record == 'ds_winged_mutant'
-      and a and a.species == 'mutant-ant' and a.record == 'ds_mutant_ant',
+    check('species', w and w.species == (BEE and 'bee' or 'winged-mutant') and w.record == wanted(WING)
+      and a and a.species == 'mutant-ant' and a.record == wanted(ANT),
       ('%s=%s/%s %s=%s/%s'):format(WING, tostring(w and w.species), tostring(w and w.record),
         ANT, tostring(a and a.species), tostring(a and a.record)))
     check('grounded', w and w.canFly == false and w.canWalk == true and a and a.canFly == false,
@@ -858,9 +1077,20 @@ local function creaturesSteps()
         local m = creature(id)
         check('pack-together-' .. id, m and m.apart and m.apart < 7 and m.walked > 10,
           ('apart=%s walked=%s'):format(tostring(m and m.apart), tostring(m and m.walked)))
+        -- BE15: in a look of its own.
+        check('pack-look-' .. id, m and m.record == wanted(id) and m.record ~= a.record, 'record=' .. tostring(m and m.record))
       end
     end
     shot('patrols')
+  end)
+  -- C7.3: every creature of the level, of its kind and its look.
+  add(0.1, nil, function()
+    for _, id in ipairs(Pe.population(quarry, LEVEL)) do
+      local c = creature(id)
+      check('kind-' .. id, c and c.species == Pe.species(quarry, id) and c.record == wanted(id) and c.canFly == false
+        and c.health == Pe.stat(quarry, LEVEL, c.species, 'creatureHealth'),
+        ('%s/%s health=%s'):format(tostring(c and c.species), tostring(c and c.record), tostring(c and c.health)))
+    end
   end)
   -- The pack on its patrol, seen from its side.
   add(1.5, function()
@@ -873,16 +1103,17 @@ local function creaturesSteps()
   lureSteps(WING, true)
   add(1.0, nil, function()
     local c = cueOf(WING, false)
+    if BEE then check('hums-' .. WING, c == nil and heard(WING, 'ds_bee_hum'), 'cue=' .. tostring(c and c.cue)) return end
     check('rattle-sighted', c ~= nil and c.cue == 'RATTLE', 'cue=' .. tostring(c and c.cue))
   end)
   -- The blow, dodged as it winds up; its health read once it would have landed.
-  add(20.0, nil, function()
+  add(60.0, nil, function()
     local c = cueOf(WING, true)
-    check('rattle-windup', c ~= nil and c.cue == 'RATTLE', 'cue=' .. tostring(c and c.cue))
+    if not BEE then check('rattle-windup', c ~= nil and c.cue == 'RATTLE', 'cue=' .. tostring(c and c.cue)) end
     check('dodged', dodged ~= nil and health() == healthAtDodge,
       ('dodged=%s health=%s/%s'):format(tostring(dodged), tostring(health()), tostring(healthAtDodge)))
     dodgeFor = nil
-  end, function() return dodged ~= nil and t - dodged > 1.2 end)
+  end, function() return dodged ~= nil and t - dodged > 1.2 and (health() >= healthAtDodge or dodgeTries >= DODGE_TRIES) end)
   -- OR12: E by the outsider while it hunts: her warning, and no window.
   if OU then
     add(0.6, function() go({ OU.positionM[1] - 1.9, OU.positionM[2] - 0.4, OU.positionM[3] }, OU.positionM) end)
@@ -894,6 +1125,19 @@ local function creaturesSteps()
     end)
   end
   refugeSteps(WING)
+  -- C7.3: the kinds with a way of their own.
+  if BEE then
+    stingSteps(BEE)
+    add(1.0, function() go(quarry.checkpointSpawnM, quarry.clearing.centerM) end)
+  end
+  if medium('cricket') and not BEE then
+    leapSteps(medium('cricket'))
+    add(1.0, function() go(quarry.checkpointSpawnM, quarry.clearing.centerM) end)
+  end
+  if medium('fly') and MISSION == 'flats-04' then
+    smellSteps(medium('fly'))
+    add(1.0, function() go(quarry.checkpointSpawnM, quarry.clearing.centerM) end)
+  end
   -- QU07, RF07: the ant as Relay Valley's ants, with no cue.
   lureSteps(ANT)
   packSteps(ANT)
@@ -937,16 +1181,17 @@ local function hardCreatureSteps()
     for _, p in ipairs(quarry.layout.patrols) do
       local c = creature(p.id)
       check('stats-' .. p.id, c and c.species == p.species and c.health == Pe.stat(quarry, LEVEL, p.species, 'creatureHealth')
-        and c.record == (p.species == 'winged-mutant' and 'ds_winged_mutant' or 'ds_mutant_ant') and c.canFly == false,
+        and c.record == wanted(p.id) and c.canFly == false,
         ('species=%s record=%s health=%s'):format(tostring(c and c.species), tostring(c and c.record), tostring(c and c.health)))
     end
   end)
-  -- The blow to dodge is the first winged mutant's, which comes alone (one of
-  -- a pack is not all there is to dodge); a pack comes with its first ant.
+  -- The blow to dodge is the first winged mutant's (in the orchard the first
+  -- ladybug's), which comes alone (one of a pack is not all there is to dodge);
+  -- a pack comes with its first ant.
   for _, p in ipairs(quarry.layout.patrols) do if not p.pack then
     add(0.2, restHealth)
-    lureSteps(p.id, p.id == WING)
-    if p.id == WING then
+    lureSteps(p.id, p.id == DODGED)
+    if p.id == DODGED then
       add(60.0, nil, function()
         check('dodged', dodged ~= nil and health() == healthAtDodge,
           ('dodged=%s health=%s/%s'):format(tostring(dodged), tostring(health()), tostring(healthAtDodge)))
@@ -957,7 +1202,7 @@ local function hardCreatureSteps()
     end
     local e, n = 0, 0
     for _, q in ipairs(p.nodesM) do e, n = e + q[1] / #p.nodesM, n + q[2] / #p.nodesM end
-    if p.id ~= WING then packSteps(p.id) end
+    if p.id ~= DODGED then packSteps(p.id) end
     refugeSteps(p.id, retreatFrom({ e, n }))
   end end
   add(1.0, function() ask('hard-end') end, function()
@@ -1100,27 +1345,9 @@ end
 -- is so short that on a slow machine's few frames it lands inside a dodge
 -- begun at once, past its invulnerable part: begun a moment later (the wind-up
 -- is seen a frame or two late too).
--- A frame there may be half that part, so a blow taken is tried again, five
+-- A frame there may be half that part, and on Medium too the dodge may begin
+-- two frames after the key, so a blow taken is tried again, five
 -- in all (at 55 frames a second none is: openmw.md, C6.1); the exact moments are tests/creature_spec.lua's and field_spec's.
--- To the side that is clear, as a player would: a tree beside the surveyor
--- stops a dodge short of the blow's reach.
-local DODGE_CLEAR_M = 3.2
-local function clearSide()
-  local U = ENU.UNITS_PER_METRE
-  for _, side in ipairs({ 1, -1 }) do
-    local way = self.rotation:apply(util.vector3(side * DODGE_CLEAR_M * U, 0, 0))
-    -- Three rays, as wide as the surveyor.
-    local blocked
-    for _, off in ipairs({ -0.3, 0, 0.3 }) do
-      local from = self.position + self.rotation:apply(util.vector3(0, off * U, 0)) + util.vector3(0, 0, 0.9 * U)
-      local r = nearby.castRay(from, from + way, { ignore = self })
-      blocked = blocked or r.hit and (('%s at %.1f m'):format(r.hitObject and r.hitObject.recordId or 'ground', (r.hitPos - from):length() / U))
-    end
-    if not blocked then return side end
-    log('dodge %s blocked by %s', side == 1 and 'right' or 'left', blocked)
-  end
-  return 1
-end
 local function watchDodge()
   if not dodgeFor or dodged then return end
   local o = objects[dodgeFor]
@@ -1161,7 +1388,7 @@ local function onUpdate(dt)
   frames = frames + 1
   watchDodge()
   if dodged and t - dodged > 0.6 then self.controls.sideMovement = 0 end
-  if HARD and dodgeFor and dodged and t - dodged > 1.2 and health() < healthAtDodge and dodgeTries < DODGE_TRIES then
+  if dodgeFor and dodged and t - dodged > 1.2 and health() < healthAtDodge and dodgeTries < DODGE_TRIES then
     log('blow %d taken, again', dodgeTries)
     restHealth()
     dodged, windupSeen = nil, nil
@@ -1210,6 +1437,7 @@ return {
     DatumRestored = function(e) if e.checkpoint then restored = e end end,
     DatumM1Report = function(r) report = r end,
     DatumDodge = function(e)
+      if e.phase == 'end' and sidestep then sidestep = (self.position - e.from):length() / ENU.UNITS_PER_METRE end
       if not dodgeFor or e.phase ~= 'end' then return end
       log('dodged %s %.2f m in %.2f s and %d frames, health=%s', e.direction, (self.position - e.from):length() / ENU.UNITS_PER_METRE,
         e.seconds, frames, tostring(health()))

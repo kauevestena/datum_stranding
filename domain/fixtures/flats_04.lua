@@ -170,15 +170,15 @@ return {
         ["traps"] = 0,
       },
       ["hard"] = {
-        ["creatures"] = 6,
+        ["creatures"] = 10,
         ["traps"] = 0,
       },
       ["medium"] = {
-        ["creatures"] = 4,
+        ["creatures"] = 7,
         ["traps"] = 0,
       },
       ["survival"] = {
-        ["creatures"] = 6,
+        ["creatures"] = 10,
         ["traps"] = 4,
       },
     },
@@ -294,6 +294,21 @@ return {
         ["pack"] = "A1",
         ["species"] = "mutant-ant",
       }, {
+        ["id"] = "L41",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{205, 75, 0.5}, {232, 55, 0.8}, {222, 5, 0.5}, {180, 12, 0.5}},
+        ["species"] = "ladybug",
+      }, {
+        ["id"] = "L42",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{185, 150, -0.3}, {208, 138, 0}, {195, 122, 0}, {165, 140, 0.1}},
+        ["species"] = "ladybug",
+      }, {
+        ["id"] = "F41",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{-40, 90, 0.5}, {-10, 112, 0.4}, {-52, 120, 0.4}},
+        ["species"] = "fly",
+      }, {
         ["id"] = "W2",
         ["minDifficulty"] = "hard",
         ["nodesM"] = {{215, 95, 1}, {230, 45, 1}, {185, 10, 0.5}},
@@ -303,6 +318,11 @@ return {
         ["minDifficulty"] = "hard",
         ["nodesM"] = {{-75, 80, 1.5}, {-40, 115, 0.5}, {-90, 20, 1.5}},
         ["species"] = "mutant-ant",
+      }, {
+        ["id"] = "L43",
+        ["minDifficulty"] = "hard",
+        ["nodesM"] = {{52, 20, 0}, {95, 12, 0.1}, {96, 38, 0}},
+        ["species"] = "ladybug",
       }},
     ["retreatNodesM"] = {{-60, -60, 1}, {90, 35, 0}, {205, 125, 0}},
     ["spawnNodesM"] = {{225, 175, 0}, {-95, 125, 1}, {150, -50, 0}, {60, -75, 0}},

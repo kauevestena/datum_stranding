@@ -124,15 +124,15 @@ return {
         ["traps"] = 0,
       },
       ["hard"] = {
-        ["creatures"] = 8,
+        ["creatures"] = 9,
         ["traps"] = 0,
       },
       ["medium"] = {
-        ["creatures"] = 5,
+        ["creatures"] = 6,
         ["traps"] = 0,
       },
       ["survival"] = {
-        ["creatures"] = 8,
+        ["creatures"] = 9,
         ["traps"] = 4,
       },
     },
@@ -242,6 +242,11 @@ return {
         ["minDifficulty"] = "medium",
         ["nodesM"] = {{-20, 110, 14}, {30, 150, 18}, {-50, 140, 15}},
         ["species"] = "winged-mutant",
+      }, {
+        ["id"] = "C31",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{-8, 72, 8.2}, {22, 92, 10.7}, {8, 60, 7.3}},
+        ["species"] = "cricket",
       }, {
         ["id"] = "F2",
         ["minDifficulty"] = "hard",

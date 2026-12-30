@@ -62,6 +62,7 @@ Each state has distinct text and a distinct symbol shape, so it reads without co
 | Disarming | Open loop | DISARMING {t} / 5 s | DESARMANDO {t} / 5 s | Fibres creaking |
 | Snared | Closed loop | SNARED | PRESO NA ARMADILHA | Snap and a grunt |
 | Trap disarmed | Cut loop | SNARE DISARMED | ARMADILHA DESARMADA | Snap |
+| In a fly's smell | Three rising waves, under the health bar | FOUL SMELL | MAU CHEIRO | The fly's buzz |
 | Hunch | Edge arc with 1–3 chevrons | none | none | Directional hiss |
 
 ## Reason messages

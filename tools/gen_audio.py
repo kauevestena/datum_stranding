@@ -1,4 +1,4 @@
-"""Generated sound cues (M4b.3, C2.4). Called by tools/gen_valley.py.
+"""Generated sound cues (M4b.3, C2.4, C6.8, C6.9, C7.3). Called by tools/gen_valley.py.
 
 C2.4: the crooked-winged mutant's wing rattle (specs/quarry.md#crooked-winged-mutants),
 mono, played on the creature in 3D through its sound record (RATTLE_RECORD),
@@ -178,18 +178,84 @@ def burst():
     return wav_mono(out)
 
 
+# C7.3: what the bee, the cricket and the fly are heard by (specs/bestiary.md),
+# mono, played on the creature through their records. The chirp carries to
+# about 40 m, the hum and the buzz to 15 m, which is past the smell's 6 m.
+CHIRP_RECORD, CHIRP_RANGE, CHIRP_SECONDS = "ds_cricket_chirp", (10, 56), 0.55
+HUM_RECORD, HUM_RANGE, HUM_SECONDS = "ds_bee_hum", (4, 21), 2.0
+BUZZ_RECORD, BUZZ_RANGE, BUZZ_SECONDS = "ds_fly_buzz", (4, 21), 2.0
+CHIRP_HZ = 2350.0
+
+
+def chirp():
+    """A wing case drawn over the other three times: a dry, reedy trill, low for
+    a cricket, as one of its size would have it."""
+    n = int(RATE * CHIRP_SECONDS)
+    raw = noise(n, seed=7301)
+    out, ph, low = [], 0.0, 0.0
+    for i in range(n):
+        t = i / RATE
+        stroke, into = divmod(t, 0.17)
+        teeth = 0.5 + 0.5 * math.sin(2 * math.pi * 74.0 * into)              # the teeth of the scraper
+        env = math.sin(math.pi * min(1.0, into / 0.13)) ** 0.7 if into < 0.13 and stroke < 3 else 0.0
+        ph += CHIRP_HZ * (1.0 + 0.05 * into / 0.13 - 0.012 * stroke) / RATE
+        low += 0.5 * (raw[i] - low)
+        s = env * (0.25 + 0.75 * teeth) * (0.55 * math.sin(2 * math.pi * ph) + 0.16 * math.sin(4 * math.pi * ph) + 0.16 * low)
+        out.append(max(-32767, min(32767, round(32767 * 0.85 * s))))
+    return wav_mono(out)
+
+
+def looped(sample, seconds, fade=0.25):
+    """`seconds` of sample(i, t) whose end runs into its beginning."""
+    n, f = int(RATE * seconds), int(RATE * fade)
+    raw = [sample(i, i / RATE) for i in range(n + f)]
+    out = raw[f:n] + [raw[n + i] * math.cos(math.pi / 2 * i / f) + raw[i] * math.sin(math.pi / 2 * i / f) for i in range(f)]
+    return wav_mono([max(-32767, min(32767, round(32767 * v))) for v in out])
+
+
+def wings_of(hz, wander, partials, breath, seed, seconds):
+    """Wings that beat without lifting anything: `partials` of a low note that
+    wanders and catches, over `breath` of soft noise."""
+    raw = noise(int(RATE * (seconds + 1)), seed)
+    state = {"ph": 0.0, "low": 0.0}
+
+    def sample(i, t):
+        drift = wander * (math.sin(2 * math.pi * 0.63 * t) + 0.5 * math.sin(2 * math.pi * 1.7 * t + 0.8) + 0.25 * math.sin(2 * math.pi * 5.3 * t))
+        state["ph"] += (hz + drift) / RATE
+        state["low"] += 0.22 * (raw[i] - state["low"])
+        catch = 1.0 - 0.45 * max(0.0, math.sin(2 * math.pi * 0.9 * t + 0.4) * math.sin(2 * math.pi * 2.3 * t)) ** 2
+        return catch * (sum(a * math.sin(2 * math.pi * k * state["ph"] + k * k) for k, a in partials) + breath * state["low"])
+    return looped(sample, seconds)
+
+
+def hum():
+    """The bee: low, round and even, with a rasp of torn wing on top."""
+    return wings_of(148.0, 9.0, ((1, 0.34), (2, 0.22), (3, 0.10), (5, 0.05), (8, 0.03)), 0.30, 7302, HUM_SECONDS)
+
+
+def buzz():
+    """The fly: thinner and higher, whining, never quite steady."""
+    return wings_of(196.0, 26.0, ((1, 0.18), (2, 0.20), (3, 0.17), (4, 0.12), (6, 0.08), (9, 0.05)), 0.22, 7303, BUZZ_SECONDS)
+
+
 def sounds():
     out = {sound_path(f"hunch_{k}"): hiss(k) for k in range(HUNCH_DIRECTIONS)}
     out[sound_path("wing_rattle")] = rattle()
     out[sound_path("alarm_bell")] = bell()
     out[sound_path("soldier_shot")] = shot()
     out[sound_path("jam_burst")] = burst()
+    out[sound_path("cricket_chirp")] = chirp()
+    out[sound_path("bee_hum")] = hum()
+    out[sound_path("fly_buzz")] = buzz()
     return out
 
 
 def records(esm3):
-    """The rattle's, the bell's and the shot's sound records, for
+    """The sound records of the rattle, the bell, the shot and the insects, for
     core.sound.playSound3d."""
     return [esm3.soun(RATTLE_RECORD, "datum/wing_rattle.wav", 255, *RATTLE_RANGE),
             esm3.soun(BELL_RECORD, "datum/alarm_bell.wav", 255, *BELL_RANGE),
-            esm3.soun(SHOT_RECORD, "datum/soldier_shot.wav", 255, *SHOT_RANGE)]
+            esm3.soun(SHOT_RECORD, "datum/soldier_shot.wav", 255, *SHOT_RANGE),
+            esm3.soun(CHIRP_RECORD, "datum/cricket_chirp.wav", 255, *CHIRP_RANGE),
+            esm3.soun(HUM_RECORD, "datum/bee_hum.wav", 230, *HUM_RANGE),
+            esm3.soun(BUZZ_RECORD, "datum/fly_buzz.wav", 230, *BUZZ_RANGE)]
