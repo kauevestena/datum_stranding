@@ -12,6 +12,10 @@ hash differs, a license is not redistributable or a required column is empty.
 L09 (specs/localization.md): every UI font definition (fonts/*.omwfont) must
 name a font file whose character map has each pt-BR test character and the
 HUD punctuation, and must declare those characters in its code ranges.
+
+Every animation group's last key (*.txt beside a rigged *.dae) must lie inside
+its clip as the engine reads it: start plus length, in single precision. Past
+that a creature has no place, and is thrown back by the length of its stride.
 """
 import argparse
 import csv
@@ -117,6 +121,26 @@ def sha256(path):
     return h.hexdigest()
 
 
+def single(x):
+    """x as the engine's single-precision number."""
+    return struct.unpack("f", struct.pack("f", x))[0]
+
+
+def check_keys(path):
+    """Errors for one rigged mesh: a stop key past the end of its clip."""
+    with open(os.path.join(ROOT, path[:-4] + ".txt"), encoding="ascii") as f:
+        stops = re.findall(r"^(\w+): ((?:loop )?stop) ([0-9.]+)$", f.read(), re.M)
+    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+        text = f.read()
+    ends = {}
+    for name, start, first in re.findall(r'<animation_clip id="([^"]+)" start="([^"]+)"[^>]*>\s*<instance_animation url="#([^"]+)"', text):
+        at = text.index(f'id="{first}"')
+        times = text[text.index(">", text.index("<float_array", at)) + 1:text.index("</float_array>", at)].split()
+        ends[name] = single(single(float(start)) + single(float(times[-1])) - single(float(times[0])))
+    return [f"{path}: {name}: {key} at {t} lies past the end of its clip, {ends[name]:.7f}"
+            for name, key, t in stops if name in ends and single(float(t)) > ends[name]]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--update", action="store_true", help="rewrite sha256 for rows whose file exists")
@@ -155,6 +179,9 @@ def main():
     fonts = [p for p in files if p.endswith(".omwfont")]
     for path in fonts:
         errors += check_font(path)
+    rigs = [p for p in files if p.endswith(".dae") and p[:-4] + ".txt" in files]
+    for path in rigs:
+        errors += check_keys(path)
     if args.update:
         with open(LEDGER, "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")
@@ -164,7 +191,8 @@ def main():
         print("\n".join("check_assets: " + e for e in errors))
         return 1
     print(f"check_assets: {len(files)} packaged files match the ledger; "
-          f"{len(fonts)} UI font(s) cover the pt-BR test string")
+          f"{len(fonts)} UI font(s) cover the pt-BR test string; "
+          f"the last keys of {len(rigs)} rigs lie inside their clips")
     return 0
 
 

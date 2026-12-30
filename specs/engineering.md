@@ -139,7 +139,7 @@ tools/
   meshkit.py            procedural mesh primitives and the COLLADA writer
   rigkit.py             skinned, animated COLLADA writer and pose preview
   procnoise.py          seeded noise shared by the generators
-  check_assets.py       compares content/ with the asset ledger
+  check_assets.py       compares content/ with the asset ledger; fonts cover the pt-BR letters; animation keys lie inside their clips
   check_l10n.lua        key parity, placeholders, gender forms, length budgets
   check_content.lua     validates every mission definition before play (N07, M6.6)
   check_engine_l10n.py  the engine contexts' pt_BR files against the engine's English (M6.3)
