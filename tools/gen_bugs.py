@@ -63,10 +63,12 @@ class Body:
 
 
 def beads(m, mat, points, r0, r1, n, sides=5):
-    """The small round joints of an antenna, growing towards its tip."""
+    """The small round joints of an antenna, growing towards its tip, evenly
+    along it so that each touches the next."""
     p = sk.spline(points, 12)
-    at = np.linspace(0, len(p) - 1, n)
-    d = np.linalg.norm(np.diff(p, axis=0), axis=1).sum() / n
+    along = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
+    at = np.interp(np.linspace(0, along[-1], n), along, np.arange(len(p)))
+    d = along[-1] / (n - 1)
     for k, i in enumerate(at):
         r = r0 + (r1 - r0) * (k / (n - 1)) ** 1.6
         i0 = int(i)

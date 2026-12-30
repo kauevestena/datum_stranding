@@ -142,7 +142,7 @@ A legend, until it is not. About 3.6 m tall, one and a half times the cockroach.
 
 Each kind is sculpted for this game and nothing else (`tools/gen_bugs.py`), at the size the table's creature needs: a figure to be read from 25 m off in fog, and looked at from an arm's length.
 
-- **One surface, not beads.** A limb narrows at its joint, swells and narrows again, out of softer skin. The body is plates that overlap, each a little proud of the next, with the pale skin showing between them.
+- **One surface, not beads.** Only a feeler is a string of small joints, each one touching the next. A limb narrows at its joint, swells and narrows again, out of softer skin. The body is plates that overlap, each a little proud of the next, with the pale skin showing between them.
 - **Dead for years.** The shell is cracked, pitted and worn pale on its high places, its colours gone dull. Plates are broken, and what is under them is dry and grey-brown. No wet gore, no growths, nothing that spreads from one to another.
 - **Three of each** of the kinds that come often. The three differ in colour, in size and in what they have lost, never in strength: nothing about a creature's look says how hard it hits.
 

@@ -266,6 +266,8 @@ def broken_links(rendered):
                 out.append(f"{path.name}: {source}")
     for page in rendered:
         article = CATALOG.get(page.stem, {})
+        out += [f'{page.name}: {i["file"]} is a concept picture, and the creature is in the game' for i in article.get("infobox", {}).get("images", [])
+                if article["infobox"].get("built") and (IMAGES / i["file"]).is_file() and b"\xff\xfe\x00\x09concept" in (IMAGES / i["file"]).read_bytes()]
         out += [f'{page.name}: no text for {i["file"]}' for i in article.get("infobox", {}).get("images", []) if not i.get("alt") or "TODO" in i["alt"]]
     return out
 
