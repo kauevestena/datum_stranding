@@ -156,7 +156,9 @@ local function trace()
   local now = core.getSimulationTime()
   local stage = charge.stage == 'charge' and 'charge' or interfaces.DatumInterference.view().on and 'circle' or nil
   if not (k and stage) or core.isWorldPaused() then pace = nil return end
-  if not pace then pace = { at = k.position, sim = now, m = 0, stage = stage } return end
+  -- A restore puts a new figure elsewhere: not a way he ran.
+  if pace and pace.who ~= k.id then pace = nil end
+  if not pace then pace = { who = k.id, at = k.position, sim = now, m = 0, stage = stage } return end
   local d = k.position - pace.at
   pace.m = pace.m + math.sqrt(d.x * d.x + d.y * d.y) / ENU.UNITS_PER_METRE
   pace.at = k.position
@@ -919,8 +921,8 @@ return {
           spoken[#spoken + 1] = { lineId = ev.lineId, t = t, sim = core.getSimulationTime() }
           log('spoke %s t=%.1f', ev.lineId, t)
         end
-        if ev.type == 'KAUE_RESET' then resetAt = t
-        end
+        -- Whatever he was at is over, a charge as well.
+        if ev.type == 'KAUE_RESET' then resetAt, charge.stage = t, nil end
       end
     end,
     -- The coordinator's own KAUE_HIT reports are not the probe's commands.

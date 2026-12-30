@@ -1254,8 +1254,10 @@ local function creaturesSteps()
     check(sound:lower() .. '-sighted', c ~= nil and c.cue == sound, 'cue=' .. tostring(c and c.cue))
   end)
   if COCKROACH then
+    -- Heard on its way: its legs are still as soon as it draws back for a blow.
+    add(3.0, nil, function() check('drags-' .. COCKROACH, heard(COCKROACH, 'ds_cockroach_drag'), 'mode=' .. tostring(modes[COCKROACH])) end,
+      function() return heard(COCKROACH, 'ds_cockroach_drag') end)
     pictureSteps(COCKROACH, 'cockroach')
-    add(1.0, nil, function() check('drags-' .. COCKROACH, heard(COCKROACH, 'ds_cockroach_drag') or modes[COCKROACH] == 'attack', 'mode=' .. tostring(modes[COCKROACH])) end)
   end
   -- The blow, dodged as it winds up; its health read once it would have landed.
   add(60.0, nil, function()
