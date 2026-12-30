@@ -541,6 +541,8 @@ function C.step(def, level, st, sense, dt)
       startRetreat(def, st, X, sense.hidden)
     elseif aware then
       st.lastSeen = copy3(Pl)
+      st.stallAt, st.stallT = nil, 0
+      st.bestD, st.bestT = nil, 0
       local side = sense.turn ~= nil and reachable and C.packSide(X, Pl, sense.before or {}) or nil
       if side and S.distH(side, C.clampToEdge(def, level, side)) > 0.1 then side = nil end
       local within = reachable and S.distH(X, Pl) <= common.attackReachM
@@ -575,9 +577,12 @@ function C.step(def, level, st, sense, dt)
         return cmd
       end
     else
-      -- Sight lost: run on to where the player was last seen, then search.
+      -- Sight lost: run on to where the player was last seen, or as near to
+      -- it as it gets (another of its pack may stand there), then search. One
+      -- of the attack hit a moment ago (st.grudge) does not give up for being
+      -- held on the way.
       local at = st.lastSeen and C.clampToEdge(def, level, st.lastSeen) or X
-      if S.distH(X, at) <= C.ARRIVE_M then
+      if reached(st, X, at, dt) and (S.distH(X, at) <= C.ARRIVE_M or (st.grudge or 0) <= 0) then
         startSearch(st, X)
       else
         cmd.goal, cmd.speed = route(def, level, X, at), stat("pursueMps")

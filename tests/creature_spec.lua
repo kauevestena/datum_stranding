@@ -154,6 +154,21 @@ describe("creature", function()
       for _, e in ipairs(log) do if e.mode == "patrol" then searchEnd = e.t break end end
       assert.is_true(searchEnd >= 8, "searched " .. searchEnd)
     end)
+
+    it("searches from where it is held when it cannot reach the last known position", function()
+      -- One of its pack stands there already, or a rock does.
+      local st = C.new(def, "C3")
+      local X, Pl = { 100, 100, 0 }, { 104, 100, 0 }
+      C.step(def, "medium", st, { X = X, heading = 90, player = Pl, clear = true, protected = false }, 0.05)
+      assert.are.equal("pursue", st.mode)
+      local held, t = { 102.5, 100, 0 }, 0
+      while st.mode == "pursue" and t < 60 do
+        t = t + 0.05
+        C.step(def, "medium", st, { X = held, heading = 90, player = { 180, 100, 0 }, clear = false, protected = false }, 0.05)
+      end
+      assert.are.equal("search", st.mode)
+      assert.is_true(t < C.STALL_SECONDS + 0.2, "held for " .. t)
+    end)
   end)
 
   describe("the refuge", function()
