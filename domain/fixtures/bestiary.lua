@@ -2,6 +2,7 @@
 return {
   ["common"] = {
     ["hard"] = {
+      ["packGapSeconds"] = 0.6,
       ["recoverySeconds"] = 1.2,
       ["searchSeconds"] = 12,
       ["sightM"] = 35,
@@ -9,6 +10,7 @@ return {
       ["windupSeconds"] = 0.6,
     },
     ["medium"] = {
+      ["packGapSeconds"] = 1,
       ["recoverySeconds"] = 1.5,
       ["searchSeconds"] = 8,
       ["sightM"] = 25,
@@ -16,6 +18,7 @@ return {
       ["windupSeconds"] = 0.8,
     },
     ["survival"] = {
+      ["packGapSeconds"] = 0.6,
       ["recoverySeconds"] = 1.2,
       ["searchSeconds"] = 12,
       ["sightM"] = 35,

@@ -517,14 +517,21 @@ local function encounterSteps(steps)
       end
     end
   end
+  local function everyone(level)
+    local ids = require('domain.perils').population(def, level)
+    table.sort(ids)
+    return table.concat(ids, ',')
+  end
+  local ON_MEDIUM, ON_HARD = everyone('medium'), everyone('hard')
   local c = def.clearing.centerM
-  -- Population: Medium has C1 and C2, Hard adds C3 and C4, back to Medium.
+  -- Population: Medium has the packs of C1 and C2, Hard adds C3 and C4's pack
+  -- (C7.1c), back to Medium.
   table.insert(steps, { dur = 1.0, start = function()
       saved.base, saved.current = health.base, health.current
       stand(c, { 0, 10, 0 })
       enc('level', { level = 'medium' })
     end })
-  for _, l in ipairs({ { 'medium', 'C1,C2' }, { 'hard', 'C1,C2,C3,C4' }, { 'medium', 'C1,C2' } }) do
+  for _, l in ipairs({ { 'medium', ON_MEDIUM }, { 'hard', ON_HARD }, { 'medium', ON_MEDIUM } }) do
     table.insert(steps, { dur = 1.0, start = function() enc('level', { level = l[1] }) end })
     table.insert(steps, { dur = 0.1, start = function() enc('population', { expect = l[2] }) end })
   end
@@ -612,7 +619,7 @@ local function encounterSteps(steps)
       stand(P0, far, 25)
       encMode, encCount = {}, {}
     end })
-  table.insert(steps, { dur = 0.1, start = function() enc('population', { expect = 'C1,C2,C3,C4' }) end })
+  table.insert(steps, { dur = 0.1, start = function() enc('population', { expect = ON_HARD }) end })
   table.insert(steps, { dur = 12.0, tick = shotAfter('enc-hard-pursuit', 4.5),
     start = function() enc('place', { id = 'C1', at = far, towards = P0, node = 1 }) end,
     done = function() return health.current < 100 or (encMode.attack and t - encMode.attack > 3.0) end })
@@ -651,11 +658,11 @@ local function encounterSteps(steps)
     table.insert(steps, { dur = 0.3, start = function() enc('hit', { id = 'C1', damage = 5 }) end })
   end
   table.insert(steps, { dur = 0.1, start = function() enc('health', { label = 'boundary-hard', lost = wounds.lost, damage = 10 }) end })
-  -- Easy to Hard and back: the four ants spawn out of sight, then all leave.
+  -- Easy to Hard and back: the ants spawn out of sight, then all leave.
   table.insert(steps, { dur = 1.0, start = function() health.current = 100 enc('level', { level = 'easy' }) end })
   table.insert(steps, { dur = 0.5, start = function() enc('population', { expect = '' }) end })
   table.insert(steps, { dur = 2.0, start = function() enc('level', { level = 'hard' }) end })
-  table.insert(steps, { dur = 0.1, start = function() enc('population', { expect = 'C1,C2,C3,C4' }) end })
+  table.insert(steps, { dur = 0.1, start = function() enc('population', { expect = ON_HARD }) end })
   -- Easy: every ant removed at runtime.
   table.insert(steps, { dur = 1.0, start = function() enc('level', { level = 'easy' }) end })
   table.insert(steps, { dur = 0.5, start = function()
@@ -664,7 +671,7 @@ local function encounterSteps(steps)
     end })
 end
 -- M0b.2: the field tools. The surveyor starts with the facão, the pistol
--- and six rounds. Each tool hits C1 once for exactly its damage; the shot
+-- and its rounds. Each tool hits C1 once for exactly its damage; the shot
 -- spends one round and is heard 45 m away; with no rounds the pistol does
 -- nothing; a facão cut clears BR01 and the weed cut opens.
 local function toolSteps(steps)
@@ -1101,10 +1108,10 @@ local function recoverySteps(steps, opts)
 end
 
 -- M4a.2: the encounter in the field, with the levels set from the settings
--- page as a player would. Easy to Medium spawns C1 and C2 out of sight and
+-- page as a player would. Easy to Medium spawns C1's and C2's packs out of sight and
 -- at least 40 m away; C1 sees the player along its patrol and pursues; the
 -- pump house breaks its sight and it searches; a dodge makes its blow miss;
--- Medium to Easy during the pursuit turns both ants away at once, and they
+-- Medium to Easy during the pursuit turns every ant away at once, and they
 -- are removed when out of sight.
 local fieldGone = false   -- the global probe saw every dismissed ant removed
 local function fieldEncounterSteps(steps)
@@ -1140,7 +1147,7 @@ local function fieldEncounterSteps(steps)
   -- Spawn nodes are tried each second, with the player's last sight report.
   table.insert(steps, { dur = 4.0, start = function() setLevel('medium') end })
   table.insert(steps, { dur = 0.2, start = function()
-      field('spawned', { label = 'spawn-medium', level = 'medium', ants = 2 })
+      field('spawned', { label = 'spawn-medium', level = 'medium', ants = def.encounter.difficulties.medium.creatures })
     end })
   -- Detection along the patrol path.
   table.insert(steps, { dur = 5.0, start = function()
@@ -1208,11 +1215,11 @@ local function fieldEncounterSteps(steps)
       stand(def.spawnM, def.clearing.centerM)
     end, tick = function() field('poll') end, done = function() return fieldGone end })
   table.insert(steps, { dur = 0.2, start = function() field('gone', { label = 'easy-gone' }) end })
-  -- M4b.1: Hard from the settings page: four ants spawn out of sight, at
+  -- M4b.1: Hard from the settings page: its ants spawn out of sight, at
   -- least 40 m away; back on Easy they leave again.
   table.insert(steps, { dur = 4.0, start = function() setLevel('hard') end })
   table.insert(steps, { dur = 0.2, start = function()
-      field('spawned', { label = 'spawn-hard', level = 'hard', ants = 4 })
+      field('spawned', { label = 'spawn-hard', level = 'hard', ants = def.encounter.difficulties.hard.creatures })
       setLevel('easy')
     end })
   table.insert(steps, { dur = 25.0, start = function() fieldGone = false end,

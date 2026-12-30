@@ -41,6 +41,26 @@ function P.species(def, patrolId)
   return common and common.species or "mutant-ant"
 end
 
+-- The pack a patrol belongs to (specs/bestiary.md#the-ant): its first
+-- creature's patrol ID, how many of the pack come before it (0 for the first)
+-- and the offset of its loop from the first one's, east and north in metres.
+-- Nil when it walks alone.
+function P.pack(def, patrolId)
+  local first, own, n, members = nil, nil, 0, 0
+  for _, p in ipairs(def.layout.patrols) do if p.id == patrolId then own = p end end
+  if not own then return nil end
+  local firstId = own.pack or own.id
+  for _, p in ipairs(def.layout.patrols) do
+    if p.id == firstId then first = p end
+    if p.pack == firstId then
+      members = members + 1
+      if p.id == patrolId then n = members end
+    end
+  end
+  if members == 0 or not first then return nil end
+  return firstId, n, { own.nodesM[1][1] - first.nodesM[1][1], own.nodesM[1][2] - first.nodesM[1][2] }
+end
+
 -- One of a creature's numbers at a level (specs/bestiary.md): the mission's
 -- own when its level has one (mission 1's slow ants, mission 9's attack),
 -- else its kind's, else what every kind shares at that level. Without a

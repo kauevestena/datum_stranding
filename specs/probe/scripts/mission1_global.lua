@@ -28,14 +28,15 @@ local function player() return world.players[1] end
 -- Every ant's track since the mission was set: samples, those on ground its
 -- level forbids, the brightest sunlight stood in, the nearest it came to B00.
 local modes = {}
+local awayTo = {}   -- patrol id -> the retreat node it walks to
 local HUNTING = { pursue = true, attack = true }
 local cues = {}
-local track = { samples = 0, bright = 0, maxSun = nil, minBaseM = nil, def = nil, heights = {}, refugeM = nil }
+local track = { samples = 0, bright = 0, maxSun = nil, minBaseM = nil, def = nil, heights = {}, apart = {}, refugeM = nil }
 local function trackAnts()
   if not (I.DatumEncounter and I.DatumMission) then return end
   local def = I.DatumMission.definition()
   if track.def ~= def.missionId then
-    track = { samples = 0, bright = 0, maxSun = nil, minBaseM = nil, def = def.missionId, heights = {}, refugeM = nil }
+    track = { samples = 0, bright = 0, maxSun = nil, minBaseM = nil, def = def.missionId, heights = {}, apart = {}, refugeM = nil }
   end
   -- Only the ants of the mission running: at the switch from the new game's
   -- Relay Valley, its ants are still out for a moment.
@@ -66,7 +67,22 @@ local function trackAnts()
       if HUNTING[modes[id]] and math.sqrt((X[1] - S[1]) ^ 2 + (X[2] - S[2]) ^ 2) <= P.stat(def, level, 'mutant-ant', 'sightM') then
         h.preyLo, h.preyHi = math.min(h.preyLo or S[3], S[3]), math.max(h.preyHi or S[3], S[3])
       end
+      -- And for those of the place it walks away to when they reach the refuge.
+      local away = modes[id] == 'retreat' and def.layout.retreatNodesM[awayTo[id] or 0]
+      if away then h.preyLo, h.preyHi = math.min(h.preyLo or away[3], away[3]), math.max(h.preyHi or away[3], away[3]) end
       track.heights[id] = h
+      -- C7.1c: how far one of a pack goes from its first one while both patrol,
+      -- from when it has first gathered to it. After the Surveyor is set down
+      -- somewhere the engine starts each creature in its own time: with its
+      -- order in hand one stood 2 to 3 s more than the others. One that never
+      -- gathers has no distance here, and fails the check.
+      local first, order = P.pack(def, id)
+      local lead = first and order > 0 and I.DatumEncounter.ants()[first]
+      if lead and lead:isValid() and (modes[id] or 'patrol') == 'patrol' and (modes[first] or 'patrol') == 'patrol' then
+        local L = V.toEnu({ lead.position.x, lead.position.y, lead.position.z }, def)
+        local apart = math.sqrt((X[1] - L[1]) ^ 2 + (X[2] - L[2]) ^ 2)
+        if track.apart[id] or (h.walked > 3 and apart <= 5) then track.apart[id] = math.max(track.apart[id] or 0, apart) end
+      end
       local r = math.sqrt((X[1] - def.clearing.centerM[1]) ^ 2 + (X[2] - def.clearing.centerM[2]) ^ 2)
       if not track.refugeM or r < track.refugeM then track.refugeM = r end
       -- C3.4b: the nearest any came to a story's body.
@@ -90,7 +106,8 @@ local function antView(def)
                         species = P.species(def, id), record = ant.recordId,
                         canFly = rec and rec.canFly, canWalk = rec and rec.canWalk,
                         health = types.Actor.stats.dynamic.health(ant).base,
-                        lo = h and h.lo, hi = h and h.hi, preyLo = h and h.preyLo, preyHi = h and h.preyHi, walked = h and h.walked }
+                        lo = h and h.lo, hi = h and h.hi, preyLo = h and h.preyLo, preyHi = h and h.preyHi, walked = h and h.walked,
+                        apart = track.apart[id] }
     end
   end
   table.sort(out, function(a, b) return a.id < b.id end)
@@ -176,6 +193,15 @@ local function report(e)
   out.track = { samples = track.samples, bright = track.bright, maxSun = track.maxSun, minBaseM = track.minBaseM,
                 refugeM = track.refugeM, crewM = track.crewM }
   out.cues = cues
+  -- C7.1b: the bags with bullets, each as its object is.
+  out.bags = {}
+  for _, b in ipairs(def and def.supplies or {}) do
+    local o = I.DatumSupply.bag(b.id)
+    if o and o.cell then
+      local at = V.toEnu({ o.position.x, o.position.y, o.position.z }, def)
+      out.bags[b.id] = { record = o.recordId, at = { at[1], at[2], at[3] } }
+    end
+  end
   if out.here then out.protected = M.isProtected(def, out.here) end
   if pl then
     out.health = types.Actor.stats.dynamic.health(pl).current
@@ -269,6 +295,7 @@ return {
         if pl then pl:sendEvent('DatumM1Mode', { id = e.id, mode = e.mode, object = e.object }) end
       end
       modes[e.id] = e.mode
+      awayTo[e.id] = e.node
     end,
     -- C2.5: each threat cue, kept in order and passed on.
     DatumCreatureCue = function(e)

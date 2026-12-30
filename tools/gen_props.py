@@ -13,7 +13,7 @@ from procnoise import fbm, smoothstep, value_noise
 SEED = 2203
 
 # Material -> texture file under content/textures/datum/.
-MATERIALS = ["concrete", "rust", "wood", "paint", "brass", "paper", "boulder", "ribbon"]
+MATERIALS = ["concrete", "rust", "wood", "paint", "brass", "paper", "boulder", "ribbon", "canvas"]
 
 
 def tex_path(mat):
@@ -53,6 +53,11 @@ def material_rgb(mat, u, v):
         lichen = smoothstep(0.62, 0.72, fbm(u * 6.0, v * 6.0, s + 11, 3, period=6) * 0.5 + 0.5)
         g = 0.30 + 0.20 * base + 0.08 * fine - 0.14 * crack
         return g * 0.97 + 0.04 * lichen, g * 0.96 + 0.07 * lichen, g * 0.92
+    if mat == "canvas":
+        weave = 0.5 + 0.25 * (value_noise(u * 128.0, v * 16.0, s + 3, 16) + value_noise(u * 16.0, v * 128.0, s + 4, 16) - 1.0)
+        damp = smoothstep(0.55, 0.85, fbm(u * 3.0, v * 3.0, s + 9, 3, period=3) * 0.5 + 0.5)
+        g = 0.56 + 0.14 * weave + 0.12 * base - 0.20 * damp   # bleached: seen against the dark ground
+        return g, g * 0.93, g * 0.72
     # ribbon: faded cloth
     g = 0.70 + 0.12 * fine
     return g, g * 0.96, g * 0.90
@@ -234,11 +239,66 @@ def stake():
     return m
 
 
+def _patrol_bag(m):
+    """A canvas field bag's body, slumped, its front (+Y) lower than its back."""
+    b = [(-0.25, -0.13, 0.0), (0.25, -0.13, 0.0), (0.25, 0.13, 0.0), (-0.25, 0.13, 0.0)]
+    t = [(-0.21, -0.10, 0.37), (0.23, -0.10, 0.35), (0.22, 0.09, 0.29), (-0.20, 0.09, 0.31)]
+    for i, j in ((0, 1), (1, 2), (2, 3), (3, 0)):
+        m.quad("canvas", b[i], b[j], t[j], t[i], tile=0.5, collide=False)
+    m.box("canvas", (-0.15, 0.10, 0.03), (0.15, 0.165, 0.19), mk.Transform(tilt=-4.0), tile=0.4, collide=False)   # the pocket
+    # The shoulder strap, off one side's top, down and over the ground in front.
+    path = [(-0.22, -0.02, 0.33), (-0.30, 0.0, 0.24), (-0.36, 0.04, 0.10), (-0.43, 0.14, 0.05), (-0.40, 0.29, 0.05),
+            (-0.24, 0.38, 0.05), (-0.03, 0.38, 0.05), (0.12, 0.30, 0.05)]
+    for (x0, y0, z0), (x1, y1, z1) in zip(path, path[1:]):
+        dx, dy = x1 - x0, y1 - y0
+        d = mk.sqrt(dx * dx + dy * dy)
+        nx, ny = -dy / d * 0.022, dx / d * 0.022
+        a, b, c, e = (x0 - nx, y0 - ny, z0), (x1 - nx, y1 - ny, z1), (x1 + nx, y1 + ny, z1), (x0 + nx, y0 + ny, z0)
+        m.quad("wood", a, b, c, e, tile=0.3, collide=False)
+        m.quad("wood", e, c, b, a, tile=0.3, collide=False)
+    return t
+
+
+def patrol_bag():
+    """C7.1b: a bag somebody left behind, its flap down and two rounds in the
+    loops of its pocket, facing +Y. Not collidable."""
+    m = mk.Mesh()
+    t = _patrol_bag(m)
+    lip = [(-0.23, 0.145, 0.17), (0.25, 0.145, 0.16)]
+    m.quad("canvas", t[0], t[1], (0.25, 0.11, 0.33), (-0.23, 0.11, 0.35), tile=0.5, collide=False)
+    m.quad("canvas", (-0.23, 0.11, 0.35), (0.25, 0.11, 0.33), lip[1], lip[0], tile=0.5, collide=False)
+    for x in (-0.14, 0.14):
+        m.box("wood", (x - 0.016, 0.112, 0.10), (x + 0.016, 0.172, 0.31), mk.Transform(tilt=-3.0), tile=0.3, collide=False)
+        m.box("brass", (x - 0.024, 0.172, 0.13), (x + 0.024, 0.180, 0.17), collide=False)
+    m.box("paper", (-0.035, 0.150, 0.215), (0.035, 0.156, 0.265), mk.Transform(roll=0.0), collide=False)      # a name's patch, washed out
+    for x in (-0.045, 0.045):
+        m.cylinder("brass", 0.018, 0.075, 0.150, mk.Transform(at=(x, 0.186, 0.0)), segments=8, collide=False)
+        m.cylinder("brass", 0.014, 0.150, 0.185, mk.Transform(at=(x, 0.186, 0.0)), segments=8, radius_top=0.004, collide=False)
+        m.box("wood", (x - 0.024, 0.165, 0.095), (x + 0.024, 0.208, 0.115), collide=False)
+    return m
+
+
+def patrol_bag_open():
+    """The same bag searched: the flap thrown back, nothing in it."""
+    m = mk.Mesh()
+    t = _patrol_bag(m)
+    inside = [(x * 0.86, y * 0.80, z - 0.17) for x, y, z in t]
+    m.quad("wood", *inside, tile=0.5, collide=False)
+    for i, j in ((0, 1), (1, 2), (2, 3), (3, 0)):
+        m.quad("canvas", t[i], t[j], inside[j], inside[i], tile=0.5, collide=False)
+    lip = [(-0.26, -0.27, 0.53), (0.21, -0.33, 0.45)]
+    m.quad("canvas", t[0], t[1], lip[1], lip[0], tile=0.5, collide=False)
+    m.quad("canvas", lip[0], lip[1], t[1], t[0], tile=0.5, collide=False)
+    for x in (-0.045, 0.045):
+        m.box("wood", (x - 0.024, 0.165, 0.095), (x + 0.024, 0.190, 0.115), collide=False)
+    return m
+
+
 PROPS = {
     "ds_rock": rock, "ds_mast": mast, "ds_notice": notice, "ds_pump_house": pump_house,
     "ds_field_book": field_book, "ds_pipe_rack": pipe_rack, "ds_repeater": repeater, "ds_logger": logger,
     "ds_memorial": memorial, "ds_mark": mark, "ds_benchmark": benchmark, "ds_lost_mark": lost_mark,
-    "ds_stake": stake,
+    "ds_stake": stake, "ds_patrol_bag": patrol_bag, "ds_patrol_bag_open": patrol_bag_open,
 }
 
 

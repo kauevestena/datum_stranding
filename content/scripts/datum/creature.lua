@@ -12,6 +12,11 @@
 -- stops it: the hall's lamps are out. Its id stands where a patrol's would in
 -- the events it sends.
 --
+-- C7.1c: in a pack the encounter names the first ant (DatumPackLead), and
+-- tells it that another sees the Surveyor (DatumPackCall) and when its turn to
+-- strike has come (DatumPackTurn), once it is within reach (DatumPackReady).
+-- It strikes from its own side of the Surveyor (C.packSide), facing them.
+--
 -- The engine runs creatures at their walk speed whether they walk or run
 -- (M0a.2e), so the Speed attribute sets each mode's speed:
 -- walk = fMinWalkSpeedCreature + Speed / 100 * (fMax - fMin), in units/s.
@@ -37,6 +42,7 @@ local EYE_M = 0.6           -- the ant's eye height
 local PLAYER_EYE_M = 1.6
 local SIGHT_PERIOD = 0.1    -- seconds between line-of-sight rays
 local REPATH_M = 1.0        -- re-issue a walk when its goal moved this far
+local REPATH_ENDED_M = 0.1  -- and this far when the walk has ended
 local MAX_LEG_M = 60.0      -- the farthest a single Travel package is sent (see walkTo)
 
 local st, level, patrolId = nil, nil, nil
@@ -52,6 +58,11 @@ local species = nil         -- its kind (specs/bestiary.md)
 local target = nil          -- whom it goes for (ENU), or nil for the Surveyor
 local busy, slowed = false, nil   -- on someone; the beacon is lit: its speed's share
 local rules = nil           -- the definition as it sees it (domain/attack.lua darkDef)
+local lead, leads = nil, false   -- the first of its pack, and whether it patrols
+local before = {}                -- its pack's ants before it in order
+local turning = false            -- the engine's AI is off while it turns to the player
+local called, turn = false, false   -- told by its pack since the last step
+local ready = false              -- what it last said of being within reach
 
 local function enu(p) return V.toEnu({ p.x, p.y, p.z }, def) end
 local function engine(x) local p = V.toEngine(x, def) return util.vector3(p[1], p[2], p[3]) end
@@ -83,12 +94,23 @@ local function applyLevel(newLevel)
   health.current = health.base * fraction
 end
 
-local function report()
-  core.sendGlobalEvent('DatumCreatureMode', { id = patrolId, mode = st.mode, object = self.object,
+local function report(sighted)
+  core.sendGlobalEvent('DatumCreatureMode', { id = patrolId, mode = st.mode, object = self.object, sighted = sighted == true,
     node = st.mode == 'retreat' and st.retreat or nil, hidden = st.mode == 'retreat' and tostring(retreatHidden) or nil })
 end
 
+-- The engine's AI turns an actor only where it walks: an ant of a pack that
+-- waits for its turn turns to the player by its own controls, the AI off.
+local TURN_RAD_S = 6.0
+local function aiOn()
+  if not turning then return end
+  turning = false
+  self.controls.yawChange = 0
+  self:enableAI(true)
+end
+
 local function walkTo(goal, mps)
+  aiOn()
   setSpeed(mps)
   -- The engine's Travel does not move an actor towards a destination more
   -- than 7168 units (about 102 m) away: a Hard ant led off far from its
@@ -100,16 +122,35 @@ local function walkTo(goal, mps)
     local k = MAX_LEG_M / d
     goal = { X[1] + dx * k, X[2] + dy * k, (X[3] or 0) + ((goal[3] or 0) - (X[3] or 0)) * k }
   end
-  if issued and math.abs(issued[1] - goal[1]) + math.abs(issued[2] - goal[2]) < REPATH_M then return end
+  if issued then
+    -- A walk the engine has ended, up to 0.6 m short of its goal, is ordered
+    -- anew as soon as the goal moves.
+    local active = I.AI.getActivePackage()
+    local moved = math.abs(issued[1] - goal[1]) + math.abs(issued[2] - goal[2])
+    if moved < (active and active.type == 'Travel' and REPATH_M or REPATH_ENDED_M) then return end
+  end
   issued = goal
   I.AI.startPackage({ type = 'Travel', destPosition = engine(goal) })
 end
 
 local function standStill()
+  aiOn()
   if issued then
     I.AI.removePackages()
     issued = nil
   end
+end
+
+local function faceTo(at, dt)
+  if issued then standStill() end
+  if not turning then
+    turning = true
+    self:enableAI(false)
+  end
+  local X = enu(self.position)
+  local delta = util.normalizeAngle(math.atan2(at[1] - X[1], at[2] - X[2]) - self.rotation:getYaw())
+  self.controls.movement = 0
+  self.controls.yawChange = util.clamp(delta, -TURN_RAD_S * dt, TURN_RAD_S * dt)
 end
 
 -- The definition its rules run on: no refuge for a creature of the attack.
@@ -190,13 +231,26 @@ local function onUpdate(dt)
       hidden[i] = not lineClear(eye, engine({ n[1], n[2], n[3] + 1 }))
     end
   end
-  local before = st.mode
+  local ahead = nil
+  if leads and lead and lead:isValid() and lead.count > 0 and not Actor.isDead(lead) then
+    ahead = { at = enu(lead.position), heading = math.deg(lead.rotation:getYaw()) }
+  end
+  local others = P.pack(def, patrolId) and {} or nil
+  for _, ant in ipairs(others and before or {}) do
+    if ant:isValid() and ant.count > 0 and not Actor.isDead(ant) then others[#others + 1] = enu(ant.position) end
+  end
+  local was = st.mode
   local cmd = C.step(law, level, st, {
     X = X, heading = math.deg(self.rotation:getYaw()), player = Pl, clear = clear,
     protected = protected, hidden = hidden, hurt = hurt, noise = heard, target = target, busy = busy,
+    lead = ahead, called = called, turn = P.pack(def, patrolId) and turn, before = others,
   }, dt)
-  hurt, heard = false, nil
-  if st.mode == 'retreat' and before ~= 'retreat' then retreatHidden = hidden and hidden[st.retreat] == true end
+  hurt, heard, called, turn = false, nil, false, false
+  if (cmd.ready == true) ~= ready then
+    ready = cmd.ready == true
+    core.sendGlobalEvent('DatumPackReady', { id = patrolId, ready = ready, object = self.object })
+  end
+  if st.mode == 'retreat' and was ~= 'retreat' then retreatHidden = hidden and hidden[st.retreat] == true end
   if cmd.gone and not goneSent then
     goneSent = true
     core.sendGlobalEvent('DatumCreatureGone', { id = patrolId, object = self.object })
@@ -205,13 +259,15 @@ local function onUpdate(dt)
     attack()
   elseif cmd.goal then
     walkTo(cmd.goal, cmd.speed * (slowed or 1))
+  elseif cmd.face and Pl then
+    faceTo(Pl, dt)
   else
     standStill()
   end
   if cmd.strike and player then strike(player) end
   cue(C.cue(def, patrolId, cmd, species), cmd.windup)
-  if st.mode ~= before then
-    report()
+  if st.mode ~= was then
+    report(cmd.sighted)
   end
 end
 
@@ -272,6 +328,7 @@ return {
       raiderId, target, rules = data.raiderId, data.target, nil
       species = data.species or P.species(def, patrolId)
       busy, slowed = data.busy == true, data.slowed
+      turning = true         -- in case it was saved with the AI off: the next step turns it on
       reportPending = true   -- the director restarts with every ant on patrol
     end,
   },
@@ -286,6 +343,9 @@ return {
       report()
     end,
     DatumNoise = function(e) heard = e.at end,
+    DatumPackLead = function(e) lead, leads, before = e.object, e.patrols == true, e.before or {} end,
+    DatumPackCall = function() called = true end,
+    DatumPackTurn = function() turn = true end,
     -- C6.8: whom this creature of the attack goes for now (nil: the Surveyor),
     -- whether it is on someone, and how much the beacon's light slows it.
     DatumRaidTarget = function(e) target, busy, slowed = e.target, e.busy == true, e.slowed end,

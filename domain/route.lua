@@ -117,7 +117,8 @@ end
 -- The fraction of an ant's patrol phases at which a leg run at run speed,
 -- with the dwell at its end when dwell is set, goes unnoticed by it.
 -- samples phases evenly over the loop; the leg is checked every step s.
-function R.window(def, level, path, dwell, nodes, samples, step)
+-- mates: the loops of the rest of its pack, walked beside it.
+function R.window(def, level, path, dwell, nodes, samples, step, mates)
   samples, step = samples or 120, step or 0.1
   local loop = 0
   for k = 1, #nodes do loop = loop + S.distH(nodes[k], nodes[k % #nodes + 1]) end
@@ -130,6 +131,10 @@ function R.window(def, level, path, dwell, nodes, samples, step)
       local P, running = along(path, tau * R.RUN_MPS)
       local A, dir = R.onLoop(nodes, phase + mps * tau)
       if R.notices(def, level, A, dir, P, running) then ok = false end
+      for _, m in ipairs(mates or {}) do
+        local B, facing = R.onLoop(m, phase + mps * tau)
+        if R.notices(def, level, B, facing, P, running) then ok = false end
+      end
       tau = tau + step
     end
     if ok then clear = clear + 1 end
@@ -138,21 +143,27 @@ function R.window(def, level, path, dwell, nodes, samples, step)
 end
 
 -- For each leg of the plan, the chance that a start at a random moment goes
--- unnoticed by every ant of the level on its patrol (phases independent):
--- { { leg = index, path, perAnt = { id = fraction }, all = product } }.
+-- unnoticed by every ant of the level on its patrol (phases independent,
+-- but a pack's one): { { leg = index, path, perAnt = { id = fraction },
+-- all = product } }, a pack under its first ant's id.
 function R.windows(def, level)
   local plan = R.plan(def)
-  local active, ids = {}, {}
+  local active, ids, mates = {}, {}, {}
   for _, id in ipairs(P.population(def, level)) do active[id] = true end
   for _, pt in ipairs(def.layout.patrols) do
-    if active[pt.id] then ids[#ids + 1] = pt end
+    if active[pt.id] and pt.pack then
+      mates[pt.pack] = mates[pt.pack] or {}
+      table.insert(mates[pt.pack], pt.nodesM)
+    elseif active[pt.id] then
+      ids[#ids + 1] = pt
+    end
   end
   local out = {}
   for i, step in ipairs(plan) do
     if step.go and not step.safe then
       local row = { leg = i, path = step.go, perAnt = {}, all = 1 }
       for _, pt in ipairs(ids) do
-        local f = R.window(def, level, step.go, step.dwell, pt.nodesM)
+        local f = R.window(def, level, step.go, step.dwell, pt.nodesM, nil, nil, mates[pt.id])
         row.perAnt[pt.id] = f
         row.all = row.all * f
       end
@@ -332,9 +343,17 @@ function R.context(def, level, margins)
       local loop = 0
       for k = 1, #pt.nodesM do loop = loop + S.distH(pt.nodesM[k], pt.nodesM[k % #pt.nodesM + 1]) end
       ctx.ants[#ctx.ants + 1] = { id = pt.id, nodes = pt.nodesM, loop = loop }
+      for k, a in ipairs(ctx.ants) do if a.id == pt.pack then ctx.ants[#ctx.ants].first = k end end
     end
   end
   return ctx
+end
+
+-- phases with every ant of a pack where its first one is: they walk together.
+function R.together(ctx, phases)
+  local out = {}
+  for i, a in ipairs(ctx.ants) do out[i] = a.first and phases[a.first] or phases[i] end
+  return out
 end
 
 -- Where an ant of the context is at phase s (metres along its loop), and
@@ -519,7 +538,7 @@ function R.hides(G, ctx, samples)
       for shift = 0, 1 do
         local ph = {}
         for j, a in ipairs(ctx.ants) do ph[j] = a.loop * ((i + shift * j * 17) % samples) / samples end
-        if R.noticed(ctx, X, "still", ph, 0) then safe = false break end
+        if R.noticed(ctx, X, "still", R.together(ctx, ph), 0) then safe = false break end
       end
       if not safe then break end
     end
@@ -702,7 +721,7 @@ function R.homeStages(G, hides, dist, cur)
 end
 
 -- The whole survey after the install, simulated: from the spot beside the
--- station, P01 to P05 in order and back, each part searched from where the
+-- station, P01 to P05 in order and back, a pack together, each part searched from where the
 -- last ended with the ants moved on. A part with no unnoticed way yet waits
 -- retryS seconds where it is and searches again. Returns { ok, seconds,
 -- retries, parts = { { what, t0, t1 } } }.
@@ -713,6 +732,7 @@ function R.tour(def, level, phases, opts)
   local hides = opts.hides or R.hides(G, ctx)
   local dist = R.distances(G, G.at.beside)
   local t, cur, retries, parts = 0, G.at.beside, 0, {}
+  phases = R.together(ctx, phases)
   local function shifted()
     local out = {}
     for i, a in ipairs(ctx.ants) do out[i] = phases[i] + ctx.mps * t end

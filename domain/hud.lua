@@ -141,6 +141,7 @@ function H.eventMessage(e)
   if ATTACK_EVENTS[e.type] and e.attack then return "story." .. e.attack .. ".hud." .. ATTACK_EVENTS[e.type], {} end
   if e.type == "RAGE" then return "story." .. e.attack .. ".rage." .. e.n, {} end
   if e.type == "BOX_OPENED" then return e.health and "hud.message.boxKit" or "hud.message.box", { n = e.rounds } end
+  if e.type == "SUPPLY_TAKEN" then return "hud.message.box", { n = e.rounds } end
   if e.type == "BEACON_INTERRUPTED" then return "hud.message.beaconInterrupted", { cause = e.cause } end
   -- The spoof and the filter (domain/spoof.lua).
   if SPOOF_EVENTS[e.type] and e.spoof then return "story." .. e.spoof .. ".hud." .. SPOOF_EVENTS[e.type], {} end

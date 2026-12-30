@@ -20,6 +20,11 @@
 --                for, only a blow or the Surveyor within drawM turns it on
 --                them. It has no patrol: a search ends in a raid again.
 --
+-- A pack (specs/bestiary.md#the-ant): on patrol each ant keeps its place by
+-- the first one while that one patrols too (sense.lead); one that sees the
+-- player calls the others (sense.called); and they strike one at a time, the
+-- one longest in reach first, packGapSeconds apart (C.packTurn, sense.turn).
+--
 -- A pursuer that loses sight runs on to the last position it saw the player
 -- at before it searches, so a line of sight that flickers over uneven ground
 -- does not end a chase.
@@ -41,6 +46,36 @@ C.EDGE_MARGIN_M = 0.5
 C.STALL_MOVE_M = 0.25
 C.STALL_SECONDS = 3.0
 C.NO_NEARER_SECONDS = 15.0  -- moving about, yet no nearer the goal for this long: given up too
+
+-- A pack on patrol: each walks its own round to the node its first one walks
+-- to, and takes its pace from it: as fast as that one at its own place, up to
+-- PACK_HURRY times the patrol's walk behind it, and none PACK_EASE_M past it.
+-- More than PACK_LINE_M beside its place, or with the first one turning, it
+-- heads for the point that far ahead of its place instead. A new order costs
+-- the engine a standing frame, and a point that moves with the first one is a
+-- new order every metre: at a few frames a second the followers fell 5 m
+-- behind (C7.1c). The call reaches the others within PACK_CALL_M.
+C.PACK_AHEAD_M = 2.5
+C.PACK_HURRY = 1.5
+C.PACK_STAND_M = 0.6
+C.PACK_EASE_M = 1.0
+C.PACK_LINE_M = 2.0
+C.PACK_NODE_DEG = 25
+C.PACK_CALL_M = 15
+
+-- A pack on the Surveyor: each has its own side of them. Within PACK_CLOSE_M
+-- an ant goes round until PACK_APART_DEG lie between it and each of its pack
+-- before it in order, PACK_SIDE_M from them, PACK_ROUND_DEG of the way at a
+-- time, for a point PACK_PAST_DEG past its side: the engine ends a walk 0.6 m
+-- short of its goal. One kept from its side for PACK_SETTLE_S strikes from
+-- where it is.
+C.PACK_CLOSE_M = 4
+C.PACK_APART_DEG = 80
+C.PACK_SIDE_M = 1.6
+C.PACK_ROUND_DEG = 70
+C.PACK_PAST_DEG = 25
+C.PACK_SETTLE_S = 2.5
+C.PACK_FACE_DEG = 35       -- it strikes only what is this near to straight ahead
 
 local function patrol(def, id)
   for _, p in ipairs(def.layout.patrols) do
@@ -160,13 +195,24 @@ end
 
 -- Retreat node for a creature at X: the nearest node hidden from the player
 -- (hidden[i] true), or the nearest node when none is hidden.
+-- Where a story has bodies (WP06), only among those whose straight way
+-- keeps story.creatureClearM from them, if there is one.
 function C.retreatNode(def, X, hidden)
-  local best, bestD, anyHidden = nil, nil, false
+  local best, bestD, anyHidden, clear, anyClear = nil, nil, false, {}, false
+  local crew = def.story and def.story.crew or {}
+  for i, n in ipairs(def.layout.retreatNodesM) do
+    clear[i] = true
+    for _, body in ipairs(crew) do
+      if S.distToSegment(body.positionM, X, n) < def.story.creatureClearM then clear[i] = false end
+    end
+    anyClear = anyClear or clear[i]
+  end
   for i in ipairs(def.layout.retreatNodesM) do
-    if hidden and hidden[i] then anyHidden = true end
+    clear[i] = clear[i] or not anyClear
+    if hidden and hidden[i] and clear[i] then anyHidden = true end
   end
   for i, n in ipairs(def.layout.retreatNodesM) do
-    if not anyHidden or hidden[i] then
+    if clear[i] and (not anyHidden or hidden[i]) then
       local d = S.distH(X, n)
       if bestD == nil or d < bestD then best, bestD = i, d end
     end
@@ -238,6 +284,72 @@ function C.breachWay(def, X, goal)
   if zx == 0 then return inGap and near or inside end
   if onBridge then return S.distH(X, far) > C.ARRIVE_M and far or goal end
   return near
+end
+
+-- A pack's turns to strike: `ready` says whether ant `id` is within reach,
+-- the ones that are wait in the order they came.
+function C.newTurns() return { hold = 0, waiting = {} } end
+
+function C.packReady(turns, id, ready)
+  for i, other in ipairs(turns.waiting) do
+    if other == id then
+      if not ready then table.remove(turns.waiting, i) end
+      return
+    end
+  end
+  if ready then turns.waiting[#turns.waiting + 1] = id end
+end
+
+-- The ant whose turn it is now, or nil: gap seconds after the last one's.
+function C.packTurn(turns, gap, dt)
+  turns.hold = math.max(0, turns.hold - dt)
+  if turns.hold > 0 or #turns.waiting == 0 then return nil end
+  turns.hold = gap
+  return table.remove(turns.waiting, 1)
+end
+
+local function turnBetween(from, to) return (to - from + 540) % 360 - 180 end
+local function bearingOf(from, to) return math.deg(math.atan2(to[1] - from[1], to[2] - from[2])) end
+
+-- Where an ant of a pack at X goes round to, to strike the Surveyor at Pl
+-- from its own side; nil where it has its side already. before: where those
+-- before it in the pack are.
+function C.packSide(X, Pl, before)
+  if S.distH(X, Pl) > C.PACK_CLOSE_M then return nil end
+  local mine, taken = bearingOf(Pl, X), {}
+  for _, other in ipairs(before) do
+    if S.distH(other, Pl) <= C.PACK_CLOSE_M then taken[#taken + 1] = bearingOf(Pl, other) end
+  end
+  local function free(b, margin)
+    for _, o in ipairs(taken) do if math.abs(turnBetween(o, b)) < C.PACK_APART_DEG - margin then return false end end
+    return true
+  end
+  if free(mine, 10) then return nil end
+  -- The nearest side that is free; between two as near, one to each hand.
+  local best, hand = nil, #before % 2 == 1 and 1 or -1
+  for _, o in ipairs(taken) do
+    for _, s in ipairs({ hand, -hand }) do
+      local b = o + s * C.PACK_APART_DEG
+      if free(b, 1) and (best == nil or math.abs(turnBetween(mine, b)) < math.abs(best) - 1) then best = turnBetween(mine, b) end
+    end
+  end
+  if not best then return nil end
+  best = best + (best < 0 and -C.PACK_PAST_DEG or C.PACK_PAST_DEG)
+  local b = math.rad(mine + math.max(-C.PACK_ROUND_DEG, math.min(C.PACK_ROUND_DEG, best)))
+  return { Pl[1] + math.sin(b) * C.PACK_SIDE_M, Pl[2] + math.cos(b) * C.PACK_SIDE_M, Pl[3] }
+end
+
+-- The node of its patrol the first one of a pack walks to, by where it is and
+-- looks; nil while it turns or goes round something.
+function C.leadNode(nodes, lead)
+  local best, bestOff = nil, C.PACK_NODE_DEG
+  for i, n in ipairs(nodes) do
+    if S.distH(lead.at, n) > C.ARRIVE_M then
+      local off = math.abs(turnBetween(lead.heading, bearingOf(lead.at, n)))
+      if off < bestOff then best, bestOff = i, off end
+    end
+  end
+  return best
 end
 
 local function enter(st, mode)
@@ -339,9 +451,15 @@ end
 --   target      a raider's goal: where the person nearest to it is, or nil
 --               for the Surveyor
 --   busy        a raider is on someone: it stands
+--   lead        the first of its pack, on patrol: { at = position, heading }
+--   called      one of its pack has just seen the player
+--   turn        in a pack: whether its blow is due (C.packTurn); nil alone
+--   before      in a pack: where the living ones before it in order are
 -- dt: seconds since the last step.
 -- Returns the command for the adapter:
 --   goal        where to walk (nil: stand still)
+--   ready       in a pack and within reach: it waits for its turn to strike
+--   face        it stands and turns to the player
 --   speed       m/s for the walk
 --   windup      true on the step an attack starts (play the attack)
 --   strike      true on the step the attack lands (deal hitDamage)
@@ -381,7 +499,10 @@ function C.step(def, level, st, sense, dt)
   local seen = Pl ~= nil and C.sees(def, level, X, sense.heading or 0, Pl, sense.clear, kind)
   local reachable = Pl ~= nil and not sense.protected and not C.beyondEdge(def, level, Pl)
   -- Damage from a reachable player reveals where they are, seen or not.
-  local aware = seen or (reachable and sense.hurt == true)
+  -- Nor does one of a pack lose them by going round them (C.packSide).
+  local close = sense.turn ~= nil and st.mode == "pursue" and Pl ~= nil and sense.clear == true
+                and S.distH(X, Pl) <= C.PACK_CLOSE_M
+  local aware = seen or (reachable and (sense.hurt == true or close))
   local cmd = { speed = common.patrolMps }
   st.timer = st.timer + dt
 
@@ -395,6 +516,8 @@ function C.step(def, level, st, sense, dt)
   if calm and aware and reachable then
     startPursuit(st, Pl)
     cmd.sighted = true
+  elseif calm and sense.called and reachable then
+    startPursuit(st, Pl)
   elseif calm and sense.noise and st.mode ~= "investigate"
       and S.distH(sense.noise, def.clearing.centerM) > def.clearing.radiusM then
     -- Noises made inside the refuge are ignored.
@@ -418,7 +541,27 @@ function C.step(def, level, st, sense, dt)
       startRetreat(def, st, X, sense.hidden)
     elseif aware then
       st.lastSeen = copy3(Pl)
-      if reachable and S.distH(X, Pl) <= common.attackReachM then
+      local side = sense.turn ~= nil and reachable and C.packSide(X, Pl, sense.before or {}) or nil
+      if side and S.distH(side, C.clampToEdge(def, level, side)) > 0.1 then side = nil end
+      local within = reachable and S.distH(X, Pl) <= common.attackReachM
+      if not side then
+        st.settle = 0
+      elseif within then
+        st.settle = (st.settle or 0) + dt
+        if st.settle > C.PACK_SETTLE_S then side = nil end
+      end
+      if side then
+        cmd.goal, cmd.speed = side, within and common.patrolMps * C.PACK_HURRY or stat("pursueMps")
+        return cmd
+      end
+      if within then
+        if sense.turn ~= nil and math.abs(turnBetween(sense.heading or 0, bearingOf(X, Pl))) > C.PACK_FACE_DEG then
+          cmd.face = true
+          return cmd
+        elseif sense.turn == false then
+          cmd.ready, cmd.face = true, true
+          return cmd
+        end
         enter(st, "attack")
         cmd.windup = true
         return cmd
@@ -513,6 +656,31 @@ function C.step(def, level, st, sense, dt)
 
   if st.mode == "patrol" then
     local nodes = patrol(def, st.patrolId).nodesM
+    local first, before, off = P.pack(def, st.patrolId)
+    if first and before > 0 and sense.lead then
+      -- Its place by the first of the pack, which finds the way.
+      local h = math.rad(sense.lead.heading)
+      local ux, uy = math.sin(h), math.cos(h)
+      local px, py = sense.lead.at[1] + off[1], sense.lead.at[2] + off[2]
+      local node = nodes[C.leadNode(patrol(def, first).nodesM, sense.lead) or 0]
+      local goal, pace
+      st.led = true
+      if node and math.abs((px - X[1]) * uy - (py - X[2]) * ux) <= C.PACK_LINE_M then
+        local behind = (px - X[1]) * ux + (py - X[2]) * uy
+        goal, pace = node, 1 + behind / (behind > 0 and C.PACK_AHEAD_M or C.PACK_EASE_M)
+      else
+        goal = C.clampToEdge(def, level, { px + ux * C.PACK_AHEAD_M, py + uy * C.PACK_AHEAD_M, sense.lead.at[3] or 0 })
+        pace = S.distH(X, goal) / C.PACK_AHEAD_M
+      end
+      if pace > C.PACK_STAND_M / C.PACK_AHEAD_M and S.distH(X, goal) > C.PACK_STAND_M then
+        cmd.goal = route(def, level, X, goal)
+        cmd.speed = common.patrolMps * math.min(C.PACK_HURRY, pace)
+      end
+      return cmd
+    elseif st.led then
+      -- The first is gone or busy: on along its own loop.
+      st.led, st.node = nil, C.nearestNode(def, st.patrolId, X)
+    end
     if reached(st, X, nodes[st.node], dt) then st.node = st.node % #nodes + 1 end
     cmd.goal = route(def, level, X, nodes[st.node])
   end

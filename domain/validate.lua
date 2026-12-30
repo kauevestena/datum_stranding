@@ -12,7 +12,8 @@ local V = {}
 V.SPECIES = {}
 for name in pairs(Bestiary.kinds) do V.SPECIES[name] = true end
 -- What a creature needs to be met, at each level that has any.
-V.CREATURE_STATS = { "creatureHealth", "hitDamage", "pursueMps", "sightM", "windupSeconds", "recoverySeconds", "searchSeconds" }
+V.CREATURE_STATS = { "creatureHealth", "hitDamage", "pursueMps", "sightM", "windupSeconds", "recoverySeconds", "searchSeconds",
+  "packGapSeconds" }
 -- The truths a truth mission may show (specs/world-and-story.md#campaign).
 V.TRUTHS = { outsiders = true, waking = true, contradictions = true }
 
@@ -215,6 +216,27 @@ function V.validate(def)
     need(patrol.species == nil or V.SPECIES[patrol.species],
          "layout.patrols." .. tostring(patrol.id) .. ".species: unknown species " .. tostring(patrol.species))
   end
+  -- A pack (specs/bestiary.md#the-ant): written after its first ant, of its
+  -- kind and levels, on the same loop moved two to five metres.
+  local earlier = {}
+  for _, patrol in ipairs(def.layout.patrols) do
+    if patrol.pack ~= nil then
+      local f, first = "layout.patrols." .. tostring(patrol.id) .. ".pack", earlier[patrol.pack]
+      need(first ~= nil and first.pack == nil, f .. ": no such patrol before it, or one of a pack itself: " .. tostring(patrol.pack))
+      if first then
+        need(first.species == patrol.species and first.minDifficulty == patrol.minDifficulty, f .. ": not of the first one's species and level")
+        local dx, dy = patrol.nodesM[1][1] - first.nodesM[1][1], patrol.nodesM[1][2] - first.nodesM[1][2]
+        local same = #patrol.nodesM == #first.nodesM
+        for j, n in ipairs(patrol.nodesM) do
+          local m = first.nodesM[j]
+          same = same and m ~= nil and math.abs(n[1] - m[1] - dx) < 1e-6 and math.abs(n[2] - m[2] - dy) < 1e-6
+        end
+        local d = math.sqrt(dx * dx + dy * dy)
+        need(same and d >= 2 and d <= 5, f .. ": expected the first one's loop, moved 2 to 5 m")
+      end
+    end
+    earlier[patrol.id] = patrol
+  end
   -- Every creature of a level has its numbers there, and none is as fast as
   -- the Surveyor's run (specs/bestiary.md, BE02).
   for _, level in ipairs(P.LEVELS) do
@@ -317,17 +339,11 @@ function V.validate(def)
     end
     if positive(errs, "story.creatureClearM", st.creatureClearM) then
       local clear = st.creatureClearM
-      local function segDist(p, a, c)
-        local dx, dy = c[1] - a[1], c[2] - a[2]
-        local len2 = dx * dx + dy * dy
-        local t = len2 > 0 and math.max(0, math.min(1, ((p[1] - a[1]) * dx + (p[2] - a[2]) * dy) / len2)) or 0
-        return math.sqrt((p[1] - a[1] - dx * t) ^ 2 + (p[2] - a[2] - dy * t) ^ 2)
-      end
       for id, at in pairs(crew) do
         for _, patrol in ipairs(def.layout.patrols) do
           local n = patrol.nodesM
           for j = 1, #n do
-            if segDist(at, n[j], n[j % #n + 1]) < clear then
+            if S.distToSegment(at, n[j], n[j % #n + 1]) < clear then
               errs[#errs + 1] = "story.crew." .. id .. ": patrol " .. tostring(patrol.id) .. " passes within story.creatureClearM"
               break
             end
@@ -630,6 +646,45 @@ function V.validate(def)
         end
         for _, t in ipairs(sites) do
           if S.distH(s.positionM, t.centerM) < 4 then errs[#errs + 1] = f .. ": closer than 4 m to trap site " .. t.id break end
+        end
+      end
+    end
+  end
+
+  -- The bags with bullets (domain/supply.lua): outside every refuge, and far
+  -- enough from all else E works on that it never means two things at once.
+  if def.supplies ~= nil then
+    local reach = 2 * def.rover.targetRadiusM
+    local bases = { def.base }
+    for _, c in ipairs(def.baseCandidates or {}) do bases[#bases + 1] = c end
+    local others = {}
+    local function other(id, at) others[#others + 1] = { id = id, at = at } end
+    for _, b in ipairs(bases) do other(b.id, b.markM) end
+    for _, p in ipairs(def.points) do other(p.id, p.markM) end
+    for _, p in ipairs(def.suspicion and def.suspicion.points or {}) do other(p.id, p.markM) end
+    for _, k in ipairs(def.clues) do other(k.id, k.positionM) end
+    for _, s in ipairs(def.truths and def.truths.sites or {}) do other(s.id, s.positionM) end
+    for _, t in ipairs(def.layout.trapSites or {}) do other(t.id, t.centerM) end
+    if def.outsider then other(def.outsider.id, def.outsider.positionM) end
+    for _, c in ipairs(def.story and def.story.crew or {}) do other(c.id, c.positionM) end
+    if def.story and def.story.terminalM then other("terminal", def.story.terminalM) end
+    if def.story and def.story.spoofer then other(def.story.spoofer.id, def.story.spoofer.positionM) end
+    local seen = {}
+    for i, b in ipairs(def.supplies) do
+      local f = "supplies." .. tostring(b.id or i)
+      need(type(b.id) == "string" and b.id ~= "" and not seen[b.id], f .. ".id: required, once")
+      seen[b.id or i] = true
+      need(type(b.rounds) == "number" and b.rounds >= 1 and b.rounds % 1 == 0, f .. ".rounds: expected a whole number")
+      if triple(errs, f .. ".positionM", b.positionM) then
+        for _, o in ipairs(others) do
+          need(S.distH(o.at, b.positionM) >= reach, f .. ".positionM: within reach of " .. tostring(o.id))
+        end
+        for j = 1, i - 1 do
+          local c = def.supplies[j]
+          need(type(c.positionM) ~= "table" or S.distH(c.positionM, b.positionM) >= reach, f .. ".positionM: within reach of " .. tostring(c.id))
+        end
+        for _, base in ipairs(bases) do
+          need(S.distH(base.markM, b.positionM) > def.clearing.penumbraRadiusM, f .. ".positionM: inside the refuge of " .. tostring(base.id))
         end
       end
     end

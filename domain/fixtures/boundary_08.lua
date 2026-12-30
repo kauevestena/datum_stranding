@@ -130,15 +130,15 @@ return {
         ["traps"] = 0,
       },
       ["hard"] = {
-        ["creatures"] = 4,
+        ["creatures"] = 6,
         ["traps"] = 0,
       },
       ["medium"] = {
-        ["creatures"] = 2,
+        ["creatures"] = 4,
         ["traps"] = 0,
       },
       ["survival"] = {
-        ["creatures"] = 4,
+        ["creatures"] = 6,
         ["traps"] = 4,
       },
     },
@@ -167,7 +167,7 @@ return {
     },
     ["pistol"] = {
       ["damage"] = 25,
-      ["rounds"] = 6,
+      ["rounds"] = 4,
     },
     ["player"] = {
       ["health"] = 100,
@@ -235,14 +235,26 @@ return {
         ["nodesM"] = {{150, 115, 4}, {162, 60, 4}, {160, -40, 4}, {145, -105, 4}},
         ["species"] = "mutant-ant",
       }, {
+        ["id"] = "A81b",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{147.8, 113, 4}, {159.8, 58, 4}, {157.8, -42, 4}, {142.8, -107, 4}},
+        ["pack"] = "A81",
+        ["species"] = "mutant-ant",
+      }, {
         ["id"] = "W82",
-        ["minDifficulty"] = "hard",
+        ["minDifficulty"] = "medium",
         ["nodesM"] = {{-40, 95, 0}, {20, 115, 0}, {55, 60, 0.2}},
         ["species"] = "winged-mutant",
       }, {
         ["id"] = "A82",
         ["minDifficulty"] = "hard",
         ["nodesM"] = {{-90, -45, 0}, {-40, -100, 0}, {-100, -5, 0}},
+        ["species"] = "mutant-ant",
+      }, {
+        ["id"] = "A82b",
+        ["minDifficulty"] = "hard",
+        ["nodesM"] = {{-92.2, -47, 0}, {-42.2, -102, 0}, {-102.2, -7, 0}},
+        ["pack"] = "A82",
         ["species"] = "mutant-ant",
       }},
     ["postM"] = {126, -88, 3.8},
@@ -335,6 +347,19 @@ return {
   },
   ["spawnM"] = {-50, 45, 0},
   ["sunLevels"] = {"0", "1", "2", "3", "4", "5", "6", "6K", "7"},
+  ["supplies"] = {{
+      ["id"] = "X81",
+      ["positionM"] = {149, 121, 4},
+      ["rounds"] = 2,
+    }, {
+      ["id"] = "X82",
+      ["positionM"] = {134, -93, 4},
+      ["rounds"] = 2,
+    }, {
+      ["id"] = "X83",
+      ["positionM"] = {62, -27, 0.6},
+      ["rounds"] = 2,
+    }},
   ["suspicion"] = {
     ["expected"] = {{
         ["baseId"] = "B81",

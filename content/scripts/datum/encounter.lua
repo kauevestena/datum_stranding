@@ -15,6 +15,10 @@
 -- scripts/datum/attack.lua puts each in the world while it is near the
 -- Surveyor and takes it out beyond, with the health it had. Each runs
 -- creature.lua as a raider.
+-- C7.1c (specs/bestiary.md#the-ant): the ants of a pack come together, and
+-- what one of them does is passed on to the others: whether the first one
+-- patrols (they keep their place by it) and that one sees the Surveyor. Those
+-- within reach get their turns to strike here (C.packTurn).
 local I = require('openmw.interfaces')
 local types = require('openmw.types')
 local world = require('openmw.world')
@@ -44,6 +48,8 @@ local sight = nil    -- spawn node index -> seen by the player (the player scrip
 local retry = 0      -- seconds until the next spawn attempt
 local raiders = {}   -- C6.8: creature of the attack id -> ant object
 local raiderHealth = {}   -- its health while it is out of the world
+local started = {}   -- patrol id -> the node its creature was put at
+local turns = {}     -- a pack's first patrol id -> its turns to strike (C.newTurns)
 
 local function patrol(id)
   for _, p in ipairs(def.layout.patrols) do if p.id == id then return p end end
@@ -77,9 +83,55 @@ local function place(ant, at, towards)
     { onGround = true, rotation = util.transform.rotateZ(V.yawTowards(at, towards)) })
 end
 
+-- Its pack: to each of the others that is alive, fn(ant, its id).
+local function mates(id, fn)
+  local first = P.pack(def, id)
+  if not first then return end
+  for other, ant in pairs(ants) do
+    if other ~= id and P.pack(def, other) == first and ant:isValid() and ant.count > 0
+        and not types.Actor.isDead(ant) then fn(ant, other) end
+  end
+end
+
+-- The first of a pack and whether it patrols, and the ones before it in
+-- order, told to ant `id` and to those after it.
+local function tellPack(id)
+  local first, order = P.pack(def, id)
+  if not first then return end
+  local patrols = ants[first] ~= nil and modes[first] == 'patrol'
+  local function tell(ant, own)
+    local mine, before = select(2, P.pack(def, own)), {}
+    if mine < order or mine == 0 then return end
+    mates(own, function(other, otherId)
+      if select(2, P.pack(def, otherId)) < mine then before[#before + 1] = other end
+    end)
+    ant:sendEvent('DatumPackLead', { object = ants[first], patrols = patrols, before = before })
+  end
+  if ants[id] and ants[id]:isValid() then tell(ants[id], id) end
+  mates(id, tell)
+end
+
+-- An ant of a pack came within reach of the Surveyor, or no longer is.
+local function packReady(e)
+  local first = P.pack(def, e.id)
+  if not first or e.object ~= ants[e.id] then return end
+  turns[first] = turns[first] or C.newTurns()
+  C.packReady(turns[first], e.id, e.ready)
+end
+
+local function giveTurns(dt)
+  for _, pack in pairs(turns) do
+    local id = C.packTurn(pack, P.stat(def, level, 'mutant-ant', 'packGapSeconds') or 0, dt)
+    local ant = id and ants[id]
+    if ant and ant:isValid() and not types.Actor.isDead(ant) then ant:sendEvent('DatumPackTurn', {}) end
+  end
+end
+
 local function spawn(id, at)
   local nodes = patrol(id).nodesM
-  local i = at or spawnNode(id, playerEnu())
+  local first = P.pack(def, id)
+  local i = at or first and started[first] or spawnNode(id, playerEnu())
+  started[id] = i
   local ant = world.createObject(record(id))
   ant:addScript(SCRIPT, { patrolId = id, level = level, node = i % #nodes + 1, missionId = def.missionId,
     baseId = def.chosenBaseId })
@@ -108,9 +160,11 @@ local function despawn(id)
   removeWhenPlaced()
 end
 
--- An added ant at a spawn node, joining its patrol at the nearest node.
-local function spawnAtNode(id, i)
+-- An added ant at a spawn node, joining its patrol at the nearest node; one
+-- of a pack that came with its first stands beside it (off, east and north).
+local function spawnAtNode(id, i, off)
   local at = def.layout.spawnNodesM[i]
+  if off then at = { at[1] + off[1], at[2] + off[2], at[3] } end
   local nodes = patrol(id).nodesM
   local join = C.nearestNode(def, id, at)
   local ant = world.createObject(record(id))
@@ -135,6 +189,13 @@ local function trySpawns(dt)
         taken[i] = true
         pending[id] = nil
         spawnAtNode(id, i)
+        for _, other in ipairs(P.population(def, level)) do
+          local first, _, off = P.pack(def, other)
+          if first == id and pending[other] then
+            pending[other] = nil
+            spawnAtNode(other, i, off)
+          end
+        end
       end
     end
   end
@@ -146,6 +207,7 @@ local function dismiss(id)
   if ant and ant:isValid() and not types.Actor.isDead(ant) then
     dismissed[#dismissed + 1] = ant
     ant:sendEvent('DatumDismiss', {})
+    tellPack(id)
   elseif ant then
     leaving[#leaving + 1] = ant
   end
@@ -258,7 +320,7 @@ local function setMission(id, baseId)
   for _, ant in pairs(raiders) do leaving[#leaving + 1] = ant end
   raiders, raiderHealth = {}, {}
   for _, ant in ipairs(dismissed) do leaving[#leaving + 1] = ant end
-  dismissed, pending, sight, modes = {}, {}, nil, {}
+  dismissed, pending, sight, modes, started, turns = {}, {}, nil, {}, {}, {}
   def = nextDef
   populated = false
   removeWhenPlaced()
@@ -326,6 +388,7 @@ return {
       if not populated and world.players[1] then populate() end
       if dt > 0 then
         trySpawns(dt)
+        giveTurns(dt)
         removeInactive(dt)
       end
     end,
@@ -341,6 +404,11 @@ return {
       raiders, raiderHealth = data.raiders or {}, data.raiderHealth or {}
       for id in pairs(ants) do modes[id] = 'patrol' end
       for id in pairs(raiders) do modes[id] = 'raid' end
+      -- A save from before the mission had as many creatures: the ones it
+      -- lacks come as a level change's do.
+      for _, id in ipairs(populated and P.population(def, level) or {}) do
+        if not ants[id] then pending[id] = true end
+      end
     end,
   },
   eventHandlers = {
@@ -348,7 +416,18 @@ return {
     DatumMissionSet = function(e) setMission(e.missionId, e.baseId) end,
     DatumCreatureGone = gone,
     DatumSpawnSight = function(e) sight = e.visible end,
-    DatumCreatureMode = function(e) modes[e.id] = e.mode end,
+    DatumCreatureMode = function(e)
+      modes[e.id] = e.mode
+      if not ants[e.id] or e.object ~= ants[e.id] then return end
+      tellPack(e.id)
+      if e.sighted then
+        local from = ants[e.id].position
+        mates(e.id, function(ant)
+          if (ant.position - from):length() <= C.PACK_CALL_M * ENU.UNITS_PER_METRE then ant:sendEvent('DatumPackCall', {}) end
+        end)
+      end
+    end,
+    DatumPackReady = packReady,
     -- C2.4: a creature's threat cue (the wing rattle), for the log and probes.
     DatumCreatureCue = function(e)
       print(('DATUM_CUE id=%s cue=%s windup=%s'):format(tostring(e.id), tostring(e.cue), tostring(e.windup)))

@@ -222,6 +222,9 @@
       ]
     }
   ],
+  "supplies": [
+    {"id": "X31", "positionM": [143, -32, 3.4], "rounds": 2}
+  ],
   "layout": {
     "pathM": [
       [
@@ -346,9 +349,11 @@
           ]
         ]
       },
+      {"id": "F1b", "pack": "F1", "minDifficulty": "medium", "species": "mutant-ant", "nodesM": [[72.8, 13, 3], [107.8, 18, 3], [97.8, -32, 1], [37.8, -32, 0]]},
+      {"id": "F1c", "pack": "F1", "minDifficulty": "medium", "species": "mutant-ant", "nodesM": [[77, 12.7, 3], [112, 17.7, 3], [102, -32.3, 1], [42, -32.3, 0]]},
       {
         "id": "R2",
-        "minDifficulty": "hard",
+        "minDifficulty": "medium",
         "species": "winged-mutant",
         "nodesM": [
           [
@@ -389,7 +394,9 @@
             3
           ]
         ]
-      }
+      },
+      {"id": "F2b", "pack": "F2", "minDifficulty": "hard", "species": "mutant-ant", "nodesM": [[157.8, 58, 6], [177.8, 18, 5], [127.8, -12, 3]]},
+      {"id": "F2c", "pack": "F2", "minDifficulty": "hard", "species": "mutant-ant", "nodesM": [[162, 57.7, 6], [182, 17.7, 5], [132, -12.3, 3]]}
     ],
     "spawnNodesM": [
       [
@@ -513,7 +520,7 @@
       "cooldownSeconds": 1.0
     },
     "pistol": {
-      "rounds": 6,
+      "rounds": 4,
       "damage": 25
     },
     "facao": {
@@ -543,15 +550,15 @@
         "teachingPrompts": true
       },
       "medium": {
-        "creatures": 2,
+        "creatures": 5,
         "traps": 0
       },
       "hard": {
-        "creatures": 4,
+        "creatures": 8,
         "traps": 0
       },
       "survival": {
-        "creatures": 4,
+        "creatures": 8,
         "traps": 4
       }
     },

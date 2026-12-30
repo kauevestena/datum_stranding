@@ -1735,6 +1735,37 @@ Captures: `specs/evidence/c6/fight.jpg`.
 
 Captures: `specs/evidence/c6/twilight.jpg`.
 
+## C7.1 The bestiary's numbers and bullets (29 December 2026)
+
+[The bestiary](bestiary.md) begins with what it needs before any new creature.
+
+- **C7.1a, the numbers.** Each kind's own are in `specs/fixtures/bestiary.json`, read through `P.stat` in `domain/perils.lua`. The ant is fast and weak, the wasp as it was.
+- **C7.1b, the bullets.** Four in the pack, and the rest in [bags](bestiary.md#the-bags). `domain/supply.lua` has the rules, `scripts/datum/supply.lua` places the bags when a mission is loaded and swaps each for its open model once searched, `tools/gen_props.py` makes both models.
+- **C7.1c, how many.** The [packs](bestiary.md#the-ant) of ants and the numbers in missions 2 to 8, with the kinds built so far.
+  - A follower is a patrol with `pack`: the first ant's loop, moved about 3 m. `domain/creature.lua` keeps it at its place by the first one, and `scripts/datum/encounter.lua` passes on who patrols and who has seen the Surveyor.
+  - **Turns to strike.** At first each ant only waited a while after another's blow. Two that waited together then struck together. Now the encounter gives the turns, to the one that has been within reach the longest.
+  - **Sides.** In the first captures two ants stood in one another beside the Surveyor. Now each goes round to a side of its own (`C.packSide`) and turns to the Surveyor before it waits for its turn. The engine's AI turns an actor only where it walks, so the ant's script turns that off for the while and turns it itself, as Kauê's does.
+  - **Keeping pace.** The quarry's pack strayed 8 m apart in CI, against 3 to 5 m elsewhere, for two reasons. Each new Travel order costs the engine one standing frame, and a follower got one every metre, for a point that moved with the first ant: at the five frames a second of the longest round it lost more than its hurry gave back. A follower now walks its own round, node by node, and takes only its pace from the first ant (`C.leadNode`), so it needs an order per node, and it no longer creeps on past a first one that stands. The second reason was the probe's: after the Surveyor is set down somewhere, the engine starts each creature in its own time, one of them 2 to 3 s after the others with its order in hand. The probe now measures from when a follower has first gathered, still within 7 m, and fails one that never does. `tests/pack_spec.lua` walks every mission's packs at five frames a second with the standing frame.
+  - **Stopping short.** The engine ends a walk about 0.6 m short of its goal. An ant sent to its side stopped there, still too near the next one, waited 2.5 s for nothing and struck from 45 to 60 degrees beside it instead of 80: 1.15 to 1.4 m apart, where two bodies touch at about 1.2. Its goal now lies 25 degrees past its side, and `walkTo` orders a walk that has ended anew as soon as its goal moves. In the quarry and the boundary on Survival they stand 1.8 to 2.0 m apart.
+  - **The no-kill walk** on Medium foretold each follower by a clock of its own and dropped good plans for the fourth mark. `specs/probe/scripts/route.lua` now tells a follower's lap by its first ant's clock, and finds it 0.3 to 1.5 m from there on most laps.
+  - **The way from a refuge.** In the watchpost the wasp, walking away from the refuge, passed 24.4 m from a body, inside the 25 m of WP06, though no patrol does. `C.retreatNode` now takes only a place whose straight way keeps clear, and the mission has a fourth one, north-east of the ridge.
+  - **Far patrols stand still** in the engine: it moves only actors within about 100 m of the player. The probe watches the station's from the slope between them, and the orchard's far pack from the ground east of it (`WATCH` and `WATCH_ANT` in `specs/probe/scripts/quarry.lua`).
+  - **Where a pack walks** decides whether the Surveyor can still pass. With its followers south of it, C1's pack in Relay Valley closed the way home on Medium; north of it, every part of the survey has its way again. The route search in the tests found it, before any run in the engine.
+- **A probe that measured wrong.** The regular probe's walk was read as 1.54 to 1.65 m/s and failed now and then. In OpenMW a position that a script reads belongs to the frame before, so with uneven frames the last frame's time was counted against the wrong distance. `specs/probe/scripts/probe.lua` now gives each position the clock it belongs to, and reads 1.598 m/s for a walk of 1.6. The tolerance is the same 3%.
+
+| Check | How |
+| --- | --- |
+| BE01, the bullets | `tests/supply_spec.lua`: every mission's pack and bags against the bestiary's table. |
+| BE02, and BE03 for the two kinds built | `tests/bestiary_spec.lua`; in the engine the regular probe (one bullet ends an ant on Medium), `--mission1 --level medium`, `--quarry B31` on Medium and Survival. |
+| BE13 | `tests/supply_spec.lua`: once each, a restore, a save, a save from before. In the engine, in every mission from 3 to 8 (`bag-…`, `bag-line-…`, `bag-empty-…`, `bags-restored`): on Easy from its first mark, and in mission 5 on Medium. |
+| BE01, the creatures | `tests/pack_spec.lua`: every mission's packs and lone creatures, on every level. |
+| BE12 | `tests/hard_routes_spec.lua`: a way without being noticed through missions 3 to 8 on Medium too, a pack walking together; `tests/route_spec.lua`: Relay Valley's on Medium. |
+| BE14 | `tests/pack_spec.lua`; in the engine `--quarry B31` and each later mission on Medium, Hard and Survival (`pack-together-…`, `pack-called-…`, `pack-turns-…`, `pack-sides-…`). |
+| WP06, walking away | `tests/watchpost_spec.lua`: from every 10 m of the map, whichever places the Surveyor sees; in the engine `crew-clear`. |
+| F07 | `--route` on Medium, Hard and Survival. |
+
+Captures: `specs/evidence/c7/bags.jpg`, `specs/evidence/c7/packs.jpg`.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

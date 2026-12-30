@@ -170,15 +170,15 @@ return {
         ["traps"] = 0,
       },
       ["hard"] = {
-        ["creatures"] = 4,
+        ["creatures"] = 6,
         ["traps"] = 0,
       },
       ["medium"] = {
-        ["creatures"] = 2,
+        ["creatures"] = 4,
         ["traps"] = 0,
       },
       ["survival"] = {
-        ["creatures"] = 4,
+        ["creatures"] = 6,
         ["traps"] = 4,
       },
     },
@@ -207,7 +207,7 @@ return {
     },
     ["pistol"] = {
       ["damage"] = 25,
-      ["rounds"] = 6,
+      ["rounds"] = 4,
     },
     ["player"] = {
       ["health"] = 100,
@@ -280,6 +280,18 @@ return {
         ["id"] = "A1",
         ["minDifficulty"] = "medium",
         ["nodesM"] = {{100, 80, 0}, {170, 100, 0}, {190, 60, 0.5}, {130, 50, 0}},
+        ["species"] = "mutant-ant",
+      }, {
+        ["id"] = "A1b",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{97.8, 78, 0}, {167.8, 98, 0}, {187.8, 58, 0.5}, {127.8, 48, 0}},
+        ["pack"] = "A1",
+        ["species"] = "mutant-ant",
+      }, {
+        ["id"] = "A1c",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{102, 77.7, 0}, {172, 97.7, 0}, {192, 57.7, 0.5}, {132, 47.7, 0}},
+        ["pack"] = "A1",
         ["species"] = "mutant-ant",
       }, {
         ["id"] = "W2",
@@ -381,6 +393,15 @@ return {
   },
   ["spawnM"] = {-40, -60, 1},
   ["sunLevels"] = {"0", "1", "2", "3", "4", "5", "6", "6K", "7"},
+  ["supplies"] = {{
+      ["id"] = "X41",
+      ["positionM"] = {156, 68, 0.1},
+      ["rounds"] = 2,
+    }, {
+      ["id"] = "X42",
+      ["positionM"] = {-50, 100, 0.5},
+      ["rounds"] = 2,
+    }},
   ["timing"] = {
     ["completionEpsilonSeconds"] = 1e-09,
     ["maxStepSeconds"] = 0.25,

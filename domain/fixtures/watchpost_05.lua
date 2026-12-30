@@ -48,15 +48,15 @@ return {
         ["traps"] = 0,
       },
       ["hard"] = {
-        ["creatures"] = 4,
+        ["creatures"] = 6,
         ["traps"] = 0,
       },
       ["medium"] = {
-        ["creatures"] = 2,
+        ["creatures"] = 4,
         ["traps"] = 0,
       },
       ["survival"] = {
-        ["creatures"] = 4,
+        ["creatures"] = 6,
         ["traps"] = 4,
       },
     },
@@ -85,7 +85,7 @@ return {
     },
     ["pistol"] = {
       ["damage"] = 25,
-      ["rounds"] = 6,
+      ["rounds"] = 4,
     },
     ["player"] = {
       ["health"] = 100,
@@ -145,6 +145,18 @@ return {
         ["nodesM"] = {{-90, 60, 2}, {-50, 80, 2}, {-40, 45, 2}, {-100, 20, 2}},
         ["species"] = "mutant-ant",
       }, {
+        ["id"] = "A51b",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{-92.2, 58, 2}, {-52.2, 78, 2}, {-42.2, 43, 2}, {-102.2, 18, 2}},
+        ["pack"] = "A51",
+        ["species"] = "mutant-ant",
+      }, {
+        ["id"] = "A51c",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{-88, 57.7, 2}, {-48, 77.7, 2}, {-38, 42.7, 2}, {-98, 17.7, 2}},
+        ["pack"] = "A51",
+        ["species"] = "mutant-ant",
+      }, {
         ["id"] = "W51",
         ["minDifficulty"] = "medium",
         ["nodesM"] = {{40, 110, 5}, {90, 125, 7}, {110, 95, 7}, {70, 80, 5}},
@@ -160,7 +172,7 @@ return {
         ["nodesM"] = {{190, 170, 5}, {210, 140, 6}, {180, 190, 5}},
         ["species"] = "winged-mutant",
       }},
-    ["retreatNodesM"] = {{-80, -90, 1}, {100, 20, 3}, {220, 90, 6}},
+    ["retreatNodesM"] = {{-80, -90, 1}, {100, 20, 3}, {220, 90, 6}, {230, 170, 5}},
     ["spawnNodesM"] = {{230, 200, 5}, {-110, 120, 3}, {160, -110, 0}, {-100, -120, 0}},
     ["trapSites"] = {{
         ["centerM"] = {20, -40, 0},
@@ -307,6 +319,15 @@ return {
     ["videoFrames"] = {"V1", "V2", "V3", "V4"},
   },
   ["sunLevels"] = {"0", "1", "2", "3", "4", "5", "6", "6K", "7"},
+  ["supplies"] = {{
+      ["id"] = "X51",
+      ["positionM"] = {178, 150, 5.7},
+      ["rounds"] = 2,
+    }, {
+      ["id"] = "X52",
+      ["positionM"] = {170, 102, 8.2},
+      ["rounds"] = 2,
+    }},
   ["teaching"] = {
     ["panels"] = {{
         ["id"] = "SPOOFING",

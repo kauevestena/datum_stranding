@@ -114,8 +114,8 @@ The debrief is a survey report like every mission's, its closing message the Whi
 | Level | Creatures | Pursuit | Hit | Snares |
 | --- | --- | --- | --- | --- |
 | Easy | none | — | — | none |
-| Medium | 2: an ant (A51) in the west pasture, a winged mutant (W51) along the ridge | ant 4.6 m/s, winged 4.0 m/s | ant 15, winged 25 | none |
-| Hard | 4: A51 and W51, a second ant (A52) by the ford, a second winged mutant (W52) behind the hut | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | none |
+| Medium | 4: a [pack](bestiary.md#the-ant) of three ants (A51) in the west pasture, a winged mutant (W51) along the ridge | ant 4.6 m/s, winged 4.0 m/s | ant 15, winged 25 | none |
+| Hard | 6: those of Medium, an ant alone (A52) by the ford, a second winged mutant (W52) behind the hut | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | none |
 | Survival | as Hard | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
 
 The levels' other values are the quarry's. No creature walks within 25 m of the bodies: whatever killed the crew, the creatures have left it alone. The creatures follow [the quarry's rules](quarry.md#crooked-winged-mutants).
@@ -145,7 +145,7 @@ Unless a row says otherwise, run its check on Medium.
 | WP03 · The crew | Cross the crest and find the five bodies. | Each found by E adds its HUD line in order; the fifth gives the drive. |
 | WP04 · The video | Use the terminal in the hut. | The four scenes play in order with their subtitles in both languages; the journal gains the flash drive and Kauê's name; the report can then be filed, and not before. |
 | WP05 · Checkpoints | Be brought down after WEST_FENCE, and again after DRIVE. | Each restore puts the Surveyor at that checkpoint with its points (and the drive) kept. |
-| WP06 · Creatures | On Medium, A51 and W51 patrol. | As the quarry's; neither comes within 25 m of the bodies. |
+| WP06 · Creatures | On Medium, A51's pack and W51 patrol. | As the quarry's; none comes within 25 m of the bodies, on its patrol or walking away from a refuge it cannot enter: of the retreat places it takes one whose straight way keeps that far from them. |
 | WP07 · Basement | Close the debrief. | Home in the basement: the lore entry “The flash drive” in the journal, and the drive to be decided before the stairs ([BA09](basement.md#acceptance)). |
 | WP08 · Spoilers | Nothing more than this mission's three revelations is told. | No mission 5 text names the Surveyor (Luan or Lua), the Surveyor's father or the morning raid, or explains the Waking or why sunlight works, in either language. Kauê is named only in the video's last frame and what follows it. The spoofer's texts name no one: who planted it is never told. |
 | WP09 · The spoof | On Easy, come within the spoofer's reach with the base active, and stand still. | The panel keeps a valid class while the map marker and the base line drift; W04 refused as spoofed; the doubt and then the check's line on the HUD, once each; the SPOOFING panel once, then the check. |

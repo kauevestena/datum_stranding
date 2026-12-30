@@ -240,6 +240,11 @@
       ]
     }
   ],
+  "supplies": [
+    {"id": "X71", "positionM": [127, 103, 12.7], "rounds": 2},
+    {"id": "X72", "positionM": [133, -85, 13.2], "rounds": 2},
+    {"id": "X73", "positionM": [178, 42, 14.1], "rounds": 2}
+  ],
   "layout": {
     "pathM": [
       [
@@ -324,6 +329,8 @@
           ]
         ]
       },
+      {"id": "A71b", "pack": "A71", "minDifficulty": "medium", "species": "mutant-ant", "nodesM": [[157.8, 73, 14], [163.8, 46, 14], [163.8, -42, 14], [147.8, -74, 14]]},
+      {"id": "A71c", "pack": "A71", "minDifficulty": "medium", "species": "mutant-ant", "nodesM": [[162, 72.7, 14], [168, 45.7, 14], [168, -42.3, 14], [152, -74.3, 14]]},
       {
         "id": "W72",
         "minDifficulty": "hard",
@@ -551,7 +558,7 @@
       "cooldownSeconds": 1.0
     },
     "pistol": {
-      "rounds": 6,
+      "rounds": 4,
       "damage": 25
     },
     "facao": {
@@ -581,15 +588,15 @@
         "teachingPrompts": true
       },
       "medium": {
-        "creatures": 2,
+        "creatures": 4,
         "traps": 0
       },
       "hard": {
-        "creatures": 4,
+        "creatures": 6,
         "traps": 0
       },
       "survival": {
-        "creatures": 4,
+        "creatures": 6,
         "traps": 4
       }
     },

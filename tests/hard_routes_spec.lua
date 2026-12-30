@@ -1,9 +1,10 @@
--- F07 beyond Relay Valley (C6.1): on Hard and Survival every other survey
+-- F07 beyond Relay Valley (C6.1; on Medium too since C7.1c): every other survey
 -- mission can be finished without a shot, its creatures never noticing the
 -- Surveyor. The search is the reference route's (domain/route.lua) over open
 -- ground: a grid across the mission's map, with its marks. It is stricter
 -- than the game: cover and the lie of the land hide nothing, the creatures
--- see a metre farther and 5 degrees wider and may be a second early or late,
+-- see a metre farther and 5 degrees wider and may be a second early or late
+-- (a pack together: specs/bestiary.md#the-ant),
 -- and all eight snare sites are kept clear of, not only the four drawn.
 local R = require("domain.route")
 local S = require("domain.survey")
@@ -59,15 +60,15 @@ local function context(def, level, margins)
   return ctx
 end
 
-describe("surveys on the hard levels", function()
-  for _, name in ipairs(MISSIONS) do
-    it("finds an unnoticed way through " .. name, function()
+describe("surveys with creatures about", function()
+  for _, level in ipairs({ "medium", "survival" }) do for _, name in ipairs(MISSIONS) do
+    it("finds an unnoticed way through " .. name .. " on " .. level, function()
       local def = require("domain.fixtures." .. name)
-      local level = "survival"
       assert.are.equal(def.encounter.difficulties.hard.sightM, def.encounter.difficulties.survival.sightM)
       assert.are.equal(def.encounter.difficulties.hard.pursueMps, def.encounter.difficulties.survival.pursueMps)
       local G, ctx, bare = openGraph(def), context(def, level, MARGINS), context(def, level)
-      assert.are.equal(def.encounter.difficulties.hard.creatures, #ctx.ants)
+      assert.are.equal(def.encounter.difficulties[level].creatures, #ctx.ants)
+      assert.are.equal(def.encounter.difficulties.hard.creatures, def.encounter.difficulties.survival.creatures)
       local hides = R.hides(G, ctx)
       local at0 = {}
       for i, a in ipairs(ctx.ants) do at0[i] = a.loop * ((0.17 + 0.37 * i) % 1) end
@@ -75,7 +76,7 @@ describe("surveys on the hard levels", function()
       local function phasesAt(when)
         local out = {}
         for i in ipairs(ctx.ants) do out[i] = at0[i] + ctx.mps * when end
-        return out
+        return R.together(ctx, out)
       end
       local function go(what, stages)
         for _ = 1, 15 do
@@ -103,5 +104,5 @@ describe("surveys on the hard levels", function()
       go("home", { { goal = { [G.at.home] = true } } })
       assert.is_true(t < 600, ("%.0f s"):format(t))
     end)
-  end
+  end end
 end)

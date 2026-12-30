@@ -240,6 +240,10 @@
       ]
     }
   ],
+  "supplies": [
+    {"id": "X61", "positionM": [147, 113, 3.2], "rounds": 2},
+    {"id": "X62", "positionM": [32, 61, 0.9], "rounds": 2}
+  ],
   "layout": {
     "pathM": [
       [
@@ -324,6 +328,7 @@
           ]
         ]
       },
+      {"id": "A61b", "pack": "A61", "minDifficulty": "medium", "species": "mutant-ant", "nodesM": [[172.8, 93, 3.5], [187.8, 8, 3], [162.8, -57, 3], [175.8, 38, 3]]},
       {
         "id": "W62",
         "minDifficulty": "hard",
@@ -596,7 +601,7 @@
       "cooldownSeconds": 1.0
     },
     "pistol": {
-      "rounds": 6,
+      "rounds": 4,
       "damage": 25
     },
     "facao": {
@@ -626,15 +631,15 @@
         "teachingPrompts": true
       },
       "medium": {
-        "creatures": 2,
+        "creatures": 3,
         "traps": 0
       },
       "hard": {
-        "creatures": 4,
+        "creatures": 5,
         "traps": 0
       },
       "survival": {
-        "creatures": 4,
+        "creatures": 5,
         "traps": 4
       }
     },

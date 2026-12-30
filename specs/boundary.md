@@ -106,8 +106,8 @@ The two values are golden cases for the definition. The White Dovers' closing me
 | Level | Creatures | Pursuit | Hit | Snares |
 | --- | --- | --- | --- | --- |
 | Easy | none | — | — | none |
-| Medium | 2: a winged mutant (W81) along the wall, an ant (A81) on the old line past it | ant 4.6 m/s, winged 4.0 m/s | ant 15, winged 25 | none |
-| Hard | 4: W81 and A81, a second winged mutant (W82) north of the crossroads, a second ant (A82) by the south-west road | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | none |
+| Medium | 4: a winged mutant (W81) along the wall, a second (W82) north of the crossroads, a [pack](bestiary.md#the-ant) of two ants (A81) on the old line past the wall | ant 4.6 m/s, winged 4.0 m/s | ant 15, winged 25 | none |
+| Hard | 6: those of Medium, and a second pack of two ants (A82) by the south-west road | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | none |
 | Survival | as Hard | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
 
 The levels' other values are the quarry's. W81 walks the crossroads' side of the wall, passing 25 m from J03. A81 walks the old line, round B82. The creatures follow [the quarry's rules](quarry.md#crooked-winged-mutants).
@@ -149,7 +149,7 @@ Unless a row says otherwise, run its check on Medium.
 | BD04 · From the stone | Choose B82: set up past the wall, 139 m beyond the bright ring. | J01, J03 and J05 GOOD; the fence worst H is 1.15 mm. |
 | BD05 · Unchosen mark | Read the debrief. | It names the other mark with its grades, as a choice and not a lost mark. |
 | BD06 · The contradictions | Measure the fence corners. | At each, a site past the wall comes into sight: its HUD line once and its journal entry. Any complete survey shows all three; a restore or a load keeps them. |
-| BD07 · Creatures | On Medium, W81 walks along the wall and A81 the old line. | Both stay on the ground and out of the refuge, both walk while the Surveyor is at the crossroads, W81 rattles on sighting and in its wind-up, and both can be dodged. |
+| BD07 · Creatures | On Medium, W81 walks along the wall and A81's pack the old line. | All stay on the ground and out of the refuge, all walk while the Surveyor is at the crossroads, W81 rattles on sighting and in its wind-up, and both can be dodged. |
 | BD08 · Clues | Find K81 and K82. | Each is added to the journal; the report shows clues found out of two. |
 | BD09 · Basement | Close the debrief. | Its last line is the Surveyor's own; home in the basement the journal has the lore entry “The old lines”. |
 | BD10 · Spoilers | Nothing more than this mission's truth is told. | No mission 8 text names the Surveyor or a soldier, or tells of the morning raid, in either language. |
