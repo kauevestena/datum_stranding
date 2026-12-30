@@ -59,7 +59,7 @@ At each survey point the region class equals the point's own class, so the HUD a
 
 | Patrol | Levels | Nodes |
 | --- | --- | --- |
-| C1, a [pack](bestiary.md#the-ant) of three | Medium and up | [70, 100] → [100, 128] → [130, 118] → [104, 92], loops past the pump house. The two others walk north of the first, away from the Surveyor's way home |
+| C1, a [pack](bestiary.md#the-ant) of three | Medium and up | [70, 108] → [100, 136] → [130, 126] → [104, 100], loops north of the pump house. The two others walk north of the first, away from the Surveyor's way home |
 | C2, a pack of two | Medium and up | [140, 130] → [165, 125] → [160, 100] → [135, 105], around P05. The other walks east of the first |
 | C3 | Hard and up | [45, 55] → [60, 95] → [40, 110] → [30, 75], forest edge near P01–P02 |
 | C4, a pack of two | Hard and up | [180, 150] → [210, 160] → [195, 130], toward the repeater |

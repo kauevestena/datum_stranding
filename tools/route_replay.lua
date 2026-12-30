@@ -6,6 +6,11 @@
 -- with each ant left out in turn: the ant whose absence opens a way is the
 -- one that shuts it. FROM=x,y starts the searches at the node nearest
 -- there instead of where the probe stood.
+-- MARK tour: the whole survey from the base and back, at four moments, with
+-- the ants as the dump saw them walk; MOVE="ID:de,dn ..." moves the tracks of
+-- an ant and of whoever walks behind it first, to try a loop before the ground
+-- is made anew: a way the ideal loops leave open can be shut by the real ones,
+-- which look about at their corners.
 package.path = "./?.lua;" .. package.path
 local R = require("domain.route")
 local def = require("domain.fixtures.relay_01")
@@ -94,6 +99,47 @@ local function context(margins)
 end
 
 local ctx, ph = context(MARGINS)
+
+if markId == "tour" then
+  for id, de, dn in (os.getenv("MOVE") or ""):gmatch("(%w+):(-?[%d.]+),(-?[%d.]+)") do
+    for _, a in ipairs(ctx.ants) do
+      if a.id == id or a.first and ctx.ants[a.first].id == id then
+        for _, e in pairs(a.track or {}) do e[1], e[2] = e[1] + de, e[2] + dn end
+      end
+    end
+  end
+  local hides, dist = R.hides(G, ctx), R.distances(G, G.at.beside)
+  local RETRY_S, TRIES = 15, 40
+  for run = 1, 4 do
+    -- Each pack at another point of its round, no two runs alike.
+    local t, cur, waits = 0, G.at.beside, 0
+    local function go(stages)
+      for _ = 1, TRIES do
+        local now = {}
+        for i, a in ipairs(ctx.ants) do
+          now[i] = ph[i] and R.phaseAfter(a, ph[i], t + (run - 1) * (19 + 12 * ((a.first or i) - 1)), ctx.mps)
+        end
+        local acts, T = R.search(G, ctx, cur, now, stages, { horizon = 120 })
+        if acts then
+          t = t + T
+          if #acts > 0 then cur = acts[#acts].to end
+          return true
+        end
+        t, waits = t + RETRY_S, waits + 1
+      end
+      return false
+    end
+    local stuck
+    for _, id in ipairs({ "P01", "P02", "P03", "P04", "P05" }) do
+      stuck = stuck or not go(R.markStages(G, hides, dist, id)) and id or nil
+    end
+    while not stuck and cur ~= G.at.beside do
+      if not go(R.homeStages(G, hides, dist, cur)) then stuck = "home" end
+    end
+    print(("tour %d: %s, %.0f s, %d waits"):format(run, stuck and "no way for " .. stuck or "home", t, waits))
+  end
+  return
+end
 local hides = R.hides(G, ctx)
 local dist = R.distances(G, G.at.beside)
 -- MARK home: the way home to the refuge, as the probe searches it once every
@@ -128,8 +174,9 @@ end
 -- Chased (the probe after BOLDER_AFTER): approach and observe, an ant may
 -- notice if it cannot strike before the dwell ends.
 local enc = def.encounter
-local chase = { pursue = enc.difficulties[level].pursueMps, reach = enc.creatureCommon.attackReachM + 2,
-                windup = enc.difficulties[level].windupSeconds }
+local stat = require("domain.perils").stat
+local chase = { pursue = stat(def, level, "mutant-ant", "pursueMps"), reach = enc.creatureCommon.attackReachM + 2,
+                windup = stat(def, level, "mutant-ant", "windupSeconds") }
 local obs = home and st or { st[1], { goal = { [G.at[markId]] = true } } }
 try("chased", ctx, ph, obs, { chase = chase })
 for _, later in ipairs({ 15, 30, 45, 60 }) do
