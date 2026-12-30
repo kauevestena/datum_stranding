@@ -1,0 +1,3 @@
+PLAYER: scripts/studio.lua
+GLOBAL: scripts/studio_global.lua
+CUSTOM: scripts/studio_still.lua

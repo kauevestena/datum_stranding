@@ -130,15 +130,15 @@ return {
         ["traps"] = 0,
       },
       ["hard"] = {
-        ["creatures"] = 5,
+        ["creatures"] = 12,
         ["traps"] = 0,
       },
       ["medium"] = {
-        ["creatures"] = 3,
+        ["creatures"] = 8,
         ["traps"] = 0,
       },
       ["survival"] = {
-        ["creatures"] = 5,
+        ["creatures"] = 12,
         ["traps"] = 4,
       },
     },
@@ -224,11 +224,6 @@ return {
     ["outsidersFenceEN"] = {{123, 150}, {126, 110}, {150, 75}, {166, 40}, {165, 10}, {158, -30}},
     ["pathM"] = {{-40, -60, 0}, {-20, -30, 0}, {0, -12, 0}},
     ["patrols"] = {{
-        ["id"] = "W61",
-        ["minDifficulty"] = "medium",
-        ["nodesM"] = {{100, 72, 2}, {118, 40, 3}, {115, -20, 3}, {100, -45, 2}},
-        ["species"] = "winged-mutant",
-      }, {
         ["id"] = "A61",
         ["minDifficulty"] = "medium",
         ["nodesM"] = {{175, 95, 3.5}, {190, 10, 3}, {165, -55, 3}, {178, 40, 3}},
@@ -240,15 +235,55 @@ return {
         ["pack"] = "A61",
         ["species"] = "mutant-ant",
       }, {
-        ["id"] = "W62",
-        ["minDifficulty"] = "hard",
-        ["nodesM"] = {{-30, 90, 0}, {30, 110, 0}, {60, 60, 2}},
-        ["species"] = "winged-mutant",
+        ["id"] = "H61",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{100, 72, 2}, {118, 40, 3}, {115, -20, 3}, {100, -45, 2}},
+        ["species"] = "bee",
+      }, {
+        ["id"] = "H62",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{24, 48, 0.3}, {50, 48, 1.2}, {40, 80, 0.7}},
+        ["species"] = "bee",
+      }, {
+        ["id"] = "H63",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{-30, 90, 0}, {30, 110, 0}, {5, 78, 0.1}},
+        ["species"] = "bee",
+      }, {
+        ["id"] = "L61",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{48, -62, 0.7}, {78, -92, 1.7}, {45, -112, 0.7}},
+        ["species"] = "ladybug",
+      }, {
+        ["id"] = "L62",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{-55, 48, 0.1}, {-92, 55, 0.1}, {-100, 18, 0.1}},
+        ["species"] = "ladybug",
+      }, {
+        ["id"] = "C61",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{44, -32, 0.5}, {64, -46, 1.2}, {72, -28, 1.5}},
+        ["species"] = "cricket",
       }, {
         ["id"] = "A62",
         ["minDifficulty"] = "hard",
         ["nodesM"] = {{-80, -40, 0}, {-40, -95, 0}, {-95, -10, 0}},
         ["species"] = "mutant-ant",
+      }, {
+        ["id"] = "H64",
+        ["minDifficulty"] = "hard",
+        ["nodesM"] = {{60, 88, 1.4}, {85, 105, 2}, {72, 60, 2}},
+        ["species"] = "bee",
+      }, {
+        ["id"] = "H65",
+        ["minDifficulty"] = "hard",
+        ["nodesM"] = {{138, 60, 4.9}, {146, 38, 3.6}, {150, 75, 3.2}},
+        ["species"] = "bee",
+      }, {
+        ["id"] = "L63",
+        ["minDifficulty"] = "hard",
+        ["nodesM"] = {{130, -85, 4.3}, {150, -60, 3.3}, {140, -100, 3.6}},
+        ["species"] = "ladybug",
       }},
     ["retreatNodesM"] = {{-60, -60, 0}, {70, 10, 2}, {205, 60, 4.5}},
     ["spawnNodesM"] = {{220, 120, 4.5}, {-100, 100, 0}, {160, -120, 3}, {-60, -120, 0}},

@@ -45,9 +45,9 @@ Content validation (`domain/validate.lua`) requires unique candidate ids that ar
 | Level | Creatures | Pursuit | Hit | Snares |
 | --- | --- | --- | --- | --- |
 | Easy | none | — | — | none |
-| Medium | 5: a winged mutant (R1) over the terraces and the rim, a second (R2) on the west bench, a [pack](bestiary.md#the-ant) of three ants (F1) on the pit floor | ant 4.6 m/s, winged 4.0 m/s | ant 15, winged 25 | none |
-| Hard | 8: those of Medium, and a second pack of three ants (F2) east of Q01 | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | none |
-| Survival | as Hard | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | 4, out of sight ([Q09](open-questions.md)) |
+| Medium | 6: a winged mutant (R1) over the terraces and the rim, a second (R2) on the west bench, a [pack](bestiary.md#the-ant) of three ants (F1) on the pit floor, a [cricket](bestiary.md#the-cricket) (C31) on the bank between Q03 and Q04 | ant 4.6 m/s, winged 4.0 m/s, the cricket in leaps of 8 m | ant 15, winged and cricket 25 | none |
+| Hard | 9: those of Medium, and a second pack of three ants (F2) east of Q01 | ant 4.8 m/s, winged 4.5 m/s, the cricket in leaps of 8 m | ant 20, winged and cricket 34 | none |
+| Survival | as Hard | as Hard | as Hard | 4, out of sight ([Q09](open-questions.md)) |
 
 The levels' other values are Relay Valley's. Each patrol names its species (`layout.patrols[].species`, else `encounter.creatureCommon.species`, else the mutant ant; `P.species`).
 
@@ -63,7 +63,7 @@ Their difference is where they wait: on the rim and the terraces, the ground the
 
 As built in C2.4:
 
-- **The model.** `tools/gen_winged.py` generates `ds_winged_mutant` ([model sheet](evidence/c2/winged-sheet.png)). It is a wasp-like mutant as tall as the ant:
+- **The model.** `tools/gen_winged.py` generates `ds_winged_mutant` ([model sheet](evidence/c2/winged-sheet.png)). C7.2 rebuilds its body as [the bestiary](bestiary.md#how-they-look) says, faded yellow and black, in three looks; the rig, the wings' crook and the rattle stay. As first built, it was a wasp-like mutant as tall as the ant:
   - a domed olive-bronze thorax and a narrow waist;
   - a long, banded abdomen hanging behind, ending in a sting;
   - huge compound eyes and short antennae;

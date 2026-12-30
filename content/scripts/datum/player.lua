@@ -274,6 +274,8 @@ I.Combat.addOnHitHandler(function(attack)
       core.sendGlobalEvent('DatumPlayerHurt', { damage = damage })
       if attack.knockSeconds then knockDown(attack.knockSeconds) end
     end
+    -- C7.3: a bee leaves its sting behind, and dies of it.
+    if damage > 0 and attack.sting then a:sendEvent('DatumStung') end
   elseif attack.successful and attack.knockSeconds and invulnerable() then
     a:sendEvent('DatumSurveyorSlipped')
   end
@@ -379,6 +381,36 @@ local function snare(e)
   print(('DATUM_TRAP snared id=%s health=%d seconds=%.1f'):format(e.trapId, health.current, e.seconds))
 end
 
+-- C7.3: inside a fly's smell (scripts/datum/creature.lua tells it a few times
+-- a second): after a second in it and then every second it does its harm, as
+-- a snare's damage without the hold, however many flies are near. The green
+-- and the HUD's word (scripts/datum/smell.lua, hud.lua) come at once.
+local SMELL_FRESH = 0.5      -- without word for this long they are out of it
+local smelt = { left = 0, inside = 0, damage = 0 }
+local function updateSmell(dt)
+  local was = smelt.inside > 0
+  smelt.left = math.max(0, smelt.left - dt)
+  if smelt.left <= 0 or incapacitated then
+    smelt.inside = 0
+    if was then self:sendEvent('DatumSmelling', { on = false }) end
+    return
+  end
+  local before = math.floor(smelt.inside)
+  smelt.inside = smelt.inside + dt
+  if not was then self:sendEvent('DatumSmelling', { on = true }) end
+  if math.floor(smelt.inside) == before then return end
+  local health = types.Actor.stats.dynamic.health(self)
+  if health.current - smelt.damage <= 0 then
+    incapacitated = true
+    health.current = 1
+    core.sendGlobalEvent('DatumPlayerHurt', { damage = smelt.damage, lethal = true })
+  else
+    health.current = health.current - smelt.damage
+    core.sendGlobalEvent('DatumPlayerHurt', { damage = smelt.damage })
+  end
+  print(('DATUM_SMELL harm=%d health=%d'):format(smelt.damage, health.current))
+end
+
 local function updateSnare(dt)
   if snared <= 0 then return end
   snared = snared - dt
@@ -424,6 +456,7 @@ local function restored()
     snared = 0
     I.Controls.overrideMovementControls(false)
   end
+  smelt.left = 0
   local health = types.Actor.stats.dynamic.health(self)
   health.current = health.base
   types.Actor.setStance(self, types.Actor.STANCE.Nothing)
@@ -439,6 +472,7 @@ return {
     DatumRefill = refilled,
     DatumDark = function(e) dark, heals = e.dark == true, e.heals ~= false end,
     DatumSnared = snare,
+    DatumSmell = function(e) smelt.left, smelt.damage = SMELL_FRESH, e.damage end,
     -- The slice has no rest (specs/controls-and-hud.md): the rest key and a
     -- bed alike close at once, before any hour passes.
     UiModeChanged = function(e)
@@ -469,6 +503,7 @@ return {
       reportSpawnSight(dt)
       reportTrapSight(dt)
       updateSnare(dt)
+      updateSmell(dt)
       rest(dt)
       if refill > 0 then refill = loadPistol() and 0 or refill - dt end
     end,

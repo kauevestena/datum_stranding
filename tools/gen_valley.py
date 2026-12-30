@@ -84,6 +84,8 @@ TEXTURE_SIZE = 256
 
 import gen_creature  # noqa: E402
 import gen_winged  # noqa: E402
+import gen_upright  # noqa: E402
+import gen_cricket  # noqa: E402
 import gen_flora  # noqa: E402
 import gen_audio  # noqa: E402
 import gen_hud  # noqa: E402
@@ -515,8 +517,11 @@ def build_addon(fx, home, quarry, flats, watchpost, orchard, station, boundary, 
                 else esm3.stat(pid, gen_props.model_path(pid)) for pid in gen_props.PROPS]
     records += [esm3.stat(mid, gen_flora.model_path(mid)) for mid in gen_flora.MODELS]
     records += [esm3.stat(kid, gen_kit.model_path(kid)) for kid in gen_kit.MODELS]
-    records.append(gen_creature.record(fx, UNITS_PER_METRE, esm3))
-    records.append(gen_winged.record(quarry.fx, UNITS_PER_METRE, esm3))
+    records += gen_creature.records(fx, UNITS_PER_METRE, esm3)
+    records += gen_winged.records(quarry.fx, UNITS_PER_METRE, esm3)
+    # C7.3: the ladybug, the bee, the fly and the cricket (specs/bestiary.md).
+    records += gen_upright.records(fx, UNITS_PER_METRE, esm3)
+    records += gen_cricket.records(fx, UNITS_PER_METRE, esm3)
     # C5.8a: Kauê, with his shield and without it, and its broken halves
     # (tools/gen_kaue_figure.py, from mission 10's definition).
     records += gen_kaue_figure.records(divide.fx, UNITS_PER_METRE, esm3)
@@ -806,11 +811,9 @@ def outputs(fx):
         files[os.path.join(content, rel)] = data
     for rel, data in gen_creature.meshes(UNITS_PER_METRE, fx).items():
         files[os.path.join(content, rel)] = data
-    for rel, data in gen_creature.textures(png).items():
-        files[os.path.join(content, rel)] = data
     for rel, data in gen_winged.meshes(UNITS_PER_METRE, quarry.fx).items():
         files[os.path.join(content, rel)] = data
-    for rel, data in gen_winged.textures(png).items():
+    for rel, data in {**gen_upright.meshes(UNITS_PER_METRE, fx), **gen_cricket.meshes(UNITS_PER_METRE, fx)}.items():
         files[os.path.join(content, rel)] = data
     for rel, data in gen_kit.meshes(UNITS_PER_METRE, fx).items():
         files[os.path.join(content, rel)] = data
@@ -852,6 +855,8 @@ def outputs(fx):
         raise SystemExit(f"gen_valley: creature contract: {'; '.join(gen_creature.verify(fx))}")
     if gen_winged.verify(quarry.fx):
         raise SystemExit(f"gen_valley: winged mutant contract: {'; '.join(gen_winged.verify(quarry.fx))}")
+    if gen_upright.verify(fx) or gen_cricket.verify(fx):
+        raise SystemExit(f"gen_valley: risen insects: {'; '.join(gen_upright.verify(fx) + gen_cricket.verify(fx))}")
     if gen_kaue_figure.verify(divide.fx):
         raise SystemExit(f"gen_valley: Kauê's figure contract: {'; '.join(gen_kaue_figure.verify(divide.fx))}")
     if gen_people.verify():

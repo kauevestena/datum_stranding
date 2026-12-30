@@ -146,7 +146,7 @@ CREATURE_WALKS = 0x40
 
 
 def crea(record_id, model, name="", level=1, attributes=(50,) * 8, health=50, fatigue=100,
-         combat=50, attack=(1, 1), flags=CREATURE_WALKS, fight=0, flee=0, alarm=0):
+         combat=50, attack=(1, 1), flags=CREATURE_WALKS, fight=0, flee=0, alarm=0, scale=1.0):
     """Creature. attributes: strength, intelligence, willpower, agility, speed,
     endurance, personality, luck. attack: (min, max) damage of all three attacks.
     AIDT: hello, fight, flee, alarm, three unused bytes, services."""
@@ -154,8 +154,9 @@ def crea(record_id, model, name="", level=1, attributes=(50,) * 8, health=50, fa
     npdt = struct.pack("<2i8i7i6ii", 0, level, *attributes, health, 0, fatigue, 0, combat, 0, 0,
                        *(attack * 3), 0)
     aidt = struct.pack("<HBBB3sI", 0, fight, flee, alarm, b"\0\0\0", 0)
+    size = [] if scale == 1.0 else [sub("XSCL", struct.pack("<f", scale))]
     return record("CREA", [sub("NAME", zstr(record_id)), sub("MODL", zstr(model)), sub("FNAM", zstr(name)),
-                           sub("NPDT", npdt), sub("FLAG", struct.pack("<I", flags)), sub("AIDT", aidt)])
+                           sub("NPDT", npdt), sub("FLAG", struct.pack("<I", flags)), *size, sub("AIDT", aidt)])
 
 
 def cell(grid_x, grid_y, region, refs=()):

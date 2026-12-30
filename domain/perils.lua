@@ -61,6 +61,18 @@ function P.pack(def, patrolId)
   return firstId, n, { own.nodesM[1][1] - first.nodesM[1][1], own.nodesM[1][2] - first.nodesM[1][2] }
 end
 
+-- Which of its kind's looks a creature has (specs/bestiary.md#how-they-look),
+-- 1 to `looks`, from its patrol's or its raider's ID alone: the same after a
+-- save, a restore or a return. The creatures of a pack take them in turn.
+-- It changes nothing but the look.
+P.LOOKS = 3
+function P.look(def, id)
+  local n = 0
+  local firstId, order = P.pack(def, id)
+  for c in tostring(firstId or id):gmatch(".") do n = (n * 31 + c:byte()) % 65521 end
+  return (n + (order or 0)) % P.LOOKS + 1
+end
+
 -- One of a creature's numbers at a level (specs/bestiary.md): the mission's
 -- own when its level has one (mission 1's slow ants, mission 9's attack),
 -- else its kind's, else what every kind shares at that level. Without a

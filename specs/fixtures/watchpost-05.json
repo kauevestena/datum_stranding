@@ -265,6 +265,7 @@
           ]
         ]
       },
+      {"id": "F51", "minDifficulty": "medium", "species": "fly", "nodesM": [[138, 62, 4.3], [165, 74, 6.8], [205, 62, 6.6], [170, 82, 7.8]]},
       {
         "id": "A52",
         "minDifficulty": "hard",
@@ -467,15 +468,15 @@
         "teachingPrompts": true
       },
       "medium": {
-        "creatures": 4,
+        "creatures": 5,
         "traps": 0
       },
       "hard": {
-        "creatures": 6,
+        "creatures": 7,
         "traps": 0
       },
       "survival": {
-        "creatures": 6,
+        "creatures": 7,
         "traps": 4
       }
     },

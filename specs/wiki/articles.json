@@ -216,151 +216,6 @@
       "final-confrontation"
     ]
   },
-  "luan": {
-    "title": "Luan",
-    "category": "Character",
-    "intro": "<p><strong>Luan</strong>, or <strong>Lua</strong> when the player chooses the woman, is the protagonist, known as the Surveyor through the campaign. They are one of the last people able to put a defensible boundary on the ground. They know their own name and keep it private. At the start, they believe only they and their two deceased parents ever knew it.</p>",
-    "sections": [
-      [
-        "father-and-uncle",
-        "Father and uncle",
-        {
-          "canon": [
-            "Luan's father and uncle"
-          ]
-        }
-      ],
-      [
-        "fieldwork",
-        "The Relay Valley commission",
-        "<p>The campaign opens in the field with a measurement tutorial. In the White Dovers’ basement the Surveyor then receives the Relay Valley commission and leaves with a GNSS base and rover. The task is to reoccupy B01, measure five points and return the observations. The Surveyor’s ability to read the land also helps them sense danger.</p>"
-      ],
-      [
-        "field-defense",
-        "Field self-defense",
-        {
-          "canon": [
-            "Field self-defense"
-          ]
-        }
-      ],
-      [
-        "investigation",
-        "Investigation",
-        "<p>Across the campaign, the Surveyor pieces together what caused the Waking and why the mutants fear sunlight. In mission 5, a recording found on a dead White Dover makes them question the community’s motives. Kauê enters the story through that discovery.</p>"
-      ],
-      [
-        "ending",
-        "Confrontation and name reveal",
-        "<p>Kauê calls the Surveyor <strong>Luan</strong> during their fight. It is the first time the player hears the name, which echoes <span lang=\"pt-BR\">lua</span>, Portuguese for “moon”, with an <em>n</em> at the end. If the player chose the woman, Kauê calls her <strong>Lua</strong>. This wiki writes “Luan” and “he” for either. Luan breaks Kauê’s shield and wounds him fatally. Kauê tells Luan how his father once entrusted him with their names, and that his father took part in the White Dover genocide of the outsiders as a soldier. Luan ends the game kneeling and crying with Kauê’s body in his arms.</p>"
-      ],
-      [
-        "profession",
-        "Choice of profession",
-        "<p>Luan grew up seeing the effect of military service on his father and feared repeating that experience. His uncle offered another model of service. Surveyors earn their standing by putting a defensible line on the ground so a community can protect its families and use scarce material carefully.</p><p>When his uncle was too old to continue the work, Luan inherited the RTK kit. He takes the danger of field travel as part of the job and carries a pistol and facão for defense against the insects. Until the finale, that is the only kind of fighting he has done on survey assignments.</p>"
-      ]
-    ],
-    "facts": [
-      [
-        "Role",
-        "Protagonist"
-      ],
-      [
-        "Known as",
-        "The Surveyor"
-      ],
-      [
-        "First mission",
-        "<a href=\"campaign-opening.html\">First light</a>"
-      ]
-    ],
-    "sources": [
-      [
-        "World and story specification",
-        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
-      ]
-    ],
-    "spoiler": true,
-    "related": [
-      "kaue",
-      "history",
-      "surveying",
-      "luans-father",
-      "luans-uncle",
-      "campaign-opening",
-      "flash-drive",
-      "final-confrontation"
-    ]
-  },
-  "kaue": {
-    "title": "Kauê",
-    "category": "Character",
-    "intro": "<p><strong>Kauê</strong> is a human antagonist from a poor settlement beyond the White Dovers’ fences. He has the means to fight the White Dovers and is prepared to use them to defend his community.</p>",
-    "sections": [
-      [
-        "community",
-        "Life beyond the fence",
-        "<p>Kauê’s community has little protection from the creatures and has endured years of harm at the hands of the White Dovers. His reasons for protecting it and the harm caused by his response both matter to his role in the story.</p>"
-      ],
-      [
-        "old-friendship",
-        "Friendship with Luan’s father",
-        {
-          "canon": [
-            "Kauê and Luan's father"
-          ]
-        }
-      ],
-      [
-        "flash-drive",
-        "The flash-drive recording",
-        "<p>In mission 5, the campaign midpoint, the Surveyor finds a drive containing footage of people killed by the White Dovers. After the footage ends, Kauê shows his face on camera and says, “I’m going to stop the White Dovers.”</p>"
-      ],
-      [
-        "breach",
-        "Raid and retaliation",
-        "<p>The White Dovers kill around 200 people in Kauê’s community during a morning raid. That night he brings down a 10-metre fence section. The mutants enter the settlement and put civilians in danger. By then, the Surveyor knows of Kauê but is unaware of the raid that drove his retaliation.</p>"
-      ],
-      [
-        "confrontation",
-        "Confrontation with the Surveyor",
-        "<p>Kauê looks for Luan to show him what the White Dovers have done and ask for his help in stopping them. Before showing himself, he uses the spoofer and jammer in his shield: first he feeds Luan a false fix, hoping the outer line will be marked in the wrong place, and when Luan’s filter sees through it, he jams every signal. Luan attacks, breaks Kauê’s shield and mortally wounds him. Before he dies, Kauê finishes recounting his friendship with Luan’s father, the father’s involvement in the genocide and the expulsion that would have threatened his family had he refused. He also explains the morning raid and his retaliation that night.</p>"
-      ],
-      [
-        "purpose",
-        "Why he seeks out the Surveyor",
-        "<p>Kauê’s appearance at the end of the recording is his first direct statement of intent. By mission 10, the final mission, he has sought out Luan to explain the White Dovers’ actions and ask him to help stop them. Luan meets him in the aftermath of the breach and responds with violence.</p><p>His shield serves two functions in the encounter. It shields him from bullets and causes the scripted loss of Luan’s RTK. When Kauê is mortally wounded, his remaining role is that of a witness to the events Luan never knew about.</p>"
-      ]
-    ],
-    "facts": [
-      [
-        "Community",
-        "<a href=\"outsiders.html\">Settlement beyond the fence</a>"
-      ],
-      [
-        "First known to Luan",
-        "Mission 5"
-      ]
-    ],
-    "sources": [
-      [
-        "World and story specification",
-        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
-      ]
-    ],
-    "spoiler": true,
-    "related": [
-      "luan",
-      "outsiders",
-      "white-dovers",
-      "history",
-      "flash-drive",
-      "morning-raid",
-      "perimeter-breach",
-      "final-confrontation",
-      "luans-father"
-    ]
-  },
   "white-dovers": {
     "title": "White Dovers",
     "category": "Community",
@@ -423,7 +278,10 @@
       "relay-valley-clues",
       "luans-father",
       "morning-raid",
-      "final-confrontation"
+      "final-confrontation",
+      "white-dover-soldiers",
+      "watchpost-crew",
+      "lower-quarter"
     ]
   },
   "outsiders": {
@@ -444,7 +302,7 @@
       [
         "dalva",
         "Dalva",
-        "<p>In mission 6, at the <a href='campaign.html'>far orchard</a>, the Surveyor meets an outsider face to face for the first time: Dalva, a woman in her sixties whose family shelters in a culvert under the lane. She gives her name at once and does not ask for the Surveyor’s. Her people pick the orchard’s east rows at night, the same rows the Surveyor is measuring a fence for. Dalva dies in the White Dovers’ morning raid. The player learns it from Kauê’s last account, and only if the Surveyor spoke to her.</p>"
+        "<p>In mission 6, at the <a href='campaign.html'>far orchard</a>, the Surveyor meets an outsider face to face for the first time: <a href=\"dalva.html\">Dalva</a>, a woman in her sixties whose family shelters in a culvert under the lane. She gives her name at once and does not ask for the Surveyor’s. Her people pick the orchard’s east rows at night, the same rows the Surveyor is measuring a fence for. Dalva dies in the White Dovers’ morning raid. The player learns it from Kauê’s last account, and only if the Surveyor spoke to her.</p>"
       ],
       [
         "name",
@@ -466,6 +324,7 @@
     ],
     "spoiler": true,
     "related": [
+      "dalva",
       "kaue",
       "white-dovers",
       "carbolife",
@@ -499,7 +358,10 @@
       [
         "types",
         "Known creature types",
-        "<table><caption>The eleven kinds</caption><thead><tr><th scope=\"col\">Kind</th><th scope=\"col\">What it does</th><th scope=\"col\">In the game</th></tr></thead><tbody><tr><th scope=\"row\"><a href=\"mutant-ant.html\">Ant</a></th><td>Fast, in packs</td><td>Built</td></tr><tr><th scope=\"row\"><a href=\"winged-mutants.html\">Wasp</a></th><td>Scares with its crooked wings</td><td>Built</td></tr><tr><th scope=\"row\"><a href=\"mutant-ladybug.html\">Ladybug</a></th><td>A beetle without the armour, in between the others</td><td>Planned</td></tr><tr><th scope=\"row\">Bee</th><td>Guards the orchard’s hives, stings once and dies</td><td>Planned</td></tr><tr><th scope=\"row\">Termite</th><td>Blind: it feels steps, and passes whoever stands still</td><td>Planned</td></tr><tr><th scope=\"row\">Cockroach</th><td>Very strong and very slow, with nothing thrown</td><td>Planned</td></tr><tr><th scope=\"row\">Cricket</th><td>Rare and easy to hear; it leaps, and one blow ends it</td><td>Planned</td></tr><tr><th scope=\"row\">Fly</th><td>Its smell sickens whoever is near; one blow ends it</td><td>Planned</td></tr><tr><th scope=\"row\">Mantis</th><td>A trickster that dances, never attacks and is never hit</td><td>Planned</td></tr><tr><th scope=\"row\">Butterfly</th><td>Limps and laments, and harms nobody</td><td>Planned</td></tr><tr><th scope=\"row\"><a href=\"rhinoceros-bug.html\">Rhinoceros Bug</a></th><td>A legend that no bullet can kill</td><td>Planned</td></tr></tbody></table><p>All of them stay on the ground. Missions 2 to 8 are planned to have five to eight that hunt on the Medium setting, with bullets for about half of them. Every mission can still be finished without a fight.</p>"
+        {
+          "gallery": "insect",
+          "before": "<p>Eleven kinds of insect rose, and each has a way of its own to be met. Those marked as planned are not in the game yet, and their pictures are first concepts.</p>"
+        }
       ],
       [
         "behaviour",
@@ -529,19 +391,18 @@
     ],
     "spoiler": true,
     "related": [
-      "canon",
-      "carbolife",
+      "mutant-ant",
+      "rhinoceros-bug",
+      "winged-mutants",
       "the-waking",
       "refuge",
-      "difficulty",
-      "snares-and-hunch",
-      "rhinoceros-bug"
+      "carbolife"
     ]
   },
   "mutant-ant": {
     "title": "Mutant ant",
     "category": "Bestiary",
-    "intro": "<p>The <strong>mutant ant</strong> is the only creature type encountered in Relay Valley. It is a bipedal worker roughly two metres tall, with a cracked exoskeleton and extra limbs.</p>",
+    "intro": "<p>The <strong>mutant ant</strong> is the first risen insect that the Surveyor meets, and the only kind in Relay Valley. It is the fastest of them all and, alone, one of the weakest.</p>",
     "sections": [
       [
         "behaviour",
@@ -561,7 +422,7 @@
       [
         "appearance",
         "Appearance and population",
-        "<p>An upright worker stands about two metres tall. It has a cracked exoskeleton and extra limbs. The specification uses the same model across difficulties. Easy has no ants, Medium has two, and Hard and Survival have four. The harder variants have more health, better sight and faster pursuit.</p><p>The ant is the fastest of the risen insects and the weakest one alone. On Medium one bullet or two blows of the facão end it, and it still runs a little slower than the Surveyor.</p>"
+        "<p>An upright worker stands about two metres tall. It has a cracked, dusty shell with plates missing, and extra limbs. Ants come in three looks: dark red-brown, nearly black and a little larger, and pale amber and a little smaller, each with something broken or lost. A look says nothing of an ant’s strength. That follows from the difficulty: Easy has no ants, and the harder levels bring more of them, with more health, better sight and a faster chase.</p><p>The ant is the fastest of the risen insects and the weakest one alone. On Medium one bullet or two blows of the facão end it, and it still runs a little slower than the Surveyor.</p>"
       ],
       [
         "routes",
@@ -572,19 +433,19 @@
         "survival",
         "Defense and evasion",
         "<p>Luan can use the pistol or facão for defense, but the mission requires no kills or shots. Running, breaking line of sight and reaching sunlight can end an encounter. Under Survival rules, the ants’ snares add danger even where a creature is out of sight.</p>"
-      ]
-    ],
-    "facts": [
-      [
-        "Location",
-        "<a href=\"relay-valley.html\">Relay Valley</a>"
       ],
       [
-        "Movement",
-        "Ground only"
+        "living",
+        "The living insect",
+        "<p>Every worker ant was a female, and could not fly. Workers followed trails of scent laid by the ones before them, which is one way for many to arrive together.</p>"
       ]
     ],
+    "facts": [],
     "sources": [
+      [
+        "The bestiary",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/bestiary.md"
+      ],
       [
         "World and story specification",
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
@@ -600,45 +461,229 @@
       [
         "Encounter tuning",
         "https://github.com/kauevestena/datum_stranding/blob/main/specs/encounter-tuning.md"
-      ],
-      [
-        "Relay Valley field mission",
-        "https://github.com/kauevestena/datum_stranding/blob/main/specs/field-mission.md"
       ]
     ],
     "spoiler": false,
     "related": [
+      "mutant-wasp",
+      "mutant-ladybug",
       "monsters",
       "relay-valley",
-      "difficulty",
       "snares-and-hunch",
-      "refuge"
-    ]
+      "difficulty",
+      "refuge",
+      "carbolife"
+    ],
+    "infobox": {
+      "family": "insect",
+      "built": true,
+      "kind": "mutant-ant",
+      "line": "Fast, in packs",
+      "images": [
+        {
+          "file": "ant.jpg",
+          "alt": "An upright ant as tall as a person, dark red-brown and cracked, with toothed jaws held open, four arms, a spined back and a large abdomen with a plate broken open."
+        },
+        {
+          "file": "ant-b.jpg",
+          "alt": "A larger ant, nearly black, with one antenna broken off at the elbow and a jaw snapped short."
+        },
+        {
+          "file": "ant-c.jpg",
+          "alt": "A smaller ant, pale amber and dusty, with one of its small arms gone."
+        }
+      ],
+      "caption": "Its three looks, as they are in the game. The ranging pole beside each is 2&nbsp;m tall.",
+      "groups": [
+        [
+          "The creature",
+          [
+            [
+              "In Portuguese",
+              "<span lang=\"pt-BR\">Formiga mutante</span>"
+            ],
+            [
+              "In life",
+              "A worker ant"
+            ],
+            [
+              "Role",
+              "Fast, in packs"
+            ],
+            [
+              "Height",
+              "About 2 m"
+            ],
+            [
+              "First met",
+              "<a href=\"campaign.html\">Mission 1</a>"
+            ]
+          ]
+        ],
+        [
+          "Out in the field",
+          [
+            [
+              "Finds you by",
+              "Sight and hearing"
+            ],
+            [
+              "Sets traps",
+              "In Survival"
+            ],
+            [
+              "Best answer",
+              "Break its sight, reach the sunlight"
+            ]
+          ]
+        ]
+      ]
+    }
   },
-  "winged-mutants": {
-    "title": "Crooked-winged mutants",
+  "mutant-wasp": {
+    "title": "Mutant wasp",
     "category": "Bestiary",
-    "intro": "<p><strong>Crooked-winged mutants</strong> are risen insects descended from species that could fly while alive. The Waking left their wings twisted and unusable.</p>",
+    "intro": "<p>The <strong>mutant wasp</strong> stands between the fast ones and the strong ones. It frightens with wings that can no longer lift it.</p>",
     "sections": [
       [
-        "behaviour",
-        "Ground behaviour",
-        "<p>Some still attempt takeoff. Their wings may rattle or buzz, giving away their presence or sounding threatening. They remain on the ground throughout the attempt and cannot cross over a Carbolife fence.</p>"
+        "rattle",
+        "The rattle",
+        "<p>The Waking twisted its wings, and it has not understood. When it catches sight of the Surveyor it tries to take off: the wings rattle, the body stays where it is. It rattles again as it winds up each strike.</p><p>The sound carries farther than the wasp can see, so it is often heard before it is met.</p>"
       ],
       [
-        "appearances",
-        "Appearances",
-        "<p>They first appear in mission 3, the old quarry, where two of them, wasps, patrol the rim and the upper terraces. The ladybug, the bee, the fly and the butterfly are planned as other kinds whose wings no longer carry them.</p>"
+        "fight",
+        "Meeting one",
+        "<p>It walks, climbs and strikes as the ants do, with a harder blow and a slower chase. The dodge that works on an ant works on a wasp. Two bullets or four strikes of the facão end one on Medium.</p>"
       ],
       [
-        "design",
-        "Sounds and movement",
-        "<p>Crooked wings can rattle or buzz during a visibly failed takeoff. They can make a mutant frightening while its movement remains subject to the same ground boundaries as other insect types. An intact Carbolife perimeter therefore still holds once these mutants appear.</p><p>The rattle carries farther than they can see, so the Surveyor often hears one before seeing it. It rattles on catching sight of the Surveyor and again as it winds up each strike, and it keeps walking while its wings beat. Otherwise it walks, climbs and fights as the ants do, and the same dodge works on it.</p>"
+        "looks",
+        "Three looks",
+        "<p>Wasps are faded yellow and black, rust and black, or pale straw and grey. The rust one is a little larger, the pale one a little smaller, and each has lost something: a wing, an antenna, an arm. None hits harder for its look.</p>"
       ],
       [
-        "campaign",
-        "Where they appear",
-        "<p>The ants populate Relay Valley. Descendants of formerly flying insects are reserved for later missions and appear from mission 3 onward, in the old quarry, where they roost on the rim and the terraces and rattle their crooked wings in a failed take-off before they strike. The mutant ladybug is the named example in the current creature spec.</p>"
+        "where",
+        "Where it is met",
+        "<p>Wasps first appear in mission 3, on the rim and the upper terraces of the old quarry. They come back in later missions.</p>"
+      ],
+      [
+        "living",
+        "The living insect",
+        "<p>Paper wasps built their nests out of wood that they had chewed to a pulp. A wasp could sting again and again, unlike a honeybee.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "The bestiary",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/bestiary.md"
+      ],
+      [
+        "The old quarry",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/quarry.md"
+      ],
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "winged-mutants",
+      "mutant-bee",
+      "mutant-ant",
+      "monsters",
+      "refuge"
+    ],
+    "infobox": {
+      "family": "insect",
+      "built": true,
+      "kind": "winged-mutant",
+      "line": "Scares with its crooked wings",
+      "images": [
+        {
+          "file": "wasp.jpg",
+          "alt": "An upright wasp as tall as a person, faded yellow and black, with huge dark eyes, hooked claws and torn, bent wings hanging behind it."
+        },
+        {
+          "file": "wasp-b.jpg",
+          "alt": "A larger wasp, rust and black, with one of its hind wings gone."
+        },
+        {
+          "file": "wasp-c.jpg",
+          "alt": "A smaller wasp, pale straw and grey, with an antenna and a small arm gone."
+        }
+      ],
+      "caption": "Its three looks, as they are in the game. The ranging pole beside each is 2&nbsp;m tall.",
+      "groups": [
+        [
+          "The creature",
+          [
+            [
+              "In Portuguese",
+              "<span lang=\"pt-BR\">Vespa mutante</span>"
+            ],
+            [
+              "In life",
+              "A wasp"
+            ],
+            [
+              "Role",
+              "In between; a scare"
+            ],
+            [
+              "Height",
+              "About 2 m"
+            ],
+            [
+              "First met",
+              "Mission 3"
+            ]
+          ]
+        ],
+        [
+          "Out in the field",
+          [
+            [
+              "Finds you by",
+              "Sight and hearing"
+            ],
+            [
+              "Gives itself away by",
+              "The rattle of its wings"
+            ],
+            [
+              "Best answer",
+              "Listen for it, and dodge the strike"
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "mutant-ladybug": {
+    "title": "Mutant ladybug",
+    "category": "Bestiary",
+    "intro": "<p>The <strong>mutant ladybug</strong> was once the insect that children let walk along a finger. Risen, it is slower than an ant and tougher: a beetle, but not an armoured one.</p>",
+    "sections": [
+      [
+        "shell",
+        "The dome",
+        "<p>Its red dome looks like armour and is not: the shell protects it no better than any other’s does. Bullets and strikes count the same wherever they land.</p><p>Under the dome are wings that the Waking twisted. Like the other insects that once flew, it cannot leave the ground, or pass over a Carbolife fence.</p>"
+      ],
+      [
+        "fight",
+        "Meeting one",
+        "<p>It comes on at an even pace, slower than any ant or wasp, and never in company. The Surveyor can walk out of its way early or run from it late. Standing to fight costs three bullets on Medium, most of what the pack holds.</p>"
+      ],
+      [
+        "where",
+        "Where it is met",
+        "<p>Two walk mission 4, the reed flats: one circles the farthest mark, one the end of the causeway. Two more are in mission 6, the far orchard. Hard and Survival add a third to each. Some will come in the attack of mission 9.</p>"
+      ],
+      [
+        "living",
+        "The living insect",
+        "<p>Most ladybugs lived on aphids, and growers were glad of them. The red and black were a warning: they tasted bitter.</p>"
       ]
     ],
     "facts": [],
@@ -654,44 +699,96 @@
     ],
     "spoiler": false,
     "related": [
-      "mutant-ladybug",
+      "winged-mutants",
+      "mutant-ant",
       "monsters",
-      "carbolife",
       "the-waking",
-      "perimeter-breach"
-    ]
+      "refuge"
+    ],
+    "infobox": {
+      "family": "insect",
+      "built": true,
+      "kind": "ladybug",
+      "line": "In between, a beetle without the armour",
+      "images": [
+        {
+          "file": "ladybug.jpg",
+          "alt": "An upright ladybug as tall as a person, with a small dark head, a white-edged shield and a cracked red dome with black spots. One half of the dome hangs open."
+        },
+        {
+          "file": "ladybug-b.jpg",
+          "alt": "A smaller ladybug with an orange dome, both halves shut and cracked."
+        },
+        {
+          "file": "ladybug-c.jpg",
+          "alt": "A larger ladybug, straw yellow, with half of its dome torn off."
+        }
+      ],
+      "caption": "Its three looks, as they are in the game. The ranging pole beside each is 2&nbsp;m tall.",
+      "groups": [
+        [
+          "The creature",
+          [
+            [
+              "In Portuguese",
+              "<span lang=\"pt-BR\">Joaninha mutante</span>"
+            ],
+            [
+              "In life",
+              "A ladybug, or ladybird"
+            ],
+            [
+              "Role",
+              "In between"
+            ],
+            [
+              "Height",
+              "About 1.9 m"
+            ],
+            [
+              "First met",
+              "Mission 4"
+            ]
+          ]
+        ],
+        [
+          "Out in the field",
+          [
+            [
+              "Finds you by",
+              "Sight and hearing"
+            ],
+            [
+              "Best answer",
+              "Walk away early: it is slower than your run by far"
+            ]
+          ]
+        ]
+      ]
+    }
   },
-  "mutant-ladybug": {
-    "title": "Mutant ladybug",
+  "mutant-bee": {
+    "title": "Mutant bee",
     "category": "Bestiary",
-    "intro": "<p>The <strong>mutant ladybug</strong> is a planned later-campaign creature. A familiar insect once thought of as harmless or cute becomes a threat after the Waking.</p>",
+    "intro": "<p>The <strong>mutant bee</strong> guards hives that have been silent for years. It stings once, very hard, and dies of it.</p>",
     "sections": [
       [
-        "wings",
-        "Wings and movement",
-        "<p>Its wings are crooked and unusable, like those of the other risen insects that once flew. It is a ground threat and cannot bypass a Carbolife fence by flying.</p>"
+        "sting",
+        "One sting",
+        "<p>The sting takes almost half of the Surveyor’s health. It is barbed and stays where it went in, and the bee tears itself open and falls.</p>"
       ],
       [
-        "place",
-        "Place in the bestiary",
-        "<p>The ladybug is one of the once-familiar insects the Waking turned into a human threat. It is planned from mission 4, the reed flats. It stands in between the others: slower than an ant and tougher, a beetle whose shell protects it no better than any other’s.</p>"
+        "where",
+        "Where it is met",
+        "<p>Three are out in the <a href=\"campaign.html\">far orchard</a>, in mission 6: one at the dead hives, one north of the gate, one in the east rows. Hard and Survival add two. Some will come in the attack of mission 9.</p>"
       ],
       [
-        "defences",
-        "Light and settlement barriers",
-        "<p>The same world rules apply to ladybugs as to the other insect mutants. A refuge’s full sunlight bars entry, and an intact Carbolife fence makes the creature stop outside it. Crooked wings can be a false takeoff warning.</p>"
+        "living",
+        "The living insect",
+        "<p>A honeybee worker that stung a person really did die of it. The barbs held in the skin, and pulling away tore the bee. It gave its life for the hive.</p>"
       ]
     ],
-    "facts": [
-      [
-        "Campaign",
-        "From mission 4"
-      ],
-      [
-        "Movement",
-        "Ground only"
-      ]
-    ],
+    "facts": [],
     "sources": [
       [
         "The bestiary",
@@ -705,17 +802,758 @@
     "spoiler": false,
     "related": [
       "winged-mutants",
+      "mutant-wasp",
       "monsters",
+      "dalva"
+    ],
+    "infobox": {
+      "family": "insect",
+      "built": true,
+      "kind": "bee",
+      "line": "Stings once, and dies of it",
+      "images": [
+        {
+          "file": "bee.jpg",
+          "alt": "An upright bee as tall as a person, amber and black, with huge dark eyes, patches of dead golden fur and torn wings."
+        },
+        {
+          "file": "bee-b.jpg",
+          "alt": "A smaller bee, rust and black, nearly bald, with one antenna broken."
+        },
+        {
+          "file": "bee-c.jpg",
+          "alt": "A larger bee, pale straw and black, with a forewing gone."
+        }
+      ],
+      "caption": "Its three looks, as they are in the game. The ranging pole beside each is 2&nbsp;m tall.",
+      "groups": [
+        [
+          "The creature",
+          [
+            [
+              "In Portuguese",
+              "<span lang=\"pt-BR\">Abelha mutante</span>"
+            ],
+            [
+              "In life",
+              "A honeybee"
+            ],
+            [
+              "Role",
+              "A guard with one strike"
+            ],
+            [
+              "Height",
+              "About 1.9 m"
+            ],
+            [
+              "First met",
+              "Mission 6"
+            ]
+          ]
+        ],
+        [
+          "Out in the field",
+          [
+            [
+              "Finds you by",
+              "Sight and hearing"
+            ],
+            [
+              "Attacks",
+              "Once in its life"
+            ],
+            [
+              "Best answer",
+              "Keep away from the hives, or dodge the one sting"
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "mutant-termite": {
+    "title": "Mutant termite",
+    "category": "Bestiary",
+    "intro": "<p>The <strong>mutant termite</strong> is blind. It knows where the Surveyor is by the steps, felt through the ground.</p>",
+    "sections": [
+      [
+        "steps",
+        "What it feels",
+        "<p>A run draws it from far away and a walk from near. Standing still draws it from nowhere. Reading a mark is the safest thing to do beside a termite: getting to the mark and away from it is the danger.</p><p>It never sees the Surveyor, so hiding behind something is no use, and neither is the dark.</p>"
+      ],
+      [
+        "where",
+        "Where it is met",
+        "<p>It is planned for mission 7, the monitor station, for mission 8, and for the attack of mission 9.</p>"
+      ],
+      [
+        "living",
+        "The living insect",
+        "<p>The workers and soldiers of most termites were blind. They felt the ground tremble, and soldiers beat their heads against the wood to warn the nest.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "The bestiary",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/bestiary.md"
+      ],
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "mutant-cockroach",
       "mutant-ant",
-      "the-waking",
-      "carbolife",
-      "refuge"
-    ]
+      "monsters",
+      "campaign"
+    ],
+    "infobox": {
+      "family": "insect",
+      "built": false,
+      "line": "Blind: it feels steps",
+      "images": [
+        {
+          "file": "termite.jpg",
+          "alt": "A pale termite crouched low with one hand flat on the ground. Its smooth amber head has no eyes, and its long dark jaws are toothed."
+        }
+      ],
+      "caption": "A first concept, not the finished creature. The ranging pole beside it is 2&nbsp;m tall.",
+      "groups": [
+        [
+          "The creature",
+          [
+            [
+              "In Portuguese",
+              "<span lang=\"pt-BR\">Cupim mutante</span>"
+            ],
+            [
+              "In life",
+              "A termite"
+            ],
+            [
+              "Role",
+              "A blind listener"
+            ],
+            [
+              "Height",
+              "About 1.6 m, crouched"
+            ],
+            [
+              "First met",
+              "Mission 7"
+            ]
+          ]
+        ],
+        [
+          "Out in the field",
+          [
+            [
+              "Finds you by",
+              "Steps, shots and heavy falls"
+            ],
+            [
+              "Does not notice",
+              "Anyone who stands still"
+            ],
+            [
+              "Best answer",
+              "Stop, wait, and cross in a walk"
+            ]
+          ]
+        ]
+      ],
+      "fight": [
+        [
+          "Health",
+          "75"
+        ],
+        [
+          "Bullets to end it",
+          "3"
+        ],
+        [
+          "Facão strikes",
+          "6"
+        ],
+        [
+          "Damage",
+          "30"
+        ],
+        [
+          "Chase",
+          "3.0 m/s"
+        ]
+      ]
+    }
+  },
+  "mutant-cockroach": {
+    "title": "Mutant cockroach",
+    "category": "Bestiary",
+    "intro": "<p>The <strong>mutant cockroach</strong> is the strongest risen insect that can be brought down, and the slowest that hunts. It is as tall as a doorway.</p>",
+    "sections": [
+      [
+        "slow",
+        "Slow, and it does not stop",
+        "<p>It walks a little faster than the Surveyor walks and never loses interest. Anyone can outrun it. Nobody can read a mark with it close behind, so it has to be led away first.</p><p>Twelve bullets end one on Medium, more than the Surveyor has in any mission but the ninth. Its blow takes more than half of the Surveyor’s health.</p>"
+      ],
+      [
+        "light",
+        "Stronger light",
+        "<p>It is the first of the elite creatures. It endures very strong sun, level 6K, brighter than any other kind does. Only the full sunlight of a refuge or an intact Carbolife fence keeps it out.</p>"
+      ],
+      [
+        "where",
+        "Where it is met",
+        "<p>It is planned from mission 5, never more than one in a mission. One or two come late in the attack of mission 9.</p>"
+      ],
+      [
+        "living",
+        "The living insect",
+        "<p>A living cockroach was among the fastest insects on foot, and flat enough to vanish into a crack. This one grew a shell too thick for either.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "The bestiary",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/bestiary.md"
+      ],
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "rhinoceros-bug",
+      "mutant-termite",
+      "monsters",
+      "refuge",
+      "carbolife"
+    ],
+    "infobox": {
+      "family": "insect",
+      "built": false,
+      "line": "Very strong and very slow",
+      "images": [
+        {
+          "file": "cockroach.jpg",
+          "alt": "A cockroach much taller than the ranging pole, hunched under a thick brown shield and overlapping plates, with heavy spined arms and legs and long antennae."
+        }
+      ],
+      "caption": "A first concept, not the finished creature. The ranging pole beside it is 2&nbsp;m tall.",
+      "groups": [
+        [
+          "The creature",
+          [
+            [
+              "In Portuguese",
+              "<span lang=\"pt-BR\">Barata mutante</span>"
+            ],
+            [
+              "In life",
+              "A cockroach"
+            ],
+            [
+              "Role",
+              "Very strong, very slow"
+            ],
+            [
+              "Height",
+              "About 2.4 m"
+            ],
+            [
+              "First met",
+              "Mission 5"
+            ],
+            [
+              "In a mission",
+              "Never more than one"
+            ]
+          ]
+        ],
+        [
+          "Out in the field",
+          [
+            [
+              "Finds you by",
+              "Sight and hearing"
+            ],
+            [
+              "Throws",
+              "Nothing"
+            ],
+            [
+              "Stopped by",
+              "Full refuge light or a Carbolife fence"
+            ],
+            [
+              "Best answer",
+              "Lead it away, then come back for the mark"
+            ]
+          ]
+        ]
+      ],
+      "fight": [
+        [
+          "Health",
+          "300"
+        ],
+        [
+          "Bullets to end it",
+          "12"
+        ],
+        [
+          "Facão strikes",
+          "24"
+        ],
+        [
+          "Damage",
+          "60"
+        ],
+        [
+          "Chase",
+          "1.8 m/s"
+        ],
+        [
+          "Light it endures",
+          "Level 6K"
+        ]
+      ]
+    }
+  },
+  "mutant-cricket": {
+    "title": "Mutant cricket",
+    "category": "Bestiary",
+    "intro": "<p>The <strong>mutant cricket</strong> is rare, easy to hear and easy to end. What it does is arrive from eight metres away in one leap.</p>",
+    "sections": [
+      [
+        "leap",
+        "The silence before the leap",
+        "<p>Its chirp carries about 40 metres. It stops a moment before the leap, and the silence is the warning. The leap comes down where the Surveyor was, so a step or a dodge to the side avoids it. The cricket then needs a moment to gather itself.</p><p>It cannot leap into light that it could not walk into, so it does not cross into a refuge or over a Carbolife fence.</p>"
+      ],
+      [
+        "where",
+        "Where it is met",
+        "<p>One lives in mission 3, on the bank between two of the quarry’s marks, and one in mission 6, in the young rows of the far orchard. They stay rare. One blow or one bullet ends a cricket on every level.</p>"
+      ],
+      [
+        "living",
+        "The living insect",
+        "<p>Only the males chirped, by rubbing one forewing against the other. A cricket’s ears were on its front legs.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "The bestiary",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/bestiary.md"
+      ],
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "mutant-fly",
+      "mutant-ant",
+      "monsters",
+      "field-controls"
+    ],
+    "infobox": {
+      "family": "insect",
+      "built": true,
+      "kind": "cricket",
+      "line": "Rare; it leaps",
+      "images": [
+        {
+          "file": "cricket.jpg",
+          "alt": "A straw-coloured cricket on six thin legs. The knees of its hind legs stand higher than its back, and its antennae sweep back over it, longer than its body."
+        }
+      ],
+      "caption": "As it is in the game. The ranging pole beside it is 2&nbsp;m tall.",
+      "groups": [
+        [
+          "The creature",
+          [
+            [
+              "In Portuguese",
+              "<span lang=\"pt-BR\">Grilo mutante</span>"
+            ],
+            [
+              "In life",
+              "A cricket"
+            ],
+            [
+              "Role",
+              "A rare leaper"
+            ],
+            [
+              "Height",
+              "About 1.5 m"
+            ],
+            [
+              "First met",
+              "Mission 3"
+            ]
+          ]
+        ],
+        [
+          "Out in the field",
+          [
+            [
+              "Finds you by",
+              "Sight and hearing"
+            ],
+            [
+              "Gives itself away by",
+              "Its chirp, from about 40 m"
+            ],
+            [
+              "Leap",
+              "Up to 8 m"
+            ],
+            [
+              "Best answer",
+              "When the chirp stops, step aside"
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "mutant-fly": {
+    "title": "Mutant fly",
+    "category": "Bestiary",
+    "intro": "<p>The <strong>mutant fly</strong> never strikes. Its smell does the harm: near it the world turns green and health drains away.</p>",
+    "sections": [
+      [
+        "smell",
+        "The smell",
+        "<p>Within about six metres the picture turns greener, the Surveyor feels sick and health drains for as long as they stay. It is the only harm in the game that comes from a distance. An icon and a word on the HUD say so too, and the green can be turned down or off in the options.</p><p>The drain interrupts a reading, a setup or a disarming.</p>"
+      ],
+      [
+        "fight",
+        "Ending one",
+        "<p>One blow or one bullet ends it on every level, and the smell goes with it. The bullet can come from outside the smell. The facão cannot. It wanders slowly and never keeps a mark inside its smell for good, so waiting always works.</p>"
+      ],
+      [
+        "where",
+        "Where it is met",
+        "<p>One wanders in each of missions 4, 5 and 8: by the drain’s outfall on the reed flats, on the slope below the silent watchpost, and in the yards of the empty hamlet. Some will come in the attack of mission 9.</p>"
+      ],
+      [
+        "living",
+        "The living insect",
+        "<p>Flies tasted with their feet, and rubbed them together to keep them clean. This one still does.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "The bestiary",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/bestiary.md"
+      ],
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "mutant-cricket",
+      "winged-mutants",
+      "monsters",
+      "field-controls"
+    ],
+    "infobox": {
+      "family": "insect",
+      "built": true,
+      "kind": "fly",
+      "line": "Its smell sickens whoever is near",
+      "images": [
+        {
+          "file": "fly.jpg",
+          "alt": "An upright fly with huge dull red eyes, a bristly grey chest and a swollen, cracked blue-green belly that leaks, rubbing its forelegs together."
+        }
+      ],
+      "caption": "As it is in the game. The ranging pole beside it is 2&nbsp;m tall.",
+      "groups": [
+        [
+          "The creature",
+          [
+            [
+              "In Portuguese",
+              "<span lang=\"pt-BR\">Mosca mutante</span>"
+            ],
+            [
+              "In life",
+              "A blowfly"
+            ],
+            [
+              "Role",
+              "A moving patch of sickness"
+            ],
+            [
+              "Height",
+              "About 1.8 m"
+            ],
+            [
+              "First met",
+              "Mission 4"
+            ]
+          ]
+        ],
+        [
+          "Out in the field",
+          [
+            [
+              "Smell reaches",
+              "About 6 m"
+            ],
+            [
+              "Best answer",
+              "One bullet from outside the smell, or wait until it wanders off"
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "mutant-mantis": {
+    "title": "Mutant mantis",
+    "category": "Bestiary",
+    "intro": "<p>The <strong>mutant mantis</strong> is a trickster. It never attacks and can never be hit, and it would like the Surveyor to try.</p>",
+    "sections": [
+      [
+        "dance",
+        "The dance",
+        "<p>It appears at the edge of sight, comes closer, sways and dances, mocking. Any shot or strike finds it already somewhere else.</p>"
+      ],
+      [
+        "cost",
+        "What it costs",
+        "<p>Only what the Surveyor lets it cost: bullets that were needed elsewhere, and the noise of the shots, which brings the others. It never stands on a mark or closes a path. Ignoring it is the only answer.</p>"
+      ],
+      [
+        "where",
+        "Where it is met",
+        "<p>It is planned for missions 4 and 7. It harms nobody, so it can also be there on Easy.</p>"
+      ],
+      [
+        "living",
+        "The living insect",
+        "<p>Many mantises rocked from side to side as they walked, like a leaf moving in the wind. The front legs that looked folded in prayer were traps.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "The bestiary",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/bestiary.md"
+      ],
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "mutant-butterfly",
+      "monsters",
+      "campaign"
+    ],
+    "infobox": {
+      "family": "insect",
+      "built": false,
+      "line": "A trickster; never attacks, never hit",
+      "images": [
+        {
+          "file": "mantis.jpg",
+          "alt": "A tall, thin green mantis with one leg raised as if mid-step, one toothed arm flung out and its small three-cornered head tilted to one side."
+        }
+      ],
+      "caption": "A first concept, not the finished creature. The ranging pole beside it is 2&nbsp;m tall.",
+      "groups": [
+        [
+          "The creature",
+          [
+            [
+              "In Portuguese",
+              "<span lang=\"pt-BR\">Louva-a-deus mutante</span>"
+            ],
+            [
+              "In life",
+              "A praying mantis"
+            ],
+            [
+              "Role",
+              "A nuisance"
+            ],
+            [
+              "Height",
+              "About 2.3 m"
+            ],
+            [
+              "First met",
+              "Mission 4"
+            ]
+          ]
+        ],
+        [
+          "Out in the field",
+          [
+            [
+              "Attacks",
+              "Never"
+            ],
+            [
+              "Can be hit",
+              "Never"
+            ],
+            [
+              "Best answer",
+              "Ignore it"
+            ]
+          ]
+        ]
+      ],
+      "fight": [
+        [
+          "Bullets to end it",
+          "None ever hit"
+        ],
+        [
+          "Facão strikes",
+          "None ever hit"
+        ],
+        [
+          "Damage",
+          "None"
+        ]
+      ]
+    }
+  },
+  "mutant-butterfly": {
+    "title": "Mutant butterfly",
+    "category": "Bestiary",
+    "intro": "<p>The <strong>mutant butterfly</strong> limps past, crying, under wings that will never open. It harms nobody.</p>",
+    "sections": [
+      [
+        "lament",
+        "The lament",
+        "<p>It pays no heed to the Surveyor or to anybody. It drags its wings along and cries, a lament without words.</p>"
+      ],
+      [
+        "choice",
+        "To end it or to leave it",
+        "<p>One blow or one bullet ends a butterfly. Its last sound is sad, and yet it sounds like relief. Then there is silence.</p><p>The game says nothing about either choice. Leaving it is neither a good deed nor a bad one, since bullets cannot be wasted out here. Ending its misery is understandable too.</p>"
+      ],
+      [
+        "where",
+        "Where it is met",
+        "<p>One is planned in each of missions 3, 6 and 8, on every level.</p>"
+      ],
+      [
+        "living",
+        "The living insect",
+        "<p>A butterfly came out of its chrysalis with small, wet, folded wings, and had to spread them before they dried. One that could not would never fly.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "The bestiary",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/bestiary.md"
+      ],
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "mutant-mantis",
+      "winged-mutants",
+      "monsters",
+      "the-waking"
+    ],
+    "infobox": {
+      "family": "insect",
+      "built": false,
+      "line": "Sad and harmless",
+      "images": [
+        {
+          "file": "butterfly.jpg",
+          "alt": "A thin grey butterfly standing bowed, with large dark eyes, one leg dragging behind it, and torn orange and blue wings hanging crumpled to the ground."
+        }
+      ],
+      "caption": "A first concept, not the finished creature. The ranging pole beside it is 2&nbsp;m tall.",
+      "groups": [
+        [
+          "The creature",
+          [
+            [
+              "In Portuguese",
+              "<span lang=\"pt-BR\">Borboleta mutante</span>"
+            ],
+            [
+              "In life",
+              "A butterfly"
+            ],
+            [
+              "Role",
+              "None. It is only there"
+            ],
+            [
+              "Height",
+              "About 1.7 m"
+            ],
+            [
+              "First met",
+              "Mission 3"
+            ]
+          ]
+        ],
+        [
+          "Out in the field",
+          [
+            [
+              "Attacks",
+              "Never"
+            ],
+            [
+              "Heard",
+              "Before it is seen"
+            ]
+          ]
+        ]
+      ],
+      "fight": [
+        [
+          "Bullets to end it",
+          "1"
+        ],
+        [
+          "Facão strikes",
+          "1"
+        ],
+        [
+          "Damage",
+          "None"
+        ]
+      ]
+    }
   },
   "rhinoceros-bug": {
     "title": "Rhinoceros Bug",
     "category": "Bestiary",
-    "intro": "<p>The <strong>Rhinoceros Bug</strong> is a legend among the survivors: a risen beetle about 3.6 metres tall, half as big again as the largest cockroach. It is planned for an optional side mission.</p>",
+    "intro": "<p>The <strong>Rhinoceros Bug</strong> is a legend among the survivors: a risen beetle half as big again as the largest cockroach. Nothing that a surveyor carries can hurt it.</p>",
     "sections": [
       [
         "legend",
@@ -731,22 +1569,14 @@
         "place",
         "Its ground",
         "<p>Nothing else is alive there. Even the ants have left.</p>"
-      ]
-    ],
-    "facts": [
-      [
-        "Height",
-        "About 3.6 metres"
       ],
       [
-        "Met in",
-        "The optional side mission"
-      ],
-      [
-        "Movement",
-        "Ground only"
+        "living",
+        "The living insect",
+        "<p>It was a beetle, whatever people call it. The males fought with their horns, trying to lift each other off a branch, and could carry many times their own weight. They were harmless to people.</p>"
       ]
     ],
+    "facts": [],
     "sources": [
       [
         "The bestiary",
@@ -759,10 +1589,1054 @@
     ],
     "spoiler": true,
     "related": [
+      "mutant-cockroach",
       "monsters",
       "campaign",
-      "mutant-ladybug",
       "difficulty"
+    ],
+    "infobox": {
+      "family": "insect",
+      "built": false,
+      "line": "The legend: run, and hide",
+      "images": [
+        {
+          "file": "rhinoceros-bug.jpg",
+          "alt": "A huge dark beetle standing upright, almost twice the height of the ranging pole, with a long forked horn on its head, another over its chest and thick clawed arms."
+        }
+      ],
+      "caption": "A first concept, not the finished creature. The ranging pole beside it is 2&nbsp;m tall.",
+      "groups": [
+        [
+          "The creature",
+          [
+            [
+              "In Portuguese",
+              "<span lang=\"pt-BR\">Besouro-rinoceronte</span>"
+            ],
+            [
+              "In life",
+              "A rhinoceros beetle"
+            ],
+            [
+              "Role",
+              "The legend"
+            ],
+            [
+              "Height",
+              "About 3.6 m"
+            ],
+            [
+              "First met",
+              "An optional side mission, offered after mission 7"
+            ]
+          ]
+        ],
+        [
+          "Out in the field",
+          [
+            [
+              "Hurt by",
+              "Fire and grenades, people say"
+            ],
+            [
+              "Blow",
+              "Brings the Surveyor down"
+            ],
+            [
+              "Best answer",
+              "Run, and hide where it does not fit"
+            ]
+          ]
+        ]
+      ],
+      "fight": [
+        [
+          "Bullets to end it",
+          "None are enough"
+        ],
+        [
+          "Facão strikes",
+          "None are enough"
+        ],
+        [
+          "Chase",
+          "Slower than your run"
+        ]
+      ]
+    }
+  },
+  "luan": {
+    "title": "Luan and Lua",
+    "category": "Characters",
+    "intro": "<p><strong>Luan</strong>, or <strong>Lua</strong> when the player chooses the woman, is the protagonist, known as the Surveyor through the campaign. They are one of the last people able to put a defensible boundary on the ground. They know their own name and keep it private. At the start, they believe only they and their two deceased parents ever knew it.</p>",
+    "sections": [
+      [
+        "father-and-uncle",
+        "Father and uncle",
+        {
+          "canon": [
+            "Luan's father and uncle"
+          ]
+        }
+      ],
+      [
+        "fieldwork",
+        "The Relay Valley commission",
+        "<p>The campaign opens in the field with a measurement tutorial. In the White Dovers’ basement the Surveyor then receives the Relay Valley commission and leaves with a GNSS base and rover. The task is to reoccupy B01, measure five points and return the observations. The Surveyor’s ability to read the land also helps them sense danger.</p>"
+      ],
+      [
+        "field-defense",
+        "Field self-defense",
+        {
+          "canon": [
+            "Field self-defense"
+          ]
+        }
+      ],
+      [
+        "investigation",
+        "Investigation",
+        "<p>Across the campaign, the Surveyor pieces together what caused the Waking and why the mutants fear sunlight. In mission 5, a recording found on a dead White Dover makes them question the community’s motives. Kauê enters the story through that discovery.</p>"
+      ],
+      [
+        "ending",
+        "Confrontation and name reveal",
+        "<p>Kauê calls the Surveyor <strong>Luan</strong> during their fight. It is the first time the player hears the name, which echoes <span lang=\"pt-BR\">lua</span>, Portuguese for “moon”, with an <em>n</em> at the end. If the player chose the woman, Kauê calls her <strong>Lua</strong>. This wiki writes “Luan” and “he” for either. Luan breaks Kauê’s shield and wounds him fatally. Kauê tells Luan how his father once entrusted him with their names, and that his father took part in the White Dover genocide of the outsiders as a soldier. Luan ends the game kneeling and crying with Kauê’s body in his arms.</p>"
+      ],
+      [
+        "profession",
+        "Choice of profession",
+        "<p>Luan grew up seeing the effect of military service on his father and feared repeating that experience. His uncle offered another model of service. Surveyors earn their standing by putting a defensible line on the ground so a community can protect its families and use scarce material carefully.</p><p>When his uncle was too old to continue the work, Luan inherited the RTK kit. He takes the danger of field travel as part of the job and carries a pistol and facão for defense against the insects. Until the finale, that is the only kind of fighting he has done on survey assignments.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "kaue",
+      "history",
+      "surveying",
+      "luans-father",
+      "luans-uncle",
+      "campaign-opening",
+      "flash-drive",
+      "final-confrontation"
+    ],
+    "infobox": {
+      "family": "person",
+      "line": "The Surveyor",
+      "images": [
+        {
+          "file": "luan.jpg",
+          "alt": "A man with short dark hair and a tan field shirt, seen from behind, a survey pack with a GNSS antenna on his back."
+        },
+        {
+          "file": "lua.jpg",
+          "alt": "A woman with dark hair tied in a bun and a teal field shirt, seen from behind, a survey pack with a GNSS antenna on her back."
+        }
+      ],
+      "caption": "Luan and Lua, as the player sees them. One of the two is chosen at a new game.",
+      "groups": [
+        [
+          "Who they are",
+          [
+            [
+              "Role",
+              "The protagonist"
+            ],
+            [
+              "Known as",
+              "The Surveyor, until mission 10"
+            ],
+            [
+              "Name",
+              "Luan for the man, Lua for the woman"
+            ],
+            [
+              "Trade",
+              "Surveyor"
+            ],
+            [
+              "Community",
+              "<a href=\"white-dovers.html\">White Dovers</a>"
+            ]
+          ]
+        ],
+        [
+          "Ties",
+          [
+            [
+              "Father",
+              "<a href=\"luans-father.html\">A White Dover soldier</a>"
+            ],
+            [
+              "Uncle",
+              "<a href=\"luans-uncle.html\">A surveyor</a>"
+            ],
+            [
+              "Mother",
+              "Dead, as the father is"
+            ]
+          ]
+        ],
+        [
+          "Carries",
+          [
+            [
+              "To measure",
+              "<a href=\"rtk-field-kit.html\">The RTK field kit</a>"
+            ],
+            [
+              "To defend",
+              "A pistol and a facão"
+            ]
+          ]
+        ],
+        [
+          "In the story",
+          [
+            [
+              "Missions",
+              "All ten"
+            ],
+            [
+              "At the end",
+              "Kneels crying with Kauê’s body"
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "kaue": {
+    "title": "Kauê",
+    "category": "Characters",
+    "intro": "<p><strong>Kauê</strong> is a human antagonist from a poor settlement beyond the White Dovers’ fences. He has the means to fight the White Dovers and is prepared to use them to defend his community.</p>",
+    "sections": [
+      [
+        "community",
+        "Life beyond the fence",
+        "<p>Kauê’s community has little protection from the creatures and has endured years of harm at the hands of the White Dovers. His reasons for protecting it and the harm caused by his response both matter to his role in the story.</p>"
+      ],
+      [
+        "old-friendship",
+        "Friendship with Luan’s father",
+        {
+          "canon": [
+            "Kauê and Luan's father"
+          ]
+        }
+      ],
+      [
+        "flash-drive",
+        "The flash-drive recording",
+        "<p>In mission 5, the campaign midpoint, the Surveyor finds a drive containing footage of people killed by the White Dovers. After the footage ends, Kauê shows his face on camera and says, “I’m going to stop the White Dovers.”</p>"
+      ],
+      [
+        "breach",
+        "Raid and retaliation",
+        "<p>The White Dovers kill around 200 people in Kauê’s community during a morning raid. That night he brings down a 10-metre fence section. The mutants enter the settlement and put civilians in danger. By then, the Surveyor knows of Kauê but is unaware of the raid that drove his retaliation.</p>"
+      ],
+      [
+        "confrontation",
+        "Confrontation with the Surveyor",
+        "<p>Kauê looks for Luan to show him what the White Dovers have done and ask for his help in stopping them. Before showing himself, he uses the spoofer and jammer in his shield: first he feeds Luan a false fix, hoping the outer line will be marked in the wrong place, and when Luan’s filter sees through it, he jams every signal. Luan attacks, breaks Kauê’s shield and mortally wounds him. Before he dies, Kauê finishes recounting his friendship with Luan’s father, the father’s involvement in the genocide and the expulsion that would have threatened his family had he refused. He also explains the morning raid and his retaliation that night.</p>"
+      ],
+      [
+        "purpose",
+        "Why he seeks out the Surveyor",
+        "<p>Kauê’s appearance at the end of the recording is his first direct statement of intent. By mission 10, the final mission, he has sought out Luan to explain the White Dovers’ actions and ask him to help stop them. Luan meets him in the aftermath of the breach and responds with violence.</p><p>His shield serves two functions in the encounter. It shields him from bullets and causes the scripted loss of Luan’s RTK. When Kauê is mortally wounded, his remaining role is that of a witness to the events Luan never knew about.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "luan",
+      "outsiders",
+      "white-dovers",
+      "history",
+      "flash-drive",
+      "morning-raid",
+      "perimeter-breach",
+      "final-confrontation",
+      "luans-father"
+    ],
+    "infobox": {
+      "family": "person",
+      "line": "The man who opened the fence",
+      "images": [
+        {
+          "file": "kaue.jpg",
+          "alt": "A bearded man with short dark hair, a red scarf and a patched green jacket."
+        },
+        {
+          "file": "kaue-shield.jpg",
+          "alt": "The same man standing behind a large round shield of sheet metal ringed with bolts."
+        }
+      ],
+      "caption": "Kauê, and the shield he comes with. As they are in the game.",
+      "groups": [
+        [
+          "Who they are",
+          [
+            [
+              "Role",
+              "Human antagonist"
+            ],
+            [
+              "Community",
+              "<a href=\"outsiders.html\">A settlement beyond the fences</a>"
+            ],
+            [
+              "Known by",
+              "A scar on his brow, and a red scarf"
+            ]
+          ]
+        ],
+        [
+          "Ties",
+          [
+            [
+              "Best friend",
+              "<a href=\"luans-father.html\">Luan’s father</a>"
+            ]
+          ]
+        ],
+        [
+          "Carries",
+          [
+            [
+              "Shield",
+              "Stops bullets; hides a spoofer and a jammer"
+            ]
+          ]
+        ],
+        [
+          "In the story",
+          [
+            [
+              "Seen first",
+              "Mission 5, on <a href=\"flash-drive.html\">the flash drive</a>"
+            ],
+            [
+              "Met",
+              "Mission 10"
+            ],
+            [
+              "At the end",
+              "Dies of Luan’s last blow, his story told"
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "dalva": {
+    "title": "Dalva",
+    "category": "Characters",
+    "intro": "<p><strong>Dalva</strong> is the first outsider that the Surveyor meets face to face. She gives her name at once, and does not ask for one.</p>",
+    "sections": [
+      [
+        "meeting",
+        "By the culvert",
+        "<p>In mission 6 a woman in her sixties waits on the lane by the far orchard. She wears a faded headscarf, a mended cardigan and a man’s rubber boots, and carries an empty fruit sack. She is tired, dry and not afraid.</p><p>Her family shelters in the culvert under the lane with others. At night they pick the orchard’s east rows, the same rows that the Surveyor is measuring a fence for.</p>"
+      ],
+      [
+        "name",
+        "A name, given",
+        "<p>White Dovers hide their names. Outside the fences nobody does, and Dalva knows the difference. If the Surveyor hears her out, the report of the mission ends with a line of their own: her name is Dalva, and she told it without being asked.</p><p>The Surveyor can also walk on. Nothing in the mission depends on her.</p>"
+      ],
+      [
+        "end",
+        "What became of her",
+        "<p>Dalva dies in <a href=\"morning-raid.html\">the White Dovers’ morning raid</a>. The player learns it only from <a href=\"kaue.html\">Kauê’s</a> last account, and only if the Surveyor had stopped to listen to her. She had told him about it.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "The far orchard",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/orchard.md"
+      ],
+      [
+        "The divide",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/divide.md"
+      ],
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "kaue",
+      "outsiders",
+      "morning-raid",
+      "white-dovers",
+      "campaign"
+    ],
+    "infobox": {
+      "family": "person",
+      "line": "The first outsider with a name",
+      "images": [
+        {
+          "file": "dalva.jpg",
+          "alt": "A woman in her sixties with a lined face, grey hair, a blue headscarf and a faded red cardigan."
+        }
+      ],
+      "caption": "As she is in the game.",
+      "groups": [
+        [
+          "Who they are",
+          [
+            [
+              "Role",
+              "A picker of the east rows"
+            ],
+            [
+              "Age",
+              "In her sixties"
+            ],
+            [
+              "Community",
+              "<a href=\"outsiders.html\">Outsiders</a>"
+            ],
+            [
+              "Lives in",
+              "The culvert by the far orchard"
+            ]
+          ]
+        ],
+        [
+          "Ties",
+          [
+            [
+              "Knew",
+              "<a href=\"kaue.html\">Kauê</a>"
+            ]
+          ]
+        ],
+        [
+          "In the story",
+          [
+            [
+              "Met",
+              "Mission 6, if you stop"
+            ],
+            [
+              "At the end",
+              "Dies in <a href=\"morning-raid.html\">the morning raid</a>"
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "luans-father": {
+    "title": "Luan’s father",
+    "category": "Characters",
+    "intro": "<p>Luan’s father was a White Dover soldier and Kauê’s closest friend before they broke with each other. He died of cancer years after they last met.</p>",
+    "sections": [
+      [
+        "names",
+        "Friendship and the two names",
+        "<p>He trusted Kauê with two secrets protected by the White Dover naming rule: his own given name and his son’s name. Luan grew up believing that only he and his parents knew the latter. That is why hearing Kauê say “Luan” in the finale takes him by surprise.</p><p>The two men met when a creature had him by the leg and Kauê had a shovel. He brought the nails when Kauê’s roof fell, and sewed up the cut that left the scar on Kauê’s brow; Kauê walked two days for medicine when Luan’s mother was ill. He told Kauê the names on the night Luan was born, with the child in Kauê’s arms.</p><p>An earlier White Dover attack that formed part of the genocide against the outsiders ended the friendship. Luan’s father participated as a soldier. The two men never saw each other again, and Kauê remained bitter about what happened, though he never stopped thinking of him as his best friend.</p><p>This friendship is the main part of <a href='final-confrontation.html'>the finale</a>. As he dies, Kauê tells Luan about his father before he tells anything else.</p>"
+      ],
+      [
+        "home",
+        "Life after military service",
+        "<p>Luan saw his father’s PTSD in irritability, bouts of crying and outbursts of shouting. His father drank and smoked increasingly as his health declined. Luan attributed his father’s trauma entirely to repeated encounters with the mutant insects, in which his father lost close friends.</p><p>What he saw at home made Luan fear that military service would leave him with PTSD too. His admiration for <a href='luans-uncle.html'>his uncle</a> gave him a profession he wanted to pursue.</p>"
+      ],
+      [
+        "testimony",
+        "Kauê’s testimony",
+        "<p>During the final confrontation, Kauê tells Luan what his father did. In Kauê’s account, a soldier who refused would have been expelled with his wife and child. Beyond the protected perimeter, expulsion would have amounted to a death sentence for the family. The account comes too late for Luan to ask his father about it.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "luan",
+      "luans-uncle",
+      "kaue",
+      "final-confrontation",
+      "white-dovers"
+    ],
+    "infobox": {
+      "family": "person",
+      "line": "A soldier, and Kauê’s best friend",
+      "images": [
+        {
+          "file": "luans-father.jpg",
+          "alt": "The plain dark outline of a soldier in a helmet, a rifle on the shoulder."
+        }
+      ],
+      "caption": "He is never seen in the game.",
+      "groups": [
+        [
+          "Who they are",
+          [
+            [
+              "Role",
+              "White Dover soldier"
+            ],
+            [
+              "Community",
+              "<a href=\"white-dovers.html\">White Dovers</a>"
+            ],
+            [
+              "Name",
+              "Never told to the player"
+            ]
+          ]
+        ],
+        [
+          "Ties",
+          [
+            [
+              "Child",
+              "<a href=\"luan.html\">Luan or Lua</a>"
+            ],
+            [
+              "Best friend",
+              "<a href=\"kaue.html\">Kauê</a>"
+            ]
+          ]
+        ],
+        [
+          "In the story",
+          [
+            [
+              "Seen",
+              "Never. Kauê tells of him"
+            ],
+            [
+              "Took part in",
+              "The genocide of the outsiders"
+            ],
+            [
+              "Died of",
+              "Cancer, years before the game"
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "luans-uncle": {
+    "title": "Luan’s uncle",
+    "category": "Characters",
+    "intro": "<p>Luan’s uncle was a surveyor. Luan had long looked up to him and admired the work he did.</p>",
+    "sections": [
+      [
+        "influence",
+        "Influence on Luan",
+        "<p>Surveyors have a practical place in settlement life. Their measurements help a community agree where it can farm, calculate the material for a fence, and put its boundary on the ground. Luan chose that work after seeing what military service had done to his father.</p><p>The profession still exposes Luan to mutant insects in the field. A pistol and facão let him defend himself when necessary while he carries out a civilian commission.</p>"
+      ],
+      [
+        "inheritance",
+        "The inherited equipment",
+        "<p>When his uncle grew too old to continue working, Luan inherited his RTK equipment. That inheritance connects the work the player learns in the opening to Luan’s admiration for the profession. The kit uses a local base and rover because remote corrections disappeared with the relays.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "luan",
+      "luans-father",
+      "rtk-field-kit",
+      "surveying"
+    ],
+    "infobox": {
+      "family": "person",
+      "line": "The surveyor Luan looked up to",
+      "images": [
+        {
+          "file": "luans-uncle.jpg",
+          "alt": "The plain dark outline of a person in a brimmed hat beside a receiver on a tripod."
+        }
+      ],
+      "caption": "He is never seen in the game.",
+      "groups": [
+        [
+          "Who they are",
+          [
+            [
+              "Role",
+              "Surveyor"
+            ],
+            [
+              "Community",
+              "<a href=\"white-dovers.html\">White Dovers</a>"
+            ]
+          ]
+        ],
+        [
+          "Ties",
+          [
+            [
+              "Nephew or niece",
+              "<a href=\"luan.html\">Luan or Lua</a>"
+            ]
+          ]
+        ],
+        [
+          "Left behind",
+          [
+            [
+              "To Luan",
+              "<a href=\"rtk-field-kit.html\">The RTK field kit</a>"
+            ]
+          ]
+        ],
+        [
+          "In the story",
+          [
+            [
+              "Seen",
+              "Never"
+            ],
+            [
+              "Why he matters",
+              "Luan became a surveyor because of him"
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "old-survey-crew": {
+    "title": "The old survey crew",
+    "category": "Characters",
+    "intro": "<p>The last crew known to work in Relay Valley left a register and a field book before vanishing. These records connect the current commission to measurements made before Luan’s arrival.</p>",
+    "sections": [
+      [
+        "work",
+        "The register",
+        "<p>The register preserves the coordinates of B01 and the five mission marks. Reoccupying B01 puts the new survey in the same reference frame. It also lists A01, a mark whose monument is now broken and serves only as a planning comparison.</p>"
+      ],
+      [
+        "field-book",
+        "The field book",
+        "<p>On day three the old crew reports clean satellite signals and fresh orbits from B01 even though ground communications have fallen silent. On day four the relay still fails and P04 has been logged. The writer describes finding an ant husk taller than a person and leaves the register in the clearing, where the light still holds.</p><p>The book is found in the pump-house ruin as clue K01. The surveyors’ memorial in the clearing names R. Okafor, L. Brandão, M. Sato and J. Ferreira. The memorial does not identify them as members of this particular crew.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ],
+      [
+        "Relay Valley layout",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-layout.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "relay-valley",
+      "relay-valley-clues",
+      "reference-marks",
+      "satellite-network"
+    ],
+    "infobox": {
+      "family": "person",
+      "line": "Who measured the valley before",
+      "images": [
+        {
+          "file": "old-survey-crew.jpg",
+          "alt": "The plain dark outline of three people and a receiver on a tripod."
+        }
+      ],
+      "caption": "They are never seen in the game.",
+      "groups": [
+        [
+          "Who they are",
+          [
+            [
+              "Role",
+              "Surveyors"
+            ],
+            [
+              "Last worked in",
+              "<a href=\"relay-valley.html\">Relay Valley</a>"
+            ]
+          ]
+        ],
+        [
+          "Left behind",
+          [
+            [
+              "In the clearing",
+              "The register"
+            ],
+            [
+              "In the pump house",
+              "The field book, K01"
+            ]
+          ]
+        ],
+        [
+          "In the story",
+          [
+            [
+              "Seen",
+              "Never"
+            ],
+            [
+              "What became of them",
+              "Unknown. They vanished"
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "watchpost-crew": {
+    "title": "The watchpost’s crew",
+    "category": "Characters",
+    "intro": "<p>Five White Dovers kept a watchpost on a grass ridge at the edge of their land. They were to meet the Surveyor there in mission 5. The Surveyor finds them dead.</p>",
+    "sections": [
+      [
+        "finding",
+        "On the path to the hut",
+        "<p>Nobody is waiting at the mark. Beyond the crest the Surveyor comes upon five bodies along the path to the hut. They were shot, several times each. Spent cases lie in the grass and nothing has fed on them: no insect did this.</p>"
+      ],
+      [
+        "drive",
+        "What one of them carried",
+        "<p>The fifth, at the hut’s door, has <a href=\"flash-drive.html\">a flash drive</a> in a pocket, marked “Death to the White Dovers”. The crew’s own terminal in the hut still plays it.</p>"
+      ],
+      [
+        "unknown",
+        "What is never said",
+        "<p>The game does not confirm who shot them, who planted the spoofer at the ridge’s east end or where the recording came from. In their thanks for the fence line, the White Dovers do not mention the crew.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "The silent watchpost",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/watchpost.md"
+      ],
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "flash-drive",
+      "kaue",
+      "white-dovers",
+      "spoofing-and-jamming",
+      "campaign"
+    ],
+    "infobox": {
+      "family": "person",
+      "line": "Five White Dovers, found dead",
+      "images": [
+        {
+          "file": "watchpost-crew.jpg",
+          "alt": "A low hut of brown planks with a rusted roof edge, its metal door standing ajar."
+        }
+      ],
+      "caption": "The crew’s hut on the ridge. The path of the bodies ends at its door.",
+      "groups": [
+        [
+          "Who they are",
+          [
+            [
+              "Role",
+              "Kept the silent watchpost"
+            ],
+            [
+              "How many",
+              "Five"
+            ],
+            [
+              "Community",
+              "<a href=\"white-dovers.html\">White Dovers</a>"
+            ],
+            [
+              "Names",
+              "Private, as the rule asks"
+            ]
+          ]
+        ],
+        [
+          "In the story",
+          [
+            [
+              "Found",
+              "Mission 5"
+            ],
+            [
+              "Died of",
+              "Gunshot wounds"
+            ],
+            [
+              "Shot by",
+              "Never confirmed"
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "white-dover-soldiers": {
+    "title": "White Dover soldiers",
+    "category": "Characters",
+    "intro": "<p>The White Dovers’ soldiers hold what the fences do not. The player sees them once, in mission 9, and hears of what else they did in mission 10.</p>",
+    "sections": [
+      [
+        "light",
+        "An answer to the beacon",
+        "<p>In the night of <a href=\"perimeter-breach.html\">the breach</a> the Surveyor holds out for three minutes and lights an emergency beacon. Six soldiers come down the lane from the upper settlement in a line, shooting, and kill every creature that is left. Then they stand at the gap while people come out to look for their own.</p><p>They say nothing. The Surveyor learns nothing from them of where they were that same morning.</p>"
+      ],
+      [
+        "morning",
+        "The same morning",
+        "<p>Hours before, White Dovers had killed around 200 people in Kauê’s community, in <a href=\"morning-raid.html\">the morning raid</a>. The Surveyor hears of it only from Kauê, in mission 10.</p>"
+      ],
+      [
+        "father",
+        "One of them, once",
+        "<p><a href=\"luans-father.html\">Luan’s father</a> was a White Dover soldier, and took part in the earlier genocide of the outsiders. Refusing would have put his family outside the fence. That amounted to a death sentence.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "The breach",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/breach.md"
+      ],
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "white-dovers",
+      "luans-father",
+      "perimeter-breach",
+      "morning-raid",
+      "outsiders"
+    ],
+    "infobox": {
+      "family": "person",
+      "line": "Goggles, a scarf, a white dove",
+      "images": [
+        {
+          "file": "soldiers.jpg",
+          "alt": "A soldier in a steel helmet with a white dove’s mark, dark goggles, a scarf over the face and a padded vest, aiming a rifle."
+        }
+      ],
+      "caption": "As they are in the game.",
+      "groups": [
+        [
+          "Who they are",
+          [
+            [
+              "Role",
+              "The settlement’s soldiers"
+            ],
+            [
+              "Community",
+              "<a href=\"white-dovers.html\">White Dovers</a>"
+            ],
+            [
+              "Faces",
+              "Never seen"
+            ],
+            [
+              "Names",
+              "Private, as the rule asks"
+            ]
+          ]
+        ],
+        [
+          "Carry",
+          [
+            [
+              "To fight",
+              "Rifles"
+            ]
+          ]
+        ],
+        [
+          "In the story",
+          [
+            [
+              "Seen",
+              "Mission 9, six of them"
+            ],
+            [
+              "Speak",
+              "Never"
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "lower-quarter": {
+    "title": "The people of the lower quarter",
+    "category": "Characters",
+    "intro": "<p>Forty people live in the houses along the lane of the White Dovers’ lower quarter: 29 adults and 11 children. In mission 9 the fence comes down beside them.</p>",
+    "sections": [
+      [
+        "night",
+        "The night of the breach",
+        "<p>When Kauê opens <a href=\"perimeter-breach.html\">ten metres of the east fence</a>, the hall’s lamps go dark and people run for shelter among the creatures. The Surveyor fights in the lane between them. A creature brought down in time leaves its person alive.</p>"
+      ],
+      [
+        "killed",
+        "Who is lost",
+        "<p>Many are killed in front of the Surveyor, whatever the Surveyor does, and each death adds to the rage that is carried into mission 10. They are all adults. Every child reaches the hall.</p>"
+      ],
+      [
+        "after",
+        "Afterwards",
+        "<p>The bell stops and the lamps come back. People come out to look for their own, and the Surveyor marks the last two corners so that the fence can be repaired.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "The breach",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/breach.md"
+      ],
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "perimeter-breach",
+      "white-dovers",
+      "white-dover-soldiers",
+      "kaue",
+      "carbolife"
+    ],
+    "infobox": {
+      "family": "person",
+      "line": "Forty people beside the fence",
+      "images": [
+        {
+          "file": "lower-quarter.jpg",
+          "alt": "Four portraits: two men in blue woollen caps and two women in ochre headscarves, all in plain buttoned jackets."
+        }
+      ],
+      "caption": "Four of them, as they are in the game.",
+      "groups": [
+        [
+          "Who they are",
+          [
+            [
+              "Who",
+              "29 adults and 11 children"
+            ],
+            [
+              "Community",
+              "<a href=\"white-dovers.html\">White Dovers</a>"
+            ],
+            [
+              "Live in",
+              "The lower quarter, by the east fence"
+            ]
+          ]
+        ],
+        [
+          "In the story",
+          [
+            [
+              "Met",
+              "Mission 9"
+            ],
+            [
+              "Shelter in",
+              "The hall"
+            ],
+            [
+              "At the end",
+              "Many adults killed, every child safe"
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "winged-mutants": {
+    "title": "Crooked-winged mutants",
+    "category": "Bestiary",
+    "intro": "<p><strong>Crooked-winged mutants</strong> are risen insects descended from species that could fly while alive. The Waking left their wings twisted and unusable.</p>",
+    "sections": [
+      [
+        "behaviour",
+        "Ground behaviour",
+        "<p>Some still attempt takeoff. Their wings may rattle or buzz, giving away their presence or sounding threatening. They remain on the ground throughout the attempt and cannot cross over a Carbolife fence.</p>"
+      ],
+      [
+        "appearances",
+        "Appearances",
+        "<p>They first appear in mission 3, the old quarry, where two <a href=\"mutant-wasp.html\">wasps</a> patrol the rim and the upper terraces. The <a href=\"mutant-ladybug.html\">ladybug</a>, the <a href=\"mutant-bee.html\">bee</a>, the <a href=\"mutant-fly.html\">fly</a> and the <a href=\"mutant-butterfly.html\">butterfly</a> are planned as other kinds whose wings no longer carry them.</p>"
+      ],
+      [
+        "design",
+        "Sounds and movement",
+        "<p>Crooked wings can rattle or buzz during a visibly failed takeoff. They can make a mutant frightening while its movement remains subject to the same ground boundaries as other insect types. An intact Carbolife perimeter therefore still holds once these mutants appear.</p><p>The rattle carries farther than they can see, so the Surveyor often hears one before seeing it. It rattles on catching sight of the Surveyor and again as it winds up each strike, and it keeps walking while its wings beat. Otherwise it walks, climbs and fights as the ants do, and the same dodge works on it.</p>"
+      ],
+      [
+        "campaign",
+        "Where they appear",
+        "<p>The ants populate Relay Valley. Descendants of insects that flew are kept for later missions and appear from mission 3 onward, in the old quarry, where they rattle their crooked wings in a failed take-off before they strike.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "The bestiary",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/bestiary.md"
+      ],
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": false,
+    "related": [
+      "mutant-wasp",
+      "mutant-ladybug",
+      "mutant-bee",
+      "mutant-fly",
+      "mutant-butterfly",
+      "monsters"
     ]
   },
   "carbolife": {
@@ -1132,122 +3006,6 @@
       "perimeter-breach",
       "final-confrontation",
       "rhinoceros-bug"
-    ]
-  },
-  "luans-father": {
-    "title": "Luan’s father",
-    "category": "Characters",
-    "intro": "<p>Luan’s father was a White Dover soldier and Kauê’s closest friend before they broke with each other. He died of cancer years after they last met.</p>",
-    "sections": [
-      [
-        "names",
-        "Friendship and the two names",
-        "<p>He trusted Kauê with two secrets protected by the White Dover naming rule: his own given name and his son’s name. Luan grew up believing that only he and his parents knew the latter. That is why hearing Kauê say “Luan” in the finale takes him by surprise.</p><p>The two men met when a creature had him by the leg and Kauê had a shovel. He brought the nails when Kauê’s roof fell, and sewed up the cut that left the scar on Kauê’s brow; Kauê walked two days for medicine when Luan’s mother was ill. He told Kauê the names on the night Luan was born, with the child in Kauê’s arms.</p><p>An earlier White Dover attack that formed part of the genocide against the outsiders ended the friendship. Luan’s father participated as a soldier. The two men never saw each other again, and Kauê remained bitter about what happened, though he never stopped thinking of him as his best friend.</p><p>This friendship is the main part of <a href='final-confrontation.html'>the finale</a>. As he dies, Kauê tells Luan about his father before he tells anything else.</p>"
-      ],
-      [
-        "home",
-        "Life after military service",
-        "<p>Luan saw his father’s PTSD in irritability, bouts of crying and outbursts of shouting. His father drank and smoked increasingly as his health declined. Luan attributed his father’s trauma entirely to repeated encounters with the mutant insects, in which his father lost close friends.</p><p>What he saw at home made Luan fear that military service would leave him with PTSD too. His admiration for <a href='luans-uncle.html'>his uncle</a> gave him a profession he wanted to pursue.</p>"
-      ],
-      [
-        "testimony",
-        "Kauê’s testimony",
-        "<p>During the final confrontation, Kauê tells Luan what his father did. In Kauê’s account, a soldier who refused would have been expelled with his wife and child. Beyond the protected perimeter, expulsion would have amounted to a death sentence for the family. The account comes too late for Luan to ask his father about it.</p>"
-      ]
-    ],
-    "facts": [
-      [
-        "Affiliation",
-        "White Dovers"
-      ],
-      [
-        "Occupation",
-        "Soldier"
-      ],
-      [
-        "Cause of death",
-        "Cancer"
-      ]
-    ],
-    "sources": [
-      [
-        "World and story",
-        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
-      ]
-    ],
-    "spoiler": true,
-    "related": [
-      "luan",
-      "luans-uncle",
-      "kaue",
-      "final-confrontation",
-      "white-dovers"
-    ]
-  },
-  "luans-uncle": {
-    "title": "Luan’s uncle",
-    "category": "Characters",
-    "intro": "<p>Luan’s uncle was a surveyor. Luan had long looked up to him and admired the work he did.</p>",
-    "sections": [
-      [
-        "influence",
-        "Influence on Luan",
-        "<p>Surveyors have a practical place in settlement life. Their measurements help a community agree where it can farm, calculate the material for a fence, and put its boundary on the ground. Luan chose that work after seeing what military service had done to his father.</p><p>The profession still exposes Luan to mutant insects in the field. A pistol and facão let him defend himself when necessary while he carries out a civilian commission.</p>"
-      ],
-      [
-        "inheritance",
-        "The inherited equipment",
-        "<p>When his uncle grew too old to continue working, Luan inherited his RTK equipment. That inheritance connects the work the player learns in the opening to Luan’s admiration for the profession. The kit uses a local base and rover because remote corrections disappeared with the relays.</p>"
-      ]
-    ],
-    "facts": [],
-    "sources": [
-      [
-        "World and story",
-        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
-      ]
-    ],
-    "spoiler": true,
-    "related": [
-      "luan",
-      "luans-father",
-      "rtk-field-kit",
-      "surveying"
-    ]
-  },
-  "old-survey-crew": {
-    "title": "The old survey crew",
-    "category": "Characters",
-    "intro": "<p>The last crew known to work in Relay Valley left a register and a field book before vanishing. These records connect the current commission to measurements made before Luan’s arrival.</p>",
-    "sections": [
-      [
-        "work",
-        "The register",
-        "<p>The register preserves the coordinates of B01 and the five mission marks. Reoccupying B01 puts the new survey in the same reference frame. It also lists A01, a mark whose monument is now broken and serves only as a planning comparison.</p>"
-      ],
-      [
-        "field-book",
-        "The field book",
-        "<p>On day three the old crew reports clean satellite signals and fresh orbits from B01 even though ground communications have fallen silent. On day four the relay still fails and P04 has been logged. The writer describes finding an ant husk taller than a person and leaves the register in the clearing, where the light still holds.</p><p>The book is found in the pump-house ruin as clue K01. The surveyors’ memorial in the clearing names R. Okafor, L. Brandão, M. Sato and J. Ferreira. The memorial does not identify them as members of this particular crew.</p>"
-      ]
-    ],
-    "facts": [],
-    "sources": [
-      [
-        "World and story",
-        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
-      ],
-      [
-        "Relay Valley layout",
-        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-layout.md"
-      ]
-    ],
-    "spoiler": false,
-    "related": [
-      "relay-valley",
-      "relay-valley-clues",
-      "reference-marks",
-      "satellite-network"
     ]
   },
   "relay-valley-clues": {
@@ -1957,6 +3715,40 @@
       "install",
       "relay-valley",
       "campaign-opening"
+    ]
+  },
+  "characters": {
+    "title": "Characters",
+    "category": "Characters",
+    "intro": "<p>The people of the game, seen and unseen. Most White Dovers keep their names to themselves: “No names, no weaknesses” is their rule.</p>",
+    "sections": [
+      [
+        "people",
+        "Everyone in the story",
+        {
+          "gallery": "person"
+        }
+      ],
+      [
+        "communities",
+        "Their communities",
+        "<p>The Surveyor comes from the <a href=\"white-dovers.html\">White Dovers</a>, a fenced settlement that calls itself the stewards of peace. Kauê and Dalva come from the poor settlements beyond the fences, whose people the White Dovers call <a href=\"outsiders.html\">outsiders</a>.</p>"
+      ]
+    ],
+    "facts": [],
+    "sources": [
+      [
+        "World and story specification",
+        "https://github.com/kauevestena/datum_stranding/blob/main/specs/world-and-story.md"
+      ]
+    ],
+    "spoiler": true,
+    "related": [
+      "white-dovers",
+      "outsiders",
+      "monsters",
+      "campaign",
+      "canon"
     ]
   }
 }

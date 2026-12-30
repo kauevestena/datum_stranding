@@ -110,7 +110,7 @@
 #                     survey, the truth sites beyond the stream seen at the
 #                     fence's corners, each once, on the HUD and in the
 #                     journal, and the report (OR03 to OR06, OR08); on
-#                     --level medium W61's rattle and A61 (OR07)
+#                     --level medium H61, a bee, and A61 (OR07)
 #   --station BASE    run the mission 7 probe instead (C4.5b), as --orchard:
 #                     the monitor station started from BASE (B71 or B72). On
 #                     Easy its survey, the records on the crest seen at the
@@ -139,8 +139,18 @@
 #                     generic rigged head and a morph-target head, loaded with
 #                     their test addon; each facial group is played, frozen
 #                     and captured. Not part of the game or of CI
+#   --studio DIR      the wiki's portraits instead (W1; needs xvfb): DIR from
+#                     tools/gen_wiki_images.py --studio holds a plain lit room
+#                     and the concept sculpts; every character and creature
+#                     the wiki shows is captured in it (wiki-*.png). With
+#                     --surveyor fem, only the second surveyor. Not part of
+#                     the game or of CI
 #   --sound           with the sound on (S2): what the game plays goes to
-#                     <out>/sound.wav (OpenAL's file writer), no sound card
+#                     <out>/sound.wav (OpenAL's file writer), no sound card.
+#                     Without it a run is silent, but for the creatures of the
+#                     quarry's to the boundary's probes on --level medium
+#                     (C7.3): their voices play to OpenAL's null device, so
+#                     the probe can tell whether each is heard
 #   --kaue DIR        capture Kauê's frame instead (C3.3b; needs xvfb): DIR
 #                     from tools/gen_kaue.py holds his bust and its addon; it
 #                     is captured straight on (kaue-frame.png) and from one
@@ -159,7 +169,7 @@ else
   engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd)
 fi
 shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; kaue=""; mission1=0; m1level=""; campaign=0; cend=0; quarry=""; qmission=quarry-03; watchpost=0; breach=0; divide=0; sound=0
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; kaue=""; studio=""; mission1=0; m1level=""; campaign=0; cend=0; quarry=""; qmission=quarry-03; watchpost=0; breach=0; divide=0; sound=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -187,6 +197,7 @@ while [ $# -gt 0 ]; do
     --breach) breach=1; bbase=$2; shift 2 ;;
     --divide) divide=1; dbase=$2; shift 2 ;;
     --face) face=$(cd "$2" && pwd); shift 2 ;;
+    --studio) studio=$(cd "$2" && pwd); shift 2 ;;
     --kaue) kaue=$(cd "$2" && pwd); shift 2 ;;
     --load) load=$2; shift 2 ;;
     --sound) sound=1; shift ;;
@@ -199,6 +210,11 @@ if [ -n "$face" ]; then
   [ "$display" = xvfb ] && [ -z "$extra" ] && [ -z "$package" ] || { echo "--face needs --display xvfb, a source tree and no --extra-data"; exit 2; }
   [ -f "$face/face_test.omwaddon" ] || { echo "NO face_test.omwaddon IN $face (run tools/gen_face_test.py)"; exit 2; }
   extra=$face
+fi
+if [ -n "$studio" ]; then
+  [ "$display" = xvfb ] && [ -z "$extra" ] && [ -z "$package" ] || { echo "--studio needs --display xvfb, a source tree and no --extra-data"; exit 2; }
+  [ -f "$studio/studio.omwaddon" ] || { echo "NO studio.omwaddon IN $studio (run tools/gen_wiki_images.py --studio)"; exit 2; }
+  extra=$studio
 fi
 if [ -n "$kaue" ]; then
   # Kauê's bust, its textures and addon are the run's extra data.
@@ -352,6 +368,15 @@ if [ -n "$face" ]; then
   sed -i 's/^content=probe.omwscripts$/content=face.omwscripts/' "$out/config/openmw/openmw.cfg"
   sed -i 's/^content=datum.omwaddon$/content=datum.omwaddon\ncontent=face_test.omwaddon/' "$out/config/openmw/openmw.cfg"
 fi
+if [ -n "$studio" ]; then
+  case "${surveyor:-masc}" in masc|fem) ;; *) usage ;; esac
+  sed -i 's/^content=probe.omwscripts$/content=studio.omwscripts/' "$out/config/openmw/openmw.cfg"
+  sed -i 's/^content=datum.omwaddon$/content=datum.omwaddon\ncontent=studio.omwaddon/' "$out/config/openmw/openmw.cfg"
+  mkdir -p "$out/stage/scripts/datum"
+  echo "return '${surveyor:-masc}'" > "$out/stage/scripts/probe_surveyor.lua"
+  # As in a close-up all through: no HUD in the pictures.
+  echo "return { interfaceName = 'DatumCloseUp', interface = { version = 1, active = function() return true end } }" > "$out/stage/scripts/datum/closeup.lua"
+fi
 if [ -n "$kaue" ]; then
   sed -i 's/^content=probe.omwscripts$/content=kaue.omwscripts/' "$out/config/openmw/openmw.cfg"
   sed -i 's/^content=datum.omwaddon$/content=datum.omwaddon\ncontent=kaue.omwaddon/' "$out/config/openmw/openmw.cfg"
@@ -397,6 +422,8 @@ fi
 if [ "$sound" = 1 ]; then
   export nosound= ALSOFT_DRIVERS=wave ALSOFT_CONF="$out/alsoft.conf"
   printf '[wave]\nfile = %s\n' "$out/sound.wav" > "$ALSOFT_CONF"
+elif [ -n "$quarry" ] && [ "${m1level:-easy}" = medium ]; then
+  export nosound= ALSOFT_DRIVERS=null
 fi
 run_engine() {
   XDG_CONFIG_HOME="$out/config" XDG_DATA_HOME="$out/data" LIBGL_ALWAYS_SOFTWARE=1 \
@@ -591,6 +618,13 @@ if [ -n "$face" ]; then
   done
   [ "$status" = 0 ] && echo "FACE PROBE DONE: compare $out/face-*.png"
   exit $status
+fi
+
+if [ -n "$studio" ]; then
+  # The pictures are judged by eye; tools/gen_wiki_images.py --pick crops them.
+  grep -q 'DATUM_STUDIO done ok=true' "$log" || { echo "STUDIO DID NOT FINISH"; exit 1; }
+  echo "STUDIO DONE: $(ls "$out"/wiki-*.png | wc -l) pictures in $out"
+  exit 0
 fi
 
 if [ -n "$kaue" ]; then

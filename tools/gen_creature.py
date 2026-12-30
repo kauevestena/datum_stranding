@@ -3,8 +3,9 @@
 The only creature in Relay Valley (world and story, creatures): a man-sized
 worker ant walking upright, about 2 m tall, with a cracked exoskeleton, a
 heavy gaster, hooked mandibles, elbowed antennae, a forward-reaching main
-pair of arms and a smaller second pair that twitches. One model and one
-animation set serve every difficulty level.
+pair of arms and a smaller second pair that twitches. One animation set
+serves every difficulty level and each of its three looks
+(specs/bestiary.md#how-they-look), whose bodies tools/gen_bugs.py sculpts.
 
 The skeleton is humanoid in layout (pelvis, spine, neck, head, two arms, two
 legs) with the extra limbs, mandibles, antennae and gaster as secondary bones.
@@ -17,62 +18,20 @@ creature by its animation alone, and one without that group cannot step back.
 
 Called by tools/gen_valley.py, like the props and the vegetation.
 """
+import functools
 import json
 import os
 
 import meshkit as mk
 import rigkit
-from procnoise import fbm, hash01, smoothstep, value_noise
+from procnoise import hash01
 
 SEED = 4409
 MODEL_ID = "ds_mutant_ant"
-MATERIALS = ["chitin", "membrane", "eye"]
-PREVIEW_COLOURS = {"chitin": (70, 52, 44), "membrane": (150, 132, 96), "eye": (24, 22, 26)}
-
-
-def tex_path(mat):
-    return f"textures/datum/creature_{mat}.png"
-
-
-def model_path():
-    return f"datum/{MODEL_ID}.dae"
-
-
-# ---------------------------------------------------------------- textures
-
-def material_rgb(mat, u, v):
-    s = SEED + 131 * (MATERIALS.index(mat) + 1)
-    base = fbm(u * 6.0, v * 6.0, s, 5, period=6) * 0.5 + 0.5
-    fine = value_noise(u * 64.0, v * 64.0, s + 5, 64)
-    if mat == "chitin":
-        # Dark, reddish plates broken by a pale network of cracks.
-        crack = smoothstep(0.955, 0.99, 1.0 - abs(fbm(u * 4.0, v * 4.0, s + 7, 4, period=4)))
-        fine_crack = smoothstep(0.97, 0.995, 1.0 - abs(fbm(u * 10.0, v * 10.0, s + 13, 3, period=10)))
-        sheen = smoothstep(0.6, 0.85, base) * 0.05
-        g = 0.07 + 0.06 * base + 0.025 * fine + sheen
-        c = max(crack, 0.5 * fine_crack)
-        return (g * 1.3 * (1 - c) + 0.30 * c, g * 0.95 * (1 - c) + 0.25 * c, g * 0.85 * (1 - c) + 0.16 * c)
-    if mat == "membrane":
-        vein = smoothstep(0.88, 0.98, 1.0 - abs(fbm(u * 8.0, v * 3.0, s + 3, 3, period=8)))
-        g = 0.40 + 0.14 * base + 0.06 * fine - 0.22 * vein
-        return g * 1.04, g * 0.94, g * 0.66
-    # eye: near-black with a faint, mottled sheen
-    g = 0.04 + 0.05 * smoothstep(0.55, 0.9, base) + 0.02 * fine
-    return g, g, g * 1.15
-
-
-def textures(png, size=128):
-    out = {}
-    for mat in MATERIALS:
-        rows = []
-        for py in range(size):
-            row = bytearray()
-            for px in range(size):
-                r, g, b = material_rgb(mat, px / size, py / size)
-                row += bytes(max(0, min(255, int(c * 255))) for c in (r, g, b))
-            rows.append(row)
-        out[tex_path(mat)] = png(size, size, rows)
-    return out
+KIND = "ant"                                   # tools/bugs/ant.json
+SCALES = (1.0, 1.05, 0.94)                     # the size of each look
+PREVIEW_COLOURS = {"shell": (82, 44, 30), "head": (90, 46, 30), "horn": (52, 32, 24), "dark": (44, 30, 24),
+                   "soft": (142, 118, 94), "eye": (24, 22, 26)}
 
 
 # ---------------------------------------------------------------- skeleton (metres, facing +Y, feet at 0)
@@ -176,98 +135,43 @@ def ellipsoid(m, mat, c, radii, tilt=0.0, sub=2, rough=0.0, seed=0):
         _tri(m, mat, pts[a], pts[b], pts[d])
 
 
-def parts():
-    """[(bone, Mesh)] in the bind pose."""
+# ---------------------------------------------------------------- the bodies (tools/gen_bugs.py)
+
+KEPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bugs")
+LOOKS = ("", "_b", "_c")                       # what each look adds to the model's name
+_KEPT = {}
+
+
+def kept(kind):
+    if kind not in _KEPT:
+        with open(os.path.join(KEPT, kind + ".json"), encoding="utf-8") as f:
+            _KEPT[kind] = json.load(f)
+    return _KEPT[kind]
+
+
+def worn(kind, look):
+    """[(bone, Mesh)] in the bind pose: the pieces of a sculpted body that one
+    of its looks has."""
     out = []
-
-    def part(bone):
+    for piece in kept(kind)["pieces"]:
+        if look not in piece["looks"]:
+            continue
         m = mk.Mesh()
-        out.append((bone, m))
-        return m
-
-    m = part("Pelvis")
-    ellipsoid(m, "chitin", (0.0, -0.08, 1.00), (0.08, 0.08, 0.08), rough=0.15, seed=1)   # petiole node
-    ellipsoid(m, "chitin", (0.0, 0.0, 1.02), (0.11, 0.09, 0.08), sub=1, rough=0.2, seed=2)
-    for _, x in _sides():
-        ellipsoid(m, "membrane", (0.13 * x, 0.0, 0.98), (0.075, 0.075, 0.075), sub=1, seed=3)
-
-    m = part("Gaster")
-    ellipsoid(m, "chitin", (0.0, -0.44, 0.86), (0.27, 0.40, 0.31), tilt=-22.0, sub=3, rough=0.10, seed=4)
-    ellipsoid(m, "membrane", (0.0, -0.44, 0.86), (0.257, 0.38, 0.295), tilt=-22.0, sub=2, seed=5)  # seams
-    cone(m, "chitin", (0.0, -0.80, 0.70), (0.0, -0.93, 0.58), 0.05)
-
-    m = part("Spine")
-    ellipsoid(m, "chitin", (0.0, 0.05, 1.34), (0.19, 0.17, 0.29), tilt=10.0, sub=2, rough=0.12, seed=6)
-    ellipsoid(m, "chitin", (0.0, 0.03, 1.52), (0.22, 0.19, 0.12), sub=2, rough=0.12, seed=7)       # pronotum
-    ellipsoid(m, "membrane", (0.0, 0.05, 1.34), (0.181, 0.162, 0.276), tilt=10.0, sub=2, seed=8)
-    for _, x in _sides():
-        cone(m, "chitin", (0.06 * x, -0.08, 1.50), (0.11 * x, -0.24, 1.66), 0.035)     # dorsal spines
-        cone(m, "chitin", (0.05 * x, -0.10, 1.30), (0.08 * x, -0.24, 1.36), 0.03)
-        ellipsoid(m, "membrane", (0.20 * x, 0.10, 1.48), (0.065, 0.065, 0.065), sub=1, seed=9)
-        ellipsoid(m, "membrane", (0.17 * x, 0.08, 1.26), (0.05, 0.05, 0.05), sub=1, seed=10)
-
-    m = part("Neck")
-    segment(m, "membrane", (0.0, 0.08, 1.56), (0.0, 0.14, 1.70), 0.065, 0.055, sides=7)
-
-    m = part("Head")
-    for _, x in _sides():
-        ellipsoid(m, "chitin", (0.07 * x, 0.19, 1.81), (0.12, 0.15, 0.14), sub=2, rough=0.10, seed=11)
-        ellipsoid(m, "eye", (0.15 * x, 0.27, 1.83), (0.035, 0.05, 0.045), sub=1, seed=12)
-    ellipsoid(m, "chitin", (0.0, 0.24, 1.77), (0.13, 0.15, 0.12), sub=2, rough=0.08, seed=13)
-    ellipsoid(m, "chitin", (0.0, 0.36, 1.73), (0.08, 0.045, 0.05), sub=1, seed=14)          # clypeus
-    ellipsoid(m, "membrane", (0.0, 0.35, 1.69), (0.06, 0.04, 0.035), sub=1, seed=15)         # mouthparts
-
-    for s, x in _sides():
-        m = part(f"Mandible_{s}")
-        pts = [(0.07 * x, 0.35, 1.71), (0.12 * x, 0.45, 1.68), (0.09 * x, 0.53, 1.665), (0.02 * x, 0.57, 1.66)]
-        chain(m, "chitin", pts, [0.032, 0.026, 0.018, 0.006], sides=6)
-        for k, t in enumerate((0.5, 0.8)):
-            p = tuple(pts[1][i] + t * (pts[2][i] - pts[1][i]) for i in range(3))
-            cone(m, "chitin", p, (p[0] - 0.035 * x, p[1] + 0.005, p[2] - 0.005), 0.012, sides=4)
-
-        m = part(f"Antenna1_{s}")
-        segment(m, "chitin", (0.06 * x, 0.33, 1.86), (0.20 * x, 0.40, 2.02), 0.016, 0.013, sides=6)
-        m = part(f"Antenna2_{s}")
-        chain(m, "chitin", [(0.20 * x, 0.40, 2.02), (0.24 * x, 0.52, 2.01), (0.27 * x, 0.63, 1.97)],
-              [0.013, 0.011, 0.01], sides=5)
-        ellipsoid(m, "chitin", (0.275 * x, 0.65, 1.965), (0.018, 0.03, 0.018), sub=1, seed=16)
-
-        m = part(f"UpperArm_{s}")
-        segment(m, "chitin", (0.20 * x, 0.10, 1.48), (0.30 * x, 0.12, 1.16), 0.06, 0.048)
-        cone(m, "chitin", (0.27 * x, 0.08, 1.30), (0.33 * x, 0.02, 1.36), 0.02, sides=4)
-        m = part(f"Forearm_{s}")
-        ellipsoid(m, "membrane", (0.30 * x, 0.12, 1.16), (0.05, 0.05, 0.05), sub=1, seed=17)
-        segment(m, "chitin", (0.30 * x, 0.12, 1.16), (0.30 * x, 0.36, 1.08), 0.046, 0.034)
-        for k in range(3):
-            t = 0.3 + 0.22 * k
-            p = (0.30 * x, 0.12 + 0.24 * t, 1.16 - 0.08 * t)
-            cone(m, "chitin", (p[0], p[1], p[2] - 0.025), (p[0] + 0.01 * x, p[1] - 0.03, p[2] - 0.085), 0.012, 4)
-        m = part(f"Claw_{s}")
-        for dx, dz, curl in ((0.0, 0.0, 0.0), (-0.035, -0.03, 0.02)):
-            chain(m, "chitin", [(0.30 * x + dx * x, 0.36, 1.08 + dz), (0.30 * x + dx * x, 0.47, 1.06 + dz),
-                                (0.29 * x + dx * x, 0.54, 1.00 + dz - curl)], [0.03, 0.018, 0.004], sides=5)
-
-        m = part(f"ExtraArm_{s}")
-        segment(m, "chitin", (0.17 * x, 0.08, 1.26), (0.33 * x, 0.16, 1.20), 0.036, 0.028, sides=6)
-        m = part(f"ExtraFore_{s}")
-        chain(m, "chitin", [(0.33 * x, 0.16, 1.20), (0.29 * x, 0.25, 1.27), (0.23 * x, 0.31, 1.31)],
-              [0.028, 0.018, 0.005], sides=6)
-
-        m = part(f"Thigh_{s}")
-        segment(m, "chitin", (0.13 * x, 0.0, 0.98), (0.16 * x, 0.10, 0.55), 0.072, 0.055)
-        m = part(f"Shin_{s}")
-        ellipsoid(m, "membrane", (0.16 * x, 0.10, 0.55), (0.055, 0.055, 0.055), sub=1, seed=18)
-        segment(m, "chitin", (0.16 * x, 0.10, 0.55), (0.16 * x, -0.04, 0.10), 0.052, 0.034)
-        for k in range(2):
-            p = (0.16 * x, 0.06 - 0.06 * k, 0.42 - 0.13 * k)
-            cone(m, "chitin", (p[0], p[1] - 0.03, p[2]), (p[0], p[1] - 0.10, p[2] + 0.03), 0.014, 4)
-        m = part(f"Foot_{s}")
-        chain(m, "chitin", [(0.16 * x, -0.04, 0.10), (0.16 * x, 0.06, 0.035), (0.17 * x, 0.17, 0.012)],
-              [0.034, 0.026, 0.018], sides=6)
-        for dx in (-0.03, 0.03):
-            cone(m, "chitin", (0.17 * x, 0.17, 0.012), (0.17 * x + dx, 0.25, 0.004), 0.014, 4)
-        cone(m, "chitin", (0.16 * x, -0.06, 0.08), (0.16 * x, -0.14, 0.006), 0.016, 4)    # heel spur
+        points = [(tuple(v * 1e-5 for v in p[:3]), tuple(v * 1e-3 for v in p[3:6]), (p[6] * 1e-4, p[7] * 1e-4)) for p in piece["points"]]
+        m.groups[piece["material"]] = [tuple(tuple(points[i][k] for i in f) for k in range(3)) for f in piece["faces"]]
+        out.append((piece["bone"], m))
     return out
+
+
+def wears(kind, look):
+    """{material: texture path} of one look of a kind."""
+    data = kept(kind)
+    mats = sorted({p["material"] for p in data["pieces"]})
+    return {m: f"textures/datum/bug_{kind}_{data['looks'][m][look] if m in data['looks'] else m}.png" for m in mats}
+
+
+def parts(look=0):
+    return worn(KIND, look)
 
 
 # ---------------------------------------------------------------- animation
@@ -302,6 +206,30 @@ def _set(pose, bone, dx=0.0, dy=0.0, dz=0.0, pitch=0.0, roll=0.0, yaw=0.0):
     pose[bone] = (dx, dy, dz, pitch, roll, yaw)
 
 
+HANGING = tuple(f"{b}_{s}" for b in ("UpperArm", "ExtraArm") for s in "LR")
+
+
+def upright(pose_at, hanging=HANGING):
+    """The poses are written with a positive pitch leaning the back, neck and
+    head forward, but the rig's positive pitch swings a hanging limb forward,
+    which tips the bones that point up backward: turned over here, for every
+    pose it wraps. The arms hang from the back and keep the way they point."""
+    @functools.wraps(pose_at)
+    def turned(*args, **kw):
+        pose = dict(pose_at(*args, **kw))
+        lean = pose.get("Spine", (0.0,) * 6)[3]
+        for bone in ("Spine", "Neck", "Head"):
+            if bone in pose:
+                e = pose[bone]
+                pose[bone] = (e[0], e[1], e[2], -e[3], e[4], e[5])
+        for bone in hanging:
+            e = pose.get(bone, (0.0,) * 6)
+            pose[bone] = (e[0], e[1], e[2], e[3] + 2.0 * lean, e[4], e[5])
+        return pose
+    return turned
+
+
+@upright
 def idle(t):
     T = 2.4
     p = t / T
@@ -329,6 +257,7 @@ def idle(t):
     return pose
 
 
+@upright
 def gait(t, period, speed, stride, knee, lean, arm_lift, arm_swing, bob, jaw):
     p = t / period
     pose = {}
@@ -366,9 +295,12 @@ def kind(name):
 
 
 def gait_speeds(fx, species="mutant-ant"):
-    """Root-motion speeds in m/s: the patrol speed, and the kind's mean pursuit speed."""
-    pursue = [level["pursueMps"] for level in kind(species).values()]
-    return fx["encounter"]["creatureCommon"]["patrolMps"], sum(pursue) / len(pursue)
+    """Root-motion speeds in m/s: the patrol speed, its own or every kind's, and
+    the kind's mean pursuit speed."""
+    levels = kind(species)
+    pursue = [level["pursueMps"] for level in levels.values()]
+    own = levels[fx["encounter"]["defaultDifficulty"]].get("patrolMps")
+    return own or fx["encounter"]["creatureCommon"]["patrolMps"], sum(pursue) / len(pursue)
 
 
 def walk(t, mps=2.0):
@@ -394,6 +326,7 @@ def backwards(walk, seconds):
 ATTACK_HIT = 0.55
 
 
+@upright
 def attack(t):
     pose = {}
     _set(pose, "Pelvis", dy=track(t, [(0, 0), (0.35, -0.08), (0.55, 0.18), (1.1, 0)]))
@@ -416,6 +349,7 @@ def attack(t):
     return pose
 
 
+@upright
 def hit(t):
     pose = {}
     k = [(0, 0), (0.12, 1), (0.6, 0)]
@@ -435,6 +369,7 @@ def hit(t):
     return pose
 
 
+@upright
 def death(t):
     """Stagger, then collapse face down; the legs curl like a dead insect's."""
     pose = {}
@@ -443,8 +378,8 @@ def death(t):
     stagger = track(t, [(0, 0), (0.25, 1), (0.5, 0)])
     _set(pose, "Pelvis", dy=0.35 * fall, dz=-0.70 * fall, pitch=-80.0 * fall, roll=6.0 * stagger)
     _set(pose, "Gaster", pitch=72.0 * fall)
-    _set(pose, "Spine", pitch=8.0 - 22.0 * stagger - 10.0 * fall)
-    _set(pose, "Head", pitch=-6.0 + 25.0 * stagger + 30.0 * fall, yaw=40.0 * fall, roll=25.0 * fall)
+    _set(pose, "Spine", pitch=8.0 - 22.0 * stagger - 6.0 * fall)
+    _set(pose, "Head", pitch=-6.0 + 25.0 * stagger - 18.0 * fall, yaw=40.0 * fall, roll=25.0 * fall)
     for s, x in _sides():
         _set(pose, f"UpperArm_{s}", pitch=12.0 + 60.0 * stagger - 20.0 * fall, roll=-x * 70.0 * fall)
         _set(pose, f"Forearm_{s}", pitch=-20.0 * fall)
@@ -474,12 +409,48 @@ def clips(fx):
 COLLISION_BOX = ((-0.30, -0.30, 0.0), (0.30, 0.30, 1.95))
 
 
+def dressed(kind, look, sk, cs, units_per_metre, model_id, tool, box=COLLISION_BOX):
+    """One look's model and its text keys, by file."""
+    rid = model_id + LOOKS[look]
+    dae = rigkit.collada(sk, worn(kind, look), cs, wears(kind, look), units_per_metre, rid, box, tool, shared=True)
+    return {f"meshes/datum/{rid}.dae": dae, f"meshes/datum/{rid}.txt": rigkit.text_keys(cs)}
+
+
 def meshes(units_per_metre, fx):
-    mats = {m: tex_path(m) for m in MATERIALS}
-    dae = rigkit.collada(skeleton(), parts(), clips(fx), mats, units_per_metre, MODEL_ID, COLLISION_BOX,
-                         "tools/gen_creature.py")
-    return {f"meshes/{model_path()}": dae,
-            f"meshes/datum/{MODEL_ID}.txt": rigkit.text_keys(clips(fx))}
+    files = {}
+    for look in range(len(LOOKS)):
+        files.update(dressed(KIND, look, skeleton(), clips(fx), units_per_metre, MODEL_ID, "tools/gen_creature.py"))
+    return files
+
+
+_REACH = {}
+# What may pass through the ground: feelers, jaws, wings and wing cases.
+LIGHT = ("Antenna", "Mandible", "Wing", "Case", "pinky", "clavicle")
+
+
+def reach(kind, light=LIGHT):
+    """The outermost points of each piece of a kind's body, by bone."""
+    if (kind, light) not in _REACH:
+        ways = [(x, y, z) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1) if x or y or z]
+        out = {}
+        for piece in kept(kind)["pieces"]:
+            if any(part in piece["bone"] for part in light):
+                continue
+            pts = [tuple(v * 1e-5 for v in p[:3]) for p in piece["points"]]
+            out.setdefault(piece["bone"], set()).update(max(pts, key=lambda p: p[0] * w[0] + p[1] * w[1] + p[2] * w[2]) for w in ways)
+        _REACH[(kind, light)] = {b: sorted(p) for b, p in out.items()}
+    return _REACH[(kind, light)]
+
+
+def grounded(kind, sk, pose, root, lift_only=False, light=LIGHT):
+    """The pose with `root` raised or lowered until its lowest point stands on
+    the ground. lift_only: only if it would be under it."""
+    skin = sk.skin_matrices(pose)
+    low = min(rigkit.apply(skin[b], p)[2] for b, pts in reach(kind, light).items() for p in pts)
+    if low < 0.0 or not lift_only:
+        dx, dy, dz, pitch, roll, yaw = pose.get(root, (0.0,) * 6)
+        pose[root] = (dx, dy, dz - low, pitch, roll, yaw)
+    return pose
 
 
 # The template's creature walk settings (fMinWalkSpeedCreature, fMaxWalkSpeedCreature),
@@ -487,18 +458,18 @@ def meshes(units_per_metre, fx):
 CREATURE_WALK_UNITS = (5.0, 300.0)
 
 
-def record(fx, units_per_metre, esm3, species="mutant-ant", model_id=None, model=None):
-    """The CREA record. Base stats are the default difficulty's; the encounter
-    scripts (M0b) change health, damage and speed per level at runtime. The record
-    is not hostile and has no engine name: player-facing names come from l10n."""
+def records(fx, units_per_metre, esm3, species="mutant-ant", model_id=MODEL_ID, scales=SCALES):
+    """The CREA records, one for each look. Base stats are the default difficulty's; the
+    encounter scripts (M0b) change health, damage and speed per level at runtime. The
+    creature is not hostile and has no engine name: player-facing names come from l10n."""
     e = fx["encounter"]
     level = kind(species)[e["defaultDifficulty"]]
     lo, hi = CREATURE_WALK_UNITS
-    speed = int((e["creatureCommon"]["patrolMps"] * units_per_metre - lo) / (hi - lo) * 100.0 + 0.5)
+    speed = int((gait_speeds(fx, species)[0] * units_per_metre - lo) / (hi - lo) * 100.0 + 0.5)
     attrs = (60, 10, 30, 50, speed, 60, 10, 30)
     dmg = int(level["hitDamage"])
-    return esm3.crea(model_id or MODEL_ID, model or model_path(), attributes=attrs, health=int(level["creatureHealth"]),
-                     fatigue=200, combat=50, attack=(dmg, dmg))
+    return [esm3.crea(model_id + end, f"datum/{model_id}{end}.dae", attributes=attrs, health=int(level["creatureHealth"]),
+                      fatigue=200, combat=50, attack=(dmg, dmg), scale=scale) for end, scale in zip(LOOKS, scales)]
 
 
 def preview_sheet(png, path_rows=None):
@@ -514,19 +485,27 @@ def preview_sheet(png, path_rows=None):
 REQUIRED_GROUPS = ("idle", "walkforward", "walkback", "runforward", "attack1", "hit1", "death1")
 
 
+def bones_there(kind, sk):
+    """Every piece of a sculpted body hangs on a bone the skeleton has."""
+    return [f"no bone {b} for the body" for b in sorted({p["bone"] for p in kept(kind)["pieces"]} - set(sk.head))]
+
+
 def verify(fx):
+    return contract(skeleton(), clips(fx), gait_speeds(fx))
+
+
+def contract(sk, cs, speeds):
     """The animation contract: the engine's root bone, every group the encounter
-    needs, an attack hit inside its group, and root motion at the fixture's speeds."""
+    needs, an attack hit inside its group, and root motion at the kind's speeds."""
     problems = []
-    sk = skeleton()
     if sk.bones[0][0] != "Bip01":
         problems.append("root bone is not Bip01")
-    cs = {c.name: c for c in clips(fx)}
+    cs = {c.name: c for c in cs}
     problems += [f"missing group {g}" for g in REQUIRED_GROUPS if g not in cs]
     hit_t = cs["attack1"].events.get("hit") if "attack1" in cs else None
     if hit_t is None or not 0.0 < hit_t < cs["attack1"].duration:
         problems.append("attack1 has no hit key inside it")
-    for name, mps in zip(("walkforward", "runforward", "walkback"), gait_speeds(fx) + (-BACK_MPS,)):
+    for name, mps in zip(("walkforward", "runforward", "walkback"), tuple(speeds) + (-BACK_MPS,)):
         c = cs.get(name)
         if c:
             moved = c.pose(c.duration)["Bip01"][1] - c.pose(0.0)["Bip01"][1]

@@ -124,6 +124,8 @@ local function teleport(e)
 end
 
 local function report(e)
+  -- The watch over the patrols begins: their walks are counted from here.
+  if e.label == 'watch' then track.heights, track.apart = {}, {} end
   local def = I.DatumMission.definition()
   local state = I.DatumMission.state()
   local station = I.DatumMission.station()

@@ -46,6 +46,7 @@ local SHADOW = util.color.rgb(0, 0, 0)
 local DIM = util.color.rgb(0, 0, 0)   -- drawn at DIM_ALPHA: an Image ignores its color's alpha
 local DIM_ALPHA = 0.5
 local STATE_COLOR = { PROTECTED = util.color.rgb(0.62, 0.86, 0.55), EXPOSED = util.color.rgb(0.95, 0.72, 0.38) }
+local SMELL_COLOR = util.color.rgb(0.72, 0.84, 0.36)
 local HEALTH_COLOR = util.color.rgb(0.80, 0.24, 0.20)
 local BAR_COLOR = util.color.rgb(0.86, 0.86, 0.80)
 local MUTED = util.color.rgb(0.78, 0.80, 0.76)
@@ -126,6 +127,9 @@ local root = ui.create {
     text { name = 'state', position = util.vector2(56, 18) },
     bar('health', { position = util.vector2(16, 56), size = util.vector2(BAR_W, BAR_H) }, HEALTH_COLOR, BAR_W),
     text { name = 'healthText', position = util.vector2(24 + BAR_W, 49) },
+    -- Under it, only while a fly's smell reaches the Surveyor (C7.3).
+    image('smell', { name = 'smellIcon', position = util.vector2(16, 78), size = util.vector2(28, 28), color = SMELL_COLOR, visible = false }),
+    text { name = 'smell', position = util.vector2(52, 80), textColor = SMELL_COLOR, visible = false },
     -- Top right: the pending point IDs.
     text { name = 'pending', relativePosition = util.vector2(1, 0), anchor = util.vector2(1, 0),
       position = util.vector2(-16, 18) },
@@ -179,6 +183,7 @@ end
 
 local message = { key = nil, args = nil, left = 0 }
 local progress = nil
+local smelling = false      -- inside a fly's smell (scripts/datum/player.lua)
 local dark = false          -- the refuge gives no protection now (domain/attack.lua)
 local panel = { rtk = nil, pendingKey = nil, pendingArgs = nil }
 local hunch = { shown = nil, radius = 1, cues = 0 }   -- the lit trap the mission shows (DatumHudHunch)
@@ -298,6 +303,7 @@ local function view()
     pendingKey = panel.pendingKey, pending = panel.pendingKey and L(panel.pendingKey, panel.pendingArgs) or '',
     weapon = L(weaponKey, weaponArgs), weaponKey = weaponKey, rounds = L(roundsKey, roundsArgs),
     blocked = blocked and L(blocked.key, blocked.args or {}) or nil,
+    smell = smelling and L('hud.state.SMELL') or '',
   }
   local hv = hunchView()
   if hv then
@@ -339,6 +345,12 @@ local function draw()
     local f = v.healthBase > 0 and math.max(0, math.min(1, v.health / v.healthBase)) or 0
     find(l, 'health', 'fill').props.size = util.vector2(math.floor(BAR_W * f + 0.5), BAR_H)
     find(l, 'healthText').props.text = ('%d / %d'):format(shownHealth, v.healthBase)
+    dirty = true
+  end
+  if v.smell ~= last.smell then
+    find(l, 'smell').props.text = v.smell
+    find(l, 'smell').props.visible = v.smell ~= ''
+    find(l, 'smellIcon').props.visible = v.smell ~= ''
     dirty = true
   end
   if v.blocked ~= last.blocked then
@@ -468,6 +480,7 @@ return {
     DatumHudMessage = function(e) show(e.key, e.args or {}) end,
     -- The refuge's lamps are out (mission 9's attack), or back.
     DatumDark = function(e) dark = e.dark == true end,
+    DatumSmelling = function(e) smelling = e.on == true end,
     DatumBlocked = function(e) blocked = { key = e.key, args = e.args } end,
     DatumHudHunch = function(e)
       hunch.shown, hunch.radius = e.shown, e.radius or hunch.radius

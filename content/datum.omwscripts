@@ -25,6 +25,7 @@ PLAYER: scripts/datum/fade.lua
 PLAYER: scripts/datum/titlecard.lua
 PLAYER: scripts/datum/settings.lua
 PLAYER: scripts/datum/interference.lua
+PLAYER: scripts/datum/smell.lua
 CUSTOM: scripts/datum/creature.lua
 CUSTOM: scripts/datum/kaue.lua
 CUSTOM: scripts/datum/person.lua

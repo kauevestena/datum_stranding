@@ -112,8 +112,8 @@ describe("the basement and the new game (C1.5)", function()
       seen[a.id] = a.enu
       n = n + 1
     end
-    -- tools/gen_quarry.py anchors() lists the same 47.
-    assert.are.equal(47, n)
+    -- tools/gen_quarry.py anchors() lists the same 50.
+    assert.are.equal(50, n)
     assert.are.same({ 95, 105, 20 }, seen.B32)
     assert.are.same({ 95, 105, 20 }, seen["rampM.4"])
     for _, id in ipairs({ "B31", "Q01", "Q04", "K31", "K33", "T35", "R1.1", "F1.1", "retreat2", "pathM.1" }) do
@@ -123,7 +123,7 @@ describe("the basement and the new game (C1.5)", function()
     local C = require("scripts.datum.current")
     local count = 0
     for _ in ipairs(V.anchors(C.load("quarry-03", "B32"))) do count = count + 1 end
-    assert.are.equal(47, count)
+    assert.are.equal(50, count)
     assert.are.equal(4, #V.views(quarry))
   end)
 
@@ -142,8 +142,8 @@ describe("the basement and the new game (C1.5)", function()
       n = n + 1
       assert.is_true(V.toEngine(a.enu, flats)[3] > 0, a.id .. " above the water")
     end
-    -- tools/gen_flats.py anchors() lists the same 52.
-    assert.are.equal(52, n)
+    -- tools/gen_flats.py anchors() lists the same 66.
+    assert.are.equal(66, n)
     assert.are.same({ 150, 128, 0.5 }, seen.B43)
     assert.are.same({ 150, 128, 0.5 }, seen["causewayM.5"])
     for _, id in ipairs({ "B41", "B42", "M01", "M04", "K41", "K43", "BR41", "BR42", "T48", "W1.1", "A2.3",
@@ -153,7 +153,7 @@ describe("the basement and the new game (C1.5)", function()
     local C = require("scripts.datum.current")
     local count = 0
     for _ in ipairs(V.anchors(C.load("flats-04", "B43"))) do count = count + 1 end
-    assert.are.equal(52, count)
+    assert.are.equal(66, count)
     assert.are.equal(4, #V.views(flats))
   end)
 
@@ -169,8 +169,8 @@ describe("the basement and the new game (C1.5)", function()
       n = n + 1
       assert.is_true(V.toEngine(a.enu, wp)[3] > 0, a.id .. " above the water")
     end
-    -- tools/gen_watchpost.py anchors() lists the same 49 (C5.11b: the planted spoofer; C7.1c: a fourth retreat place).
-    assert.are.equal(49, n)
+    -- tools/gen_watchpost.py anchors() lists the same 53 (C5.11b: the planted spoofer; C7.1c: a fourth retreat place).
+    assert.are.equal(53, n)
     for _, id in ipairs({ "B51", "S51", "W01", "W05", "D1", "D5", "hut", "terminal", "T58", "A51.1", "W52.3",
                           "spawnNode4", "retreat4", "pathM.3" }) do
       assert.is_not_nil(seen[id], id)
@@ -191,9 +191,9 @@ describe("the basement and the new game (C1.5)", function()
       n = n + 1
       assert.is_true(V.toEngine(a.enu, or6)[3] > 0, a.id .. " above the water")
     end
-    -- tools/gen_orchard.py anchors() lists the same 53.
-    assert.are.equal(53, n)
-    for _, id in ipairs({ "B61", "B62", "G01", "G05", "K61", "K62", "S61", "S63", "T68", "A61.1", "W62.3",
+    -- tools/gen_orchard.py anchors() lists the same 74.
+    assert.are.equal(74, n)
+    for _, id in ipairs({ "B61", "B62", "G01", "G05", "K61", "K62", "S61", "S63", "T68", "A61.1", "H64.3",
                           "spawnNode4", "retreat3", "pathM.3", "laneM.7" }) do
       assert.is_not_nil(seen[id], id)
     end
@@ -233,8 +233,8 @@ describe("the basement and the new game (C1.5)", function()
       n = n + 1
       assert.is_true(V.toEngine(a.enu, bd8)[3] > 0, a.id .. " above the water")
     end
-    -- tools/gen_boundary.py anchors() lists the same 53.
-    assert.are.equal(53, n)
+    -- tools/gen_boundary.py anchors() lists the same 56.
+    assert.are.equal(56, n)
     for _, id in ipairs({ "B81", "B82", "J01", "J05", "J06", "J07", "K81", "K82", "S81", "S83", "T88", "A81.1", "W82.3",
                           "spawnNode4", "retreat3", "pathM.3", "laneM.5" }) do
       assert.is_not_nil(seen[id], id)

@@ -373,6 +373,7 @@
           ]
         ]
       },
+      {"id": "C31", "minDifficulty": "medium", "species": "cricket", "nodesM": [[-8, 72, 8.2], [22, 92, 10.7], [8, 60, 7.3]]},
       {
         "id": "F2",
         "minDifficulty": "hard",
@@ -550,15 +551,15 @@
         "teachingPrompts": true
       },
       "medium": {
-        "creatures": 5,
+        "creatures": 6,
         "traps": 0
       },
       "hard": {
-        "creatures": 8,
+        "creatures": 9,
         "traps": 0
       },
       "survival": {
-        "creatures": 8,
+        "creatures": 9,
         "traps": 4
       }
     },

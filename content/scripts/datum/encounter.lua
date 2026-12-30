@@ -32,9 +32,17 @@ local C = require('domain.creature')
 local Current = require('scripts.datum.current')
 local def = Current.default()
 
--- C2.4: each patrol's creature is of its species (P.species).
-local RECORDS = { ['mutant-ant'] = 'ds_mutant_ant', ['winged-mutant'] = 'ds_winged_mutant' }
-local function record(id) return RECORDS[P.species(def, id)] or RECORDS['mutant-ant'] end
+-- C2.4: each creature is of its species (P.species); C7.2: and has one of its
+-- kind's three looks (P.look), which changes nothing else. C7.3: the cricket
+-- and the fly, which come alone, have one.
+local RECORDS = { ['mutant-ant'] = 'ds_mutant_ant', ['winged-mutant'] = 'ds_winged_mutant', ladybug = 'ds_ladybug',
+                  bee = 'ds_bee', cricket = 'ds_cricket', fly = 'ds_fly' }
+local ONE_LOOK = { cricket = true, fly = true }
+local LOOKS = { '', '_b', '_c' }
+local function record(id, species)
+  local kind = species or P.species(def, id)
+  return (RECORDS[kind] or RECORDS['mutant-ant']) .. (ONE_LOOK[kind] and '' or LOOKS[P.look(def, id)])
+end
 local SCRIPT = 'scripts/datum/creature.lua'
 
 local level = def.encounter.defaultDifficulty
@@ -251,7 +259,7 @@ end
 -- { species, at, towards }, with the health it had when it was last here.
 local function spawnRaider(id, spec)
   if raiders[id] then return end
-  local ant = world.createObject(RECORDS[spec.species] or RECORDS['mutant-ant'])
+  local ant = world.createObject(record(id, spec.species))
   ant:addScript(SCRIPT, { raiderId = id, species = spec.species, level = level, missionId = def.missionId,
     baseId = def.chosenBaseId, health = raiderHealth[id] })
   place(ant, spec.at, spec.towards)
@@ -420,7 +428,7 @@ return {
       modes[e.id] = e.mode
       if not ants[e.id] or e.object ~= ants[e.id] then return end
       tellPack(e.id)
-      if e.sighted then
+      if e.call then
         local from = ants[e.id].position
         mates(e.id, function(ant)
           if (ant.position - from):length() <= C.PACK_CALL_M * ENU.UNITS_PER_METRE then ant:sendEvent('DatumPackCall', {}) end

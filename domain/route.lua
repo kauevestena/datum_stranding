@@ -342,7 +342,12 @@ function R.context(def, level, margins)
     if active[pt.id] then
       local loop = 0
       for k = 1, #pt.nodesM do loop = loop + S.distH(pt.nodesM[k], pt.nodesM[k % #pt.nodesM + 1]) end
-      ctx.ants[#ctx.ants + 1] = { id = pt.id, nodes = pt.nodesM, loop = loop }
+      -- C7.3: a kind may walk at a pace of its own, and a fly's smell counts
+      -- as noticed on every side of it.
+      local kind = P.species(def, pt.id)
+      local smell = P.stat(def, level, kind, "smellM")
+      ctx.ants[#ctx.ants + 1] = { id = pt.id, nodes = pt.nodesM, loop = loop, mps = P.stat(def, level, kind, "patrolMps"),
+                                  near = smell and smell + (margins.sightM or 0) }
       for k, a in ipairs(ctx.ants) do if a.id == pt.pack then ctx.ants[#ctx.ants].first = k end end
     end
   end
@@ -475,8 +480,8 @@ function R.antStates(ctx, phases, t)
   for i, a in ipairs(ctx.ants) do
     for _, dt in ipairs(phases[i] ~= false and ctx.offsets or {}) do
       local A, dir, lim, other = R.antAt(a, R.phaseAfter(a, phases[i], t + dt, ctx.mps))
-      row[#row + 1] = { A, dir, lim }
-      if other then row[#row + 1] = { A, other, lim } end
+      row[#row + 1] = { A, dir, lim, a.near }
+      if other then row[#row + 1] = { A, other, lim, a.near } end
     end
   end
   return row
@@ -489,7 +494,7 @@ function R.noticedBy(ctx, row, X, mode)
     local A, dir = e[1], e[2]
     local dx, dy = X[1] - A[1], X[2] - A[2]
     local d = math.sqrt(dx * dx + dy * dy)
-    if d < noise then return true, A end
+    if d < noise or e[4] and d < e[4] then return true, A end
     if d <= sight
       and (d < 1e-9 or not dir or (dx * dir[1] + dy * dir[2]) / d >= (e[3] or ctx.cos))
       and not R.blocked(ctx.walls, A, X) then
@@ -654,8 +659,9 @@ function R.search(G, ctx, start, phases, stages, opts)
             chasers = st.chasers or {}
             local slow = ctx.slow and ctx.slow[st.n .. ">" .. m] or 1
             local steps = math.max(1, math.ceil(S.distH(a, b) * slow / ctx.speed[mode] / dt))
+            -- From the first footfall on (j = 0): a run is heard where it starts.
             local ok = true
-            for j = 1, steps do
+            for j = 0, steps do
               local u = j / steps
               if noticed({ a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u }, mode, k + j) then
                 ok = false

@@ -27,6 +27,98 @@ return {
     },
   },
   ["kinds"] = {
+    ["bee"] = {
+      ["hard"] = {
+        ["creatureHealth"] = 50,
+        ["hitDamage"] = 60,
+        ["pursueMps"] = 4.5,
+      },
+      ["medium"] = {
+        ["creatureHealth"] = 25,
+        ["hitDamage"] = 45,
+        ["pursueMps"] = 4,
+      },
+      ["survival"] = {
+        ["creatureHealth"] = 50,
+        ["hitDamage"] = 60,
+        ["pursueMps"] = 4.5,
+      },
+    },
+    ["cricket"] = {
+      ["hard"] = {
+        ["creatureHealth"] = 12.5,
+        ["hitDamage"] = 34,
+        ["leapHitM"] = 1.4,
+        ["leapM"] = 8,
+        ["leapSeconds"] = 0.7,
+        ["pursueMps"] = 2,
+        ["recoverySeconds"] = 1.4,
+        ["windupSeconds"] = 0.6,
+      },
+      ["medium"] = {
+        ["creatureHealth"] = 12.5,
+        ["hitDamage"] = 25,
+        ["leapHitM"] = 1.4,
+        ["leapM"] = 8,
+        ["leapSeconds"] = 0.7,
+        ["pursueMps"] = 2,
+        ["recoverySeconds"] = 2,
+        ["windupSeconds"] = 0.8,
+      },
+      ["survival"] = {
+        ["creatureHealth"] = 12.5,
+        ["hitDamage"] = 34,
+        ["leapHitM"] = 1.4,
+        ["leapM"] = 8,
+        ["leapSeconds"] = 0.7,
+        ["pursueMps"] = 2,
+        ["recoverySeconds"] = 1.4,
+        ["windupSeconds"] = 0.6,
+      },
+    },
+    ["fly"] = {
+      ["hard"] = {
+        ["creatureHealth"] = 12.5,
+        ["hitDamage"] = 5,
+        ["nearM"] = 1.5,
+        ["patrolMps"] = 1.4,
+        ["pursueMps"] = 1.4,
+        ["smellM"] = 6,
+      },
+      ["medium"] = {
+        ["creatureHealth"] = 12.5,
+        ["hitDamage"] = 5,
+        ["nearM"] = 1.5,
+        ["patrolMps"] = 1.2,
+        ["pursueMps"] = 1.2,
+        ["smellM"] = 6,
+      },
+      ["survival"] = {
+        ["creatureHealth"] = 12.5,
+        ["hitDamage"] = 5,
+        ["nearM"] = 1.5,
+        ["patrolMps"] = 1.4,
+        ["pursueMps"] = 1.4,
+        ["smellM"] = 6,
+      },
+    },
+    ["ladybug"] = {
+      ["hard"] = {
+        ["creatureHealth"] = 125,
+        ["hitDamage"] = 34,
+        ["pursueMps"] = 3.6,
+      },
+      ["medium"] = {
+        ["creatureHealth"] = 75,
+        ["hitDamage"] = 25,
+        ["pursueMps"] = 3.2,
+      },
+      ["survival"] = {
+        ["creatureHealth"] = 125,
+        ["hitDamage"] = 34,
+        ["pursueMps"] = 3.6,
+      },
+    },
     ["mutant-ant"] = {
       ["hard"] = {
         ["creatureHealth"] = 50,

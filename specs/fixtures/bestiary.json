@@ -59,6 +59,98 @@
         "hitDamage": 34,
         "pursueMps": 4.5
       }
+    },
+    "ladybug": {
+      "medium": {
+        "creatureHealth": 75,
+        "hitDamage": 25,
+        "pursueMps": 3.2
+      },
+      "hard": {
+        "creatureHealth": 125,
+        "hitDamage": 34,
+        "pursueMps": 3.6
+      },
+      "survival": {
+        "creatureHealth": 125,
+        "hitDamage": 34,
+        "pursueMps": 3.6
+      }
+    },
+    "bee": {
+      "medium": {
+        "creatureHealth": 25,
+        "hitDamage": 45,
+        "pursueMps": 4.0
+      },
+      "hard": {
+        "creatureHealth": 50,
+        "hitDamage": 60,
+        "pursueMps": 4.5
+      },
+      "survival": {
+        "creatureHealth": 50,
+        "hitDamage": 60,
+        "pursueMps": 4.5
+      }
+    },
+    "cricket": {
+      "medium": {
+        "creatureHealth": 12.5,
+        "hitDamage": 25,
+        "pursueMps": 2.0,
+        "windupSeconds": 0.8,
+        "recoverySeconds": 2.0,
+        "leapM": 8,
+        "leapSeconds": 0.7,
+        "leapHitM": 1.4
+      },
+      "hard": {
+        "creatureHealth": 12.5,
+        "hitDamage": 34,
+        "pursueMps": 2.0,
+        "windupSeconds": 0.6,
+        "recoverySeconds": 1.4,
+        "leapM": 8,
+        "leapSeconds": 0.7,
+        "leapHitM": 1.4
+      },
+      "survival": {
+        "creatureHealth": 12.5,
+        "hitDamage": 34,
+        "pursueMps": 2.0,
+        "windupSeconds": 0.6,
+        "recoverySeconds": 1.4,
+        "leapM": 8,
+        "leapSeconds": 0.7,
+        "leapHitM": 1.4
+      }
+    },
+    "fly": {
+      "medium": {
+        "creatureHealth": 12.5,
+        "hitDamage": 5,
+        "pursueMps": 1.2,
+        "patrolMps": 1.2,
+        "smellM": 6,
+        "nearM": 1.5
+      },
+      "hard": {
+        "creatureHealth": 12.5,
+        "hitDamage": 5,
+        "pursueMps": 1.4,
+        "patrolMps": 1.4,
+        "smellM": 6,
+        "nearM": 1.5
+      },
+      "survival": {
+        "creatureHealth": 12.5,
+        "hitDamage": 5,
+        "pursueMps": 1.4,
+        "patrolMps": 1.4,
+        "smellM": 6,
+        "nearM": 1.5
+      }
     }
   }
 }

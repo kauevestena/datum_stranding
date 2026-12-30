@@ -1,0 +1,280 @@
+"""Generated ladybug, bee and fly (C7.3, asset A09): three risen insects that
+walk upright on the ant's bones (specs/bestiary.md).
+
+Each has the ant's bones under the same names (gen_creature.py), at its own
+proportions, so it takes the ant's idle, gait, attack, hit and death, changed
+to its own character:
+
+- The ladybug waddles, throws its wing cases open when it strikes, and dies
+  on its back.
+- The bee's blow is its sting: the abdomen swings forward under it. Its wings
+  stir on the engine's arm bones, as the wasp's do (gen_winged.py).
+- The fly washes its hands and never strikes. attack1 is there because every
+  creature has one.
+
+tools/gen_bugs.py sculpts their bodies. Called by tools/gen_valley.py.
+"""
+import rigkit
+import gen_creature as G
+
+S, C, track, pulse, _set = G.S, G.C, G.track, G.pulse, G._set
+_sides = G._sides
+
+
+def limbs(thigh, shin, foot, arm, fore, claw, extra, extra2):
+    """The four pairs of limbs, given on the right side."""
+    out = []
+    for s, x in _sides():
+        def at(p, x=x):
+            return (p[0] * x, p[1], p[2])
+        out += [(f"Thigh_{s}", "Pelvis", at(thigh)), (f"Shin_{s}", f"Thigh_{s}", at(shin)), (f"Foot_{s}", f"Shin_{s}", at(foot)),
+                (f"UpperArm_{s}", "Spine", at(arm)), (f"Forearm_{s}", f"UpperArm_{s}", at(fore)), (f"Claw_{s}", f"Forearm_{s}", at(claw)),
+                (f"ExtraArm_{s}", "Spine", at(extra)), (f"ExtraFore_{s}", f"ExtraArm_{s}", at(extra2))]
+    return out
+
+
+def pairs(bones):
+    """Bones given on the right side: (name with {s} or {side}, parent, head)."""
+    return [(n.format(s=s, side=s.lower()), p.format(s=s, side=s.lower()), (h[0] * x, h[1], h[2])) for n, p, h in bones for s, x in _sides()]
+
+
+SKELETONS = {
+    "ladybug": [("Bip01", None, (0, 0, 0)), ("Pelvis", "Bip01", (0, 0.0, 0.88)), ("Spine", "Pelvis", (0, 0.02, 0.95)),
+                ("Neck", "Spine", (0, 0.20, 1.53)), ("Head", "Neck", (0, 0.32, 1.58))]
+    + limbs((0.16, -0.02, 0.86), (0.24, 0.16, 0.50), (0.22, -0.03, 0.11), (0.27, 0.12, 1.36), (0.41, 0.20, 1.04), (0.33, 0.455, 0.98), (0.20, 0.14, 1.10), (0.30, 0.27, 0.92))
+    + pairs([("Mandible_{s}", "Head", (0.055, 0.46, 1.52)), ("Antenna1_{s}", "Head", (0.068, 0.44, 1.675)), ("Antenna2_{s}", "Antenna1_{s}", (0.16, 0.555, 1.762)),
+             ("Case_{s}", "Spine", (0.04, -0.10, 1.72))]) + [("Wing_R", "Spine", (0.08, -0.32, 1.52))],
+    "bee": [("Bip01", None, (0, 0, 0)), ("Pelvis", "Bip01", (0, 0.0, 1.06)), ("Gaster", "Pelvis", (0, -0.04, 1.11)), ("Spine", "Pelvis", (0, 0.0, 1.16)),
+            ("Neck", "Spine", (0, 0.14, 1.60)), ("Head", "Neck", (0, 0.20, 1.67))]
+    + limbs((0.13, 0.0, 1.02), (0.21, 0.18, 0.60), (0.17, -0.05, 0.12), (0.23, 0.12, 1.52), (0.42, 0.20, 1.24), (0.30, 0.475, 1.34), (0.18, 0.15, 1.30), (0.31, 0.30, 1.10))
+    + pairs([("Mandible_{s}", "Head", (0.05, 0.30, 1.59)), ("Antenna1_{s}", "Head", (0.045, 0.32, 1.76)), ("Antenna2_{s}", "Antenna1_{s}", (0.105, 0.445, 1.89)),
+             ("bip01_{side}_clavicle", "Spine", (0.09, -0.15, 1.56)), ("bip01_{side}_upperarm", "bip01_{side}_clavicle", (0.09, -0.15, 1.57)),
+             ("bip01_{side}_hand", "bip01_{side}_clavicle", (0.08, -0.20, 1.43))]),
+    "fly": [("Bip01", None, (0, 0, 0)), ("Pelvis", "Bip01", (0, -0.02, 0.98)), ("Gaster", "Pelvis", (0, -0.02, 1.10)), ("Spine", "Pelvis", (0, 0.0, 1.14)),
+            ("Neck", "Spine", (0, 0.18, 1.48)), ("Head", "Neck", (0, 0.24, 1.57))]
+    + limbs((0.13, -0.02, 0.94), (0.26, 0.18, 0.56), (0.21, -0.04, 0.11), (0.24, 0.18, 1.36), (0.38, 0.36, 1.12), (0.07, 0.58, 1.22), (0.20, 0.18, 1.18), (0.34, 0.32, 0.94))
+    + pairs([("Antenna1_{s}", "Head", (0.03, 0.35, 1.62)), ("bip01_{side}_clavicle", "Spine", (0.13, -0.12, 1.47)),
+             ("bip01_{side}_upperarm", "bip01_{side}_clavicle", (0.13, -0.12, 1.47))]),
+}
+
+
+# ---------------------------------------------------------------- the ladybug
+
+def cases(pose, lift, shiver=0.0, t=0.0):
+    """Its wing cases thrown open by `lift` (0 to 1), and the torn wing with them."""
+    for s, x in _sides():
+        v = shiver * S(9.0 * t + (0.0 if s == "L" else 0.4))
+        _set(pose, f"Case_{s}", pitch=-24.0 * lift + v, roll=26.0 * x * lift, yaw=22.0 * x * lift)
+    _set(pose, "Wing_R", pitch=-12.0 * lift, yaw=14.0 * lift + 4.0 * S(0.4 * t))
+    return pose
+
+
+def ladybug_idle(t):
+    return cases(G.idle(t), 0.04 + 0.04 * S(t / 2.4), 2.0 * pulse(t, 1.55, 0.2), t)
+
+
+def ladybug_gait(t, period, mps, k):
+    """A waddle: its weight goes over from leg to leg."""
+    pose = G.gait(t, period, mps, stride=20.0 + 9.0 * k, knee=36.0 + 16.0 * k, lean=5.0 + 9.0 * k, arm_lift=10.0 + 16.0 * k, arm_swing=16.0, bob=0.03, jaw=5.0 + 8.0 * k)
+    p = t / period
+    _set(pose, "Pelvis", dx=0.03 * S(p), dz=-0.015 + 0.03 * C(2 * p), roll=7.0 * S(p), yaw=6.0 * S(p))
+    return cases(pose, 0.06 + 0.12 * k + 0.05 * S(2 * p), 1.5, t)
+
+
+def ladybug_attack(t):
+    return cases(G.attack(t), track(t, [(0, 0), (0.30, 1), (0.55, 0.75), (1.1, 0.05)]), 3.0, t)
+
+
+def ladybug_hit(t):
+    return cases(G.hit(t), 0.45 * track(t, [(0, 0), (0.12, 1), (0.6, 0)]), 4.0, t)
+
+
+@G.upright
+def ladybug_death(t):
+    """Over backwards onto its dome, where a ladybug ends, the legs closing."""
+    pose = {}
+    stagger = track(t, [(0, 0), (0.25, 1), (0.5, 0.6), (0.9, 0)])
+    fall = track(t, [(0.25, 0), (1.0, 1)])
+    rock = track(t, [(1.0, 0), (1.15, 1), (1.4, -0.6), (1.65, 0)])
+    curl = track(t, [(0.9, 0), (1.8, 1)])
+    _set(pose, "Pelvis", dy=-0.42 * fall, dz=-0.24 * fall, pitch=92.0 * fall + 5.0 * rock, roll=6.0 * rock)
+    _set(pose, "Spine", pitch=6.0 - 12.0 * stagger - 6.0 * fall)
+    _set(pose, "Head", pitch=16.0 * stagger + 22.0 * fall, yaw=24.0 * fall)
+    for s, x in _sides():
+        ph = 0.0 if s == "L" else 0.3
+        kick = 9.0 * S(4.0 * t + ph) * track(t, [(0.9, 0), (1.1, 1), (1.7, 0)])
+        _set(pose, f"UpperArm_{s}", pitch=20.0 + 50.0 * stagger + 30.0 * curl + kick, roll=-x * (40.0 * stagger - 14.0 * curl))
+        _set(pose, f"Forearm_{s}", pitch=40.0 * curl)
+        _set(pose, f"Claw_{s}", pitch=30.0 * curl)
+        _set(pose, f"Mandible_{s}", yaw=-x * 14.0 * fall)
+        _set(pose, f"Antenna1_{s}", pitch=-40.0 * fall)
+        _set(pose, f"ExtraArm_{s}", pitch=30.0 * curl - kick, roll=x * 10.0 * curl)
+        _set(pose, f"ExtraFore_{s}", yaw=x * 36.0 * curl)
+        _set(pose, f"Thigh_{s}", pitch=6.0 + 58.0 * curl + kick, roll=x * 8.0 * curl)
+        _set(pose, f"Shin_{s}", pitch=-10.0 - 74.0 * curl)
+        _set(pose, f"Foot_{s}", pitch=-36.0 * curl)
+    cases(pose, 0.35 * stagger + 0.10 * fall, 2.0 * stagger, t)
+    _set(pose, "Wing_R", pitch=30.0 * fall, yaw=70.0 * fall)
+    return pose
+
+
+# ---------------------------------------------------------------- the bee
+
+HUM_HZ = 7.5     # its wings in the animation, four keys a beat
+
+
+def wings(pose, lift, spread=0.0, buzz=0.0, t=0.0):
+    v, w = S(HUM_HZ * t + 0.125) * buzz, S(HUM_HZ * t + 0.625) * buzz
+    for s, x in _sides():
+        b = f"bip01_{s.lower()}_"
+        _set(pose, b + "clavicle")
+        _set(pose, b + "upperarm", roll=-x * (lift + v), yaw=-x * spread)
+        _set(pose, b + "hand", roll=-x * (0.6 * lift + w), yaw=-x * 0.6 * spread)
+    return pose
+
+
+def bee_idle(t):
+    return wings(G.idle(t), 4.0 * S(t / 2.4), buzz=5.0 + 9.0 * pulse(t, 1.0, 0.4), t=t)
+
+
+def bee_walk(t, mps):
+    return wings(G.walk(t, mps), 3.0, buzz=6.0, t=t)
+
+
+def bee_run(t, mps):
+    return wings(G.run(t, mps), 16.0, spread=8.0, buzz=14.0, t=t)
+
+
+@G.upright
+def bee_attack(t):
+    """The sting: it rears, and the abdomen swings forward between its legs."""
+    pose = {}
+    draw = [(0, 0), (0.35, 1), (0.55, 0), (1.1, 0)]
+    stab = [(0, 0), (0.35, 0), (0.55, 1), (0.75, 0.9), (1.1, 0)]
+    a, b = track(t, draw), track(t, stab)
+    _set(pose, "Pelvis", dy=-0.08 * a + 0.20 * b, dz=0.03 * b, pitch=10.0 * b)
+    _set(pose, "Spine", pitch=8.0 * (1 - b) - 8.0 * a + 16.0 * b)
+    _set(pose, "Head", pitch=-6.0 + 8.0 * a - 22.0 * b)
+    _set(pose, "Gaster", pitch=-14.0 * a + 62.0 * b)
+    for s, x in _sides():
+        front = s == "L"
+        _set(pose, f"UpperArm_{s}", pitch=12.0 + 70.0 * a + 34.0 * b, roll=-x * (4.0 + 26.0 * a + 18.0 * b))
+        _set(pose, f"Forearm_{s}", pitch=26.0 * a + 8.0 * b)
+        _set(pose, f"Claw_{s}", pitch=20.0 * a - 24.0 * b)
+        _set(pose, f"Mandible_{s}", yaw=-x * (6.0 + 20.0 * a))
+        _set(pose, f"Antenna1_{s}", pitch=-20.0 * a + 8.0 * b)
+        _set(pose, f"ExtraArm_{s}", pitch=30.0 * a, roll=-x * (8.0 + 20.0 * a))
+        _set(pose, f"ExtraFore_{s}", yaw=x * 24.0 * a)
+        _set(pose, f"Thigh_{s}", pitch=6.0 + (14.0 if front else -10.0) * b, roll=-x * 10.0 * b)
+        _set(pose, f"Shin_{s}", pitch=-8.0 - (16.0 if front else 0.0) * b)
+    return wings(pose, 10.0 + 30.0 * a + 16.0 * b, spread=14.0 * (a + b), buzz=20.0 * max(a, b), t=t)
+
+
+def bee_hit(t):
+    f = track(t, [(0, 0), (0.12, 1), (0.6, 0)])
+    return wings(G.hit(t), 24.0 * f, buzz=5.0 + 12.0 * f, t=t)
+
+
+def bee_death(t):
+    f = track(t, [(0.2, 0), (1.1, 1)])
+    pose = G.death(t)
+    _set(pose, "Gaster", pitch=40.0 * f)
+    return wings(pose, 26.0 * f, spread=20.0 * f, buzz=16.0 * track(t, [(0, 0.3), (0.2, 1), (1.3, 0)]), t=t)
+
+
+# ---------------------------------------------------------------- the fly
+
+def washing(pose, t, much=1.0):
+    """The forelegs rubbed over one another, the head bent to them."""
+    p = 2.5 * t
+    for s, x in _sides():
+        ph = 0.0 if s == "L" else 0.5
+        _set(pose, f"UpperArm_{s}", pitch=4.0 + 7.0 * much * S(p + ph), roll=-x * 2.0)
+        _set(pose, f"Forearm_{s}", pitch=8.0 * much * S(p + ph + 0.2), yaw=x * 3.0 * much * C(p + ph))
+        _set(pose, f"Claw_{s}", pitch=14.0 * much * S(p + ph + 0.35))
+    _set(pose, "Head", pitch=-6.0 + 3.0 * S(0.5 * p), yaw=5.0 * S(0.25 * p))
+    return pose
+
+
+def fly_idle(t):
+    flick = pulse(t, 1.9, 0.16)
+    return wings(washing(G.idle(t), t), 8.0 * flick, buzz=10.0 * flick, t=t)
+
+
+def fly_walk(t, mps, period=1.2):
+    """A heavy shuffle, the belly swinging behind the step, the hands at their work."""
+    pose = G.gait(t, period, mps, stride=16.0, knee=30.0, lean=6.0, arm_lift=8.0, arm_swing=0.0, bob=0.02, jaw=0.0)
+    p = t / period
+    _set(pose, "Gaster", pitch=5.0 * S(2 * p + 0.3), yaw=-9.0 * S(p + 0.1), roll=4.0 * S(p + 0.15))
+    return wings(washing(pose, t, 0.6), 3.0 * S(2 * p), buzz=2.0, t=t)
+
+
+def fly_attack(t):
+    return wings(G.attack(t), 14.0 * track(t, [(0, 0), (0.35, 1), (1.1, 0)]), buzz=10.0, t=t)
+
+
+def fly_hit(t):
+    f = track(t, [(0, 0), (0.12, 1), (0.6, 0)])
+    return wings(G.hit(t), 26.0 * f, buzz=14.0 * f, t=t)
+
+
+def fly_death(t):
+    f = track(t, [(0.2, 0), (1.1, 1)])
+    pose = G.death(t)
+    _set(pose, "Gaster", pitch=44.0 * f)
+    return wings(pose, 30.0 * f, spread=16.0 * f, buzz=18.0 * track(t, [(0, 0), (0.2, 1), (1.4, 0)]), t=t)
+
+
+# ---------------------------------------------------------------- the kinds
+
+# A kind's model, its looks and their sizes, and its groups: seconds, pose.
+KINDS = {
+    "ladybug": dict(model="ds_ladybug", scales=(1.0, 0.95, 1.04), idle=ladybug_idle,
+                    walk=(1.1, lambda t, v: ladybug_gait(t, 1.1, v, 0.0)), run=(0.7, lambda t, v: ladybug_gait(t, 0.7, v, 1.0)),
+                    attack=ladybug_attack, hit=ladybug_hit, death=ladybug_death),
+    "bee": dict(model="ds_bee", scales=(1.0, 0.95, 1.04), idle=bee_idle, walk=(1.0, bee_walk), run=(0.6, bee_run),
+                attack=bee_attack, hit=bee_hit, death=bee_death),
+    "fly": dict(model="ds_fly", scales=(1.0,), idle=fly_idle, walk=(1.2, fly_walk), run=(1.2, fly_walk),
+                attack=fly_attack, hit=fly_hit, death=fly_death),
+}
+
+
+def skeleton(kind):
+    return rigkit.Skeleton(SKELETONS[kind])
+
+
+def poses(fx, kind):
+    """[(group, seconds, pose of t)], each pose standing on the ground, or on
+    the dome it falls back on."""
+    k, sk = KINDS[kind], skeleton(kind)
+    walk_mps, run_mps = G.gait_speeds(fx, kind)
+    def stand(f):
+        return lambda t: G.grounded(kind, sk, f(t), "Pelvis", light=tuple(n for n in G.LIGHT if n != "Case"))
+    return [("idle", 2.4, stand(k["idle"])),
+            ("walkforward", k["walk"][0], stand(lambda t: k["walk"][1](t, walk_mps))),
+            ("walkback", k["walk"][0], stand(G.backwards(k["walk"][1], k["walk"][0]).pose)),
+            ("runforward", k["run"][0], stand(lambda t: k["run"][1](t, run_mps))),
+            ("attack1", 1.1, stand(k["attack"])),
+            ("hit1", 0.6, stand(k["hit"])),
+            ("death1", 1.8, stand(k["death"]))]
+
+
+def clips(fx, kind):
+    return [rigkit.Clip(name, seconds, pose, events={"hit": G.ATTACK_HIT} if name == "attack1" else None) for name, seconds, pose in poses(fx, kind)]
+
+
+def meshes(units_per_metre, fx):
+    files = {}
+    for kind, k in KINDS.items():
+        for look in range(len(k["scales"])):
+            files.update(G.dressed(kind, look, skeleton(kind), clips(fx, kind), units_per_metre, k["model"], "tools/gen_upright.py"))
+    return files
+
+
+def records(fx, units_per_metre, esm3):
+    return [r for kind, k in KINDS.items() for r in G.records(fx, units_per_metre, esm3, kind, k["model"], k["scales"])]
+
+
+def verify(fx):
+    return [f"{kind}: {p}" for kind in KINDS for p in G.contract(skeleton(kind), clips(fx, kind), G.gait_speeds(fx, kind))
+            + G.bones_there(kind, skeleton(kind))]
