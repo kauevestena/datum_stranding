@@ -1224,7 +1224,15 @@ local function hardCreatureSteps()
   end)
 end
 
--- C6.1: Survival's snares.
+-- C6.1: Survival's snares. While one is walked into and its damage read, no
+-- creature's blow lands: a bee's sting (60) in the same moment as a snare (40)
+-- ends the Surveyor, and the scene is about the snare.
+local untouched = false
+interfaces.Combat.addOnHitHandler(function(attack)
+  if not untouched then return end
+  log('blow turned away of=%s', attack.attacker and attack.attacker.recordId or '-')
+  return false
+end)
 local SNARE_FROM_M = 7.0
 local function snareSteps()
   local trap = quarry.encounter.trap
@@ -1266,7 +1274,9 @@ local function snareSteps()
       before = health()
       interfaces.Controls.overrideMovementControls(true)
       self.controls.movement, self.controls.run = 1, false
+      untouched = true
     end, function()
+      untouched = false
       at0 = V.enuOf(self, quarry)
       local lost = before - (snared and snared.health or before)
       check('hunch-' .. armed[k], hunches[armed[k]] ~= nil and hunches[armed[k]] > 0
