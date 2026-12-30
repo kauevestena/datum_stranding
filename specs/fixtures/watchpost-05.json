@@ -266,6 +266,7 @@
         ]
       },
       {"id": "F51", "minDifficulty": "medium", "species": "fly", "nodesM": [[138, 62, 4.3], [165, 74, 6.8], [205, 62, 6.6], [170, 82, 7.8]]},
+      {"id": "G51", "minDifficulty": "medium", "species": "cockroach", "nodesM": [[90, 15, 2.1], [125, 0, 2.1], [140, 30, 3.6], [105, 48, 3.2]]},
       {
         "id": "A52",
         "minDifficulty": "hard",
@@ -468,15 +469,15 @@
         "teachingPrompts": true
       },
       "medium": {
-        "creatures": 5,
+        "creatures": 6,
         "traps": 0
       },
       "hard": {
-        "creatures": 7,
+        "creatures": 8,
         "traps": 0
       },
       "survival": {
-        "creatures": 7,
+        "creatures": 8,
         "traps": 4
       }
     },

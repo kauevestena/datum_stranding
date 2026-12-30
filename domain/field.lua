@@ -2,6 +2,7 @@
 -- Pure rules the player and encounter adapters share. Positions are ENU
 -- metres, headings degrees clockwise from north.
 local S = require("domain.survey")
+local P = require("domain.perils")
 
 local F = {}
 
@@ -33,11 +34,22 @@ function F.stepNoise(def, mps)
   return "walk"
 end
 
--- Whether a creature at C hears a noise of `kind` made at X. A noise made
--- inside the refuge is never heard.
-function F.hears(def, C, kind, X)
+-- What a blind kind feels through the ground instead of hearing, by the
+-- number that says from how far (specs/bestiary.md#the-termite); what is not
+-- here it takes from as far as the others do.
+F.FELT = { run = "feelRunM", walk = "feelWalkM", dodge = "feelNearM", facaoCut = "feelNearM" }
+
+-- From how far a kind notices a noise.
+function F.noiseReach(def, kind, level, species)
   local r = def.encounter.noiseRadiusM[kind]
   if not r then error("unknown noise " .. tostring(kind)) end
+  return species and level and F.FELT[kind] and P.stat(def, level, species, F.FELT[kind]) or r
+end
+
+-- Whether a creature at C hears a noise of `kind` made at X. A noise made
+-- inside the refuge is never heard. level, species: the creature's.
+function F.hears(def, C, kind, X, level, species)
+  local r = F.noiseReach(def, kind, level, species)
   if S.distH(X, def.clearing.centerM) <= def.clearing.radiusM then return false end
   return S.distH(C, X) <= r
 end

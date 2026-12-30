@@ -124,7 +124,7 @@ describe("mission 5 definition", function()
     assert.is_table(closing)
   end)
 
-  it("fields a pack of ants, a winged mutant and a fly from Medium, an ant and a winged mutant more from Hard, and four snares on Survival", function()
+  it("fields a pack of ants, a winged mutant, a fly and a cockroach from Medium, an ant and a winged mutant more from Hard, and four snares on Survival", function()
     local function species(level)
       local out = {}
       for _, id in ipairs(P.population(def, level)) do out[#out + 1] = P.species(def, id) end
@@ -132,9 +132,9 @@ describe("mission 5 definition", function()
       return table.concat(out, ",")
     end
     assert.are.equal("", species("easy"))
-    assert.are.equal("fly,mutant-ant,mutant-ant,mutant-ant,winged-mutant", species("medium"))
-    assert.are.equal("fly,mutant-ant,mutant-ant,mutant-ant,mutant-ant,winged-mutant,winged-mutant", species("hard"))
-    assert.are.same({ "A51", "A51b", "A51c", "W51", "F51" }, P.population(def, "medium"))
+    assert.are.equal("cockroach,fly,mutant-ant,mutant-ant,mutant-ant,winged-mutant", species("medium"))
+    assert.are.equal("cockroach,fly,mutant-ant,mutant-ant,mutant-ant,mutant-ant,winged-mutant,winged-mutant", species("hard"))
+    assert.are.same({ "A51", "A51b", "A51c", "W51", "F51", "G51" }, P.population(def, "medium"))
     assert.are.equal(4, def.encounter.difficulties.survival.traps)
     assert.are.equal(0, #def.clues)
   end)

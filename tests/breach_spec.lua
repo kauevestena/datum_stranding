@@ -119,18 +119,19 @@ describe("mission 9 definition", function()
   end)
 
   it("fields no patrols and no snares on any level: its creatures are the attack's, and twelve rounds", function()
-    local last = 0
+    local last, health = 0, {}
     for _, level in ipairs(P.LEVELS) do
       assert.are.same({}, P.population(def, level), level)
       local d = def.encounter.difficulties[level]
+      local ant = d.kinds["mutant-ant"]
       assert.are.equal(0, d.traps, level .. " snares")
       -- Easy has creatures of its own here, weaker than Medium's.
-      assert.is_true(d.hitDamage > last, level .. " hits harder")
-      last = d.hitDamage
+      assert.is_true(ant.hitDamage > last, level .. " hits harder")
+      last = ant.hitDamage
+      health[#health + 1] = ant.creatureHealth
+      assert.are.same(ant, d.kinds["winged-mutant"], level)
     end
-    assert.are.same({ 25, 50, 75, 75 }, { def.encounter.difficulties.easy.creatureHealth,
-      def.encounter.difficulties.medium.creatureHealth, def.encounter.difficulties.hard.creatureHealth,
-      def.encounter.difficulties.survival.creatureHealth })
+    assert.are.same({ 25, 50, 75, 75 }, health)
     assert.are.equal(12, def.encounter.pistol.rounds)
     assert.are.equal(0, #def.clues)
   end)
@@ -210,11 +211,17 @@ describe("mission 9's attack (data)", function()
     local got = {}
     for i, level in ipairs(P.LEVELS) do got[i] = { at.levels[level].maxAlive, at.levels[level].everySeconds } end
     assert.are.same({ { 5, 14 }, { 8, 8 }, { 10, 6 }, { 12, 5 } }, got)
-    -- Ants alone on Easy; from Medium every third is a winged one.
-    for n = 1, 9 do
+    -- Ants alone on Easy; from Medium the first rush is as it was, ants and a
+    -- wasp, and then every kind that comes (C7.4).
+    local counts = {}
+    for n = 1, 20 do
       assert.are.equal("mutant-ant", At.species(def, "easy", n))
-      assert.are.equal(n % 3 == 0 and "winged-mutant" or "mutant-ant", At.species(def, "medium", n))
+      local species = At.species(def, "medium", n)
+      if n <= 4 then assert.are.equal(n == 3 and "winged-mutant" or "mutant-ant", species) end
+      for _, level in ipairs({ "hard", "survival" }) do assert.are.equal(species, At.species(def, level, n)) end
+      counts[species] = (counts[species] or 0) + 1
     end
+    assert.are.same({ ["mutant-ant"] = 8, ["winged-mutant"] = 6, ladybug = 2, termite = 2, bee = 2 }, counts)
     assert.are.same({ 84, 3, 0.5 }, at.beacon.positionM)
     assert.are.equal(6, at.soldiers.count)
   end)
@@ -437,7 +444,7 @@ describe("mission 9's attack (C6.8, domain/attack.lua)", function()
             if e.type == "PERSON_CAUGHT" then assert.is_true(person(e.personId).adult) end
           end
           -- A steady hand: one brought down every 2.2 s for each 25 of health.
-          if fights and s % math.floor(22 * def.encounter.difficulties[level].creatureHealth / 25) == 0 then
+          if fights and s % math.floor(22 * P.stat(def, level, "mutant-ant", "creatureHealth") / 25) == 0 then
             local best, bestD
             for id, c in pairs(state.attack.creatures) do
               local d = S.distH(c.X, X)
@@ -456,6 +463,52 @@ describe("mission 9's attack (C6.8, domain/attack.lua)", function()
         assert.is_true(saved >= 11, level .. " saved " .. saved)
       end
     end
+  end)
+
+  it("sends a cockroach late from Medium on, once, and two on Hard and Survival (BE10)", function()
+    local want = { easy = {}, medium = { 110 }, hard = { 80, 130 }, survival = { 80, 130 } }
+    for _, level in ipairs(P.LEVELS) do
+      local state, came, n, kinds = fallen(level), {}, 0, {}
+      -- One brought down every 4 s, so that there is room for more.
+      for s = 1, 1790 do
+        for _, e in ipairs(M.update(state, def, { dt = 0.1, X = YARD })) do
+          if e.type == "CREATURE_RELEASED" then
+            n = n + 1
+            kinds[e.species] = true
+            if e.species == "cockroach" then came[#came + 1] = state.attack.clock end
+          end
+        end
+        if s % 40 == 0 then
+          local id = next(state.attack.creatures)
+          if id then assert(M.command(state, def, H.cmd(state, "BREACH_DOWN", id), { X = YARD }).ok) end
+        end
+      end
+      assert.are.equal(#want[level], #came, level)
+      for i, at in ipairs(came) do assert.is_true(at >= want[level][i] and at <= want[level][i] + 20, level .. " " .. at) end
+      assert.are.equal(#came, state.attack.late, level)
+      assert.are.equal(n, state.attack.made, level)
+      assert.are.equal(level ~= "easy", kinds.termite == true, level)
+    end
+  end)
+
+  it("lets a bee kill one person and die of it (BE05)", function()
+    local state = fallen()
+    local spent, killedBy = {}, {}
+    for _ = 1, 1790 do
+      for _, e in ipairs(M.update(state, def, { dt = 0.1, X = YARD })) do
+        if e.type == "PERSON_KILLED" then killedBy[e.creatureId] = (killedBy[e.creatureId] or 0) + 1 end
+        if e.type == "CREATURE_SPENT" then
+          spent[#spent + 1] = e.creatureId
+          assert.are.equal(1, killedBy[e.creatureId])
+          assert.is_nil(state.attack.creatures[e.creatureId])
+        end
+      end
+      for _, c in pairs(state.attack.creatures) do
+        -- Bees alone from here on.
+        if state.attack.clock < 1 then c.species = "bee" end
+      end
+    end
+    assert.is_true(#spent >= 1)
   end)
 
   it("lets a person go when the creature on them is brought down in time", function()
@@ -779,7 +832,7 @@ describe("mission 9's creatures and their way (C5.4a, C6.8)", function()
     local cmd = Cr.step(def, "medium", st, { X = def.attack.bridgeM[1], heading = 270, player = far, clear = false,
       target = prey }, 0.1)
     assert.are.same(def.attack.bridgeM[2], cmd.goal, "first along the bridge")
-    assert.are.equal(def.attack.creatures.raidMps, cmd.speed)
+    assert.are.equal(4.6, cmd.speed)
     -- Inside the quarter it goes past a Surveyor in plain sight.
     local X = { 120, 20, 1 }
     cmd = Cr.step(def, "medium", st, { X = X, heading = 0, player = { 120, 30, 1 }, clear = true, target = prey }, 0.1)

@@ -47,7 +47,7 @@ local function trackAnts()
       local X = V.toEnu({ ant.position.x, ant.position.y, ant.position.z }, def)
       local sun = P.sunLevelAt(def, X)
       track.samples = track.samples + 1
-      if not P.creatureMayEnter(def, level, X) then
+      if not P.creatureMayEnter(def, level, X, P.species(def, id)) then
         track.bright = track.bright + 1
         print(('DATUM_M1 bright id=%s at=%.2f,%.2f sun=%s mode=%s'):format(tostring(id), X[1], X[2], P.sunLevelAt(def, X),
           tostring(modes[id])))
@@ -221,7 +221,7 @@ local function lure(e)
   for _, a in ipairs(antView(def)) do
     if not e.id or a.id == e.id then
       local at = { a.at[1] + a.front[1] * 8, a.at[2] + a.front[2] * 8, 0 }
-      if P.creatureMayEnter(def, level, at) then
+      if P.creatureMayEnter(def, level, at, P.species(def, a.id)) then
         teleport({ at = at, towards = a.at })
         placed = true
         break

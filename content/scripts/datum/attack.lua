@@ -340,7 +340,7 @@ local function sync(def, at, X, dt)
 end
 
 local LOG = { GROUP_OUT = 'groupId', PERSON_CAUGHT = 'personId', PERSON_FREED = 'personId', PERSON_KILLED = 'personId',
-  PERSON_SAVED = 'personId', CREATURE_RELEASED = 'creatureId', CREATURE_DEFEATED = 'creatureId', SOLDIER_SHOT = 'creatureId',
+  PERSON_SAVED = 'personId', CREATURE_RELEASED = 'creatureId', CREATURE_DEFEATED = 'creatureId', SOLDIER_SHOT = 'creatureId', CREATURE_SPENT = 'creatureId',
   BOX_OPENED = 'boxId' }
 
 -- The attack's events, as they come.
@@ -368,6 +368,8 @@ local function events(def, at, list)
     elseif e.type == 'SOLDIER_SHOT' then
       local o = soldiers[e.soldier]
       if valid(o) then o:sendEvent('DatumRunnerShoot', { at = e.atM }) end
+      I.DatumEncounter.shotDown(e.creatureId)
+    elseif e.type == 'CREATURE_SPENT' then          -- a bee, dead of its own sting
       I.DatumEncounter.shotDown(e.creatureId)
     elseif e.type == 'ATTACK_RESET' then
       for id in pairs(I.DatumEncounter.raiders()) do I.DatumEncounter.removeRaider(id) end

@@ -36,8 +36,9 @@
 -- C4.5b: and mission 7 (--station B71|B72, specs/station.md), the monitor
 -- station: its survey from either mark (MS03, MS04, MS05, MS08) and, at the
 -- fence's corners, the records on the crest (MS06), as the orchard's truth
--- sites. On Medium W71 below the windbreak and A71 on the crest as the
--- quarry's (MS07), both walking while the Surveyor is at the gate. Its lines
+-- sites. On Medium A71 on the crest as the quarry's (MS07), and in the place
+-- of a winged mutant the termite U71 on the slope and the cockroach G71 below
+-- the cages (C7.4), all walking while the Surveyor is at the gate. Its lines
 -- are DATUM_Q7.
 --
 -- C4.7b: and mission 8 (--boundary B81|B82, specs/boundary.md), the old
@@ -59,7 +60,12 @@
 -- its chirp, its silence as it gathers itself, a leap dodged and a leap that
 -- lands, and one strike of the facão (BE06). On the flats the fly: its smell's
 -- harm, its icon and word with the green off, nothing past its reach, and its
--- end with the fly (BE07).
+-- end with the fly (BE07). C7.4, at the station: the termite, which knocks as
+-- it goes, passes a Surveyor who stands by its way, answers a run with its
+-- roll, comes to where the last step fell and, with nobody there, gives up
+-- (BE04); and the cockroach, which hisses on sighting and in its wind-up, is
+-- dodged, and follows all the way down to the refuge, however far ahead the
+-- Surveyor keeps, to be lost only there (BE10).
 --
 -- On Medium, the quarry's creatures (QU06, QU07): R1 a crooked-winged mutant
 -- and F1 a mutant ant, of their records; R1 walks the terraces and the rim
@@ -135,9 +141,10 @@ local GROUND = {
   -- stream's bed.
   ['orchard-06'] = { wing = function(c) return c.lo > 1 and c.hi < 7 end,
                      ant = function(c) return c.lo > 1 and c.hi < 7 end },
-  -- The station: W71 on the slope below the windbreak, A71 on the crest.
-  ['station-07'] = { wing = function(c) return c.lo > 4 and c.hi < 13 end,
-                     ant = function(c) return c.lo > 11 end },
+  -- The station: A71 on the crest, U71 on the slope below the windbreak and
+  -- G71 on the one below the cages.
+  ['station-07'] = { ant = function(c) return c.lo > 11 end, termite = function(c) return c.lo > 4 and c.hi < 13 end,
+                     cockroach = function(c) return c.lo > 5 and c.hi < 15 end },
   -- The boundary: W81 on the rise on the crossroads' side of the wall, A81
   -- on the level field past it, along the old line (4 m, with the grass's
   -- relief of up to 0.3 m and the actor's own height over it), short of the
@@ -153,11 +160,12 @@ local GROUND = {
 -- 38 m away, beyond its sight. A61, lured on the far bank, is lost from
 -- there too, out of its sight, rather than in the refuge, a cell beyond it.
 -- C7.1c: from B71 the station's far patrol, 160 m off, stands still as well;
--- from the slope north of it both of the station's walk.
+-- it is watched from the slope north of it, and lost near where it is met. C7.4: the termite
+-- and the cockroach from the slope between them.
 -- A61's loop is 117 to 148 m from the orchard's: in one run of three it stood
 -- still all the while, so it is watched from the ridge east of it as well.
-local WATCH_ANT = { ['orchard-06'] = { 230, 20, 4.7 } }
-local WATCH = { ['orchard-06'] = { 62, 0, 2.5 }, ['station-07'] = { 125, 118, 12.8 } }
+local WATCH_ANT = { ['orchard-06'] = { 230, 20, 4.7 }, ['station-07'] = { 125, 118, 12.8 } }
+local WATCH = { ['orchard-06'] = { 62, 0, 2.5 }, ['station-07'] = { 95, -18, 9 } }
 
 local t = 0
 local steps, current, stepStart = {}, 0, 0
@@ -714,12 +722,13 @@ local function spent(id)
   local o = objects[id]
   return Pe.species(quarry, id) == 'bee' and o ~= nil and o:isValid() and types.Actor.isDead(o)
 end
+local stepped = nil
 local function lureSteps(id, dodge)
-  local placed = nil
+  local placed, heardAt = nil, nil
   -- One still backing off from the chase before heeds no lure, and no call
   -- of its pack (Survival, A81b): the pack is let gather first, within the
   -- call's reach of its first one.
-  add(90.0, nil, nil, function()
+  local function gathered()
     for _, p in ipairs(quarry.layout.patrols) do
       if p.id == id or p.pack == id then
         if modes[p.id] == 'retreat' then return false end
@@ -729,20 +738,42 @@ local function lureSteps(id, dodge)
       end
     end
     return true
-  end)
+  end
+  -- Beyond the cells the engine moves creatures in it would never gather:
+  -- it is waited for out of its sight, but within them.
+  add(90.0, function()
+    if not gathered() then
+      local X = V.enuOf(objects[id], quarry)
+      go(retreatFrom(X), X)
+    end
+  end, nil, gathered)
   add(20.0, function()
     if dodge then dodgeFor, dodged, healthAtDodge, windupSeen = id, nil, health(), nil end
     if not spent(id) then core.sendGlobalEvent('DatumM1Lure', { id = id }) end
+    stepped = t
   end, function()
     check('lure-' .. id, modes[id] == 'pursue' or modes[id] == 'attack' or spent(id), 'mode=' .. tostring(modes[id]) .. (spent(id) and ' spent' or ''))
     shot('pursued-' .. id:lower())
   end, function()
     poll('lure')
+    -- C7.4: one that cannot see comes for a step. It feels one at once, but
+    -- stands until the engine has the ground's mesh there: it is given steps
+    -- until it is on its way.
+    local blind = Pe.stat(quarry, LEVEL, Pe.species(quarry, id), 'touchM')
+    if stepped and t - stepped > 0.6 and blind then
+      stepped = t
+      core.sendGlobalEvent('DatumNoise', { kind = 'run', at = V.enuOf(self, quarry) })
+    end
     if not (modes[id] == 'pursue' or modes[id] == 'attack') and t - stepStart > 6 and not placed then
       placed = true
       core.sendGlobalEvent('DatumM1Lure', { id = id })
     end
-    return modes[id] == 'pursue' or modes[id] == 'attack'
+    local comes = modes[id] == 'pursue' or modes[id] == 'attack'
+    if comes and blind and not spent(id) then
+      heardAt = heardAt or objects[id].position
+      return (objects[id].position - heardAt):length() > ENU.UNITS_PER_METRE
+    end
+    return comes
   end)
 end
 
@@ -776,12 +807,14 @@ local BEE = not medium('winged-mutant') and medium('bee')
 local WING, ANT = medium('winged-mutant') or BEE, medium('mutant-ant')
 -- Whose blow is dodged on Hard, where one may be taken and tried again: a bee
 -- would be dead by then.
-local DODGED = medium('winged-mutant') or medium('ladybug')
+local DODGED = medium('winged-mutant') or medium('ladybug') or medium('cockroach')
+-- C7.4: at the station, which has no winged mutant, a termite and a cockroach.
+local TERMITE, COCKROACH = not WING and medium('termite') or nil, not WING and medium('cockroach') or nil
 -- C7.2, BE15: the record a patrol's creature must have, its kind's in its own look.
 local function wanted(id)
   local kind = Pe.species(quarry, id)
   local name = 'ds_' .. kind:gsub('-', '_')
-  if kind == 'cricket' or kind == 'fly' then return name end   -- C7.3: one look
+  if kind == 'cricket' or kind == 'fly' or kind == 'cockroach' then return name end   -- C7.3, C7.4: one look
   return name .. ({ '', '_b', '_c' })[Pe.look(quarry, id)]
 end
 -- C7.1c: the patrols that walk with this one, itself first.
@@ -1026,6 +1059,116 @@ local function smellSteps(id)
   end)
 end
 
+-- C7.4, BE04: the termite. A place 9 m ahead of it on its round and 3.5 m to
+-- the side, with the leg going on far enough past it.
+local PASS_AHEAD_M, PASS_SIDE_M = 9, 3.5
+local function wayside(id)
+  local c, nodes = creature(id), nil
+  for _, p in ipairs(quarry.layout.patrols) do if p.id == id then nodes = p.nodesM end end
+  if not c then return end
+  for i, b in ipairs(nodes) do
+    local a = nodes[(i - 2) % #nodes + 1]
+    local lx, ly = b[1] - a[1], b[2] - a[2]
+    local l = math.sqrt(lx * lx + ly * ly)
+    local ux, uy = lx / l, ly / l
+    local on, off = (c.at[1] - a[1]) * ux + (c.at[2] - a[2]) * uy, (c.at[1] - a[1]) * uy - (c.at[2] - a[2]) * ux
+    if c.front[1] * ux + c.front[2] * uy > 0.95 and math.abs(off) < 3 and l - on > PASS_AHEAD_M + 8 then
+      return { c.at[1] + ux * PASS_AHEAD_M + uy * PASS_SIDE_M, c.at[2] + uy * PASS_AHEAD_M - ux * PASS_SIDE_M, c.at[3] }, { ux, uy }
+    end
+  end
+end
+local function blowsOf(id)
+  local n = 0
+  for _, b in ipairs(blows) do if b.id == id then n = n + 1 end end
+  return n
+end
+local function termiteSteps(id)
+  local knocks, was, bowed, by, way, nearest, past, before = 0, false, false, nil, nil, math.huge, nil, nil
+  add(120.0, nil, function() go(by or { 0, 0, 0 }, creature(id).at) end, function()
+    poll('termite')
+    by, way = wayside(id)
+    return by ~= nil
+  end)
+  -- It comes past and goes on, knocking as it goes, and never knows.
+  add(45.0, nil, function()
+    check('passes-' .. id, past ~= nil and past > 6 and nearest < 5.5 and modes[id] == 'patrol',
+      ('nearest=%.1f m past=%.1f m mode=%s'):format(nearest, past or -1, tostring(modes[id])))
+    check('knocks-' .. id, knocks >= 2 and bowed, ('knocks=%d head=%s'):format(knocks, tostring(bowed)))
+  end, function()
+    local o = objects[id]
+    if not (o and o:isValid()) then return false end
+    local now = heard(id, 'ds_termite_knock')
+    if now and not was then knocks = knocks + 1 end
+    was = now
+    bowed = bowed or require('openmw.animation').isPlaying(o, 'knock')
+    local X, P = V.enuOf(o, quarry), V.enuOf(self, quarry)
+    nearest = math.min(nearest, math.sqrt((X[1] - P[1]) ^ 2 + (X[2] - P[2]) ^ 2))
+    past = (X[1] - P[1]) * way[1] + (X[2] - P[2]) * way[2]
+    if past > -1.5 and not shotAt then shotAt = { key = 'termite', at = t } shot('termite-passes') end
+    return past > 7 and knocks >= 2
+  end)
+  -- A run, away from it: it answers and comes.
+  add(1.4, function()
+    before = health()
+    interfaces.Controls.overrideMovementControls(true)
+    self.controls.movement, self.controls.run = 1, true
+  end, function()
+    self.controls.movement = 0
+    interfaces.Controls.overrideMovementControls(false)
+    ask('ran')
+  end)
+  add(1.0, nil, function()
+    local c = cueOf(id, false)
+    check('comes-' .. id, modes[id] == 'pursue' and c ~= nil and c.cue == 'ROLL', ('mode=%s cue=%s'):format(tostring(modes[id]), tostring(c and c.cue)))
+    -- Aside, without a step.
+    local P = V.enuOf(self, quarry)
+    by = { P[1] + way[2] * 6, P[2] - way[1] * 6, P[3] }
+    go(by, P)
+  end)
+  add(40.0, nil, function()
+    check('gives-up-' .. id, not hunting(modes[id]) and blowsOf(id) == 0 and health() == before,
+      ('mode=%s blows=%d health=%s/%s'):format(tostring(modes[id]), blowsOf(id), tostring(health()), tostring(before)))
+  end, function() return t - stepStart > 3 and not hunting(modes[id]) end)
+end
+
+-- BE10: a cockroach that has seen the Surveyor is led down to the refuge, who
+-- keeps farther ahead of it than it can see: LEADS times at least, round the refuge
+-- once near it (inside it they would be protected).
+local LEAD_BEYOND_M, LEAD_NEAR_M, LEADS = 7, 20, 3
+local function leadSteps(id)
+  local leadM = Pe.stat(quarry, LEVEL, 'cockroach', 'sightM') + LEAD_BEYOND_M
+  local leads = 0
+  local function ahead(X)
+    local toward = math.atan2(-X[2], -X[1])
+    for k = 0, 12 do
+      for _, a in ipairs({ toward + k * math.pi / 12, toward - k * math.pi / 12 }) do
+        local e, n = X[1] + leadM * math.cos(a), X[2] + leadM * math.sin(a)
+        if e * e + n * n > (quarry.clearing.radiusM + 3) ^ 2 then return { e, n, 0 } end
+      end
+    end
+  end
+  local lost, farthest, last, before = false, 0, nil, nil
+  add(150.0, function() before, last = health(), nil end, function()
+    check('follows-' .. id, not lost and farthest > Pe.stat(quarry, LEVEL, 'cockroach', 'sightM') and health() == before,
+      ('mode=%s farthest=%.0f m health=%s/%s'):format(tostring(modes[id]), farthest, tostring(health()), tostring(before)))
+  end, function()
+    local o = objects[id]
+    if not (o and o:isValid()) then return false end
+    local X, P = V.enuOf(o, quarry), V.enuOf(self, quarry)
+    local d, far = math.sqrt((X[1] - P[1]) ^ 2 + (X[2] - P[2]) ^ 2), math.sqrt(X[1] ^ 2 + X[2] ^ 2)
+    if t - stepStart > 0.5 and not hunting(modes[id]) then lost = true end
+    if last and t - last > 0.5 then farthest = math.max(farthest, d) end
+    if lost then return true end
+    if not last or (d < LEAD_NEAR_M and t - last > 1) then
+      if leads >= LEADS and far < leadM + quarry.clearing.radiusM + 3 then return true end
+      last, leads = t, leads + 1
+      go(ahead(X), X)
+    end
+    return false
+  end)
+  refugeSteps(id)
+end
+
 local function creaturesSteps()
   startSteps()
   baseSteps()
@@ -1048,9 +1191,10 @@ local function creaturesSteps()
       return true
     end
   end
+  local others = WING and { WING } or { TERMITE, COCKROACH }
   local all = packOf(ANT)
-  all[#all + 1] = WING
-  add(120.0, nil, function() ask('watch') end, walking(WATCH_ANT[MISSION] and { WING } or all))
+  for _, id in ipairs(others) do all[#all + 1] = id end
+  add(120.0, nil, function() ask('watch') end, walking(WATCH_ANT[MISSION] and others or all))
   add(20.0, nil, function() ask('patrols') end, function() poll('patrols') return false end)
   if WATCH_ANT[MISSION] then
     add(2.0, function() go(WATCH_ANT[MISSION], B) end)
@@ -1058,17 +1202,18 @@ local function creaturesSteps()
     add(14.0, nil, function() ask('patrols') end, function() poll('patrols') return false end)
   end
   add(1.0, nil, function()
-    local w, a = creature(WING), creature(ANT)
-    check('species', w and w.species == (BEE and 'bee' or 'winged-mutant') and w.record == wanted(WING)
-      and a and a.species == 'mutant-ant' and a.record == wanted(ANT),
-      ('%s=%s/%s %s=%s/%s'):format(WING, tostring(w and w.species), tostring(w and w.record),
-        ANT, tostring(a and a.species), tostring(a and a.record)))
-    check('grounded', w and w.canFly == false and w.canWalk == true and a and a.canFly == false,
-      ('%s fly=%s walk=%s %s fly=%s'):format(WING, tostring(w and w.canFly), tostring(w and w.canWalk),
-        ANT, tostring(a and a.canFly)))
-    local g = GROUND[MISSION]
-    check('ground-' .. WING, w and w.lo and g.wing(w) and w.walked > 10,
-      ('lo=%s hi=%s walked=%s'):format(tostring(w and w.lo), tostring(w and w.hi), tostring(w and w.walked)))
+    local a, g = creature(ANT), GROUND[MISSION]
+    check('species', a and a.species == 'mutant-ant' and a.record == wanted(ANT),
+      ('%s=%s/%s'):format(ANT, tostring(a and a.species), tostring(a and a.record)))
+    check('grounded', a and a.canFly == false, ('%s fly=%s'):format(ANT, tostring(a and a.canFly)))
+    for _, id in ipairs(others) do
+      local w = creature(id)
+      local want = id == TERMITE and 'termite' or id == COCKROACH and 'cockroach' or BEE and 'bee' or 'winged-mutant'
+      check('species-' .. id, w and w.species == want and w.record == wanted(id), ('%s/%s'):format(tostring(w and w.species), tostring(w and w.record)))
+      check('grounded-' .. id, w and w.canFly == false and w.canWalk == true, ('fly=%s walk=%s'):format(tostring(w and w.canFly), tostring(w and w.canWalk)))
+      check('ground-' .. id, w and w.lo and (g[want] or g.wing)(w) and w.walked > 10,
+        ('lo=%s hi=%s walked=%s'):format(tostring(w and w.lo), tostring(w and w.hi), tostring(w and w.walked)))
+    end
     check('ground-' .. ANT, a and a.hi and g.ant(a) and a.walked > 10,
       ('lo=%s hi=%s walked=%s'):format(tostring(a and a.lo), tostring(a and a.hi), tostring(a and a.walked)))
     -- BE14: the pack kept together on its patrol.
@@ -1098,18 +1243,24 @@ local function creaturesSteps()
     if o and o:isValid() then watchFrom(o, 7, 2.4) end
   end, function() shot('pack-patrol') end)
   add(1.0, nil, function() camera.setMode(camera.MODE.ThirdPerson) end)
+  if TERMITE then termiteSteps(TERMITE) end
   -- QU06, RF07: the winged mutant rattles on sighting, rattles in its
-  -- wind-up, the blow dodged.
-  lureSteps(WING, true)
+  -- wind-up, the blow dodged. The cockroach the same, with its hiss.
+  local first, sound = WING or COCKROACH, WING and 'RATTLE' or 'HISS'
+  lureSteps(first, true)
   add(1.0, nil, function()
-    local c = cueOf(WING, false)
-    if BEE then check('hums-' .. WING, c == nil and heard(WING, 'ds_bee_hum'), 'cue=' .. tostring(c and c.cue)) return end
-    check('rattle-sighted', c ~= nil and c.cue == 'RATTLE', 'cue=' .. tostring(c and c.cue))
+    local c = cueOf(first, false)
+    if BEE then check('hums-' .. first, c == nil and heard(first, 'ds_bee_hum'), 'cue=' .. tostring(c and c.cue)) return end
+    check(sound:lower() .. '-sighted', c ~= nil and c.cue == sound, 'cue=' .. tostring(c and c.cue))
   end)
+  if COCKROACH then
+    pictureSteps(COCKROACH, 'cockroach')
+    add(1.0, nil, function() check('drags-' .. COCKROACH, heard(COCKROACH, 'ds_cockroach_drag') or modes[COCKROACH] == 'attack', 'mode=' .. tostring(modes[COCKROACH])) end)
+  end
   -- The blow, dodged as it winds up; its health read once it would have landed.
   add(60.0, nil, function()
-    local c = cueOf(WING, true)
-    if not BEE then check('rattle-windup', c ~= nil and c.cue == 'RATTLE', 'cue=' .. tostring(c and c.cue)) end
+    local c = cueOf(first, true)
+    if not BEE then check(sound:lower() .. '-windup', c ~= nil and c.cue == sound, 'cue=' .. tostring(c and c.cue)) end
     check('dodged', dodged ~= nil and health() == healthAtDodge,
       ('dodged=%s health=%s/%s'):format(tostring(dodged), tostring(health()), tostring(healthAtDodge)))
     dodgeFor = nil
@@ -1120,11 +1271,11 @@ local function creaturesSteps()
     add(1.5, act, function()
       check('outsider-warns', outsider.OUTSIDER_WARNED == 1 and not outsider.TALK_STARTED and not interfaces.DatumTalk.view().open
         and linesShown['story.outsider.' .. OU.id .. '.warning'] == true,
-        ('warned=%s started=%s mode=%s'):format(tostring(outsider.OUTSIDER_WARNED), tostring(outsider.TALK_STARTED), tostring(modes[WING])))
+        ('warned=%s started=%s mode=%s'):format(tostring(outsider.OUTSIDER_WARNED), tostring(outsider.TALK_STARTED), tostring(modes[first])))
       shot('dalva-warns')
     end)
   end
-  refugeSteps(WING)
+  if COCKROACH then leadSteps(COCKROACH) else refugeSteps(WING) end
   -- C7.3: the kinds with a way of their own.
   if BEE then
     stingSteps(BEE)
@@ -1200,10 +1351,9 @@ local function hardCreatureSteps()
         return dodged ~= nil and t - dodged > 1.2 and (health() >= healthAtDodge or dodgeTries >= DODGE_TRIES)
       end)
     end
-    local e, n = 0, 0
-    for _, q in ipairs(p.nodesM) do e, n = e + q[1] / #p.nodesM, n + q[2] / #p.nodesM end
     if p.id ~= DODGED then packSteps(p.id) end
-    refugeSteps(p.id, retreatFrom({ e, n }))
+    -- One that never loses its prey is led to the refuge.
+    if p.species == 'cockroach' then leadSteps(p.id) else refugeSteps(p.id, 'near') end
   end end
   add(1.0, function() ask('hard-end') end, function()
     for _, p in ipairs(quarry.layout.patrols) do
@@ -1365,7 +1515,7 @@ local function watchDodge()
   if modes[dodgeFor] == 'attack' and o and o:isValid() then
     local d = (o.position - self.position):length() / ENU.UNITS_PER_METRE
     if not windupSeen then windupSeen, healthAtDodge = t, health() end
-    local wait = HARD and Pe.stat(quarry, LEVEL, nil, 'windupSeconds') - 0.5 or 0
+    local wait = HARD and Pe.stat(quarry, LEVEL, Pe.species(quarry, dodgeFor), 'windupSeconds') - 0.5 or 0
     if d < 4 and t - windupSeen >= wait then
       dodged = t
       frames = 0

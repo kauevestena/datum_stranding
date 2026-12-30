@@ -74,15 +74,18 @@ function P.look(def, id)
 end
 
 -- One of a creature's numbers at a level (specs/bestiary.md): the mission's
--- own when its level has one (mission 1's slow ants, mission 9's attack),
--- else its kind's, else what every kind shares at that level. Without a
--- species, only what is shared. nil on a level without creatures.
+-- own for its kind when the level has one (mission 1's slow ants, the ants
+-- and wasps of mission 9's attack), else its kind's, else what every kind
+-- shares at that level, the mission's own first. Without a species, only what
+-- is shared. nil on a level without creatures.
 function P.stat(def, level, species, key)
-  local own = def.encounter.difficulties[level][key]
-  if own ~= nil then return own end
+  local own = def.encounter.difficulties[level]
+  local mine = species and own.kinds and own.kinds[species]
+  if mine and mine[key] ~= nil then return mine[key] end
   local kind = species and Bestiary.kinds[species]
   local row = kind and kind[level]
   if row and row[key] ~= nil then return row[key] end
+  if own[key] ~= nil then return own[key] end
   local common = Bestiary.common[level]
   return common and common[key]
 end
@@ -233,9 +236,11 @@ function P.sunLevelAt(def, X)
   return P.groundSunLevel(def, X)
 end
 
--- Whether a creature of this difficulty level may stand at X.
-function P.creatureMayEnter(def, level, X)
-  local tolerance = P.stat(def, level, nil, "sunTolerance")
+-- Whether a creature of this difficulty level may stand at X. species: its
+-- kind, as some endure more light than the others (C7.4), or nil for what
+-- they share.
+function P.creatureMayEnter(def, level, X, species)
+  local tolerance = P.stat(def, level, species, "sunTolerance")
   if tolerance == nil then return false end
   return sunRank(def, P.sunLevelAt(def, X)) <= sunRank(def, tolerance)
 end

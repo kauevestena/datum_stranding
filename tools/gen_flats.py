@@ -592,7 +592,7 @@ def willow(seed):
 
 def reeds(seed):
     """A tuft of reeds: thin stalks, some with dark seed heads. Not collidable."""
-    m = mk.Mesh()
+    m = mk.Mesh().passable()
     for k in range(18):
         a = hash01(k, seed, SEED + 60) * 360.0
         d = 0.7 * math.sqrt(hash01(k, seed, SEED + 61))

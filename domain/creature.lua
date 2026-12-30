@@ -26,6 +26,11 @@
 -- one longest in reach first, packGapSeconds apart (C.packTurn, sense.turn).
 --
 -- Kinds with a way of their own (specs/bestiary.md):
+--   termite      blind: it sees nobody, touches whoever is within touchM, and
+--                goes for the step it felt last (sense.noise, from as far as
+--                its kind feels each: domain/field.lua), then searches there
+--   cockroach    once after the player it always knows where they are, until
+--                the refuge protects them; it stands in the bright ring
 --   cricket      does not run at the player: it gathers itself (an attack's
 --                wind-up), leaps to where they stood when it took off
 --                (cmd.leap) and strikes where it comes down; then it rests
@@ -113,11 +118,12 @@ local function copy3(X) return { X[1], X[2], X[3] or 0 } end
 
 -- Smallest horizontal distance from the clearing centre a creature of this
 -- level may stand at: the refuge radius if it endures the bright ring, the
--- ring's outer radius if not.
-function C.edgeRadius(def, level)
+-- ring's outer radius if not. species, here and below: its kind, as the
+-- cockroach endures more than the others (C7.4), or nil for what they share.
+function C.edgeRadius(def, level, species)
   local c = def.clearing
   local probe = { c.centerM[1] + (c.radiusM + c.penumbraRadiusM) / 2, c.centerM[2], 0 }
-  if P.creatureMayEnter(def, level, probe) then return c.radiusM end
+  if P.creatureMayEnter(def, level, probe, species) then return c.radiusM end
   return c.penumbraRadiusM
 end
 
@@ -125,16 +131,16 @@ end
 -- level's creatures (C1.6): mission 1's meadow is too bright for them, its
 -- woodlot shade is not. A level without creatures counts every ground as
 -- dark enough, as before.
-function C.groundAllowed(def, level, X)
-  local tolerance = P.stat(def, level, nil, "sunTolerance")
+function C.groundAllowed(def, level, X, species)
+  local tolerance = P.stat(def, level, species, "sunTolerance")
   if tolerance == nil then return true end
   return P.sunRank(def, P.groundSunLevel(def, X)) <= P.sunRank(def, tolerance)
 end
 
 -- Whether X lies beyond the creature's reach: inside its tolerance edge
 -- around the clearing, or on ground too bright for it.
-function C.beyondEdge(def, level, X)
-  return S.distH(X, def.clearing.centerM) < C.edgeRadius(def, level) or not C.groundAllowed(def, level, X)
+function C.beyondEdge(def, level, X, species)
+  return S.distH(X, def.clearing.centerM) < C.edgeRadius(def, level, species) or not C.groundAllowed(def, level, X, species)
 end
 
 -- The point of a polygon's boundary nearest (x, y).
@@ -154,11 +160,11 @@ end
 
 -- X moved onto the nearest ground dark enough for the level, the margin
 -- inside a shade region's boundary; X when no shade region is dark enough.
-local function clampToGround(def, level, X)
-  if C.groundAllowed(def, level, X) then return X end
+local function clampToGround(def, level, X, species)
+  if C.groundAllowed(def, level, X, species) then return X end
   local best, bestD = nil, nil
   for _, r in ipairs(def.shadeRegions or {}) do
-    local tolerance = P.stat(def, level, nil, "sunTolerance")
+    local tolerance = P.stat(def, level, species, "sunTolerance")
     if P.sunRank(def, r.sunLevel) <= P.sunRank(def, tolerance) then
       local qx, qy, d = nearestOnPolygon(r.polygonEN, X[1], X[2])
       if bestD == nil or d < bestD then
@@ -173,23 +179,25 @@ end
 -- X pushed radially out to the tolerance edge plus the margin when it lies
 -- inside it, then onto ground dark enough for the level (C1.6) when it is
 -- too bright; otherwise X unchanged.
-function C.clampToEdge(def, level, X)
+function C.clampToEdge(def, level, X, species)
   local c = def.clearing.centerM
-  local r = C.edgeRadius(def, level) + C.EDGE_MARGIN_M
+  local r = C.edgeRadius(def, level, species) + C.EDGE_MARGIN_M
   local dx, dy = X[1] - c[1], X[2] - c[2]
   local d = math.sqrt(dx * dx + dy * dy)
-  if d >= r then return copy3(clampToGround(def, level, X)) end
+  if d >= r then return copy3(clampToGround(def, level, X, species)) end
   if d < 1e-9 then dx, dy, d = 0, -1, 1 end -- straight south, arbitrary but fixed
-  return clampToGround(def, level, { c[1] + dx / d * r, c[2] + dy / d * r, X[3] or 0 })
+  return clampToGround(def, level, { c[1] + dx / d * r, c[2] + dy / d * r, X[3] or 0 }, species)
 end
 
 -- Next waypoint from X towards goal that keeps the straight leg outside the
--- tolerance edge: when the leg would cut the edge circle, the point of the
--- leg nearest the centre is pushed out to the edge plus the margin, so the
--- creature walks around the refuge rather than through it.
-function C.waypoint(def, level, X, goal)
+-- tolerance edge: when the leg would cut the circle of the edge plus the
+-- margin, a point of the line from X that only touches that circle, on the
+-- side of the goal and WAY_ROUND_DEG past the touch, so the creature walks
+-- around the refuge rather than through it.
+C.WAY_ROUND_DEG = 30
+function C.waypoint(def, level, X, goal, species)
   local c = def.clearing.centerM
-  local r = C.edgeRadius(def, level) + C.EDGE_MARGIN_M
+  local r = C.edgeRadius(def, level, species) + C.EDGE_MARGIN_M
   local ax, ay = X[1] - c[1], X[2] - c[2]
   local bx, by = goal[1] - X[1], goal[2] - X[2]
   local len2 = bx * bx + by * by
@@ -199,18 +207,23 @@ function C.waypoint(def, level, X, goal)
   local px, py = ax + t * bx, ay + t * by
   local d = math.sqrt(px * px + py * py)
   if d >= r - 1e-9 then return copy3(goal) end
-  if d < 1e-9 then px, py, d = -by, bx, math.sqrt(len2) end -- leg through the centre: go left
-  local k = (r + C.EDGE_MARGIN_M) / d
-  return { c[1] + px * k, c[2] + py * k, goal[3] or 0 }
+  local side = ax * by - ay * bx >= 0 and 1 or -1 -- leg through the centre: go left
+  local out, past = math.sqrt(ax * ax + ay * ay), math.rad(C.WAY_ROUND_DEG)
+  local at = math.atan2(ay, ax) + side * (math.acos(math.min(1, r / math.max(out, 1e-9))) + past)
+  local far = r / math.cos(past)
+  return { c[1] + math.cos(at) * far, c[2] + math.sin(at) * far, goal[3] or 0 }
 end
 
 -- Whether a creature at X facing headingDeg sees the player at Pl. clear:
 -- the engine's line-of-sight test (nothing solid between their eyes).
 -- species: its kind (specs/bestiary.md), or nil for what every kind shares.
+-- A blind one has only its feelers: what it touches, on any side of it.
 function C.sees(def, level, X, headingDeg, Pl, clear, species)
   if not clear then return false end
   local dx, dy = Pl[1] - X[1], Pl[2] - X[2]
   local dist = math.sqrt(dx * dx + dy * dy)
+  local touch = species and P.stat(def, level, species, "touchM")
+  if touch then return dist <= touch end
   if dist > P.stat(def, level, species, "sightM") then return false end
   if dist < 1e-9 then return true end
   local bearing = math.deg(math.atan2(dx, dy))
@@ -258,6 +271,12 @@ end
 function C.new(def, patrolId, node)
   patrol(def, patrolId)
   return { patrolId = patrolId, mode = "patrol", node = node or 1, timer = 0 }
+end
+
+-- The pace a creature of the attack goes at towards whoever is nearest: the
+-- mission's own for its kind (specs/breach.md#the-numbers), else its chase.
+function C.raidMps(def, level, species)
+  return P.stat(def, level, species, "raidMps") or P.stat(def, level, species, "pursueMps")
 end
 
 -- A creature of the breach (C5.4): no patrol, raiding from the start.
@@ -408,12 +427,16 @@ function C.smell(def, level, flies, X, protected)
 end
 
 -- The sound a kind makes of itself now, or nil when it is silent: the cricket
--- from the moment it gathers itself until it has come down.
-C.VOICES = { cricket = "CHIRP", bee = "HUM", fly = "BUZZ" }
+-- from the moment it gathers itself until it has come down, the termite while
+-- it goes for a step, the cockroach's legs while it stands. moving: whether
+-- it walks now.
+C.VOICES = { cricket = "CHIRP", bee = "HUM", fly = "BUZZ", termite = "KNOCK", cockroach = "DRAG" }
 
-function C.voice(def, st)
+function C.voice(def, st, moving)
   local voice = C.VOICES[C.kind(def, st)]
   if voice == "CHIRP" and st.mode == "attack" and st.phase ~= "recover" then return nil end
+  if voice == "KNOCK" and (st.mode == "pursue" or st.mode == "attack" or st.mode == "raid") then return nil end
+  if voice == "DRAG" and not moving then return nil end
   return voice
 end
 
@@ -498,8 +521,8 @@ function C.dismiss(def, st, X, Pl)
 end
 
 -- A walk's next goal: around the refuge, and over the bridge for the breach.
-local function route(def, level, X, goal)
-  return C.waypoint(def, level, X, C.breachWay(def, X, goal))
+local function route(def, level, X, goal, species)
+  return C.waypoint(def, level, X, C.breachWay(def, X, goal), species)
 end
 
 -- One decision step. st: the creature's state (C.new), mutated in place.
@@ -555,7 +578,7 @@ local function step(def, level, st, sense, dt)
     end
     local node = def.layout.spawnNodesM[st.leave]
     if S.distH(X, node) > C.ARRIVE_M then
-      local g = route(def, level, X, node)
+      local g = route(def, level, X, node, kind)
       local dx, dy = g[1] - X[1], g[2] - X[2]
       local len = math.sqrt(dx * dx + dy * dy)
       if len > C.LEAVE_LEG_M then
@@ -568,12 +591,19 @@ local function step(def, level, st, sense, dt)
   end
 
   local seen = Pl ~= nil and C.sees(def, level, X, sense.heading or 0, Pl, sense.clear, kind)
-  local reachable = Pl ~= nil and not sense.protected and not C.beyondEdge(def, level, Pl)
+  local reachable = Pl ~= nil and not sense.protected and not C.beyondEdge(def, level, Pl, kind)
   -- Damage from a reachable player reveals where they are, seen or not.
   -- Nor does one of a pack lose them by going round them (C.packSide).
   local close = sense.turn ~= nil and st.mode == "pursue" and Pl ~= nil and sense.clear == true
                 and S.distH(X, Pl) <= C.PACK_CLOSE_M
-  local aware = seen or (reachable and (sense.hurt == true or close))
+  -- And a cockroach never loses them again, whatever lies between
+  -- (specs/bestiary.md#the-cockroach); in the attack it goes for the nearest.
+  local relentless = kind == "cockroach" and not st.raiderId and (st.mode == "pursue" or st.mode == "attack")
+  local aware = seen or (reachable and (sense.hurt == true or close or relentless))
+  -- A blind kind goes by the steps it feels: to where the last one fell.
+  local felt = stat("touchM") ~= nil and sense.noise ~= nil
+               and S.distH(sense.noise, def.clearing.centerM) > def.clearing.radiusM
+  st.feltT = felt and 0 or st.feltT and st.feltT + dt or nil
   local cmd = { speed = stat("patrolMps") or common.patrolMps }
   st.timer = st.timer + dt
 
@@ -589,11 +619,16 @@ local function step(def, level, st, sense, dt)
     cmd.sighted, cmd.call = true, true
   elseif calm and sense.called and reachable then
     startPursuit(st, Pl)
+  elseif calm and felt then
+    cmd.sighted, cmd.call = true, true
+    startPursuit(st, C.clampToEdge(def, level, sense.noise, kind))
+  elseif felt then
+    st.lastSeen = C.clampToEdge(def, level, sense.noise, kind)
   elseif calm and sense.noise and st.mode ~= "investigate"
       and S.distH(sense.noise, def.clearing.centerM) > def.clearing.radiusM then
     -- Noises made inside the refuge are ignored.
     enter(st, "investigate")
-    st.noiseAt = C.clampToEdge(def, level, sense.noise)
+    st.noiseAt = C.clampToEdge(def, level, sense.noise, kind)
   end
 
   -- A creature of the attack goes for whoever is nearest: after the Surveyor,
@@ -615,7 +650,7 @@ local function step(def, level, st, sense, dt)
       st.stallAt, st.stallT = nil, 0
       st.bestD, st.bestT = nil, 0
       local side = sense.turn ~= nil and reachable and C.packSide(X, Pl, sense.before or {}) or nil
-      if side and S.distH(side, C.clampToEdge(def, level, side)) > 0.1 then side = nil end
+      if side and S.distH(side, C.clampToEdge(def, level, side, kind)) > 0.1 then side = nil end
       local within = reachable and S.distH(X, Pl) <= common.attackReachM
       if kind == "cricket" and reachable then
         enter(st, "attack")
@@ -649,12 +684,12 @@ local function step(def, level, st, sense, dt)
         cmd.windup, cmd.call = true, true
         return cmd
       end
-      local goal = C.clampToEdge(def, level, Pl)
+      local goal = C.clampToEdge(def, level, Pl, kind)
       if not reachable and S.distH(X, goal) <= C.ARRIVE_M then
         -- Stopped at the edge with the target beyond it: unreachable.
         startSearch(st, X)
       else
-        cmd.goal, cmd.speed = route(def, level, X, goal), stat("pursueMps")
+        cmd.goal, cmd.speed = route(def, level, X, goal, kind), stat("pursueMps")
         return cmd
       end
     else
@@ -662,11 +697,11 @@ local function step(def, level, st, sense, dt)
       -- it as it gets (another of its pack may stand there), then search. One
       -- of the attack hit a moment ago (st.grudge) does not give up for being
       -- held on the way.
-      local at = st.lastSeen and C.clampToEdge(def, level, st.lastSeen) or X
+      local at = st.lastSeen and C.clampToEdge(def, level, st.lastSeen, kind) or X
       if reached(st, X, at, dt) and (S.distH(X, at) <= C.ARRIVE_M or (st.grudge or 0) <= 0) then
         startSearch(st, X)
       else
-        cmd.goal, cmd.speed = route(def, level, X, at), stat("pursueMps")
+        cmd.goal, cmd.speed = route(def, level, X, at, kind), stat("pursueMps")
         return cmd
       end
     end
@@ -689,10 +724,12 @@ local function step(def, level, st, sense, dt)
       startRetreat(def, st, X, sense.hidden)
     elseif st.phase == "recover" then
       if st.timer >= stat("recoverySeconds") then
-        if Pl ~= nil and reachable and seen then
+        if Pl ~= nil and reachable and (seen or relentless) then
           startPursuit(st, Pl)
+        elseif st.feltT and st.feltT < stat("recoverySeconds") and st.lastSeen then
+          startPursuit(st, st.lastSeen)
         else
-          startSearch(st, st.lastSeen and C.clampToEdge(def, level, st.lastSeen) or X)
+          startSearch(st, st.lastSeen and C.clampToEdge(def, level, st.lastSeen, kind) or X)
         end
       else
         -- A cricket turns to the player as it rests, near and in the open:
@@ -728,7 +765,7 @@ local function step(def, level, st, sense, dt)
     if reached(st, X, node, dt) then
       startSearch(st, nil)
     else
-      cmd.goal = route(def, level, X, node)
+      cmd.goal = route(def, level, X, node, kind)
       return cmd
     end
   end
@@ -737,14 +774,14 @@ local function step(def, level, st, sense, dt)
     if reached(st, X, st.noiseAt, dt) then
       startSearch(st, nil)
     else
-      cmd.goal = route(def, level, X, st.noiseAt)
+      cmd.goal = route(def, level, X, st.noiseAt, kind)
       return cmd
     end
   end
 
   if st.mode == "search" then
     if st.searchAt and not reached(st, X, st.searchAt, dt) then
-      cmd.goal = route(def, level, X, st.searchAt)
+      cmd.goal = route(def, level, X, st.searchAt, kind)
       st.timer = 0 -- the search time starts on arrival
       return cmd
     end
@@ -761,9 +798,9 @@ local function step(def, level, st, sense, dt)
   if st.mode == "raid" then
     -- The one it goes for, else the Surveyor (where it can reach them: the
     -- refuge's edge when they are protected).
-    local goal = not sense.busy and (sense.target or (Pl and C.clampToEdge(def, level, Pl))) or nil
+    local goal = not sense.busy and (sense.target or (Pl and C.clampToEdge(def, level, Pl, kind))) or nil
     if goal and S.distH(X, goal) > C.ARRIVE_M then
-      cmd.goal, cmd.speed = route(def, level, X, goal), def.attack.creatures.raidMps
+      cmd.goal, cmd.speed = route(def, level, X, goal, kind), C.raidMps(def, level, kind)
     end
     return cmd
   end
@@ -783,11 +820,11 @@ local function step(def, level, st, sense, dt)
         local behind = (px - X[1]) * ux + (py - X[2]) * uy
         goal, pace = node, 1 + behind / (behind > 0 and C.PACK_AHEAD_M or C.PACK_EASE_M)
       else
-        goal = C.clampToEdge(def, level, { px + ux * C.PACK_AHEAD_M, py + uy * C.PACK_AHEAD_M, sense.lead.at[3] or 0 })
+        goal = C.clampToEdge(def, level, { px + ux * C.PACK_AHEAD_M, py + uy * C.PACK_AHEAD_M, sense.lead.at[3] or 0 }, kind)
         pace = S.distH(X, goal) / C.PACK_AHEAD_M
       end
       if pace > C.PACK_STAND_M / C.PACK_AHEAD_M and S.distH(X, goal) > C.PACK_STAND_M then
-        cmd.goal = route(def, level, X, goal)
+        cmd.goal = route(def, level, X, goal, kind)
         cmd.speed = cmd.speed * math.min(C.PACK_HURRY, pace)
       end
       return cmd
@@ -796,7 +833,7 @@ local function step(def, level, st, sense, dt)
       st.led, st.node = nil, C.nearestNode(def, st.patrolId, X)
     end
     if reached(st, X, nodes[st.node], dt) then st.node = st.node % #nodes + 1 end
-    cmd.goal = route(def, level, X, nodes[st.node])
+    cmd.goal = route(def, level, X, nodes[st.node], kind)
   end
   -- Otherwise a mode entered this step (a pursuit after recovery) stands
   -- still until the next step.
@@ -814,7 +851,7 @@ function C.step(def, level, st, sense, dt)
     local k = room / near
     local to = { Pl[1] + (X[1] - Pl[1]) * k, Pl[2] + (X[2] - Pl[2]) * k, X[3] or 0 }
     -- Never into the light.
-    if not C.beyondEdge(def, level, to) then
+    if not C.beyondEdge(def, level, to, C.kind(def, st)) then
       st.backing, cmd.back, cmd.face, cmd.speed = true, true, true, C.BACK_MPS
     end
   end
@@ -824,12 +861,14 @@ end
 -- The threat cue each species gives (C2.4, specs/quarry.md#crooked-winged-mutants):
 -- the crooked-winged mutant rattles its wings on sighting the Surveyor and
 -- in each attack's wind-up, a sound heard before it is seen. The ant gives
--- none. Returns the cue for this step's command, or nil.
-C.CUES = { ["winged-mutant"] = "RATTLE" }
+-- none. C7.4: the termite answers a step it feels with a roll of knocks, and
+-- the cockroach hisses as the wasp rattles. Returns the cue for this step's
+-- command, or nil.
+C.CUES = { ["winged-mutant"] = "RATTLE", termite = "ROLL", cockroach = "HISS" }
 
 function C.cue(def, patrolId, cmd, species)
   local cue = C.CUES[species or P.species(def, patrolId)]
-  if cue and (cmd.sighted or cmd.windup) then return cue end
+  if cue and (cmd.sighted or (cmd.windup and cue ~= "ROLL")) then return cue end
   return nil
 end
 

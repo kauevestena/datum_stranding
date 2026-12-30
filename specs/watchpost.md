@@ -114,11 +114,11 @@ The debrief is a survey report like every mission's, its closing message the Whi
 | Level | Creatures | Pursuit | Hit | Snares |
 | --- | --- | --- | --- | --- |
 | Easy | none | — | — | none |
-| Medium | 5: a [pack](bestiary.md#the-ant) of three ants (A51) in the west pasture, a winged mutant (W51) along the ridge, a [fly](bestiary.md#the-fly) (F51) on the slope between W03 and W04 | ant 4.6 m/s, winged 4.0 m/s, fly 1.2 m/s | ant 15, winged 25, the fly's smell 5 a second | none |
-| Hard | 7: those of Medium, an ant alone (A52) by the ford, a second winged mutant (W52) behind the hut | ant 4.8 m/s, winged 4.5 m/s, fly 1.4 m/s | ant 20, winged 34, the fly's smell 5 a second | none |
+| Medium | 6: a [pack](bestiary.md#the-ant) of three ants (A51) in the west pasture, a winged mutant (W51) along the ridge, a [fly](bestiary.md#the-fly) (F51) on the slope between W03 and W04, a [cockroach](bestiary.md#the-cockroach) (G51) below the ridge, on the straight way from the base to W04 | ant 4.6 m/s, winged 4.0 m/s, fly 1.2 m/s, cockroach 1.8 m/s | ant 15, winged 25, cockroach 60, the fly's smell 5 a second | none |
+| Hard | 8: those of Medium, an ant alone (A52) by the ford, a second winged mutant (W52) behind the hut | ant 4.8 m/s, winged 4.5 m/s, fly 1.4 m/s, cockroach 2.0 m/s | ant 20, winged 34, cockroach 75, the fly's smell 5 a second | none |
 | Survival | as Hard | as Hard | as Hard | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
 
-The levels' other values are the quarry's. No creature walks within 25 m of the bodies, the fly included: whatever killed the crew, the creatures have left it alone. The creatures follow [the quarry's rules](quarry.md#crooked-winged-mutants).
+The levels' other values are the quarry's. No creature walks within 25 m of the bodies, the fly included: whatever killed the crew, the creatures have left it alone. The one exception is the cockroach's to make: once it has seen the Surveyor it follows them anywhere, there too. The creatures follow [the quarry's rules](quarry.md#crooked-winged-mutants).
 
 ## Ground and engine placement
 

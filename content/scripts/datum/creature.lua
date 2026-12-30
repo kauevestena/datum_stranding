@@ -24,6 +24,10 @@
 -- alone knows whether they were hurt, answers DatumStung. Each kind that is
 -- heard has its voice (C.voice): a chirp at a time, or a hum that goes on.
 --
+-- C7.4: the termite is sent every step it can feel (encounter.lua) and goes
+-- by those alone. Now and then it stops and knocks its head on the ground:
+-- the `knock` group plays at scripted priority, which stands it still.
+--
 -- The engine runs creatures at their walk speed whether they walk or run
 -- (M0a.2e), so the Speed attribute sets each mode's speed:
 -- walk = fMinWalkSpeedCreature + Speed / 100 * (fMax - fMin), in units/s.
@@ -211,14 +215,15 @@ end
 -- sound record (tools/gen_audio.py, heard to 43 m) on the creature, and on
 -- sighting the `rattle` group on the wings alone (the arm blend masks: the
 -- wings hang from the clavicle bones), so it keeps walking or running. In a
--- wind-up the attack's own animation rattles them.
-local RATTLE_SOUND = 'ds_wing_rattle'
+-- wind-up the attack's own animation rattles them. C7.4: the termite answers
+-- a step with a roll of knocks, the cockroach hisses.
+local CUE_SOUND = { RATTLE = 'ds_wing_rattle', ROLL = 'ds_termite_roll', HISS = 'ds_cockroach_hiss' }
 local WINGS = anim.BLEND_MASK.LeftArm + anim.BLEND_MASK.RightArm
 
 local function cue(c, windup)
-  if c ~= 'RATTLE' then return end
-  core.sound.playSound3d(RATTLE_SOUND, self)
-  if not windup and anim.hasGroup(self, 'rattle') then
+  if not c then return end
+  core.sound.playSound3d(CUE_SOUND[c], self)
+  if c == 'RATTLE' and not windup and anim.hasGroup(self, 'rattle') then
     I.AnimationController.playBlendedAnimation('rattle', {
       startKey = 'start', stopKey = 'stop', priority = anim.PRIORITY.Scripted, blendMask = WINGS, autoDisable = true,
     })
@@ -226,24 +231,35 @@ local function cue(c, windup)
   core.sendGlobalEvent('DatumCreatureCue', { id = patrolId, cue = c, windup = windup == true, object = self.object })
 end
 
--- C7.3: its voice, a sound record each (tools/gen_audio.py): the chirps come
--- CHIRP_S apart, the hum and the buzz go on until it falls silent or dies.
-local CHIRP_S = 1.5
-local VOICE = { CHIRP = 'ds_cricket_chirp', HUM = 'ds_bee_hum', BUZZ = 'ds_fly_buzz' }
+-- C7.3: its voice, a sound record each (tools/gen_audio.py): the chirps and
+-- the knocks come so many seconds apart, the hum, the buzz and the dragging
+-- go on until it falls silent or dies.
+local VOICE = { CHIRP = 'ds_cricket_chirp', HUM = 'ds_bee_hum', BUZZ = 'ds_fly_buzz', KNOCK = 'ds_termite_knock', DRAG = 'ds_cockroach_drag' }
+local EVERY_S = { CHIRP = 1.5, KNOCK = 5.0 }
 local humming, chirpIn = nil, 0
 
 local function speak(voice, dt)
-  local hum = voice ~= 'CHIRP' and VOICE[voice] or nil
+  local every = EVERY_S[voice]
+  local hum = not every and VOICE[voice] or nil
   if humming and humming ~= hum then core.sound.stopSound3d(humming, self) humming = nil end
   if hum and not core.sound.isSoundPlaying(hum, self) then
     humming = hum
     core.sound.playSound3d(hum, self, { loop = true })
   end
-  if voice ~= 'CHIRP' then chirpIn = 0 return end
+  if not every then
+    chirpIn = 0
+    if anim.isPlaying(self, 'knock') then anim.cancel(self, 'knock') end     -- it felt a step in the middle of it
+    return
+  end
   chirpIn = chirpIn - dt
   if chirpIn > 0 then return end
-  chirpIn = CHIRP_S
-  core.sound.playSound3d(VOICE.CHIRP, self)
+  chirpIn = every
+  core.sound.playSound3d(VOICE[voice], self)
+  if voice == 'KNOCK' and anim.hasGroup(self, 'knock') then
+    I.AnimationController.playBlendedAnimation('knock', {
+      startKey = 'start', stopKey = 'stop', priority = anim.PRIORITY.Scripted, autoDisable = true,
+    })
+  end
 end
 
 -- A fly tells the Surveyor's script while they are inside its smell (C.smell),
@@ -342,7 +358,7 @@ local function onUpdate(dt)
   end
   if cmd.strike and player then strike(player, cmd.sting) end
   smell(player, law, X, Pl, protected, dt)
-  speak(C.voice(def, st), dt)
+  speak(C.voice(def, st, cmd.goal ~= nil), dt)
   cue(C.cue(def, patrolId, cmd, species), cmd.windup)
   if st.mode ~= was then
     report(cmd.call)

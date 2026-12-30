@@ -85,15 +85,22 @@ Mission 9 is one of the special missions with more checkpoints between its stage
 | The beacon's charge (`attack.surviveSeconds`) | 180 s | 180 s | 180 s | 180 s |
 | Creatures alive at once, at most | 5 | 8 | 10 | 12 |
 | A new one over the bridge, on average every | 14 s | 8 s | 6 s | 5 s |
-| Health · damage of a hit | 25 · 15 | 50 · 20 | 75 · 25 | 75 · 34 |
+| Health · damage of a hit, the ants and the wasps | 25 · 15 | 50 · 20 | 75 · 25 | 75 · 34 |
 | The first rush, one a second | 5 | 4 | 5 | 6 |
-| Species | ants | ants, and every third a winged mutant | as Medium | as Medium |
+| Kinds, in turn (`attack.levels.*.stream`) | ants | ant, ant, wasp, ant, ladybug, wasp, ant, termite, wasp, bee | as Medium | as Medium |
+| A [cockroach](bestiary.md#the-cockroach) over the bridge (`late`) | – | one, after 110 s | two, after 80 s and 130 s | as Hard |
 
 - **People.** Forty in ten houses ([above](#the-houses-and-the-people)). They come out in groups over the first two minutes, and at most twelve are outside at once.
 - **The beacon** stands on a mast by the lane at (84, 3, 0.5), in the middle of the quarter: 84 m from the hall and 56 m from the gap.
 - **The soldiers** are six. They arrive 10 s after the light, and the last creature is dead within about 30 s more. They cannot be hurt, and the Surveyor's shots pass them by.
 - **Rounds without a limit in practice** (the owner's direction). Ammunition boxes stand all over the quarter: twelve of them, so that from anywhere on the lane or by a house the nearest is within about 20 m, and within 25 m at the gap itself. E at a box fills the pack to 24 rounds at once, and a box never runs out. What limits the Surveyor is time, distance and being surrounded, not bullets. This holds for mission 9 only: everywhere else rounds stay scarce, as the [field mission](field-mission.md) has them.
 - **Health.** Without the lamps nothing heals by itself. First-aid kits lie at three of the boxes, by the hall's door, by the beacon and by the pump: E gives 30 health, and again 45 s later.
+
+- **The kinds** (C7.4). The ants and the wasps have the attack's own numbers and run at 4.6 m/s. Every other kind has [the bestiary's](bestiary.md#numbers-by-level) and comes at its own pace, so a termite and a cockroach never catch someone who runs.
+  - The bee kills the one it reaches, and dies of it, as when it stings the Surveyor.
+  - The termite goes for whoever is nearest as the others do: tonight the whole quarter is running. Once it is after the Surveyor, it goes by their steps alone.
+  - The cockroach comes late, while the beacon still charges, and is the reason not to wait with the back to the gap. It turns back to the nearest person as the others do.
+  - The cricket and the fly do not come (a working choice): they are met alone, in quiet places.
 
 The caps on creatures and people hold the frame rate that [N03](acceptance.md) asks of the reference machine. They are measured there before the numbers are called final.
 

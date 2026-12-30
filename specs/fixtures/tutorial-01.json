@@ -408,37 +408,37 @@
         "creatures": 1,
         "traps": 0,
         "sunTolerance": "5",
-        "creatureHealth": 25,
         "windupSeconds": 1.0,
         "recoverySeconds": 1.8,
         "searchSeconds": 6,
-        "hitDamage": 20,
         "sightM": 20,
-        "pursueMps": 2.6
+        "kinds": {
+          "mutant-ant": { "creatureHealth": 25, "hitDamage": 20, "pursueMps": 2.6 }
+        }
       },
       "hard": {
         "creatures": 2,
         "traps": 0,
         "sunTolerance": "5",
-        "creatureHealth": 50,
         "windupSeconds": 1.0,
         "recoverySeconds": 1.8,
         "searchSeconds": 6,
-        "hitDamage": 25,
         "sightM": 25,
-        "pursueMps": 3.0
+        "kinds": {
+          "mutant-ant": { "creatureHealth": 50, "hitDamage": 25, "pursueMps": 3.0 }
+        }
       },
       "survival": {
         "creatures": 2,
         "traps": 0,
         "sunTolerance": "5",
-        "creatureHealth": 50,
         "windupSeconds": 1.0,
         "recoverySeconds": 1.8,
         "searchSeconds": 6,
-        "hitDamage": 25,
         "sightM": 25,
-        "pursueMps": 3.0
+        "kinds": {
+          "mutant-ant": { "creatureHealth": 50, "hitDamage": 25, "pursueMps": 3.0 }
+        }
       }
     },
     "trap": {

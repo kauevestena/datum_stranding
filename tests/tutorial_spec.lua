@@ -123,8 +123,9 @@ describe("mission 1 perils", function()
       assert.is_true(d[level].creatures <= 2, level)
       assert.are.equal(0, d[level].traps, level)
       if d[level].creatures > 0 then
-        assert.is_true(d[level].pursueMps <= 3.0, level .. " pursues at most 3.0 m/s")
-        assert.is_true(run - d[level].pursueMps >= 2.0, level .. " leaves the run 2 m/s ahead")
+        local pace = P.stat(def, level, "mutant-ant", "pursueMps")
+        assert.is_true(pace <= 3.0, level .. " pursues at most 3.0 m/s")
+        assert.is_true(run - pace >= 2.0, level .. " leaves the run 2 m/s ahead")
         assert.are.equal(d[level].creatures, #P.population(def, level), level)
       end
     end

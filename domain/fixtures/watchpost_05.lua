@@ -48,15 +48,15 @@ return {
         ["traps"] = 0,
       },
       ["hard"] = {
-        ["creatures"] = 7,
+        ["creatures"] = 8,
         ["traps"] = 0,
       },
       ["medium"] = {
-        ["creatures"] = 5,
+        ["creatures"] = 6,
         ["traps"] = 0,
       },
       ["survival"] = {
-        ["creatures"] = 7,
+        ["creatures"] = 8,
         ["traps"] = 4,
       },
     },
@@ -166,6 +166,11 @@ return {
         ["minDifficulty"] = "medium",
         ["nodesM"] = {{138, 62, 4.3}, {165, 74, 6.8}, {205, 62, 6.6}, {170, 82, 7.8}},
         ["species"] = "fly",
+      }, {
+        ["id"] = "G51",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{90, 15, 2.1}, {125, 0, 2.1}, {140, 30, 3.6}, {105, 48, 3.2}},
+        ["species"] = "cockroach",
       }, {
         ["id"] = "A52",
         ["minDifficulty"] = "hard",

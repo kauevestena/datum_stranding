@@ -21,7 +21,9 @@ describe("the bestiary", function()
                    ladybug = { medium = { 3, 6 }, hard = { 5, 10 }, survival = { 5, 10 } },
                    bee = { medium = { 1, 2 }, hard = { 2, 4 }, survival = { 2, 4 } },
                    cricket = { medium = { 1, 1 }, hard = { 1, 1 }, survival = { 1, 1 } },
-                   fly = { medium = { 1, 1 }, hard = { 1, 1 }, survival = { 1, 1 } } }
+                   fly = { medium = { 1, 1 }, hard = { 1, 1 }, survival = { 1, 1 } },
+                   termite = { medium = { 3, 6 }, hard = { 5, 10 }, survival = { 5, 10 } },
+                   cockroach = { medium = { 12, 24 }, hard = { 16, 32 }, survival = { 16, 32 } } }
     for species in pairs(Bestiary.kinds) do assert.is_not_nil(want[species], species) end
     for species, levels in pairs(want) do
       for level, n in pairs(levels) do
@@ -58,8 +60,14 @@ describe("the bestiary", function()
     assert.are.equal(2.6, P.stat(home, "medium", "mutant-ant", "pursueMps"))
     assert.are.equal(1, blows(home, "medium", "mutant-ant", "pistol"))
     for level, d in pairs(breach.encounter.difficulties) do
-      assert.are.equal(d.creatureHealth, P.stat(breach, level, "mutant-ant", "creatureHealth"), level)
-      assert.are.equal(d.pursueMps, P.stat(breach, level, "winged-mutant", "pursueMps"), level)
+      assert.are.equal(d.kinds["mutant-ant"].creatureHealth, P.stat(breach, level, "mutant-ant", "creatureHealth"), level)
+      assert.are.equal(d.kinds["winged-mutant"].pursueMps, P.stat(breach, level, "winged-mutant", "pursueMps"), level)
+      -- What it shares there gives way to what a kind has of its own.
+      assert.are.equal(1, P.stat(breach, level, "cockroach", "searchSeconds"), level)
+      if level ~= "easy" then
+        assert.are.equal(Bestiary.kinds.cockroach[level].windupSeconds, P.stat(breach, level, "cockroach", "windupSeconds"), level)
+        assert.are.equal(Bestiary.kinds.ladybug[level].creatureHealth, P.stat(breach, level, "ladybug", "creatureHealth"), level)
+      end
     end
   end)
 
@@ -117,11 +125,13 @@ describe("the bestiary", function()
     local ok, errs = V.validateBestiary(b)
     assert.is_false(ok)
     assert.are.same({ "kinds.bee.medium.sightM: expected a positive number",
+      "kinds.cockroach.medium.sightM: expected a positive number",
       "kinds.cricket.medium.sightM: expected a positive number",
       "kinds.fly.medium.sightM: expected a positive number",
       "kinds.ladybug.medium.sightM: expected a positive number",
       "kinds.mutant-ant.hard.hitDamage: expected a positive number",
       "kinds.mutant-ant.medium.sightM: expected a positive number",
+      "kinds.termite.medium.sightM: expected a positive number",
       "kinds.winged-mutant.medium.sightM: expected a positive number" }, errs)
     b = U.deepcopy(Bestiary)
     b.kinds.cricket.hard.leapSeconds, b.kinds.fly.medium.smellM = nil, 0
@@ -131,7 +141,7 @@ describe("the bestiary", function()
       "kinds.fly.medium.smellM: expected a positive number" }, errs)
     assert.is_false((V.validateBestiary({})))
     local d = U.deepcopy(def)
-    d.encounter.difficulties.hard.pursueMps = 5.0
+    d.encounter.difficulties.hard.kinds = { ["mutant-ant"] = { pursueMps = 5.0 } }
     ok, errs = V.validate(d)
     assert.is_false(ok)
     assert.is_truthy(table.concat(errs, "\n"):find("creature C1 (mutant-ant) on hard: pursueMps: not below the player's run", 1, true))

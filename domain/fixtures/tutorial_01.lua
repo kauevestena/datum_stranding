@@ -48,10 +48,14 @@ return {
         ["traps"] = 0,
       },
       ["hard"] = {
-        ["creatureHealth"] = 50,
         ["creatures"] = 2,
-        ["hitDamage"] = 25,
-        ["pursueMps"] = 3,
+        ["kinds"] = {
+          ["mutant-ant"] = {
+            ["creatureHealth"] = 50,
+            ["hitDamage"] = 25,
+            ["pursueMps"] = 3,
+          },
+        },
         ["recoverySeconds"] = 1.8,
         ["searchSeconds"] = 6,
         ["sightM"] = 25,
@@ -60,10 +64,14 @@ return {
         ["windupSeconds"] = 1,
       },
       ["medium"] = {
-        ["creatureHealth"] = 25,
         ["creatures"] = 1,
-        ["hitDamage"] = 20,
-        ["pursueMps"] = 2.6,
+        ["kinds"] = {
+          ["mutant-ant"] = {
+            ["creatureHealth"] = 25,
+            ["hitDamage"] = 20,
+            ["pursueMps"] = 2.6,
+          },
+        },
         ["recoverySeconds"] = 1.8,
         ["searchSeconds"] = 6,
         ["sightM"] = 20,
@@ -72,10 +80,14 @@ return {
         ["windupSeconds"] = 1,
       },
       ["survival"] = {
-        ["creatureHealth"] = 50,
         ["creatures"] = 2,
-        ["hitDamage"] = 25,
-        ["pursueMps"] = 3,
+        ["kinds"] = {
+          ["mutant-ant"] = {
+            ["creatureHealth"] = 50,
+            ["hitDamage"] = 25,
+            ["pursueMps"] = 3,
+          },
+        },
         ["recoverySeconds"] = 1.8,
         ["searchSeconds"] = 6,
         ["sightM"] = 25,

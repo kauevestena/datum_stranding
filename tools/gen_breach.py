@@ -840,10 +840,8 @@ def lantern():
 def cart():
     """The guards' handcart, dragged up to the gap at the attack's end: a
     plank bed on two wheels, its shafts on the ground, posts and wire on it.
-    It blocks nothing: its only collision is a small box underground (a mesh
-    with no collision node collides with its whole shape)."""
-    m = mk.Mesh()
-    m.merge_collision_box((-0.05, -0.05, -1.2), (0.05, 0.05, -1.1))
+    It blocks nothing."""
+    m = mk.Mesh().passable()
     m.box("wood", (-0.7, -1.1, 0.55), (0.7, 1.1, 0.65), tile=0.8, collide=False)             # the bed
     for x in (-0.7, 0.62):
         m.box("deadwood", (x, -1.1, 0.65), (x + 0.08, 1.1, 0.95), tile=0.6, collide=False)   # its sides
@@ -938,8 +936,7 @@ def _blot(m, mat, cx, cy, r, seed, z=0.012, points=16, uneven=0.45):
 
 def blood():
     """A pool on the ground, with what fell round it."""
-    m = mk.Mesh()
-    m.merge_collision_box((-0.05, -0.05, -1.2), (0.05, 0.05, -1.1))
+    m = mk.Mesh().passable()
     _blot(m, "blood", 0.0, 0.0, 0.62, 161)
     _blot(m, "blood", 0.42, 0.30, 0.36, 162, z=0.010)
     for k in range(9):
@@ -952,8 +949,7 @@ def blood():
 def sheet():
     """One of the dead under a sheet: a body's length along local +Y, the
     cloth drawn over the head, the chest and the feet, stained."""
-    m = mk.Mesh()
-    m.merge_collision_box((-0.05, -0.05, -1.2), (0.05, 0.05, -1.1))
+    m = mk.Mesh().passable()
     nx, ny = 10, 22
 
     def h(u, v):

@@ -115,7 +115,8 @@
 #                     the monitor station started from BASE (B71 or B72). On
 #                     Easy its survey, the records on the crest seen at the
 #                     fence's corners, and the report (MS03 to MS06, MS08);
-#                     on --level medium W71's rattle and A71 (MS07)
+#                     on --level medium A71's pack, U71 the termite and
+#                     G71 the cockroach (MS07)
 #   --boundary BASE   run the mission 8 probe instead (C4.7b), as --station:
 #                     the old boundary started from BASE (B81 or B82). On Easy
 #                     its survey, the contradictions past the wall seen at
@@ -883,7 +884,7 @@ if [ "$display" = xvfb ]; then
   grep -q "DATUM_RECOVERY after-five ok=true" "$log" || { echo "RECOVERY CHECK FAILED: after-five"; status=1; }
   grep -q "DATUM_HUD recovery-after-five ok=true" "$log" || { echo "RECOVERY HUD CHECK FAILED: after-five"; status=1; }
 fi
-for wall in rock pump-house-wall pump-house-door brush; do
+for wall in rock pump-house-wall pump-house-door brush through-stake through-shrub; do
   grep -q "DATUM_COLLIDE $wall ok=true" "$log" || { echo "COLLISION CHECK FAILED: $wall"; status=1; }
 done
 exit $status

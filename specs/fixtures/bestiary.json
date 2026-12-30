@@ -151,6 +151,64 @@
         "smellM": 6,
         "nearM": 1.5
       }
+    },
+    "termite": {
+      "medium": {
+        "creatureHealth": 75,
+        "hitDamage": 30,
+        "pursueMps": 3.0,
+        "feelRunM": 25,
+        "feelWalkM": 8,
+        "feelNearM": 12,
+        "touchM": 1.5
+      },
+      "hard": {
+        "creatureHealth": 125,
+        "hitDamage": 40,
+        "pursueMps": 3.4,
+        "feelRunM": 30,
+        "feelWalkM": 10,
+        "feelNearM": 12,
+        "touchM": 1.5
+      },
+      "survival": {
+        "creatureHealth": 125,
+        "hitDamage": 40,
+        "pursueMps": 3.4,
+        "feelRunM": 30,
+        "feelWalkM": 10,
+        "feelNearM": 12,
+        "touchM": 1.5
+      }
+    },
+    "cockroach": {
+      "medium": {
+        "sunTolerance": "6K",
+        "creatureHealth": 300,
+        "hitDamage": 60,
+        "pursueMps": 1.8,
+        "patrolMps": 1.2,
+        "windupSeconds": 1.2,
+        "recoverySeconds": 2.0
+      },
+      "hard": {
+        "sunTolerance": "6K",
+        "creatureHealth": 400,
+        "hitDamage": 75,
+        "pursueMps": 2.0,
+        "patrolMps": 1.2,
+        "windupSeconds": 1.0,
+        "recoverySeconds": 1.6
+      },
+      "survival": {
+        "sunTolerance": "6K",
+        "creatureHealth": 400,
+        "hitDamage": 75,
+        "pursueMps": 2.0,
+        "patrolMps": 1.2,
+        "windupSeconds": 1.0,
+        "recoverySeconds": 1.6
+      }
     }
   }
 }

@@ -53,19 +53,27 @@ end
 
 function At.levelOf(def, level) return def.attack.levels[level] end
 
--- The species of the n-th creature over the bridge on a level.
+-- The kind of the n-th creature of a level's stream over the bridge, the late
+-- ones aside: the stream's, round and round.
 function At.species(def, level, n)
-  local every = def.attack.levels[level].wingedEvery
-  return every > 0 and n % every == 0 and "winged-mutant" or "mutant-ant"
+  local stream = def.attack.levels[level].stream
+  return stream[(n - 1) % #stream + 1]
+end
+
+-- The late one due by now (specs/breach.md#the-numbers), or nil.
+function At.lateDue(def, at, level)
+  local late = def.attack.levels[level].late[(at.late or 0) + 1]
+  return late and at.clock >= late.afterSeconds and late.species or nil
 end
 
 -- The attack's state of a definition with an `attack` section, else nil.
 --   people:    person ID -> { s = "OUT" | "SAVED" | "KILLED", X, held }; none yet: indoors
 --   creatures: the living, ID -> { X, n, species, strike = { id, t }, feed }
+--   made, late: how many have come over the bridge, and how many of them were late ones
 function At.new(def)
   if not def.attack then return nil end
   return { started = false, clock = 0, charged = false, lit = false, litFor = 0, soldiers = false, ended = false,
-           people = {}, creatures = {}, made = 0, nextIn = 0, shotIn = 0, lighting = nil, kits = {}, seen = 0, said = {},
+           people = {}, creatures = {}, made = 0, late = 0, nextIn = 0, shotIn = 0, lighting = nil, kits = {}, seen = 0, said = {},
            sighted = false, checkpoints = {} }
 end
 
@@ -149,7 +157,7 @@ function At.afterObservation(def, at, observations, events)
     if not observations[id] then return false end
   end
   at.started, at.clock = true, 0
-  at.made, at.nextIn = 0, 0
+  at.made, at.late, at.nextIn = 0, 0, 0
   events[#events + 1] = { type = "ATTACK_STARTED", attack = def.attack.kind }
   return true
 end
@@ -269,8 +277,9 @@ end
 
 local function release(def, at, level, events)
   local L = def.attack.levels[level]
-  at.made = at.made + 1
-  local id, species = ("C%03d"):format(at.made), At.species(def, level, at.made)
+  local late = At.lateDue(def, at, level)
+  at.made, at.late = at.made + 1, (at.late or 0) + (late and 1 or 0)
+  local id, species = ("C%03d"):format(at.made), late or At.species(def, level, at.made - at.late)
   at.creatures[id] = { X = U.deepcopy(def.attack.bridgeM[1]), n = at.made, species = species }
   -- The first ones come in a rush; then one every everySeconds or so.
   local rush = (at.burst or 0) > 1
@@ -319,7 +328,7 @@ local function movePeople(def, at, everyone, dt, positions, events)
   end
 end
 
-local function moveCreatures(def, at, everyone, dt, X, positions, drawn, events)
+local function moveCreatures(def, at, level, everyone, dt, X, positions, drawn, events)
   local cfg = def.attack.creatures
   for _, id in ipairs(creatureIds(at)) do
     local c = at.creatures[id]
@@ -340,6 +349,11 @@ local function moveCreatures(def, at, everyone, dt, X, positions, drawn, events)
         local p = byId(everyone, c.strike.id)
         c.strike, c.feed = nil, cfg.feedSeconds
         kill(def, at, p, id, X, events)
+        if c.species == "bee" then
+          -- It stings once, and dies of it.
+          at.creatures[id] = nil
+          events[#events + 1] = { type = "CREATURE_SPENT", creatureId = id }
+        end
       end
     elseif c.feed then
       c.target = nil
@@ -355,7 +369,7 @@ local function moveCreatures(def, at, everyone, dt, X, positions, drawn, events)
         at.people[prey].held = true
         events[#events + 1] = { type = "PERSON_CAUGHT", personId = prey, creatureId = id }
       elseif goal and not positions[id] then
-        local mps = cfg.raidMps * (at.lit and cfg.slowed or 1)
+        local mps = C.raidMps(def, level, c.species) * (at.lit and cfg.slowed or 1)
         if prey or S.distH(c.X, goal) > cfg.catchM then c.X = towards(c.X, C.breachWay(def, c.X, goal), mps * dt) end
       end
     end
@@ -492,7 +506,7 @@ function At.update(def, at, level, dt, X, input, events)
   end
 
   movePeople(def, at, everyone, dt, input.people or {}, events)
-  moveCreatures(def, at, everyone, dt, X, input.creatures or {}, input.drawn or {}, events)
+  moveCreatures(def, at, level, everyone, dt, X, input.creatures or {}, input.drawn or {}, events)
 
   if at.lit then
     soldiers(def, at, dt, events)

@@ -226,6 +226,7 @@ local STEPS = {
 }
 -- M0a.2b: walk into the rock and the pump-house wall, and through its doorway.
 -- Each walk would carry the player past the obstacle if it had no collision.
+-- Foliage and the refuge's stakes have none: the last two go through them.
 local function collisionSteps(steps)
   local lay = def.layout
   local rock, house = lay.rockM.centerM, lay.pumpHouse.centerM
@@ -243,6 +244,10 @@ local function collisionSteps(steps)
       pass = function(e)
         return math.sqrt((e[1] - brush.centerM[1]) ^ 2 + (e[2] - brush.centerM[2]) ^ 2) > brush.radiusM - 0.5
       end },
+    { id = 'through-stake', from = { 0, 3 - def.clearing.radiusM, 0 }, yaw = 180,
+      pass = function(e) return e[2] < -def.clearing.radiusM - 1 end },
+    { id = 'through-shrub', from = { -99.5, -40.6, 4 }, yaw = 270,
+      pass = function(e) return e[1] < -104 end },
   }
   table.insert(steps, { dur = 0.2, start = function() lockInput(true) end })
   for _, w in ipairs(walks) do

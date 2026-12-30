@@ -55,6 +55,29 @@ describe("creature", function()
   before_each(function() def = H.def() end)
 
   describe("tolerance edge", function()
+    it("is never crossed on the way to one on the other side of the refuge (C7.4)", function()
+      for _, level in ipairs({ "medium", "hard" }) do
+        for _, kind in ipairs({ "mutant-ant", "cockroach" }) do
+          local edge = C.edgeRadius(def, level, kind)
+          for _, from in ipairs({ edge + 0.5, edge + 3, 45 }) do
+            for _, to in ipairs({ edge + 1.5, 30 }) do
+              for a = 0, 350, 10 do
+                local X, goal, least, steps = { from, 0, 0 }, { to * math.cos(math.rad(a)), to * math.sin(math.rad(a)), 0 }, math.huge, 0
+                while S.distH(X, goal) > 0.6 and steps < 4000 do
+                  local w = C.waypoint(def, level, X, goal, kind)
+                  local d = S.distH(X, w)
+                  X = { X[1] + (w[1] - X[1]) / d * math.min(d, 0.1), X[2] + (w[2] - X[2]) / d * math.min(d, 0.1), 0 }
+                  least, steps = math.min(least, S.distH(X, { 0, 0 })), steps + 1
+                end
+                local what = ("%s %s from %.1f to %.1f at %d"):format(level, kind, from, to, a)
+                assert.is_true(steps < 4000, what .. ": never there")
+                assert.is_true(least >= edge, what .. (": %.2f m"):format(least))
+              end
+            end
+          end
+        end
+      end
+    end)
     it("is the bright ring's outer edge on Medium and the refuge edge above", function()
       assert.are.equal(22, C.edgeRadius(def, "medium"))
       assert.are.equal(18, C.edgeRadius(def, "hard"))
@@ -149,6 +172,19 @@ describe("creature", function()
         local cmd = C.step(def, "medium", st, { X = X, heading = 90, player = Pl, clear = true, protected = false }, 0.05)
         assert.is_nil(cmd.back)
       end
+    end)
+
+    it("backs off in the light its kind endures (C7.4)", function()
+      local st = C.new(def, "C3")
+      st.species = "cockroach"
+      local edge, ants = C.edgeRadius(def, "medium", "cockroach"), C.edgeRadius(def, "medium")
+      assert.is_true(ants - edge > 3)
+      local X, Pl, back = { edge + 1.5, 0, 0 }, { edge + 2.1, 0, 0 }, false
+      for _ = 1, 100 do
+        local cmd = C.step(def, "medium", st, { X = X, heading = 90, player = Pl, clear = true, protected = false }, 0.05)
+        back = back or cmd.back == true
+      end
+      assert.is_true(back)
     end)
 
     it("misses a player who dodged out of reach during the windup", function()

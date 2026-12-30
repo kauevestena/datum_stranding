@@ -134,10 +134,12 @@ describe("the ants' packs", function()
       relay_01 = { "2 ants, 3 ants", "2 ants, 2 ants, 3 ants, ant" },
       quarry_03 = { "3 ants, cricket, wasp, wasp", "3 ants, 3 ants, cricket, wasp, wasp" },
       flats_04 = { "3 ants, fly, ladybug, ladybug, wasp", "3 ants, ant, fly, ladybug, ladybug, ladybug, wasp, wasp" },
-      watchpost_05 = { "3 ants, fly, wasp", "3 ants, ant, fly, wasp, wasp" },
+      watchpost_05 = { "3 ants, cockroach, fly, wasp", "3 ants, ant, cockroach, fly, wasp, wasp" },
       orchard_06 = { "2 ants, bee, bee, bee, cricket, ladybug, ladybug", "2 ants, ant, bee, bee, bee, bee, bee, cricket, ladybug, ladybug, ladybug" },
-      station_07 = { "3 ants, wasp", "3 ants, ant, wasp, wasp" },
-      boundary_08 = { "2 ants, fly, wasp, wasp", "2 ants, 2 ants, fly, wasp, wasp" },
+      station_07 = { "3 ants, cockroach, termite, termite, termite",
+                     "3 ants, ant, cockroach, termite, termite, termite, termite, termite" },
+      boundary_08 = { "2 ants, cockroach, fly, termite, termite, wasp, wasp",
+                      "2 ants, 2 ants, cockroach, fly, termite, termite, termite, wasp, wasp" },
     }
     for name, w in pairs(want) do
       local d = require("domain.fixtures." .. name)
