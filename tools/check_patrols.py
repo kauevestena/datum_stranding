@@ -1,10 +1,14 @@
-"""No creature starts or turns inside something solid.
+"""No creature starts or turns inside something solid, and nothing is solid by accident.
 
 Every node of every patrol (`layout.patrols` of the missions' fixtures) must
 have CLEAR_M of free ground around it, at a creature's height, on the ground as
 it is built (content/datum.omwaddon with the collision shapes of its meshes).
 The engine walks a creature round what stands on its way, but one put down
 inside a wall never leaves it (specs/openmw.md, C7.4).
+
+The engine stops an actor at every triangle of a mesh that has no `collision`
+node. So whatever stands on the ground has one, except the meshes of WHOLE,
+which are meant to be solid all over.
 
 Usage: python3 tools/check_patrols.py
 """
@@ -27,6 +31,8 @@ ORIGINS = {"tutorial": V.HOME_ORIGIN, "relay": V.ORIGIN, "quarry": V.QUARRY_ORIG
            "watchpost": V.WATCHPOST_ORIGIN, "orchard": V.ORCHARD_ORIGIN, "station": V.STATION_ORIGIN,
            "boundary": V.BOUNDARY_ORIGIN, "breach": V.BREACH_ORIGIN, "divide": V.DIVIDE_ORIGIN}
 FULL = "<6f"
+WHOLE = {"ds_bd_hedge", "ds_bd_hole", "ds_br_chalk", "ds_br_fallen", "ds_field_book", "ds_logger", "ds_memorial",
+         "ds_notice", "ds_or_fence", "ds_or_fence_down"}
 
 
 def shape(path):
@@ -163,10 +169,18 @@ def main():
             count += 1
             if d < CLEAR_M:
                 bad.append(f"{who}: {d:.2f} m from {sid}")
-    for line in bad:
+    meshes = {os.path.basename(model)[:-4]: model for _, model, *_ in statics}
+    solid = []
+    for name, model in sorted(meshes.items()):
+        with open(os.path.join(ROOT, "content", "meshes", model), encoding="utf-8") as f:
+            if ('<node id="collision"' not in f.read()) != (name in WHOLE):
+                solid.append(f"{name}: " + ("has a collision node and is in WHOLE" if name in WHOLE else
+                                            "solid all over, with no collision node (Mesh.passable, or WHOLE)"))
+    for line in bad + solid:
         print("check_patrols:", line)
-    print(f"check_patrols: {count} patrol nodes, {len(bad)} with less than {CLEAR_M:g} m of free ground")
-    return 1 if bad else 0
+    print(f"check_patrols: {count} patrol nodes, {len(bad)} with less than {CLEAR_M:g} m of free ground; "
+          f"{len(meshes)} meshes on the ground, {len(solid)} solid by accident")
+    return 1 if bad or solid else 0
 
 
 if __name__ == "__main__":

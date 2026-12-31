@@ -128,6 +128,12 @@ class Mesh:
                 self.tri(mat, top, d, c, None, collide)
                 self.tri(mat, bot, b, a, None, collide)
 
+    def passable(self):
+        """Stops nobody. The engine gives a mesh with no collision node the
+        shape of all it has, so this one gets a small box, underground."""
+        self.merge_collision_box((-0.05, -0.05, -1.2), (0.05, 0.05, -1.1))
+        return self
+
     def merge_collision_box(self, lo, hi, tf=IDENTITY):
         """Collision-only box (not rendered)."""
         x0, y0, z0 = lo

@@ -93,7 +93,7 @@ def dead_tree(height, seed):
 
 def shrub(seed):
     """Low, dark shrub. Not collidable."""
-    m = mk.Mesh()
+    m = mk.Mesh().passable()
     for k in range(6):
         a = hash01(k, seed, SEED + 9) * 360.0
         d = 0.5 * hash01(k, seed, SEED + 10)

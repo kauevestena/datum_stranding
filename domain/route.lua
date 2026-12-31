@@ -8,7 +8,19 @@ local S = require("domain.survey")
 local P = require("domain.perils")
 
 -- How far a level's creatures see (specs/bestiary.md): what every kind shares.
-local function sightOf(def, level) return P.stat(def, level, nil, "sightM") end
+local F = require("domain.field")
+
+local function sightOf(def, level, species) return P.stat(def, level, species, "sightM") end
+
+-- From how far a kind notices the surveyor's running, walking, cutting and
+-- standing still, whichever way it looks (a blind one's touch: C7.4).
+local function noticeReach(def, level, species, extraM)
+  local out = { still = species and P.stat(def, level, species, "touchM") or 0 }
+  for mode, kind in pairs({ run = "run", walk = "walk", cut = "facaoCut" }) do
+    out[mode] = F.noiseReach(def, kind, level, species) + (extraM or 0)
+  end
+  return out
+end
 
 local R = {}
 
@@ -92,14 +104,17 @@ end
 
 -- Would an ant at A heading dir notice the surveyor at P: in sight (within
 -- the level's range and the field of view; cover is not counted) or within
--- earshot of their running footsteps? Standing still makes no noise.
-function R.notices(def, level, A, dir, P, running)
+-- earshot of their running footsteps? Standing still makes no noise. species:
+-- its kind, or nil for the ant.
+function R.notices(def, level, A, dir, X, running, species)
   local common = def.encounter.creatureCommon
-  local d = S.distH(A, P)
-  if running and d < def.encounter.noiseRadiusM.run then return true end
-  if d > sightOf(def, level) then return false end
+  local d = S.distH(A, X)
+  if running and d < F.noiseReach(def, "run", level, species) then return true end
+  local touch = species and P.stat(def, level, species, "touchM")
+  if touch then return d <= touch end
+  if d > sightOf(def, level, species) then return false end
   if d < 1e-9 then return true end
-  local cos = ((P[1] - A[1]) * dir[1] + (P[2] - A[2]) * dir[2]) / d
+  local cos = ((X[1] - A[1]) * dir[1] + (X[2] - A[2]) * dir[2]) / d
   return cos >= math.cos(math.rad(common.fieldOfViewDeg / 2))
 end
 
@@ -117,23 +132,24 @@ end
 -- The fraction of an ant's patrol phases at which a leg run at run speed,
 -- with the dwell at its end when dwell is set, goes unnoticed by it.
 -- samples phases evenly over the loop; the leg is checked every step s.
--- mates: the loops of the rest of its pack, walked beside it.
-function R.window(def, level, path, dwell, nodes, samples, step, mates)
+-- mates: the loops of the rest of its pack, walked beside it. species: its
+-- kind, or nil for the ant.
+function R.window(def, level, path, dwell, nodes, samples, step, mates, species)
   samples, step = samples or 120, step or 0.1
   local loop = 0
   for k = 1, #nodes do loop = loop + S.distH(nodes[k], nodes[k % #nodes + 1]) end
-  local mps = def.encounter.creatureCommon.patrolMps
+  local mps = P.stat(def, level, species, "patrolMps") or def.encounter.creatureCommon.patrolMps
   local T = R.length(path) / R.RUN_MPS + (dwell and R.dwellNear(def, path[#path]) or 0)
   local clear = 0
   for i = 0, samples - 1 do
     local phase, ok, tau = loop * i / samples, true, 0
     while ok and tau <= T do
-      local P, running = along(path, tau * R.RUN_MPS)
+      local at, running = along(path, tau * R.RUN_MPS)
       local A, dir = R.onLoop(nodes, phase + mps * tau)
-      if R.notices(def, level, A, dir, P, running) then ok = false end
+      if R.notices(def, level, A, dir, at, running, species) then ok = false end
       for _, m in ipairs(mates or {}) do
         local B, facing = R.onLoop(m, phase + mps * tau)
-        if R.notices(def, level, B, facing, P, running) then ok = false end
+        if R.notices(def, level, B, facing, at, running, species) then ok = false end
       end
       tau = tau + step
     end
@@ -163,7 +179,7 @@ function R.windows(def, level)
     if step.go and not step.safe then
       local row = { leg = i, path = step.go, perAnt = {}, all = 1 }
       for _, pt in ipairs(ids) do
-        local f = R.window(def, level, step.go, step.dwell, pt.nodesM, nil, nil, mates[pt.id])
+        local f = R.window(def, level, step.go, step.dwell, pt.nodesM, nil, nil, mates[pt.id], P.species(def, pt.id))
         row.perAnt[pt.id] = f
         row.all = row.all * f
       end
@@ -345,9 +361,13 @@ function R.context(def, level, margins)
       -- C7.3: a kind may walk at a pace of its own, and a fly's smell counts
       -- as noticed on every side of it.
       local kind = P.species(def, pt.id)
+      -- C7.4: a blind one feels steps, from as far as its kind does, and sees
+      -- nothing.
       local smell = P.stat(def, level, kind, "smellM")
+      local blind = P.stat(def, level, kind, "touchM") ~= nil
       ctx.ants[#ctx.ants + 1] = { id = pt.id, nodes = pt.nodesM, loop = loop, mps = P.stat(def, level, kind, "patrolMps"),
-                                  near = smell and smell + (margins.sightM or 0) }
+                                  near = smell and smell + (margins.sightM or 0),
+                                  feels = blind and noticeReach(def, level, kind, margins.noiseM) or nil }
       for k, a in ipairs(ctx.ants) do if a.id == pt.pack then ctx.ants[#ctx.ants].first = k end end
     end
   end
@@ -480,8 +500,8 @@ function R.antStates(ctx, phases, t)
   for i, a in ipairs(ctx.ants) do
     for _, dt in ipairs(phases[i] ~= false and ctx.offsets or {}) do
       local A, dir, lim, other = R.antAt(a, R.phaseAfter(a, phases[i], t + dt, ctx.mps))
-      row[#row + 1] = { A, dir, lim, a.near }
-      if other then row[#row + 1] = { A, other, lim, a.near } end
+      row[#row + 1] = { A, dir, lim, a.near, a.feels }
+      if other then row[#row + 1] = { A, other, lim, a.near, a.feels } end
     end
   end
   return row
@@ -494,8 +514,8 @@ function R.noticedBy(ctx, row, X, mode)
     local A, dir = e[1], e[2]
     local dx, dy = X[1] - A[1], X[2] - A[2]
     local d = math.sqrt(dx * dx + dy * dy)
-    if d < noise or e[4] and d < e[4] then return true, A end
-    if d <= sight
+    if d < (e[5] and e[5][mode] or noise) or e[4] and d < e[4] then return true, A end
+    if d <= sight and not e[5]
       and (d < 1e-9 or not dir or (dx * dir[1] + dy * dir[2]) / d >= (e[3] or ctx.cos))
       and not R.blocked(ctx.walls, A, X) then
       return true, A

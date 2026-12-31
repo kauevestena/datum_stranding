@@ -1810,7 +1810,7 @@ Four kinds more, two of them on the ant's pattern and two with a way of their ow
 - **The sting.** A bee's blow says it is a sting. The Surveyor's script, which alone knows whether they dodged, answers that it hurt, and only then does the bee fall.
 - **The smell.** Each fly tells the Surveyor's script while they are within its reach; that script does the harm, once a second whoever tells it, so two flies are no worse than one. `scripts/datum/smell.lua` draws the green, as the jam's haze is drawn, with its own setting; the HUD shows the icon and the word whatever the setting.
 - **Creatures that stand at first.** On a busy machine the quarry's first wasp stood 34 s to over 50 s after the start with its order in hand, 137 m from the Surveyor, and then walked as it should at 150 m. In OpenMW's source (`AiPackage::pathTo`, `PathFinder::buildPath`) a creature finds no path until the navigation mesh under it is built, and the engine builds that around the player outwards. So it is a matter of the first minute and of the far ones only, out of anyone's sight. The probe now starts its watch once the patrols walk.
-- **One size for the engine.** It builds a navigation mesh for each size of creature there is, so all kinds share one collision box (0.6 × 0.6 × 1.95 m), the cricket too, though it is lower. That also favours the player: in the air its body rises, and the box, which takes the bullets, stays on the ground.
+- **One size for the engine.** It builds a navigation mesh for each size of creature there is, so these kinds share one collision box (0.6 × 0.6 × 1.95 m), the cricket too, though it is lower. That also favours the player: in the air its body rises, and the box, which takes the bullets, stays on the ground.
 - **A dodge at eight frames a second.** With three engines on the machine a frame lasted 0.15 s. The dodge began two frames after the key, and the wasp's blow landed first, once in the 22 runs on Medium that got that far. The probe on Hard had known this since C6.1 and tried again, up to five times; on Medium it now does the same. The exact moments are the unit tests' to check.
 - **Voices.** The bee hums and the fly buzzes for as long as they live, in loops of 2 s; the cricket chirps every 1.5 s and stops as it gathers itself. A probe normally runs with the sound off, where nothing ever plays, so the creature probes on Medium now play to OpenAL's null device and can ask whether a creature is heard.
 - **The route search** (`domain/route.lua`) knows a kind's own pace on patrol, and counts anyone within a fly's smell as noticed. It also counts the first footfall of a run now: a second look over a found way showed a ladybug 14.8 m off that would have heard one start, at 15 m.
@@ -1825,6 +1825,30 @@ Four kinds more, two of them on the ant's pattern and two with a way of their ow
 | BE12 | `tests/hard_routes_spec.lua`: a way without being noticed through missions 1 and 3 to 8, on Medium and Survival. |
 
 Captures: `specs/evidence/c7/ladybug-bee-cricket-fly.jpg` in the studio of the wiki's portraits, `specs/evidence/c7/smell.jpg` on the reed flats, with the green and without.
+
+## C7.4 The termite and the cockroach (30 December 2026)
+
+One that knows nothing but steps, and one that never forgets ([the cast](bestiary.md#the-cast)).
+
+- **A creature without eyes.** The termite has no sight in the rules at all: `domain/creature.lua` gives it the step it felt last and the touch of whoever is within 1.5 m. From how far it feels a run, a walk, a dodge or a cut are its kind's numbers (`feelRunM`, `feelWalkM`, `feelNearM` in `specs/fixtures/bestiary.json`), and `F.hears` in `domain/field.lua` takes the kind, where all of them once shared one ear.
+- **A creature that endures more light.** The tolerance was the level's, the same for all. `P.creatureMayEnter`, the edge a chase stops at and the walk back from the refuge now take the kind, so the cockroach stands in the bright ring on Medium while an ant beside it stops at the ring's edge.
+- **A body too wide for the others' size.** The engine builds a navigation mesh for each size of creature. Up to C7.3 every kind shared one, 0.6 m wide, in which a cockroach would have walked its shoulders through walls. It has its own, 1.0 × 1.0 × 2.2 m, and the engine builds a second mesh in the missions that have one.
+- **Knocks that stand it still.** An animation at `Scripted` priority holds an actor where it is (C7.3). The termite's knocking uses that on purpose: it stops, bows and knocks. A step felt in the middle of it cancels the animation, or it would finish its knocking before it came.
+- **The attack's kinds.** Over the bridge of mission 9 the creatures come in the order of `attack.levels.*.stream`, and the cockroach by the clock. The ants and the wasps keep the attack's own numbers, the others have their kind's. How many are alive at once is unchanged.
+- **A probe that led too well.** Its Surveyor, led down before the cockroach to show that it follows, was set inside the refuge on the last step, where the cockroach rightly gave up. It now stops 3 m short of the light.
+- **A round that began in a wall.** The station's termite never left its place on Hard and Survival: the first point of its round lay inside the laboratory. The point has moved, and `tools/check_patrols.py`, a CI step, now holds every point of every round at least 1 m from anything solid.
+- **Solid where nothing should be.** Going round the boundary's refuge, the cockroach was led up to 0.9 m inside its light. The 24 stakes stand right on that edge, and a body a metre wide ran into every one; the engine took it past on the inner side. The stakes were never meant to stop anyone, nor were shrubs, reeds and marks, but the engine gives a mesh that has no collision node the shape of all its triangles. It had stopped the Surveyor at them too since the first valley. `Mesh.passable` in `tools/meshkit.py` now leaves such a mesh a small box underground, `tools/check_patrols.py` fails on the next one, and the regular probe walks through a stake and a shrub (`DATUM_COLLIDE through-…`).
+- **Through the refuge's edge.** A creature on its way round the refuge walked towards a point pushed out from the line it could not take. From close to the edge that way cut the circle: the boundary's cockroach came 2.3 m inside it on Survival. Now it goes by the line from where it stands that only touches the edge. A test walks an ant and a cockroach round from every side, and fails with the old way.
+
+| Check | How |
+| --- | --- |
+| BE04 | `--station B71` on Medium: U71 comes knocking along its round, passes 3.5 m from a Surveyor who stands still, and goes on. At a run behind it, it answers with a roll and comes. It feels about where the last step fell, 6 m from a Surveyor who has not moved since, strikes nobody and gives up. `tests/conduct_spec.lua` has the rest: each noise's reach, the touch, the refuge's ground. |
+| BE10 | The same run: G71 hisses on sighting and in its wind-up, misses a Surveyor who dodges, and follows one who keeps up to 32 m ahead, farther than it can see, down to the refuge. There it turns away. |
+| BE01, BE02, BE15 | Each mission's probe checks every creature's kind, record and health; `tests/pack_spec.lua` the numbers of each mission, `tests/breach_spec.lua` the attack's. |
+| BE03 | The same probes' `kept-out`, each kind by its own tolerance. |
+| BE12 | `tests/hard_routes_spec.lua`, with the termite's reach for steps and the cockroach's sight. |
+
+Captures: `specs/evidence/c7/termite-cockroach.jpg`, in the studio and at the station.
 
 ## Candidate interfaces and required proofs
 

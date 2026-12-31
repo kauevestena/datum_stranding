@@ -130,15 +130,15 @@ return {
         ["traps"] = 0,
       },
       ["hard"] = {
-        ["creatures"] = 6,
+        ["creatures"] = 10,
         ["traps"] = 0,
       },
       ["medium"] = {
-        ["creatures"] = 4,
+        ["creatures"] = 7,
         ["traps"] = 0,
       },
       ["survival"] = {
-        ["creatures"] = 6,
+        ["creatures"] = 10,
         ["traps"] = 4,
       },
     },
@@ -226,11 +226,6 @@ return {
     ["panelFieldEN"] = {{30, 60}, {90, 60}, {95, -40}, {35, -45}},
     ["pathM"] = {{-45, -55, 0}, {-22, -28, 0}, {0, -12, 0}},
     ["patrols"] = {{
-        ["id"] = "W71",
-        ["minDifficulty"] = "medium",
-        ["nodesM"] = {{85, 62, 7}, {112, 25, 11.1}, {108, -25, 10.6}, {88, -48, 7.5}},
-        ["species"] = "winged-mutant",
-      }, {
         ["id"] = "A71",
         ["minDifficulty"] = "medium",
         ["nodesM"] = {{160, 75, 14}, {166, 48, 14}, {166, -40, 14}, {150, -72, 14}},
@@ -248,15 +243,40 @@ return {
         ["pack"] = "A71",
         ["species"] = "mutant-ant",
       }, {
-        ["id"] = "W72",
-        ["minDifficulty"] = "hard",
+        ["id"] = "U71",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{85, 62, 7}, {112, 25, 11.1}, {108, -25, 10.6}, {88, -48, 7.5}},
+        ["species"] = "termite",
+      }, {
+        ["id"] = "U72",
+        ["minDifficulty"] = "medium",
         ["nodesM"] = {{-30, 85, 0}, {30, 105, 0.2}, {60, 55, 3.2}},
-        ["species"] = "winged-mutant",
+        ["species"] = "termite",
+      }, {
+        ["id"] = "U73",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{55, -60, 2.5}, {75, -95, 5.3}, {30, -110, 0.3}, {2, -62, 0}},
+        ["species"] = "termite",
+      }, {
+        ["id"] = "G71",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{125, -60, 12.7}, {140, -95, 13.8}, {100, -105, 9.2}, {85, -85, 7}},
+        ["species"] = "cockroach",
       }, {
         ["id"] = "A72",
         ["minDifficulty"] = "hard",
         ["nodesM"] = {{-85, -40, 0}, {-40, -95, 0}, {-95, -10, 0}},
         ["species"] = "mutant-ant",
+      }, {
+        ["id"] = "U74",
+        ["minDifficulty"] = "hard",
+        ["nodesM"] = {{-75, 48, 0.2}, {-45, 62, -0.1}, {-88, 78, 0.1}},
+        ["species"] = "termite",
+      }, {
+        ["id"] = "U75",
+        ["minDifficulty"] = "hard",
+        ["nodesM"] = {{114, 105, 11.4}, {148, 112, 14}, {135, 74, 13.5}},
+        ["species"] = "termite",
       }},
     ["retreatNodesM"] = {{-60, -60, 0}, {70, 10, 4.6}, {168, 95, 14}},
     ["spawnNodesM"] = {{165, 125, 14}, {-100, 100, 0}, {150, -125, 14}, {-60, -120, 0}},

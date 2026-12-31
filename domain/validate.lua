@@ -2,6 +2,7 @@
 local Sky = require("domain.sky")
 local S = require("domain.survey")
 local P = require("domain.perils")
+local C = require("domain.creature")
 local T = require("domain.teaching")
 local Bestiary = require("domain.fixtures.bestiary")
 
@@ -15,7 +16,8 @@ for name in pairs(Bestiary.kinds) do V.SPECIES[name] = true end
 V.CREATURE_STATS = { "creatureHealth", "hitDamage", "pursueMps", "sightM", "windupSeconds", "recoverySeconds", "searchSeconds",
   "packGapSeconds" }
 -- And what the kinds with a way of their own need besides (domain/creature.lua).
-V.KIND_STATS = { cricket = { "leapM", "leapSeconds", "leapHitM" }, fly = { "patrolMps", "smellM", "nearM" } }
+V.KIND_STATS = { cricket = { "leapM", "leapSeconds", "leapHitM" }, fly = { "patrolMps", "smellM", "nearM" },
+  termite = { "feelRunM", "feelWalkM", "feelNearM", "touchM" }, cockroach = { "patrolMps" } }
 -- The truths a truth mission may show (specs/world-and-story.md#campaign).
 V.TRUTHS = { outsiders = true, waking = true, contradictions = true }
 
@@ -418,7 +420,7 @@ function V.validate(def)
       positive(errs, "attack.people." .. k, list(at.people)[k])
     end
     triple(errs, "attack.people.lookM", list(at.people).lookM)
-    for _, k in ipairs({ "raidMps", "drawM", "catchM", "strikeSeconds", "feedSeconds", "slowed", "grudgeSeconds" }) do
+    for _, k in ipairs({ "drawM", "catchM", "strikeSeconds", "feedSeconds", "slowed", "grudgeSeconds" }) do
       positive(errs, "attack.creatures." .. k, list(at.creatures)[k])
     end
     local function clearOfMarks(f, X)
@@ -475,7 +477,28 @@ function V.validate(def)
       local L, f = list(list(at.levels)[level]), "attack.levels." .. level
       count(f .. ".maxAlive", L.maxAlive, 1)
       count(f .. ".first", L.first, 1)
-      count(f .. ".wingedEvery", L.wingedEvery, 0)
+      -- The kinds that come, each with its numbers there, none faster than the
+      -- Surveyor's run, and the late ones in their order.
+      local coming, before = {}, 0
+      need(#list(L.stream) >= 1, f .. ".stream: expected a list")
+      for i, species in ipairs(list(L.stream)) do coming[f .. ".stream[" .. i .. "]"] = species end
+      for i, late in ipairs(list(L.late)) do
+        coming[f .. ".late[" .. i .. "].species"] = late.species
+        need(isFinite(late.afterSeconds) and late.afterSeconds > before and late.afterSeconds < at.surviveSeconds,
+             f .. ".late[" .. i .. "].afterSeconds: expected a rising time before the beacon is charged")
+        before = isFinite(late.afterSeconds) and late.afterSeconds or before
+      end
+      need(type(L.late) == "table", f .. ".late: expected a list")
+      for where, species in pairs(coming) do
+        need(V.SPECIES[species], where .. ": unknown species " .. tostring(species))
+        if V.SPECIES[species] and diffs[level] then
+          for _, key in ipairs(V.CREATURE_STATS) do
+            if key ~= "packGapSeconds" then positive(errs, where .. " (" .. species .. ") " .. key, P.stat(def, level, species, key)) end
+          end
+          local mps = C.raidMps(def, level, species)
+          need(isFinite(mps) and mps < def.encounter.player.runMps, where .. ": as fast as the player's run")
+        end
+      end
       positive(errs, f .. ".everySeconds", L.everySeconds)
     end
     local last = 0

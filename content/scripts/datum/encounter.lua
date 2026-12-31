@@ -34,10 +34,10 @@ local def = Current.default()
 
 -- C2.4: each creature is of its species (P.species); C7.2: and has one of its
 -- kind's three looks (P.look), which changes nothing else. C7.3: the cricket
--- and the fly, which come alone, have one.
+-- and the fly, which come alone, have one; C7.4: so does the cockroach.
 local RECORDS = { ['mutant-ant'] = 'ds_mutant_ant', ['winged-mutant'] = 'ds_winged_mutant', ladybug = 'ds_ladybug',
-                  bee = 'ds_bee', cricket = 'ds_cricket', fly = 'ds_fly' }
-local ONE_LOOK = { cricket = true, fly = true }
+                  bee = 'ds_bee', cricket = 'ds_cricket', fly = 'ds_fly', termite = 'ds_termite', cockroach = 'ds_cockroach' }
+local ONE_LOOK = { cricket = true, fly = true, cockroach = true }
 local LOOKS = { '', '_b', '_c' }
 local function record(id, species)
   local kind = species or P.species(def, id)
@@ -56,6 +56,7 @@ local sight = nil    -- spawn node index -> seen by the player (the player scrip
 local retry = 0      -- seconds until the next spawn attempt
 local raiders = {}   -- C6.8: creature of the attack id -> ant object
 local raiderHealth = {}   -- its health while it is out of the world
+local raiderSpecies = {}  -- its kind
 local started = {}   -- patrol id -> the node its creature was put at
 local turns = {}     -- a pack's first patrol id -> its turns to strike (C.newTurns)
 
@@ -263,7 +264,7 @@ local function spawnRaider(id, spec)
   ant:addScript(SCRIPT, { raiderId = id, species = spec.species, level = level, missionId = def.missionId,
     baseId = def.chosenBaseId, health = raiderHealth[id] })
   place(ant, spec.at, spec.towards)
-  raiders[id], modes[id] = ant, 'raid'
+  raiders[id], modes[id], raiderSpecies[id] = ant, 'raid', spec.species
 end
 
 -- Out of the world: too far from the Surveyor to be drawn, or gone.
@@ -326,7 +327,7 @@ local function setMission(id, baseId)
   if not nextDef or nextDef == def then return end
   for pid in pairs(ants) do despawn(pid) end
   for _, ant in pairs(raiders) do leaving[#leaving + 1] = ant end
-  raiders, raiderHealth = {}, {}
+  raiders, raiderHealth, raiderSpecies = {}, {}, {}
   for _, ant in ipairs(dismissed) do leaving[#leaving + 1] = ant end
   dismissed, pending, sight, modes, started, turns = {}, {}, nil, {}, {}, {}
   def = nextDef
@@ -402,14 +403,15 @@ return {
     end,
     onSave = function()
       return { level = level, ants = ants, populated = populated, dismissed = dismissed, pending = pending,
-        missionId = def.missionId, baseId = def.chosenBaseId, raiders = raiders, raiderHealth = raiderHealth }
+        missionId = def.missionId, baseId = def.chosenBaseId, raiders = raiders, raiderHealth = raiderHealth,
+        raiderSpecies = raiderSpecies }
     end,
     onLoad = function(data)
       if not data then return end
       def = Current.fromSave(data)
       level, ants, populated = data.level or level, data.ants or {}, data.populated == true
       dismissed, pending = data.dismissed or {}, data.pending or {}
-      raiders, raiderHealth = data.raiders or {}, data.raiderHealth or {}
+      raiders, raiderHealth, raiderSpecies = data.raiders or {}, data.raiderHealth or {}, data.raiderSpecies or {}
       for id in pairs(ants) do modes[id] = 'patrol' end
       for id in pairs(raiders) do modes[id] = 'raid' end
       -- A save from before the mission had as many creatures: the ones it
@@ -440,15 +442,20 @@ return {
     DatumCreatureCue = function(e)
       print(('DATUM_CUE id=%s cue=%s windup=%s'):format(tostring(e.id), tostring(e.cue), tostring(e.windup)))
     end,
-    -- A noise from the player: every ant that hears it investigates.
+    -- A noise from the player: every ant that hears it investigates. C7.4:
+    -- the termite feels steps from reaches of its own, and is told of them in
+    -- the attack too, where the others see whom they go for.
     DatumNoise = function(e)
-      for _, ant in pairs(ants) do
-        if ant:isValid() and ant.count > 0 then
-          local p = ant.position
-          if F.hears(def, V.toEnu({ p.x, p.y, p.z }, def), e.kind, e.at) then
-            ant:sendEvent('DatumNoise', { at = e.at, kind = e.kind })
-          end
+      local function tell(ant, species)
+        if not (ant:isValid() and ant.count > 0) then return end
+        local p = ant.position
+        if F.hears(def, V.toEnu({ p.x, p.y, p.z }, def), e.kind, e.at, level, species) then
+          ant:sendEvent('DatumNoise', { at = e.at, kind = e.kind })
         end
+      end
+      for id, ant in pairs(ants) do tell(ant, P.species(def, id)) end
+      for id, ant in pairs(raiders) do
+        if raiderSpecies[id] and P.stat(def, level, raiderSpecies[id], 'touchM') then tell(ant, raiderSpecies[id]) end
       end
     end,
   },

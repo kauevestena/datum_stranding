@@ -276,33 +276,6 @@
     "brushPatches": [],
     "patrols": [
       {
-        "id": "W71",
-        "minDifficulty": "medium",
-        "species": "winged-mutant",
-        "nodesM": [
-          [
-            85,
-            62,
-            7.0
-          ],
-          [
-            112,
-            25,
-            11.1
-          ],
-          [
-            108,
-            -25,
-            10.6
-          ],
-          [
-            88,
-            -48,
-            7.5
-          ]
-        ]
-      },
-      {
         "id": "A71",
         "minDifficulty": "medium",
         "species": "mutant-ant",
@@ -331,28 +304,10 @@
       },
       {"id": "A71b", "pack": "A71", "minDifficulty": "medium", "species": "mutant-ant", "nodesM": [[157.8, 73, 14], [163.8, 46, 14], [163.8, -42, 14], [147.8, -74, 14]]},
       {"id": "A71c", "pack": "A71", "minDifficulty": "medium", "species": "mutant-ant", "nodesM": [[162, 72.7, 14], [168, 45.7, 14], [168, -42.3, 14], [152, -74.3, 14]]},
-      {
-        "id": "W72",
-        "minDifficulty": "hard",
-        "species": "winged-mutant",
-        "nodesM": [
-          [
-            -30,
-            85,
-            0
-          ],
-          [
-            30,
-            105,
-            0.2
-          ],
-          [
-            60,
-            55,
-            3.2
-          ]
-        ]
-      },
+      {"id": "U71", "minDifficulty": "medium", "species": "termite", "nodesM": [[85, 62, 7], [112, 25, 11.1], [108, -25, 10.6], [88, -48, 7.5]]},
+      {"id": "U72", "minDifficulty": "medium", "species": "termite", "nodesM": [[-30, 85, 0], [30, 105, 0.2], [60, 55, 3.2]]},
+      {"id": "U73", "minDifficulty": "medium", "species": "termite", "nodesM": [[55, -60, 2.5], [75, -95, 5.3], [30, -110, 0.3], [2, -62, 0]]},
+      {"id": "G71", "minDifficulty": "medium", "species": "cockroach", "nodesM": [[125, -60, 12.7], [140, -95, 13.8], [100, -105, 9.2], [85, -85, 7]]},
       {
         "id": "A72",
         "minDifficulty": "hard",
@@ -374,7 +329,9 @@
             0
           ]
         ]
-      }
+      },
+      {"id": "U74", "minDifficulty": "hard", "species": "termite", "nodesM": [[-75, 48, 0.2], [-45, 62, -0.1], [-88, 78, 0.1]]},
+      {"id": "U75", "minDifficulty": "hard", "species": "termite", "nodesM": [[114, 105, 11.4], [148, 112, 14], [135, 74, 13.5]]}
     ],
     "spawnNodesM": [
       [
@@ -588,15 +545,15 @@
         "teachingPrompts": true
       },
       "medium": {
-        "creatures": 4,
+        "creatures": 7,
         "traps": 0
       },
       "hard": {
-        "creatures": 6,
+        "creatures": 10,
         "traps": 0
       },
       "survival": {
-        "creatures": 6,
+        "creatures": 10,
         "traps": 4
       }
     },

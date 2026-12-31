@@ -96,7 +96,7 @@ describe("mission 8 definition", function()
     end
   end)
 
-  it("fields two winged mutants along the wall, a pack of ants on the old line and a fly in the hamlet from Medium, another pack from Hard", function()
+  it("fields two winged mutants, a pack of ants, a fly, two termites and a cockroach from Medium, another pack and a termite from Hard", function()
     local function species(level)
       local out = {}
       for _, id in ipairs(P.population(def, level)) do out[#out + 1] = P.species(def, id) end
@@ -104,8 +104,9 @@ describe("mission 8 definition", function()
       return table.concat(out, ",")
     end
     assert.are.equal("", species("easy"))
-    assert.are.equal("fly,mutant-ant,mutant-ant,winged-mutant,winged-mutant", species("medium"))
-    assert.are.equal("fly,mutant-ant,mutant-ant,mutant-ant,mutant-ant,winged-mutant,winged-mutant", species("hard"))
+    assert.are.equal("cockroach,fly,mutant-ant,mutant-ant,termite,termite,winged-mutant,winged-mutant", species("medium"))
+    assert.are.equal("cockroach,fly,mutant-ant,mutant-ant,mutant-ant,mutant-ant,termite,termite,termite,winged-mutant,winged-mutant",
+      species("hard"))
     assert.are.equal(4, def.encounter.difficulties.survival.traps)
   end)
 

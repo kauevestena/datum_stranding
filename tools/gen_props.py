@@ -204,7 +204,7 @@ def memorial():
 
 def mark():
     """Survey mark: a flush concrete disk with a brass pin. Not collidable."""
-    m = mk.Mesh()
+    m = mk.Mesh().passable()
     m.cylinder("concrete", 0.15, -0.2, 0.03, segments=12, collide=False)
     m.cylinder("brass", 0.03, 0.03, 0.045, segments=8, collide=False)
     return m
@@ -220,7 +220,7 @@ def benchmark():
 
 def lost_mark():
     """A01: the destroyed monument, cracked chunks and bent rebar around an empty socket."""
-    m = mk.Mesh()
+    m = mk.Mesh().passable()
     m.cylinder("concrete", 0.2, -0.2, 0.02, segments=10, collide=False)
     for k, (x, y, yaw, tilt) in enumerate([(0.45, 0.1, 20, 25), (-0.35, 0.4, 110, -30), (0.05, -0.5, 200, 40)]):
         t = mk.Transform(at=(x, y, 0.05), yaw=yaw, tilt=tilt)
@@ -233,7 +233,7 @@ def lost_mark():
 
 def stake():
     """Refuge boundary stake, 1.2 m, with a pale ribbon. Not collidable."""
-    m = mk.Mesh()
+    m = mk.Mesh().passable()
     m.box("wood", (-0.03, -0.03, -0.2), (0.03, 0.03, 1.2), tile=0.6, collide=False)
     m.box("ribbon", (0.03, -0.012, 0.95), (0.3, 0.012, 1.12), mk.Transform(roll=-8.0), tile=0.3, collide=False)
     return m

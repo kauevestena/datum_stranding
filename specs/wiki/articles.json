@@ -880,12 +880,17 @@
       [
         "steps",
         "What it feels",
-        "<p>A run draws it from far away and a walk from near. Standing still draws it from nowhere. Reading a mark is the safest thing to do beside a termite: getting to the mark and away from it is the danger.</p><p>It never sees the Surveyor, so hiding behind something is no use, and neither is the dark.</p>"
+        "<p>A run draws it from far away and a walk from near. Standing still draws it from nowhere. Reading a mark is the safest thing to do beside a termite: getting to the mark and away from it is the danger.</p><p>It goes to the step and not to the Surveyor. Whoever runs off and then walks on softly leaves it feeling about in an empty place. It strikes only what it touches there. It never sees the Surveyor, so hiding behind something is no use, and neither is the dark.</p>"
+      ],
+      [
+        "knocks",
+        "Two knocks",
+        "<p>On its round it stops now and then and beats its hard head on the ground, twice, heard from about 25 metres. When it has felt a step it answers with a fast roll of knocks. Then it falls silent, and comes.</p>"
       ],
       [
         "where",
         "Where it is met",
-        "<p>It is planned for mission 7, the monitor station, for mission 8, and for the attack of mission 9.</p>"
+        "<p>Three walk the slopes of mission 7, the monitor station, and two the ground of mission 8, the old boundary. Hard and Survival add two to the first and one to the second. Some come in the attack of mission 9.</p>"
       ],
       [
         "living",
@@ -913,15 +918,24 @@
     ],
     "infobox": {
       "family": "insect",
-      "built": false,
+      "built": true,
+      "kind": "termite",
       "line": "Blind: it feels steps",
       "images": [
         {
           "file": "termite.jpg",
-          "alt": "A pale termite crouched low with one hand flat on the ground. Its smooth amber head has no eyes, and its long dark jaws are toothed."
+          "alt": "A termite as tall as a person's chest, on two legs and bent under a smooth orange-brown head longer than its chest, with no eyes and two black jaws like shears. Its body is wax white, soft and ringed, too long for its legs."
+        },
+        {
+          "file": "termite-b.jpg",
+          "alt": "A larger termite, yellowed, with a red-brown head and one jaw broken off short."
+        },
+        {
+          "file": "termite-c.jpg",
+          "alt": "A smaller termite, grey and shrunken, with a dull head."
         }
       ],
-      "caption": "A first concept, not the finished creature. The ranging pole beside it is 2&nbsp;m tall.",
+      "caption": "Its three looks, as they are in the game. The ranging pole beside each is 2&nbsp;m tall.",
       "groups": [
         [
           "The creature",
@@ -956,6 +970,10 @@
               "Steps, shots and heavy falls"
             ],
             [
+              "Gives itself away by",
+              "Two knocks on the ground, from about 25 m"
+            ],
+            [
               "Does not notice",
               "Anyone who stands still"
             ],
@@ -964,28 +982,6 @@
               "Stop, wait, and cross in a walk"
             ]
           ]
-        ]
-      ],
-      "fight": [
-        [
-          "Health",
-          "75"
-        ],
-        [
-          "Bullets to end it",
-          "3"
-        ],
-        [
-          "Facão strikes",
-          "6"
-        ],
-        [
-          "Damage",
-          "30"
-        ],
-        [
-          "Chase",
-          "3.0 m/s"
         ]
       ]
     }
@@ -998,7 +994,12 @@
       [
         "slow",
         "Slow, and it does not stop",
-        "<p>It walks a little faster than the Surveyor walks and never loses interest. Anyone can outrun it. Nobody can read a mark with it close behind, so it has to be led away first.</p><p>Twelve bullets end one on Medium, more than the Surveyor has in any mission but the ninth. Its blow takes more than half of the Surveyor’s health.</p>"
+        "<p>It walks a little faster than the Surveyor walks and never loses interest. Once it has seen the Surveyor, no hiding place or distance shakes it off: only a refuge does. Anyone can outrun it. Nobody can read a mark with it close behind, so it has to be led away first.</p><p>Twelve bullets end one on Medium, more than the Surveyor has in any mission but the ninth. Its blow takes more than half of the Surveyor’s health, and it is slow enough to step out of.</p>"
+      ],
+      [
+        "sound",
+        "What gives it away",
+        "<p>It drags its legs, heard from about 25 metres. When it finds the Surveyor, and each time it draws back for a blow, it lets out a long hiss through the holes in its sides.</p>"
       ],
       [
         "light",
@@ -1008,7 +1009,7 @@
       [
         "where",
         "Where it is met",
-        "<p>It is planned from mission 5, never more than one in a mission. One or two come late in the attack of mission 9.</p>"
+        "<p>There is one in mission 5, the silent watchpost, one in mission 7, the monitor station, and one in mission 8, the old boundary. There is never more than one in a mission. One or two come late in the attack of mission 9.</p>"
       ],
       [
         "living",
@@ -1037,15 +1038,16 @@
     ],
     "infobox": {
       "family": "insect",
-      "built": false,
+      "built": true,
+      "kind": "cockroach",
       "line": "Very strong and very slow",
       "images": [
         {
           "file": "cockroach.jpg",
-          "alt": "A cockroach much taller than the ranging pole, hunched under a thick brown shield and overlapping plates, with heavy spined arms and legs and long antennae."
+          "alt": "An upright cockroach a head taller than a person and nearly as wide as a doorway, red-brown, under a heavy shield that hides its eyes, bleached on one side. Its arms end in claws, its shins and forearms are lined with spines, and thick plates cover its back."
         }
       ],
-      "caption": "A first concept, not the finished creature. The ranging pole beside it is 2&nbsp;m tall.",
+      "caption": "As it is in the game. The ranging pole beside it is 2&nbsp;m tall.",
       "groups": [
         [
           "The creature",
@@ -1084,6 +1086,10 @@
               "Sight and hearing"
             ],
             [
+              "Gives itself away by",
+              "Dragging legs, from about 25 m"
+            ],
+            [
               "Throws",
               "Nothing"
             ],
@@ -1096,32 +1102,6 @@
               "Lead it away, then come back for the mark"
             ]
           ]
-        ]
-      ],
-      "fight": [
-        [
-          "Health",
-          "300"
-        ],
-        [
-          "Bullets to end it",
-          "12"
-        ],
-        [
-          "Facão strikes",
-          "24"
-        ],
-        [
-          "Damage",
-          "60"
-        ],
-        [
-          "Chase",
-          "1.8 m/s"
-        ],
-        [
-          "Light it endures",
-          "Level 6K"
         ]
       ]
     }

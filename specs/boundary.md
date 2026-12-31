@@ -106,8 +106,8 @@ The two values are golden cases for the definition. The White Dovers' closing me
 | Level | Creatures | Pursuit | Hit | Snares |
 | --- | --- | --- | --- | --- |
 | Easy | none | — | — | none |
-| Medium | 5: a winged mutant (W81) along the wall, a second (W82) north of the crossroads, a [pack](bestiary.md#the-ant) of two ants (A81) on the old line past the wall, a [fly](bestiary.md#the-fly) (F81) in the empty hamlet's yards | ant 4.6 m/s, winged 4.0 m/s, fly 1.2 m/s | ant 15, winged 25, the fly's smell 5 a second | none |
-| Hard | 7: those of Medium, and a second pack of two ants (A82) by the south-west road | ant 4.8 m/s, winged 4.5 m/s, fly 1.4 m/s | ant 20, winged 34, the fly's smell 5 a second | none |
+| Medium | 8: a winged mutant (W81) along the wall, a second (W82) north of the crossroads, a [pack](bestiary.md#the-ant) of two ants (A81) on the old line past the wall, a [fly](bestiary.md#the-fly) (F81) in the empty hamlet's yards, two [termites](bestiary.md#the-termite), in the south field (U81) and past the wall by the south gap (U82), a [cockroach](bestiary.md#the-cockroach) (G81) south of the lane | ant 4.6 m/s, winged 4.0 m/s, fly 1.2 m/s, termite 3.0 m/s, cockroach 1.8 m/s | ant 15, winged 25, termite 30, cockroach 60, the fly's smell 5 a second | none |
+| Hard | 11: those of Medium, a second pack of two ants (A82) by the south-west road, a third termite (U83) in the north-west field | ant 4.8 m/s, winged 4.5 m/s, fly 1.4 m/s, termite 3.4 m/s, cockroach 2.0 m/s | ant 20, winged 34, termite 40, cockroach 75, the fly's smell 5 a second | none |
 | Survival | as Hard | as Hard | as Hard | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
 
 The levels' other values are the quarry's. W81 walks the crossroads' side of the wall, passing 25 m from J03. A81 walks the old line, round B82. The creatures follow [the quarry's rules](quarry.md#crooked-winged-mutants).

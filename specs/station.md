@@ -104,11 +104,11 @@ The records give the evidence, and the player draws the conclusion (the owner's 
 | Level | Creatures | Pursuit | Hit | Snares |
 | --- | --- | --- | --- | --- |
 | Easy | none | — | — | none |
-| Medium | 4: a winged mutant (W71) below the windbreak, a [pack](bestiary.md#the-ant) of three ants (A71) on the crest by the station | ant 4.6 m/s, winged 4.0 m/s | ant 15, winged 25 | none |
-| Hard | 6: those of Medium, a second winged mutant (W72) north of the gate, an ant alone (A72) by the west road | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | none |
-| Survival | as Hard | ant 4.8 m/s, winged 4.5 m/s | ant 20, winged 34 | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
+| Medium | 7: a [pack](bestiary.md#the-ant) of three ants (A71) on the crest by the station; three [termites](bestiary.md#the-termite), below the windbreak (U71), north of the gate (U72) and south of the track (U73); a [cockroach](bestiary.md#the-cockroach) (G71) below the cages | ant 4.6 m/s, termite 3.0 m/s, cockroach 1.8 m/s | ant 15, termite 30, cockroach 60 | none |
+| Hard | 10: those of Medium, an ant alone (A72) by the west road, two termites more, by H01 (U74) and by the laboratory (U75) | ant 4.8 m/s, termite 3.4 m/s, cockroach 2.0 m/s | ant 20, termite 40, cockroach 75 | none |
+| Survival | as Hard | as Hard | as Hard | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
 
-The levels' other values are the quarry's. W71 walks the field's side of the windbreak, passing 17 m from H02. A71 walks the crest between the mast and the cages, round B72. The creatures follow [the quarry's rules](quarry.md#crooked-winged-mutants).
+The levels' other values are the quarry's. The termites took the place of the station's two winged mutants in C7.4, U71 and U72 on their very rounds. U71 walks the field's side of the windbreak, passing 17 m from H02. A71 walks the crest between the mast and the cages, round B72. G71 goes round below H04, so whoever measures the south corner in its sight has it behind them for the rest of the survey, or until the gate's light. The creatures follow [the quarry's rules](quarry.md#crooked-winged-mutants).
 
 ## Clues
 
@@ -148,7 +148,7 @@ Unless a row says otherwise, run its check on Medium.
 | MS04 · From the pillar | Choose B72: set up on the crest, 129 m beyond the bright ring. | H01, H03 and H05 GOOD; the fence worst H is 1.12 mm. |
 | MS05 · Unchosen mark | Read the debrief. | It names the other mark with its grades, as a choice and not a lost mark. |
 | MS06 · The records | Measure the fence corners. | At each, a record on the crest comes into sight: its HUD line once and its journal entry. Any complete survey shows all three; a restore or a load keeps them. |
-| MS07 · Creatures | On Medium, W71 walks below the windbreak and A71's pack the crest. | All stay on the ground and out of the refuge, all walk while the Surveyor is at the gate, W71 rattles on sighting and in its wind-up, and both can be dodged. |
+| MS07 · Creatures | On Medium, A71's pack walks the crest, three termites the slopes, a cockroach below the cages. | All stay on the ground and out of the refuge, and all walk while the Surveyor is at the gate. U71 passes a Surveyor who stands still and comes for one who runs ([BE04](bestiary.md#acceptance)). G71 hisses on sighting and in its wind-up, follows once it has seen them, can be dodged and outrun, and stops at the refuge (BE10). |
 | MS08 · Clues | Find K71 and K72. | Each is added to the journal; the report shows clues found out of two. |
 | MS09 · Basement | Close the debrief. | Its last line is the Surveyor's own; home in the basement the journal has the lore entry “The station's records”. |
 | MS10 · Spoilers | Nothing more than this mission's truth is told. | No mission 7 text names the Surveyor, or tells of White Dover attacks, outsiders, soldiers or raids, in either language. |

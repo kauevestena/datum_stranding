@@ -44,6 +44,8 @@ The kinds that are built, in missions 2 to 8 (`specs/fixtures/bestiary.json`). W
 | **Bee** | Health 25 (1, 2), sting 45, chase 4.0 m/s | Health 50 (2, 4), sting 60, chase 4.5 m/s |
 | **Cricket** | One blow, landing 25, gathers 0.8 s, rests 2.0 s | One blow, landing 34, gathers 0.6 s, rests 1.4 s |
 | **Fly** | One blow, smell 5 a second within 6 m, 1.2 m/s | One blow, smell 5 a second within 6 m, 1.4 m/s |
+| **Termite** | Health 75 (3, 6), blow 30, chase 3.0 m/s, feels a run within 25 m and a walk within 8 m | Health 125 (5, 10), blow 40, chase 3.4 m/s, feels a run within 30 m and a walk within 10 m |
+| **Cockroach** | Health 300 (12, 24), blow 60, chase 1.8 m/s, winds up 1.2 s, rests 2.0 s, tolerance 6K | Health 400 (16, 32), blow 75, chase 2.0 m/s, winds up 1.0 s, rests 1.6 s, tolerance 6K |
 
 ### The ant
 
@@ -66,9 +68,26 @@ In between, and the plainest of them: it comes on at an even pace, takes three b
 
 As tall as a doorway, about 2.4 m, and wide, hunched under a shell grown too thick, dragging its legs. It walks a little faster than the Surveyor's walk and never loses interest. It can always be outrun, and a mark cannot be read with it close behind: it has to be led away. It is the first of the elite creatures: it endures very strong sun (tolerance 6K), and only a full refuge or a Carbolife fence stops it. Never more than one in a mission, from mission 5 on, and one or two late in mission 9's attack.
 
+Working values, for the first playtests:
+
+- **On its round** it goes at 1.2 m/s, slower than a walk. Until it has seen the Surveyor it is hidden from as any other is: it sees and hears as they do.
+- **Once it has seen them** it comes at 1.8 m/s and always knows where they are. Hiding does not shake it, nor does distance. At a run the Surveyor gains 3.2 m every second, so ten seconds of running buy time for a reading, and it is still coming.
+- **What stops it** is the refuge's full light. It stands in the bright ring that stops the others on Medium, and 18 m from the base mark it goes no farther: it turns away, and has lost them.
+- **Its blow** is slow, 1.2 s from the first sign to the hit, and it stands 2.0 s after it. Two such blows bring the Surveyor down.
+- **It is heard**: legs dragged over the ground, from about 25 m, and a long hiss through the holes in its sides when it finds the Surveyor and each time it winds up.
+- **It is wide.** It cannot follow through a door or a gap narrower than itself, about a metre.
+
 ### The termite
 
 Most real termites are blind, and feel the ground tremble. This one does not see the Surveyor at all. A run draws it from far, a walk from near, and standing still from nowhere: reading a mark is the safest thing to do beside it, and getting there and away is the danger. A shot or a fall of anything heavy draws it too. Its look and its sounds have to be far from any other game's blind monster.
+
+Working values, for the first playtests:
+
+- **What it feels**, on Medium: a run within 25 m, a walk within 8 m, a dodge or a blow of the facão within 12 m, a snare that goes off within 30 m, a shot within 60 m. Walls and brush hide nothing from it. Light, colour and movement mean nothing to it.
+- **It goes to the step, not to the Surveyor.** It comes at 3.0 m/s to where the last step fell. Each new one within its reach corrects it. So whoever runs away and then walks on, more than 8 m from it, leaves it going to an empty place.
+- **There it feels about** for 8 s, and goes back to its round. What it touches, within 1.5 m of it, it strikes, as the others do. The rest it passes: a Surveyor who stands still two metres off is not there.
+- **It is heard before it is felt.** On its round it stops now and then and knocks its hard head on the ground twice, as the soldiers of the real ones do in their nests, heard from about 25 m. When it has felt a step it answers with a fast roll of knocks, and then goes silent and comes.
+- The refuge's ground carries no step to it, as no noise made there is heard by any of them.
 
 ### The bee
 
@@ -123,7 +142,7 @@ A legend, until it is not. About 3.6 m tall, one and a half times the cockroach.
 
 Each kind is sculpted for this game and nothing else (`tools/gen_bugs.py`), at the size the table's creature needs: a figure to be read from 25 m off in fog, and looked at from an arm's length.
 
-- **One surface, not beads.** A limb narrows at its joint, swells and narrows again, out of softer skin. The body is plates that overlap, each a little proud of the next, with the pale skin showing between them.
+- **One surface, not beads.** Only a feeler is a string of small joints, each one touching the next. A limb narrows at its joint, swells and narrows again, out of softer skin. The body is plates that overlap, each a little proud of the next, with the pale skin showing between them.
 - **Dead for years.** The shell is cracked, pitted and worn pale on its high places, its colours gone dull. Plates are broken, and what is under them is dry and grey-brown. No wet gore, no growths, nothing that spreads from one to another.
 - **Three of each** of the kinds that come often. The three differ in colour, in size and in what they have lost, never in strength: nothing about a creature's look says how hard it hits.
 
@@ -141,7 +160,16 @@ Each kind is sculpted for this game and nothing else (`tools/gen_bugs.py`), at t
 | Second | Orange and smaller (0.95), both cases shut and cracked. | Rust and black and smaller (0.95), nearly bald, a feeler broken. |
 | Third | Straw yellow and larger (1.04), the right case torn off and the back bare. | Pale straw and black and larger (1.04), a forewing gone. |
 
-The cricket and the fly come alone, so each has one look.
+| | The termite |
+| --- | --- |
+| Shape | A soft, pale, ringed body too long for its legs, bent under a head like a block of old wood: dark, smooth, longer than its chest, with no eyes at all, and two black jaws like shears in front. Short feelers in beads that sweep the ground. |
+| First | Wax white, its head a dark red-brown. |
+| Second | Yellowed and larger (1.05), its head nearly black, a jaw broken off short. |
+| Third | Grey and shrunken and smaller (0.95), its body split along the side, a feeler gone. |
+
+The cricket, the fly and the cockroach come alone, so each has one look.
+
+- **The cockroach** is a door that walks: a wide, flat, oiled-brown back in heavy plates grown one over another until it cannot straighten under them, a shield over its head that hides all but the feelers and the jaws, spines as long as fingers down its shins. The front edge of the shield is chipped, and one side of the shell has been burnt pale by the light and healed wrong.
 
 - **The cricket** is dry straw, all leg: it goes on six, its knees stand higher than its back, and its feelers sweep back over it, longer than itself. When it gathers to leap it sinks between its knees and lays the feelers back.
 - **The fly** is swollen: a green belly, gone matt, split and leaking, under a grey hunched chest, two great dull red eyes, black bristles. It rubs its forelegs together, standing and walking, as flies do.
@@ -163,23 +191,23 @@ Medium, with the bullets for about half of them.
 | 7 · The monitor station | 7: 3 ants, 3 termites, 1 cockroach | 1 mantis | 24 | 4 + 6 |
 | The side mission | The Rhinoceros Bug, alone | – | – | 4 + 0 |
 | 8 · The old boundary | 8: 2 ants, 2 wasps, 2 termites, 1 fly, 1 cockroach | 1 butterfly | 25 | 4 + 6 |
-| 9 · The breach | Up to 10 at once (8 [as built](breach.md#the-numbers)), every kind that hunts | – | – | no limit in practice |
+| 9 · The breach | Up to 10 at once (8 [as built](breach.md#the-numbers)): ants, wasps, ladybugs, termites and bees, and a cockroach late | – | – | no limit in practice |
 | 10 · The divide | Kauê alone | – | – | 6 |
 
 - **The totals and the bullets** are the owner's (29 December 2026). The cricket and the fly came after them, and each takes the place of an ant, which costs the same bullet: a working choice, as are the places of the harmless ones.
 - **To find.** The other bullets lie where it is worth a risk, in [the bags](#the-bags).
 - **Hard and Survival** have about half as many again, tougher, as now. The cricket, the fly and the butterfly still take one blow. Each mission has at most one cockroach on every level.
-- **As built so far** (C7.3), without the termites, the cockroaches and the harmless ones, which C7.4 and C7.5 add. The station's wasps are not in the table above: they stay until the termites take their places.
+- **As built so far** (C7.4), without the harmless ones, which C7.5 adds.
 
 | Mission | Medium | Hard and Survival |
 | --- | --- | --- |
 | 2 · Relay Valley | 5: packs of 3 and 2 ants | 8: packs of 3, 2 and 2, and 1 alone |
 | 3 · The old quarry | 6: a pack of 3 ants, 2 wasps, 1 cricket | 9: 2 packs of 3 ants, 2 wasps, 1 cricket |
 | 4 · The reed flats | 7: a pack of 3 ants, 1 wasp, 2 ladybugs, 1 fly | 10: a pack of 3 ants and 1 alone, 2 wasps, 3 ladybugs, 1 fly |
-| 5 · The silent watchpost | 5: a pack of 3 ants, 1 wasp, 1 fly | 7: a pack of 3 ants and 1 alone, 2 wasps, 1 fly |
+| 5 · The silent watchpost | 6: a pack of 3 ants, 1 wasp, 1 fly, 1 cockroach | 8: a pack of 3 ants and 1 alone, 2 wasps, 1 fly, 1 cockroach |
 | 6 · The far orchard | 8: a pack of 2 ants, 3 bees, 2 ladybugs, 1 cricket | 12: a pack of 2 ants and 1 alone, 5 bees, 3 ladybugs, 1 cricket |
-| 7 · The monitor station | 4: a pack of 3 ants, 1 wasp | 6: a pack of 3 ants and 1 alone, 2 wasps |
-| 8 · The old boundary | 5: a pack of 2 ants, 2 wasps, 1 fly | 7: 2 packs of 2 ants, 2 wasps, 1 fly |
+| 7 · The monitor station | 7: a pack of 3 ants, 3 termites, 1 cockroach | 10: a pack of 3 ants and 1 alone, 5 termites, 1 cockroach |
+| 8 · The old boundary | 8: a pack of 2 ants, 2 wasps, 2 termites, 1 fly, 1 cockroach | 11: 2 packs of 2 ants, 2 wasps, 3 termites, 1 fly, 1 cockroach |
 
 - **Easy** has nothing that hunts, except in mission 9, as now. The butterfly and the mantis can be there: they cannot harm.
 - **The frame rate.** More creatures cost more. The largest numbers wait for the measurement on the reference machine ([N03](acceptance.md)).
@@ -221,7 +249,7 @@ It needs two things that the game does not have: **crouching**, and **hiding** i
 ## Still to decide
 
 - The side mission's place, name and commission, and what it is worth.
-- Every new line that the player reads: the legend, the found bullets, the sickness, the side mission's texts.
+- Every line that the player reads of the legend and of the side mission. The smell's four texts are the owner's choice (30 December 2026), and the found bullets use a line of mission 9's.
 
 ## Acceptance
 

@@ -169,8 +169,9 @@ describe("the basement and the new game (C1.5)", function()
       n = n + 1
       assert.is_true(V.toEngine(a.enu, wp)[3] > 0, a.id .. " above the water")
     end
-    -- tools/gen_watchpost.py anchors() lists the same 53 (C5.11b: the planted spoofer; C7.1c: a fourth retreat place).
-    assert.are.equal(53, n)
+    -- tools/gen_watchpost.py anchors() lists the same 57 (C5.11b: the planted spoofer; C7.1c: a fourth retreat place;
+    -- C7.4: the cockroach).
+    assert.are.equal(57, n)
     for _, id in ipairs({ "B51", "S51", "W01", "W05", "D1", "D5", "hut", "terminal", "T58", "A51.1", "W52.3",
                           "spawnNode4", "retreat4", "pathM.3" }) do
       assert.is_not_nil(seen[id], id)
@@ -212,9 +213,9 @@ describe("the basement and the new game (C1.5)", function()
       n = n + 1
       assert.is_true(V.toEngine(a.enu, st7)[3] > 0, a.id .. " above the water")
     end
-    -- tools/gen_station.py anchors() lists the same 51.
-    assert.are.equal(51, n)
-    for _, id in ipairs({ "B71", "B72", "H01", "H05", "K71", "K72", "S71", "S73", "T78", "A71.1", "W72.3",
+    -- tools/gen_station.py anchors() lists the same 65 (C7.4: termites in the wasps' place, the cockroach).
+    assert.are.equal(65, n)
+    for _, id in ipairs({ "B71", "B72", "H01", "H05", "K71", "K72", "S71", "S73", "T78", "A71.1", "U72.3", "G71.4",
                           "spawnNode4", "retreat3", "pathM.3", "trackM.5" }) do
       assert.is_not_nil(seen[id], id)
     end
@@ -233,8 +234,8 @@ describe("the basement and the new game (C1.5)", function()
       n = n + 1
       assert.is_true(V.toEngine(a.enu, bd8)[3] > 0, a.id .. " above the water")
     end
-    -- tools/gen_boundary.py anchors() lists the same 56.
-    assert.are.equal(56, n)
+    -- tools/gen_boundary.py anchors() lists the same 71 (C7.4: termites and the cockroach).
+    assert.are.equal(71, n)
     for _, id in ipairs({ "B81", "B82", "J01", "J05", "J06", "J07", "K81", "K82", "S81", "S83", "T88", "A81.1", "W82.3",
                           "spawnNode4", "retreat3", "pathM.3", "laneM.5" }) do
       assert.is_not_nil(seen[id], id)

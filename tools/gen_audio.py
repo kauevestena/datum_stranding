@@ -1,4 +1,4 @@
-"""Generated sound cues (M4b.3, C2.4, C6.8, C6.9, C7.3). Called by tools/gen_valley.py.
+"""Generated sound cues (M4b.3, C2.4, C6.8, C6.9, C7.3, C7.4). Called by tools/gen_valley.py.
 
 C2.4: the crooked-winged mutant's wing rattle (specs/quarry.md#crooked-winged-mutants),
 mono, played on the creature in 3D through its sound record (RATTLE_RECORD),
@@ -238,6 +238,72 @@ def buzz():
     return wings_of(196.0, 26.0, ((1, 0.18), (2, 0.20), (3, 0.17), (4, 0.12), (6, 0.08), (9, 0.05)), 0.22, 7303, BUZZ_SECONDS)
 
 
+# C7.4: the termite's knocks on the ground and the cockroach's dragged legs,
+# both heard from about 25 m, and its hiss, from 40 m. The two knocks come
+# when the `knock` animation's head is down (tools/gen_upright.py KNOCKS).
+KNOCK_RECORD, KNOCK_RANGE = "ds_termite_knock", (6, 35)
+ROLL_RECORD, ROLL_RANGE = "ds_termite_roll", (8, 45)
+DRAG_RECORD, DRAG_RANGE, DRAG_SECONDS = "ds_cockroach_drag", (6, 35), 2.4
+HISS_RECORD, HISS_RANGE, HISS_SECONDS = "ds_cockroach_hiss", (10, 56), 1.8
+KNOCK_AT = (0.24, 0.52)
+ROLL_AT = (0.0, 0.15, 0.28, 0.39, 0.485, 0.57, 0.65, 0.725, 0.80, 0.875)
+# A hard skull on packed earth: how deep, how loud, seconds to die away.
+KNOCK_PARTIALS = ((68.0, 0.85, 0.075), (151.0, 0.45, 0.045), (327.0, 0.28, 0.022), (810.0, 0.12, 0.009))
+
+
+def knocks(at, loud, seconds, seed):
+    """Knocks at the times `at`, each as loud as `loud` says."""
+    raw = noise(int(RATE * seconds), seed)
+    out = []
+    for i in range(len(raw)):
+        t, s = i / RATE, 0.0
+        for k, t0 in enumerate(at):
+            u = t - t0
+            if 0 <= u < 0.4:
+                hz = 1.0 + 0.03 * math.sin(2.1 * k)                 # no two alike
+                s += loud(k) * (sum(a * math.exp(-u / d) * math.sin(2 * math.pi * f * hz * u) for f, a, d in KNOCK_PARTIALS)
+                                + 0.35 * raw[i] * math.exp(-u / 0.004))
+        s *= min(1.0, (seconds - t) / 0.03)
+        out.append(max(-32767, min(32767, round(32767 * 0.8 * s))))
+    return wav_mono(out)
+
+
+def dragged():
+    """Two legs that no longer lift, drawn over dry ground one after the other:
+    a scrape that swells and stops short, grit cracking under it."""
+    raw = noise(int(RATE * (DRAG_SECONDS + 1)), 7401)
+    state = {"low": 0.0, "deep": 0.0, "grit": 0.0}
+
+    def sample(i, t):
+        into = (t % 1.2) / 1.2                                       # a stride
+        pull = math.sin(math.pi * min(1.0, into / 0.72)) ** 1.4 if into < 0.72 else 0.0
+        half = 0.55 if int(t / 1.2) % 2 else 1.0                      # one leg is worse than the other
+        state["low"] += 0.30 * (raw[i] - state["low"])
+        state["deep"] += 0.035 * (raw[i] - state["deep"])
+        if abs(raw[i]) > 0.9985:
+            state["grit"] = raw[i]
+        state["grit"] *= 0.985
+        return pull * half * (0.55 * (state["low"] - state["deep"]) + 1.5 * state["deep"] + 0.45 * state["grit"] * raw[(i * 7) % len(raw)])
+    return looped(sample, DRAG_SECONDS)
+
+
+def breath_out():
+    """Air driven through the holes in its sides: a long hiss that starts hard,
+    holds with a flutter and runs out."""
+    n = int(RATE * HISS_SECONDS)
+    raw = noise(n, 7402)
+    out, low, prev = [], 0.0, 0.0
+    for i in range(n):
+        t = i / RATE
+        env = min(1.0, t / 0.05) * (0.55 + 0.45 * math.exp(-t / 0.25)) * min(1.0, (HISS_SECONDS - t) / 0.7) ** 1.3
+        flutter = 1.0 - 0.22 * (0.5 + 0.5 * math.sin(2 * math.pi * (17.0 - 4.0 * t) * t))
+        low += (0.62 - 0.16 * t / HISS_SECONDS) * (raw[i] - low)     # it darkens as it empties
+        s = 0.62 * env * flutter * (1.25 * (low - prev) + 0.25 * low)
+        prev = low
+        out.append(max(-32767, min(32767, round(32767 * s))))
+    return wav_mono(out)
+
+
 def sounds():
     out = {sound_path(f"hunch_{k}"): hiss(k) for k in range(HUNCH_DIRECTIONS)}
     out[sound_path("wing_rattle")] = rattle()
@@ -247,6 +313,10 @@ def sounds():
     out[sound_path("cricket_chirp")] = chirp()
     out[sound_path("bee_hum")] = hum()
     out[sound_path("fly_buzz")] = buzz()
+    out[sound_path("termite_knock")] = knocks(KNOCK_AT, lambda k: 1.0 - 0.2 * k, 0.9, 7403)
+    out[sound_path("termite_roll")] = knocks(ROLL_AT, lambda k: 0.45 + 0.055 * k, 1.2, 7404)
+    out[sound_path("cockroach_drag")] = dragged()
+    out[sound_path("cockroach_hiss")] = breath_out()
     return out
 
 
@@ -258,4 +328,8 @@ def records(esm3):
             esm3.soun(SHOT_RECORD, "datum/soldier_shot.wav", 255, *SHOT_RANGE),
             esm3.soun(CHIRP_RECORD, "datum/cricket_chirp.wav", 255, *CHIRP_RANGE),
             esm3.soun(HUM_RECORD, "datum/bee_hum.wav", 230, *HUM_RANGE),
-            esm3.soun(BUZZ_RECORD, "datum/fly_buzz.wav", 230, *BUZZ_RANGE)]
+            esm3.soun(BUZZ_RECORD, "datum/fly_buzz.wav", 230, *BUZZ_RANGE),
+            esm3.soun(KNOCK_RECORD, "datum/termite_knock.wav", 255, *KNOCK_RANGE),
+            esm3.soun(ROLL_RECORD, "datum/termite_roll.wav", 255, *ROLL_RANGE),
+            esm3.soun(DRAG_RECORD, "datum/cockroach_drag.wav", 255, *DRAG_RANGE),
+            esm3.soun(HISS_RECORD, "datum/cockroach_hiss.wav", 255, *HISS_RANGE)]

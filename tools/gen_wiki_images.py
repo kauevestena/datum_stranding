@@ -152,10 +152,13 @@ TOGETHER = ("townsman-a", "townswoman-a", "townswoman-b", "townsman-b")      # t
 SILHOUETTES = {"luans-father": "soldier", "luans-uncle": "surveyor", "old-survey-crew": "crew"}
 
 
+CONCEPT = b"concept"         # in the file of a picture of a kind not built yet (tools/build_wiki.py --check)
+
+
 def save(name, img):
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, name + ".jpg")
-    img.convert("RGB").save(path, quality=88, optimize=True, progressive=True)
+    img.convert("RGB").save(path, quality=88, optimize=True, progressive=True, **({"comment": CONCEPT} if name in bugs.KINDS else {}))
     print(f"{os.path.relpath(path, ROOT)}: {img.size[0]}x{img.size[1]}, {os.path.getsize(path) // 1024} KB")
 
 

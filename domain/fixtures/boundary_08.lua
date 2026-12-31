@@ -130,15 +130,15 @@ return {
         ["traps"] = 0,
       },
       ["hard"] = {
-        ["creatures"] = 7,
+        ["creatures"] = 11,
         ["traps"] = 0,
       },
       ["medium"] = {
-        ["creatures"] = 5,
+        ["creatures"] = 8,
         ["traps"] = 0,
       },
       ["survival"] = {
-        ["creatures"] = 7,
+        ["creatures"] = 11,
         ["traps"] = 4,
       },
     },
@@ -251,6 +251,21 @@ return {
         ["nodesM"] = {{121.5, 105.5, 3.6}, {138, 84, 3.9}, {126, 62, 3.7}},
         ["species"] = "fly",
       }, {
+        ["id"] = "U81",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{60, -100, 0.5}, {92, -108, 2.1}, {75, -128, 1.1}, {42, -118, 0.1}},
+        ["species"] = "termite",
+      }, {
+        ["id"] = "U82",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{125, -25, 3.7}, {140, -55, 4}, {128, -80, 3.7}, {115, -45, 3.5}},
+        ["species"] = "termite",
+      }, {
+        ["id"] = "G81",
+        ["minDifficulty"] = "medium",
+        ["nodesM"] = {{5, -55, 0}, {45, -75, -0.1}, {65, -45, 0.6}, {30, -35, 0}},
+        ["species"] = "cockroach",
+      }, {
         ["id"] = "A82",
         ["minDifficulty"] = "hard",
         ["nodesM"] = {{-90, -45, 0}, {-40, -100, 0}, {-100, -5, 0}},
@@ -261,6 +276,11 @@ return {
         ["nodesM"] = {{-92.2, -47, 0}, {-42.2, -102, 0}, {-102.2, -7, 0}},
         ["pack"] = "A82",
         ["species"] = "mutant-ant",
+      }, {
+        ["id"] = "U83",
+        ["minDifficulty"] = "hard",
+        ["nodesM"] = {{-75, 42, -0.1}, {-45, 62, 0}, {-88, 72, 0}},
+        ["species"] = "termite",
       }},
     ["postM"] = {126, -88, 3.8},
     ["retreatNodesM"] = {{-60, -70, 0}, {60, 0, 0.4}, {170, 100, 4}},

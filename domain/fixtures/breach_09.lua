@@ -62,7 +62,6 @@ return {
       ["drawM"] = 6,
       ["feedSeconds"] = 1.6,
       ["grudgeSeconds"] = 6,
-      ["raidMps"] = 4.6,
       ["slowed"] = 0.45,
       ["strikeSeconds"] = 0.7,
     },
@@ -177,26 +176,45 @@ return {
       ["easy"] = {
         ["everySeconds"] = 14,
         ["first"] = 5,
+        ["late"] = {},
         ["maxAlive"] = 5,
-        ["wingedEvery"] = 0,
+        ["stream"] = {"mutant-ant"},
       },
       ["hard"] = {
         ["everySeconds"] = 6,
         ["first"] = 5,
+        ["late"] = {{
+            ["afterSeconds"] = 80,
+            ["species"] = "cockroach",
+          }, {
+            ["afterSeconds"] = 130,
+            ["species"] = "cockroach",
+          }},
         ["maxAlive"] = 10,
-        ["wingedEvery"] = 3,
+        ["stream"] = {"mutant-ant", "mutant-ant", "winged-mutant", "mutant-ant", "ladybug", "winged-mutant", "mutant-ant", "termite", "winged-mutant", "bee"},
       },
       ["medium"] = {
         ["everySeconds"] = 8,
         ["first"] = 4,
+        ["late"] = {{
+            ["afterSeconds"] = 110,
+            ["species"] = "cockroach",
+          }},
         ["maxAlive"] = 8,
-        ["wingedEvery"] = 3,
+        ["stream"] = {"mutant-ant", "mutant-ant", "winged-mutant", "mutant-ant", "ladybug", "winged-mutant", "mutant-ant", "termite", "winged-mutant", "bee"},
       },
       ["survival"] = {
         ["everySeconds"] = 5,
         ["first"] = 6,
+        ["late"] = {{
+            ["afterSeconds"] = 80,
+            ["species"] = "cockroach",
+          }, {
+            ["afterSeconds"] = 130,
+            ["species"] = "cockroach",
+          }},
         ["maxAlive"] = 12,
-        ["wingedEvery"] = 3,
+        ["stream"] = {"mutant-ant", "mutant-ant", "winged-mutant", "mutant-ant", "ladybug", "winged-mutant", "mutant-ant", "termite", "winged-mutant", "bee"},
       },
     },
     ["loreId"] = "THE_BREACH",
@@ -265,10 +283,21 @@ return {
     ["defaultDifficulty"] = "medium",
     ["difficulties"] = {
       ["easy"] = {
-        ["creatureHealth"] = 25,
         ["creatures"] = 0,
-        ["hitDamage"] = 15,
-        ["pursueMps"] = 3.5,
+        ["kinds"] = {
+          ["mutant-ant"] = {
+            ["creatureHealth"] = 25,
+            ["hitDamage"] = 15,
+            ["pursueMps"] = 3.5,
+            ["raidMps"] = 4.6,
+          },
+          ["winged-mutant"] = {
+            ["creatureHealth"] = 25,
+            ["hitDamage"] = 15,
+            ["pursueMps"] = 3.5,
+            ["raidMps"] = 4.6,
+          },
+        },
         ["recoverySeconds"] = 1.8,
         ["searchSeconds"] = 1,
         ["sightM"] = 25,
@@ -278,10 +307,21 @@ return {
         ["windupSeconds"] = 1,
       },
       ["hard"] = {
-        ["creatureHealth"] = 75,
         ["creatures"] = 0,
-        ["hitDamage"] = 25,
-        ["pursueMps"] = 4.5,
+        ["kinds"] = {
+          ["mutant-ant"] = {
+            ["creatureHealth"] = 75,
+            ["hitDamage"] = 25,
+            ["pursueMps"] = 4.5,
+            ["raidMps"] = 4.6,
+          },
+          ["winged-mutant"] = {
+            ["creatureHealth"] = 75,
+            ["hitDamage"] = 25,
+            ["pursueMps"] = 4.5,
+            ["raidMps"] = 4.6,
+          },
+        },
         ["recoverySeconds"] = 1.2,
         ["searchSeconds"] = 1,
         ["sightM"] = 35,
@@ -290,10 +330,21 @@ return {
         ["windupSeconds"] = 0.6,
       },
       ["medium"] = {
-        ["creatureHealth"] = 50,
         ["creatures"] = 0,
-        ["hitDamage"] = 20,
-        ["pursueMps"] = 4,
+        ["kinds"] = {
+          ["mutant-ant"] = {
+            ["creatureHealth"] = 50,
+            ["hitDamage"] = 20,
+            ["pursueMps"] = 4,
+            ["raidMps"] = 4.6,
+          },
+          ["winged-mutant"] = {
+            ["creatureHealth"] = 50,
+            ["hitDamage"] = 20,
+            ["pursueMps"] = 4,
+            ["raidMps"] = 4.6,
+          },
+        },
         ["recoverySeconds"] = 1.5,
         ["searchSeconds"] = 1,
         ["sightM"] = 25,
@@ -302,10 +353,21 @@ return {
         ["windupSeconds"] = 0.8,
       },
       ["survival"] = {
-        ["creatureHealth"] = 75,
         ["creatures"] = 0,
-        ["hitDamage"] = 34,
-        ["pursueMps"] = 4.5,
+        ["kinds"] = {
+          ["mutant-ant"] = {
+            ["creatureHealth"] = 75,
+            ["hitDamage"] = 34,
+            ["pursueMps"] = 4.5,
+            ["raidMps"] = 4.6,
+          },
+          ["winged-mutant"] = {
+            ["creatureHealth"] = 75,
+            ["hitDamage"] = 34,
+            ["pursueMps"] = 4.5,
+            ["raidMps"] = 4.6,
+          },
+        },
         ["recoverySeconds"] = 1.2,
         ["searchSeconds"] = 1,
         ["sightM"] = 35,

@@ -317,49 +317,53 @@
         "traps": 0,
         "teachingPrompts": true,
         "sunTolerance": "5",
-        "creatureHealth": 25,
-        "hitDamage": 15,
         "sightM": 25,
-        "pursueMps": 3.5,
         "windupSeconds": 1.0,
         "recoverySeconds": 1.8,
-        "searchSeconds": 1
+        "searchSeconds": 1,
+        "kinds": {
+          "mutant-ant": { "creatureHealth": 25, "hitDamage": 15, "pursueMps": 3.5, "raidMps": 4.6 },
+          "winged-mutant": { "creatureHealth": 25, "hitDamage": 15, "pursueMps": 3.5, "raidMps": 4.6 }
+        }
       },
       "medium": {
         "creatures": 0,
         "traps": 0,
         "sunTolerance": "5",
-        "creatureHealth": 50,
-        "hitDamage": 20,
         "sightM": 25,
-        "pursueMps": 4.0,
         "windupSeconds": 0.8,
         "recoverySeconds": 1.5,
-        "searchSeconds": 1
+        "searchSeconds": 1,
+        "kinds": {
+          "mutant-ant": { "creatureHealth": 50, "hitDamage": 20, "pursueMps": 4.0, "raidMps": 4.6 },
+          "winged-mutant": { "creatureHealth": 50, "hitDamage": 20, "pursueMps": 4.0, "raidMps": 4.6 }
+        }
       },
       "hard": {
         "creatures": 0,
         "traps": 0,
         "sunTolerance": "6",
-        "creatureHealth": 75,
-        "hitDamage": 25,
         "sightM": 35,
-        "pursueMps": 4.5,
         "windupSeconds": 0.6,
         "recoverySeconds": 1.2,
-        "searchSeconds": 1
+        "searchSeconds": 1,
+        "kinds": {
+          "mutant-ant": { "creatureHealth": 75, "hitDamage": 25, "pursueMps": 4.5, "raidMps": 4.6 },
+          "winged-mutant": { "creatureHealth": 75, "hitDamage": 25, "pursueMps": 4.5, "raidMps": 4.6 }
+        }
       },
       "survival": {
         "creatures": 0,
         "traps": 0,
         "sunTolerance": "6",
-        "creatureHealth": 75,
-        "hitDamage": 34,
         "sightM": 35,
-        "pursueMps": 4.5,
         "windupSeconds": 0.6,
         "recoverySeconds": 1.2,
-        "searchSeconds": 1
+        "searchSeconds": 1,
+        "kinds": {
+          "mutant-ant": { "creatureHealth": 75, "hitDamage": 34, "pursueMps": 4.5, "raidMps": 4.6 },
+          "winged-mutant": { "creatureHealth": 75, "hitDamage": 34, "pursueMps": 4.5, "raidMps": 4.6 }
+        }
       }
     },
     "trap": {
@@ -674,7 +678,6 @@
       "witnessM": 90
     },
     "creatures": {
-      "raidMps": 4.6,
       "drawM": 6, "grudgeSeconds": 6,
       "catchM": 2.0,
       "strikeSeconds": 0.7,
@@ -686,25 +689,29 @@
         "maxAlive": 5,
         "everySeconds": 14,
         "first": 5,
-        "wingedEvery": 0
+        "stream": ["mutant-ant"],
+        "late": []
       },
       "medium": {
         "maxAlive": 8,
         "everySeconds": 8,
         "first": 4,
-        "wingedEvery": 3
+        "stream": ["mutant-ant", "mutant-ant", "winged-mutant", "mutant-ant", "ladybug", "winged-mutant", "mutant-ant", "termite", "winged-mutant", "bee"],
+        "late": [{ "afterSeconds": 110, "species": "cockroach" }]
       },
       "hard": {
         "maxAlive": 10,
         "everySeconds": 6,
         "first": 5,
-        "wingedEvery": 3
+        "stream": ["mutant-ant", "mutant-ant", "winged-mutant", "mutant-ant", "ladybug", "winged-mutant", "mutant-ant", "termite", "winged-mutant", "bee"],
+        "late": [{ "afterSeconds": 80, "species": "cockroach" }, { "afterSeconds": 130, "species": "cockroach" }]
       },
       "survival": {
         "maxAlive": 12,
         "everySeconds": 5,
         "first": 6,
-        "wingedEvery": 3
+        "stream": ["mutant-ant", "mutant-ant", "winged-mutant", "mutant-ant", "ladybug", "winged-mutant", "mutant-ant", "termite", "winged-mutant", "bee"],
+        "late": [{ "afterSeconds": 80, "species": "cockroach" }, { "afterSeconds": 130, "species": "cockroach" }]
       }
     },
     "boxes": [

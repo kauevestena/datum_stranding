@@ -50,11 +50,13 @@ def number(value):
 
 
 # What a kind does in its own way, in its own words (the bee's one sting, the
-# cricket that does not run, the fly that does not strike).
+# cricket that does not run, the fly that does not strike, the termite that
+# does not see).
 OWN = {
     ("bee", "Damage"): lambda s: f'{number(s["hitDamage"])}, once',
     ("cricket", "Chase"): lambda s: f'Leaps, up to {number(s["leapM"])} m',
     ("fly", "Damage"): lambda s: f'{number(s["hitDamage"])} a second within {number(s["smellM"])} m',
+    ("termite", "Sees you from"): lambda s: f'Never. Feels a run from {number(s["feelRunM"])} m',
 }
 
 
@@ -264,7 +266,9 @@ def broken_links(rendered):
                 out.append(f"{path.name}: {source}")
     for page in rendered:
         article = CATALOG.get(page.stem, {})
-        out += [f'{page.name}: no text for {i["file"]}' for i in article.get("infobox", {}).get("images", []) if not i.get("alt")]
+        out += [f'{page.name}: {i["file"]} is a concept picture, and the creature is in the game' for i in article.get("infobox", {}).get("images", [])
+                if article["infobox"].get("built") and (IMAGES / i["file"]).is_file() and b"\xff\xfe\x00\x09concept" in (IMAGES / i["file"]).read_bytes()]
+        out += [f'{page.name}: no text for {i["file"]}' for i in article.get("infobox", {}).get("images", []) if not i.get("alt") or "TODO" in i["alt"]]
     return out
 
 
