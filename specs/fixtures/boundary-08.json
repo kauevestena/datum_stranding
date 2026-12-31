@@ -373,6 +373,9 @@
       {"id": "A82b", "pack": "A82", "minDifficulty": "hard", "species": "mutant-ant", "nodesM": [[-92.2, -47, 0], [-42.2, -102, 0], [-102.2, -7, 0]]},
       {"id": "U83", "minDifficulty": "hard", "species": "termite", "nodesM": [[-75, 42, -0.1], [-45, 62, 0], [-88, 72, 0]]}
     ],
+    "harmless": [
+      {"id": "Y81", "species": "butterfly", "nodesEN": [[-8, 44], [-14, 56], [-2, 66], [6, 54]]}
+    ],
     "spawnNodesM": [
       [
         165,

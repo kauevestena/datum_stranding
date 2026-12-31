@@ -210,5 +210,24 @@
         "recoverySeconds": 1.6
       }
     }
+  },
+  "harmless": {
+    "mantis": {
+      "seesM": 50,
+      "danceM": 25,
+      "nearM": 9,
+      "leaveM": 6,
+      "leapM": 14,
+      "leapSeconds": 0.6,
+      "swaySeconds": 2.5,
+      "comeMps": 2.5,
+      "awayMps": 4.6
+    },
+    "butterfly": {
+      "creatureHealth": 12.5,
+      "limpMps": 0.5,
+      "restSeconds": 8,
+      "lamentSeconds": 9
+    }
   }
 }

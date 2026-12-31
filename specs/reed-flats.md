@@ -55,6 +55,8 @@ Two reed beds, BR41 and BR42, stand on the causeway between B42 and B43 (`layout
 | Hard | 10: those of Medium, a second winged mutant (W2) on the east bank, an ant alone (A2) on the west levee, a third ladybug (L43) south of the causeway | ant 4.8 m/s, winged 4.5 m/s, ladybug 3.6 m/s, fly 1.4 m/s | ant 20, winged and ladybug 34, the fly's smell 5 a second | none |
 | Survival | as Hard | as Hard | as Hard | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
 
+On every level, Easy included, a [mantis](bestiary.md#the-mantis) (M41) dances in the reeds north of the clearing, between M01 and M02. It harms no one, and only the noise of a shot at it can.
+
 The levels' other values are the quarry's. W1's walk passes within 25 m of B43, M03 and M04. A1 walks the reeds between the causeway and the east bank, by the duster wreck. On the ground the creatures follow [the quarry's rules](quarry.md#crooked-winged-mutants): groundbound, never into the refuge or past the bright ring, the rattle as the winged mutants' cue.
 
 ## Clues

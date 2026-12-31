@@ -1850,6 +1850,23 @@ One that knows nothing but steps, and one that never forgets ([the cast](bestiar
 
 Captures: `specs/evidence/c7/termite-cockroach.jpg`, in the studio and at the station.
 
+## C7.5 The mantis and the butterfly (30 December 2026)
+
+The two that harm nobody ([the mantis](bestiary.md#the-mantis), [the butterfly](bestiary.md#the-butterfly)).
+
+- **A list of their own.** They are `layout.harmless` in a mission's fixture, not patrols, and `domain/harmless.lua` moves them, not `domain/creature.lua`. So they are there on Easy too, no rule about numbers, levels, stealth or the no-kill way counts them, and no event of theirs reaches the mission. That is how the game keeps silent about the butterfly: there is nothing to tell it.
+- **Never where a blow falls.** `bystander.lua` adds a damage handler after the engine's, so its own is asked first and ends the matter there: the mantis loses no health and shows no blood. A shot is asked for its direction, and one within a few degrees of the mantis starts its leap. The leap is the cricket's (C7.3), and the spot it goes to is on this side of the Surveyor, never past them.
+- **Off the way by the data.** `domain/validate.lua` refuses a mission whose mantis has a spot, or whose butterfly turns a corner, inside the refuge's rings or within 10 m of a mark. `tests/harmless_spec.lua` holds the places of the five missions to the clues, the bags and the ways between the marks as well.
+- **The lament gives way.** The voice is stopped on the frame of the blow, and the last sound plays on the body for its 6 s. Both are made in `tools/gen_audio.py` out of breath and tones, without samples.
+- **Voices in the probe.** The creature probes on Easy now play their voices to OpenAL's null device, as Medium's do since C7.3, or a lament could not be told from a silence.
+
+| Check | How |
+| --- | --- |
+| BE08 | `--flats B41` on Easy: M41 comes no nearer than 9 m, dances there and whets. A shot at it and a strike beside it find it leaping 11 m in 0.8 s. No health lost on either side, off the marks throughout, and nothing said. `tests/harmless_spec.lua` tries every spot of both mantises against Surveyors all round them. |
+| BE09 | `--quarry B31` on Easy: Y31 laments three times while it is watched, keeps to its round and turns to nobody, falls to one blow with the last sound and no lament after it. No line on the HUD, no event and no offer follow. |
+
+Captures: `specs/evidence/c7/mantis-butterfly.jpg`, in the studio and in the two missions.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

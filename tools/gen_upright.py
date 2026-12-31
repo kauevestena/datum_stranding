@@ -250,24 +250,29 @@ def plant(kind, pose, limb, side, y, z, flat=1.0):
     """The limb's pitches that put its foot or its hand at (y, z), in metres
     from the ground under the creature, however the body above it stands: a knee
     bends forward, an elbow back. flat: how level the foot or the hand is held."""
-    sk = skeleton(kind)
-    a, b, c = (sk.head[f"{n}_{side}"] for n in limb)
-    pose.pop(f"{limb[0]}_{side}", None)
-    m = sk.skin_matrices(pose)[sk.parent[f"{limb[0]}_{side}"]]
+    return planted(skeleton(kind), pose, [f"{n}_{side}" for n in limb], y, z, flat, 1 if limb is LEG else -1)
+
+
+def planted(sk, pose, names, y, z, flat=1.0, knee=1, roll=0.0):
+    """plant() for any rig: `names` its limb's three bones from the body out,
+    knee 1 or -1 the way its middle bends, roll the limb's own to the side."""
+    a, b, c = (sk.head[n] for n in names)
+    pose.pop(names[0], None)
+    m = sk.skin_matrices(pose)[sk.parent[names[0]]]
     at = rigkit.apply(m, a)
     body = math.degrees(math.atan2(m[9], m[5]))                       # how far what it hangs on is tipped already
     ab, bc = (math.hypot(q[1] - p[1], q[2] - p[2]) for p, q in ((a, b), (b, c)))
     way = [math.degrees(math.atan2(q[1] - p[1], p[2] - q[2])) for p, q in ((a, b), (b, c))]       # from straight down, forwards
     dy, dz = y + pose.get("Bip01", (0.0,) * 6)[1] - at[1], at[2] - z
     d = min(max(math.hypot(dy, dz), abs(ab - bc) * 1.02), (ab + bc) * 0.998)
-    turn = math.degrees(math.acos((ab * ab + d * d - bc * bc) / (2 * ab * d))) * (1 if limb is LEG else -1)
+    turn = math.degrees(math.acos((ab * ab + d * d - bc * bc) / (2 * ab * d))) * knee
     bent = 180.0 - math.degrees(math.acos((ab * ab + bc * bc - d * d) / (2 * ab * bc)))
     upper = math.degrees(math.atan2(dy, dz)) + turn
-    lower = upper - bent * (1 if limb is LEG else -1)
-    old = pose.get(f"{limb[1]}_{side}", (0.0,) * 6)
-    _set(pose, f"{limb[0]}_{side}", pitch=upper - way[0] - body)
-    _set(pose, f"{limb[1]}_{side}", pitch=(lower - way[1]) - (upper - way[0]), roll=old[4], yaw=old[5])
-    _set(pose, f"{limb[2]}_{side}", pitch=-(lower - way[1]) * flat)
+    lower = upper - bent * knee
+    old = pose.get(names[1], (0.0,) * 6)
+    _set(pose, names[0], pitch=upper - way[0] - body, roll=roll)
+    _set(pose, names[1], pitch=(lower - way[1]) - (upper - way[0]), roll=old[4], yaw=old[5])
+    _set(pose, names[2], pitch=-(lower - way[1]) * flat)
     return pose
 
 

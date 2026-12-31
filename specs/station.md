@@ -108,6 +108,8 @@ The records give the evidence, and the player draws the conclusion (the owner's 
 | Hard | 10: those of Medium, an ant alone (A72) by the west road, two termites more, by H01 (U74) and by the laboratory (U75) | ant 4.8 m/s, termite 3.4 m/s, cockroach 2.0 m/s | ant 20, termite 40, cockroach 75 | none |
 | Survival | as Hard | as Hard | as Hard | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
 
+On every level, Easy included, a [mantis](bestiary.md#the-mantis) (M71) dances on the slope below H03. It harms no one, but a shot at it brings the termites and the crest's ants.
+
 The levels' other values are the quarry's. The termites took the place of the station's two winged mutants in C7.4, U71 and U72 on their very rounds. U71 walks the field's side of the windbreak, passing 17 m from H02. A71 walks the crest between the mast and the cages, round B72. G71 goes round below H04, so whoever measures the south corner in its sight has it behind them for the rest of the survey, or until the gate's light. The creatures follow [the quarry's rules](quarry.md#crooked-winged-mutants).
 
 ## Clues

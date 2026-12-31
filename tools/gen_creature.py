@@ -494,14 +494,15 @@ def verify(fx):
     return contract(skeleton(), clips(fx), gait_speeds(fx))
 
 
-def contract(sk, cs, speeds):
+def contract(sk, cs, speeds, hunts=True):
     """The animation contract: the engine's root bone, every group the encounter
     needs, an attack hit inside its group, and root motion at the kind's speeds."""
     problems = []
     if sk.bones[0][0] != "Bip01":
         problems.append("root bone is not Bip01")
     cs = {c.name: c for c in cs}
-    problems += [f"missing group {g}" for g in REQUIRED_GROUPS if g not in cs]
+    # Who harms nobody never has to leave the Surveyor room.
+    problems += [f"missing group {g}" for g in REQUIRED_GROUPS if g not in cs and (hunts or g != "walkback")]
     hit_t = cs["attack1"].events.get("hit") if "attack1" in cs else None
     if hit_t is None or not 0.0 < hit_t < cs["attack1"].duration:
         problems.append("attack1 has no hit key inside it")

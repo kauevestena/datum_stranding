@@ -18,7 +18,7 @@
 -- It strikes from its own side of the Surveyor (C.packSide), facing them.
 --
 -- C7.3: the cricket leaps as the Surveyor dodges (scripts/datum/player.lua):
--- by its own controls, the engine's AI off, it runs straight at the point the
+-- by its own controls, the engine's AI off (walker.lua), it runs straight at the point the
 -- domain names (cmd.leap) while its `leap` animation carries the body through
 -- the air. A bee's sting that lands is its death: the Surveyor's script, which
 -- alone knows whether they were hurt, answers DatumStung. Each kind that is
@@ -44,6 +44,7 @@ local C = require('domain.creature')
 local M = require('domain.mission')
 local P = require('domain.perils')
 local V = require('scripts.datum.valley')
+local Walker = require('scripts.datum.walker')
 local Current = require('scripts.datum.current')
 local def = Current.default()
 
@@ -52,15 +53,11 @@ local U = ENU.UNITS_PER_METRE
 local EYE_M = 0.6           -- the ant's eye height
 local PLAYER_EYE_M = 1.6
 local SIGHT_PERIOD = 0.1    -- seconds between line-of-sight rays
-local REPATH_M = 1.0        -- re-issue a walk when its goal moved this far
-local REPATH_ENDED_M = 0.1  -- and this far when the walk has ended
-local MAX_LEG_M = 60.0      -- the farthest a single Travel package is sent (see walkTo)
 
 local st, level, patrolId = nil, nil, nil
 local hurt = false
 local heard = nil           -- a noise to consider on the next step (ENU)
 local sightClock, clear = 0, false
-local issued = nil          -- the goal of the active Travel package (ENU)
 local retreatHidden = nil   -- whether the chosen retreat node was hidden from the player
 local reportPending = false -- report the mode once after a load or a spawn
 local goneSent = false      -- a dismissed ant told the director it is out of sight
@@ -71,12 +68,12 @@ local busy, slowed = false, nil   -- on someone; the beacon is lit: its speed's 
 local rules = nil           -- the definition as it sees it (domain/attack.lua darkDef)
 local lead, leads = nil, false   -- the first of its pack, and whether it patrols
 local before = {}                -- its pack's ants before it in order
-local turning = false            -- the engine's AI is off while it turns to the player
 local called, turn = false, false   -- told by its pack since the last step
 local ready = false              -- what it last said of being within reach
 
 local function enu(p) return V.toEnu({ p.x, p.y, p.z }, def) end
 local function engine(x) local p = V.toEngine(x, def) return util.vector3(p[1], p[2], p[3]) end
+local W = Walker(enu, engine)
 
 local RAY = nearby.COLLISION_TYPE.World + nearby.COLLISION_TYPE.HeightMap + nearby.COLLISION_TYPE.Door
 
@@ -84,15 +81,6 @@ local RAY = nearby.COLLISION_TYPE.World + nearby.COLLISION_TYPE.HeightMap + near
 local function lineClear(a, b)
   local r = nearby.castRay(a, b, { collisionType = RAY, ignore = self })
   return not r.hit
-end
-
-local function setSpeed(mps)
-  local lo, hi = core.getGMST('fMinWalkSpeedCreature'), core.getGMST('fMaxWalkSpeedCreature')
-  local want = (mps * U - lo) / (hi - lo) * 100
-  -- The base value, written only when it changes: rewriting the modifier
-  -- every frame drifted it (M0b.1 finding).
-  local speed = Actor.stats.attributes.speed(self)
-  if math.abs(speed.base - want) > 0.01 then speed.base = want end
 end
 
 local function stat(key) return P.stat(def, level, species, key) end
@@ -110,89 +98,6 @@ local function report(call)
     node = st.mode == 'retreat' and st.retreat or nil, hidden = st.mode == 'retreat' and tostring(retreatHidden) or nil })
 end
 
--- The engine's AI turns an actor only where it walks: an ant of a pack that
--- waits for its turn turns to the player by its own controls, the AI off.
-local TURN_RAD_S = 6.0
-local function aiOn()
-  if not turning then return end
-  turning = false
-  self.controls.yawChange, self.controls.movement = 0, 0
-  self:enableAI(true)
-end
-
-local function walkTo(goal, mps)
-  aiOn()
-  setSpeed(mps)
-  -- The engine's Travel does not move an actor towards a destination more
-  -- than 7168 units (about 102 m) away: a Hard ant led off far from its
-  -- patrol stood still for good. Walk at most MAX_LEG_M of the way at once.
-  local X = enu(self.position)
-  local dx, dy = goal[1] - X[1], goal[2] - X[2]
-  local d = math.sqrt(dx * dx + dy * dy)
-  if d > MAX_LEG_M then
-    local k = MAX_LEG_M / d
-    goal = { X[1] + dx * k, X[2] + dy * k, (X[3] or 0) + ((goal[3] or 0) - (X[3] or 0)) * k }
-  end
-  if issued then
-    -- A walk the engine has ended, up to 0.6 m short of its goal, is ordered
-    -- anew as soon as the goal moves.
-    local active = I.AI.getActivePackage()
-    local moved = math.abs(issued[1] - goal[1]) + math.abs(issued[2] - goal[2])
-    if moved < (active and active.type == 'Travel' and REPATH_M or REPATH_ENDED_M) then return end
-  end
-  issued = goal
-  I.AI.startPackage({ type = 'Travel', destPosition = engine(goal) })
-end
-
-local function standStill()
-  aiOn()
-  if issued then
-    I.AI.removePackages()
-    issued = nil
-  end
-end
-
--- back: m/s at which it steps back from what it faces (C.ROOM_M), or nil.
-local function faceTo(at, dt, back)
-  if issued then standStill() end
-  if not turning then
-    turning = true
-    self:enableAI(false)
-  end
-  local X = enu(self.position)
-  local delta = util.normalizeAngle(math.atan2(at[1] - X[1], at[2] - X[2]) - self.rotation:getYaw())
-  if back then setSpeed(back) end
-  self.controls.movement, self.controls.run = back and math.abs(delta) < 0.5 and -1 or 0, false
-  self.controls.yawChange = util.clamp(delta, -TURN_RAD_S * dt, TURN_RAD_S * dt)
-end
-
-local BODY = anim.BLEND_MASK.Torso + anim.BLEND_MASK.LeftArm + anim.BLEND_MASK.RightArm
-
--- One frame of a leap (cmd.leap): straight at where it comes down.
-local function leapOn(leap)
-  if issued then standStill() end
-  if not turning then
-    turning = true
-    self:enableAI(false)
-  end
-  -- While anything plays at scripted priority the engine stands an actor
-  -- still: the gathering ends here, and the leap plays below that, on the body
-  -- alone, over the walk whose motion carries it.
-  if leap.start then anim.cancel(self, 'attack1') end
-  if leap.start and anim.hasGroup(self, 'leap') then
-    I.AnimationController.playBlendedAnimation('leap', {
-      startKey = 'start', stopKey = 'stop', priority = anim.PRIORITY.Hit, blendMask = BODY, autoDisable = true,
-      speed = (anim.getTextKeyTime(self, 'leap: stop') - anim.getTextKeyTime(self, 'leap: start')) / stat('leapSeconds'),
-    })
-  end
-  setSpeed(leap.speed)
-  local X = enu(self.position)
-  local dx, dy = leap.to[1] - X[1], leap.to[2] - X[2]
-  self.controls.movement = 1
-  self.controls.yawChange = dx * dx + dy * dy > 0.1
-    and util.normalizeAngle(math.atan2(dx, dy) - self.rotation:getYaw()) or 0
-end
-
 -- The definition its rules run on: no refuge for a creature of the attack.
 local function lawOf()
   if not raiderId then return def end
@@ -201,7 +106,7 @@ local function lawOf()
 end
 
 local function attack(seconds)
-  standStill()
+  W.standStill()
   local start = anim.getTextKeyTime(self, 'attack1: start') or 0
   local hit = anim.getTextKeyTime(self, 'attack1: hit')
   local windup = seconds or stat('windupSeconds')
@@ -298,8 +203,7 @@ local function onUpdate(dt)
   -- AI take over after the player hits the ant.
   local active = I.AI.getActivePackage()
   if active and active.type == 'Combat' then
-    I.AI.removePackages()
-    issued = nil
+    W.stop()
   end
   local player = nearby.players[1]
   local X = enu(self.position)
@@ -346,15 +250,15 @@ local function onUpdate(dt)
     core.sendGlobalEvent('DatumCreatureGone', { id = patrolId, object = self.object })
   end
   if cmd.leap then
-    leapOn(cmd.leap)
+    W.leapOn(cmd.leap, stat('leapSeconds'), 'attack1')
   elseif cmd.windup then
     attack()
   elseif cmd.goal then
-    walkTo(cmd.goal, cmd.speed * (slowed or 1))
+    W.walkTo(cmd.goal, cmd.speed * (slowed or 1))
   elseif cmd.face and Pl then
-    faceTo(Pl, dt, cmd.back and cmd.speed * (slowed or 1) or nil)
+    W.faceTo(Pl, dt, cmd.back and cmd.speed * (slowed or 1) or nil)
   else
-    standStill()
+    W.standStill()
   end
   if cmd.strike and player then strike(player, cmd.sting) end
   smell(player, law, X, Pl, protected, dt)
@@ -406,7 +310,7 @@ return {
       st = raiderId and C.newRaider(def, raiderId, species) or C.new(def, patrolId, data.node)
       applyLevel(data.level)
       if data.health then Actor.stats.dynamic.health(self).current = data.health end
-      setSpeed(def.encounter.creatureCommon.patrolMps)
+      W.setSpeed(def.encounter.creatureCommon.patrolMps)
       -- An ant added by a level change tells the director and the probes it
       -- is on patrol, as a loaded one does (M4b.4: the route probe plans only
       -- with every ant's mode known).
@@ -422,7 +326,7 @@ return {
       raiderId, target, rules = data.raiderId, data.target, nil
       species = data.species or P.species(def, patrolId)
       busy, slowed = data.busy == true, data.slowed
-      turning = true         -- in case it was saved with the AI off: the next step turns it on
+      W.loaded()
       reportPending = true   -- the director restarts with every ant on patrol
     end,
   },
@@ -432,8 +336,7 @@ return {
     DatumDismiss = function()
       local player = nearby.players[1]
       C.dismiss(def, st, enu(self.position), player and enu(player.position) or nil)
-      issued = nil
-      I.AI.removePackages()
+      W.stop()
       report()
     end,
     DatumNoise = function(e) heard = e.at end,
@@ -456,8 +359,7 @@ return {
         health.current = health.base
       end
       st = raiderId and C.newRaider(def, raiderId, species) or C.new(def, patrolId, e.node)
-      issued = nil
-      I.AI.removePackages()
+      W.stop()
       report()
     end,
   },

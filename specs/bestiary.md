@@ -122,11 +122,26 @@ It smells. Within about 6 m the screen turns greener and the Surveyor feels sick
 
 A trickster. It appears at the edge of sight, comes closer, sways and dances, mocking, and never attacks. No shot and no strike ever touches it: it is already elsewhere. It costs the Surveyor what they let it cost: bullets, and the noise of the shots, which brings the others. It never stands on a mark or closes a path. Ignoring it is the only answer.
 
+Working values, for the first playtests, the same on every level, Easy included:
+
+- **A patch of its own**, 20 to 40 m across, beside the way and never on it. It has eight spots there, each at least 10 m from a mark, a clue, a bag and the refuge, and at least 6 m from the straight way between two marks and from the paths. It dances only on those.
+- **It shows itself** when the Surveyor comes within 50 m, and comes nearer from spot to spot at 2.5 m/s, stopping on each to sway. It comes as near as 9 m and dances there, always facing them. Whoever walks on loses it: it does not leave its patch.
+- **It is already elsewhere.** Someone within 6 m of it, a shot that comes near it or a strike finds it leaping to another spot, 0.6 s in the air, and dancing again. No bullet and no blade takes anything from it, and there is no blood.
+- **The shots are the cost.** Each is as loud as any other, and what hunts comes to it.
+- **It is heard** as it dances: one foreleg whetted on the other, dry and unhurried, from about 20 m.
+
 ### The butterfly
 
 It limps, dragging wings that will never open, and pays no heed to anybody. It harms no one, and nothing it does can be a danger. It cries, a lament without words, heard before it is seen.
 
 One blow or one bullet ends it. Its last sound is sad, and yet it sounds like relief: a long breath let go. Then there is silence.
+
+Working values, the same on every level, Easy included:
+
+- **It limps** at 0.5 m/s round a small loop, one leg dragging, its wings trailing behind it, and at each corner it stands and trembles for 8 s.
+- **The lament** is three falling notes on a breath, each a little lower than it wanted to be, every 9 s, heard from about 40 m: farther than it can be seen through the fog.
+- **Nothing makes it turn**: not the Surveyor, not a shot beside it, not what hunts. Nothing hunts it either.
+- **Its last sound** is one long breath, falling, that settles into a soft open chord and thins away over 6 s. It folds down under its wings as it goes, and lies there. After a restore it limps again, as every creature does.
 
 **The game says nothing about it** (the owner's decision, 29 December 2026, [Q42](open-questions.md#decided)). To leave it be is neither a good deed nor a bad one: a surveyor cannot afford to lose bullets. To end its misery is understandable, and may even bring some peace. So nothing asks for it, thanks for it or blames for it: no line on the HUD or in the journal, no count in the report, no echo in the basement or in mission 10. What the player felt stays the player's.
 
@@ -197,7 +212,7 @@ Medium, with the bullets for about half of them.
 - **The totals and the bullets** are the owner's (29 December 2026). The cricket and the fly came after them, and each takes the place of an ant, which costs the same bullet: a working choice, as are the places of the harmless ones.
 - **To find.** The other bullets lie where it is worth a risk, in [the bags](#the-bags).
 - **Hard and Survival** have about half as many again, tougher, as now. The cricket, the fly and the butterfly still take one blow. Each mission has at most one cockroach on every level.
-- **As built so far** (C7.4), without the harmless ones, which C7.5 adds.
+- **As built so far** (C7.5). The harmless ones, below the table, are the same on every level.
 
 | Mission | Medium | Hard and Survival |
 | --- | --- | --- |
@@ -208,6 +223,14 @@ Medium, with the bullets for about half of them.
 | 6 · The far orchard | 8: a pack of 2 ants, 3 bees, 2 ladybugs, 1 cricket | 12: a pack of 2 ants and 1 alone, 5 bees, 3 ladybugs, 1 cricket |
 | 7 · The monitor station | 7: a pack of 3 ants, 3 termites, 1 cockroach | 10: a pack of 3 ants and 1 alone, 5 termites, 1 cockroach |
 | 8 · The old boundary | 8: a pack of 2 ants, 2 wasps, 2 termites, 1 fly, 1 cockroach | 11: 2 packs of 2 ants, 2 wasps, 3 termites, 1 fly, 1 cockroach |
+
+| Harmless | Mission | Where |
+| --- | --- | --- |
+| Y31, a butterfly | 3 · The old quarry | On the quarry's floor, 20 m west of Q01 |
+| M41, a mantis | 4 · The reed flats | North of the clearing, between M01 and M02 |
+| Y61, a butterfly | 6 · The far orchard | In the open field north of the clearing, beside the way from G01 to G02 |
+| M71, a mantis | 7 · The monitor station | On the slope below H03, where a shot brings the termites and the crest's ants |
+| Y81, a butterfly | 8 · The old boundary | In the field between the clearing and J05 |
 
 - **Easy** has nothing that hunts, except in mission 9, as now. The butterfly and the mantis can be there: they cannot harm.
 - **The frame rate.** More creatures cost more. The largest numbers wait for the measurement on the reference machine ([N03](acceptance.md)).
@@ -280,4 +303,6 @@ It needs two things that the game does not have: **crouching**, and **hiding** i
 - A creature's leap is built as the Surveyor's dodge is: for its 0.7 s the creature runs straight ahead at the speed that covers the distance, by its own controls with the engine's AI off, and the animation lifts the body off the ground. To the engine it never leaves the ground, so what stops a walk stops a leap. No animation at the engine's scripted priority may play meanwhile, or the creature stands: the one it gathers itself with is ended first, and the leap's own plays on the body alone, over the walk that carries it.
 - The smell: each living fly tells the Surveyor's script while they are within its reach (`C.smell`), and that script does the harm, once a second whoever tells it, by the way of a snare's damage. The picture's green and the HUD's icon and word come as soon as they step in, a second before the first harm.
 - The mantis is not left to the engine's aim: a bullet or a strike on it is refused, as Kauê's shield refuses one.
+- The harmless ones are a list of their own (`layout.harmless`), with their numbers under `harmless` in `bestiary.json`. They are not among a level's creatures, so no level's count, no pursuit music and no route search has them, and they need no height: they stand on the ground as it is, so they shape none of it. `domain/harmless.lua` says what each does.
+- Nothing about a butterfly is sent to the mission, so there is nothing that a journal, a report or the campaign could keep.
 - The Rhinoceros Bug's size asks for wide paths: the side mission's ground is laid out for it.

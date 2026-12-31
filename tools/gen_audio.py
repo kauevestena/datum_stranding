@@ -1,4 +1,4 @@
-"""Generated sound cues (M4b.3, C2.4, C6.8, C6.9, C7.3, C7.4). Called by tools/gen_valley.py.
+"""Generated sound cues (M4b.3, C2.4, C6.8, C6.9, C7.3, C7.4, C7.5). Called by tools/gen_valley.py.
 
 C2.4: the crooked-winged mutant's wing rattle (specs/quarry.md#crooked-winged-mutants),
 mono, played on the creature in 3D through its sound record (RATTLE_RECORD),
@@ -304,6 +304,122 @@ def breath_out():
     return wav_mono(out)
 
 
+# C7.5, the harmless ones. The butterfly cries (specs/bestiary.md#the-butterfly):
+# a small voice on a breath, heard from 40 m. One voice sings the lament and
+# lets go of the last sound: a few partials of a gliding note under two of a
+# throat's resonances, and air.
+LAMENT_RECORD, LAST_RECORD, WHET_RECORD = "ds_butterfly_lament", "ds_butterfly_last", "ds_mantis_whet"
+LAMENT_RANGE, LAST_RANGE, WHET_RANGE = (8, 56), (12, 56), (5, 28)
+LAMENT_SECONDS, LAST_SECONDS, WHET_SECONDS = 3.4, 6.0, 2.4
+# Three notes, each: when, for how long, the note it goes for, and how far
+# under it the note ends (Hz).
+LAMENT_NOTES = ((0.00, 0.95, 392.0, 26.0), (0.95, 0.95, 349.2, 30.0), (1.90, 1.40, 293.7, 44.0))
+# What the last breath settles into: an open chord, a fifth and the note over it.
+LAST_CHORD = ((146.8, 0.55), (220.0, 0.70), (329.6, 0.48), (440.0, 0.26))
+
+
+def _throat(hz):
+    """How much of a partial at `hz` a small open throat lets through."""
+    return 0.10 + math.exp(-((hz - 520.0) / 260.0) ** 2) + 0.38 * math.exp(-((hz - 1080.0) / 300.0) ** 2)
+
+
+def voice(seconds, pitch, loud, air, seed, over=None):
+    """A voice: its pitch (Hz), loudness and breath at a time, with `over`
+    added to it."""
+    n = int(RATE * seconds)
+    raw = noise(n, seed)
+    out, phase, low, band = [], 0.0, 0.0, 0.0
+    for i in range(n):
+        t = i / RATE
+        hz = pitch(t)
+        phase += hz / RATE
+        tone = sum(_throat(k * hz) / k ** 0.9 * math.sin(2 * math.pi * k * phase) for k in range(1, 7))
+        low += 0.30 * (raw[i] - low)
+        band += 0.10 * (low - band)
+        s = 0.72 * loud(t) * tone + 1.6 * air(t) * (low - band)
+        if over:
+            s += over(t)
+        s *= min(1.0, t / 0.02) * min(1.0, (seconds - t) / 0.05)
+        out.append(max(-32767, min(32767, round(32767 * s))))
+    return wav_mono(out)
+
+
+def lament():
+    """Three falling notes on a breath, each ending lower than it wanted to."""
+    def note(t):
+        k = max(j for j, x in enumerate(LAMENT_NOTES) if t >= x[0])
+        at, long, hz, under = LAMENT_NOTES[k]
+        return k, (t - at) / long, hz, under
+
+    def pitch(t):
+        k, u, hz, under = note(t)
+        before = LAMENT_NOTES[k - 1] if k else (0, 0, 370.0, 0.0)
+        start = before[2] - before[3]
+        rise = 1.0 - math.exp(-u * 11.0)                               # it reaches up to the note, holds and sinks
+        fall = max(0.0, u - 0.35) / 0.65
+        shake = 1.0 + 0.012 * min(1.0, u * 2.0) * math.sin(2 * math.pi * 5.3 * t)
+        return (start + (hz - start) * rise - under * fall ** 1.6) * shake
+
+    def loud(t):
+        k, u, _, _ = note(t)
+        u = min(1.0, u)
+        full = (0.62, 0.78, 0.70)
+        rest = 0.28 * full[k - 1] / full[k] if k else 0.0               # it goes on from where the last one had sunk to
+        return (full[k] * (rest + (1.0 - rest) * math.sin(math.pi / 2 * min(1.0, u / 0.18)) ** 2) * (1.0 - 0.72 * u ** 1.5)
+                * (1.0 if u < 0.80 or k < 2 else (1.0 - u) / 0.20))
+
+    return voice(LAMENT_SECONDS, pitch, loud, lambda t: 0.018 + 0.075 * loud(t) + 0.06 * max(0.0, 1.0 - abs(t - 1.88) / 0.14), 7501)
+
+
+def last_breath():
+    """The last sound: one long falling breath, let go, and what it settles
+    into as it thins away."""
+    def pitch(t):
+        return 220.0 + 172.0 * math.exp(-((t / 1.55) ** 1.5)) + 1.5 * math.sin(2 * math.pi * 4.6 * t) * math.exp(-t)
+
+    def loud(t):
+        return 0.72 * min(1.0, t / 0.10) * math.exp(-((t / 1.9) ** 2.2))
+
+    def air(t):
+        return 0.20 * min(1.0, t / 0.35) * math.exp(-((t / 2.1) ** 2.0))
+
+    def chord(t):
+        s = 0.0
+        for k, (hz, much) in enumerate(LAST_CHORD):
+            u = t - 1.15 - 0.30 * k                                     # one after the other, from the lowest
+            if u > 0:
+                env = (1.0 - math.exp(-u / 0.55)) * math.exp(-u / 1.9) * min(1.0, (LAST_SECONDS - t) / 1.4)
+                s += much * env * (math.sin(2 * math.pi * hz * u) + 0.5 * math.sin(2 * math.pi * hz * 1.0035 * u + 1.0)
+                                   + 0.10 * math.sin(2 * math.pi * 2 * hz * u))
+        return 0.46 * s
+    return voice(LAST_SECONDS, pitch, loud, air, 7502, chord)
+
+
+def whet():
+    """One toothed foreleg drawn along the other, back and forth: a long
+    stroke, a short one and a wait, dry and unhurried."""
+    strokes = ((0.05, 0.55, 46.0, 84.0, 0.85), (0.78, 0.34, 92.0, 58.0, 0.62), (1.30, 0.50, 50.0, 90.0, 0.75))
+    raw = noise(int(RATE * (WHET_SECONDS + 1)), 7503)
+    state = {"a": 0.0, "va": 0.0, "b": 0.0, "vb": 0.0, "teeth": 0.0}
+
+    def sample(i, t):
+        push = 0.0
+        for at, long, slow, fast, loud in strokes:
+            u = (t % WHET_SECONDS - at) / long
+            if 0 <= u < 1:
+                state["teeth"] += (slow + (fast - slow) * u) / RATE
+                tooth = state["teeth"] % 1.0
+                push = loud * math.sin(math.pi * u) ** 0.7 * (0.25 + math.exp(-tooth / 0.16)) * raw[i]
+        out = 0.0
+        for key, hz, ring in (("a", 1900.0, 0.965), ("b", 3300.0, 0.95)):           # the two edges ring a little
+            w = 2 * math.pi * hz / RATE
+            x = push + 2 * ring * math.cos(w) * state[key] - ring * ring * state["v" + key]
+            state["v" + key], state[key] = state[key], x
+            out += x * (0.12 if key == "a" else 0.085)
+        return out + 0.16 * push
+    return looped(sample, WHET_SECONDS)
+
+
 def sounds():
     out = {sound_path(f"hunch_{k}"): hiss(k) for k in range(HUNCH_DIRECTIONS)}
     out[sound_path("wing_rattle")] = rattle()
@@ -317,6 +433,9 @@ def sounds():
     out[sound_path("termite_roll")] = knocks(ROLL_AT, lambda k: 0.45 + 0.055 * k, 1.2, 7404)
     out[sound_path("cockroach_drag")] = dragged()
     out[sound_path("cockroach_hiss")] = breath_out()
+    out[sound_path("butterfly_lament")] = lament()
+    out[sound_path("butterfly_last")] = last_breath()
+    out[sound_path("mantis_whet")] = whet()
     return out
 
 
@@ -332,4 +451,7 @@ def records(esm3):
             esm3.soun(KNOCK_RECORD, "datum/termite_knock.wav", 255, *KNOCK_RANGE),
             esm3.soun(ROLL_RECORD, "datum/termite_roll.wav", 255, *ROLL_RANGE),
             esm3.soun(DRAG_RECORD, "datum/cockroach_drag.wav", 255, *DRAG_RANGE),
-            esm3.soun(HISS_RECORD, "datum/cockroach_hiss.wav", 255, *HISS_RANGE)]
+            esm3.soun(HISS_RECORD, "datum/cockroach_hiss.wav", 255, *HISS_RANGE),
+            esm3.soun(LAMENT_RECORD, "datum/butterfly_lament.wav", 255, *LAMENT_RANGE),
+            esm3.soun(LAST_RECORD, "datum/butterfly_last.wav", 255, *LAST_RANGE),
+            esm3.soun(WHET_RECORD, "datum/mantis_whet.wav", 255, *WHET_RANGE)]

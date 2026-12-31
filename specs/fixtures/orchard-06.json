@@ -334,6 +334,9 @@
       {"id": "H65", "minDifficulty": "hard", "species": "bee", "nodesM": [[138, 60, 4.9], [146, 38, 3.6], [150, 75, 3.2]]},
       {"id": "L63", "minDifficulty": "hard", "species": "ladybug", "nodesM": [[130, -85, 4.3], [150, -60, 3.3], [140, -100, 3.6]]}
     ],
+    "harmless": [
+      {"id": "Y61", "species": "butterfly", "nodesEN": [[-24, 50], [-20, 62], [0, 66], [4, 58]]}
+    ],
     "spawnNodesM": [
       [
         220,

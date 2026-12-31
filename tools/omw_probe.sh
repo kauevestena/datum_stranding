@@ -149,9 +149,9 @@
 #   --sound           with the sound on (S2): what the game plays goes to
 #                     <out>/sound.wav (OpenAL's file writer), no sound card.
 #                     Without it a run is silent, but for the creatures of the
-#                     quarry's to the boundary's probes on --level medium
-#                     (C7.3): their voices play to OpenAL's null device, so
-#                     the probe can tell whether each is heard
+#                     quarry's to the boundary's probes on Easy (C7.5) and
+#                     Medium (C7.3): their voices play to OpenAL's null device,
+#                     so the probe can tell whether each is heard
 #   --kaue DIR        capture Kauê's frame instead (C3.3b; needs xvfb): DIR
 #                     from tools/gen_kaue.py holds his bust and its addon; it
 #                     is captured straight on (kaue-frame.png) and from one
@@ -423,7 +423,7 @@ fi
 if [ "$sound" = 1 ]; then
   export nosound= ALSOFT_DRIVERS=wave ALSOFT_CONF="$out/alsoft.conf"
   printf '[wave]\nfile = %s\n' "$out/sound.wav" > "$ALSOFT_CONF"
-elif [ -n "$quarry" ] && [ "${m1level:-easy}" = medium ]; then
+elif [ -n "$quarry" ] && [ "${m1level:-easy}" != hard ] && [ "${m1level:-easy}" != survival ]; then
   export nosound= ALSOFT_DRIVERS=null
 fi
 run_engine() {

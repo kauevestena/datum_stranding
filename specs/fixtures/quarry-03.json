@@ -399,6 +399,9 @@
       {"id": "F2b", "pack": "F2", "minDifficulty": "hard", "species": "mutant-ant", "nodesM": [[157.8, 58, 6], [177.8, 18, 5], [127.8, -12, 3]]},
       {"id": "F2c", "pack": "F2", "minDifficulty": "hard", "species": "mutant-ant", "nodesM": [[162, 57.7, 6], [182, 17.7, 5], [132, -12.3, 3]]}
     ],
+    "harmless": [
+      {"id": "Y31", "species": "butterfly", "nodesEN": [[98, 42], [118, 40], [120, 52], [104, 52]]}
+    ],
     "spawnNodesM": [
       [
         170,
