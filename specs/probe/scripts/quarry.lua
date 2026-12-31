@@ -1041,10 +1041,12 @@ local function mantisSteps(one)
     add(1.2, function() local o = objects[id] if o and o:isValid() then watchFrom(o, 4.2, 1.6, 0) end end, function() shot('mantis-dance-' .. k) end)
   end
   add(0.5, nil, function() camera.setMode(camera.MODE.ThirdPerson) end)
-  -- A bullet, and then the facão, find it elsewhere.
+  -- A bullet, and then the facão, find it elsewhere: the facão just as it has
+  -- set out again, a step from the spot it left.
   for k, way in ipairs({ { 'shot', shootAt }, { 'strike', strikeAt } }) do
     local P, moved, air
     add(1.0, function() go(V.enuOf(self, quarry), where()) end)
+    if k == 2 then add(6.0, nil, nil, function() return nearest(where(), one.spotsEN) > 1.05 end) end
     add(2.6, function() P = where() way[2](id) end, function()
       check(way[1] .. '-elsewhere-' .. id, moved and moved > 3 and air and air < 1.4 and not dead(id)
         and types.Actor.stats.dynamic.health(objects[id]).current == types.Actor.stats.dynamic.health(objects[id]).base,

@@ -19,6 +19,7 @@ H.ARRIVE_M = 1.0
 H.STALL_MOVE_M = 0.25      -- a walk that gets no farther than this
 H.STALL_SECONDS = 3.0      -- for this long has arrived as near as it can
 H.PASS_M = 2.5             -- it does not leap past the Surveyor nearer than this
+H.LEAP_LEAST_M = 4.0       -- a leap goes at least this far, if there is a spot for it
 H.NEARER_M = 2.0           -- a spot is worth a walk when it is this much nearer
 H.AIM_DEG = 12             -- a shot fired this near its direction startles it
 
@@ -80,15 +81,18 @@ local function passes(A, B, P)
 end
 
 -- Where a mantis at X leaps to, away from the Surveyor at Pl: the spot within
--- a leap that lies nearest nearM from them and not past them. nil: none.
+-- a leap that lies nearest nearM from them and not past them. Failing that one
+-- nearer them than X, but no nearer than nearM; failing that, a short hop.
+-- nil: none.
 function H.leapSpot(def, id, X, Pl)
   local near, reach = H.stat("mantis", "nearM"), H.stat("mantis", "leapM")
   local best, score = nil, nil
   for i, spot in ipairs(places(H.one(def, id))) do
     local off = S.distH(Pl, spot)
     if S.distH(X, spot) > H.ARRIVE_M and S.distH(X, spot) <= reach
-      and off > S.distH(Pl, X) and passes(X, spot, Pl) >= math.min(H.PASS_M, S.distH(X, Pl)) then
-      local s = math.abs(off - near) + (off < near and 100 or 0)
+      and (off > S.distH(Pl, X) or off >= near) and passes(X, spot, Pl) >= math.min(H.PASS_M, S.distH(X, Pl)) then
+      local s = math.abs(off - near) + (off < near and 100 or 0) + (off <= S.distH(Pl, X) and 200 or 0)
+        + (S.distH(X, spot) < H.LEAP_LEAST_M and 1000 or 0)
       if not score or s < score then best, score = i, s end
     end
   end

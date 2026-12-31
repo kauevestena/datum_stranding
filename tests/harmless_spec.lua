@@ -159,6 +159,42 @@ describe("the mantis", function()
     end
   end)
 
+  it("leaps well away, also when it has just left a spot", function()
+    local reach, near = H.stat("mantis", "leapM"), H.stat("mantis", "nearM")
+    for _, m in ipairs(both) do
+      local def, id = m[1], m[2]
+      local spots = H.one(def, id).spotsEN
+      local tried, short, beside = 0, 0, 0
+      for _, a in ipairs(spots) do
+        for _, b in ipairs(spots) do
+          for k = 0, a ~= b and S.distH(a, b) <= reach and 9 or -1 do
+            local X = { a[1] + (b[1] - a[1]) * k / 10, a[2] + (b[2] - a[2]) * k / 10 }
+            for deg = 0, 345, 15 do
+              for _, r in ipairs({ 1.5, 3, 6, 9, 14, 20 }) do
+                local Pl = { X[1] + r * math.cos(math.rad(deg)), X[2] + r * math.sin(math.rad(deg)) }
+                local to = H.leapSpot(def, id, X, Pl)
+                if to then
+                  tried = tried + 1
+                  if S.distH(Pl, spots[to]) < 3 then beside = beside + 1 end
+                  if S.distH(X, spots[to]) < H.LEAP_LEAST_M then
+                    short = short + 1
+                    for _, s in ipairs(spots) do
+                      local far, off = S.distH(X, s), S.distH(Pl, s)
+                      assert.is_false(far >= H.LEAP_LEAST_M and far <= reach and (off > r + 1e-6 or off >= near)
+                        and segment(Pl, X, s) >= math.min(H.PASS_M, r), id .. " hops with a spot to leap to")
+                    end
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+      assert.is_true(short / tried < 0.02, ("%s: %d of %d leaps shorter than %g m"):format(id, short, tried, H.LEAP_LEAST_M))
+      assert.is_true(beside / tried < 0.005, ("%s: %d of %d leaps end beside the Surveyor"):format(id, beside, tried))
+    end
+  end)
+
   it("knows a shot fired its way from one fired elsewhere", function()
     assert.is_true(H.shotNear({ 10, 10 }, { 0, 0 }, 45))
     assert.is_true(H.shotNear({ 10, 10 }, { 0, 0 }, 35))
