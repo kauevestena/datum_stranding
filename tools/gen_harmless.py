@@ -7,7 +7,8 @@ that harm nobody (specs/bestiary.md).
   the arms alone, so its bones bear the engine's names for those, as the
   cricket's do (gen_cricket.py).
 - The butterfly limps, one leg dragging, under wings that never opened. Now
-  and then it tries to lift them. When it is ended it folds down under them.
+  and then it tries to lift them. When it is ended it tries again, on the
+  strokes of its last sound (gen_audio.LAST_STROKES), and folds down under them.
 
 Neither strikes. attack1 is there because every creature has one, and the
 mantis's hit1 and death1 are never seen.
@@ -16,6 +17,7 @@ tools/gen_bugs.py sculpts their bodies. Called by tools/gen_valley.py.
 """
 import json
 
+import gen_audio
 import rigkit
 import gen_creature as G
 import gen_cricket as K
@@ -114,7 +116,7 @@ def about(pose, u, much=1.0, stir=0.0):
     return pose
 
 
-IDLE_S, DANCE_S, LEAP_S, DEATH_S = 3.6, 4.8, 0.6, 3.4
+IDLE_S, DANCE_S, LEAP_S, DEATH_S = 3.6, 4.8, 0.6, 4.6
 
 
 def mantis_idle(t):
@@ -293,18 +295,33 @@ def butterfly_hit(t):
     return legs(pose, (0.06, 0.0), (-0.10, 0.0), 0.5)
 
 
+def last_strokes(t):
+    """How far its wings are open as it tries, once and again, on the strokes
+    of its last sound but the one that folds them: each time less, and never
+    quite let down in between."""
+    keys = [(0.20, 0.0)]
+    strokes = gen_audio.LAST_STROKES[:-1]
+    for k, (at, _, _, much) in enumerate(strokes):
+        full = 2.1 * (much / strokes[0][3]) ** 0.8
+        until = strokes[k + 1][0] if k + 1 < len(strokes) else at + 1.1
+        keys += [(at + 0.08, full), (at + 0.08 + 0.62 * (until - at - 0.08), 0.22 * full)]
+    return track(t, keys + [(gen_audio.LAST_STROKES[-1][0], 0.0)])
+
+
 def butterfly_death(t):
-    """A breath let go: it looks up, its wings open farther than they ever
-    would, and it sinks to its knees and folds over them, the wings coming
-    down on it. Then it is still."""
-    rise = track(t, [(0.0, 0), (0.75, 1), (1.2, 1), (2.0, 0)])
-    down = track(t, [(1.0, 0), (2.2, 1)])                       # to its knees
-    lie = track(t, [(1.7, 0), (3.1, 1)])                        # and over them
+    """The last effort before the final breath: it looks up, and its wings open
+    farther than they ever would, and again, and again, each time less, while
+    its knees give way. Then it folds down over them, the wings coming down on
+    it, and is still."""
+    effort = last_strokes(t)
+    rise = track(t, [(0.0, 0), (0.75, 1), (1.5, 1), (2.9, 0)])
+    down = track(t, [(1.35, 0), (2.60, 1)])                     # to its knees
+    lie = track(t, [(2.75, 0), (4.30, 1)])                      # and over them
     pose = {}
     _set(pose, "Pelvis", dy=0.04 * down - 0.08 * lie, dz=0.02 * rise - 0.44 * down - 0.10 * lie, pitch=-10.0 * down - 34.0 * lie)
     _set(pose, "Gaster", pitch=6.0 * down - 8.0 * lie)
-    _set(pose, "Spine", pitch=-9.0 + 15.0 * rise - 21.0 * lie, roll=4.0 * (1.0 - lie))
-    _set(pose, "Head", pitch=-14.0 + 36.0 * rise - 12.0 * lie, yaw=16.0 * lie, roll=6.0 + 8.0 * lie)
+    _set(pose, "Spine", pitch=-9.0 + 10.0 * rise + 3.5 * effort - 21.0 * lie, roll=4.0 * (1.0 - lie))
+    _set(pose, "Head", pitch=-14.0 + 28.0 * rise + 5.0 * effort - 12.0 * lie, yaw=16.0 * lie, roll=6.0 + 8.0 * lie)
     hung(pose, 0.0, (1.0 - 0.8 * rise) * (1.0 - lie), 0.0)
     for s, x in _sides():
         a = pose[f"UpperArm_{s}"]
@@ -318,7 +335,7 @@ def butterfly_death(t):
         _set(pose, f"Thigh_{s}", pitch=40.0 * down + 52.0 * lie, roll=x * 5.0 * lie)
         _set(pose, f"Shin_{s}", pitch=-96.0 * down - 14.0 * lie)
         _set(pose, f"Foot_{s}", pitch=-40.0 * down - 34.0 * lie)
-        lift = 1.35 * rise * (1.0 - lie)
+        lift = effort * (1.0 - lie)
         _set(pose, f"Case_{s}", pitch=-22.0 * lift + 34.0 * lie, roll=-x * (20.0 * lift - 4.0 * lie), yaw=-x * (6.0 * lift - 6.0 * lie))
         _set(pose, f"Wing_{s}", pitch=-12.0 * lift + 42.0 * lie, roll=-x * 10.0 * lift, yaw=-x * 6.0 * lie)
     return pose

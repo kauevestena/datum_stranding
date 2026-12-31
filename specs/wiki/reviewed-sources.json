@@ -1,6 +1,6 @@
 {
   ".github/workflows/engine-probe.yml": "d0f1332a9a8af7dae8dcd325e615ad154f60bdd44d45c5b78f9bdf9a2fdf6595",
-  "specs/bestiary.md": "8b9bdbdf63656abfaeae0b0b26f2f8ee8a79d6dedebbc380f350bc511e68296d",
+  "specs/bestiary.md": "4330dd9ae77ad75112340d2a85798d5b491f4c509a1d7b7f327a8c2d1189c368",
   "specs/breach.md": "18589ed91b9aae655c3555bec149dc820a2a642a398c7d8ba81ec5b6ac36ef7c",
   "specs/controls-and-hud.md": "dc0292ae978d6d7e628764935fe8ceabf7ae9fad4792025730ef824d7e06416f",
   "specs/difficulty.md": "a580fa1e570f61b8708d56d6ebf313e9fadb37417e5c2ed19a1fddeaf689f0fd",
@@ -8,7 +8,7 @@
   "specs/encounter-tuning.md": "f789f345a7cf168c4c484d6c3d0f189f0a9d3d9d5b3699fd211d5180b39e063e",
   "specs/field-mission.md": "b2f437f7aca2868cde8f295644f6b09fbc849a5ef04a23719d5e79028ad624dd",
   "specs/localization.md": "5fd81e19f1b98f062d18f718b6b17e7ec17f1be76b22c4e5573c52f68bae7491",
-  "specs/openmw.md": "6203a0e312ecf806c724dc433539d6f50fa0917f441680cd5bf1fc13a26e63bb",
+  "specs/openmw.md": "8efe8458a3e1b7eff4376fe320d1a4cf6f76cc0ab5d73ce7b92a9fa6ea11f923",
   "specs/orchard.md": "13a26321ac33b2cf7af940bf09519dd0543a258915ab625ab71f52f33f98e99a",
   "specs/roadmap.md": "b2fab572023ca9cac6b74a7bc2ae32cb74acaaba16f0484f444ed3a4dce317cf",
   "specs/survey-model.md": "71b11ba43f63b2547ece2bfd69b14852ff676628dc996d249fab79a82af4aa98",

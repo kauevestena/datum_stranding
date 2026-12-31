@@ -306,16 +306,18 @@ def breath_out():
 
 # C7.5, the harmless ones. The butterfly cries (specs/bestiary.md#the-butterfly):
 # a small voice on a breath, heard from 40 m. One voice sings the lament and
-# lets go of the last sound: a few partials of a gliding note under two of a
-# throat's resonances, and air.
+# the last sound: a few partials of a gliding note under two of a throat's
+# resonances, and air.
 LAMENT_RECORD, LAST_RECORD, WHET_RECORD = "ds_butterfly_lament", "ds_butterfly_last", "ds_mantis_whet"
 LAMENT_RANGE, LAST_RANGE, WHET_RANGE = (8, 56), (12, 56), (5, 28)
-LAMENT_SECONDS, LAST_SECONDS, WHET_SECONDS = 3.4, 6.0, 2.4
+LAMENT_SECONDS, LAST_SECONDS, WHET_SECONDS = 3.4, 5.6, 2.4
 # Three notes, each: when, for how long, the note it goes for, and how far
 # under it the note ends (Hz).
 LAMENT_NOTES = ((0.00, 0.95, 392.0, 26.0), (0.95, 0.95, 349.2, 30.0), (1.90, 1.40, 293.7, 44.0))
-# What the last breath settles into: an open chord, a fifth and the note over it.
-LAST_CHORD = ((146.8, 0.55), (220.0, 0.70), (329.6, 0.48), (440.0, 0.26))
+# The wings' last strokes, each later and weaker: when it is fullest, how long
+# it swells and how long it dies away (s), and how strong. The butterfly's fall
+# beats its wings on them (gen_harmless.butterfly_death).
+LAST_STROKES = ((0.75, 0.30, 0.42, 0.60), (1.30, 0.28, 0.42, 0.52), (1.92, 0.28, 0.44, 0.42), (2.66, 0.30, 0.48, 0.31), (3.50, 0.40, 0.80, 0.22))
 
 
 def _throat(hz):
@@ -323,23 +325,45 @@ def _throat(hz):
     return 0.10 + math.exp(-((hz - 520.0) / 260.0) ** 2) + 0.38 * math.exp(-((hz - 1080.0) / 300.0) ** 2)
 
 
-def voice(seconds, pitch, loud, air, seed, over=None):
-    """A voice: its pitch (Hz), loudness and breath at a time, with `over`
-    added to it."""
+def _ease(x):
+    x = max(0.0, min(1.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def _track(t, keys):
+    """The value at t through (time, value) keys, smoothly; held outside them."""
+    if t <= keys[0][0]:
+        return keys[0][1]
+    for (a, x), (b, y) in zip(keys, keys[1:]):
+        if t <= b:
+            return x + (y - x) * _ease((t - a) / (b - a))
+    return keys[-1][1]
+
+
+def voice(seconds, pitch, loud, air, seed, over=None, pure=1.0, drift=0.0, out_s=0.05):
+    """A voice: its pitch (Hz), loudness and breath at a time, with `over` (of
+    the time and the noise) added to it. pure: under 1, its upper partials are
+    softer, and softer still the quieter it is. drift: how unsteady its pitch."""
     n = int(RATE * seconds)
     raw = noise(n, seed)
+    wander = noise(n // 800 + 3, seed + 1) if drift else None
     out, phase, low, band = [], 0.0, 0.0, 0.0
     for i in range(n):
         t = i / RATE
         hz = pitch(t)
+        if drift:
+            j, f = i // 800, _ease(i % 800 / 800)
+            hz *= 1.0 + drift * (wander[j] * (1 - f) + wander[j + 1] * f)
         phase += hz / RATE
-        tone = sum(_throat(k * hz) / k ** 0.9 * math.sin(2 * math.pi * k * phase) for k in range(1, 7))
+        soft = 0.35 + 0.65 * min(1.0, loud(t) / 0.5) if pure < 1.0 else 1.0
+        tone = sum(_throat(k * hz) / k ** 0.9 * (soft * pure ** (k - 1) if k > 1 else 1.0) * math.sin(2 * math.pi * k * phase)
+                   for k in range(1, 7))
         low += 0.30 * (raw[i] - low)
         band += 0.10 * (low - band)
         s = 0.72 * loud(t) * tone + 1.6 * air(t) * (low - band)
         if over:
-            s += over(t)
-        s *= min(1.0, t / 0.02) * min(1.0, (seconds - t) / 0.05)
+            s += over(t, raw[i])
+        s *= min(1.0, t / 0.02) * min(1.0, (seconds - t) / out_s)
         out.append(max(-32767, min(32767, round(32767 * s))))
     return wav_mono(out)
 
@@ -372,27 +396,34 @@ def lament():
 
 
 def last_breath():
-    """The last sound: one long falling breath, let go, and what it settles
-    into as it thins away."""
+    """The last sound: the voice lifts to a note it never reached in the lament
+    and thins away there, under the last strokes of the wings, which are only
+    air moved by something light. Then one breath."""
     def pitch(t):
-        return 220.0 + 172.0 * math.exp(-((t / 1.55) ** 1.5)) + 1.5 * math.sin(2 * math.pi * 4.6 * t) * math.exp(-t)
+        return (_track(t, [(0.0, 285.0), (0.35, 293.66), (1.25, 440.0)])
+                * (1.0 + 0.006 * _track(t, [(1.4, 0.0), (2.4, 1.0)]) * math.sin(2 * math.pi * 4.0 * t)) * (1.0 - 0.020 * _ease((t - 2.6) / 2.4)))
 
     def loud(t):
-        return 0.72 * min(1.0, t / 0.10) * math.exp(-((t / 1.9) ** 2.2))
+        return _track(t, [(0.0, 0.0), (0.40, 0.30), (1.20, 0.50), (1.8, 0.40), (3.0, 0.17), (5.0, 0.0)])
 
-    def air(t):
-        return 0.20 * min(1.0, t / 0.35) * math.exp(-((t / 2.1) ** 2.0))
+    a = [0.0] * 4
 
-    def chord(t):
-        s = 0.0
-        for k, (hz, much) in enumerate(LAST_CHORD):
-            u = t - 1.15 - 0.30 * k                                     # one after the other, from the lowest
-            if u > 0:
-                env = (1.0 - math.exp(-u / 0.55)) * math.exp(-u / 1.9) * min(1.0, (LAST_SECONDS - t) / 1.4)
-                s += much * env * (math.sin(2 * math.pi * hz * u) + 0.5 * math.sin(2 * math.pi * hz * 1.0035 * u + 1.0)
-                                   + 0.10 * math.sin(2 * math.pi * 2 * hz * u))
-        return 0.46 * s
-    return voice(LAST_SECONDS, pitch, loud, air, 7502, chord)
+    def wings(t, x):
+        strong, moved = 0.0, 0.0
+        for at, swells, dies, much in LAST_STROKES:
+            u = (t - at) / (swells if t < at else dies)
+            if -1.0 < u < 1.0:
+                g = much * (0.5 + 0.5 * math.cos(math.pi * u)) ** 1.5
+                strong, moved = max(strong, g), moved + 1.4 * g
+        k = 0.22 + 0.16 * strong                                        # the stronger the stroke, the lighter the air
+        a[0] += k * (x - a[0])
+        a[1] += k * (a[0] - a[1])
+        a[2] += 0.12 * (a[1] - a[2])
+        a[3] += 0.12 * (a[1] - a[2] - a[3])
+        moved += 0.17 * _track(t, [(2.2, 0.0), (3.7, 1.0), (5.5, 0.0)])       # the final breath
+        return moved * 0.55 * (a[1] - a[2] - a[3])
+
+    return voice(LAST_SECONDS, pitch, loud, lambda t: 0.012 + 0.05 * loud(t), 7514, wings, pure=0.62, drift=0.004, out_s=0.08)
 
 
 def whet():

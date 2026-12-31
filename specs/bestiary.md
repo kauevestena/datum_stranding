@@ -134,14 +134,15 @@ Working values, for the first playtests, the same on every level, Easy included:
 
 It limps, dragging wings that will never open, and pays no heed to anybody. It harms no one, and nothing it does can be a danger. It cries, a lament without words, heard before it is seen.
 
-One blow or one bullet ends it. Its last sound is sad, and yet it sounds like relief: a long breath let go. Then there is silence.
+One blow or one bullet ends it. Its last sound is sad, and yet it sounds like relief: one last effort of the wings that never opened, and then the final breath. Then there is silence.
 
 Working values, the same on every level, Easy included:
 
 - **It limps** at 0.5 m/s round a small loop, one leg dragging, its wings trailing behind it, and at each corner it stands and trembles for 8 s.
 - **The lament** is three falling notes on a breath, each a little lower than it wanted to be, every 9 s, heard from about 40 m: farther than it can be seen through the fog.
 - **Nothing makes it turn**: not the Surveyor, not a shot beside it, not what hunts. Nothing hunts it either.
-- **Its last sound** is one long breath, falling, that settles into a soft open chord and thins away over 6 s. It folds down under its wings as it goes, and lies there. After a restore it limps again, as every creature does.
+- **Its last sound** (chosen by the owner on 31 December 2026, who heard in it "that last effort before the final breath") is the lament's own voice, 5.6 s. It lifts to a note it never reached in the lament and thins away there, over five slow strokes of the wings, each later and weaker. Then one breath of air. The strokes are soft, as silk is in the air: quick ones sounded like a fly.
+- **Its fall** goes with the sound: it looks up, and its wings open farther than they ever would, then again and again, each time less, while it sinks to its knees. On the last stroke they come down over it with the breath, and it lies there. After a restore it limps again, as every creature does.
 
 **The game says nothing about it** (the owner's decision, 29 December 2026, [Q42](open-questions.md#decided)). To leave it be is neither a good deed nor a bad one: a surveyor cannot afford to lose bullets. To end its misery is understandable, and may even bring some peace. So nothing asks for it, thanks for it or blames for it: no line on the HUD or in the journal, no count in the report, no echo in the basement or in mission 10. What the player felt stays the player's.
 
