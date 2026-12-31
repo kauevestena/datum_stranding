@@ -746,13 +746,22 @@ local function lureSteps(id, dodge)
     return true
   end
   -- Beyond the cells the engine moves creatures in it would never gather:
-  -- it is waited for out of its sight, but within them.
-  add(90.0, function()
-    if not gathered() then
-      local X = V.enuOf(objects[id], quarry)
-      go(retreatFrom(X), X)
-    end
-  end, nil, gathered)
+  -- it is waited for out of its sight, but within them, and for as long as
+  -- the walk to the farthest hiding place takes (the cockroach's: 209 s).
+  local from
+  local function near()
+    from = objects[id].position
+    local X = V.enuOf(objects[id], quarry)
+    go(retreatFrom(X), X)
+  end
+  local waited
+  add(240.0, function() waited = nil if not gathered() then waited = t near() end end, function()
+    if waited then log('gathered id=%s after=%.0f s mode=%s', id, t - waited, tostring(modes[id])) end
+  end, function()
+    if gathered() then return true end
+    if waited and (objects[id].position - from):length() > 50 * ENU.UNITS_PER_METRE then near() end
+    return false
+  end)
   add(20.0, function()
     if dodge then dodgeFor, dodged, healthAtDodge, windupSeen = id, nil, health(), nil end
     if not spent(id) then core.sendGlobalEvent('DatumM1Lure', { id = id }) end
