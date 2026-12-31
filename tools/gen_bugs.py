@@ -763,6 +763,138 @@ def cockroach(body):
         foot(m, (0.44 * x, -0.14, 0.16), (0.52 * x, 0.17, 0.045), 0.064, "shell", "dark", sides=8, per=2)
 
 
+# ---------------------------------------------------------------- the mantis
+
+def mantis(body):
+    """Long, thin and showing off: a chest like a neck, and two arms it would
+    rather flourish than fold. Its bones bear the engine's names for a trunk and
+    arms (tools/gen_harmless.py)."""
+    m = body("bip01_spine1")
+    tube(m, "shell", [(0, -0.03, 0.96), (0, -0.02, 1.04), (0, 0.00, 1.14), (0, 0.02, 1.22)], [(0.085, 0.080), (0.105, 0.095), (0.090, 0.080), (0.070, 0.062)], 15, 3, rough=(0.006, 13, 4))
+    for _, x in SIDES:
+        blob(m, "soft", (0.100 * x, -0.03, 1.02), (0.054, 0.056, 0.058), rough=(0.004, 20, 4), rows=5, sides=9)
+
+    m = body("groin")
+    rings(m, "belly", [(0, -0.03, 1.05), (0, -0.24, 0.93), (0, -0.56, 0.85), (0, -0.88, 0.91), (0, -1.06, 1.05)], [0.10, (0.15, 0.13), (0.18, 0.13), (0.12, 0.09), 0.03], 8,
+          lip=0.08, sides=17, broken=0.10, seed=5, up=(0, 0, 1), rough=(0.005, 13, 2), per=2, core=8)
+    for _, x in SIDES:
+        tube(m, "dark", [(0.030 * x, -1.03, 1.02), (0.055 * x, -1.12, 1.07), (0.060 * x, -1.20, 1.15)], [0.012, 0.008, 0.002], 6, 3)
+
+    m = body("bip01_spine2")
+    long = [(0, 0.00, 1.14), (0, 0.05, 1.36), (0, 0.11, 1.60), (0, 0.145, 1.78), (0, 0.155, 1.88)]
+    tube(m, "shell", long, [(0.084, 0.074), (0.062, 0.054), (0.066, 0.056), (0.108, 0.074), (0.058, 0.050)], 16, 7, rough=(0.006, 13, 5))
+    for k in range(10):                          # a saw's edge down each side
+        a = np.array((0, 0.04 + 0.0105 * k, 1.30 + 0.046 * k))
+        w = 0.050 + 0.040 * max(0.0, (k - 5) / 4)
+        for _, x in SIDES:
+            spike(m, "shell", a + np.array((w * x, 0, 0)), a + np.array(((w + 0.040) * x, -0.012, 0.018)), 0.010, 4, 1)
+    tube(m, "dark", [(0, -0.035, 1.24), (0, 0.015, 1.42), (0, 0.070, 1.66), (0, 0.085, 1.78)], [0.010, 0.009, 0.010, 0.004], 6, 4)
+    for _, x in SIDES:
+        blob(m, "soft", (0.078 * x, 0.170, 1.715), (0.044, 0.044, 0.050), rows=5, sides=8)
+        blob(m, "soft", (0.080 * x, 0.045, 1.200), (0.034, 0.034, 0.036), rows=5, sides=8)
+
+    m = body("bip01_neck")
+    tube(m, "soft", [(0, 0.150, 1.85), (0, 0.175, 1.91), (0, 0.205, 1.98)], [0.050, 0.040, 0.044], 9, 2)
+    head = body("bip01_head")
+    blob(head, "shell", (0, 0.235, 2.015), (0.150, 0.075, 0.115), (-10, 0, 0), shape=lambda z, a: 0.62 + 0.42 * (z + 1) / 2 + 0.10 * z, rough=(0.003, 14, 3), rows=11, sides=17)
+    for k in (-1, 0, 1):
+        blob(head, "eye", (0.022 * k, 0.285, 2.100 + 0.010 * (k == 0)), (0.009, 0.009, 0.009), rows=4, sides=6)
+    for s, x in SIDES:
+        side = s.lower()
+        bone = lambda part: body(f"bip01_{side}_{part}")
+        blob(head, "eye", (0.145 * x, 0.255, 2.070), (0.056, 0.062, 0.086), (0, 24 * x, 0), rows=13, sides=16)
+        tube(head, "dark", [(0.024 * x, 0.285, 1.965), (0.040 * x, 0.310, 1.925), (0.006 * x, 0.318, 1.900)], [0.022, 0.017, 0.003], 7, 3)
+        tube(head, "shell", [(0.050 * x, 0.270, 1.950), (0.070 * x, 0.330, 1.890), (0.050 * x, 0.360, 1.850)], [0.008, 0.006, 0.004], 5, 2)
+        tube(bone("pinky1"), "shell", [(0.035 * x, 0.285, 2.075), (0.11 * x, 0.350, 2.24), (0.20 * x, 0.360, 2.40)], [0.010, 0.007, 0.006], 6, 4)
+        beads(bone("pinky2"), "shell", [(0.20 * x, 0.360, 2.40), (0.37 * x, 0.330, 2.55), (0.58 * x, 0.240, 2.60)], 0.006, 0.0022, 9)
+
+        limb(bone("upperarm"), (0.10 * x, -0.03, 1.02), (0.25 * x, 0.16, 0.56), 0.052, 0.038, "shell", belly=1.05, **LEG)
+        m = bone("forearm")
+        limb(m, (0.25 * x, 0.16, 0.56), (0.20 * x, -0.05, 0.09), 0.038, 0.026, "shell", belly=1.02, spines=5, spine=0.034, down=(0, -1.0, 0.2), **LEG)
+        m = bone("hand")
+        foot(m, (0.20 * x, -0.05, 0.085), (0.235 * x, 0.19, 0.022), 0.026, "shell", "dark", sides=7, per=1)
+
+        limb(bone("middle1"), (0.09 * x, 0.05, 1.20), (0.36 * x, 0.04, 1.03), 0.034, 0.026, "shell", **SMALL)
+        m = bone("middle2")
+        limb(m, (0.36 * x, 0.04, 1.03), (0.50 * x, 0.14, 1.30), 0.026, 0.014, "shell", spines=2, spine=0.025, down=(x, 0, 0), **SMALL)
+        for k in (-1, 1):
+            tube(m, "dark", [(0.50 * x, 0.14, 1.30), (0.53 * x + 0.012 * k, 0.17, 1.345), (0.56 * x + 0.020 * k, 0.20, 1.345)], [0.010, 0.007, 0.0015], 5, 2)
+
+        # The arms: a long thigh with two rows of teeth, and the blade that shuts on them.
+        limb(bone("pointer1"), (0.08 * x, 0.17, 1.72), (0.23 * x, 0.36, 1.45), 0.050, 0.042, "shell", belly=1.05, **LEG)
+        m = bone("pointer2")
+        a, b, c = np.array((0.23 * x, 0.36, 1.45)), np.array((0.20 * x, 0.49, 1.90)), np.array((0.17 * x, 0.575, 1.53))
+        limb(m, a, b, 0.064, 0.042, "shell", belly=1.15, spines=8, spine=0.070, down=(0, 1.0, -0.3), **LEG)
+        for k in range(6):
+            p = a + (b - a) * (0.24 + 0.11 * k)
+            for y in (-1, 1):
+                spike(m, "dark", p + np.array((0.020 * y, 0.050, -0.012)), p + np.array((0.038 * y, 0.105, 0.000)), 0.008, 4, 1)
+        blob(m, "dark", a + (b - a) * 0.62 + np.array((-0.052 * x, 0.004, 0)), (0.014, 0.032, 0.044), rows=6, sides=9)          # the mark it shows off
+        m = bone("pointer3")
+        tube(m, "shell", [b, (b + c) / 2 + np.array((0, 0.045, 0.02)), c], [0.036, 0.026, 0.004], 9, 5)
+        for k in range(6):
+            p = b + (c - b) * (0.16 + 0.12 * k) + np.array((0, 0.012, 0.0))
+            spike(m, "dark", p, p + np.array((0, -0.048, -0.020)), 0.007, 4, 1)
+        tube(m, "shell", [b, b + np.array((0.030 * x, 0.075, 0.030)), b + np.array((0.045 * x, 0.150, -0.030))], [0.014, 0.010, 0.004], 6, 3)
+
+        wing(bone("ring1"), "case", [(0.05 * x, -0.02, 1.21), (0.19 * x, -0.24, 1.10), (0.25 * x, -0.60, 1.01), (0.22 * x, -0.98, 0.98)],
+             [(0.01 * x, -0.06, 1.19), (0.015 * x, -0.34, 1.10), (0.03 * x, -0.66, 1.03), (0.11 * x, -1.02, 1.00)], 0.028, 5 + (x > 0), 0.20, veins=5, vr=0.006, rows=13, cols=7)
+
+
+# ---------------------------------------------------------------- the butterfly
+
+def butterfly(body):
+    """Bowed under wings that never opened."""
+    m = body("Pelvis")
+    tube(m, "fur", [(0, -0.05, 0.80), (0, -0.05, 0.88), (0, -0.04, 0.98), (0, -0.03, 1.04)], [0.075, 0.102, (0.112, 0.104), (0.120, 0.110)], 13, 3, rough=(0.010, 12, 4))
+    for _, x in SIDES:
+        blob(m, "soft", (0.090 * x, -0.05, 0.86), (0.052, 0.054, 0.056), rough=(0.005, 20, 4), rows=5, sides=9)
+
+    m = body("Gaster")
+    rings(m, ["belly", "belly", "dark"], [(0, -0.06, 0.92), (0, -0.17, 0.79), (0, -0.26, 0.57), (0, -0.28, 0.37)], [0.09, 0.115, 0.095, 0.03], 7,
+          lip=0.08, sides=15, broken=0.08, seed=3, up=(0, 1, 0), rough=(0.005, 12, 2), per=2, core=8)
+    bristles(m, "hair", (0, -0.17, 0.78), (0.115, 0.11, 0.18), 45, 0.045, 0.0032, 5)
+
+    m = body("Spine")
+    tube(m, "fur", [(0, -0.04, 0.94), (0, -0.03, 1.06), (0, 0.02, 1.22), (0, 0.09, 1.37), (0, 0.15, 1.45)], [0.105, (0.140, 0.122), (0.175, 0.150), (0.135, 0.122), 0.070], 17, 5, rough=(0.012, 12, 4))
+    bristles(m, "hair", (0, 0.03, 1.24), (0.172, 0.148, 0.225), 380, 0.078, 0.0050, 6)
+    for _, x in SIDES:
+        blob(m, "soft", (0.160 * x, 0.100, 1.300), (0.044, 0.044, 0.044), rows=5, sides=8)
+
+    tube(body("Neck"), "soft", [(0, 0.14, 1.43), (0, 0.18, 1.45), (0, 0.23, 1.46)], [0.066, 0.056, 0.058], 9, 2)
+    head = body("Head")
+    blob(head, "fur", (0, 0.27, 1.44), (0.095, 0.095, 0.100), rough=(0.006, 14, 3), rows=9, sides=14)
+    bristles(head, "hair", (0, 0.24, 1.47), (0.095, 0.09, 0.095), 110, 0.045, 0.0038, 8, where=lambda d: d[1] < 0.35)
+    tube(head, "dark", [(0, 0.35, 1.38), (0.01, 0.40, 1.26), (0.04, 0.38, 1.13), (0.06, 0.42, 1.06), (0.03, 0.44, 1.09)], [0.012, 0.010, 0.008, 0.006, 0.004], 7, 5)      # its tongue, uncurled and forgotten
+    for s, x in SIDES:
+        blob(head, "eye", (0.082 * x, 0.320, 1.425), (0.056, 0.062, 0.072), rows=12, sides=16)
+        tube(body(f"Antenna1_{s}"), "dark", [(0.035 * x, 0.32, 1.53), (0.11 * x, 0.47, 1.57), (0.20 * x, 0.60, 1.50)], [0.009, 0.007, 0.006], 6, 4)
+        m = body(f"Antenna2_{s}")
+        line = tube(m, "dark", [(0.20 * x, 0.60, 1.50), (0.25 * x, 0.67, 1.38), (0.26 * x, 0.69, 1.25)], [0.006, 0.005, 0.006], 6, 4)
+        blob(m, "dark", line[-1], (0.014, 0.016, 0.030), rows=6, sides=8)
+
+        # Its arms: the left hangs, the right is held to its chest by the pose.
+        limb(body(f"UpperArm_{s}"), (0.16 * x, 0.10, 1.30), (0.29 * x, 0.20, 1.00), 0.044, 0.034, "fur", **LEG)
+        limb(body(f"Forearm_{s}"), (0.29 * x, 0.20, 1.00), (0.20 * x, 0.36, 0.76), 0.032, 0.021, "dark", **LEG)
+        m = body(f"Claw_{s}")
+        blob(m, "soft", (0.20 * x, 0.357, 0.763), (0.021, 0.021, 0.021), rows=5, sides=7)
+        for k in (-1, 0, 1):
+            w = np.array((0.20 * x + 0.016 * k, 0.36, 0.76))
+            tube(m, "dark", [w, w + np.array((-0.010 * x + 0.012 * k, 0.045, -0.060)), w + np.array((-0.022 * x + 0.020 * k, 0.050, -0.125 + 0.012 * abs(k)))], [0.013, 0.010, 0.004], 6, 3)
+        limb(body(f"ExtraArm_{s}"), (0.12 * x, 0.12, 1.10), (0.22 * x, 0.22, 0.94), 0.027, 0.020, "dark", **SMALL)
+        limb(body(f"ExtraFore_{s}"), (0.22 * x, 0.22, 0.94), (0.10 * x, 0.30, 0.90), 0.019, 0.008, "dark", **SMALL)
+
+        limb(body(f"Thigh_{s}"), (0.09 * x, -0.05, 0.86), (0.16 * x, 0.13, 0.48), 0.052, 0.038, "fur", **LEG)
+        limb(body(f"Shin_{s}"), (0.16 * x, 0.13, 0.48), (0.14 * x, -0.05, 0.08), 0.036, 0.025, "dark", **LEG)
+        foot(body(f"Foot_{s}"), (0.14 * x, -0.05, 0.078), (0.155 * x, 0.15, 0.020), 0.025, "dark", "dark", sides=7, per=1)
+
+        n = 3 + (x > 0)
+        wing(body(f"Case_{s}"), "wing", [(0.07 * x, -0.06, 1.36), (0.38 * x, -0.20, 1.44), (0.66 * x, -0.38, 1.12), (0.70 * x, -0.62, 0.62), (0.62 * x, -0.86, 0.16)],
+             [(0.06 * x, -0.12, 1.24), (0.14 * x, -0.34, 0.94), (0.20 * x, -0.52, 0.66), (0.30 * x, -0.74, 0.36), (0.46 * x, -0.96, 0.05)], 0.075, n, 0.26, veins=7, vr=0.007, rows=22, cols=13, freq=4.5, loose=False)
+        wing(body(f"Wing_{s}"), "wing", [(0.06 * x, -0.14, 1.20), (0.22 * x, -0.42, 0.84), (0.30 * x, -0.72, 0.42), (0.34 * x, -1.08, 0.05)],
+             [(0.04 * x, -0.15, 1.10), (0.05 * x, -0.44, 0.70), (0.04 * x, -0.78, 0.30), (0.08 * x, -1.18, 0.02)], 0.065, n + 4, 0.28, veins=5, vr=0.006, rows=18, cols=10, freq=5, loose=False)
+
+
 # ---------------------------------------------------------------- colours
 
 def _soft(seed, c):
@@ -808,6 +940,27 @@ def _burnt(img, pale, seed, side=0.0):
 
 # A kind's sculpt, its scale by look (gen_creature.SCALES), its textures, and which of
 # them each look wears where the looks differ: {material: (first, second, third)}.
+def _dusty():
+    """Orange and blue, gone to dust, with a dark hem."""
+    n = 512
+    t, s = np.mgrid[0:n, 0:n] / n             # s from the body to the tip, t from the leading edge
+    one, two = sk.cells(n, 34, 5)
+    img = np.broadcast_to(np.array((176.0, 92.0, 38.0)), (n, n, 3))
+    img = sk.mix(img, np.array((92.0, 112.0, 142.0)), (0.34 - np.hypot(s - 0.30, t - 0.55)) / 0.10)
+    img = sk.mix(img, np.array((40.0, 28.0, 26.0)), np.maximum((s - 0.80) / 0.05, (t - 0.84) / 0.05) + 1.4 * (sk.cloud(n, 9, 3) - 0.5))
+    for k in range(6):
+        c = 0.10 + 0.16 * k
+        img = sk.mix(img, np.array((205.0, 196.0, 176.0)), (0.030 - np.hypot(s - 0.90, t - c)) / 0.008)
+    for a, b, r in ((0.55, 0.30, 0.075), (0.60, 0.66, 0.060)):
+        d = np.hypot(s - a, t - b)
+        img = sk.mix(img, np.array((30.0, 22.0, 24.0)), (r - d) / 0.008)
+        img = sk.mix(img, np.array((120.0, 142.0, 170.0)), (r * 0.52 - d) / 0.008)
+    img = sk.mix(img, np.array((46.0, 32.0, 28.0)), 1 - (two - one) / 0.010)
+    grey = img.mean(-1, keepdims=True)
+    img = grey + (img - grey) * 0.78
+    return sk.mix(img, np.array((150.0, 142.0, 128.0)), (sk.cloud(n, 6, 17) - 0.52) * 3.0)
+
+
 KINDS = {
     "ant": (ant, lambda: {
         "shell_a": _shell((74, 42, 30), 3), "shell_b": _shell((42, 35, 34), 13, worn=0.34), "shell_c": _shell((126, 88, 52), 23, worn=0.36),
@@ -856,6 +1009,12 @@ KINDS = {
         "shield": pronotum((84, 40, 22), (166, 122, 72), 4), "scar": sk.chitin((158, 128, 92), (204, 184, 148), (74, 44, 28), 16, cracks=26, worn=0.55, stain=0.75), "case": sk.membrane((104, 58, 28), (42, 20, 12), 5),
         "belly": sk.chitin((94, 60, 38), (150, 110, 74), (34, 17, 11), 6), "dark": _shell((46, 25, 17), 7, cracks=12, worn=0.45), "soft": _soft(8, (142, 104, 72)),
         "eye": sk.facets((22, 16, 16), (104, 92, 84), 5, across=30)}, {}),
+    "mantis": (mantis, lambda: {
+        "shell": sk.chitin((104, 116, 54), (170, 172, 104), (54, 46, 24), 3, stain=0.7), "belly": sk.chitin((128, 122, 70), (186, 174, 112), (66, 48, 28), 4), "case": sk.membrane((98, 108, 52), (54, 48, 26), 5),
+        "dark": sk.chitin((60, 44, 28), (126, 100, 64), (22, 15, 10), 6), "soft": _soft(7, (156, 146, 96)), "eye": sk.facets((150, 150, 88), (214, 210, 150), 8)}, {}),
+    "butterfly": (butterfly, lambda: {
+        "fur": sk.chitin((74, 66, 62), (138, 128, 120), (30, 25, 25), 3, cracks=0), "hair": sk.chitin((112, 100, 92), (170, 160, 148), (54, 46, 44), 4, cracks=0), "belly": sk.chitin((86, 72, 62), (146, 130, 114), (36, 28, 25), 5),
+        "dark": _shell((40, 33, 29), 6, worn=0.36), "soft": _soft(7, (142, 124, 108)), "eye": sk.facets((26, 20, 26), (116, 108, 122), 9, across=34), "wing": _dusty()}, {}),
 }
 
 

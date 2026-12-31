@@ -18,6 +18,12 @@ V.CREATURE_STATS = { "creatureHealth", "hitDamage", "pursueMps", "sightM", "wind
 -- And what the kinds with a way of their own need besides (domain/creature.lua).
 V.KIND_STATS = { cricket = { "leapM", "leapSeconds", "leapHitM" }, fly = { "patrolMps", "smellM", "nearM" },
   termite = { "feelRunM", "feelWalkM", "feelNearM", "touchM" }, cockroach = { "patrolMps" } }
+V.HARMLESS_CLEAR_M = 10      -- the nearest a harmless one's place may be to a mark
+-- The harmless ones' numbers, the same on every level (domain/harmless.lua).
+V.HARMLESS_STATS = {
+  mantis = { "seesM", "danceM", "nearM", "leaveM", "leapM", "leapSeconds", "swaySeconds", "comeMps", "awayMps" },
+  butterfly = { "creatureHealth", "limpMps", "restSeconds", "lamentSeconds" },
+}
 -- The truths a truth mission may show (specs/world-and-story.md#campaign).
 V.TRUTHS = { outsiders = true, waking = true, contradictions = true }
 
@@ -41,6 +47,14 @@ function V.validateBestiary(b)
     end
   end
   if type(b) ~= "table" or type(b.kinds) ~= "table" or next(b.kinds) == nil then errs[#errs + 1] = "kinds: none" end
+  for name, keys in pairs(V.HARMLESS_STATS) do
+    local own = type(b) == "table" and type(b.harmless) == "table" and b.harmless[name] or {}
+    for _, key in ipairs(keys) do
+      if type(own[key]) ~= "number" or own[key] <= 0 or own[key] == math.huge then
+        errs[#errs + 1] = ("harmless.%s.%s: expected a positive number"):format(name, key)
+      end
+    end
+  end
   table.sort(errs)
   return #errs == 0, errs
 end
@@ -255,6 +269,28 @@ function V.validate(def)
       need(P.stat(def, level, species, "sunTolerance") ~= nil, where .. "sunTolerance: missing")
       local mps = P.stat(def, level, species, "pursueMps")
       need(not isFinite(mps) or mps < def.encounter.player.runMps, where .. "pursueMps: not below the player's run")
+    end
+  end
+  -- The harmless ones (specs/bestiary.md): outside the refuge, off the marks,
+  -- and with somewhere to go.
+  local known = {}
+  for _, patrol in ipairs(def.layout.patrols) do known[patrol.id] = true end
+  for _, one in ipairs(def.layout.harmless or {}) do
+    local f = "layout.harmless." .. tostring(one.id)
+    need(type(one.id) == "string" and not known[one.id], f .. ": ID missing or taken")
+    known[one.id or ""] = true
+    need(V.HARMLESS_STATS[one.species], f .. ".species: unknown species " .. tostring(one.species))
+    local key = one.species == "mantis" and "spotsEN" or "nodesEN"
+    local at = one[key] or {}
+    need(#at >= 2, f .. "." .. key .. ": expected two or more places")
+    for j, n in ipairs(at) do
+      local g = f .. "." .. key .. "[" .. j .. "]"
+      local finite = isFinite(n[1]) and isFinite(n[2])
+      need(finite, g .. ": expected finite east and north")
+      if finite then
+        outsideRing(g, n)
+        for _, p in ipairs(def.points) do need(S.distH(n, p.markM) >= V.HARMLESS_CLEAR_M, g .. ": too near the mark " .. tostring(p.id)) end
+      end
     end
   end
   for j, n in ipairs(def.layout.spawnNodesM) do outsideRing("layout.spawnNodesM[" .. j .. "]", n) end

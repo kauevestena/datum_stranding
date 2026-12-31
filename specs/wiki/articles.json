@@ -1313,17 +1313,22 @@
       [
         "dance",
         "The dance",
-        "<p>It appears at the edge of sight, comes closer, sways and dances, mocking. Any shot or strike finds it already somewhere else.</p>"
+        "<p>It shows itself when the Surveyor comes within about 50 metres, on open ground beside the way. It rocks from side to side like a leaf, comes nearer from one spot to the next and stops some nine metres off. There it dances, always facing them: an arm flung out to one side, then to the other, a bow too deep to be meant, and a foreleg that beckons. All the while it whets one blade on the other.</p>"
+      ],
+      [
+        "leap",
+        "Already somewhere else",
+        "<p>A strike, a shot that comes near it or someone within six metres finds it in the air, on its way to another spot. Then it dances again. No bullet and no blade takes anything from it.</p>"
       ],
       [
         "cost",
         "What it costs",
-        "<p>Only what the Surveyor lets it cost: bullets that were needed elsewhere, and the noise of the shots, which brings the others. It never stands on a mark or closes a path. Ignoring it is the only answer.</p>"
+        "<p>Only what the Surveyor lets it cost: bullets that were needed elsewhere, and the noise of the shots, which brings the others. It never stands on a mark or closes a path, and it stays on its own patch of ground. Ignoring it is the only answer.</p>"
       ],
       [
         "where",
         "Where it is met",
-        "<p>It is planned for missions 4 and 7. It harms nobody, so it can also be there on Easy.</p>"
+        "<p>One dances in each of missions 4 and 7, on every level, Easy included: north of the clearing on the reed flats, and on the slope below the monitor station, where a shot is the last thing the Surveyor needs.</p>"
       ],
       [
         "living",
@@ -1350,15 +1355,15 @@
     ],
     "infobox": {
       "family": "insect",
-      "built": false,
+      "built": true,
       "line": "A trickster; never attacks, never hit",
       "images": [
         {
           "file": "mantis.jpg",
-          "alt": "A tall, thin green mantis with one leg raised as if mid-step, one toothed arm flung out and its small three-cornered head tilted to one side."
+          "alt": "A thin green mantis taller than a person, standing upright on two legs with its two spined arms folded up before it, huge pale eyes and an abdomen held up behind."
         }
       ],
-      "caption": "A first concept, not the finished creature. The ranging pole beside it is 2&nbsp;m tall.",
+      "caption": "As it is in the game. The ranging pole beside it is 2&nbsp;m tall.",
       "groups": [
         [
           "The creature",
@@ -1388,6 +1393,14 @@
         [
           "Out in the field",
           [
+            [
+              "Seen from",
+              "About 50 m"
+            ],
+            [
+              "Comes as near as",
+              "9 m"
+            ],
             [
               "Attacks",
               "Never"
@@ -1427,17 +1440,17 @@
       [
         "lament",
         "The lament",
-        "<p>It pays no heed to the Surveyor or to anybody. It drags its wings along and cries, a lament without words.</p>"
+        "<p>It pays no heed to the Surveyor, to a shot beside it or to anything else out there. It limps round a small patch of ground, one leg dragging and its wings trailing behind, and at each turn it stands and trembles. Now and then it tries to lift the wings. It cries, a lament without words: three falling notes on a breath, heard from farther than it can be seen in the fog.</p>"
       ],
       [
         "choice",
         "To end it or to leave it",
-        "<p>One blow or one bullet ends a butterfly. Its last sound is sad, and yet it sounds like relief. Then there is silence.</p><p>The game says nothing about either choice. Leaving it is neither a good deed nor a bad one, since bullets cannot be wasted out here. Ending its misery is understandable too.</p>"
+        "<p>One blow or one bullet ends a butterfly. Its wings open in one last effort, and then it folds down under them with its final breath, sad, and yet it sounds like relief. Then there is silence.</p><p>The game says nothing about either choice. Leaving it is neither a good deed nor a bad one, since bullets cannot be wasted out here. Ending its misery is understandable too.</p>"
       ],
       [
         "where",
         "Where it is met",
-        "<p>One is planned in each of missions 3, 6 and 8, on every level.</p>"
+        "<p>One limps in each of missions 3, 6 and 8, on every level: on the floor of the old quarry, in the open field of the far orchard, and in the field between the clearing and the old boundary.</p>"
       ],
       [
         "living",
@@ -1465,15 +1478,15 @@
     ],
     "infobox": {
       "family": "insect",
-      "built": false,
+      "built": true,
       "line": "Sad and harmless",
       "images": [
         {
           "file": "butterfly.jpg",
-          "alt": "A thin grey butterfly standing bowed, with large dark eyes, one leg dragging behind it, and torn orange and blue wings hanging crumpled to the ground."
+          "alt": "A grey, furry butterfly the height of a person, bent forward, with huge black eyes, arms held close to its chest, and torn orange and blue wings that hang and drag behind it."
         }
       ],
-      "caption": "A first concept, not the finished creature. The ranging pole beside it is 2&nbsp;m tall.",
+      "caption": "As it is in the game. The ranging pole beside it is 2&nbsp;m tall.",
       "groups": [
         [
           "The creature",
@@ -1508,8 +1521,12 @@
               "Never"
             ],
             [
-              "Heard",
-              "Before it is seen"
+              "Speed",
+              "0.5 m/s, limping"
+            ],
+            [
+              "Heard from",
+              "About 40 m, before it is seen"
             ]
           ]
         ]

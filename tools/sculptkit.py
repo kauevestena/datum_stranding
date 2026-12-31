@@ -290,9 +290,10 @@ def rings(m, mats, points, radii, n, lip=0.06, sides=20, rough=None, soft="soft"
         tube(m, mats[s % len(mats)], c, [tuple(v) for v in w], sides, 1, (s == 0, s == n - 1), up, rough, keep)
 
 
-def wing(m, mat, lead, trail, crumple=0.03, seed=0, holes=0.0, veins=5, vein="dark", vr=0.007, rows=16, cols=9, freq=5.0):
+def wing(m, mat, lead, trail, crumple=0.03, seed=0, holes=0.0, veins=5, vein="dark", vr=0.007, rows=16, cols=9, freq=5.0, loose=True):
     """A dead wing between its leading and its trailing edge, creased and torn,
-    with its veins."""
+    with its veins. loose: False leaves no scrap that hangs from neither its
+    root nor its leading edge."""
     a, b = spline(lead, 8), spline(trail, 8)
     k = lambda c: np.stack([np.interp(np.linspace(0, 1, rows + 1), np.linspace(0, 1, len(c)), c[:, i]) for i in range(3)], -1)
     a, b = k(a), k(b)
@@ -307,6 +308,20 @@ def wing(m, mat, lead, trail, crumple=0.03, seed=0, holes=0.0, veins=5, vein="da
         q = np.stack(np.broadcast_arrays(s[:-1] * 7, t[None, :-1] * 5, np.full((1, 1), float(seed))), -1)
         keep = (noise3(q, 1.0, seed + 9) + 1) / 2 - 0.35 * s[:-1] * t[None, :-1] > holes
         keep |= np.broadcast_to(t[None, :-1] < 0.15, keep.shape)
+        if not loose:
+            held = np.zeros_like(keep)
+            held[0], held[:, 0] = keep[0], keep[:, 0]
+            while True:
+                more = held.copy()
+                more[1:] |= held[:-1]
+                more[:-1] |= held[1:]
+                more[:, 1:] |= held[:, :-1]
+                more[:, :-1] |= held[:, 1:]
+                more &= keep
+                if (more == held).all():
+                    break
+                held = more
+            keep = held
     uv = np.stack(np.broadcast_arrays(s, t[None]), -1)
     surf(m, mat, g, uv, g + n, keep=keep, both=True)
     for v in range(veins):

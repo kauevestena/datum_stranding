@@ -333,6 +333,9 @@
       {"id": "U74", "minDifficulty": "hard", "species": "termite", "nodesM": [[-75, 48, 0.2], [-45, 62, -0.1], [-88, 78, 0.1]]},
       {"id": "U75", "minDifficulty": "hard", "species": "termite", "nodesM": [[114, 105, 11.4], [148, 112, 14], [135, 74, 13.5]]}
     ],
+    "harmless": [
+      {"id": "M71", "species": "mantis", "spotsEN": [[118, 12], [120, 3], [120, 21], [127, 8], [127, 17], [134, 3], [134, 12], [133, 21]]}
+    ],
     "spawnNodesM": [
       [
         165,

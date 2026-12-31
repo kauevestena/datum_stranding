@@ -117,6 +117,8 @@ The Surveyor says nothing, as the rule taught them. There is no choice to make h
 | Hard | 12: those of Medium, an ant alone (A62) by the track, two more bees, in the north rows (H64) and by the stream (H65), a third ladybug (L63) in the south-east | ant 4.8 m/s, bee 4.5 m/s, ladybug 3.6 m/s, the cricket in leaps of 8 m | ant 20, ladybug and cricket 34, a bee's one sting 60 | none |
 | Survival | as Hard | as Hard | as Hard | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
 
+On every level, Easy included, a [butterfly](bestiary.md#the-butterfly) (Y61) limps round a small loop in the open field north of the clearing, beside the way from G01 to G02. It harms no one.
+
 The levels' other values are the quarry's. H61's walk passes within 25 m of G02, G03 and G04. A61 walks the far bank among the outsiders' ruins, past the broken fence. The creatures follow [the quarry's rules](quarry.md#crooked-winged-mutants).
 
 ## Clues

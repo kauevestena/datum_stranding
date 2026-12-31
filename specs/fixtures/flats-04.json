@@ -417,6 +417,9 @@
       },
       {"id": "L43", "minDifficulty": "hard", "species": "ladybug", "nodesM": [[52, 20, 0], [95, 12, 0.1], [96, 38, 0]]}
     ],
+    "harmless": [
+      {"id": "M41", "species": "mantis", "spotsEN": [[2, 40], [-6, 46], [12, 44], [4, 52], [20, 50], [12, 58], [22, 62], [29, 56]]}
+    ],
     "spawnNodesM": [
       [
         225,

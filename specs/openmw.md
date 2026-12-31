@@ -1836,6 +1836,7 @@ One that knows nothing but steps, and one that never forgets ([the cast](bestiar
 - **Knocks that stand it still.** An animation at `Scripted` priority holds an actor where it is (C7.3). The termite's knocking uses that on purpose: it stops, bows and knocks. A step felt in the middle of it cancels the animation, or it would finish its knocking before it came.
 - **The attack's kinds.** Over the bridge of mission 9 the creatures come in the order of `attack.levels.*.stream`, and the cockroach by the clock. The ants and the wasps keep the attack's own numbers, the others have their kind's. How many are alive at once is unchanged.
 - **A probe that led too well.** Its Surveyor, led down before the cockroach to show that it follows, was set inside the refuge on the last step, where the cockroach rightly gave up. It now stops 3 m short of the light.
+- **A probe that waited too little.** After a chase a creature walks to a hiding place, and heeds nothing on the way. The cockroach, at 1.2 m/s, needs up to 209 s for the farthest one. The probe waited 90 s before it lured it again, enough only for the quicker kinds and the nearer places. It waits for as long as that walk takes now.
 - **A round that began in a wall.** The station's termite never left its place on Hard and Survival: the first point of its round lay inside the laboratory. The point has moved, and `tools/check_patrols.py`, a CI step, now holds every point of every round at least 1 m from anything solid.
 - **Solid where nothing should be.** Going round the boundary's refuge, the cockroach was led up to 0.9 m inside its light. The 24 stakes stand right on that edge, and a body a metre wide ran into every one; the engine took it past on the inner side. The stakes were never meant to stop anyone, nor were shrubs, reeds and marks, but the engine gives a mesh that has no collision node the shape of all its triangles. It had stopped the Surveyor at them too since the first valley. `Mesh.passable` in `tools/meshkit.py` now leaves such a mesh a small box underground, `tools/check_patrols.py` fails on the next one, and the regular probe walks through a stake and a shrub (`DATUM_COLLIDE through-…`).
 - **Through the refuge's edge.** A creature on its way round the refuge walked towards a point pushed out from the line it could not take. From close to the edge that way cut the circle: the boundary's cockroach came 2.3 m inside it on Survival. Now it goes by the line from where it stands that only touches the edge. A test walks an ant and a cockroach round from every side, and fails with the old way.
@@ -1849,6 +1850,27 @@ One that knows nothing but steps, and one that never forgets ([the cast](bestiar
 | BE12 | `tests/hard_routes_spec.lua`, with the termite's reach for steps and the cockroach's sight. |
 
 Captures: `specs/evidence/c7/termite-cockroach.jpg`, in the studio and at the station.
+
+## C7.5 The mantis and the butterfly (30 December 2026)
+
+The two that harm nobody ([the mantis](bestiary.md#the-mantis), [the butterfly](bestiary.md#the-butterfly)).
+
+- **A list of their own.** They are `layout.harmless` in a mission's fixture, not patrols, and `domain/harmless.lua` moves them, not `domain/creature.lua`. So they are there on Easy too, no rule about numbers, levels, stealth or the no-kill way counts them, and no event of theirs reaches the mission. That is how the game keeps silent about the butterfly: there is nothing to tell it.
+- **Never where a blow falls.** `bystander.lua` adds a damage handler after the engine's, so its own is asked first and ends the matter there: the mantis loses no health and shows no blood. A shot is asked for its direction, and one within a few degrees of the mantis starts its leap. The leap is the cricket's (C7.3), and the spot it goes to is on this side of the Surveyor, never past them.
+- **Off the way by the data.** `domain/validate.lua` refuses a mission whose mantis has a spot, or whose butterfly turns a corner, inside the refuge's rings or within 10 m of a mark. `tests/harmless_spec.lua` holds the places of the five missions to the clues, the bags and the ways between the marks as well.
+- **A leap is a leap.** A mantis struck a step after it had set out from a spot leapt back to that same spot, 0.7 m, and stayed within reach of the blade. It now takes a spot at least 4 m off: one farther from the Surveyor than it stands, or else one still 9 m from them. It hops to a nearer one only where there is neither (under one leap in fifty). BE08 strikes it a step after it has set out.
+- **Not there before it has set out.** A walk that gets no farther counts as arrived, so that nothing pushes at a rock for ever. But the engine lets nobody walk until it has the ground's paths, up to a minute after a mission loads, and the butterfly ticked off corner after corner where it stood, then cut across its round. Such a stop counts only once it has moved since the game put it there.
+- **Torn, not scattered.** What is left of the butterfly's wings hangs from their roots or their leading edges; scraps held by nothing are gone (`loose` in `sculptkit.wing`).
+- **The lament gives way.** The voice is stopped on the frame of the blow, and the last sound plays on the body for its 5.6 s. Both are made in `tools/gen_audio.py` out of one voice and air, without samples.
+- **The last sound's second making.** The first settled into four tones like an organ's, and the owner sent it back. Of three new ones the owner took the one whose wings open, but heard a fly in it. Its eleven strokes in two seconds made the sound flutter 15 to 40 times a second, twice as strongly as the fly's own buzz does, and a breath close to the voice's note rubbed against it. Five slow swells of broad, soft air took their place. `LAST_STROKES` in `tools/gen_audio.py` times them, and the butterfly's fall in `tools/gen_harmless.py` beats its wings on the same times.
+- **Voices in the probe.** The creature probes on Easy now play their voices to OpenAL's null device, as Medium's do since C7.3, or a lament could not be told from a silence.
+
+| Check | How |
+| --- | --- |
+| BE08 | `--flats B41` on Easy: M41 comes no nearer than 9 m, dances there and whets. A shot at it and a strike beside it find it leaping 11 m in 0.8 s. No health lost on either side, off the marks throughout, and nothing said. `tests/harmless_spec.lua` tries every spot of both mantises against Surveyors all round them. |
+| BE09 | `--quarry B31` on Easy: Y31 laments three times while it is watched, keeps to its round and turns to nobody, falls to one blow with the last sound and no lament after it. No line on the HUD, no event and no offer follow. |
+
+Captures: `specs/evidence/c7/mantis-butterfly.jpg`, in the studio and in the two missions.
 
 ## Candidate interfaces and required proofs
 

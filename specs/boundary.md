@@ -110,6 +110,8 @@ The two values are golden cases for the definition. The White Dovers' closing me
 | Hard | 11: those of Medium, a second pack of two ants (A82) by the south-west road, a third termite (U83) in the north-west field | ant 4.8 m/s, winged 4.5 m/s, fly 1.4 m/s, termite 3.4 m/s, cockroach 2.0 m/s | ant 20, winged 34, termite 40, cockroach 75, the fly's smell 5 a second | none |
 | Survival | as Hard | as Hard | as Hard | 4 of eight sites, out of sight ([Q09](open-questions.md)) |
 
+On every level, Easy included, a [butterfly](bestiary.md#the-butterfly) (Y81) limps round a small loop in the field between the clearing and J05. It harms no one.
+
 The levels' other values are the quarry's. W81 walks the crossroads' side of the wall, passing 25 m from J03. A81 walks the old line, round B82. The creatures follow [the quarry's rules](quarry.md#crooked-winged-mutants).
 
 ## Clues

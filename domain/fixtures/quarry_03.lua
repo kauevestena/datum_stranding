@@ -213,6 +213,11 @@ return {
     }},
   ["layout"] = {
     ["brushPatches"] = {},
+    ["harmless"] = {{
+        ["id"] = "Y31",
+        ["nodesEN"] = {{98, 42}, {118, 40}, {120, 52}, {104, 52}},
+        ["species"] = "butterfly",
+      }},
     ["mapBoundsEN"] = {{-90, -90}, {210, 190}},
     ["pathM"] = {{10, -70, 0}, {6, -40, 0}, {0, -12, 0}},
     ["patrols"] = {{

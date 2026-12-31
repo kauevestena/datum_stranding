@@ -49,6 +49,8 @@ Content validation (`domain/validate.lua`) requires unique candidate ids that ar
 | Hard | 9: those of Medium, and a second pack of three ants (F2) east of Q01 | ant 4.8 m/s, winged 4.5 m/s, the cricket in leaps of 8 m | ant 20, winged and cricket 34 | none |
 | Survival | as Hard | as Hard | as Hard | 4, out of sight ([Q09](open-questions.md)) |
 
+On every level, Easy included, a [butterfly](bestiary.md#the-butterfly) (Y31) limps round a small loop on the pit floor west of Q01. It harms no one.
+
 The levels' other values are Relay Valley's. Each patrol names its species (`layout.patrols[].species`, else `encounter.creatureCommon.species`, else the mutant ant; `P.species`).
 
 ### Crooked-winged mutants

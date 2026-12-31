@@ -447,10 +447,10 @@ local function bagView(name, p)
   add(1.0, nil, function() camera.setMode(camera.MODE.ThirdPerson) end)
 end
 -- C7.1c: a camera of its own set down by an object, dM metres off on its left
--- and ahead of it, hM up, looking at it.
-local function watchFrom(o, dM, hM)
+-- and ahead of it (or `off` degrees round from its front), hM up, looking at it.
+local function watchFrom(o, dM, hM, off)
   local U = ENU.UNITS_PER_METRE
-  local yaw = o.rotation:getYaw() - math.rad(60)
+  local yaw = o.rotation:getYaw() - math.rad(off or 60)
   camera.setMode(camera.MODE.Static)
   camera.setStaticPosition(o.position + util.vector3(math.sin(yaw) * dM * U, math.cos(yaw) * dM * U, hM * U))
   camera.setYaw(yaw + math.pi)
@@ -590,12 +590,18 @@ local function suspicionSteps()
       'answered=' .. tostring(events.SUSPICION_ANSWERED ~= nil))
   end)
 end
+local harmlessSteps, harmlessAgain      -- C7.5, below
+local harmlessLine                      -- a line the HUD showed while one of them was looked at
 local function surveySteps(begun)
   if not begun then
     startSteps()
     baseSteps()
   end
-  if HAS_BAGS and not HARD then supplySteps() end
+  if not HARD then harmlessSteps() end
+  if HAS_BAGS and not HARD then
+    supplySteps()
+    harmlessAgain()
+  end
   local want = case(BASE)
   for _, row in ipairs(want.points) do
     local id = row.pointId
@@ -740,13 +746,22 @@ local function lureSteps(id, dodge)
     return true
   end
   -- Beyond the cells the engine moves creatures in it would never gather:
-  -- it is waited for out of its sight, but within them.
-  add(90.0, function()
-    if not gathered() then
-      local X = V.enuOf(objects[id], quarry)
-      go(retreatFrom(X), X)
-    end
-  end, nil, gathered)
+  -- it is waited for out of its sight, but within them, and for as long as
+  -- the walk to the farthest hiding place takes (the cockroach's: 209 s).
+  local from
+  local function near()
+    from = objects[id].position
+    local X = V.enuOf(objects[id], quarry)
+    go(retreatFrom(X), X)
+  end
+  local waited
+  add(240.0, function() waited = nil if not gathered() then waited = t near() end end, function()
+    if waited then log('gathered id=%s after=%.0f s mode=%s', id, t - waited, tostring(modes[id])) end
+  end, function()
+    if gathered() then return true end
+    if waited and (objects[id].position - from):length() > 50 * ENU.UNITS_PER_METRE then near() end
+    return false
+  end)
   add(20.0, function()
     if dodge then dodgeFor, dodged, healthAtDodge, windupSeen = id, nil, health(), nil end
     if not spent(id) then core.sendGlobalEvent('DatumM1Lure', { id = id }) end
@@ -909,6 +924,177 @@ local function strikeAt(id)
   objects[id]:sendEvent('Hit', { attacker = self.object, successful = true, strength = 1,
     weapon = types.Actor.inventory(self):find('ds_facao'), sourceType = interfaces.Combat.ATTACK_SOURCE_TYPES.Melee,
     type = interfaces.Combat.ATTACK_TYPES.Chop, damage = {} })
+end
+
+-- C7.5, BE08 and BE09: the harmless ones, on Easy from the first mark. Found
+-- among the actors here by their record; `quiet` is a list of what the mission
+-- and the HUD have said, which nothing about them may add to.
+local HARMLESS = quarry.layout.harmless and (not CANDIDATES or BASE == quarry.baseCandidates[1].id) and quarry.layout.harmless or {}
+local RECORD_OF = { mantis = 'ds_mantis', butterfly = 'ds_butterfly' }
+local function theOne(one)
+  for _, a in ipairs(nearby.actors) do
+    if a:isValid() and a.recordId == RECORD_OF[one.species] and not types.Actor.isDead(a) then return a end
+  end
+end
+local function said()
+  local n = 0
+  for _ in pairs(events) do n = n + 1 end
+  return n .. ' events, ' .. #interfaces.DatumJournal.view().offered .. ' offered'
+end
+local function nearest(P, places)
+  local best = math.huge
+  for _, q in ipairs(places) do best = math.min(best, math.sqrt((P[1] - q[1]) ^ 2 + (P[2] - q[2]) ^ 2)) end
+  return best
+end
+local function playingOn(o, sound) return o ~= nil and o:isValid() and core.sound.isSoundPlaying(sound, o) end
+-- A shot of the Surveyor's towards it, as the field tells the world, and the
+-- bullet as the engine tells its script.
+local function shootAt(id)
+  core.sendGlobalEvent('DatumNoise', { kind = 'shot', at = V.enuOf(self, quarry) })
+  objects[id]:sendEvent('Hit', { attacker = self.object, successful = true, strength = 1, ammo = 'ds_pistol_round',
+    weapon = types.Actor.inventory(self):find('ds_pistol'), sourceType = interfaces.Combat.ATTACK_SOURCE_TYPES.Ranged,
+    type = interfaces.Combat.ATTACK_TYPES.Chop, damage = {} })
+end
+-- By one of its places, dM from it towards the refuge, looking at it.
+local function byPlace(p, dM)
+  local d = math.sqrt(p[1] ^ 2 + p[2] ^ 2)
+  go({ p[1] - p[1] / d * dM, p[2] - p[2] / d * dM, 0 }, p)
+end
+
+local function butterflySteps(one)
+  local id, before, was = one.id, nil, nil
+  local laments, crying, off, fastest, at0, tAt = 0, false, 0, 0, nil, nil
+  add(1.5, function() byPlace(one.nodesEN[2], 5) end, function()
+    before, was, harmlessLine = health(), said(), nil
+    objects[id] = theOne(one)
+    check('there-' .. id, objects[id] ~= nil)
+  end)
+  -- Someone beside it, and a shot: it goes its round all the same.
+  add(24.0, function() laments, at0 = 0, nil end, function()
+    check('laments-' .. id, laments >= 2, 'laments=' .. laments)
+    check('heeds-nobody-' .. id, off < 2.0 and fastest > 0.25 and fastest < 0.9,
+      ('off its round=%.2f m, fastest=%.2f m/s'):format(off, fastest))
+    core.sendGlobalEvent('DatumNoise', { kind = 'shot', at = V.enuOf(self, quarry) })
+  end, function()
+    local o = objects[id]
+    if not (o and o:isValid()) then return false end
+    local now = playingOn(o, 'ds_butterfly_lament')
+    if now and not crying then laments = laments + 1 end
+    crying = now
+    local P = V.enuOf(o, quarry)
+    if at0 and t - tAt > 1.0 then
+      fastest = math.max(fastest, math.sqrt((P[1] - at0[1]) ^ 2 + (P[2] - at0[2]) ^ 2) / (t - tAt))
+      at0 = nil
+    end
+    if not at0 then at0, tAt = P, t end
+    local best = math.huge
+    for k, a in ipairs(one.nodesEN) do
+      local b = one.nodesEN[k % #one.nodesEN + 1]
+      local dx, dy = b[1] - a[1], b[2] - a[2]
+      local u = math.max(0, math.min(1, ((P[1] - a[1]) * dx + (P[2] - a[2]) * dy) / (dx * dx + dy * dy)))
+      best = math.min(best, math.sqrt((P[1] - a[1] - u * dx) ^ 2 + (P[2] - a[2] - u * dy) ^ 2))
+    end
+    off = math.max(off, best)
+    return false
+  end)
+  pictureSteps(id, 'butterfly')
+  add(0.4, function() strikeAt(id) end, function()
+    check('one-blow-' .. id, dead(id) and playingOn(objects[id], 'ds_butterfly_last') and not playingOn(objects[id], 'ds_butterfly_lament'),
+      ('dead=%s last=%s lament=%s'):format(tostring(dead(id)), tostring(playingOn(objects[id], 'ds_butterfly_last')),
+        tostring(playingOn(objects[id], 'ds_butterfly_lament'))))
+  end)
+  add(1.2, nil, function() shot('butterfly-falls') end)
+  add(9.0, nil, function()
+    check('silence-' .. id, not playingOn(objects[id], 'ds_butterfly_last') and not playingOn(objects[id], 'ds_butterfly_lament'))
+    check('unsaid-' .. id, harmlessLine == nil and said() == was and health() == before,
+      ('line=%s said=%s was=%s'):format(tostring(harmlessLine), said(), was))
+  end)
+  pictureSteps(id, 'butterfly-lies')
+end
+
+local function mantisSteps(one)
+  local id, before, was = one.id, nil, nil
+  local U = ENU.UNITS_PER_METRE
+  local function where() return V.enuOf(objects[id], quarry) end
+  local function from() return nearest(where(), { V.enuOf(self, quarry) }) end
+  local function mid()
+    local e, n = 0, 0
+    for _, p in ipairs(one.spotsEN) do e, n = e + p[1] / #one.spotsEN, n + p[2] / #one.spotsEN end
+    return { e, n, 0 }
+  end
+  local marks = {}
+  for _, p in ipairs(quarry.points) do marks[#marks + 1] = p.markM end
+  for _, c in ipairs(quarry.baseCandidates or { quarry.base }) do marks[#marks + 1] = c.markM end
+  -- It comes from spot to spot, and dances.
+  add(1.5, function()
+    before, was, harmlessLine = health(), said(), nil
+    byPlace(mid(), 24)
+  end, function()
+    objects[id] = theOne(one)
+    check('there-' .. id, objects[id] ~= nil)
+  end)
+  local best, still, aloft = math.huge, nil, false
+  add(40.0, nil, function()
+    check('dances-' .. id, playingOn(objects[id], 'ds_mantis_whet') and best >= 7.5 and best < 18 and nearest(where(), one.spotsEN) < 1.6,
+      ('nearest=%.1f m, off its spot=%.1f m, whets=%s'):format(best, nearest(where(), one.spotsEN), tostring(playingOn(objects[id], 'ds_mantis_whet'))))
+  end, function()
+    local o = objects[id]
+    if not (o and o:isValid()) then return true end
+    local d = from()
+    if d < best - 0.2 then best, still = d, t end
+    return still ~= nil and t - still > 6.0
+  end)
+  pictureSteps(id, 'mantis')
+  -- Its dance from where the Surveyor stands, a moment of it every 1.2 s.
+  for k = 1, 3 do
+    add(1.2, function() local o = objects[id] if o and o:isValid() then watchFrom(o, 4.2, 1.6, 0) end end, function() shot('mantis-dance-' .. k) end)
+  end
+  add(0.5, nil, function() camera.setMode(camera.MODE.ThirdPerson) end)
+  -- A bullet, and then the facão, find it elsewhere: the facão just as it has
+  -- set out again, a step from the spot it left.
+  for k, way in ipairs({ { 'shot', shootAt }, { 'strike', strikeAt } }) do
+    local P, moved, air
+    add(1.0, function() go(V.enuOf(self, quarry), where()) end)
+    if k == 2 then add(6.0, nil, nil, function() return nearest(where(), one.spotsEN) > 1.05 end) end
+    add(2.6, function() P = where() way[2](id) end, function()
+      check(way[1] .. '-elsewhere-' .. id, moved and moved > 3 and air and air < 1.4 and not dead(id)
+        and types.Actor.stats.dynamic.health(objects[id]).current == types.Actor.stats.dynamic.health(objects[id]).base,
+        ('moved=%.1f m in %.2f s, off a spot=%.1f m'):format(moved or -1, air or -1, nearest(where(), one.spotsEN)))
+    end, function()
+      local d = nearest(where(), { P })
+      if d > (moved or 0) + 0.3 then moved, air = d, t - stepStart end
+      if k == 1 and not aloft and d > 2 then aloft = true shot('mantis-leap') end
+      return false
+    end)
+  end
+  -- Whoever walks up to it.
+  local P, moved
+  add(4.0, function()
+    P = where()
+    local a, b = objects[id].position, self.position
+    local dx, dy = a.x - b.x, a.y - b.y
+    local l = math.sqrt(dx * dx + dy * dy)
+    go({ P[1] - dx / l * 4, P[2] - dy / l * 4, 0 }, P)
+  end, function()
+    check('not-near-' .. id, moved and moved > 3, ('moved=%.1f m, away=%.1f m'):format(moved or -1, from()))
+    check('clear-' .. id, nearest(where(), marks) > 9, ('nearest mark=%.1f m'):format(nearest(where(), marks)))
+    check('unsaid-' .. id, harmlessLine == nil and said() == was and health() == before,
+      ('line=%s said=%s was=%s health=%s'):format(tostring(harmlessLine), said(), was, tostring(health())))
+  end, function() moved = math.max(moved or 0, nearest(where(), { P })) return false end)
+end
+
+harmlessSteps = function()
+  for _, one in ipairs(HARMLESS) do
+    if one.species == 'mantis' then mantisSteps(one) else butterflySteps(one) end
+  end
+end
+-- After a knockout, each is as it was at first, an ended butterfly too.
+harmlessAgain = function()
+  for _, one in ipairs(HARMLESS) do
+    add(1.5, function() byPlace((one.nodesEN or one.spotsEN)[1], 9) end, function()
+      check('again-' .. one.id, theOne(one) ~= nil)
+    end)
+  end
 end
 
 -- BE05: a bee's sting, taken.
@@ -1500,6 +1686,7 @@ local function onFrame()
   local H = interfaces.DatumHud
   local key = H and H.view().messageKey
   if key and key:find('^story%.truth%.') then truthsShown[key] = true end
+  harmlessLine = key or harmlessLine
   if key and (key:find('^story%.outsider%.') or key:find('^story%.puzzle%.') or key:find('^story%.oldline%.')) then linesShown[key] = true end
 end
 

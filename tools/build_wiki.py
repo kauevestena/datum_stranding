@@ -104,7 +104,7 @@ def infobox_html(page):
     if box.get("kind"):
         parts.append("<h3>In a fight</h3>" + table_html(*fight_table(box["kind"])))
     elif box.get("fight"):
-        parts.append("<h3>In a fight, on Medium</h3><dl>" + "".join(f"<div><dt>{label}</dt><dd>{value}</dd></div>" for label, value in box["fight"]) + "</dl>")
+        parts.append(f"<h3>In a fight, on {'every level' if box['built'] else 'Medium'}</h3><dl>" + "".join(f"<div><dt>{label}</dt><dd>{value}</dd></div>" for label, value in box["fight"]) + "</dl>")
     return f'<aside class="infobox full" aria-label="Facts: {escape(page["title"], quote=True)}">{"".join(parts)}</aside>'
 
 

@@ -375,6 +375,7 @@ local function restoreWorld(player, e)
   })
   if I.DatumField then I.DatumField.restore(player, e.brushCleared or {}, e.ammo) end
   if I.DatumEncounter then I.DatumEncounter.resetPatrols() end
+  if I.DatumHarmless then I.DatumHarmless.reset() end
   player:sendEvent('DatumRestored', { checkpoint = e.checkpoint, lost = e.lost })
   print(('DATUM_RECOVERY restored checkpoint=%s lost=%d ammo=%d epoch=%d incapacitations=%d'):format(
     e.checkpoint, e.lost, e.ammo, state.epoch, state.incapacitations))

@@ -26,6 +26,25 @@ return {
       ["windupSeconds"] = 0.6,
     },
   },
+  ["harmless"] = {
+    ["butterfly"] = {
+      ["creatureHealth"] = 12.5,
+      ["lamentSeconds"] = 9,
+      ["limpMps"] = 0.5,
+      ["restSeconds"] = 8,
+    },
+    ["mantis"] = {
+      ["awayMps"] = 4.6,
+      ["comeMps"] = 2.5,
+      ["danceM"] = 25,
+      ["leapM"] = 14,
+      ["leapSeconds"] = 0.6,
+      ["leaveM"] = 6,
+      ["nearM"] = 9,
+      ["seesM"] = 50,
+      ["swaySeconds"] = 2.5,
+    },
+  },
   ["kinds"] = {
     ["bee"] = {
       ["hard"] = {

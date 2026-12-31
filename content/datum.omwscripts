@@ -1,5 +1,6 @@
 GLOBAL: scripts/datum/bootstrap.lua
 GLOBAL: scripts/datum/encounter.lua
+GLOBAL: scripts/datum/harmless.lua
 GLOBAL: scripts/datum/field.lua
 GLOBAL: scripts/datum/divide.lua
 GLOBAL: scripts/datum/outsider.lua
@@ -27,6 +28,7 @@ PLAYER: scripts/datum/settings.lua
 PLAYER: scripts/datum/interference.lua
 PLAYER: scripts/datum/smell.lua
 CUSTOM: scripts/datum/creature.lua
+CUSTOM: scripts/datum/bystander.lua
 CUSTOM: scripts/datum/kaue.lua
 CUSTOM: scripts/datum/person.lua
 CUSTOM: scripts/datum/runner.lua

@@ -86,6 +86,7 @@ import gen_creature  # noqa: E402
 import gen_winged  # noqa: E402
 import gen_upright  # noqa: E402
 import gen_cricket  # noqa: E402
+import gen_harmless  # noqa: E402
 import gen_flora  # noqa: E402
 import gen_audio  # noqa: E402
 import gen_hud  # noqa: E402
@@ -522,6 +523,7 @@ def build_addon(fx, home, quarry, flats, watchpost, orchard, station, boundary, 
     # C7.3: the ladybug, the bee, the fly and the cricket (specs/bestiary.md).
     records += gen_upright.records(fx, UNITS_PER_METRE, esm3)
     records += gen_cricket.records(fx, UNITS_PER_METRE, esm3)
+    records += gen_harmless.records(UNITS_PER_METRE, esm3)  # C7.5: the mantis and the butterfly
     # C5.8a: Kauê, with his shield and without it, and its broken halves
     # (tools/gen_kaue_figure.py, from mission 10's definition).
     records += gen_kaue_figure.records(divide.fx, UNITS_PER_METRE, esm3)
@@ -813,7 +815,7 @@ def outputs(fx):
         files[os.path.join(content, rel)] = data
     for rel, data in gen_winged.meshes(UNITS_PER_METRE, quarry.fx).items():
         files[os.path.join(content, rel)] = data
-    for rel, data in {**gen_upright.meshes(UNITS_PER_METRE, fx), **gen_cricket.meshes(UNITS_PER_METRE, fx)}.items():
+    for rel, data in {**gen_upright.meshes(UNITS_PER_METRE, fx), **gen_cricket.meshes(UNITS_PER_METRE, fx), **gen_harmless.meshes(UNITS_PER_METRE)}.items():
         files[os.path.join(content, rel)] = data
     for rel, data in gen_kit.meshes(UNITS_PER_METRE, fx).items():
         files[os.path.join(content, rel)] = data
@@ -855,8 +857,9 @@ def outputs(fx):
         raise SystemExit(f"gen_valley: creature contract: {'; '.join(gen_creature.verify(fx))}")
     if gen_winged.verify(quarry.fx):
         raise SystemExit(f"gen_valley: winged mutant contract: {'; '.join(gen_winged.verify(quarry.fx))}")
-    if gen_upright.verify(fx) or gen_cricket.verify(fx):
-        raise SystemExit(f"gen_valley: risen insects: {'; '.join(gen_upright.verify(fx) + gen_cricket.verify(fx))}")
+    wrong = gen_upright.verify(fx) + gen_cricket.verify(fx) + gen_harmless.verify()
+    if wrong:
+        raise SystemExit(f"gen_valley: risen insects: {'; '.join(wrong)}")
     if gen_kaue_figure.verify(divide.fx):
         raise SystemExit(f"gen_valley: Kauê's figure contract: {'; '.join(gen_kaue_figure.verify(divide.fx))}")
     if gen_people.verify():
