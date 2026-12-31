@@ -122,6 +122,14 @@
 #                     its survey, the contradictions past the wall seen at
 #                     the fence's corners, and the report (BD03 to BD06,
 #                     BD08); on --level medium W81's rattle and A81 (BD07)
+#   --sawmill BASE    run the open job's probe instead (C7.7): a new game, then
+#                     the side mission at the old sawmill from BASE (B111, its
+#                     one mark), on Medium unless --level says otherwise: the
+#                     Rhinoceros Bug asleep, the uncle's things and what his
+#                     mark's reading wakes, its walk there and its round, no
+#                     harm done to it, a dodge, its one blow and the restore,
+#                     each kind of hiding place, the four marks measured with
+#                     it about, the report (OJ02 to OJ08). About 10 minutes
 #   --campaign        run the campaign probe instead (C1.5): a new game as the
 #                     game starts it, in mission 1, run to its report; the
 #                     hatch down to the basement, its lore and commission,
@@ -170,7 +178,7 @@ else
   engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd)
 fi
 shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; kaue=""; studio=""; mission1=0; m1level=""; campaign=0; cend=0; quarry=""; qmission=quarry-03; watchpost=0; breach=0; divide=0; sound=0
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; kaue=""; studio=""; mission1=0; m1level=""; campaign=0; cend=0; quarry=""; qmission=quarry-03; watchpost=0; breach=0; divide=0; sawmill=0; sound=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -197,6 +205,7 @@ while [ $# -gt 0 ]; do
     --watchpost) watchpost=1; wbase=$2; shift 2 ;;
     --breach) breach=1; bbase=$2; shift 2 ;;
     --divide) divide=1; dbase=$2; shift 2 ;;
+    --sawmill) sawmill=1; sbase=$2; shift 2 ;;
     --face) face=$(cd "$2" && pwd); shift 2 ;;
     --studio) studio=$(cd "$2" && pwd); shift 2 ;;
     --kaue) kaue=$(cd "$2" && pwd); shift 2 ;;
@@ -314,7 +323,7 @@ if [ "$perf" = 1 ]; then
 fi
 # C3.4b: the watchpost on Medium is the quarry probe's, for mission 5.
 if [ "$watchpost" = 1 ] && [ "${m1level:-easy}" != easy ]; then quarry=$wbase; qmission=watchpost-05; watchpost=0; fi
-[ -z "$m1level" ] || [ "$mission1" = 1 ] || [ -n "$quarry" ] || [ "$watchpost" = 1 ] || [ "$breach" = 1 ] || [ "$divide" = 1 ] || { echo "--level needs --mission1, --quarry, --flats, --watchpost, --orchard, --station, --boundary, --breach or --divide"; exit 2; }
+[ -z "$m1level" ] || [ "$mission1" = 1 ] || [ -n "$quarry" ] || [ "$watchpost" = 1 ] || [ "$breach" = 1 ] || [ "$divide" = 1 ] || [ "$sawmill" = 1 ] || { echo "--level needs --mission1, --quarry, --flats, --watchpost, --orchard, --station, --boundary, --breach, --divide or --sawmill"; exit 2; }
 if [ -n "$quarry" ]; then
   case "$qmission:$quarry:${m1level:-easy}" in quarry-03:B3[12]:*|flats-04:B4[123]:*|watchpost-05:B51:*|orchard-06:B6[12]:*|station-07:B7[12]:*|boundary-08:B8[12]:*) ;; *) usage ;; esac
   case "${m1level:-easy}" in easy|medium|hard|survival) ;; *) usage ;; esac
@@ -325,6 +334,14 @@ fi
 if [ "$watchpost" = 1 ]; then
   [ "$wbase" = B51 ] && [ "${m1level:-easy}" = easy ] || usage
   sed -i 's/^content=probe.omwscripts$/content=watchpost.omwscripts/' "$out/config/openmw/openmw.cfg"
+fi
+# C7.7: the open job, its creature there on every level.
+if [ "$sawmill" = 1 ]; then
+  [ "$sbase" = B111 ] || usage
+  case "${m1level:-medium}" in easy|medium|hard|survival) ;; *) usage ;; esac
+  sed -i 's/^content=probe.omwscripts$/content=sawmill.omwscripts/' "$out/config/openmw/openmw.cfg"
+  mkdir -p "$out/stage/scripts"
+  echo "return '${m1level:-medium}'" > "$out/stage/scripts/mission1_level.lua"
 fi
 # C6.1: the breach and the divide on a level, Medium unless told.
 fieldlevel() {
@@ -425,6 +442,9 @@ if [ "$sound" = 1 ]; then
   printf '[wave]\nfile = %s\n' "$out/sound.wav" > "$ALSOFT_CONF"
 elif [ -n "$quarry" ] && [ "${m1level:-easy}" != hard ] && [ "${m1level:-easy}" != survival ]; then
   export nosound= ALSOFT_DRIVERS=null
+elif [ "$sawmill" = 1 ]; then
+  # The Rhinoceros Bug is heard before it is seen: its sounds are checked on every level.
+  export nosound= ALSOFT_DRIVERS=null
 fi
 run_engine() {
   XDG_CONFIG_HOME="$out/config" XDG_DATA_HOME="$out/data" LIBGL_ALWAYS_SOFTWARE=1 \
@@ -520,6 +540,7 @@ if [ -n "$package" ]; then
   [ "$watchpost" = 1 ] && probe_scripts=watchpost.omwscripts
   [ "$breach" = 1 ] && probe_scripts=breach.omwscripts
   [ "$divide" = 1 ] && probe_scripts=divide.omwscripts
+  [ "$sawmill" = 1 ] && probe_scripts=sawmill.omwscripts
   loaded=$(sed -n 's/.*Loading content file \(.*\)$/\1/p' "$log" | tr '\n' ' ')
   want="builtin.omwscripts template.omwgame datum.omwaddon datum.omwscripts $probe_scripts "
   echo "content:         $loaded"
@@ -694,6 +715,13 @@ if [ "$divide" = 1 ]; then
   exit 0
 fi
 
+if [ "$sawmill" = 1 ]; then
+  # C7.7: the open job (OJ02 to OJ08).
+  grep "DATUM_OJ \|DATUM_LASTJOB \|DATUM_ENC wake" "$log" || true
+  grep -q "DATUM_OJ done ok=true level=${m1level:-medium} " "$log" || { echo "MISSION PROBE FAILED: sawmill-11"; exit 1; }
+  exit 0
+fi
+
 if [ "$watchpost" = 1 ]; then
   # C3.4: mission 5 on Easy, its fence and its story (WP01 to WP05).
   grep "DATUM_WP \|DATUM_VIDEO \|DATUM_STORY " "$log" || true
@@ -764,6 +792,7 @@ grep -q 'DATUM_TERRAIN_STATION ok=true' "$log" || { echo "STATION TERRAIN CHECK 
 grep -q 'DATUM_TERRAIN_BOUNDARY ok=true' "$log" || { echo "BOUNDARY TERRAIN CHECK FAILED"; status=1; }
 grep -q 'DATUM_TERRAIN_BREACH ok=true' "$log" || { echo "LOWER QUARTER TERRAIN CHECK FAILED"; status=1; }
 grep -q 'DATUM_TERRAIN_DIVIDE ok=true' "$log" || { echo "DIVIDE TERRAIN CHECK FAILED"; status=1; }
+grep -q 'DATUM_TERRAIN_SAWMILL ok=true' "$log" || { echo "SAWMILL TERRAIN CHECK FAILED"; status=1; }
 grep -q 'DATUM_SPAWN ok=true' "$log" || { echo "NEW GAME DID NOT START AT THE ENTRY SPAWN"; status=1; }
 grep -q 'DATUM_PROBE .*weather=foggy hour=17\.5' "$log" || { echo "NOT A FOGGY LATE AFTERNOON"; status=1; }
 grep -q 'DATUM_PROBE .*thirdPerson=true shoulder=true ' "$log" || { echo "THE GAME DID NOT START IN THIRD PERSON OVER THE SHOULDER"; status=1; }

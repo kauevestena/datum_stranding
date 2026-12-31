@@ -10,6 +10,7 @@ local U = require("domain.util")
 local St = require("domain.story")
 local Tr = require("domain.truths")
 local Ou = require("domain.outsider")
+local Lj = require("domain.lastjob")
 local At = require("domain.attack")
 local Du = require("domain.duel")
 local Sp = require("domain.spoof")
@@ -68,7 +69,8 @@ function M.heals(state, def, X)
 end
 
 -- Checkpoint snapshot: equipment, health, brush, ammunition, base and ledger
--- together, the bags emptied (domain/supply.lua) and an attack's people
+-- together, the bags emptied (domain/supply.lua), whether the uncle's things
+-- are in the pack (domain/lastjob.lua) and an attack's people
 -- (domain/attack.lua). Clues and the difficulty are deliberately outside it.
 local function snapshot(state, def, spawn)
   return {
@@ -79,6 +81,7 @@ local function snapshot(state, def, spawn)
     ammo = state.player.ammo,
     brushCleared = U.deepcopy(state.player.brushCleared),
     supplies = Sy.snapshot(state.supplies),
+    lastjob = Lj.snapshot(state.lastjob),
     spawnM = U.deepcopy(spawn),
     attack = At.snapshot(state.attack),
     duel = Du.snapshot(state.duel),
@@ -87,7 +90,8 @@ end
 
 -- opts.difficulty: initial level (default from the fixture).
 -- opts.extraBases: additional bases {id, markM, registeredM, rangeM, active}
--- for multi-base missions (F12).
+-- for multi-base missions (F12). opts.extraRounds: bullets in the pack on top
+-- of the mission's own (the uncle's pouch, domain/campaign.lua).
 function M.new(def, opts)
   opts = opts or {}
   local level = opts.difficulty or def.encounter.defaultDifficulty
@@ -112,7 +116,7 @@ function M.new(def, opts)
     traps = { lit = {}, spotted = {}, shownId = nil, shownS = nil },
     disarm = nil,
     trapStats = { triggered = 0, disarmedByHand = 0, disarmedByShot = 0 },
-    player = { health = def.encounter.player.health, ammo = def.encounter.pistol.rounds, brushCleared = {} },
+    player = { health = def.encounter.player.health, ammo = def.encounter.pistol.rounds + (opts.extraRounds or 0), brushCleared = {} },
     history = { patchRejection = false, outOfRange = false },
     progression = false,
     report = nil,
@@ -136,6 +140,8 @@ function M.new(def, opts)
     spoof = Sp.new(def),
     -- The bags with bullets off the way (domain/supply.lua); nil without them.
     supplies = Sy.new(def),
+    -- The uncle's last job (domain/lastjob.lua); nil without one.
+    lastjob = Lj.new(def),
   }
   if def.base.permanent then
     state.base.state = "ACTIVE"
@@ -169,7 +175,7 @@ local function notePatchRejection(state, def, X, pointId)
   end
 end
 
-local function commitObservation(state, def, events)
+local function commitObservation(state, def, X, events)
   local dw = state.dwell
   local p = S.findPoint(def, dw.pointId)
   local base = findBase(state, def, dw.baseId)
@@ -187,6 +193,9 @@ local function commitObservation(state, def, events)
   state.dwell = nil
   event(events, { type = "OBSERVATION_ACCEPTED", pointId = p.id })
   Su.update(def, state.suspicion, state.truths, state.observations, events)
+  if state.lastjob then
+    state.player.ammo = Lj.accepted(def, state.lastjob, p.id, state.observationCount, X, state.player.ammo, events)
+  end
   if state.observationCount == #pointsOf(state, def) then
     state.phase = "RETURN"
     event(events, { type = "RETURN_PROMPT", baseId = def.base.id })
@@ -325,6 +334,7 @@ function M.restoreCheckpoint(state, def, events)
   state.player.health = def.encounter.player.health
   state.player.ammo = cp.ammo
   state.supplies = Sy.restore(def, cp.supplies)
+  Lj.restore(state.lastjob, cp.lastjob)
   state.player.brushCleared = U.deepcopy(cp.brushCleared)
   state.epoch = state.epoch + 1
   state.retries = state.retries + 1
@@ -395,6 +405,7 @@ function M.update(state, def, input)
       if state.suspicion.raised and not had and state.phase == "RETURN" then state.phase = "SURVEY" end
     end
     if state.outsider then Ou.update(def, state.outsider, X, events) end
+    if state.lastjob then Lj.update(def, state.lastjob, X, events) end
     if state.attack then
       local a = input.attack or {}
       At.update(def, state.attack, state.difficulty, dt, X,
@@ -486,7 +497,7 @@ function M.update(state, def, input)
         dw.lastD = sample.d
         dw.elapsed = dw.elapsed + dt
         if T.isComplete(dw.elapsed, Sky.dwellSeconds(def, p.coverClass), def.timing.completionEpsilonSeconds) then
-          commitObservation(state, def, events)
+          commitObservation(state, def, X, events)
           if state.attack then At.afterObservation(def, state.attack, state.observations, events) end
           if state.duel and Du.afterObservation(def, state.duel, state.observations, events) then
             Sp.start(def, state.spoof, events)
@@ -698,6 +709,7 @@ local function buildReport(state, def)
     suspicion = Su.summary(def, state.suspicion, state.observations),
     attack = At.summary(def, state.attack),
     spoof = Sp.summary(def, state.spoof),
+    lastjob = Lj.summary(def, state.lastjob),
   }
 end
 

@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "missionId": "sawmill-11",
+  "frameId": "sawmill-enu",
+  "spawnM": [-20, -55, 0],
+  "checkpointSpawnM": [-4, 3, 0],
+  "clearing": {
+    "centerM": [0, 0, 0],
+    "radiusM": 18,
+    "sunLevel": "7",
+    "penumbraRadiusM": 22,
+    "penumbraSunLevel": "6"
+  },
+  "sunLevels": ["0", "1", "2", "3", "4", "5", "6", "6K", "7"],
+  "defaultSunLevel": "5",
+  "base": {
+    "id": "B111",
+    "markM": [0, 0, 0],
+    "registeredM": [6400, 3300, 45],
+    "permanent": false,
+    "installRadiusM": 1,
+    "setupRadiusM": 3,
+    "setupSeconds": 30,
+    "submitRadiusM": 3,
+    "rangeM": 250
+  },
+  "sky": {"satellites": 12},
+  "rover": {
+    "targetRadiusM": 3,
+    "occupyRadiusM": 0.75,
+    "dwellSeconds": 2,
+    "antennaHeightM": 1.8
+  },
+  "timing": {
+    "maxStepSeconds": 0.25,
+    "completionEpsilonSeconds": 1e-09
+  },
+  "quality": {
+    "horizontalMm": {"intercept": 0.4, "perMetre": 0.0024, "perCoverClass": 0.48},
+    "verticalMm": {"intercept": 0.72, "perMetre": 0.004, "perCoverClass": 0.8},
+    "goodMaxMm": [1, 1.8],
+    "usableMaxMm": [1.6, 2.8]
+  },
+  "points": [
+    {"id": "V01", "kind": "boundary", "markM": [-48, 44, 0.8], "coverClass": 0},
+    {"id": "V02", "kind": "boundary", "markM": [-62, 126, 2.9], "coverClass": 0},
+    {"id": "V03", "kind": "boundary", "markM": [84, 124, 2.9], "coverClass": 1},
+    {"id": "V04", "kind": "boundary", "markM": [88, 42, 0.7], "coverClass": 0}
+  ],
+  "coverRegions": [
+    {"id": "LAST_ROWS", "coverClass": 1, "polygonEN": [[76, 114], [112, 114], [112, 146], [76, 146]]}
+  ],
+  "beyondRangeM": [252, 0, 0],
+  "boundaryLine": {
+    "pointIds": ["V01", "V02", "V03", "V04"],
+    "expectedLengthM": 311.297738
+  },
+  "clues": [
+    {"id": "K111", "kind": "mystery", "positionM": [-8, 71, 2.0]},
+    {"id": "K112", "kind": "world", "positionM": [23, 79.6, 2.3]}
+  ],
+  "lastjob": {
+    "kind": "sawmill",
+    "pointId": "V01",
+    "pouchM": [-47.4, 43.4, 0.8],
+    "seenRadiusM": 8,
+    "rounds": 2,
+    "edgeRounds": 2,
+    "loreId": "LINE_CLOSED"
+  },
+  "layout": {
+    "pathM": [[-20, -55, 0], [-14, -30, 0], [-4, -8, 0], [0, 0, 0]],
+    "mapBoundsEN": [[-95, -75], [120, 155]],
+    "haulM": [[-38, 62, 1.6], [62, 62, 1.6], [62, 108, 3.0], [-38, 108, 3.0]],
+    "gateM": [[0, 6, 0], [2, 34, 0.4], [6, 62, 1.6]],
+    "millM": {"centerM": [23, 87, 2.6], "sizeM": [30, 12, 5]},
+    "lairM": {"centerM": [-8, 84, 2.5], "radiusM": 10, "heightM": 6},
+    "standingEN": [[78, 116], [110, 116], [110, 144], [78, 144]],
+    "trunks": [
+      {"positionM": [-20, 55, 1.2], "yawDeg": 80},
+      {"positionM": [34, 55, 1.2], "yawDeg": 96},
+      {"positionM": [70, 84, 2.5], "yawDeg": 8},
+      {"positionM": [30, 116, 3.0], "yawDeg": 84},
+      {"positionM": [-20, 115, 3.0], "yawDeg": 100},
+      {"positionM": [-46, 84, 2.5], "yawDeg": 170},
+      {"positionM": [-52, 118, 3.0], "yawDeg": 40},
+      {"positionM": [72, 52, 1.2], "yawDeg": 130}
+    ],
+    "brushPatches": [],
+    "hides": [
+      {"id": "Z111", "model": "logs", "positionM": [-60, 64, 1.7], "yawDeg": 90},
+      {"id": "Z112", "model": "shed", "positionM": [-62, 108, 3.0], "yawDeg": 90},
+      {"id": "Z113", "model": "container", "positionM": [6, 124, 3.0], "yawDeg": 0},
+      {"id": "Z114", "model": "logs", "positionM": [84, 104, 2.9], "yawDeg": 0},
+      {"id": "Z115", "model": "container", "positionM": [84, 62, 1.6], "yawDeg": 90},
+      {"id": "Z116", "model": "logs", "positionM": [18, 47, 1.0], "yawDeg": 0}
+    ],
+    "patrols": [
+      {
+        "id": "N111",
+        "minDifficulty": "easy",
+        "species": "rhinoceros-bug",
+        "asleepM": [-15, 84, 2.5],
+        "nodesM": [[-38, 62, 1.6], [12, 62, 1.6], [62, 62, 1.6], [62, 108, 3.0], [12, 108, 3.0], [-38, 108, 3.0], [-38, 88, 2.6], [-26, 84, 2.5], [-38, 80, 2.3]]
+      }
+    ],
+    "spawnNodesM": [[-80, 148, 3.0], [110, 150, 3.0], [115, 20, 0.0]],
+    "retreatNodesM": [[-26, 84, 2.5], [62, 108, 3.0], [12, 108, 3.0]],
+    "trapSites": []
+  },
+  "encounter": {
+    "defaultDifficulty": "medium",
+    "player": {
+      "health": 100,
+      "walkMps": 1.6,
+      "runMps": 5.0,
+      "jumpEnabled": false,
+      "refugeRegenPerSecond": 10
+    },
+    "dodge": {
+      "distanceM": 2.5,
+      "durationSeconds": 0.35,
+      "invulnerableSeconds": 0.25,
+      "cooldownSeconds": 1.0
+    },
+    "pistol": {"rounds": 4, "damage": 25},
+    "facao": {"damage": 12.5, "brushCutsToClear": 1},
+    "noiseRadiusM": {"walk": 5, "run": 15, "dodge": 8, "facaoCut": 12, "shot": 60, "trapTrigger": 30},
+    "creatureCommon": {
+      "species": "rhinoceros-bug",
+      "patrolMps": 2.0,
+      "fieldOfViewDeg": 110,
+      "attackReachM": 2,
+      "retreatMinFromClearingM": 25,
+      "spawnMinDistanceM": 40
+    },
+    "difficulties": {
+      "easy": {"creatures": 1, "traps": 0, "teachingPrompts": true},
+      "medium": {"creatures": 1, "traps": 0},
+      "hard": {"creatures": 1, "traps": 0},
+      "survival": {"creatures": 1, "traps": 0}
+    },
+    "trap": {
+      "triggerRadiusM": 1.0,
+      "disarmReachM": 2.0,
+      "disarmSeconds": 5,
+      "damage": 40,
+      "immobiliseSeconds": 5,
+      "seedSalt": 1009,
+      "epochMultiplier": 7919,
+      "exclusion": {"minFromClearingCenterM": 23, "minFromMarkM": 6, "minBetweenTrapsM": 3}
+    },
+    "hunch": {"warnSecondsAhead": 1.0, "minWarnDistanceM": 1.5, "rearmDistanceM": 3.0}
+  },
+  "goldenCases": [
+    {"label": "before the base is online", "offsetM": [0, 0, 0], "coverClass": 0, "active": false, "expected": "NO_BASE"},
+    {"label": "V01 from B111", "offsetM": [-48, 44, 0.8], "coverClass": 0, "active": true, "expected": "GOOD",
+      "expectedBaselineM": 65.120197, "expectedMm": [0.55628847, 0.98048079]},
+    {"label": "V02 from B111", "offsetM": [-62, 126, 2.9], "coverClass": 0, "active": true, "expected": "GOOD",
+      "expectedBaselineM": 140.457858, "expectedMm": [0.73709886, 1.28183143]},
+    {"label": "V03 from B111", "offsetM": [84, 124, 2.9], "coverClass": 1, "active": true, "expected": "USABLE",
+      "expectedBaselineM": 149.801235, "expectedMm": [1.23952296, 2.11920494]},
+    {"label": "V04 from B111", "offsetM": [88, 42, 0.7], "coverClass": 0, "active": true, "expected": "GOOD",
+      "expectedBaselineM": 97.511487, "expectedMm": [0.63402757, 1.11004595]},
+    {"label": "beyond range", "offsetM": [251, 0, 0], "coverClass": 0, "active": true, "expected": "OUT_OF_RANGE"}
+  ],
+  "reductionCases": [
+    {"label": "V01 from B111", "markM": [-48, 44, 0.8], "registeredM": [6400, 3300, 45], "antennaHeightM": 1.8, "expectedGroundM": [6352, 3344, 45.8]}
+  ]
+}

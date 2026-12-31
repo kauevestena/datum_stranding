@@ -35,14 +35,14 @@ C7.6. The side mission of the [Rhinoceros Bug](bestiary.md#the-side-mission) nee
 - **A reading goes on** crouched. The receiver is on its pole and the pole on the mark, so nothing changes for it, and a low wall by a mark is worth finding.
 - **The weapons work** as they do upright.
 
-**A hiding place** is a shelter with two ways in, each a gap half a metre wide: a concrete store whose sliding doors have rusted ajar, a plank shed with boards gone, a steel container with a leaf of each door bent out. The three share one plan, 4.8 by 2.6 m, with a gap in each end wall, and stand on the bare ground. The Surveyor goes through a gap. Nothing that hunts can, since the smallest of them is 0.6 m wide.
+**A hiding place** is a shelter with two ways in, each a gap half a metre wide: a concrete store whose sliding doors have rusted ajar, a plank shed with boards gone, a steel container with a leaf of each door bent out, and at [the old sawmill](sawmill.md) a log stack. The four share one plan, 4.8 by 2.6 m, with a gap in each end wall, and stand on the bare ground. The Surveyor goes through a gap. Nothing that hunts can, since the smallest of them is 0.6 m wide.
 
 - **What follows** comes to the gap nearer to the Surveyor and tries to reach in. Its blow reaches 2 m and never through a wall, so the middle is out of its reach. After 4 s at the gap it gives up as at the refuge's edge: it searches round about, then goes back to its round. Of a pack, every second one goes to the other gap.
 - **Unseen, unknown.** One that did not see the Surveyor go in does not know where they are. One on its round takes no notice of whoever is inside, unless they shoot at it from there or stand within its reach.
 - **The [cockroach](bestiary.md#the-cockroach) does not give up.** It stands at the gap nearer to the Surveyor, and goes round when they move over to the other. That is what the other gap is for.
 - **The [fly's](bestiary.md#the-fly) smell** comes in with the air.
 - **No refuge.** Nothing heals there, no game can be saved there, and no satellite is seen through the roof, so no reading is taken.
-- **Where.** One in each of missions 2 to 4 and two in each of 5 to 8, near a round and off the direct way, at least 10 m from every mark, clue, bag, site and snare, and from a fly's round, and outside the refuge and its rings. As with [the bullets to find](bestiary.md#the-bags), nothing points to them.
+- **Where.** One in each of missions 2 to 4, two in each of 5 to 8 and six at the old sawmill, near a round and off the direct way, at least 10 m from every mark, clue, bag, site and snare, and from a fly's round, and outside the refuge and its rings. As with [the bullets to find](bestiary.md#the-bags), nothing points to them.
 
 ## Creatures by level
 

@@ -118,6 +118,7 @@ The levels' other values are the quarry's. The termites took the place of the st
 | --- | --- | --- | --- |
 | K71 · Dragonflies in the tank | mystery | 45, 50, 1.4, below the panels | A water tank skinned with dead dragonflies, all facing the same way, smelling of the solvent the panels were washed with. |
 | K72 · Work order | world | −6, 8, 0, on the gate post | Fence the panel field before the cables are run; the station's doors were welded before the Waking and stay welded; and in another hand, who welded them? |
+| K73 · A crushed cart | mystery | −37, −38, 0, by the track up from the spawn | Something leaned on it in passing, and it was taller than a gate: [the legend](sawmill.md#the-legend) of the Rhinoceros Bug (C7.7). |
 
 They follow the [clue-writing rule](world-and-story.md#the-mystery). Here the records themselves tell the cause.
 
@@ -135,6 +136,7 @@ Built in C4.5a ([results](openmw.md#c45a-the-monitor-station-18-december-2026)).
   - The light cages and their board (`layout.cagesM`).
   - The station's pillar beside B72 (1.6 m east and 1.2 m north, so the receiver's tripod stands clear of it on the mark), and the water tank at K71.
   - The lower gate, by the work order at K72.
+  - The crushed cart at K73, the tree beside it with its bark torn off between 2 and 3.5 m up, and a strip of flattened grass 4 m wide across the track.
   - The track (`layout.trackM`) up from the gate past the field to the mast.
 - **The map.** Its backdrop is `textures/datum/map_station.png`, within `layout.mapBoundsEN`.
 
@@ -151,7 +153,7 @@ Unless a row says otherwise, run its check on Medium.
 | MS05 · Unchosen mark | Read the debrief. | It names the other mark with its grades, as a choice and not a lost mark. |
 | MS06 · The records | Measure the fence corners. | At each, a record on the crest comes into sight: its HUD line once and its journal entry. Any complete survey shows all three; a restore or a load keeps them. |
 | MS07 · Creatures | On Medium, A71's pack walks the crest, three termites the slopes, a cockroach below the cages. | All stay on the ground and out of the refuge, and all walk while the Surveyor is at the gate. U71 passes a Surveyor who stands still and comes for one who runs ([BE04](bestiary.md#acceptance)). G71 hisses on sighting and in its wind-up, follows once it has seen them, can be dodged and outrun, and stops at the refuge (BE10). |
-| MS08 · Clues | Find K71 and K72. | Each is added to the journal; the report shows clues found out of two. |
+| MS08 · Clues | Find K71, K72 and K73. | Each is added to the journal; the report shows clues found out of three. |
 | MS09 · Basement | Close the debrief. | Its last line is the Surveyor's own; home in the basement the journal has the lore entry “The station's records”. |
 | MS10 · Spoilers | Nothing more than this mission's truth is told. | No mission 7 text names the Surveyor, or tells of White Dover attacks, outsiders, soldiers or raids, in either language. |
 | MS11 · Putting it together (C6.6) | See the three records, open the journal, give a wrong order and then the right one. | The offer is not there with two records. The wrong order keeps the right cards and shows one hint; the right one shows the conclusion. The debrief and the lore entry then say it, over a restore and a load too. Both languages. |

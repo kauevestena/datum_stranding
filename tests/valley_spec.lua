@@ -213,8 +213,8 @@ describe("the basement and the new game (C1.5)", function()
       n = n + 1
       assert.is_true(V.toEngine(a.enu, st7)[3] > 0, a.id .. " above the water")
     end
-    -- tools/gen_station.py anchors() lists the same 65 (C7.4: termites in the wasps' place, the cockroach).
-    assert.are.equal(65, n)
+    -- tools/gen_station.py anchors() lists the same 66 (C7.4: termites in the wasps' place, the cockroach; C7.7: K73).
+    assert.are.equal(66, n)
     for _, id in ipairs({ "B71", "B72", "H01", "H05", "K71", "K72", "S71", "S73", "T78", "A71.1", "U72.3", "G71.4",
                           "spawnNode4", "retreat3", "pathM.3", "trackM.5" }) do
       assert.is_not_nil(seen[id], id)

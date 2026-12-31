@@ -336,7 +336,7 @@ return {
     ["id"] = "DALVA",
     ["leavesBeyondM"] = 40,
     ["loreId"] = "DALVA",
-    ["pages"] = 4,
+    ["pages"] = 5,
     ["positionM"] = {116, -69, 3.2},
     ["reachM"] = 2.5,
   },

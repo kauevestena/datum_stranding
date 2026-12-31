@@ -26,6 +26,9 @@ LAYOUT = {
     "stairs": {"at": [-4.2, 1.2, 0.0], "yawDeg": 0.0},
     "register": {"at": [1.5, -0.4, 0.0], "yawDeg": 0.0},
     "lamp": {"at": [0.5, 0.0, 2.6]},
+    # Where the uncle's tripod stands once the open job is closed
+    # (specs/sawmill.md, scripts/datum/lastjob.lua), in sight of the stairs.
+    "keepsake": {"at": [3.9, -2.4, 0.0], "yawDeg": 300.0},
     # The hatch in the home field's yard, in the mission's ENU metres.
     "hatchM": [-5.0, 0.0, 0.0],
     "hatchYawDeg": 90.0,
@@ -50,6 +53,9 @@ OBJECTS = [
     ("ds_basement_register", "ACTI", "Survey register"),
     ("ds_basement_stairs", "ACTI", "Stairs up"),
 ]
+# The keepsake's record, on the tripod that tools/gen_sawmill.py builds; the
+# engine script gives it its name in the player's language.
+KEEPSAKE_ID, KEEPSAKE_MODEL, KEEPSAKE_NAME = "ds_basement_keepsake", "ds_sw_tripod", "My uncle's tripod"
 
 
 LAYOUT_REL = "scripts/datum/basement_layout.lua"
@@ -141,6 +147,7 @@ def records(esm3, units_per_metre, refnum0):
     recs = []
     for oid, kind, name in OBJECTS:
         recs.append(esm3.acti(oid, model_path(oid), name) if kind == "ACTI" else esm3.stat(oid, model_path(oid)))
+    recs.append(esm3.acti(KEEPSAKE_ID, model_path(KEEPSAKE_MODEL), KEEPSAKE_NAME))
     recs.append(esm3.ligh(LAMP_ID, int(LAMP_RADIUS_M * u), LAMP_RGB))
 
     def ref(n, oid, at, yaw_deg=0.0):
@@ -166,6 +173,7 @@ def layout_lua():
         f"  arrival = {vec(lay['arrival']['at'])}, arrivalYawDeg = {lay['arrival']['yawDeg']!r},",
         f"  stairs = {vec(lay['stairs']['at'])},",
         f"  register = {vec(lay['register']['at'])},",
+        f"  keepsake = {vec(lay['keepsake']['at'])}, keepsakeYawDeg = {lay['keepsake']['yawDeg']!r}, keepsakeId = {KEEPSAKE_ID!r},",
         f"  hatchM = {vec(lay['hatchM'])}, hatchYawDeg = {lay['hatchYawDeg']!r},",
         f"  reachM = {lay['reachM']!r},",
         "  hatchId = 'ds_basement_hatch', registerId = 'ds_basement_register', stairsId = 'ds_basement_stairs',",

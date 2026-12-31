@@ -12,6 +12,10 @@
 -- C6.4: the same window asks what the Surveyor does with the flash drive
 -- (specs/basement.md#the-flash-drive): the event then names a choiceId, its
 -- title and hint, and each row its text; the pick goes to DatumDecide.
+--
+-- C7.7: and which commission the Surveyor takes, on a visit with an optional
+-- job (specs/sawmill.md#in-the-campaign): the pick goes to
+-- DatumPickCommission. A line struck through is closed and takes no pick.
 local async = require('openmw.async')
 local core = require('openmw.core')
 local input = require('openmw.input')
@@ -23,6 +27,7 @@ local L = core.l10n('DS')
 local W = 900
 local PAD = 20
 local ROW_H = 64
+local STROKE_PER_CHARACTER = 9.4   -- the stroke through a closed line, about as long as its text
 local WHITE = util.color.rgb(1, 1, 1)
 local MUTED = util.color.rgb(0.78, 0.80, 0.76)
 local PAPER = util.color.rgb(0.08, 0.09, 0.08)
@@ -50,12 +55,15 @@ end
 
 -- One candidate in the language of the moment.
 local function rowText(r)
-  if r.key then return L(r.key) end
+  if r.key then return L(r.key) .. (r.noteKey and (' · ' .. L(r.noteKey)) or '') end
   return L('basechoice.row', {
     base = r.id, place = L('basechoice.place.' .. r.place),
     setup = L(r.protected and 'basechoice.setup.protected' or 'basechoice.setup.exposed'),
     good = r.good, count = r.count, h = r.h })
 end
+
+-- How many characters a text has: its bytes but for those that go on with one.
+local function characters(s) return select(2, s:gsub('[^\128-\191]', '')) end
 
 local function close()
   wanted = false
@@ -66,8 +74,10 @@ end
 local function choose(id)
   if not (choice and wanted) then return false end
   for _, r in ipairs(choice.rows) do
-    if r.id == id then
-      if choice.choiceId then
+    if r.id == id and not r.struck then
+      if choice.commission then
+        core.sendGlobalEvent('DatumPickCommission', { missionId = id })
+      elseif choice.choiceId then
         core.sendGlobalEvent('DatumDecide', { choiceId = choice.choiceId, option = id })
       else
         core.sendGlobalEvent('DatumChooseBase', { baseId = id })
@@ -88,7 +98,7 @@ local function layout()
     { type = ui.TYPE.Image, props = { resource = white, size = util.vector2(W, H), color = PAPER, alpha = 0.95 } },
     text { text = L(choice.titleKey or 'basechoice.title') .. (choice.nameKey and (' · ' .. L(choice.nameKey)) or ''), textSize = 24,
            textColor = TITLE, position = util.vector2(PAD, PAD) },
-    text { text = L(choice.hintKey or 'basechoice.hint'), textSize = 18, textColor = MUTED, multiline = true, wordWrap = true,
+    text { text = (choice.hintKey or not choice.commission) and L(choice.hintKey or 'basechoice.hint') or '', textSize = 18, textColor = MUTED, multiline = true, wordWrap = true,
            autoSize = false, size = util.vector2(W - PAD * 2, 50), position = util.vector2(PAD, H - PAD - 50) },
   }
   for i, r in ipairs(choice.rows) do
@@ -104,7 +114,12 @@ local function layout()
       position = util.vector2(PAD + 14, y + ROW_H / 2), anchor = util.vector2(0, 0.5) }, click)
     content[#content + 1] = text({ text = rowText(r), textSize = 19, multiline = true, wordWrap = true,
       autoSize = false, size = util.vector2(W - PAD * 2 - 60, ROW_H - 8),
-      position = util.vector2(PAD + 50, y + 20) }, click)
+      position = util.vector2(PAD + 50, y + 20), textColor = r.struck and MUTED or nil }, click)
+    if r.struck then
+      -- The Surveyor's own stroke, through the whole line.
+      content[#content + 1] = { type = ui.TYPE.Image, props = { resource = white, color = MUTED,
+        position = util.vector2(PAD + 44, y + 29), size = util.vector2(STROKE_PER_CHARACTER * characters(rowText(r)) + 12, 2) } }
+    end
   end
   return {
     layer = 'Windows',
@@ -145,7 +160,8 @@ return {
         ids[#ids + 1] = r.id
       end
       return { open = element ~= nil, rows = rows, ids = ids, chosen = choice and choice.chosen or nil,
-        choiceId = choice and choice.choiceId or nil }
+        choiceId = choice and choice.choiceId or nil, commission = choice and choice.commission or nil,
+        struck = choice ~= nil and #choice.rows > 0 and choice.rows[#choice.rows].struck == true }
     end,
     -- Pick as a click would; false when the window is not open or the mark unknown.
     choose = choose,
@@ -154,7 +170,7 @@ return {
   eventHandlers = {
     DatumBaseChoice = function(e)
       choice = { rows = e.rows, chosen = e.chosen, nameKey = e.nameKey, choiceId = e.choiceId, titleKey = e.titleKey,
-                 hintKey = e.hintKey }
+                 hintKey = e.hintKey, commission = e.commission }
       if e.open then
         wanted = true
         -- The key held when the register was used does not pick a mark.

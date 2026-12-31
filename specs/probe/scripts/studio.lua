@@ -31,7 +31,7 @@ else
     bug('termite', 'ds_termite', 2.90, 50, 0.24, 0.98), bug('termite-b', 'ds_termite_b', 2.95, 50, 0.24, 1.00), bug('termite-c', 'ds_termite_c', 2.80, 50, 0.24, 0.94),
     bug('cockroach', 'ds_cockroach', 3.75, 34, 0.08, 1.45),
     bug('mantis', 'ds_mantis', 3.10, 30, 0.12, 1.40), bug('butterfly', 'ds_butterfly', 2.65, 38, -0.30, 1.02),
-    bug('rhinoceros-bug', 'ds_concept_rhinoceros-bug', 5.00, 36, 0.16, 2.05),
+    bug('rhinoceros-bug', 'ds_rhinoceros', 5.00, 36, 0.16, 2.05),
     person('kaue', 'ds_kaue_bare', 20, 0.84, 1.52), person('kaue-shield', 'ds_kaue', 20, 1.55, 1.24), person('dalva', 'ds_dalva', 18, 0.84, 1.34),
     person('soldiers', 'ds_soldier', 22, 1.20, 1.38),
     { name = 'watchpost-crew', id = 'ds_watchpost_hut', tall = 8.6, look = 1.9, turn = 28 },

@@ -15,8 +15,10 @@
 --     account, no last frame, no credits; Return does not close it.
 -- It runs beside the campaign probe (whose scripts the campaign's saves
 -- name), which stands aside. Its lines are DATUM_CE.
+local camera = require('openmw.camera')
 local core = require('openmw.core')
 local types = require('openmw.types')
+local util = require('openmw.util')
 local interfaces = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
@@ -123,6 +125,21 @@ local function divideSteps()
   check('loaded', inBasement(report) and camp().stage == 'BASEMENT' and camp().visits == 9
     and camp().next == MISSION, ('stage=%s visits=%s next=%s'):format(tostring(camp().stage),
     tostring(camp().visits), tostring(camp().next)))
+  -- OJ09: what the open job left is in the basement still, two visits later
+  -- and after a load; nothing for who left the job aside.
+  local kept = report.lastjob and report.lastjob.kept
+  check('keepsake', (kept ~= nil) == (camp().extraRounds > 0) and (not kept or kept.name == L('basement.keepsake')
+    and tostring(kept.cellId):lower() == 'ds_basement'), ('name=%s extra=%s'):format(tostring(kept and kept.name), tostring(camp().extraRounds)))
+  if kept then
+    local u, at = require('scripts.datum.enu').UNITS_PER_METRE, require('scripts.datum.basement_layout').keepsake
+    add(1.0, function()
+      camera.setMode(camera.MODE.Static)
+      camera.setStaticPosition(util.vector3(at[1] - 2.2, at[2] + 2.4, at[3] + 1.9) * u)
+      camera.setYaw(math.atan2(2.2, -2.4))
+      camera.setPitch(math.atan2(0.9, 3.26))
+    end, function() shot('keepsake') end)
+    add(1.0, nil, function() camera.setMode(camera.MODE.ThirdPerson) end)
+  end
   -- DV01: the stairs up to the divide.
   add(6.0, function() use('stairs') end, nil, function() return missionSet == MISSION and t - stepStart > 3.0 end)
   add(1.5, function() ask('start') askDuel('start') end, function()
@@ -130,6 +147,9 @@ local function divideSteps()
     check('mission', r.missionId == MISSION and missionSet == MISSION and r.baseId == dv.base.id
       and c.stage == 'MISSION' and c.missionIndex == 10 and c.delivered == 9,
       ('mission=%s stage=%s index=%s'):format(tostring(r.missionId), tostring(c.stage), tostring(c.missionIndex)))
+    -- OJ10: two more with the open job closed before it (the --campaign
+    -- run's save), none for a save from who left it aside.
+    check('rounds', r.rounds == dv.encounter.pistol.rounds + c.extraRounds, ('rounds=%s extra=%s'):format(tostring(r.rounds), tostring(c.extraRounds)))
     check('spawn', r.here and near(r.here, dv.spawnM, 3.0) and r.cellX == SPAWN_CELL[1] and r.cellY == SPAWN_CELL[2],
       ('cell=%s,%s'):format(tostring(r.cellX), tostring(r.cellY)))
     check('hour', r.hour and math.abs(r.hour - HOUR) < 0.05, ('hour=%.2f'):format(r.hour or -1))

@@ -1,6 +1,6 @@
 """The hiding places (C7.6, specs/encounter-tuning.md#crouching-and-hiding-places).
 
-Called by tools/gen_valley.py. Three shelters on one plan, that of
+Called by tools/gen_valley.py. Four shelters on one plan, that of
 domain/hide.lua: 4.8 by 2.6 m, a gap half a metre wide in each end wall, to
 either side of the middle. The Surveyor (0.38 m wide) goes through a gap, no
 creature (0.6 m or more) does. What is seen differs, what stops an actor does
@@ -9,12 +9,15 @@ not:
   ds_hide_store      a concrete store, its two sliding steel doors rusted ajar
   ds_hide_shed       a plank shed with a board or two gone at either end
   ds_hide_container  a steel container, a leaf of either door bent out
+  ds_hide_logs       two log stacks with logs fallen across them (the open
+                     job, specs/sawmill.md)
 
 They stand on the ground as it is (`layout.hides` of each mission), so their
 walls go down past it, and nothing on the map shows them. Where it rises, it
 takes from the height of a gap: tools/check_patrols.py measures what is left.
 """
 import gen_flora
+import gen_kit
 import gen_props
 import meshkit as mk
 from procnoise import hash01
@@ -22,7 +25,8 @@ from procnoise import hash01
 SEED = 7609
 # domain/hide.lua, which must match.
 LENGTH, WIDTH, WALL, GAP, ASIDE = 4.8, 2.6, 0.15, 0.5, 0.85
-MODELS = {"store": "ds_hide_store", "shed": "ds_hide_shed", "container": "ds_hide_container"}
+MODELS = {"store": "ds_hide_store", "shed": "ds_hide_shed", "container": "ds_hide_container",
+          "logs": "ds_hide_logs"}
 L, W = LENGTH / 2, WIDTH / 2
 G0, G1 = -ASIDE - GAP / 2, -ASIDE + GAP / 2      # the gap of the -x end, along y; the other end is this one turned
 DOWN, HEAD, TOP = -0.6, 2.35, 2.75               # the walls' foot, the gap's head and the walls' top
@@ -151,7 +155,60 @@ def container():
     return m
 
 
-MESHES = {"ds_hide_store": store, "ds_hide_shed": shed, "ds_hide_container": container}
+def logs():
+    """Two stacks of logs that nobody came for: the top ones rolled across from
+    one stack to the other, and the stakes that held them still stand at the
+    ends, close enough to close them but for a gap."""
+    m = _shell(mk.Mesh())
+    see = dict(collide=False)
+
+    def log(a, b, r, sides=8, mat="bark"):
+        gen_kit.strut(m, mat, a, b, r, sides=sides)
+        d = mk.normalize(mk.sub(b, a))
+        ref = (0.0, 0.0, 1.0) if abs(d[2]) < 0.9 else (1.0, 0.0, 0.0)
+        u = mk.normalize(mk.cross(d, ref))
+        v = mk.cross(d, u)
+        for at, s in ((a, -1.0), (b, 1.0)):                                                              # its cut ends
+            ring = [tuple(at[i] + r * (mk.dcos(2 * mk.PI * k / sides) * u[i] + mk.dsin(2 * mk.PI * k / sides) * v[i])
+                          for i in range(3)) for k in range(sides)]
+            for k in range(sides):
+                p, q = ring[k], ring[(k + 1) % sides]
+                m.tri("wood", at, *((p, q) if s > 0 else (q, p)), None, False)
+
+    for i, side in enumerate(ENDS):
+        z, k = -0.25, 0
+        while z < TOP - 0.05:                                                                            # a stack
+            r = 0.155 + 0.03 * hash01(k, 31 + i, SEED)
+            out = 0.03 * hash01(k, 33 + i, SEED)
+            x0, x1 = -L - 0.12 * hash01(k, 35 + i, SEED), L + 0.12 * hash01(k, 37 + i, SEED)
+            log(side((x0, W - 0.13 + out, z)), side((x1, W - 0.13 + out, z + 0.02)), r)
+            z, k = z + 1.86 * r, k + 1
+        # A second row behind the first, lower, so the stack looks as thick as it is heavy.
+        for k in range(3):
+            r = 0.17 + 0.03 * hash01(k, 41 + i, SEED)
+            log(side((-L + 0.3 * hash01(k, 43 + i, SEED), W + 0.20, 0.02 + 0.33 * k)),
+                side((L - 0.3 * hash01(k, 45 + i, SEED), W + 0.20, 0.02 + 0.33 * k)), r)
+        y, k = G1 + 0.13, 0
+        while y < W - 0.25:                                                                              # the stakes at its end
+            r = 0.115 + 0.025 * hash01(k, 51 + i, SEED)
+            lean = 0.05 * (hash01(k, 53 + i, SEED) - 0.5)
+            log(side((-L + 0.08, y, DOWN)), side((-L + 0.08 + lean, y, TOP + 0.25 * hash01(k, 55 + i, SEED))), r, sides=7)
+            y, k = y + 1.8 * r, k + 1
+        log(side((-L + 0.08, G0 - 0.12, DOWN)), side((-L + 0.08, G0 - 0.12, TOP + 0.1)), 0.11, sides=7)
+        log(side((-L + 0.08, -W, HEAD + 0.13)), side((-L + 0.08, W, HEAD + 0.13)), 0.13)                 # over the gap
+        # The bark that came off lies by the gap.
+        m.box("bark", (-L - 1.2, G0 - 0.45, -0.02), (-L - 0.1, G0 - 0.2, 0.03), side, tile=0.7, **see)
+    x, k = -L + 0.05, 0
+    while x < L:                                                                                         # the ones fallen across
+        r = 0.15 + 0.035 * hash01(k, 61, SEED)
+        a, b = 0.35 * hash01(k, 63, SEED), 0.35 * hash01(k, 65, SEED)
+        skew = 0.10 * (hash01(k, 67, SEED) - 0.5)
+        log((x + r + skew, -W - a, TOP + 0.10), (x + r - skew, W + b, TOP + 0.14), r)
+        x, k = x + 1.84 * r, k + 1
+    return m
+
+
+MESHES = {"ds_hide_store": store, "ds_hide_shed": shed, "ds_hide_container": container, "ds_hide_logs": logs}
 STATICS = tuple(MESHES)
 
 

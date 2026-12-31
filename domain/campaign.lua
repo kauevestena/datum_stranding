@@ -86,6 +86,20 @@ C.MISSIONS = {
                                  ENDED = "save.checkpoint.divide.ENDED" } } },
 }
 
+-- The optional jobs beside the ten missions (C7.7, specs/sawmill.md#in-the-campaign).
+-- `after`: the visits whose register offers it, until it is closed. The stairs
+-- go to it when it is picked; its debrief ends on the same visit, so nothing
+-- of the campaign's course depends on it. What closing it is worth is its
+-- definition's (domain/lastjob.lua): a lore entry, and bullets at the start of
+-- every mission after it. noteKey: what its line on the register adds.
+C.SIDE = {
+  { id = "sawmill-11", fixture = "sawmill_11", nameKey = "mission.sawmill.name", noteKey = "register.side",
+    after = { "station-07", "boundary-08" },
+    briefingKeys = { "story.briefing.greeting", "story.sawmill.briefing.body" },
+    texts = { reportTitleKey = "report.sawmill.title", closingKey = "story.sawmill.closing",
+              storyKey = "report.sawmill.story", keepsakeKey = "report.sawmill.keepsake" } },
+}
+
 -- What the basement visit after each mission reveals, in journal order
 -- (strings lore.<ID>.title and lore.<ID>.text). The first visit gives only
 -- what survivors already share: never the Waking's cause, why sunlight
@@ -93,11 +107,11 @@ C.MISSIONS = {
 C.LORE = {
   ["tutorial-01"] = { "WAKING", "SUNLIGHT", "CARBOLIFE", "WIRE", "NO_NAMES", "SURVEYORS", "TWILIGHT", "SKY_15" },
   ["relay-01"] = { "SKY_14" },
-  ["quarry-03"] = { "SKY_13" },
+  ["quarry-03"] = { "RHINOCEROS", "SKY_13" },
   ["flats-04"] = { "SKY_12" },
   ["watchpost-05"] = { "FLASH_DRIVE" },
   ["orchard-06"] = { "OUTSIDERS" },
-  ["station-07"] = { "STATION_RECORDS" },
+  ["station-07"] = { "STATION_RECORDS", "UNCLES_JOB" },
   ["boundary-08"] = { "OLD_LINES" },
   ["breach-09"] = { "THE_BREACH" },
   -- The final mission has no basement after it: its account is the revelation.
@@ -128,6 +142,19 @@ local function indexOf(missionId)
     if m.id == missionId then return i end
   end
   return nil
+end
+
+local function sideOf(id)
+  for _, s in ipairs(C.SIDE) do
+    if s.id == id then return s end
+  end
+  return nil
+end
+
+-- The entry of a mission or of an optional job, by its id; nil for an unknown id.
+function C.entry(id)
+  local i = indexOf(id)
+  return i and C.MISSIONS[i] or sideOf(id)
 end
 
 local function appendUnique(list, ids)
@@ -162,15 +189,17 @@ end
 -- there (the playtest package): the earlier visits' lore and theory panels
 -- are known, and every report goes home to the basement. The missions passed
 -- over have no report, so they are not in `completed`.
+-- An optional job as the start mission: going on, from the first visit that offers it.
 function C.new(opts)
   opts = opts or {}
   local index = 1
+  local side = opts.startMissionId and sideOf(opts.startMissionId)
   if opts.startMissionId then
-    index = assert(indexOf(opts.startMissionId), "unknown mission " .. tostring(opts.startMissionId))
+    index = assert(indexOf(side and side.after[1] or opts.startMissionId), "unknown mission " .. tostring(opts.startMissionId))
   end
   local lore, theory, choices = {}, {}, {}
   if opts.resume then
-    for i = 1, index - 1 do
+    for i = 1, side and index or index - 1 do
       appendUnique(lore, C.LORE[C.MISSIONS[i].id] or {})
       local ch = choiceBy("missionId", C.MISSIONS[i].id)
       if ch then
@@ -187,12 +216,15 @@ function C.new(opts)
     missionIndex = index,
     startIndex = opts.resume and 1 or index,
     stage = "MISSION",
-    visits = opts.resume and index - 1 or 0,
+    visits = opts.resume and (side and index or index - 1) or 0,
     completed = {},
     bases = {},
     choices = choices,
     -- C6.6: the truths whose records have been put together, by lore ID.
     solved = {},
+    -- C7.7: the optional job picked at the register, the one going on, and
+    -- the record of each one closed.
+    side = { going = side and side.id or nil, closed = {} },
     lore = lore,
     theory = theory,
     protagonist = opts.protagonist,
@@ -200,13 +232,15 @@ function C.new(opts)
   }
 end
 
-function C.current(camp) return C.MISSIONS[camp.missionIndex] end
+function C.current(camp)
+  return camp.side and camp.side.going and sideOf(camp.side.going) or C.MISSIONS[camp.missionIndex]
+end
 
 -- A mission's name key, by its id (the map window's title); nil for an
 -- unknown id.
 function C.nameKey(missionId)
-  local i = indexOf(missionId)
-  return i and C.MISSIONS[i].nameKey or nil
+  local e = C.entry(missionId)
+  return e and e.nameKey or nil
 end
 
 -- The next commission: the next mission, if it is built.
@@ -214,6 +248,48 @@ function C.next(camp)
   local m = C.MISSIONS[camp.missionIndex + 1]
   if m and m.built == false then return nil end
   return m
+end
+
+-- The optional job on this visit's register, and whether its line is struck
+-- through already; nil on the other visits.
+local function sideHere(camp)
+  local visit = C.MISSIONS[camp.missionIndex].id
+  for _, s in ipairs(C.SIDE) do
+    for _, id in ipairs(s.after) do
+      local closed = camp.side.closed[s.id]
+      -- Closed on the visit after mission 7, it is not on the next one's.
+      if id == visit and (not closed or closed.visitOf == visit) then return s, closed ~= nil end
+    end
+  end
+  return nil
+end
+
+-- Pick the next commission at the register: the next mission, or the optional
+-- job while its line is open. The pick can be changed until the Surveyor leaves.
+function C.pick(camp, missionId)
+  if camp.stage ~= "BASEMENT" then return { ok = false, reason = "WRONG_STAGE", events = {} } end
+  local nxt = C.next(camp)
+  local side, closed = sideHere(camp)
+  if nxt and missionId == nxt.id then
+    camp.side.picked = nil
+  elseif side and missionId == side.id then
+    if closed then return { ok = false, reason = "ALREADY_CLOSED", events = {} } end
+    camp.side.picked = side.id
+  else
+    return { ok = false, reason = "NOT_OFFERED", events = {} }
+  end
+  return { ok = true, events = { { type = "COMMISSION_PICKED", missionId = missionId } } }
+end
+
+-- The bullets that the jobs closed put in the pack at the start of every
+-- mission after them.
+function C.extraRounds(camp)
+  local n = 0
+  for id in pairs(camp.side and camp.side.closed or {}) do
+    local def = fixtureOf(sideOf(id))
+    n = n + (def.lastjob and def.lastjob.edgeRounds or 0)
+  end
+  return n
 end
 
 -- The current mission's definition, run from the base mark chosen for it
@@ -280,9 +356,9 @@ end
 
 -- A mission's opening message in this campaign.
 function C.briefingKeys(camp, missionId)
-  local i = indexOf(missionId)
-  if not i then return nil end
-  local keys = U.deepcopy(C.MISSIONS[i].briefingKeys)
+  local entry = C.entry(missionId)
+  if not entry then return nil end
+  local keys = U.deepcopy(entry.briefingKeys)
   keys[#keys + 1] = C.echo(camp, missionId, "briefing")
   return keys
 end
@@ -320,7 +396,7 @@ end
 function C.startMission(camp)
   if camp.stage ~= "MISSION" then return nil, "WRONG_STAGE" end
   local def = C.definition(camp)
-  local state = M.new(def, { difficulty = camp.difficulty })
+  local state = M.new(def, { difficulty = camp.difficulty, extraRounds = C.extraRounds(camp) })
   state.protagonist = camp.protagonist
   return state, def
 end
@@ -343,7 +419,7 @@ function C.deliver(camp, state)
   if not state.progression or not state.report then
     return { ok = false, reason = "NOT_COMPLETE", events = {} }
   end
-  camp.completed[#camp.completed + 1] = {
+  local record = {
     missionId = current.id,
     report = U.deepcopy(state.report),
     difficulty = state.difficulty,
@@ -352,6 +428,17 @@ function C.deliver(camp, state)
   camp.difficulty = state.difficulty
   camp.protagonist = camp.protagonist or state.protagonist
   camp.stage = "BASEMENT"
+  if camp.side.going then
+    -- An optional job: its line is struck through, and the visit is the one it was taken on.
+    record.visitOf = C.MISSIONS[camp.missionIndex].id
+    camp.side.closed[current.id], camp.side.going = record, nil
+    local lj = state.report.lastjob
+    return { ok = true, events = {
+      { type = "BASEMENT_ENTERED", visit = camp.visits, missionId = current.id },
+      { type = "LORE_REVEALED", ids = appendUnique(camp.lore, { lj and lj.loreId }) },
+    } }
+  end
+  camp.completed[#camp.completed + 1] = record
   camp.visits = camp.visits + 1
   local ids = U.deepcopy(C.LORE[current.id] or {})
   -- C5.10: mission 5's planted spoofer, when found, adds its own entry.
@@ -412,25 +499,33 @@ end
 -- first, in a campaign begun at mission 1. Mission 1 goes down by the hatch
 -- in the home field; a standalone slice (begun later) ends at its report.
 function C.returnsHome(camp)
-  return camp.stage == "MISSION" and (camp.startIndex or 1) == 1 and camp.missionIndex > 1
+  return camp.stage == "MISSION" and (camp.startIndex or 1) == 1 and (camp.missionIndex > 1 or camp.side.going ~= nil)
 end
 
 -- What the basement shows on this visit: the mission just delivered with its
 -- report, the lore revealed now, and the next commission if it is built.
 function C.basement(camp)
   if camp.stage ~= "BASEMENT" then return nil end
-  local last = camp.completed[#camp.completed]
+  -- The visit's mission; it has no report when the campaign was taken up at an optional job after it.
+  local last, delivered = camp.completed[#camp.completed], C.MISSIONS[camp.missionIndex].id
   local nxt = C.next(camp)
   local choice = nil
   if nxt and BC.offersChoice(fixtureOf(nxt)) then choice = BC.compare(fixtureOf(nxt)) end
+  local side, closed = sideHere(camp)
+  -- The commission the stairs go to: the optional job when it was picked.
+  local going = camp.side.picked and sideOf(camp.side.picked) or nxt
   return {
     visit = camp.visits,
-    delivered = last.missionId,
-    report = last.report,
-    revealed = U.deepcopy(C.LORE[last.missionId] or {}),
+    delivered = delivered,
+    report = last and last.report or nil,
+    revealed = U.deepcopy(C.LORE[delivered] or {}),
     nextMission = nxt and nxt.id or nil,
     nextNameKey = nxt and nxt.nameKey or nil,
     nextBriefingKeys = nxt and C.briefingKeys(camp, nxt.id) or nil,
+    -- The optional job on this visit's register, if there is one, and what
+    -- the stairs go to now.
+    side = side and { missionId = side.id, nameKey = side.nameKey, noteKey = side.noteKey, closed = closed } or nil,
+    commission = going and { missionId = going.id, nameKey = going.nameKey, briefingKeys = C.briefingKeys(camp, going.id) } or nil,
     -- What is to be decided first (C.CHOICES): { id, options }.
     pending = C.pending(camp) and { id = C.pending(camp).id, options = U.deepcopy(C.pending(camp).options) } or nil,
     -- The candidate base marks of the next commission, compared, when it
@@ -445,8 +540,13 @@ end
 function C.leaveBasement(camp)
   if camp.stage ~= "BASEMENT" then return { ok = false, reason = "WRONG_STAGE", events = {} } end
   local nxt = C.next(camp)
-  if not nxt then return { ok = false, reason = "NOT_BUILT", events = {} } end
   if C.pending(camp) then return { ok = false, reason = "DECIDE_FIRST", events = {} } end
+  if camp.side.picked then
+    camp.side.going, camp.side.picked = camp.side.picked, nil
+    camp.stage = "MISSION"
+    return { ok = true, events = { { type = "MISSION_STARTED", missionId = camp.side.going, side = true } } }
+  end
+  if not nxt then return { ok = false, reason = "NOT_BUILT", events = {} } end
   if BC.offersChoice(fixtureOf(nxt)) and not C.chosenBase(camp, nxt.id) then
     return { ok = false, reason = "CHOOSE_BASE", events = {} }
   end
@@ -497,6 +597,12 @@ function C.load(data)
     local i = indexOf(missionId)
     if not i or not BC.find(fixtureOf(C.MISSIONS[i]), baseId) then return nil, "UNSUPPORTED_SAVE" end
   end
+  -- C7.7: a save from before the optional job has none, taken or closed.
+  local side = data.side or {}
+  if side.going and not sideOf(side.going) or side.picked and not sideOf(side.picked) then return nil, "UNSUPPORTED_SAVE" end
+  for id in pairs(side.closed or {}) do
+    if not sideOf(id) then return nil, "UNSUPPORTED_SAVE" end
+  end
   for id, option in pairs(data.choices or {}) do
     local ch = choiceBy("id", id)
     if not ch or not isOption(ch, option) then return nil, "UNSUPPORTED_SAVE" end
@@ -506,6 +612,8 @@ function C.load(data)
   camp.completed = camp.completed or {}
   camp.bases = camp.bases or {}
   camp.lore = camp.lore or {}
+  camp.side = camp.side or {}
+  camp.side.closed = camp.side.closed or {}
   -- A save from before C6.6 has read the records' conclusion already.
   if not camp.solved then
     camp.solved = {}

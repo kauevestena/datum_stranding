@@ -1,6 +1,6 @@
 # The bestiary
 
-Eleven risen insects, each with a way of its own to be met (the owner's decisions, 29 December 2026, [Q39](open-questions.md#decided) to [Q42](open-questions.md#decided)). This page says what each does, how many a mission has and how many bullets the Surveyor gets. It is milestones C7.1 to C7.7 of the [roadmap](roadmap.md). Today only the ant and the wasp are built, each with [its own numbers](#numbers-by-level), and two creatures on Medium and four on Hard; this page replaces those counts as it is built. The bullets are as it says.
+Eleven risen insects, each with a way of its own to be met (the owner's decisions, 29 December 2026, [Q39](open-questions.md#decided) to [Q42](open-questions.md#decided)). This page says what each does, how many a mission has and how many bullets the Surveyor gets. It is milestones C7.1 to C7.7 of the [roadmap](roadmap.md), all built, each kind with [its own numbers](#numbers-by-level).
 
 Every number is the owner's for the first playtests, or a working value where it says so.
 
@@ -183,12 +183,13 @@ Each kind is sculpted for this game and nothing else (`tools/gen_bugs.py`), at t
 | Second | Yellowed and larger (1.05), its head nearly black, a jaw broken off short. |
 | Third | Grey and shrunken and smaller (0.95), its body split along the side, a feeler gone. |
 
-The cricket, the fly and the cockroach come alone, so each has one look.
+The cricket, the fly, the cockroach and the Rhinoceros Bug come alone, so each has one look.
 
 - **The cockroach** is a door that walks: a wide, flat, oiled-brown back in heavy plates grown one over another until it cannot straighten under them, a shield over its head that hides all but the feelers and the jaws, spines as long as fingers down its shins. The front edge of the shield is chipped, and one side of the shell has been burnt pale by the light and healed wrong.
 
 - **The cricket** is dry straw, all leg: it goes on six, its knees stand higher than its back, and its feelers sweep back over it, longer than itself. When it gathers to leap it sinks between its knees and lays the feelers back.
 - **The fly** is swollen: a green belly, gone matt, split and leaking, under a grey hunched chest, two great dull red eyes, black bristles. It rubs its forelegs together, standing and walking, as flies do.
+- **The Rhinoceros Bug** is black: that is its main colour (the owner's choice, 31 December 2026), and only what is worn, dusty or broken shows its shape. A forked horn as long as an arm rises from its head, and a second one leans over it from its back. Its wing cases are closed like a hull, scored by blows that did nothing, with one pale, healed star where something once went in, sawdust and pale brackets of fungus in its seams, rust-red bristles under its shield. It stands upright and charges on all fours, and it sleeps curled over its own horn.
 
 Which of the three a creature is follows from its patrol, so it is the same one after a save, a restore or a return, and the ants of a pack are not two of the same side by side.
 
@@ -205,7 +206,7 @@ Medium, with the bullets for about half of them.
 | 5 · The silent watchpost | 6: 3 ants, 1 wasp, 1 fly, 1 cockroach | – | 18 | 4 + 4 |
 | 6 · The far orchard | 8: 2 ants, 3 bees, 2 ladybugs, 1 cricket | 1 butterfly | 12 | 4 + 4 |
 | 7 · The monitor station | 7: 3 ants, 3 termites, 1 cockroach | 1 mantis | 24 | 4 + 6 |
-| The side mission | The Rhinoceros Bug, alone | – | – | 4 + 0 |
+| The side mission | The Rhinoceros Bug, alone | – | – | 4 + 2, in [the uncle's pouch](#the-side-mission) |
 | 8 · The old boundary | 8: 2 ants, 2 wasps, 2 termites, 1 fly, 1 cockroach | 1 butterfly | 25 | 4 + 6 |
 | 9 · The breach | Up to 10 at once (8 [as built](breach.md#the-numbers)): ants, wasps, ladybugs, termites and bees, and a cockroach late | – | – | no limit in practice |
 | 10 · The divide | Kauê alone | – | – | 6 |
@@ -213,7 +214,7 @@ Medium, with the bullets for about half of them.
 - **The totals and the bullets** are the owner's (29 December 2026). The cricket and the fly came after them, and each takes the place of an ant, which costs the same bullet: a working choice, as are the places of the harmless ones.
 - **To find.** The other bullets lie where it is worth a risk, in [the bags](#the-bags).
 - **Hard and Survival** have about half as many again, tougher, as now. The cricket, the fly and the butterfly still take one blow. Each mission has at most one cockroach on every level.
-- **As built so far** (C7.5). The harmless ones, below the table, are the same on every level.
+- **As built.** The harmless ones, below the table, are the same on every level.
 
 | Mission | Medium | Hard and Survival |
 | --- | --- | --- |
@@ -233,7 +234,7 @@ Medium, with the bullets for about half of them.
 | M71, a mantis | 7 · The monitor station | On the slope below H03, where a shot brings the termites and the crest's ants |
 | Y81, a butterfly | 8 · The old boundary | In the field between the clearing and J05 |
 
-- **Easy** has nothing that hunts, except in mission 9, as now. The butterfly and the mantis can be there: they cannot harm.
+- **Easy** has nothing that hunts, except in mission 9 and in the side mission. The butterfly and the mantis can be there: they cannot harm.
 - **The frame rate.** More creatures cost more. The largest numbers wait for the measurement on the reference machine ([N03](acceptance.md)).
 
 ### The bags
@@ -266,20 +267,40 @@ A canvas bag that somebody left behind, two bullets in it. Each is off the way t
 
 ## The side mission
 
-An optional job on the basement's register, offered after mission 7 and gone once the Surveyor leaves for mission 9 (the owner's choice, [Q41](open-questions.md#decided)). It is not one of the ten missions, and leaving it aside costs nothing in the main story. It has ground of its own, marks to survey, and nothing else alive in it: when even the ants have left a place, something is wrong.
+[**The open job**](sawmill.md) / *O serviço em aberto* ([Q47](open-questions.md#decided)): an optional job on the basement's register, offered after mission 7 and gone once the Surveyor leaves for mission 9 (the owner's choice, [Q41](open-questions.md#decided)). It is not one of the ten missions, and leaving it aside costs nothing in the main story. It has ground of its own, marks to survey, and nothing else alive in it: when even the ants have left a place, something is wrong.
+
+**Its place is an old sawmill** in a felled plantation (the owner's choice, 31 December 2026, [Q44](open-questions.md#decided)). Rhinoceros beetles raise their young in rotting wood, so the place says by itself why the creature is there.
+
+- **Its lair** is the sawdust: a hill of it beside the mill, rotted dark, with a hollow where the creature sleeps.
+- **Its rounds** follow the haul roads, wide enough for something 3.6 m tall, past the log stacks.
+- **Where it does not fit:** the gaps of three log stacks, and of a shed and two containers as [the other missions'](encounter-tuning.md#crouching-and-hiding-places). Stumps in rows hide only who crouches.
+- **Long views.** The plantation is felled, so it is seen from far off, and so is the Surveyor.
+
+**It is the uncle's open job** (the owner's choice, 31 December 2026, [Q45](open-questions.md#decided)): the last assignment that the White Dovers gave him before he retired, and the only survey he never closed.
+
+- **He has been dead for some years** ([Q48](open-questions.md#decided)). The Surveyor closes the job in his memory.
+- **On the register** its line is the oldest one still open, in his hand. Nobody else takes it.
+- **In his log**, which came to the Surveyor with [the kit](twilight.md), he says only that he measured one mark, that something came down the haul road, and that he left.
+- **The work** is to measure the marks of the sawmill's yard, between the creature's rounds, and close the line for him.
+
+**What it is worth** (the owner's choice, 31 December 2026, [Q46](open-questions.md#decided)): something of his, and a small edge.
+
+- **What he left.** He fled in a hurry. His old tripod still stands on the one mark he measured, with his hat on it, and a pouch of his by its feet.
+- **The keepsake.** Once the job is closed, tripod and hat stand in the basement, because there is nobody to give them back to. His line on the register is struck through, and the journal has one entry in the Surveyor's words.
+- **The edge.** The pouch holds 2 bullets, and from then on the pack starts every mission with 2 more than it would: 6 in [mission 8](boundary.md), 14 in [mission 9](breach.md) and 8 in [mission 10](divide.md). It counts for the missions played after it, and only once the job is closed. To be judged at the first playtests.
+- **Who skips it** has each mission as it is balanced now, and the story says nothing about it.
 
 It needs two things that the other missions use as well: [crouching, and hiding](encounter-tuning.md#crouching-and-hiding-places) in a place too small for what follows.
 
-## Still to decide
+## Texts
 
-- The side mission's place, name and commission, and what it is worth.
-- Every line that the player reads of the legend and of the side mission. The smell's four texts are the owner's choice (30 December 2026), and the found bullets use a line of mission 9's.
+The lines of the legend and of the side mission are [the open job's](sawmill.md#texts), approved by the owner on 31 December 2026. The smell's four texts are the owner's choice (30 December 2026), and the found bullets use a line of mission 9's.
 
 ## Acceptance
 
 | ID | Check |
 | --- | --- |
-| BE01 | Each mission has the kinds and the numbers of the table on Medium, and its bullets in the pack and in the places to find; none that hunts on Easy, except in mission 9. |
+| BE01 | Each mission has the kinds and the numbers of the table on Medium, and its bullets in the pack and in the places to find; none that hunts on Easy, except in mission 9 and the side mission. |
 | BE02 | Each kind falls to its number of bullets and strikes, and none is faster than the Surveyor's run. |
 | BE03 | No kind enters a refuge or comes within a metre of an intact Carbolife fence, the cricket's leap and the fly's smell included. |
 | BE04 | The termite passes a Surveyor who stands still, and comes for one who runs. |
@@ -308,4 +329,4 @@ It needs two things that the other missions use as well: [crouching, and hiding]
 - The mantis is not left to the engine's aim: a bullet or a strike on it is refused, as Kauê's shield refuses one.
 - The harmless ones are a list of their own (`layout.harmless`), with their numbers under `harmless` in `bestiary.json`. They are not among a level's creatures, so no level's count, no pursuit music and no route search has them, and they need no height: they stand on the ground as it is, so they shape none of it. `domain/harmless.lua` says what each does.
 - Nothing about a butterfly is sent to the mission, so there is nothing that a journal, a report or the campaign could keep.
-- The Rhinoceros Bug's size asks for wide paths: the side mission's ground is laid out for it.
+- The Rhinoceros Bug's size asks for wide paths: the side mission's ground is laid out for it, and `tools/check_patrols.py` holds that ground to it. `UNHARMED` in `domain/creature.lua` names the kinds that take no harm, and `asleepM` in a patrol says where its creature sleeps until something wakes it.

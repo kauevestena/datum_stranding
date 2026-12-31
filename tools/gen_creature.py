@@ -415,10 +415,10 @@ def clips(fx):
 COLLISION_BOX = ((-0.30, -0.30, 0.0), (0.30, 0.30, 1.95))
 
 
-def dressed(kind, look, sk, cs, units_per_metre, model_id, tool, box=COLLISION_BOX):
+def dressed(kind, look, sk, cs, units_per_metre, model_id, tool, box=COLLISION_BOX, own_head=False):
     """One look's model and its text keys, by file."""
     rid = model_id + LOOKS[look]
-    dae = rigkit.collada(sk, worn(kind, look), cs, wears(kind, look), units_per_metre, rid, box, tool, shared=True)
+    dae = rigkit.collada(sk, worn(kind, look), cs, wears(kind, look), units_per_metre, rid, box, tool, shared=True, own_head=own_head)
     return {f"meshes/datum/{rid}.dae": dae, f"meshes/datum/{rid}.txt": rigkit.text_keys(cs)}
 
 

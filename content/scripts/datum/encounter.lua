@@ -15,6 +15,9 @@
 -- scripts/datum/attack.lua puts each in the world while it is near the
 -- Surveyor and takes it out beyond, with the health it had. Each runs
 -- creature.lua as a raider.
+-- C7.7 (specs/sawmill.md): a patrol with asleepM sleeps there until a noise
+-- or the first reading wakes it (wake, from scripts/datum/mission.lua). A
+-- restore puts it back there, or on its round if a mark was measured by then.
 -- C7.1c (specs/bestiary.md#the-ant): the ants of a pack come together, and
 -- what one of them does is passed on to the others: whether the first one
 -- patrols (they keep their place by it) and that one sees the Surveyor. Those
@@ -37,10 +40,12 @@ local def = Current.default()
 
 -- C2.4: each creature is of its species (P.species); C7.2: and has one of its
 -- kind's three looks (P.look), which changes nothing else. C7.3: the cricket
--- and the fly, which come alone, have one; C7.4: so does the cockroach.
+-- and the fly, which come alone, have one; C7.4: so does the cockroach, C7.7:
+-- and the Rhinoceros Bug.
 local RECORDS = { ['mutant-ant'] = 'ds_mutant_ant', ['winged-mutant'] = 'ds_winged_mutant', ladybug = 'ds_ladybug',
-                  bee = 'ds_bee', cricket = 'ds_cricket', fly = 'ds_fly', termite = 'ds_termite', cockroach = 'ds_cockroach' }
-local ONE_LOOK = { cricket = true, fly = true, cockroach = true }
+                  bee = 'ds_bee', cricket = 'ds_cricket', fly = 'ds_fly', termite = 'ds_termite', cockroach = 'ds_cockroach',
+                  ['rhinoceros-bug'] = 'ds_rhinoceros' }
+local ONE_LOOK = { cricket = true, fly = true, cockroach = true, ['rhinoceros-bug'] = true }
 local LOOKS = { '', '_b', '_c' }
 local function record(id, species)
   local kind = species or P.species(def, id)
@@ -139,14 +144,31 @@ local function giveTurns(dt)
   end
 end
 
-local function spawn(id, at)
+-- One that sleeps, in its lair, facing the way out to the nearest node of its
+-- round; the node it walks to once it is up.
+local function lair(id)
+  local at = C.sleeps(def, id)
+  if not at then return nil end
+  local join = C.nearestNode(def, id, at)
+  return at, patrol(id).nodesM[join], join
+end
+
+local function spawn(id, at, awake)
   local nodes = patrol(id).nodesM
+  local bed, out, join = lair(id)
+  if bed and not awake then
+    local ant = world.createObject(record(id))
+    ant:addScript(SCRIPT, { patrolId = id, level = level, node = join, missionId = def.missionId, baseId = def.chosenBaseId })
+    place(ant, bed, out)
+    ants[id], modes[id] = ant, 'sleep'
+    return
+  end
   local first = P.pack(def, id)
   local i = at or first and started[first] or spawnNode(id, playerEnu())
   started[id] = i
   local ant = world.createObject(record(id))
   ant:addScript(SCRIPT, { patrolId = id, level = level, node = i % #nodes + 1, missionId = def.missionId,
-    baseId = def.chosenBaseId })
+    baseId = def.chosenBaseId, awake = true })
   place(ant, nodes[i], nodes[i % #nodes + 1])
   ants[id], modes[id] = ant, 'patrol'
 end
@@ -181,7 +203,7 @@ local function spawnAtNode(id, i, off)
   local join = C.nearestNode(def, id, at)
   local ant = world.createObject(record(id))
   ant:addScript(SCRIPT, { patrolId = id, level = level, node = join, missionId = def.missionId,
-    baseId = def.chosenBaseId })
+    baseId = def.chosenBaseId, awake = true })
   place(ant, at, nodes[join])
   ants[id], modes[id] = ant, 'patrol'
   print(('DATUM_ENC spawned id=%s node=%d'):format(id, i))
@@ -303,7 +325,8 @@ end
 
 -- A checkpoint restore (M4a.1): every ant of the level back at the first node
 -- of its patrol, patrolling, at full health; a defeated ant comes back.
-local function resetPatrols()
+-- awake: whether one with a lair is up (C7.7).
+local function resetPatrols(awake)
   for _, ant in ipairs(dismissed) do leaving[#leaving + 1] = ant end
   dismissed, pending = {}, {}
   for _, id in ipairs(P.population(def, level)) do
@@ -314,11 +337,23 @@ local function resetPatrols()
     end
     if ant then
       local nodes = patrol(id).nodesM
-      place(ant, nodes[1], nodes[2])
-      modes[id] = 'patrol'
-      ant:sendEvent('DatumCreatureReset', { node = 2, heal = true })
+      local bed, out, join = lair(id)
+      local asleep = bed ~= nil and not awake
+      place(ant, asleep and bed or nodes[1], asleep and out or nodes[2])
+      modes[id] = asleep and 'sleep' or 'patrol'
+      ant:sendEvent('DatumCreatureReset', { node = asleep and join or 2, heal = true, awake = not asleep })
     else
-      spawn(id, 1)
+      spawn(id, 1, awake)
+    end
+  end
+end
+
+-- C7.7: the reading that calls the ones with a lair, taken at `at` (ENU).
+local function wake(at)
+  for id, ant in pairs(ants) do
+    if C.sleeps(def, id) and ant:isValid() and ant.count > 0 then
+      ant:sendEvent('DatumWake', { at = at })
+      print(('DATUM_ENC wake id=%s at=%.1f,%.1f'):format(id, at[1], at[2]))
     end
   end
 end
@@ -363,6 +398,7 @@ return {
     level = function() return level end,
     missionId = function() return def.missionId end,
     resetPatrols = resetPatrols,
+    wake = wake,
     setLevel = setLevel,
     ants = function() return ants end,
     -- Ants walking away after a level change, and patrol ids waiting to spawn.
@@ -391,7 +427,7 @@ return {
       local ant = ants[id]
       place(ant, at, towards)
       modes[id] = 'patrol'
-      ant:sendEvent('DatumCreatureReset', { node = node or 1 })
+      ant:sendEvent('DatumCreatureReset', { node = node or 1, awake = true })
     end,
   },
   engineHandlers = {

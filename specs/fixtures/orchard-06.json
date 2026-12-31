@@ -636,7 +636,7 @@
     "callRadiusM": 15,
     "reachM": 2.5,
     "leavesBeyondM": 40,
-    "pages": 4,
+    "pages": 5,
     "loreId": "DALVA"
   },
   "truths": {

@@ -91,7 +91,8 @@ The Surveyor meets one outsider face to face (the owner's choice, 25 December 20
 | Page 1 | I'm Dalva. We still say our names out here. You don't have to tell me yours. I know the rule. | Eu sou a Dalva. Aqui fora a gente ainda diz o nome. Não precisa me dizer o seu. Eu conheço a regra. |
 | Page 2 | We're thirty-one down there. The fence fell again and the houses are no good now. Kauê brings the water. He says to wait, so we wait. | Somos trinta e um lá embaixo. A cerca caiu de novo e as casas não prestam mais. O Kauê traz a água. Ele diz para esperar, então a gente espera. |
 | Page 3 | That line you're measuring. We pick those rows too, at night, when your people have gone home. It's most of what the children eat. | Essa linha que você está medindo. A gente também colhe nessas fileiras, de noite, quando a sua gente já foi embora. É quase tudo o que as crianças comem. |
-| Page 4 | You don't have to answer. I know, you only measure. Go on, finish. It's better for us both if nobody saw us talking. | Não precisa responder. Eu sei, você só mede. Vai, termina. É melhor para nós dois que ninguém tenha visto a gente conversar. |
+| Page 4 (C7.7, [the legend](sawmill.md#the-legend)) | My mother met the big one, once. She had no gun, or I would not be here. She lay down in a ditch until it forgot her. | Minha mãe topou com o grandão, uma vez. Não tinha arma, senão eu não estaria aqui. Deitou numa vala até ele se esquecer dela. |
+| Page 5 | You don't have to answer. I know, you only measure. Go on, finish. It's better for us both if nobody saw us talking. | Não precisa responder. Eu sei, você só mede. Vai, termina. É melhor para nós dois que ninguém tenha visto a gente conversar. |
 | Again | Go on. Before they come looking for you. | Vai. Antes que venham te procurar. |
 | A creature near | Not now! Run! | Agora não! Corre! |
 
@@ -162,7 +163,7 @@ Unless a row says otherwise, run its check on Medium.
 | OR08 · Clues | Find K61 and K62. | Each is added to the journal; the report shows clues found out of two. |
 | OR09 · Basement | Close the debrief. | Its last line is the Surveyor's own; home in the basement the journal has the lore entry “The outsiders”. |
 | OR10 · Spoilers | Nothing more than this mission's truth is told. | No mission 6 text names the Surveyor, explains the Waking or why sunlight works, or tells of White Dover attacks, soldiers or raids, in either language. Kauê may be named. |
-| OR11 · The outsider (C6.5) | Walk to G04, then to the woman on the lane, and press E. | Her call shows once within 15 m; four pages in both languages; the game is paused; Esc leaves and E starts again. Afterwards the debrief's line and the lore entry “Dalva” are there, over a restore and a load too. |
+| OR11 · The outsider (C6.5) | Walk to G04, then to the woman on the lane, and press E. | Her call shows once within 15 m; five pages in both languages; the game is paused; Esc leaves and E starts again. Afterwards the debrief's line and the lore entry “Dalva” are there, over a restore and a load too. |
 | OR12 · Passing by (C6.5) | Survey the five marks without speaking to her. | The report is the same but for her line, and the basement has no entry on her. With a creature in pursuit, E shows her warning and opens nothing. |
 
 ## Delivery

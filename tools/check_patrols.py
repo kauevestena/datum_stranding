@@ -2,7 +2,7 @@
 accident, and the Surveyor goes upright through every gap of a hiding place.
 
 Every node of every patrol (`layout.patrols` of the missions' fixtures) must
-have CLEAR_M of free ground around it, at a creature's height, on the ground as
+have CLEAR_M of free ground around it (LARGE's own for its kinds), at a creature's height, on the ground as
 it is built (content/datum.omwaddon with the collision shapes of its meshes).
 The engine walks a creature round what stands on its way, but one put down
 inside a wall never leaves it (specs/openmw.md, C7.4).
@@ -32,10 +32,13 @@ import gen_valley as V
 ROOT = V.ROOT
 CLEAR_M = 1.0                 # the largest walker's box is a metre wide
 LOW_M, HIGH_M = 0.35, 1.9     # what is lower is stepped over, what is higher walked under
+# The Rhinoceros Bug (specs/sawmill.md) is wider and taller than the rest: the
+# free ground round its nodes and its sleeping place, and what it walks under.
+LARGE = {"rhinoceros-bug": (1.6, 3.5)}
 FAR_M = 40.0                  # no mesh reaches farther from its place
 ORIGINS = {"tutorial": V.HOME_ORIGIN, "relay": V.ORIGIN, "quarry": V.QUARRY_ORIGIN, "flats": V.FLATS_ORIGIN,
            "watchpost": V.WATCHPOST_ORIGIN, "orchard": V.ORCHARD_ORIGIN, "station": V.STATION_ORIGIN,
-           "boundary": V.BOUNDARY_ORIGIN, "breach": V.BREACH_ORIGIN, "divide": V.DIVIDE_ORIGIN}
+           "boundary": V.BOUNDARY_ORIGIN, "breach": V.BREACH_ORIGIN, "divide": V.DIVIDE_ORIGIN, "sawmill": V.SAWMILL_ORIGIN}
 HEAD_ROOM_M = 2.1
 FULL = "<6f"
 WHOLE = {"ds_bd_hedge", "ds_bd_hole", "ds_br_chalk", "ds_br_fallen", "ds_field_book", "ds_logger", "ds_memorial",
@@ -130,9 +133,9 @@ def distance(poly):
 
 
 def closest(points, statics, shapes):
-    """For each (name, x, y, z) in units, the nearest solid thing: (metres, id)."""
+    """For each (name, x, y, z, height) in units, the nearest solid thing: (metres, id)."""
     u = V.UNITS_PER_METRE
-    for name, x, y, z in points:
+    for name, x, y, z, high in points:
         best = (math.inf, None)
         for sid, model, at, rot, scale in statics:
             if math.hypot(at[0] - x, at[1] - y) > FAR_M * u:
@@ -144,7 +147,7 @@ def closest(points, statics, shapes):
                 w = [(p[0] - x, p[1] - y, p[2] - z) for p in w]
                 if min(math.hypot(p[0], p[1]) for p in w) > 30 * u:
                     continue
-                poly = clipped(w, LOW_M * u, HIGH_M * u)
+                poly = clipped(w, LOW_M * u, high)
                 if poly:
                     d = distance(poly) / u
                     if d < best[0]:
@@ -187,16 +190,18 @@ def main():
             room = head_room(hide, origin, statics, lands)
             if room < HEAD_ROOM_M:
                 low.append(f"{name} {hide['id']}: {room:.2f} m under the head of a gap")
-        points = []
+        points, clear = [], {}
         for p in patrols:
-            for i, n in enumerate(p["nodesM"]):
+            room, high = LARGE.get(p.get("species"), (CLEAR_M, HIGH_M))
+            for i, n in enumerate(p["nodesM"] + ([p["asleepM"]] if "asleepM" in p else [])):
                 e, m = n[0], n[1]
-                points.append((f"{name} {p['id']} node {i + 1} ({e:g}, {m:g})", origin[0] + e * V.UNITS_PER_METRE,
-                               origin[1] + m * V.UNITS_PER_METRE,
-                               origin[2] + V.terrain_height_m(lands, e, m, origin) * V.UNITS_PER_METRE))
+                who = f"{name} {p['id']} node {i + 1} ({e:g}, {m:g})"
+                clear[who] = room
+                points.append((who, origin[0] + e * V.UNITS_PER_METRE, origin[1] + m * V.UNITS_PER_METRE,
+                               origin[2] + V.terrain_height_m(lands, e, m, origin) * V.UNITS_PER_METRE, high * V.UNITS_PER_METRE))
         for who, (d, sid) in closest(points, statics, shapes):
             count += 1
-            if d < CLEAR_M:
+            if d < clear[who]:
                 bad.append(f"{who}: {d:.2f} m from {sid}")
     meshes = {os.path.basename(model)[:-4]: model for _, model, *_ in statics}
     solid = []
@@ -207,7 +212,7 @@ def main():
                                             "solid all over, with no collision node (Mesh.passable, or WHOLE)"))
     for line in bad + solid + low:
         print("check_patrols:", line)
-    print(f"check_patrols: {count} patrol nodes, {len(bad)} with less than {CLEAR_M:g} m of free ground; "
+    print(f"check_patrols: {count} patrol nodes, {len(bad)} with less free ground than their kind needs; "
           f"{len(meshes)} meshes on the ground, {len(solid)} solid by accident; "
           f"{hides} shelters, {len(low)} with a gap lower than {HEAD_ROOM_M:g} m")
     return 1 if bad or solid or low else 0

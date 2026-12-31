@@ -1370,11 +1370,16 @@ local function hideSteps(id, nth)
   local function here() return V.enuOf(self, quarry) end
   local function apart(a, b) return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) end
   local function where() return V.enuOf(objects[id], quarry) end
-  -- Walks the points of `way` one after another; whether it is at the last.
+  -- Walks the points of `way` one after another; whether it is at the last. A
+  -- point is passed once within 0.25 m of it, or beyond it on the way there: at
+  -- the probe's 7 frames per second a running step is longer than that circle.
   local function walk()
     local goal = way[1]
     if not goal then self.controls.movement, self.controls.run = 0, false return true end
-    if apart(here(), goal) < 0.25 then table.remove(way, 1) return #way == 0 end
+    local P = here()
+    way.from = way.from or P
+    local past = (P[1] - goal[1]) * (goal[1] - way.from[1]) + (P[2] - goal[2]) * (goal[2] - way.from[2]) > 0
+    if apart(P, goal) < 0.25 or past and apart(P, goal) < 1 then way.from = goal table.remove(way, 1) return #way == 0 end
     local d = (V.yawTowards(here(), goal) - self.rotation:getYaw() + math.pi) % (2 * math.pi) - math.pi
     self.controls.yawChange = math.max(-0.3, math.min(0.3, d))
     self.controls.movement, self.controls.run = math.abs(d) < 0.3 and 1 or 0, not Hide.inside(hide, here(), 0.3)

@@ -10,6 +10,11 @@
 -- (scripts/datum/basechoice.lua); the stairs start it (DatumStartMission),
 -- with the campaign's protagonist, level and chosen mark.
 --
+-- C7.7 (specs/sawmill.md#in-the-campaign): on the visits that offer an
+-- optional job, the register first asks which commission the Surveyor takes,
+-- in the same window; its line is struck through once it is closed. Its
+-- debrief brings the Surveyor back to the same visit.
+--
 -- The record is saved here. A save without one, from before the campaign,
 -- continues as the standalone slice of the mission it holds: the record is
 -- made at the first update, starting at that mission.
@@ -53,11 +58,20 @@ local function sendCampaign(p)
     stage = c.stage, lore = c.lore, solved = c.solved, theory = c.theory, samples = samples,
     -- The mission's opening message with what it remembers of a choice.
     missionId = Campaign.current(c).id, briefingKeys = Campaign.briefingKeys(c, Campaign.current(c).id),
-    commission = view and { nameKey = view.nextNameKey, briefingKeys = view.nextBriefingKeys, reason = view.reason } or nil,
+    -- What the stairs go to: the next mission, or the optional job picked.
+    commission = view and (view.commission or { reason = view.reason }) or nil,
   })
 end
 
 local function message(p, key) p:sendEvent('DatumHudMessage', { key = key }) end
+
+-- C7.7: what a closed job left in the basement (scripts/datum/lastjob.lua).
+local function keepsakes(c)
+  for _, job in pairs(c.side.closed) do
+    local lj = job.report.lastjob
+    if lj and I.DatumLastJob then I.DatumLastJob.keepsake(lj.loreId) end
+  end
+end
 
 local function toBasement(p)
   local u, a = ENU.UNITS_PER_METRE, B.arrival
@@ -77,6 +91,7 @@ local function descend(p, state)
     return false
   end
   Campaign.noteTheory(c, I.DatumMission.theoryShown())
+  keepsakes(c)
   toBasement(p)
   sendCampaign(p)
   local first = nil
@@ -124,6 +139,20 @@ local function sendChoice(p, open)
   return true
 end
 
+-- C7.7: the commissions of a visit with an optional job: the next mission and
+-- the job, its line struck through once it is closed.
+local function sendCommissions(p)
+  local view = Campaign.basement(ensure())
+  if not (view and view.side) then return false end
+  local rows = {}
+  if view.nextMission then rows[1] = { id = view.nextMission, key = view.nextNameKey } end
+  rows[#rows + 1] = { id = view.side.missionId, key = view.side.nameKey, noteKey = not view.side.closed and view.side.noteKey or nil,
+                      struck = view.side.closed }
+  p:sendEvent('DatumBaseChoice', { open = true, rows = rows, commission = true, titleKey = 'basement.commission',
+    chosen = view.commission and view.commission.missionId })
+  return true
+end
+
 -- C6.4: what the Surveyor has still to decide on this visit (the flash
 -- drive), in the same window.
 local function sendPending(p)
@@ -149,8 +178,28 @@ local function decide(p, choiceId, option)
   return true
 end
 
--- The register: what is to be decided first, then the next commission's
--- base-mark choice when it offers one, else the commission in the journal.
+-- The commission picked, or the only one: its base-mark choice when it is the
+-- next mission and offers one, else its message in the journal.
+local function commission(p)
+  local c = ensure()
+  local view = Campaign.basement(c)
+  local choice = view.commission and view.commission.missionId == view.nextMission and sendChoice(p, true)
+  if not choice then p:sendEvent('DatumJournalOpen', { entry = 'commission' }) end
+  print(('DATUM_CAMPAIGN register next=%s choice=%s'):format(tostring(view.commission and view.commission.missionId),
+    tostring(choice)))
+end
+
+local function pick(p, missionId)
+  local r = Campaign.pick(ensure(), missionId)
+  print(('DATUM_CAMPAIGN pick ok=%s reason=%s mission=%s'):format(tostring(r.ok), tostring(r.reason), tostring(missionId)))
+  if not r.ok then return false end
+  sendCampaign(p)
+  commission(p)
+  return true
+end
+
+-- The register: what is to be decided first, then which commission on a visit
+-- with an optional job (C7.7), then the commission itself.
 local function register(p)
   local c = ensure()
   if c.stage ~= 'BASEMENT' then return false end
@@ -159,10 +208,11 @@ local function register(p)
     print('DATUM_CAMPAIGN register pending=' .. Campaign.pending(c).id)
     return true
   end
-  local choice = sendChoice(p, true)
-  if not choice then p:sendEvent('DatumJournalOpen', { entry = 'commission' }) end
-  print(('DATUM_CAMPAIGN register next=%s choice=%s'):format(tostring(Campaign.next(c) and Campaign.next(c).id),
-    tostring(choice)))
+  if sendCommissions(p) then
+    print('DATUM_CAMPAIGN register commissions')
+    return true
+  end
+  commission(p)
   return true
 end
 
@@ -191,7 +241,7 @@ local function stairs(p)
     return false
   end
   core.sendGlobalEvent('DatumStartMission', { missionId = Campaign.current(c).id,
-    baseId = Campaign.chosenBase(c, Campaign.current(c).id) })
+    baseId = Campaign.chosenBase(c, Campaign.current(c).id), extraRounds = Campaign.extraRounds(c) })
   sent = false
   -- C6.10: the time gone by and the satellites left, on a title card.
   local card = Sky.card(Current.load(Campaign.current(c).id))
@@ -244,6 +294,7 @@ return {
       if p and not sent and I.DatumMission and I.DatumMission.state() then
         sent = true
         sendCampaign(p)
+        keepsakes(ensure())
       end
     end,
     onSave = function() return camp and { campaign = Campaign.save(camp) } or nil end,
@@ -270,6 +321,11 @@ return {
     DatumChooseBase = function(e)
       local p = player()
       if p then chooseBase(p, e.baseId) end
+    end,
+    -- The player's script: a commission picked in the same window (C7.7).
+    DatumPickCommission = function(e)
+      local p = player()
+      if p then pick(p, e.missionId) end
     end,
     -- The player's script: what the Surveyor decided in the same window.
     DatumDecide = function(e)

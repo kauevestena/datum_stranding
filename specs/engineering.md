@@ -36,6 +36,8 @@ domain/                 pure rules, no openmw.* requires
                         conduct and bash, the wound, the account, the duel's own checkpoints and the game's end
   truths.lua            a truth mission's sites (missions 6 to 8): each seen once within its sight radius, kept over
                         a restore and a load, in the journal after the clues, and the debrief's last line
+  lastjob.lua           the open job's own state (C7.7): the uncle's things on his mark, the pouch, the lines, and when
+                        the creature wakes
   puzzle.lua            a truth mission's records put in order by the player (mission 7): the cards, the questions, the
                         hint, what is kept, and the lore entry that offers it afterwards
   outsider.lua          an outsider met on a mission (mission 6): the call, the talk, the warning, the leaving
@@ -54,6 +56,7 @@ domain/                 pure rules, no openmw.* requires
   fixtures/boundary_08.lua generated from specs/fixtures/boundary-08.json (mission 8, with its contradictions)
   fixtures/breach_09.lua  generated from specs/fixtures/breach-09.json (mission 9, with its attack)
   fixtures/divide_10.lua  generated from specs/fixtures/divide-10.json (mission 10, with its duel)
+  fixtures/sawmill_11.lua generated from specs/fixtures/sawmill-11.json (the open job, with the uncle's things)
 tests/                  busted specs, headless (*_spec.lua)
 .busted                 busted configuration: LuaJIT, tests/ root
 content/                OpenMW data directory for the game (domain/ is staged in beside it)
@@ -81,6 +84,7 @@ content/                OpenMW data directory for the game (domain/ is staged in
     kaue.lua            Kauê's adapter: his conduct by his own controls, the bash, the Surveyor's hits reported to the mission, his talk and his fall (custom, on his figure)
     outsider.lua        mission 6's outsider: her figure on her place, her gestures, her leaving (global)
     person.lua          a person who stands, turns to the Surveyor and cannot be hurt (custom, on their figure)
+    lastjob.lua         the uncle's things on his mark and, once the job is closed, the keepsake in the basement (C7.7, global)
     field.lua           the field tools given once, each mission's rounds, brush clearing (global)
     mission.lua         mission state, the base setup timer, commands, the survey action, clue activation, the deployed base, the receiver in the pack, checkpoint autosaves, refuge-only saving and Survival's snares (global)
     menu.lua            writes the checkpoint autosaves (menu)
@@ -89,7 +93,7 @@ content/                OpenMW data directory for the game (domain/ is staged in
     journal.lua         the pack journal in place of the engine's window, the briefing at the spawn, each theory panel as it falls due, and the station's records put together (player)
     weapons.lua         1 and 2 draw the facão and the pistol, X stows (player)
     plan.lua            the pack status (Tab) and the map (M) in place of the engine's Stats and Map windows; the debrief, and word to the campaign once it is closed (player)
-    basechoice.lua      the register's window for choosing the next commission's base mark (player)
+    basechoice.lua      the register's window: the commissions when there are two, the next one's base marks, the flash drive (player)
     video.lua           a special mission's video window: its clip with subtitles, closed once ended (player)
     check.lua           the solution check's window (missions 5 and 10): the fix, the signals, the correlation, Space locks the filter (player)
     talk.lua            the talk window: Kauê's account and the outsider's talk, their pages over the paused game, read on and closed with Space (player)
@@ -117,21 +121,24 @@ tools/
   gen_divide.py         mission 10's divide: the broad grass top from the pillar to the crest's corners through
                         every anchor's height, the fall west to the settlement and east to the valley, the
                         valley track, the cairn and the pillar, the thorn scrub, map
+  gen_sawmill.py        the open job's old sawmill (C7.7): the rise through every anchor's height, the haul road, the mill,
+                        the hill of sawdust with the lair, the stumps and trunks, the uncle's things, map
   gen_basement.py       the White Dovers' basement: its interior cell, meshes, activators and lamp, written into the same addon by gen_valley.py
   esm3.py               minimal ESM3 record writer used by gen_valley.py
   gen_props.py          generated landmark and prop meshes, textures and placements
   gen_flora.py          generated vegetation meshes, textures and placements
-  gen_bugs.py           the insects' bodies and textures, sculpted for the game (C7.2 on): the ant, the wasp, the ladybug, the bee and the termite in three looks each, the cricket, the fly, the cockroach, the mantis and the butterfly in one; kept in bugs/*.json; numpy; --check, --preview
-  sculptkit.py          the sculpting shapes and shell textures gen_bugs.py and gen_bug_concepts.py use
+  gen_bugs.py           the insects' bodies and textures, sculpted for the game (C7.2 on): the ant, the wasp, the ladybug, the bee and the termite in three looks each, the cricket, the fly, the cockroach, the mantis, the butterfly and the Rhinoceros Bug in one; kept in bugs/*.json; numpy; --check, --preview
+  sculptkit.py          the sculpting shapes and shell textures gen_bugs.py uses
   gen_creature.py       the mutant ant: rig, animations and creature records for its three looks
   gen_people.py         generated people on Kauê's skeleton: Dalva; their clothes' atlas and creature records
   gen_people_heads.py   their heads, sculpted and wrapped as Kauê's (run by hand; the results are kept)
   gen_winged.py         the crooked-winged wasp: the ant's rig and poses with crooked wings on the biped arm bones, the rattle group, creature records for its three looks
   gen_upright.py        the ladybug, the bee, the fly, the termite and the cockroach: the ant's bones at their own lengths, their own poses, creature records (C7.3, C7.4)
   gen_cricket.py        the cricket: a rig of its own on six legs, the leap, its creature record (C7.3)
-  gen_hides.py          the three hiding places on the plan of domain/hide.lua: a store, a shed and a container (C7.6)
+  gen_hides.py          the four hiding places on the plan of domain/hide.lua: a store, a shed and a container (C7.6), and a log stack (C7.7)
   gen_crouch.py         the Surveyor's crouch: a rig with the template's skeleton and new crouched clips (needs the suite; run by hand; A03, C7.6)
   gen_harmless.py       the mantis and the butterfly: their rigs, the dance and the leap, the limp and the fall under its wings, their creature records (C7.5)
+  gen_rhinoceros.py     the Rhinoceros Bug: its rig, the sleep, the waking, the roar, the charge on all fours and the reach into a gap, its creature record (C7.7)
   gen_kit.py            generated survey kit meshes with sockets
   gen_tools.py          generated field tools (pistol, rounds, facão) and the cut brush: meshes, textures, WEAP records
   gen_body.py           the two surveyors' bodies from the template's CC0 body: clothes, hair, reshaping (needs the suite; A03)
@@ -195,8 +202,8 @@ Every kind of risen insect and every human character has a page of its own ([Q43
 - **An insect's sidebar** gives its name in Portuguese, the insect it was, its role, size and first mission; its health, the bullets and strikes that end it, its damage and its speed on Medium and on Hard and Survival; the light it endures; and whether it is in the game yet. The page says how it behaves, where it is met and how to deal with it.
 - **A kind's numbers come from `specs/fixtures/bestiary.json`**, read by the builder, once the kind is in it. A change of the game's numbers shows on the wiki as soon as it is rebuilt, and `--check` fails until it is.
 - **A person's sidebar** gives their role, community, first mission, ties, what they carry and what becomes of them. A page with the campaign's secrets keeps the spoiler warning.
-- **Pictures** are in `docs/images/` and are all the project's own. Whoever is in the game has a portrait of the game's own model in good light (`tools/gen_wiki_images.py`). A kind not built yet has a concept picture from a rough sculpt, and its caption says so; the portrait takes its place when the kind is built. A concept picture carries the word *concept* in its file, and `tools/build_wiki.py --check` refuses it on the page of a creature that is in the game. Someone who is never seen in the game has a plain silhouette, and the caption says so.
-- **Taking them again.** `tools/gen_wiki_images.py --studio DIR` writes a small addon with a grey room, lamps, a two-metre ranging pole and the one concept sculpt left, the Rhinoceros Bug's (`tools/gen_bug_concepts.py`), none of which ships. `tools/omw_probe.sh … --studio DIR` photographs every sitter there, and a second run with `--surveyor fem` takes Lua. `tools/gen_wiki_images.py --pick` then crops the captures into `docs/images/` and draws the silhouettes. A new sitter is a line in `specs/probe/scripts/studio.lua`.
+- **Pictures** are in `docs/images/` and are all the project's own. Whoever is in the game has a portrait of the game's own model in good light (`tools/gen_wiki_images.py`). Until C7.7 a kind not built yet had a concept picture from a rough sculpt, and its caption said so. Someone who is never seen in the game has a plain silhouette, and the caption says so.
+- **Taking them again.** `tools/gen_wiki_images.py --studio DIR` writes a small addon with a grey room, lamps and a two-metre ranging pole, none of which ships. `tools/omw_probe.sh … --studio DIR` photographs every sitter there, and a second run with `--surveyor fem` takes Lua. `tools/gen_wiki_images.py --pick` then crops the captures into `docs/images/` and draws the silhouettes. A new sitter is a line in `specs/probe/scripts/studio.lua`.
 - Every picture has a text for those who cannot see it. `--check` fails when a picture is missing.
 
 ## Saves

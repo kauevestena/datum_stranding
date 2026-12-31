@@ -11,6 +11,7 @@ The specs use these terms with one meaning each. Player-facing text may use plai
 | Fence line | linha de cerca | The line through the boundary points in ID order. Its length is reported in the debrief. | |
 | Registered coordinate | coordenada cadastrada | A mark's coordinate in the survey grid (fixture `registeredM`), which may contain a reference error. | |
 | Register | registro | The old crew's list of registered coordinates. | |
+| Open job | serviço em aberto | The optional survey on the basement's register after mission 7: the last assignment of the Surveyor's uncle, never closed ([the open job](sawmill.md)). | |
 | Base (reference station) | estação base | The receiver installed on B01. Carried → Deployed → Initializing → Active. | |
 | Rover | rover (receptor móvel) | The backpack receiver that the player carries, with its inertial unit (IMU) and downward-pointed lasers. | |
 | Control centre | centro de controle | An automated ground station that keeps the satellites updated. In the fiction it runs without operators. | |

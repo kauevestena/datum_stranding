@@ -360,7 +360,7 @@
         "Known creature types",
         {
           "gallery": "insect",
-          "before": "<p>Eleven kinds of insect rose, and each has a way of its own to be met. Those marked as planned are not in the game yet, and their pictures are first concepts.</p>"
+          "before": "<p>Eleven kinds of insect rose, and each has a way of its own to be met. All of them are in the game, the last one only for who takes an optional job.</p>"
         }
       ],
       [
@@ -1555,22 +1555,22 @@
       [
         "legend",
         "The legend",
-        "<p>People speak of it in the basement and beyond the fences, and nobody agrees on where it was seen. What it leaves behind is easier to believe: a gouged tree, a crushed cart, a trail as wide as a road. They say that only fire or grenades ever stopped one. A surveyor carries neither.</p>"
+        "<p>People speak of it at the White Dovers’ tables and beyond the fences, and nobody agrees on where it was seen. They say that a bullet only makes it look your way, and that fire once drove one off, or was it a grenade. A surveyor carries neither. <a href='dalva.html'>Dalva</a>’s mother met one and lived, because she lay in a ditch until it forgot her. What it leaves behind is easier to believe: by the track to the <a href='campaign.html'>monitor station</a>, a crushed cart, bark torn off higher than anyone reaches, and a strip of flattened grass as wide as a road.</p>"
       ],
       [
         "meeting",
         "Meeting it",
-        "<p>Bullets and the facão do it no harm, and a shot tells it where the Surveyor is. The way through is to run, break its line of sight and hide where it does not fit, then measure the marks between its rounds.</p>"
+        "<p>It sleeps until the first mark is measured, or until something loud wakes it: a shot anywhere on its ground, or a run beside it. Then it comes down the haul road to where the reading was taken, and walks round the yard for good. Each step is a thud that carries 60&nbsp;m, so it is heard before it is seen.</p><p>Bullets and the facão ring off its shell and tell it where the Surveyor is. It roars at whoever it sees, drops onto all fours and charges. One blow brings the Surveyor down, whatever their health. It is slow to strike, so a dodge in its wind-up escapes it, and it is slower than a run. The way through is to break its line of sight and hide where it does not fit, then measure the marks between its rounds. Sunlight stops it only at the refuge itself.</p>"
       ],
       [
         "place",
         "Its ground",
-        "<p>Nothing else is alive there. Even the ants have left.</p>"
+        "<p>An old sawmill in a felled plantation, with haul roads as wide as the creature needs. It sleeps in a hill of rotting sawdust beside the mill. Three log stacks, a shed and two containers leave gaps too narrow for it. It was the last job of <a href='luans-uncle.html#last-job'>Luan’s uncle</a>, who never finished it. Nothing else is alive there: even the ants have left.</p>"
       ],
       [
         "living",
         "The living insect",
-        "<p>It was a beetle, whatever people call it. The males fought with their horns, trying to lift each other off a branch, and could carry many times their own weight. They were harmless to people.</p>"
+        "<p>It was a beetle, whatever people call it. The males fought with their horns, trying to lift each other off a branch, and could carry many times their own weight. They were harmless to people, and their young grew up in rotting wood.</p>"
       ]
     ],
     "facts": [],
@@ -1593,15 +1593,16 @@
     ],
     "infobox": {
       "family": "insect",
-      "built": false,
+      "built": true,
       "line": "The legend: run, and hide",
       "images": [
         {
           "file": "rhinoceros-bug.jpg",
-          "alt": "A huge dark beetle standing upright, almost twice the height of the ranging pole, with a long forked horn on its head, another over its chest and thick clawed arms."
+          "alt": "A huge black beetle standing upright, almost twice the height of the ranging pole, with a long forked horn on its head, another over its chest and thick clawed arms."
         }
       ],
-      "caption": "A first concept, not the finished creature. The ranging pole beside it is 2&nbsp;m tall.",
+      "caption": "The Rhinoceros Bug, as the player meets it. The ranging pole beside it is 2&nbsp;m tall.",
+      "kind": "rhinoceros-bug",
       "groups": [
         [
           "The creature",
@@ -1624,7 +1625,7 @@
             ],
             [
               "First met",
-              "An optional side mission, offered after mission 7"
+              "The open job, an optional side mission offered after mission 7"
             ]
           ]
         ],
@@ -1644,20 +1645,6 @@
               "Run, and hide where it does not fit"
             ]
           ]
-        ]
-      ],
-      "fight": [
-        [
-          "Bullets to end it",
-          "None are enough"
-        ],
-        [
-          "Facão strikes",
-          "None are enough"
-        ],
-        [
-          "Chase",
-          "Slower than your run"
         ]
       ]
     }
@@ -2151,6 +2138,11 @@
         "inheritance",
         "The inherited equipment",
         "<p>When his uncle grew too old to continue working, Luan inherited his RTK equipment. That inheritance connects the work the player learns in the opening to Luan’s admiration for the profession. The kit uses a local base and rover because remote corrections disappeared with the relays.</p>"
+      ],
+      [
+        "last-job",
+        "His last job",
+        "<p>The last assignment that the White Dovers gave him before he retired was an old sawmill, and it is the only survey he never closed. He has been dead for some years. His log says that he measured one mark, that something came down the haul road, and that he left. Its line is still open on the register, for Luan to close in his memory: <a href='campaign.html#side-mission'>the open job</a>, a side mission.</p><p>He left in a hurry. His tripod still stands on the mark he measured, with his hat on it and a pouch of bullets by its feet. Closing his job brings them home: tripod and hat to the basement, and two more bullets for the pack at the start of every later mission.</p>"
       ]
     ],
     "facts": [],
@@ -2602,7 +2594,7 @@
       [
         "appearances",
         "Appearances",
-        "<p>They first appear in mission 3, the old quarry, where two <a href=\"mutant-wasp.html\">wasps</a> patrol the rim and the upper terraces. The <a href=\"mutant-ladybug.html\">ladybug</a>, the <a href=\"mutant-bee.html\">bee</a>, the <a href=\"mutant-fly.html\">fly</a> and the <a href=\"mutant-butterfly.html\">butterfly</a> are planned as other kinds whose wings no longer carry them.</p>"
+        "<p>They first appear in mission 3, the old quarry, where two <a href=\"mutant-wasp.html\">wasps</a> patrol the rim and the upper terraces. The <a href=\"mutant-ladybug.html\">ladybug</a>, the <a href=\"mutant-bee.html\">bee</a>, the <a href=\"mutant-fly.html\">fly</a> and the <a href=\"mutant-butterfly.html\">butterfly</a> are other kinds whose wings no longer carry them.</p>"
       ],
       [
         "design",
@@ -2953,7 +2945,7 @@
       [
         "side-mission",
         "The side mission",
-        "<p>One more job is planned outside the ten. It is optional, on the register after mission 7 and until the Surveyor leaves for mission 9. Its ground belongs to the <a href='rhinoceros-bug.html'>Rhinoceros Bug</a>, which can only be fled from and hidden from.</p>"
+        "<p>One more job lies outside the ten: <strong>The open job</strong>. It is optional, on the register after mission 7 and until the Surveyor leaves for mission 9. Taking it costs nothing: afterwards the next mission is the one it was before. Its ground, an old sawmill, belongs to the <a href='rhinoceros-bug.html'>Rhinoceros Bug</a>, which can only be fled from and hidden from. The job is <a href='luans-uncle.html#last-job'>the last one Luan’s uncle was given</a>, and the only one he never closed.</p>"
       ],
       [
         "basement",

@@ -4,6 +4,7 @@ return {
   arrival = { -3.2, -0.6, 0.0 }, arrivalYawDeg = 90.0,
   stairs = { -4.2, 1.2, 0.0 },
   register = { 1.5, -0.4, 0.0 },
+  keepsake = { 3.9, -2.4, 0.0 }, keepsakeYawDeg = 300.0, keepsakeId = 'ds_basement_keepsake',
   hatchM = { -5.0, 0.0, 0.0 }, hatchYawDeg = 90.0,
   reachM = 2.0,
   hatchId = 'ds_basement_hatch', registerId = 'ds_basement_register', stairsId = 'ds_basement_stairs',

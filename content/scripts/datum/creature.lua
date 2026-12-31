@@ -28,6 +28,12 @@
 -- by those alone. Now and then it stops and knocks its head on the ground:
 -- the `knock` group plays at scripted priority, which stands it still.
 --
+-- C7.7: the Rhinoceros Bug sleeps in its lair until the first reading
+-- (DatumWake), a noise or a blow, rises, roars at whom it sees and gropes in
+-- at a hiding place's gap: groups at scripted priority too (HELD). Its steps
+-- sound as its feet come down, by its walk's text keys. A bullet or a blow
+-- rings off its shell and takes nothing (C.UNHARMED).
+--
 -- The engine runs creatures at their walk speed whether they walk or run
 -- (M0a.2e), so the Speed attribute sets each mode's speed:
 -- walk = fMinWalkSpeedCreature + Speed / 100 * (fMax - fMin), in units/s.
@@ -53,6 +59,7 @@ local def = Current.default()
 local Actor = types.Actor
 local U = ENU.UNITS_PER_METRE
 local EYE_M = 0.6           -- the ant's eye height
+local EYE_OF = { ['rhinoceros-bug'] = 1.8 }   -- and of a kind that carries its own higher
 local PLAYER_EYE_M = 1.6
 local crouch = storage.globalSection('DatumCrouch')   -- scripts/datum/encounter.lua
 local function eyeOf(player) return player.position + util.vector3(0, 0, (crouch:get('on') and F.CROUCH.eyeM or PLAYER_EYE_M) * U) end
@@ -60,7 +67,8 @@ local SIGHT_PERIOD = 0.1    -- seconds between line-of-sight rays
 
 local st, level, patrolId = nil, nil, nil
 local hurt = false
-local heard = nil           -- a noise to consider on the next step (ENU)
+local heard, heardKind = nil, nil   -- a noise to consider on the next step (ENU), and which it was
+local callsIt = nil         -- C7.7: where the reading was taken that calls it, on the next step
 local sightClock, clear = 0, false
 local retreatHidden = nil   -- whether the chosen retreat node was hidden from the player
 local reportPending = false -- report the mode once after a load or a spawn
@@ -125,13 +133,16 @@ end
 -- sighting the `rattle` group on the wings alone (the arm blend masks: the
 -- wings hang from the clavicle bones), so it keeps walking or running. In a
 -- wind-up the attack's own animation rattles them. C7.4: the termite answers
--- a step with a roll of knocks, the cockroach hisses.
-local CUE_SOUND = { RATTLE = 'ds_wing_rattle', ROLL = 'ds_termite_roll', HISS = 'ds_cockroach_hiss' }
+-- a step with a roll of knocks, the cockroach hisses. C7.7: the Rhinoceros
+-- Bug roars, and snorts (the hiss, far lower) before a blow.
+local CUE_SOUND = { RATTLE = 'ds_wing_rattle', ROLL = 'ds_termite_roll', HISS = 'ds_cockroach_hiss',
+                    ROAR = 'ds_rhino_roar', SNORT = 'ds_cockroach_hiss' }
+local CUE_PITCH = { SNORT = 0.7 }
 local WINGS = anim.BLEND_MASK.LeftArm + anim.BLEND_MASK.RightArm
 
 local function cue(c, windup)
   if not c then return end
-  core.sound.playSound3d(CUE_SOUND[c], self)
+  core.sound.playSound3d(CUE_SOUND[c], self, { pitch = CUE_PITCH[c] or 1 })
   if c == 'RATTLE' and not windup and anim.hasGroup(self, 'rattle') then
     I.AnimationController.playBlendedAnimation('rattle', {
       startKey = 'start', stopKey = 'stop', priority = anim.PRIORITY.Scripted, blendMask = WINGS, autoDisable = true,
@@ -143,7 +154,8 @@ end
 -- C7.3: its voice, a sound record each (tools/gen_audio.py): the chirps and
 -- the knocks come so many seconds apart, the hum, the buzz and the dragging
 -- go on until it falls silent or dies.
-local VOICE = { CHIRP = 'ds_cricket_chirp', HUM = 'ds_bee_hum', BUZZ = 'ds_fly_buzz', KNOCK = 'ds_termite_knock', DRAG = 'ds_cockroach_drag' }
+local VOICE = { CHIRP = 'ds_cricket_chirp', HUM = 'ds_bee_hum', BUZZ = 'ds_fly_buzz', KNOCK = 'ds_termite_knock', DRAG = 'ds_cockroach_drag',
+                BREATH = 'ds_rhino_breath' }
 local EVERY_S = { CHIRP = 1.5, KNOCK = 5.0 }
 local humming, chirpIn = nil, 0
 
@@ -169,6 +181,53 @@ local function speak(voice, dt)
       startKey = 'start', stopKey = 'stop', priority = anim.PRIORITY.Scripted, autoDisable = true,
     })
   end
+end
+
+-- C7.7: what the Rhinoceros Bug does standing, a group each at scripted
+-- priority: asleep, rising, roaring, and at a gap with the Surveyor inside,
+-- once it faces them. seconds: how long the domain gives the group; without,
+-- it goes on until its time is over. Started again after a load, from where
+-- it was.
+local HELD = { sleep = {}, wake = { seconds = 'wakeSeconds' }, roar = { seconds = 'roarSeconds' }, reach = {} }
+local FACING_RAD = 0.35
+local WAKE_ROAR_S = 1.75    -- into its rising, its head back
+local holding, roaredAwake = nil, false
+
+local function hold(cmd, Pl, X)
+  local want = HELD[st.mode] and st.mode or nil
+  if cmd.gap and Pl then
+    local off = util.normalizeAngle(math.atan2(Pl[1] - X[1], Pl[2] - X[2]) - self.rotation:getYaw())
+    want = (holding == 'reach' or math.abs(off) < FACING_RAD) and 'reach' or nil
+  end
+  if want and not anim.hasGroup(self, want) then want = nil end
+  if holding and holding ~= want then
+    anim.cancel(self, holding)
+    holding = nil
+  end
+  if st.mode ~= 'wake' then
+    roaredAwake = false
+  elseif not roaredAwake and st.timer >= WAKE_ROAR_S then
+    roaredAwake = true
+    core.sound.playSound3d(CUE_SOUND.ROAR, self)
+  end
+  if not want or holding == want and (HELD[want].seconds or anim.isPlaying(self, want)) then return end
+  holding = want
+  local seconds = HELD[want].seconds and stat(HELD[want].seconds) or nil
+  local long = anim.getTextKeyTime(self, want .. ': stop') - anim.getTextKeyTime(self, want .. ': start')
+  I.AnimationController.playBlendedAnimation(want, {
+    startKey = 'start', stopKey = 'stop', priority = anim.PRIORITY.Scripted, autoDisable = seconds ~= nil,
+    speed = seconds and long / seconds or 1, startPoint = seconds and math.min(0.99, st.timer / seconds) or 0,
+    loops = seconds and 0 or 100000,
+  })
+end
+
+-- Its steps, each as the foot comes down.
+local FOOT = { left = true, right = true }
+local function step(_, key)
+  if FOOT[key] and st and not Actor.isDead(self) then core.sound.playSound3d('ds_rhino_step', self) end
+end
+local function shod()
+  if species == 'rhinoceros-bug' then I.AnimationController.addTextKeyHandler('', step) end
 end
 
 -- A fly tells the Surveyor's script while they are inside its smell (C.smell),
@@ -215,7 +274,7 @@ local function onUpdate(dt)
   sightClock = sightClock - dt
   if player and sightClock <= 0 then
     sightClock = SIGHT_PERIOD
-    clear = lineClear(self.position + util.vector3(0, 0, EYE_M * U),
+    clear = lineClear(self.position + util.vector3(0, 0, (EYE_OF[species] or EYE_M) * U),
       eyeOf(player))
   end
   local law = lawOf()
@@ -240,10 +299,11 @@ local function onUpdate(dt)
   local was = st.mode
   local cmd = C.step(law, level, st, {
     X = X, heading = math.deg(self.rotation:getYaw()), player = Pl, clear = clear,
-    protected = protected, crouched = crouch:get('on') == true, hidden = hidden, hurt = hurt, noise = heard, target = target, busy = busy,
+    protected = protected, crouched = crouch:get('on') == true, hidden = hidden, hurt = hurt, noise = heard, noiseKind = heardKind,
+    wake = callsIt, target = target, busy = busy,
     lead = ahead, called = called, turn = P.pack(def, patrolId) and turn, before = others,
   }, dt)
-  hurt, heard, called, turn = false, nil, false, false
+  hurt, heard, heardKind, callsIt, called, turn = false, nil, nil, nil, false, false
   if (cmd.ready == true) ~= ready then
     ready = cmd.ready == true
     core.sendGlobalEvent('DatumPackReady', { id = patrolId, ready = ready, object = self.object })
@@ -264,6 +324,7 @@ local function onUpdate(dt)
   else
     W.standStill()
   end
+  if HELD[st.mode] or cmd.gap or holding then hold(cmd, Pl, X) end
   if cmd.strike and player then strike(player, cmd.sting) end
   smell(player, law, X, Pl, protected, dt)
   speak(C.voice(def, st, cmd.goal ~= nil), dt)
@@ -292,6 +353,10 @@ I.Combat.addOnHitHandler(function(attack)
   local damage = tool and TOOL_DAMAGE[tool]
   if not damage then return false end
   local health = Actor.stats.dynamic.health(self)
+  if C.UNHARMED[species] then
+    damage = 0
+    core.sound.playSound3d('ds_rhino_ring', self)
+  end
   health.current = math.max(0, health.current - damage)
   hurt = true
   if health.current > 0 then
@@ -311,8 +376,9 @@ return {
       raiderId, rules = data.raiderId, nil
       patrolId = data.patrolId or raiderId
       species = data.species or P.species(def, patrolId)
-      st = raiderId and C.newRaider(def, raiderId, species) or C.new(def, patrolId, data.node)
+      st = raiderId and C.newRaider(def, raiderId, species) or C.new(def, patrolId, data.node, data.awake)
       applyLevel(data.level)
+      shod()
       if data.health then Actor.stats.dynamic.health(self).current = data.health end
       W.setSpeed(def.encounter.creatureCommon.patrolMps)
       -- An ant added by a level change tells the director and the probes it
@@ -330,6 +396,8 @@ return {
       raiderId, target, rules = data.raiderId, data.target, nil
       species = data.species or P.species(def, patrolId)
       busy, slowed = data.busy == true, data.slowed
+      shod()
+      roaredAwake = st.mode == 'wake' and st.timer >= WAKE_ROAR_S
       W.loaded()
       reportPending = true   -- the director restarts with every ant on patrol
     end,
@@ -343,7 +411,11 @@ return {
       W.stop()
       report()
     end,
-    DatumNoise = function(e) heard = e.at end,
+    -- Of two noises in one frame, the one that would wake it counts.
+    DatumNoise = function(e)
+      if not heard or C.WAKES[e.kind] or not C.WAKES[heardKind] then heard, heardKind = e.at, e.kind end
+    end,
+    DatumWake = function(e) callsIt = e.at end,
     DatumPackLead = function(e) lead, leads, before = e.object, e.patrols == true, e.before or {} end,
     DatumPackCall = function() called = true end,
     DatumPackTurn = function() turn = true end,
@@ -362,7 +434,7 @@ return {
         local health = Actor.stats.dynamic.health(self)
         health.current = health.base
       end
-      st = raiderId and C.newRaider(def, raiderId, species) or C.new(def, patrolId, e.node)
+      st = raiderId and C.newRaider(def, raiderId, species) or C.new(def, patrolId, e.node, e.awake)
       W.stop()
       report()
     end,

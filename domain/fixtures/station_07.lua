@@ -106,6 +106,10 @@ return {
       ["id"] = "K72",
       ["kind"] = "world",
       ["positionM"] = {-6, 8, 0},
+    }, {
+      ["id"] = "K73",
+      ["kind"] = "mystery",
+      ["positionM"] = {-37, -38, 0},
     }},
   ["coverRegions"] = {{
       ["coverClass"] = 1,

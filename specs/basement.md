@@ -13,7 +13,7 @@ The hub between missions ([world and story](world-and-story.md#the-white-dovers-
   - the register table, with the survey register on it;
   - the stairs up to the yard.
 - **The way down.** The hatch `ds_basement_hatch` lies in the settlement yard, 5 m west of B00, inside the home field's refuge.
-- **Protection.** The room is a refuge. No creature is placed or follows the Surveyor down, nothing can harm the Surveyor there, and the game can be saved at any time.
+- **Protection.** The room is a refuge, on every visit, wherever the last mission's base was set up. No creature is placed or follows the Surveyor down, nothing can harm the Surveyor there, and the game can be saved at any time.
 
 ## The visit
 
@@ -22,6 +22,7 @@ The hub between missions ([world and story](world-and-story.md#the-white-dovers-
 2. **What we know.** On arrival the journal opens at **What we know** (`journal.lore`), or at the next commission when the visit reveals nothing new. It holds the entries this visit revealed, then those of earlier visits, in campaign order. The first visit adds seven: the Waking, sunlight, Carbolife, every metre, "No names, no weaknesses", surveyors and the satellites' twilight. The theory panels and the sample report of the missions played stay under **Theory**.
 3. **The commission.** The register table opens the next commission: the next mission's name and its briefing (`basement.commission`, the next mission's `briefingKeys`). When no next mission is built, the register says so (`basement.none`). From mission 3 the register opens the commission's candidate base marks instead, compared in a window of their own (`scripts/datum/basechoice.lua`); the stairs wait for the choice ([the old quarry](quarry.md#the-choice-of-base)).
    - **The choice window.** One row per candidate, with its setup (in the light or in the open), its GOOD count and its fence worst H (`basechoice.row`). The player clicks a row or presses its number. Esc closes the window without a choice, and the stairs then say *Choose the base mark at the register first* (`basement.choose`).
+   - **Two commissions** (C7.7). On the visits after missions 7 and 8 the window first shows the commissions: the next mission, and [the open job](sawmill.md#in-the-campaign). Picking the next mission goes on to its base marks. Once the job is closed its line is struck through and the next mission is the only one to pick.
    - **After the choice.** The HUD names the chosen mark (`basechoice.chosen`), and the journal opens at the commission. Using the register again reopens the window with the choice highlighted, and a new pick replaces it, until the Surveyor leaves.
 4. **Up.** The stairs take the Surveyor up to the next mission (`Campaign.leaveBasement`). The mission starts with the campaign's protagonist and level, at its spawn, at its own hour and weather, with its briefing on the pack. When no next mission is built, the stairs say so too and nothing happens.
 
@@ -66,7 +67,7 @@ TU01 and TU08 in the [measurement tutorial](measurement-tutorial.md#walkthrough-
 | BA03 · Lore | The journal opens at What we know, with the seven entries in order and the six theory panels and the sample report still listed. |
 | BA04 · Commission | The register shows Relay Valley's name and briefing. |
 | BA05 · Up | The stairs start Relay Valley at its road spawn, with the same protagonist and level, and its own briefing in the journal. |
-| BA06 · Saves | A save made in the basement loads back in the basement, after the delivery, with no second delivery. |
+| BA06 · Saves | A save made in the basement loads back in the basement, after the delivery, with no second delivery. On every visit the HUD shows the refuge's sign and a save is allowed, after a base in the open too. |
 | BA07 · Home | After Relay Valley's report, closing its debrief takes the Surveyor down to `ds_basement`: the second visit, the second delivery, the journal at the commission, the lore and theory kept. |
 | BA08 · Choice | The register opens the quarry's two marks (QU02). Closed without a choice, the stairs refuse; with B32 chosen, they start the old quarry from B32 at its spawn at 13:00 (QU01). |
 | BA09 · The drive | On the fifth visit the stairs refuse until the drive is decided at the register, once; the journal opens at the entry on it, and missions 6, 8, 9 and 10 each say the line for that way and not the other (`--campaign --load` and `--campaign-end`: handed over in English, kept in Portuguese). |

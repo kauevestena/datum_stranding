@@ -22,6 +22,7 @@ import os
 import struct
 import sys
 import zlib
+from concurrent.futures import ProcessPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import esm3  # noqa: E402
@@ -52,7 +53,7 @@ def _enu_constants():
         return tuple(float(v) for v in m.groups())
     return (scale, origin("VALLEY_ORIGIN"), origin("HOME_ORIGIN"), origin("QUARRY_ORIGIN"), origin("FLATS_ORIGIN"),
             origin("WATCHPOST_ORIGIN"), origin("ORCHARD_ORIGIN"), origin("STATION_ORIGIN"),
-            origin("BOUNDARY_ORIGIN"), origin("BREACH_ORIGIN"), origin("DIVIDE_ORIGIN"))
+            origin("BOUNDARY_ORIGIN"), origin("BREACH_ORIGIN"), origin("DIVIDE_ORIGIN"), origin("SAWMILL_ORIGIN"))
 
 
 # ORIGIN: engine position of B01's mark; HOME_ORIGIN: B00's, in the home field
@@ -62,9 +63,10 @@ def _enu_constants():
 # gate (mission 6); STATION_ORIGIN: B71's, at the monitor station's lower
 # gate (mission 7); BOUNDARY_ORIGIN: B81's, at the old boundary's crossroads
 # (mission 8); BREACH_ORIGIN: B91's, in the lower quarter's hall yard
-# (mission 9); DIVIDE_ORIGIN: B101's, by the divide's pillar (mission 10)
+# (mission 9); DIVIDE_ORIGIN: B101's, by the divide's pillar (mission 10);
+# SAWMILL_ORIGIN: B111's, by the old sawmill's gate (the open job)
 (UNITS_PER_METRE, ORIGIN, HOME_ORIGIN, QUARRY_ORIGIN, FLATS_ORIGIN, WATCHPOST_ORIGIN,
- ORCHARD_ORIGIN, STATION_ORIGIN, BOUNDARY_ORIGIN, BREACH_ORIGIN, DIVIDE_ORIGIN) = _enu_constants()
+ ORCHARD_ORIGIN, STATION_ORIGIN, BOUNDARY_ORIGIN, BREACH_ORIGIN, DIVIDE_ORIGIN, SAWMILL_ORIGIN) = _enu_constants()
 
 CELLS_X = range(-2, 4)   # exterior cells written, west to east
 CELLS_Y = range(-2, 4)   # south to north
@@ -77,7 +79,7 @@ GRID_Y0 = CELLS_Y[0] * esm3.CELL_UNITS
 SPACING_M = esm3.VERTEX_UNITS / UNITS_PER_METRE  # 1.8288 m
 
 # Land textures, in LTEX index order. VTEX stores index + 1.
-TEXTURES = ["rock", "litter", "weeds", "road", "clearing", "mud"]
+TEXTURES = ["rock", "litter", "weeds", "road", "clearing", "mud", "sawdust"]
 T = {name: i + 1 for i, name in enumerate(TEXTURES)}
 TEXTURE_SIZE = 256
 
@@ -86,6 +88,7 @@ import gen_creature  # noqa: E402
 import gen_winged  # noqa: E402
 import gen_upright  # noqa: E402
 import gen_cricket  # noqa: E402
+import gen_rhinoceros  # noqa: E402
 import gen_harmless  # noqa: E402
 import gen_hides  # noqa: E402
 import gen_flora  # noqa: E402
@@ -103,6 +106,7 @@ import gen_station  # noqa: E402
 import gen_boundary  # noqa: E402
 import gen_breach  # noqa: E402
 import gen_divide  # noqa: E402
+import gen_sawmill  # noqa: E402
 import gen_kaue_figure  # noqa: E402
 import gen_people  # noqa: E402
 import gen_basement  # noqa: E402
@@ -512,7 +516,7 @@ End EnableMenus
 """
 
 
-def build_addon(fx, home, quarry, flats, watchpost, orchard, station, boundary, breach, divide):
+def build_addon(fx, home, quarry, flats, watchpost, orchard, station, boundary, breach, divide, sawmill):
     con, heights, detail, spine = build_heights(fx)
     records = [esm3.gmst_float(name, value) for name, value in game_settings(fx)]
     records.append(esm3.regn(REGION, [0, 10, 55, 35, 0, 0, 0, 0, 0, 0], (60, 64, 58)))
@@ -527,6 +531,7 @@ def build_addon(fx, home, quarry, flats, watchpost, orchard, station, boundary, 
     # C7.3: the ladybug, the bee, the fly and the cricket (specs/bestiary.md).
     records += gen_upright.records(fx, UNITS_PER_METRE, esm3)
     records += gen_cricket.records(fx, UNITS_PER_METRE, esm3)
+    records += gen_rhinoceros.records(fx, UNITS_PER_METRE, esm3)
     records += gen_harmless.records(UNITS_PER_METRE, esm3)  # C7.5: the mantis and the butterfly
     records.append(esm3.player("datum/ds_player.dae"))      # C7.6: the crouch (tools/gen_crouch.py)
     # C5.8a: Kauê, with his shield and without it, and its broken halves
@@ -590,18 +595,23 @@ def build_addon(fx, home, quarry, flats, watchpost, orchard, station, boundary, 
                                                  station_used + boundary_used + 1, REFUGE_LIGHT, REFUGE_LIGHT_HEIGHT_M)
     records += breach_records
     # Mission 10's divide, in its own cells (tools/gen_divide.py).
-    divide_records, _ = divide.records(T, before + quarry_used + flats_used + watchpost_used + orchard_used +
+    divide_records, divide_used = divide.records(T, before + quarry_used + flats_used + watchpost_used + orchard_used +
                                        station_used + boundary_used + breach_used + 1, REFUGE_LIGHT,
                                        REFUGE_LIGHT_HEIGHT_M)
     records += divide_records
+    # The open job's old sawmill, in its own cells (tools/gen_sawmill.py).
+    sawmill_records, _ = sawmill.records(T, before + quarry_used + flats_used + watchpost_used + orchard_used +
+                                         station_used + boundary_used + breach_used + divide_used + 1, REFUGE_LIGHT,
+                                         REFUGE_LIGHT_HEIGHT_M)
+    records += sawmill_records
     head = esm3.header(len(records), [(MASTER, 0)], author="Datum Stranding",
                        description=f"Relay Valley, the home field, the old quarry, the reed flats, the watchpost, "
-                                   f"the far orchard, the monitor station, the old boundary, the lower quarter "
-                                   f"and the divide, "
+                                   f"the far orchard, the monitor station, the old boundary, the lower quarter, "
+                                   f"the divide and the old sawmill, "
                                    f"generated by tools/gen_valley.py "
                                    f"(seeds {SEED}, {gen_home.SEED}, {gen_quarry.SEED}, {gen_flats.SEED}, "
                                    f"{gen_watchpost.SEED}, {gen_orchard.SEED}, {gen_station.SEED}, {gen_boundary.SEED}, "
-                                   f"{gen_breach.SEED}, {gen_divide.SEED})")
+                                   f"{gen_breach.SEED}, {gen_divide.SEED}, {gen_sawmill.SEED})")
     return head + b"".join(records), con, heights
 
 
@@ -658,6 +668,11 @@ def material(name, u, v):
         blades = value_noise(u * 96.0, v * 48.0, s + 17, 96)
         g = 0.34 + 0.16 * base + 0.14 * blades
         return g * 1.0, g * 1.02, g * 0.60
+    if name == "sawdust":
+        chip = smoothstep(0.66, 0.84, value_noise(u * 96.0, v * 64.0, s + 23, 32) * (0.6 + 0.4 * fine))
+        damp = smoothstep(0.55, 0.8, fbm(x * 0.5, y * 0.5, s + 9, 4, period=4) * 0.5 + 0.5)
+        g = 0.40 + 0.14 * base + 0.07 * fine + 0.12 * chip - 0.14 * damp
+        return g * 1.06, g * 0.82, g * 0.54
     # mud
     wet = smoothstep(0.55, 0.75, base)
     g = 0.14 + 0.10 * base + 0.04 * fine
@@ -793,78 +808,69 @@ def mission(path):
     return fx
 
 
+# The other grounds: module, class and origin, built side by side (each depends on its own fixture alone).
+GROUNDS = ((gen_home, "Home", HOME_ORIGIN), (gen_quarry, "Quarry", QUARRY_ORIGIN), (gen_flats, "Flats", FLATS_ORIGIN),
+           (gen_watchpost, "Watchpost", WATCHPOST_ORIGIN), (gen_orchard, "Orchard", ORCHARD_ORIGIN),
+           (gen_station, "Station", STATION_ORIGIN), (gen_boundary, "Boundary", BOUNDARY_ORIGIN),
+           (gen_breach, "Breach", BREACH_ORIGIN), (gen_divide, "Divide", DIVIDE_ORIGIN),
+           (gen_sawmill, "Sawmill", SAWMILL_ORIGIN))
+
+
+def ground(k):
+    """The k-th of GROUNDS and its map."""
+    module, name, origin = GROUNDS[k]
+    built = getattr(module, name)(mission(module.FIXTURE), UNITS_PER_METRE, origin)
+    return built, built.map_png(png)
+
+
+def made(job):
+    """The files one part of the game's art makes: path under content/ -> its bytes."""
+    u, fx = UNITS_PER_METRE, mission(FIXTURE)
+    if job == "ground textures":
+        return {os.path.join("textures", "datum", f"ground_{name}.png"): build_texture(name) for name in TEXTURES}
+    if job == "props":
+        return {**gen_props.meshes(u), **gen_props.textures(png), **gen_flora.meshes(u, fx), **gen_flora.textures(png)}
+    if job == "creatures":
+        return {**gen_creature.meshes(u, fx), **gen_winged.meshes(u, mission(gen_quarry.FIXTURE)), **gen_upright.meshes(u, fx),
+                **gen_cricket.meshes(u, fx), **gen_rhinoceros.meshes(u, fx), **gen_harmless.meshes(u)}
+    if job == "kit":
+        return {**gen_kit.meshes(u, fx), **gen_kit.textures(png), **gen_tools.meshes(u, fx), **gen_tools.textures(png)}
+    if job == "places":
+        return {**gen_hides.meshes(u), **gen_flats.meshes(u), **gen_watchpost.meshes(u), **gen_orchard.meshes(u),
+                **gen_station.meshes(u), **gen_boundary.meshes(u), **gen_breach.meshes(u), **gen_breach.textures(png),
+                **gen_divide.meshes(u), **gen_sawmill.meshes(u), **gen_basement.meshes(u)}
+    if job == "people":
+        return {**gen_kaue_figure.meshes(u, mission(gen_divide.FIXTURE)), **gen_kaue_figure.atlas(png),
+                **gen_people.meshes(u), **gen_people.atlas(png)}
+    if job == "hud":
+        return gen_hud.textures()
+    return gen_audio.sounds()
+
+
+JOBS = ("people", "hud", "ground textures", "props", "creatures", "kit", "places", "sounds")
+
+
 def outputs(fx):
-    home = gen_home.Home(mission(gen_home.FIXTURE), UNITS_PER_METRE, HOME_ORIGIN)
-    quarry = gen_quarry.Quarry(mission(gen_quarry.FIXTURE), UNITS_PER_METRE, QUARRY_ORIGIN)
-    flats = gen_flats.Flats(mission(gen_flats.FIXTURE), UNITS_PER_METRE, FLATS_ORIGIN)
-    watchpost = gen_watchpost.Watchpost(mission(gen_watchpost.FIXTURE), UNITS_PER_METRE, WATCHPOST_ORIGIN)
-    orchard = gen_orchard.Orchard(mission(gen_orchard.FIXTURE), UNITS_PER_METRE, ORCHARD_ORIGIN)
-    station = gen_station.Station(mission(gen_station.FIXTURE), UNITS_PER_METRE, STATION_ORIGIN)
-    boundary = gen_boundary.Boundary(mission(gen_boundary.FIXTURE), UNITS_PER_METRE, BOUNDARY_ORIGIN)
-    breach = gen_breach.Breach(mission(gen_breach.FIXTURE), UNITS_PER_METRE, BREACH_ORIGIN)
-    divide = gen_divide.Divide(mission(gen_divide.FIXTURE), UNITS_PER_METRE, DIVIDE_ORIGIN)
-    addon, con, heights = build_addon(fx, home, quarry, flats, watchpost, orchard, station, boundary, breach, divide)
-    files = {ADDON: addon}
-    for name in TEXTURES:
-        files[os.path.join(TEXTURE_DIR, f"ground_{name}.png")] = build_texture(name)
-    content = os.path.join(ROOT, "content")
-    for rel, data in gen_props.meshes(UNITS_PER_METRE).items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in gen_props.textures(png).items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in gen_flora.meshes(UNITS_PER_METRE, fx).items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in gen_flora.textures(png).items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in gen_creature.meshes(UNITS_PER_METRE, fx).items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in gen_winged.meshes(UNITS_PER_METRE, quarry.fx).items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in {**gen_upright.meshes(UNITS_PER_METRE, fx), **gen_cricket.meshes(UNITS_PER_METRE, fx), **gen_harmless.meshes(UNITS_PER_METRE)}.items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in gen_kit.meshes(UNITS_PER_METRE, fx).items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in gen_kit.textures(png).items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in gen_tools.meshes(UNITS_PER_METRE, fx).items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in gen_tools.textures(png).items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in gen_hides.meshes(UNITS_PER_METRE).items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in gen_flats.meshes(UNITS_PER_METRE).items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in gen_watchpost.meshes(UNITS_PER_METRE).items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in gen_orchard.meshes(UNITS_PER_METRE).items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in gen_station.meshes(UNITS_PER_METRE).items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in gen_boundary.meshes(UNITS_PER_METRE).items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in {**gen_breach.meshes(UNITS_PER_METRE), **gen_breach.textures(png)}.items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in gen_divide.meshes(UNITS_PER_METRE).items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in gen_kaue_figure.meshes(UNITS_PER_METRE, divide.fx).items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in gen_kaue_figure.atlas(png).items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in {**gen_people.meshes(UNITS_PER_METRE), **gen_people.atlas(png)}.items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in gen_basement.meshes(UNITS_PER_METRE).items():
-        files[os.path.join(content, rel)] = data
+    # A process for each core: the parts are independent, so what they make is
+    # the same in any order.
+    with ProcessPoolExecutor() as pool:
+        grounds = [pool.submit(ground, k) for k in range(len(GROUNDS))]
+        jobs = [pool.submit(made, job) for job in JOBS]
+        built = [g.result() for g in grounds]
+        content = os.path.join(ROOT, "content")
+        files = {os.path.join(content, rel): data for job in jobs for rel, data in job.result().items()}
+    (home, quarry, flats, watchpost, orchard, station, boundary, breach, divide, sawmill) = (g for g, _ in built)
+    addon, con, heights = build_addon(fx, home, quarry, flats, watchpost, orchard, station, boundary, breach, divide, sawmill)
+    files[ADDON] = addon
+    for (module, _, _), (_, drawn) in zip(GROUNDS, built):
+        files[os.path.join(content, module.MAP_REL)] = drawn
     files[os.path.join(content, gen_basement.LAYOUT_REL)] = gen_basement.layout_lua()
-    for rel, data in gen_hud.textures().items():
-        files[os.path.join(content, rel)] = data
-    for rel, data in gen_audio.sounds().items():
-        files[os.path.join(content, rel)] = data
     files[MAP_PATH] = build_map(fx, heights)
     if gen_creature.verify(fx):
         raise SystemExit(f"gen_valley: creature contract: {'; '.join(gen_creature.verify(fx))}")
     if gen_winged.verify(quarry.fx):
         raise SystemExit(f"gen_valley: winged mutant contract: {'; '.join(gen_winged.verify(quarry.fx))}")
-    wrong = gen_upright.verify(fx) + gen_cricket.verify(fx) + gen_harmless.verify()
+    wrong = gen_upright.verify(fx) + gen_cricket.verify(fx) + gen_rhinoceros.verify(fx) + gen_harmless.verify()
     if wrong:
         raise SystemExit(f"gen_valley: risen insects: {'; '.join(wrong)}")
     if gen_kaue_figure.verify(divide.fx):
@@ -879,25 +885,21 @@ def outputs(fx):
     if bad:
         raise SystemExit(f"gen_valley: terrain misses the fixture height by more than "
                          f"{TOLERANCE_M} m at {', '.join(bad)}")
-    files[os.path.join(content, gen_home.MAP_REL)] = home.map_png(png)
     count, (worst, worst_id), bad = verify(home.fx, addon, gen_home.anchors(home.fx), HOME_ORIGIN)
     text += f"\n{home.report()}\n{count} home field anchors on the ground, worst {worst:.3f} m at {worst_id}"
     if bad:
         raise SystemExit(f"gen_valley: home field misses the fixture height by more than "
                          f"{TOLERANCE_M} m at {', '.join(bad)}")
-    files[os.path.join(content, gen_quarry.MAP_REL)] = quarry.map_png(png)
     count, (worst, worst_id), bad = verify(quarry.fx, addon, gen_quarry.anchors(quarry.fx), QUARRY_ORIGIN)
     text += f"\n{quarry.report()}\n{count} quarry anchors on the ground, worst {worst:.3f} m at {worst_id}"
     if bad:
         raise SystemExit(f"gen_valley: quarry misses the fixture height by more than "
                          f"{TOLERANCE_M} m at {', '.join(bad)}")
-    files[os.path.join(content, gen_flats.MAP_REL)] = flats.map_png(png)
     count, (worst, worst_id), bad = verify(flats.fx, addon, gen_flats.anchors(flats.fx), FLATS_ORIGIN)
     text += f"\n{flats.report()}\n{count} reed flats anchors on the ground, worst {worst:.3f} m at {worst_id}"
     if bad:
         raise SystemExit(f"gen_valley: reed flats miss the fixture height by more than "
                          f"{TOLERANCE_M} m at {', '.join(bad)}")
-    files[os.path.join(content, gen_watchpost.MAP_REL)] = watchpost.map_png(png)
     count, (worst, worst_id), bad = verify(watchpost.fx, addon, gen_watchpost.anchors(watchpost.fx), WATCHPOST_ORIGIN)
     text += f"\n{watchpost.report()}\n{count} watchpost anchors on the ground, worst {worst:.3f} m at {worst_id}"
     if bad:
@@ -905,7 +907,6 @@ def outputs(fx):
                          f"{TOLERANCE_M} m at {', '.join(bad)}")
     if not watchpost.hut_hidden():
         raise SystemExit("gen_valley: the watchpost hut is in sight from B51 (specs/watchpost.md#layout)")
-    files[os.path.join(content, gen_orchard.MAP_REL)] = orchard.map_png(png)
     count, (worst, worst_id), bad = verify(orchard.fx, addon, gen_orchard.anchors(orchard.fx), ORCHARD_ORIGIN)
     text += f"\n{orchard.report()}\n{count} orchard anchors on the ground, worst {worst:.3f} m at {worst_id}"
     if bad:
@@ -913,7 +914,6 @@ def outputs(fx):
                          f"{TOLERANCE_M} m at {', '.join(bad)}")
     if not orchard.sites_beyond():
         raise SystemExit("gen_valley: a truth site is inside the orchard's fence (specs/orchard.md#the-truths)")
-    files[os.path.join(content, gen_station.MAP_REL)] = station.map_png(png)
     count, (worst, worst_id), bad = verify(station.fx, addon, gen_station.anchors(station.fx), STATION_ORIGIN)
     text += f"\n{station.report()}\n{count} station anchors on the ground, worst {worst:.3f} m at {worst_id}"
     if bad:
@@ -921,7 +921,6 @@ def outputs(fx):
                          f"{TOLERANCE_M} m at {', '.join(bad)}")
     if not station.records_on_crest():
         raise SystemExit("gen_valley: a record is off the station's crest (specs/station.md#the-records)")
-    files[os.path.join(content, gen_boundary.MAP_REL)] = boundary.map_png(png)
     count, (worst, worst_id), bad = verify(boundary.fx, addon, gen_boundary.anchors(boundary.fx), BOUNDARY_ORIGIN)
     text += f"\n{boundary.report()}\n{count} boundary anchors on the ground, worst {worst:.3f} m at {worst_id}"
     if bad:
@@ -929,7 +928,6 @@ def outputs(fx):
                          f"{TOLERANCE_M} m at {', '.join(bad)}")
     if not boundary.sites_past_wall():
         raise SystemExit("gen_valley: a site is not past the old wall (specs/boundary.md#the-contradictions)")
-    files[os.path.join(content, gen_breach.MAP_REL)] = breach.map_png(png)
     count, (worst, worst_id), bad = verify(breach.fx, addon, gen_breach.anchors(breach.fx), BREACH_ORIGIN)
     text += f"\n{breach.report()}\n{count} lower quarter anchors on the ground, worst {worst:.3f} m at {worst_id}"
     if bad:
@@ -937,12 +935,18 @@ def outputs(fx):
                          f"{TOLERANCE_M} m at {', '.join(bad)}")
     if not breach.doors_inside():
         raise SystemExit("gen_valley: a door is not inside the quarter's fence (specs/breach.md#layout)")
-    files[os.path.join(content, gen_divide.MAP_REL)] = divide.map_png(png)
     count, (worst, worst_id), bad = verify(divide.fx, addon, gen_divide.anchors(divide.fx), DIVIDE_ORIGIN)
     text += f"\n{divide.report()}\n{count} divide anchors on the ground, worst {worst:.3f} m at {worst_id}"
     if bad:
         raise SystemExit(f"gen_valley: the divide misses the fixture height by more than "
                          f"{TOLERANCE_M} m at {', '.join(bad)}")
+    count, (worst, worst_id), bad = verify(sawmill.fx, addon, gen_sawmill.anchors(sawmill.fx), SAWMILL_ORIGIN)
+    text += f"\n{sawmill.report()}\n{count} sawmill anchors on the ground, worst {worst:.3f} m at {worst_id}"
+    if bad:
+        raise SystemExit(f"gen_valley: the sawmill misses the fixture height by more than "
+                         f"{TOLERANCE_M} m at {', '.join(bad)}")
+    if not sawmill.hollow_open():
+        raise SystemExit("gen_valley: the sleeper's hollow is not one (specs/sawmill.md#layout)")
     return files, text
 
 

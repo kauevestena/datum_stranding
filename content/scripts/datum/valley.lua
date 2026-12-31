@@ -27,12 +27,13 @@ end
 
 -- The ENU position of an object (the player). Inside an interior, which can
 -- only be the White Dovers' basement under the home field's yard
--- (specs/basement.md), it counts as at the base mark above: in the refuge,
--- out of every peril, where saving is allowed.
+-- (specs/basement.md), it counts as in the middle of the last mission's
+-- refuge: out of every peril, where saving is allowed. Not at its base mark,
+-- which some missions let the Surveyor choose outside the refuge.
 function V.enuOf(obj, def)
   if obj.cell and not obj.cell.isExterior then
-    local m = def.base.markM
-    return { m[1], m[2], m[3] }
+    local m = def.clearing.centerM
+    return { m[1], m[2], m[3] or def.base.markM[3] }
   end
   local p = obj.position
   return V.toEnu({ p.x, p.y, p.z }, def)
@@ -95,16 +96,18 @@ function V.anchors(def)
   -- the ground's (tools/gen_valley.py mission()).
   for _, p in ipairs(lay.patrols) do
     for k, n in ipairs(p.pack and {} or p.nodesM) do add(p.id .. '.' .. k, n) end
+    if p.asleepM then add('asleep', p.asleepM) end
   end
   for k, n in ipairs(lay.spawnNodesM) do add('spawnNode' .. k, n) end
   for k, n in ipairs(lay.retreatNodesM) do add('retreat' .. k, n) end
   -- Relay Valley's road and paths, the home field's path (mission 1), the
   -- quarry's haul road and ramp (mission 3), the flats' causeway (mission 4),
   -- the orchard's south lane (mission 6), the station's hill track (mission 7)
-  -- the boundary's lane (mission 8, laneM again) and the divide's valley
-  -- track, Kauê's way up (mission 10).
+  -- the boundary's lane (mission 8, laneM again), the divide's valley track,
+  -- Kauê's way up (mission 10), and the sawmill's branch from the gate and
+  -- haul road (the open job).
   for _, name in ipairs({ 'roadM', 'shelteredPathM', 'weedCutPathM', 'finalLegM', 'repeaterPathM', 'pathM', 'rampM',
-                          'causewayM', 'laneM', 'trackM', 'valleyTrackM' }) do
+                          'causewayM', 'laneM', 'trackM', 'valleyTrackM', 'gateM', 'haulM' }) do
     for k, n in ipairs(lay[name] or {}) do add(name .. '.' .. k, n) end
   end
   return out
@@ -222,6 +225,19 @@ function V.views(def)
       { id = 'boundary-lane', at = def.clearing.centerM, towards = p.J03 },
       { id = 'boundary-wall', at = p.J03, towards = lay.hamletM },
       { id = 'boundary-post', at = s.S83, towards = lay.postM },
+    }
+  end
+  if def.frameId == 'sawmill-enu' then
+    -- The open job's sawmill (C7.7b): the way in to the refuge, through the
+    -- gate to the mill, the hollow from the haul road, and back over the yard
+    -- from the last standing rows.
+    local p = {}
+    for _, pt in ipairs(def.points) do p[pt.id] = pt.markM end
+    return {
+      { id = 'sawmill-path', at = def.spawnM, towards = def.clearing.centerM },
+      { id = 'sawmill-gate', at = lay.gateM[1], towards = lay.millM.centerM },
+      { id = 'sawmill-hollow', at = lay.patrols[1].nodesM[7], towards = lay.patrols[1].asleepM },
+      { id = 'sawmill-yard', at = { p.V03[1] - 14, p.V03[2] - 12, p.V03[3] }, towards = lay.lairM.centerM },
     }
   end
   if def.frameId == 'flats-enu' then

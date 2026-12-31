@@ -2,8 +2,7 @@
 
     python3 tools/gen_wiki_images.py --studio DIR
         a portrait studio as an addon that never ships: an interior cell with
-        a plain backdrop and three lamps, a two-metre ranging pole, and the
-        concept sculpts of tools/gen_bug_concepts.py. Then
+        a plain backdrop, three lamps and a two-metre ranging pole. Then
         tools/omw_probe.sh ENGINE SUITE --out CAP --display xvfb --studio DIR [--surveyor fem]
         photographs in it, with the game's own engine, everyone the wiki shows.
     python3 tools/gen_wiki_images.py --pick CAP [CAP ...]
@@ -23,7 +22,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import esm3  # noqa: E402
-import gen_bug_concepts as bugs  # noqa: E402
 import gen_valley  # noqa: E402
 import meshkit as mk  # noqa: E402
 import sculptkit as sk  # noqa: E402
@@ -76,11 +74,6 @@ def studio(out):
     png(f"{out}/textures/datum/studio_backdrop.png", base * (0.96 + 0.08 * sk.cloud(n, 6, 3))[..., None])
     for name, rgb in (("red", (168, 40, 30)), ("white", (214, 212, 204)), ("steel", (120, 122, 126))):
         png(f"{out}/textures/datum/studio_{name}.png", np.broadcast_to(np.array(rgb, float), (8, 8, 3)))
-    for kind, (_, _, textures) in bugs.KINDS.items():
-        for mat, img in textures().items():
-            png(f"{out}/{bugs.texture_path(kind, mat)}", sk.dead(img))
-        mesh = bugs.sculpt(kind)
-        statics[f"ds_concept_{kind}"] = (mesh, {mat: bugs.texture_path(kind, mat) for mat in mesh.groups})
     records = []
     os.makedirs(f"{out}/meshes/datum", exist_ok=True)
     for rid, (mesh, mats) in statics.items():
@@ -152,13 +145,10 @@ TOGETHER = ("townsman-a", "townswoman-a", "townswoman-b", "townsman-b")      # t
 SILHOUETTES = {"luans-father": "soldier", "luans-uncle": "surveyor", "old-survey-crew": "crew"}
 
 
-CONCEPT = b"concept"         # in the file of a picture of a kind not built yet (tools/build_wiki.py --check)
-
-
 def save(name, img):
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, name + ".jpg")
-    img.convert("RGB").save(path, quality=88, optimize=True, progressive=True, **({"comment": CONCEPT} if name in bugs.KINDS else {}))
+    img.convert("RGB").save(path, quality=88, optimize=True, progressive=True)
     print(f"{os.path.relpath(path, ROOT)}: {img.size[0]}x{img.size[1]}, {os.path.getsize(path) // 1024} KB")
 
 

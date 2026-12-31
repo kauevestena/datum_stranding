@@ -818,7 +818,7 @@ Mission 3's second creature in the engine ([the old quarry](quarry.md#crooked-wi
   - the rattle played over a walk, while the arms report `rattle` and the legs `walkforward` (`getActiveGroup`) and the creature moves on (1.5 m in one run);
   - the sound record and its file. The probes run the engine without sound (`--no-sound`), so the check is that the record resolves to `sound/datum/wing_rattle.wav` with ranges 10 and 60 and that playing it raises no error.
 - **Screenshots lag.** Each probe screenshot lands half a second or more after its `DATUM_SHOT` line, later than one 0.8 s rattle lasts. Early captures showed the wings at rest for that reason. For its captures, the probe plays the rattle at a quarter speed ([capture](evidence/c2/winged-views.jpg): at rest, the rattle standing, and the rattle over a walk, mid-stride). `loops` does not help: it needs loop keys the group does not have.
-- **Unchanged.** The ant's checks, the routes and the campaign runs are unchanged. The engine still warns that it can find no `bip01 spine1` for either creature: neither has a torso mask, which they do not need.
+- **Unchanged.** The ant's checks, the routes and the campaign runs are unchanged. The engine still warns that it can find no `bip01 spine1` for either creature: neither has a torso mask. (It was thought that they do not need one. They do, for the neck and the head: see [C7.7](#c77-the-rhinoceros-bug-31-december-2026).)
 
 ## C2.5 Mission 3 probes (16 December 2026)
 
@@ -1890,6 +1890,36 @@ Captures: `specs/evidence/c7/mantis-butterfly.jpg`, in the studio and in the two
 | BE17 | `tests/hide_spec.lua`: every kind against every shelter; in the engine `--quarry B31` and each later mission on Medium (`hide-in-…`, `hide-out-of-reach-…`, `hide-left-alone-…`, `hide-out-…`), and the station's cockroach (`hide-waits-…`, `hide-round-…`). |
 
 Captures: `specs/evidence/c7/crouching-and-hiding.jpg`, the hunters at the gaps from within and from without.
+
+## C7.7 The Rhinoceros Bug and the open job (31 December 2026)
+
+[The open job](sawmill.md) brings [one kind more](bestiary.md#the-rhinoceros-bug), 3.6 m tall, that sleeps until something wakes it and that nothing in the pack harms.
+
+- **Necks and heads that never moved.** On all fours its back tips 64° forward and its head comes up again, so that the horn leads. In the studio the horn dragged along the ground instead. The engine puts every channel of a bone named `neck`, `head`, `chest` or `groin` in the torso's blend mask (`components/resource/keyframemanager.cpp`), and it moves that mask from a bone called `Bip01 Spine1`. No skeleton of ours has one, so in the engine no neck or head of our models had ever moved, whatever their animations say: the insects', Kauê's and the people's. `rigkit.collada` can now give those bones another id (`own_head`), and the Rhinoceros Bug uses it. The other models stay as they were approved until the owner has seen them both ways.
+- **Its conduct is in the domain** (`domain/creature.lua`, `tests/rhinoceros_spec.lua`): asleep, woken, by its road to where the reading was taken, the roar, the charge, one blow, the wait at a gap. On every level a whole sidestep escapes the blow wherever in its wind-up it falls. That is a test, and the engine's part of it is that the Surveyor's dodge covers its 2.5 m beside the creature's bulk.
+- **The yard in two cells by two.** A creature's script runs only within the cells round the player, 117 m to a side. The other missions' origins are the middle of a cell, and with that the creature would have stopped thinking on the far side of the yard. The sawmill's origin is off the middle, so that the whole yard is active from anywhere in it.
+- **The hollow stays open.** The lair is part of the land, on the land's 2 m grid. `tools/gen_valley.py` fails unless the way out of the hollow is level and the sawdust stands over 2 m high round its other sides.
+- **What it needs to pass.** `tools/check_patrols.py` holds its round, its bed and every mark's surroundings to its size: 1.6 m free to each side of its way, up to 3.5 m high. Whatever the others walk under stops this one.
+- **The uncle's things follow the state.** They are not props of the addon but objects that `scripts/datum/lastjob.lua` puts there while the mission's state has them, so a restore, a load and a change of mission need no case of their own.
+- **A name on a tooltip in both languages.** The engine's tooltip shows a record's name, and the addon has one language. The keepsake's record is made when the game runs, from the addon's, with the text of the string table.
+- **The register's stroke.** The engine's Lua UI has no struck text. A line of the paper's muted colour is drawn through the row, as long as its text.
+- **The basement was not always a refuge.** Indoors the Surveyor counted as at the last mission's base mark. After a base chosen in the open (the quarry's B32, the boundary's B82), the HUD in the basement said that they were exposed, a quick save was refused and nothing healed. They now count as in the middle of the refuge, and the campaign's probe checks the sign and the save on every visit (BA06).
+- **Sounds in its probe.** The creature is heard before it is seen, so `--sawmill` plays its sounds to OpenAL's null device on every level and checks that it breathes asleep and roars as it rises.
+
+`tools/omw_probe.sh --sawmill B111 [--level LEVEL]` plays one attempt from a new game, on every level, and CI runs it on Easy in Portuguese and on Medium and Survival in English:
+
+| Check | How |
+| --- | --- |
+| OJ02 | It lies in the hollow, breathing. A walk past it at 11 m changes nothing. |
+| OJ03, OJ04 | The tripod and the pouch stand on V01, and the first line comes from 8 m. The reading is accepted with 6 rounds in the pack, the things are gone, the two lines follow each other, then the last one. It roars, rises, comes to within 5 m of V01 in about 30 s and goes on its round. |
+| OJ05 | Two shots and a strike: its health is what it was, and it comes. |
+| OJ06 | A dodge in the wind-up leaves the Surveyor whole. Standing still brings them down from full health to the base's checkpoint, with the creature asleep, the things back on V01 and 4 rounds; the second reading of V01 gives them again. |
+| OJ07 | In by the gap of a log stack, the shed and a container with it behind. It comes to the gap and stands 0.85 m outside the wall at the nearest, 3.2 m from the middle where its blow reaches 2.6 m. It waits, searches and goes back to its round, and the Surveyor walks out. |
+| OJ08 | The four marks, both clues and the report: V01, V02 and V04 GOOD, V03 USABLE, 311.3 m of fence, and the debrief's last three lines. |
+
+The campaign's probe takes the job after mission 7: two commissions in the window (OJ01), the job picked and surveyed on Easy, the same visit afterwards with the keepsake, the entry and the line struck through (OJ09), and 6, 14 and 8 rounds in missions 8, 9 and 10 (OJ10). The legend (OJ11) is in the campaign's, the orchard's and the station's probes.
+
+Captures: `specs/evidence/c7/rhinoceros-bug.jpg`, in the studio, and `specs/evidence/c7/open-job.jpg`, at the sawmill.
 
 ## Candidate interfaces and required proofs
 

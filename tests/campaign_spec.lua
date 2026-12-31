@@ -241,8 +241,10 @@ describe("campaign", function()
     complete(state, def)
     r = C.deliver(camp, state)
     assert.is_true(r.ok, r.reason)
-    assert.are.equal("STATION_RECORDS", camp.lore[#camp.lore])
-    assert.are.equal("lore.STATION_RECORDS", C.journal(camp)[#camp.lore].id)
+    assert.are.equal("STATION_RECORDS", camp.lore[#camp.lore - 1])
+    assert.are.equal("lore.STATION_RECORDS", C.journal(camp)[#camp.lore - 1].id)
+    -- C7.7: and the uncle's open job, which the register offers.
+    assert.are.equal("UNCLES_JOB", camp.lore[#camp.lore])
     -- C4.7b: the old boundary, from its boundary stone, and its contradictions.
     assert.are.equal("boundary-08", C.basement(camp).nextMission)
     assert.is_false(C.leaveBasement(camp).ok, "not before a mark is chosen")
@@ -624,5 +626,178 @@ describe("the choice of base mark in the basement (C2.2)", function()
     local old = U.deepcopy(data)
     old.bases = nil
     assert.are.same({}, assert(C.load(old)).bases)
+  end)
+end)
+
+describe("the open job beside the ten missions (C7.7, specs/sawmill.md#in-the-campaign)", function()
+  -- Home from a mission, the campaign taken up at it.
+  local function homeFrom(missionId)
+    local camp = C.new({ startMissionId = missionId, resume = true, protagonist = "fem" })
+    local state, def = C.startMission(camp)
+    complete(state, def)
+    assert.is_true(C.deliver(camp, state).ok)
+    return camp
+  end
+  local function close(camp)
+    assert.is_true(C.pick(camp, "sawmill-11").ok)
+    assert.is_true(C.leaveBasement(camp).ok)
+    local state, def = C.startMission(camp)
+    complete(state, def)
+    local r = C.deliver(camp, state)
+    assert.is_true(r.ok, r.reason)
+    return r, state, def
+  end
+
+  it("has a valid definition and its texts in both languages", function()
+    for _, s in ipairs(C.SIDE) do
+      assert.is_true(V.validate(require("domain.fixtures." .. s.fixture)))
+      assert.are.equal(s.nameKey, C.nameKey(s.id))
+      local keys = { s.nameKey, s.noteKey, "basement.keepsake", "lore.LINE_CLOSED.title", "lore.LINE_CLOSED.text" }
+      for _, k in ipairs(s.briefingKeys) do keys[#keys + 1] = k end
+      for _, k in pairs(s.texts) do keys[#keys + 1] = k end
+      for _, lang in ipairs({ "en", "pt_BR" }) do
+        local t = strings(lang)
+        for _, k in ipairs(keys) do assert.is_truthy(t[k], lang .. " " .. k) end
+      end
+    end
+  end)
+
+  it("is on the register after missions 7 and 8 only, and in the journal from mission 7", function()
+    for _, m in ipairs({ "tutorial-01", "orchard-06", "station-07", "boundary-08", "breach-09" }) do
+      local camp = homeFrom(m)
+      local view = C.basement(camp)
+      local offered = m == "station-07" or m == "boundary-08"
+      assert.are.equal(offered, view.side ~= nil, m)
+      assert.are.equal(offered, C.pick(camp, "sawmill-11").ok, m)
+    end
+  end)
+
+  it("can be picked and left again until the Surveyor goes, and needs no mark chosen", function()
+    local camp = homeFrom("station-07")
+    assert.are.equal("boundary-08", C.basement(camp).commission.missionId)
+    assert.are.equal("NOT_OFFERED", C.pick(camp, "breach-09").reason)
+    assert.is_true(C.pick(camp, "sawmill-11").ok)
+    local view = C.basement(camp)
+    assert.are.equal("sawmill-11", view.commission.missionId)
+    assert.are.equal("boundary-08", view.nextMission)
+    assert.are.same({ "story.briefing.greeting", "story.sawmill.briefing.body" }, view.commission.briefingKeys)
+    assert.is_true(C.pick(camp, "boundary-08").ok)
+    assert.are.equal("boundary-08", C.basement(camp).commission.missionId)
+    assert.are.equal("CHOOSE_BASE", C.leaveBasement(camp).reason)
+    assert.is_true(C.pick(camp, "sawmill-11").ok)
+    assert.is_true(C.leaveBasement(camp).ok)
+    assert.are.equal("WRONG_STAGE", C.pick(camp, "boundary-08").reason)
+    assert.are.equal("sawmill-11", C.current(camp).id)
+    assert.is_nil(C.definition(camp).number, "it has no number among the ten")
+    assert.is_nil(C.missionAct and C.missionAct(camp))
+  end)
+
+  it("ends on the same visit, its line struck through, and the campaign goes on as it was", function()
+    local camp = homeFrom("station-07")
+    local visits, done = camp.visits, #camp.completed
+    local r = close(camp)
+    assert.are.same({ "LINE_CLOSED" }, r.events[2].ids)
+    assert.are.equal("LINE_CLOSED", camp.lore[#camp.lore])
+    assert.are.same({ visits, done }, { camp.visits, #camp.completed })
+    local view = C.basement(camp)
+    assert.are.equal("station-07", view.delivered)
+    assert.is_true(view.side.closed)
+    assert.are.equal("boundary-08", view.commission.missionId)
+    assert.are.equal("ALREADY_CLOSED", C.pick(camp, "sawmill-11").reason)
+    assert.is_true(C.chooseBase(camp, "B82").ok)
+    assert.is_true(C.leaveBasement(camp).ok)
+    local state, def = C.startMission(camp)
+    assert.are.equal("boundary-08", def.missionId)
+    complete(state, def)
+    assert.is_true(C.deliver(camp, state).ok)
+    assert.is_nil(C.basement(camp).side, "closed on the visit before")
+    assert.are.equal("breach-09", C.basement(camp).nextMission)
+  end)
+
+  it("can still be done after mission 8, and is over once the Surveyor leaves for mission 9", function()
+    local camp = homeFrom("boundary-08")
+    assert.is_false(C.basement(camp).side.closed)
+    assert.is_true(C.leaveBasement(camp).ok)
+    local state, def = C.startMission(camp)
+    assert.are.equal("breach-09", def.missionId)
+    complete(state, def)
+    assert.is_true(C.deliver(camp, state).ok)
+    assert.is_nil(C.basement(camp).side)
+    assert.are.equal(0, C.extraRounds(camp))
+    camp = homeFrom("boundary-08")
+    close(camp)
+    assert.is_true(C.basement(camp).side.closed)
+    assert.are.equal("breach-09", C.basement(camp).commission.missionId)
+  end)
+
+  it("puts two bullets more in every later pack, only once it is closed (6 in 8, 14 in 9, 8 in 10)", function()
+    for _, c in ipairs({ { "station-07", 4, 6 }, { "boundary-08", 12, 14 } }) do
+      local camp = homeFrom(c[1])
+      C.chooseBase(camp, "B82")
+      local without = U.deepcopy(camp)
+      assert.is_true(C.leaveBasement(without).ok)
+      assert.are.equal(c[2], C.startMission(without).player.ammo)
+      -- Gone to it and not finished: nothing.
+      assert.is_true(C.pick(camp, "sawmill-11").ok)
+      assert.is_true(C.leaveBasement(camp).ok)
+      assert.are.equal(0, C.extraRounds(camp))
+      assert.are.equal(4, C.startMission(camp).player.ammo)
+      local state, def = C.startMission(camp)
+      complete(state, def)
+      assert.is_true(C.deliver(camp, state).ok)
+      assert.are.equal(2, C.extraRounds(camp))
+      assert.is_true(C.leaveBasement(camp).ok)
+      assert.are.equal(c[3], C.startMission(camp).player.ammo)
+      if c[1] == "boundary-08" then
+        state, def = C.startMission(camp)
+        complete(state, def)
+        assert.is_true(C.deliver(camp, state).ok)
+        assert.is_true(C.leaveBasement(camp).ok)
+        assert.are.equal(8, C.startMission(camp).player.ammo)
+      end
+    end
+  end)
+
+  it("brings the Surveyor home, and is kept by a save at every step", function()
+    local function reload(camp) return assert(C.load(U.deepcopy(C.save(camp)))) end
+    local camp = reload(homeFrom("station-07"))
+    assert.is_true(C.pick(camp, "sawmill-11").ok)
+    camp = reload(camp)
+    assert.are.equal("sawmill-11", C.basement(camp).commission.missionId)
+    assert.is_true(C.leaveBasement(camp).ok)
+    camp = reload(camp)
+    camp.startIndex = 1
+    assert.is_true(C.returnsHome(camp))
+    assert.are.equal("sawmill-11", C.current(camp).id)
+    local state, def = C.startMission(camp)
+    complete(state, def)
+    assert.is_true(C.deliver(camp, state).ok)
+    camp = reload(camp)
+    assert.is_true(C.basement(camp).side.closed)
+    assert.are.equal(2, C.extraRounds(camp))
+  end)
+
+  it("is offered in a save from before it, and an unknown job is refused", function()
+    local data = C.save(homeFrom("station-07"))
+    data.side = nil
+    local camp = assert(C.load(U.deepcopy(data)))
+    assert.is_false(C.basement(camp).side.closed)
+    for _, side in ipairs({ { going = "mill-99" }, { picked = "mill-99" }, { closed = { ["mill-99"] = {} } } }) do
+      data.side = side
+      local c, reason = C.load(U.deepcopy(data))
+      assert.is_nil(c)
+      assert.are.equal("UNSUPPORTED_SAVE", reason)
+    end
+  end)
+
+  it("can be the mission a playtest begins at", function()
+    local camp = C.new({ startMissionId = "sawmill-11", resume = true })
+    assert.are.equal(7, camp.visits)
+    assert.are.equal("UNCLES_JOB", camp.lore[#camp.lore])
+    local state, def = C.startMission(camp)
+    assert.are.equal("sawmill-11", def.missionId)
+    complete(state, def)
+    assert.is_true(C.deliver(camp, state).ok)
+    assert.are.equal("boundary-08", C.basement(camp).nextMission)
   end)
 end)

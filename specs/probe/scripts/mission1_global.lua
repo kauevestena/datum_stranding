@@ -64,7 +64,8 @@ local function trackAnts()
       -- The ground of the Surveyor it was after, near enough to be seen: a
       -- creature leaves its patrol's heights for its prey's.
       local S = V.enuOf(player(), def)
-      if HUNTING[modes[id]] and math.sqrt((X[1] - S[1]) ^ 2 + (X[2] - S[2]) ^ 2) <= P.stat(def, level, 'mutant-ant', 'sightM') then
+      if HUNTING[modes[id]] and math.sqrt((X[1] - S[1]) ^ 2 + (X[2] - S[2]) ^ 2) 
+          <= (P.stat(def, level, 'mutant-ant', 'sightM') or P.stat(def, level, P.species(def, id), 'sightM')) then
         h.preyLo, h.preyHi = math.min(h.preyLo or S[3], S[3]), math.max(h.preyHi or S[3], S[3])
       end
       -- And for those of the place it walks away to when they reach the refuge.
@@ -102,10 +103,11 @@ local function antView(def)
       local yaw = ant.rotation:getYaw()
       local rec = types.Creature.record(ant.recordId)
       local h = track.heights[id]
-      out[#out + 1] = { id = id, at = X, mode = modes[id] or 'patrol', front = { math.sin(yaw), math.cos(yaw) },
+      out[#out + 1] = { id = id, at = X, mode = modes[id] or 'patrol', now = I.DatumEncounter.mode(id), front = { math.sin(yaw), math.cos(yaw) },
                         species = P.species(def, id), record = ant.recordId,
                         canFly = rec and rec.canFly, canWalk = rec and rec.canWalk,
                         health = types.Actor.stats.dynamic.health(ant).base,
+                        left = types.Actor.stats.dynamic.health(ant).current,
                         lo = h and h.lo, hi = h and h.hi, preyLo = h and h.preyLo, preyHi = h and h.preyHi, walked = h and h.walked,
                         apart = track.apart[id] }
     end
@@ -177,7 +179,10 @@ local function report(e)
   end
   out.protagonist = state and state.protagonist or 'none'
   -- C1.5: where the player is, and the campaign record.
-  if pl then out.interior, out.cellId = not pl.cell.isExterior, pl.cell.id end
+  if pl then
+    out.interior, out.cellId = not pl.cell.isExterior, pl.cell.id
+    out.maySave = world.mwscript.getGlobalVariables(pl).chargenstate == -1
+  end
   local c = I.DatumCampaign and I.DatumCampaign.record()
   if c then
     out.campaign = { stage = c.stage, missionIndex = c.missionIndex, visits = c.visits, lore = #c.lore,
@@ -189,6 +194,8 @@ local function report(e)
     for id, base in pairs(c.bases or {}) do out.campaign.bases[id] = base end
     -- C6.4: what the Surveyor did with the flash drive.
     out.campaign.drive = c.choices and c.choices.DRIVE or nil
+    -- C7.7: the bullets a closed side job adds to every later mission.
+    out.campaign.extraRounds = Campaign.extraRounds(c)
   end
   -- C1.6: the ants now and their track, the player's health and rounds.
   out.antList = antView(def)
@@ -203,6 +210,18 @@ local function report(e)
       local at = V.toEnu({ o.position.x, o.position.y, o.position.z }, def)
       out.bags[b.id] = { record = o.recordId, at = { at[1], at[2], at[3] } }
     end
+  end
+  -- C7.7 (--sawmill, --campaign): the uncle's things on their mark and in the pack, and the basement's keepsake.
+  if I.DatumLastJob then
+    out.lastjob = { taken = state and state.lastjob and state.lastjob.taken, things = {} }
+    for name, o in pairs(I.DatumLastJob.things()) do
+      if o:isValid() and o.cell then
+        local at = V.toEnu({ o.position.x, o.position.y, o.position.z }, def)
+        out.lastjob.things[name] = { record = o.recordId, at = { at[1], at[2], at[3] } }
+      end
+    end
+    local kept = I.DatumLastJob.kept()
+    if kept then out.lastjob.kept = { name = types.Activator.record(kept).name, cellId = kept.cell and kept.cell.id } end
   end
   if out.here then out.protected = M.isProtected(def, out.here) end
   if pl then
@@ -286,6 +305,14 @@ return {
   eventHandlers = {
     DatumM1Teleport = teleport, DatumM1Ask = report, DatumM1Lure = lure, DatumM1Hit = hit,
     DatumM1Activate = activate,
+    -- C7.7: the Surveyor before the basement's keepsake, or E on it.
+    DatumProbeKeepsake = function(e)
+      local o, pl = I.DatumLastJob.kept(), player()
+      if not o then return end
+      if e.use then o:activateBy(pl) return end
+      local at = o.position + util.vector3(-1.9, -0.9, 0) * ENU.UNITS_PER_METRE
+      pl:teleport(o.cell, at, { rotation = util.transform.rotateZ(math.atan2(o.position.x - at.x, o.position.y - at.y)) })
+    end,
     -- C7.6: a creature set down at e.at (ENU), facing e.towards.
     DatumM1Place = function(e) I.DatumEncounter.place(e.id, e.at, e.towards, 1) end,
     -- C6.8 (--campaign): the breach's beacon this many seconds from charged.

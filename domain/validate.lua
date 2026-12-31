@@ -18,7 +18,8 @@ V.CREATURE_STATS = { "creatureHealth", "hitDamage", "pursueMps", "sightM", "wind
   "packGapSeconds" }
 -- And what the kinds with a way of their own need besides (domain/creature.lua).
 V.KIND_STATS = { cricket = { "leapM", "leapSeconds", "leapHitM" }, fly = { "patrolMps", "smellM", "nearM" },
-  termite = { "feelRunM", "feelWalkM", "feelCrouchM", "feelNearM", "touchM" }, cockroach = { "patrolMps" } }
+  termite = { "feelRunM", "feelWalkM", "feelCrouchM", "feelNearM", "touchM" }, cockroach = { "patrolMps" },
+  ["rhinoceros-bug"] = { "patrolMps", "gapSeconds", "reachM", "standM", "strikeDeg", "hearsShotM", "wakeSeconds", "roarSeconds" } }
 V.HARMLESS_CLEAR_M = 10      -- the nearest a harmless one's place may be to a mark
 -- The harmless ones' numbers, the same on every level (domain/harmless.lua).
 V.HARMLESS_STATS = {
@@ -33,7 +34,9 @@ V.TRUTHS = { outsiders = true, waking = true, contradictions = true }
 function V.validateBestiary(b)
   local errs = {}
   for name, kind in pairs(type(b) == "table" and b.kinds or {}) do
-    for _, level in ipairs({ "medium", "hard", "survival" }) do
+    local levels = { "medium", "hard", "survival" }
+    if type(kind) == "table" and kind.easy then levels[#levels + 1] = "easy" end      -- C7.7: the one kind that is there on Easy too
+    for _, level in ipairs(levels) do
       local keys = {}
       for _, list in ipairs({ V.CREATURE_STATS, V.KIND_STATS[name] or {} }) do
         for _, key in ipairs(list) do keys[#keys + 1] = key end
@@ -862,6 +865,36 @@ function V.validate(def)
     need(hasBase, "baseCandidates: must include the definition's base " .. tostring(def.base.id))
   end
 
+  -- The uncle's last job (domain/lastjob.lua): his pouch by his mark, and a
+  -- creature asleep for the first reading to wake.
+  local lj = def.lastjob
+  if lj ~= nil then
+    local at = ids[lj.pointId] and S.findPoint(def, lj.pointId).markM or nil
+    need(type(lj.kind) == "string" and lj.kind ~= "", "lastjob.kind: required")
+    need(type(lj.loreId) == "string" and lj.loreId ~= "", "lastjob.loreId: required")
+    need(at ~= nil, "lastjob.pointId: unknown point " .. tostring(lj.pointId))
+    positive(errs, "lastjob.seenRadiusM", lj.seenRadiusM)
+    for _, k in ipairs({ "rounds", "edgeRounds" }) do
+      need(type(lj[k]) == "number" and lj[k] >= 1 and lj[k] % 1 == 0, "lastjob." .. k .. ": expected a whole number")
+    end
+    if triple(errs, "lastjob.pouchM", lj.pouchM) and at then
+      need(S.distH(lj.pouchM, at) <= def.rover.targetRadiusM, "lastjob.pouchM: not by the mark " .. tostring(lj.pointId))
+    end
+    local sleeps = false
+    for _, p in ipairs(def.layout.patrols) do sleeps = sleeps or p.asleepM ~= nil end
+    need(sleeps, "lastjob: no patrol with asleepM for the first reading to wake")
+  end
+  for _, p in ipairs(def.layout.patrols) do
+    local f = "layout.patrols." .. tostring(p.id) .. ".asleepM"
+    if p.asleepM ~= nil and triple(errs, f, p.asleepM) then
+      outsideRing(f, p.asleepM)
+      need(lj ~= nil, f .. ": nothing wakes it without a lastjob")
+      for _, level in ipairs(P.LEVELS) do
+        local on = diffs[level] and P.levelRank(p.minDifficulty) <= P.levelRank(level)
+        if on then positive(errs, f .. " on " .. level .. ": wakeSeconds", P.stat(def, level, P.species(def, p.id), "wakeSeconds")) end
+      end
+    end
+  end
   if #errs > 0 then return false, errs end
   return true
 end
