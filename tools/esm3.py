@@ -142,6 +142,19 @@ def clot(record_id, model, name, clothing_type, parts, weight=0.0, value=0, icon
     return record("CLOT", subs)
 
 
+# The Example Suite game template's own player (template.omwgame, CC0 1.0).
+PLAYER = (("NAME", "506c6179657200"), ("MODL", None), ("RNAM", "44656661756c745261636500"), ("CNAM", "44656661756c74436c61737300"),
+          ("ANAM", "00"), ("BNAM", "00"), ("KNAM", "00"),
+          ("NPDT", "010019191919321919190a0a0a0a0a0a0a0a320a0a0a0a0a0a0a0a0a0a0a230a0a0a0a0a0a0023001900e8030000000000000000"),
+          ("FLAG", "00000000"), ("NPCS", "49434f4e54455354" + "00" * 24), ("AIDT", "1e001e1e0000000000000000"))
+
+
+def player(model):
+    """The template's player, as it is, with a rig of its own: the engine takes
+    from `model` the clips it has, and every other one from the template's."""
+    return record("NPC_", [sub(n, zstr(model) if h is None else bytes.fromhex(h)) for n, h in PLAYER])
+
+
 CREATURE_WALKS = 0x40
 
 

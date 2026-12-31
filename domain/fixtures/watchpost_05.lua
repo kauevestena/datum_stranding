@@ -137,6 +137,17 @@ return {
     }},
   ["layout"] = {
     ["brushPatches"] = {},
+    ["hides"] = {{
+        ["id"] = "Z51",
+        ["model"] = "store",
+        ["positionM"] = {46, 94, 5.5},
+        ["yawDeg"] = 90,
+      }, {
+        ["id"] = "Z52",
+        ["model"] = "container",
+        ["positionM"] = {174, 58, 6.6},
+        ["yawDeg"] = 0,
+      }},
     ["mapBoundsEN"] = {{-120, -130}, {240, 210}},
     ["pathM"] = {{-30, -70, 0}, {-15, -35, 0}, {0, -12, 0}},
     ["patrols"] = {{

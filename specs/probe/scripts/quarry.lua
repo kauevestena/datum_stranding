@@ -1355,6 +1355,134 @@ local function leadSteps(id)
   refugeSteps(id)
 end
 
+-- C7.6, BE17: the mission's nth hiding place, with a creature behind the
+-- Surveyor: in by one gap; in the middle, out of its reach; it comes to that
+-- gap, not through it, and gives up (the cockroach waits there, and is at the
+-- other gap once the Surveyor is nearer to that one); and out by the other.
+local HIDE_LEAD_M, HIDE_WAIT_S, HIDE_GONE_S, HIDE_GONE_M = 12, 25, 45, 6
+local Hide = require('domain.hide')
+local function hideSteps(id, nth)
+  local hide = quarry.layout.hides and quarry.layout.hides[nth or 1]
+  if not hide then return end
+  local label = hide.id .. '-' .. id
+  local stays = Pe.species(quarry, id) == 'cockroach'
+  local before, least, way, late, from, noiseAt
+  local function here() return V.enuOf(self, quarry) end
+  local function apart(a, b) return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) end
+  local function where() return V.enuOf(objects[id], quarry) end
+  -- Walks the points of `way` one after another; whether it is at the last.
+  local function walk()
+    local goal = way[1]
+    if not goal then self.controls.movement, self.controls.run = 0, false return true end
+    if apart(here(), goal) < 0.25 then table.remove(way, 1) return #way == 0 end
+    local d = (V.yawTowards(here(), goal) - self.rotation:getYaw() + math.pi) % (2 * math.pi) - math.pi
+    self.controls.yawChange = math.max(-0.3, math.min(0.3, d))
+    self.controls.movement, self.controls.run = math.abs(d) < 0.3 and 1 or 0, not Hide.inside(hide, here(), 0.3)
+    return false
+  end
+  local function watch()
+    poll('hide')
+    local d = apart(where(), hide.positionM)
+    if t - stepStart > 0.3 then
+      local x, y = Hide.toLocal(hide, where())
+      least = math.min(least, math.max(math.abs(x) - Hide.LENGTH_M / 2, math.abs(y) - Hide.WIDTH_M / 2))
+    end
+    return d
+  end
+  local function outside() return least > 0 end
+  -- Its end wall with the first gap, and what stands before it, from without.
+  local function fromWithout()
+    local eye, gap = Hide.fromLocal(hide, -Hide.LENGTH_M / 2 - 3.8, 2.0), Hide.gap(hide, 1)
+    camera.setMode(camera.MODE.Static)
+    local e = V.toEngine({ eye[1], eye[2], hide.positionM[3] + 2.2 }, quarry)
+    camera.setStaticPosition(util.vector3(e[1], e[2], e[3]))
+    camera.setYaw(V.yawTowards(eye, gap))
+    camera.setPitch(math.atan2(1.2, apart(eye, gap)))
+  end
+  local seen = {}
+  -- Put down 2 m before the first gap, the creature further back. The engine
+  -- lets one stand until it has the ground's mesh there: it is given steps to
+  -- hear until it is on its way.
+  add(60.0, function()
+    interfaces.Controls.overrideMovementControls(true)
+    restHealth()
+    least, late, from, noiseAt = math.huge, nil, nil, t
+    local face = Hide.gap(hide, 1)
+    go(Hide.gap(hide, 1, 2), face)
+    core.sendGlobalEvent('DatumM1Place', { id = id, at = Hide.gap(hide, 1, 2 + HIDE_LEAD_M), towards = face })
+  end, nil, function()
+    if t - stepStart < 1.0 then return false end
+    from = from or where()
+    if t - noiseAt > 1.5 then
+      noiseAt = t
+      core.sendGlobalEvent('DatumNoise', { kind = 'run', at = here() })
+    end
+    return hunting(modes[id]) and apart(where(), from) > 1
+  end)
+  add(12.0, function()
+    least = math.huge
+    way = { Hide.gap(hide, 1, 0.8), Hide.gap(hide, 1, -0.9), { hide.positionM[1], hide.positionM[2] } }
+  end, function()
+    check('hide-in-' .. label, Hide.inside(hide, here()) and apart(here(), hide.positionM) < 0.5,
+      ('at=%.2f m from the middle mode=%s'):format(apart(here(), hide.positionM), tostring(modes[id])))
+  end, function() watch() return walk() end)
+  add(HIDE_WAIT_S, function() before = health() self.controls.movement = 0 end, function()
+    camera.setMode(camera.MODE.ThirdPerson)
+    local d = apart(where(), Hide.gap(hide, 1))
+    if stays then
+      check('hide-waits-' .. label, hunting(modes[id]) and d < 1.6 and outside() and health() == before,
+        ('mode=%s from the gap=%.2f m nearest the inside=%.2f m health=%s/%s'):format(tostring(modes[id]), d, least, tostring(health()), tostring(before)))
+    else
+      check('hide-out-of-reach-' .. label, late ~= nil and outside() and health() == before,
+        ('mode=%s gave up after=%s nearest the inside=%.2f m health=%s/%s'):format(tostring(modes[id]), tostring(late and ('%.1f s'):format(late)), least, tostring(health()), tostring(before)))
+    end
+  end, function()
+    local d = watch()
+    if t - stepStart > 1 and d < 4 and not seen.within then seen.within = t shot('hide-' .. label:lower()) end
+    if seen.within and t - seen.within > 0.9 and not seen.turned and apart(where(), Hide.gap(hide, 1)) < 1.8 then
+      seen.turned = t
+      fromWithout()
+    end
+    if seen.turned and t - seen.turned > 0.5 and not seen.without then
+      seen.without = true
+      shot('hide-' .. label:lower() .. '-from-without')
+    end
+    if not stays and least < 2 and not hunting(modes[id]) then late = late or t - stepStart return true end
+    return stays and t - stepStart > 12
+  end)
+  if stays then
+    -- Nearer to the other gap, though out of reach there too: it goes round.
+    add(6.0, function()
+      local x = 1.2
+      way = { Hide.fromLocal(hide, x, 0) }
+    end, nil, function() watch() return walk() end)
+    add(HIDE_WAIT_S, nil, function()
+      local d = apart(where(), Hide.gap(hide, 2))
+      check('hide-round-' .. label, hunting(modes[id]) and d < 1.6 and outside() and health() == before,
+        ('mode=%s from the other gap=%.2f m nearest the inside=%.2f m health=%s/%s'):format(tostring(modes[id]), d, least, tostring(health()), tostring(before)))
+    end, function() watch() return apart(where(), Hide.gap(hide, 2)) < 1.3 end)
+  end
+  if not stays then
+    -- It walks off to its patrol. Until then it is by the walls, and comes to
+    -- whichever gap the Surveyor shows in.
+    add(HIDE_GONE_S, nil, function()
+      local d = apart(where(), hide.positionM)
+      check('hide-left-alone-' .. label, modes[id] == 'patrol' and d > HIDE_GONE_M and outside() and health() == before,
+        ('mode=%s at=%.1f m after=%.1f s nearest the inside=%.2f m'):format(tostring(modes[id]), d, t - stepStart, least))
+    end, function() return watch() > HIDE_GONE_M and modes[id] == 'patrol' end)
+  end
+  -- Out by the gap the creature is not at.
+  add(12.0, function()
+    local at = stays and 1 or apart(where(), Hide.gap(hide, 1)) > apart(where(), Hide.gap(hide, 2)) and 1 or 2
+    way = { Hide.gap(hide, at, -0.9), Hide.gap(hide, at, 0.8), Hide.gap(hide, at, 2.5) }
+  end, function()
+    self.controls.movement = 0
+    interfaces.Controls.overrideMovementControls(false)
+    check('hide-out-' .. label, not Hide.inside(hide, here(), 1.5), ('at=%.2f m from the middle'):format(apart(here(), hide.positionM)))
+  end, function() watch() return walk() end)
+  refugeSteps(id)
+end
+
 local function creaturesSteps()
   startSteps()
   baseSteps()
@@ -1483,6 +1611,9 @@ local function creaturesSteps()
   -- The station's pack is met anywhere on its loop, 150 m long: from the watch
   -- point its south end lies beyond the cells in play.
   refugeSteps(ANT, MISSION == 'station-07' and 'near' or WATCH[MISSION])
+  -- C7.6: into hiding from an ant, and where there is one from the cockroach.
+  hideSteps(ANT)
+  if COCKROACH then hideSteps(COCKROACH, 2) end
   add(1.0, function() ask('end') end, function()
     local r = report or {}
     local tr = r.track or {}

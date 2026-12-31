@@ -224,6 +224,12 @@ return {
         ["radiusM"] = 3,
       }},
     ["finalLegM"] = {{114, 98, 7}, {135, 110, 9}, {150, 120, 10}},
+    ["hides"] = {{
+        ["id"] = "Z21",
+        ["model"] = "store",
+        ["positionM"] = {154, 143, 14.4},
+        ["yawDeg"] = 0,
+      }},
     ["mapBoundsEN"] = {{-140, -85}, {240, 195}},
     ["patrols"] = {{
         ["id"] = "C1",

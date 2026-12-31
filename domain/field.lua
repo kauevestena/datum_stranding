@@ -3,6 +3,7 @@
 -- metres, headings degrees clockwise from north.
 local S = require("domain.survey")
 local P = require("domain.perils")
+local Bestiary = require("domain.fixtures.bestiary")
 
 local F = {}
 
@@ -25,11 +26,19 @@ function F.brushInReach(def, X, heading)
   return nil
 end
 
+-- What crouching changes, the same in every mission and on every level
+-- (specs/encounter-tuning.md#crouching-and-hiding-places): walkMps, noiseM
+-- (how far a step is heard), sightFactor (domain/creature.lua C.sees) and eyeM
+-- (how high the Surveyor's eyes are, what a creature looks for).
+F.CROUCH = Bestiary.crouch
+
 -- Footstep noise for a horizontal speed: nil standing, "walk" or "run",
--- split halfway between the player's walk and run speeds.
-function F.stepNoise(def, mps)
+-- split halfway between the player's walk and run speeds, and "crouch" for
+-- any pace while crouched.
+function F.stepNoise(def, mps, crouched)
   local p = def.encounter.player
   if mps < 0.2 then return nil end
+  if crouched then return "crouch" end
   if mps > (p.walkMps + p.runMps) / 2 then return "run" end
   return "walk"
 end
@@ -37,11 +46,11 @@ end
 -- What a blind kind feels through the ground instead of hearing, by the
 -- number that says from how far (specs/bestiary.md#the-termite); what is not
 -- here it takes from as far as the others do.
-F.FELT = { run = "feelRunM", walk = "feelWalkM", dodge = "feelNearM", facaoCut = "feelNearM" }
+F.FELT = { run = "feelRunM", walk = "feelWalkM", crouch = "feelCrouchM", dodge = "feelNearM", facaoCut = "feelNearM" }
 
 -- From how far a kind notices a noise.
 function F.noiseReach(def, kind, level, species)
-  local r = def.encounter.noiseRadiusM[kind]
+  local r = kind == "crouch" and F.CROUCH.noiseM or def.encounter.noiseRadiusM[kind]
   if not r then error("unknown noise " .. tostring(kind)) end
   return species and level and F.FELT[kind] and P.stat(def, level, species, F.FELT[kind]) or r
 end

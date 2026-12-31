@@ -1,0 +1,76 @@
+idlesneak: start 0.033333
+idlesneak: loop start 0.033333
+idlesneak: loop stop 3.032833
+idlesneak: stop 3.032833
+sneakforward: start 3.066667
+sneakforward: loop start 3.066667
+soundgen: right 3.086667
+soundgen: left 3.546667
+sneakforward: loop stop 4.026167
+sneakforward: stop 4.026167
+sneakback: start 4.060000
+sneakback: loop start 4.060000
+soundgen: right 4.080000
+soundgen: left 4.540000
+sneakback: loop stop 5.019500
+sneakback: stop 5.019500
+sneakleft: start 5.053333
+sneakleft: loop start 5.053333
+soundgen: right 5.073333
+soundgen: left 5.353333
+sneakleft: loop stop 5.652833
+sneakleft: stop 5.652833
+sneakright: start 5.686667
+sneakright: loop start 5.686667
+soundgen: right 5.706667
+soundgen: left 5.986667
+sneakright: loop stop 6.286167
+sneakright: stop 6.286167
+sneakforward1h: start 6.320000
+sneakforward1h: loop start 6.320000
+soundgen: right 6.340000
+soundgen: left 6.800000
+sneakforward1h: loop stop 7.279500
+sneakforward1h: stop 7.279500
+sneakback1h: start 7.313333
+sneakback1h: loop start 7.313333
+soundgen: right 7.333333
+soundgen: left 7.793333
+sneakback1h: loop stop 8.272833
+sneakback1h: stop 8.272833
+sneakleft1h: start 8.306667
+sneakleft1h: loop start 8.306667
+soundgen: right 8.326667
+soundgen: left 8.606667
+sneakleft1h: loop stop 8.906167
+sneakleft1h: stop 8.906167
+sneakright1h: start 8.940000
+sneakright1h: loop start 8.940000
+soundgen: right 8.960000
+soundgen: left 9.240000
+sneakright1h: loop stop 9.539500
+sneakright1h: stop 9.539500
+sneakforward2c: start 9.573333
+sneakforward2c: loop start 9.573333
+soundgen: right 9.593333
+soundgen: left 10.053333
+sneakforward2c: loop stop 10.532833
+sneakforward2c: stop 10.532833
+sneakback2c: start 10.566667
+sneakback2c: loop start 10.566667
+soundgen: right 10.586667
+soundgen: left 11.046667
+sneakback2c: loop stop 11.526167
+sneakback2c: stop 11.526167
+sneakleft2c: start 11.560000
+sneakleft2c: loop start 11.560000
+soundgen: right 11.580000
+soundgen: left 11.860000
+sneakleft2c: loop stop 12.159500
+sneakleft2c: stop 12.159500
+sneakright2c: start 12.193333
+sneakright2c: loop start 12.193333
+soundgen: right 12.213333
+soundgen: left 12.493333
+sneakright2c: loop stop 12.792833
+sneakright2c: stop 12.792833

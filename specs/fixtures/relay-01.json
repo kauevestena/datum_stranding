@@ -71,6 +71,9 @@
     "ridgeM": [[140, 140, 14], [200, 150, 16]],
     "mapBoundsEN": [[-140, -85], [240, 195]],
     "brushPatches": [{"id": "BR01", "centerM": [84, 84, 2], "radiusM": 3}],
+    "hides": [
+      {"id": "Z21", "model": "store", "positionM": [154, 143, 14.4], "yawDeg": 0}
+    ],
     "patrols": [
       {"id": "C1", "minDifficulty": "medium", "nodesM": [[70, 108, 1], [100, 136, 5], [130, 126, 8], [104, 100, 5]]},
       {"id": "C1b", "pack": "C1", "minDifficulty": "medium", "nodesM": [[67, 107.8, 1], [97, 135.8, 4.6], [127, 125.8, 7.9], [101, 99.8, 4.7]]},

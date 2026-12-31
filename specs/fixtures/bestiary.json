@@ -159,6 +159,7 @@
         "pursueMps": 3.0,
         "feelRunM": 25,
         "feelWalkM": 8,
+        "feelCrouchM": 3,
         "feelNearM": 12,
         "touchM": 1.5
       },
@@ -168,6 +169,7 @@
         "pursueMps": 3.4,
         "feelRunM": 30,
         "feelWalkM": 10,
+        "feelCrouchM": 4,
         "feelNearM": 12,
         "touchM": 1.5
       },
@@ -177,6 +179,7 @@
         "pursueMps": 3.4,
         "feelRunM": 30,
         "feelWalkM": 10,
+        "feelCrouchM": 4,
         "feelNearM": 12,
         "touchM": 1.5
       }
@@ -210,6 +213,12 @@
         "recoverySeconds": 1.6
       }
     }
+  },
+  "crouch": {
+    "walkMps": 1.0,
+    "noiseM": 1.5,
+    "sightFactor": 0.6,
+    "eyeM": 0.9
   },
   "harmless": {
     "mantis": {

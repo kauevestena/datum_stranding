@@ -311,6 +311,9 @@
         "radiusM": 3
       }
     ],
+    "hides": [
+      {"id": "Z41", "model": "shed", "positionM": [202, 149, 0.1], "yawDeg": 0}
+    ],
     "patrols": [
       {
         "id": "W1",

@@ -294,6 +294,12 @@ def kind(name):
         return json.load(f)["kinds"][name]
 
 
+def crouch(key):
+    """What crouching changes for the Surveyor (C7.6)."""
+    with open(BESTIARY, encoding="utf-8") as f:
+        return json.load(f)["crouch"][key]
+
+
 def gait_speeds(fx, species="mutant-ant"):
     """Root-motion speeds in m/s: the patrol speed, its own or every kind's, and
     the kind's mean pursuit speed."""

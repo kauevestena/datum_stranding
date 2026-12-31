@@ -22,12 +22,15 @@
 local I = require('openmw.interfaces')
 local types = require('openmw.types')
 local world = require('openmw.world')
+local storage = require('openmw.storage')
 local util = require('openmw.util')
 local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
 local P = require('domain.perils')
 local S = require('domain.survey')
 local F = require('domain.field')
+local crouch = storage.globalSection('DatumCrouch')
+crouch:setLifeTime(storage.LIFE_TIME.Temporary)
 local C = require('domain.creature')
 local Current = require('scripts.datum.current')
 local def = Current.default()
@@ -441,6 +444,11 @@ return {
     -- C2.4: a creature's threat cue (the wing rattle), for the log and probes.
     DatumCreatureCue = function(e)
       print(('DATUM_CUE id=%s cue=%s windup=%s'):format(tostring(e.id), tostring(e.cue), tostring(e.windup)))
+    end,
+    -- C7.6: whether the Surveyor crouches, for every creature to read.
+    DatumCrouch = function(e)
+      crouch:set('on', e.crouched == true)
+      print('DATUM_CROUCH on=' .. tostring(e.crouched == true))
     end,
     -- A noise from the player: every ant that hears it investigates. C7.4:
     -- the termite feels steps from reaches of its own, and is told of them in

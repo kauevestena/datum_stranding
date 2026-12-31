@@ -43,6 +43,8 @@
 -- does not end a chase.
 local S = require("domain.survey")
 local P = require("domain.perils")
+local F = require("domain.field")
+local H = require("domain.hide")
 
 local C = {}
 
@@ -218,13 +220,14 @@ end
 -- the engine's line-of-sight test (nothing solid between their eyes).
 -- species: its kind (specs/bestiary.md), or nil for what every kind shares.
 -- A blind one has only its feelers: what it touches, on any side of it.
-function C.sees(def, level, X, headingDeg, Pl, clear, species)
+-- crouched: a Surveyor who crouches is harder to make out (C7.6).
+function C.sees(def, level, X, headingDeg, Pl, clear, species, crouched)
   if not clear then return false end
   local dx, dy = Pl[1] - X[1], Pl[2] - X[2]
   local dist = math.sqrt(dx * dx + dy * dy)
   local touch = species and P.stat(def, level, species, "touchM")
   if touch then return dist <= touch end
-  if dist > P.stat(def, level, species, "sightM") then return false end
+  if dist > P.stat(def, level, species, "sightM") * (crouched and F.CROUCH.sightFactor or 1) then return false end
   if dist < 1e-9 then return true end
   local bearing = math.deg(math.atan2(dx, dy))
   local off = math.abs((bearing - headingDeg + 540) % 360 - 180)
@@ -525,6 +528,20 @@ local function route(def, level, X, goal, species)
   return C.waypoint(def, level, X, C.breachWay(def, X, goal), species)
 end
 
+-- Within reach of the Surveyor: the blow, or for one of a pack the wait for
+-- its turn, facing them.
+local function strikeFrom(cmd, st, X, Pl, sense)
+  if sense.turn ~= nil and math.abs(turnBetween(sense.heading or 0, bearingOf(X, Pl))) > C.PACK_FACE_DEG then
+    cmd.face = true
+  elseif sense.turn == false then
+    cmd.ready, cmd.face = true, true
+  else
+    enter(st, "attack")
+    cmd.windup, cmd.call = true, true
+  end
+  return cmd
+end
+
 -- One decision step. st: the creature's state (C.new), mutated in place.
 -- sense:
 --   X           creature position
@@ -532,6 +549,7 @@ end
 --   player      player position, or nil when there is none to consider
 --   clear       line of sight to the player is unobstructed
 --   protected   the player stands in the refuge (mission.isProtected)
+--   crouched    the player crouches (C7.6)
 --   hidden      retreat node index -> true when hidden from the player
 --               (needed only when a retreat may start)
 --   noise       position of a noise heard this step, or nil
@@ -590,8 +608,14 @@ local function step(def, level, st, sense, dt)
     return cmd
   end
 
-  local seen = Pl ~= nil and C.sees(def, level, X, sense.heading or 0, Pl, sense.clear, kind)
-  local reachable = Pl ~= nil and not sense.protected and not C.beyondEdge(def, level, Pl, kind)
+  -- One already after them sees a crouched Surveyor as far as a standing one.
+  local low = sense.crouched == true and st.mode ~= "pursue" and st.mode ~= "attack"
+  local seen = Pl ~= nil and C.sees(def, level, X, sense.heading or 0, Pl, sense.clear, kind, low)
+  -- In a hiding place (domain/hide.lua) nothing can go to them; one that hunts
+  -- comes to a gap, and its blow goes in as far as it reaches.
+  local hide = Pl ~= nil and not sense.protected and H.at(def, Pl) or nil
+  local reachable = Pl ~= nil and not sense.protected and not hide and not C.beyondEdge(def, level, Pl, kind)
+  local inReach = Pl ~= nil and (reachable or hide ~= nil) and sense.clear ~= false and S.distH(X, Pl) <= common.attackReachM
   -- Damage from a reachable player reveals where they are, seen or not.
   -- Nor does one of a pack lose them by going round them (C.packSide).
   local close = sense.turn ~= nil and st.mode == "pursue" and Pl ~= nil and sense.clear == true
@@ -599,7 +623,7 @@ local function step(def, level, st, sense, dt)
   -- And a cockroach never loses them again, whatever lies between
   -- (specs/bestiary.md#the-cockroach); in the attack it goes for the nearest.
   local relentless = kind == "cockroach" and not st.raiderId and (st.mode == "pursue" or st.mode == "attack")
-  local aware = seen or (reachable and (sense.hurt == true or close or relentless))
+  local aware = seen or ((reachable or hide ~= nil) and (sense.hurt == true or close or relentless))
   -- A blind kind goes by the steps it feels: to where the last one fell.
   local felt = stat("touchM") ~= nil and sense.noise ~= nil
                and S.distH(sense.noise, def.clearing.centerM) > def.clearing.radiusM
@@ -614,7 +638,7 @@ local function step(def, level, st, sense, dt)
       and S.distH(X, Pl) > def.attack.creatures.drawM)) then
     calm = false
   end
-  if calm and aware and reachable then
+  if calm and aware and (reachable or hide and (sense.hurt == true or inReach or relentless)) then
     startPursuit(st, Pl)
     cmd.sighted, cmd.call = true, true
   elseif calm and sense.called and reachable then
@@ -642,16 +666,35 @@ local function step(def, level, st, sense, dt)
     end
   end
 
+  if not hide or calm then st.gap, st.waited, st.atGap = nil, nil, nil end
   if st.mode == "pursue" then
     if Pl ~= nil and sense.protected then
       startRetreat(def, st, X, sense.hidden)
+    elseif hide and (aware or st.lastSeen and H.inside(hide, st.lastSeen, H.BY_M)) then
+      -- They went in, and it saw them go or is after them there.
+      if aware then st.lastSeen = copy3(Pl) end
+      if inReach and seen and kind ~= "cricket" and kind ~= "fly" then return strikeFrom(cmd, st, X, Pl, sense) end
+      local gap = H.gapFor(hide, st.lastSeen, st.gap, #(sense.before or {}) % 2 == 1)
+      if gap ~= st.gap then st.gap, st.atGap = gap, nil end
+      local at = H.gap(hide, gap, H.STAND_M)
+      st.atGap = st.atGap or reached(st, X, at, dt)
+      if not st.atGap then
+        cmd.goal, cmd.speed = route(def, level, X, at, kind), stat("pursueMps")
+        return cmd
+      end
+      st.waited = (st.waited or 0) + dt
+      if relentless or st.waited < H.WAIT_SECONDS then
+        cmd.face = true
+        return cmd
+      end
+      startSearch(st, X)
     elseif aware then
       st.lastSeen = copy3(Pl)
       st.stallAt, st.stallT = nil, 0
       st.bestD, st.bestT = nil, 0
       local side = sense.turn ~= nil and reachable and C.packSide(X, Pl, sense.before or {}) or nil
       if side and S.distH(side, C.clampToEdge(def, level, side, kind)) > 0.1 then side = nil end
-      local within = reachable and S.distH(X, Pl) <= common.attackReachM
+      local within = inReach
       if kind == "cricket" and reachable then
         enter(st, "attack")
         cmd.windup, cmd.face = true, true
@@ -672,18 +715,7 @@ local function step(def, level, st, sense, dt)
         cmd.goal, cmd.speed = side, within and common.patrolMps * C.PACK_HURRY or stat("pursueMps")
         return cmd
       end
-      if within then
-        if sense.turn ~= nil and math.abs(turnBetween(sense.heading or 0, bearingOf(X, Pl))) > C.PACK_FACE_DEG then
-          cmd.face = true
-          return cmd
-        elseif sense.turn == false then
-          cmd.ready, cmd.face = true, true
-          return cmd
-        end
-        enter(st, "attack")
-        cmd.windup, cmd.call = true, true
-        return cmd
-      end
+      if within then return strikeFrom(cmd, st, X, Pl, sense) end
       local goal = C.clampToEdge(def, level, Pl, kind)
       if not reachable and S.distH(X, goal) <= C.ARRIVE_M then
         -- Stopped at the edge with the target beyond it: unreachable.
@@ -724,7 +756,7 @@ local function step(def, level, st, sense, dt)
       startRetreat(def, st, X, sense.hidden)
     elseif st.phase == "recover" then
       if st.timer >= stat("recoverySeconds") then
-        if Pl ~= nil and reachable and (seen or relentless) then
+        if (reachable or hide) and (seen or relentless) then
           startPursuit(st, Pl)
         elseif st.feltT and st.feltT < stat("recoverySeconds") and st.lastSeen then
           startPursuit(st, st.lastSeen)
@@ -751,7 +783,7 @@ local function step(def, level, st, sense, dt)
       return cmd
     elseif st.timer >= stat("windupSeconds") then
       -- The blow lands now; a player who dodged out of reach is missed.
-      cmd.strike = Pl ~= nil and reachable and S.distH(X, Pl) <= common.attackReachM
+      cmd.strike = inReach
       cmd.sting = cmd.strike and kind == "bee" or nil
       st.phase, st.timer = "recover", 0
       return cmd

@@ -9,6 +9,7 @@ Starting values for the player, field tools and creatures. Every value is *(prov
 | Health | 100 | Shown on the HUD. No regeneration outside the refuge. Inside it, 10 per second up to maximum (`M.heals`, built in C6.9). In mission 10 the light does not heal while [Kauê's shield holds](divide.md#the-harder-fight). A checkpoint restore sets health to maximum. |
 | Walk / run speed | 1.6 / 5.0 m/s | No stamina in the slice. Running aborts a dwell. The template character measured 2.14 / 4.82 m/s in M0a ([calibration](openmw.md#enu-calibration)), so the generated addon sets them as game settings ([M0a.2d](openmw.md#m0a2d-font-and-locomotion-5-december-2026)). The hunch timing depends on them. |
 | Dodge | 2.5 m over 0.35 s | Invulnerable for the first 0.25 s, 1.0 s cooldown, in the movement direction (backward if standing). Counts as a defensive action and aborts a dwell. The player script raises Speed for the dodge and lets the engine move the player, so collision stops it ([M0b.2](openmw.md#m0b2-field-tools-and-dodge-5-december-2026)). |
+| Crouched walk | 1.0 m/s | [Crouching](#crouching-and-hiding-places) (C7.6). Running, dodging or letting go of the key stands the Surveyor up. |
 | Jump | Disabled | Removes an untested way to leave the setup radius and simplifies collision near marks. |
 
 ## Field tools
@@ -20,7 +21,28 @@ Starting values for the player, field tools and creatures. Every value is *(prov
 
 ## Noise
 
-Creatures investigate noises within these radii (horizontal, metres): walk 5, run 15, dodge 8, facão cut 12, shot 60, trap trigger 30. Noises made inside the refuge are ignored. Footsteps count as a walk or a run by the player's speed, split halfway between the two, every 0.5 s. Both tools deal exactly their damage, without the engine's rolls.
+Creatures investigate noises within these radii (horizontal, metres): crouched step 1.5, walk 5, run 15, dodge 8, facão cut 12, shot 60, trap trigger 30. Noises made inside the refuge are ignored. Footsteps count as a walk or a run by the player's speed, split halfway between the two, every 0.5 s. Both tools deal exactly their damage, without the engine's rolls.
+
+## Crouching and hiding places
+
+C7.6. The side mission of the [Rhinoceros Bug](bestiary.md#the-side-mission) needs both, and every mission can use them. Working values, for the first playtests, the same on every level.
+
+**Crouching**, for as long as the key is held:
+
+- **Slower and quieter.** 1.0 m/s, and a step is heard from 1.5 m instead of 5. The [termite](bestiary.md#the-termite) feels it from 3 m on Medium and 4 m on Hard and Survival.
+- **Low.** Whatever is a metre high hides a crouched Surveyor from what stands behind it: a creature looks for their eyes, 0.9 m above the ground instead of 1.6 m.
+- **Harder to make out.** With nothing between them, a creature sees a crouched Surveyor from 0.6 of its sight range. One that is already after them sees as far as ever: crouching in the open does not end a chase.
+- **A reading goes on** crouched. The receiver is on its pole and the pole on the mark, so nothing changes for it, and a low wall by a mark is worth finding.
+- **The weapons work** as they do upright.
+
+**A hiding place** is a shelter with two ways in, each a gap half a metre wide: a concrete store whose sliding doors have rusted ajar, a plank shed with boards gone, a steel container with a leaf of each door bent out. The three share one plan, 4.8 by 2.6 m, with a gap in each end wall, and stand on the bare ground. The Surveyor goes through a gap. Nothing that hunts can, since the smallest of them is 0.6 m wide.
+
+- **What follows** comes to the gap nearer to the Surveyor and tries to reach in. Its blow reaches 2 m and never through a wall, so the middle is out of its reach. After 4 s at the gap it gives up as at the refuge's edge: it searches round about, then goes back to its round. Of a pack, every second one goes to the other gap.
+- **Unseen, unknown.** One that did not see the Surveyor go in does not know where they are. One on its round takes no notice of whoever is inside, unless they shoot at it from there or stand within its reach.
+- **The [cockroach](bestiary.md#the-cockroach) does not give up.** It stands at the gap nearer to the Surveyor, and goes round when they move over to the other. That is what the other gap is for.
+- **The [fly's](bestiary.md#the-fly) smell** comes in with the air.
+- **No refuge.** Nothing heals there, no game can be saved there, and no satellite is seen through the roof, so no reading is taken.
+- **Where.** One in each of missions 2 to 4 and two in each of 5 to 8, near a round and off the direct way, at least 10 m from every mark, clue, bag, site and snare, and from a fly's round, and outside the refuge and its rings. As with [the bullets to find](bestiary.md#the-bags), nothing points to them.
 
 ## Creatures by level
 

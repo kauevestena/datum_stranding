@@ -1,4 +1,5 @@
-"""No creature starts or turns inside something solid, and nothing is solid by accident.
+"""No creature starts or turns inside something solid, nothing is solid by
+accident, and the Surveyor goes upright through every gap of a hiding place.
 
 Every node of every patrol (`layout.patrols` of the missions' fixtures) must
 have CLEAR_M of free ground around it, at a creature's height, on the ground as
@@ -9,6 +10,10 @@ inside a wall never leaves it (specs/openmw.md, C7.4).
 The engine stops an actor at every triangle of a mesh that has no `collision`
 node. So whatever stands on the ground has one, except the meshes of WHOLE,
 which are meant to be solid all over.
+
+A shelter (`layout.hides`) stands level on ground that is not. Under the head of
+each gap there must be HEAD_ROOM_M over the highest ground that the Surveyor's
+box, 1.98 m tall, stands on while it passes.
 
 Usage: python3 tools/check_patrols.py
 """
@@ -21,6 +26,7 @@ import struct
 import sys
 
 import esm3
+import gen_hides as H
 import gen_valley as V
 
 ROOT = V.ROOT
@@ -30,6 +36,7 @@ FAR_M = 40.0                  # no mesh reaches farther from its place
 ORIGINS = {"tutorial": V.HOME_ORIGIN, "relay": V.ORIGIN, "quarry": V.QUARRY_ORIGIN, "flats": V.FLATS_ORIGIN,
            "watchpost": V.WATCHPOST_ORIGIN, "orchard": V.ORCHARD_ORIGIN, "station": V.STATION_ORIGIN,
            "boundary": V.BOUNDARY_ORIGIN, "breach": V.BREACH_ORIGIN, "divide": V.DIVIDE_ORIGIN}
+HEAD_ROOM_M = 2.1
 FULL = "<6f"
 WHOLE = {"ds_bd_hedge", "ds_bd_hole", "ds_br_chalk", "ds_br_fallen", "ds_field_book", "ds_logger", "ds_memorial",
          "ds_notice", "ds_or_fence", "ds_or_fence_down"}
@@ -145,11 +152,28 @@ def closest(points, statics, shapes):
         yield name, best
 
 
+def head_room(hide, origin, statics, lands):
+    """The least height under the head of either gap, over the ground there."""
+    c, s = {0: (1, 0), 90: (0, 1), 180: (-1, 0), 270: (0, -1)}[hide["yawDeg"]]
+    e0, n0, _ = hide["positionM"]
+    x0, y0 = origin[0] + e0 * V.UNITS_PER_METRE, origin[1] + n0 * V.UNITS_PER_METRE
+    foot = next(at[2] for sid, _, at, _, _ in statics
+                if sid == H.MODELS[hide["model"]] and math.hypot(at[0] - x0, at[1] - y0) < V.UNITS_PER_METRE)
+    least = math.inf
+    for side in (-1, 1):
+        for i in range(-9, 10):
+            for across in (-H.GAP / 2, 0, H.GAP / 2):
+                x, y = side * (H.L - H.WALL / 2) + i * 0.05, side * H.ASIDE + across
+                ground = V.terrain_height_m(lands, e0 + x * c + y * s, n0 - x * s + y * c, origin)
+                least = min(least, H.HEAD - (ground - (foot - origin[2]) / V.UNITS_PER_METRE))
+    return least
+
+
 def main():
     with open(os.path.join(ROOT, "content", "datum.omwaddon"), "rb") as f:
         addon = f.read()
     statics, lands, shapes = placed(addon), V.land_heights(addon), {}
-    bad, count = [], 0
+    bad, count, low, hides = [], 0, [], 0
     for path in sorted(glob.glob(os.path.join(ROOT, "specs", "fixtures", "*.json"))):
         with open(path, encoding="utf-8") as f:
             fx = json.load(f)
@@ -158,6 +182,11 @@ def main():
             continue
         name = os.path.basename(path)[:-5]
         origin = next(o for k, o in ORIGINS.items() if name.startswith(k))
+        for hide in fx["layout"].get("hides", []):
+            hides += 1
+            room = head_room(hide, origin, statics, lands)
+            if room < HEAD_ROOM_M:
+                low.append(f"{name} {hide['id']}: {room:.2f} m under the head of a gap")
         points = []
         for p in patrols:
             for i, n in enumerate(p["nodesM"]):
@@ -176,11 +205,12 @@ def main():
             if ('<node id="collision"' not in f.read()) != (name in WHOLE):
                 solid.append(f"{name}: " + ("has a collision node and is in WHOLE" if name in WHOLE else
                                             "solid all over, with no collision node (Mesh.passable, or WHOLE)"))
-    for line in bad + solid:
+    for line in bad + solid + low:
         print("check_patrols:", line)
     print(f"check_patrols: {count} patrol nodes, {len(bad)} with less than {CLEAR_M:g} m of free ground; "
-          f"{len(meshes)} meshes on the ground, {len(solid)} solid by accident")
-    return 1 if bad or solid else 0
+          f"{len(meshes)} meshes on the ground, {len(solid)} solid by accident; "
+          f"{hides} shelters, {len(low)} with a gap lower than {HEAD_ROOM_M:g} m")
+    return 1 if bad or solid or low else 0
 
 
 if __name__ == "__main__":

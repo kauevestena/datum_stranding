@@ -294,6 +294,9 @@
       ]
     ],
     "brushPatches": [],
+    "hides": [
+      {"id": "Z31", "model": "container", "positionM": [118, 8, 4.9], "yawDeg": 90}
+    ],
     "patrols": [
       {
         "id": "R1",

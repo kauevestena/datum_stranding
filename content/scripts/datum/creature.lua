@@ -34,6 +34,7 @@
 local anim = require('openmw.animation')
 local core = require('openmw.core')
 local nearby = require('openmw.nearby')
+local storage = require('openmw.storage')
 local self = require('openmw.self')
 local types = require('openmw.types')
 local util = require('openmw.util')
@@ -41,6 +42,7 @@ local I = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local At = require('domain.attack')
 local C = require('domain.creature')
+local F = require('domain.field')
 local M = require('domain.mission')
 local P = require('domain.perils')
 local V = require('scripts.datum.valley')
@@ -52,6 +54,8 @@ local Actor = types.Actor
 local U = ENU.UNITS_PER_METRE
 local EYE_M = 0.6           -- the ant's eye height
 local PLAYER_EYE_M = 1.6
+local crouch = storage.globalSection('DatumCrouch')   -- scripts/datum/encounter.lua
+local function eyeOf(player) return player.position + util.vector3(0, 0, (crouch:get('on') and F.CROUCH.eyeM or PLAYER_EYE_M) * U) end
 local SIGHT_PERIOD = 0.1    -- seconds between line-of-sight rays
 
 local st, level, patrolId = nil, nil, nil
@@ -212,7 +216,7 @@ local function onUpdate(dt)
   if player and sightClock <= 0 then
     sightClock = SIGHT_PERIOD
     clear = lineClear(self.position + util.vector3(0, 0, EYE_M * U),
-      player.position + util.vector3(0, 0, PLAYER_EYE_M * U))
+      eyeOf(player))
   end
   local law = lawOf()
   local protected = Pl ~= nil and M.isProtected(law, Pl)
@@ -220,7 +224,7 @@ local function onUpdate(dt)
   if protected and (st.mode == 'pursue' or st.mode == 'attack') then
     -- A retreat starts now: which retreat nodes can the player see?
     hidden = {}
-    local eye = player.position + util.vector3(0, 0, PLAYER_EYE_M * U)
+    local eye = eyeOf(player)
     for i, n in ipairs(def.layout.retreatNodesM) do
       hidden[i] = not lineClear(eye, engine({ n[1], n[2], n[3] + 1 }))
     end
@@ -236,7 +240,7 @@ local function onUpdate(dt)
   local was = st.mode
   local cmd = C.step(law, level, st, {
     X = X, heading = math.deg(self.rotation:getYaw()), player = Pl, clear = clear,
-    protected = protected, hidden = hidden, hurt = hurt, noise = heard, target = target, busy = busy,
+    protected = protected, crouched = crouch:get('on') == true, hidden = hidden, hurt = hurt, noise = heard, target = target, busy = busy,
     lead = ahead, called = called, turn = P.pack(def, patrolId) and turn, before = others,
   }, dt)
   hurt, heard, called, turn = false, nil, false, false
