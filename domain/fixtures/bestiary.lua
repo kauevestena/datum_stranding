@@ -26,6 +26,12 @@ return {
       ["windupSeconds"] = 0.6,
     },
   },
+  ["crouch"] = {
+    ["eyeM"] = 0.9,
+    ["noiseM"] = 1.5,
+    ["sightFactor"] = 0.6,
+    ["walkMps"] = 1,
+  },
   ["harmless"] = {
     ["butterfly"] = {
       ["creatureHealth"] = 12.5,
@@ -187,6 +193,7 @@ return {
     ["termite"] = {
       ["hard"] = {
         ["creatureHealth"] = 125,
+        ["feelCrouchM"] = 4,
         ["feelNearM"] = 12,
         ["feelRunM"] = 30,
         ["feelWalkM"] = 10,
@@ -196,6 +203,7 @@ return {
       },
       ["medium"] = {
         ["creatureHealth"] = 75,
+        ["feelCrouchM"] = 3,
         ["feelNearM"] = 12,
         ["feelRunM"] = 25,
         ["feelWalkM"] = 8,
@@ -205,6 +213,7 @@ return {
       },
       ["survival"] = {
         ["creatureHealth"] = 125,
+        ["feelCrouchM"] = 4,
         ["feelNearM"] = 12,
         ["feelRunM"] = 30,
         ["feelWalkM"] = 10,

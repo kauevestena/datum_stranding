@@ -1530,6 +1530,151 @@ local function trapSteps(steps)
     end })
 end
 
+-- C7.6, BE16: crouching. Its pace in the refuge; then C1 set down again and
+-- again within Medium's 25 m of the player: from 19.8 m it sees one who
+-- stands and not one who crouches, from 12.7 m a crouched one too, and with a
+-- wall a little over a metre high before them only one who stands.
+local function crouchSteps(steps)
+  local health = types.Actor.stats.dynamic.health(self)
+  local function enc(cmd, e) e = e or {} e.cmd = cmd core.sendGlobalEvent('DatumEnc', e) end
+  local PC, FAR, NEAR = { -20, -20, 0 }, { -34, -34, 0 }, { -29, -29, 0 }
+  local function low(on) self.controls.sneak = on end
+  local function stand(at, towards)
+    stop()
+    lockInput(true)
+    local p = V.toEngine(at)
+    teleportTo({ p[1], p[2], p[3] + 100 }, true, V.yawTowards(at, towards) - math.rad(25))
+  end
+  local m = {}
+  -- The body from its side, by a camera that stands still.
+  local function fromAside(name, weapon)
+    local Actor = types.Actor
+    if weapon then
+      table.insert(steps, { dur = 1.8, start = function()
+          interfaces.Controls.overrideCombatControls(true)
+          Actor.setEquipment(self, { [Actor.EQUIPMENT_SLOT.CarriedRight] = Actor.inventory(self):find(weapon) })
+          Actor.setStance(self, Actor.STANCE.Weapon)
+        end })
+    end
+    table.insert(steps, { dur = 1.4, start = function()
+        local p, yaw = self.position, self.rotation:getYaw() + math.rad(70)
+        local cam = p + util.vector3(math.sin(yaw) * 2.6 * U, math.cos(yaw) * 2.6 * U, 0.9 * U)
+        local d = p + util.vector3(0, 0, 0.6 * U) - cam
+        camera.setMode(camera.MODE.Static)
+        camera.setStaticPosition(cam)
+        camera.setYaw(math.atan2(d.x, d.y))
+        camera.setPitch(math.atan2(-d.z, math.sqrt(d.x * d.x + d.y * d.y)))
+      end, tick = function(st)
+        if not st.shot and t - stepStart > 0.8 then st.shot = true print('DATUM_SHOT ' .. name) end
+      end })
+    table.insert(steps, { dur = 0.3, start = function()
+        camera.setMode(camera.MODE.ThirdPerson)
+        if weapon then
+          Actor.setStance(self, Actor.STANCE.Nothing)
+          interfaces.Controls.overrideCombatControls(false)
+        end
+      end })
+  end
+  table.insert(steps, { dur = 1.5, start = function() stand({ 2, -12, 0 }, { 2, 0, 0 }) low(true) end })
+  table.insert(steps, { dur = 0.8, start = function() print('DATUM_SHOT crouch-idle') end })
+  fromAside('crouch-side')
+  fromAside('crouch-side-facao', 'ds_facao')
+  table.insert(steps, { dur = 0.6, start = function() self.controls.movement = 1 end })
+  table.insert(steps, { dur = 3.0, start = function() m.a, m.t0 = pos(), samples.at end,
+    tick = function(st) if not st.shot and t - stepStart > 1.2 then st.shot = true print('DATUM_SHOT crouch-walk') end end })
+  table.insert(steps, { dur = 0.6, start = function()
+      local z = pos()
+      local pace = math.sqrt((z[1] - m.a[1]) ^ 2 + (z[2] - m.a[2]) ^ 2) / (samples.at - m.t0) / U
+      local want = require('domain.field').CROUCH.walkMps
+      print(('DATUM_CROUCH pace ok=%s pace=%.3f target=%.3f m/s'):format(tostring(math.abs(pace / want - 1) < 0.05), pace, want))
+      stop()
+    end })
+  local function hold(name, at, crouched, seen, opts)
+    opts = opts or {}
+    table.insert(steps, { dur = 1.0, start = function()
+        health.base = 100
+        unhurt(100)
+        stand(PC, at)
+        low(crouched)
+        if opts.wall then
+          local w = V.toEngine({ PC[1] - 0.64, PC[2] - 0.64, 0 })
+          core.sendGlobalEvent('DatumAnt', { cmd = 'prop', record = 'ds_bd_wall', x = w[1], y = w[2], z = w[3], yaw = math.rad(-45) })
+        end
+        enc('place', { id = 'C1', at = at, towards = { -60, -60, 0 }, node = 1 })
+      end })
+    table.insert(steps, { dur = seen and 8.0 or 3.6, start = function()
+        encMode = {}
+        enc('place', { id = 'C1', at = at, towards = PC, node = 1 })
+      end,
+      tick = function(st)
+        if not encMode.pursue and (t - stepStart) % 0.8 < 0.1 then enc('place', { id = 'C1', at = at, towards = PC, node = 1 }) end
+        if not st.shot and t - stepStart > 0.5 then st.shot = true print('DATUM_SHOT crouch-' .. name) end
+      end,
+      done = function() return encMode.pursue ~= nil end })
+    table.insert(steps, { dur = 0.1, start = function()
+        print(('DATUM_CROUCH %s ok=%s crouched=%s seen=%s'):format(name, tostring((encMode.pursue ~= nil) == seen), tostring(crouched), tostring(encMode.pursue ~= nil)))
+      end })
+  end
+  table.insert(steps, { dur = 1.0, start = function() stand(PC, FAR) enc('level', { level = 'medium' }) end })
+  hold('far-low', FAR, true, false)
+  hold('far-upright', FAR, false, true)
+  hold('near-low', NEAR, true, true)
+  hold('wall-low', NEAR, true, false, { wall = true })
+  hold('wall-upright', NEAR, false, true)
+  table.insert(steps, { dur = 1.0, start = function()
+      core.sendGlobalEvent('DatumAnt', { cmd = 'remove' })
+      stand({ 0, 0, 0 }, { 0, 10, 0 })
+      low(false)
+      enc('level', { level = 'easy' })
+      unhurt(100)
+      lockInput(false)
+    end })
+end
+
+-- C7.6: Relay Valley's shelter (domain/hide.lua), in by one gap and out by the
+-- other, at a walk. What follows a Surveyor to one is quarry.lua's scene.
+local function shelterSteps(steps)
+  local Hide = require('domain.hide')
+  local hide = def.layout.hides[1]
+  local way, seen
+  local function here() return V.enuOf(self, def) end
+  local function apart(a, b) return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) end
+  local function walk()
+    local goal = way[1]
+    if not goal then return true end
+    if apart(here(), goal) < 0.25 then
+      table.remove(way, 1)
+      if #way == 0 then stop() end
+      return #way == 0
+    end
+    local d = (V.yawTowards(here(), goal) - self.rotation:getYaw() + math.pi) % (2 * math.pi) - math.pi
+    self.controls.yawChange = math.max(-0.3, math.min(0.3, d))
+    self.controls.movement, self.controls.run = math.abs(d) < 0.3 and 1 or 0, false
+    return false
+  end
+  table.insert(steps, { dur = 2.5, start = function()
+      stop()
+      lockInput(true)
+      local p = V.toEngine(Hide.gap(hide, 1, 2.5))
+      teleportTo({ p[1], p[2], p[3] + 100 }, true, V.yawTowards(Hide.gap(hide, 1, 2.5), Hide.gap(hide, 1)))
+    end })
+  table.insert(steps, { dur = 12.0, start = function()
+      way = { Hide.gap(hide, 1, 0.8), Hide.gap(hide, 1, -0.9), { hide.positionM[1], hide.positionM[2] } }
+    end, done = walk })
+  table.insert(steps, { dur = 1.2, start = function() stop() seen = Hide.inside(hide, here()) print('DATUM_SHOT shelter') end })
+  table.insert(steps, { dur = 12.0, start = function()
+      way = { Hide.gap(hide, 2, -0.9), Hide.gap(hide, 2, 0.8), Hide.gap(hide, 2, 2.5) }
+    end, done = walk })
+  table.insert(steps, { dur = 1.0, start = function()
+      local X = here()
+      print(('DATUM_CROUCH shelter-through ok=%s inside=%s out=%.2f m from the middle'):format(
+        tostring(seen and #way == 0), tostring(seen), apart(X, hide.positionM)))
+      stop()
+      local p = V.toEngine({ 0, 0, 0 })
+      teleportTo({ p[1], p[2], p[3] + 100 }, true, 0)
+      lockInput(false)
+    end })
+end
 -- Before the base is installed the entry checkpoint is the latest: a round
 -- spent and BR01 cut after it come back as they were, the base in the pack.
 local function entryRecoverySteps(steps)
@@ -2128,6 +2273,8 @@ wingedSteps(STEPS)
 kaueSteps(STEPS)
 kitSteps(STEPS)
 encounterSteps(STEPS)
+crouchSteps(STEPS)
+shelterSteps(STEPS)
 squeezeSteps(STEPS)
 entryRecoverySteps(STEPS)
 trapSteps(STEPS)

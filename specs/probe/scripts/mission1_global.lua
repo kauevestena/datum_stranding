@@ -286,6 +286,8 @@ return {
   eventHandlers = {
     DatumM1Teleport = teleport, DatumM1Ask = report, DatumM1Lure = lure, DatumM1Hit = hit,
     DatumM1Activate = activate,
+    -- C7.6: a creature set down at e.at (ENU), facing e.towards.
+    DatumM1Place = function(e) I.DatumEncounter.place(e.id, e.at, e.towards, 1) end,
     -- C6.8 (--campaign): the breach's beacon this many seconds from charged.
     DatumProbeAttackClock = function(e)
       local at = I.DatumMission.state().attack

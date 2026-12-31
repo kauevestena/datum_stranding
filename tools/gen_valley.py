@@ -87,6 +87,7 @@ import gen_winged  # noqa: E402
 import gen_upright  # noqa: E402
 import gen_cricket  # noqa: E402
 import gen_harmless  # noqa: E402
+import gen_hides  # noqa: E402
 import gen_flora  # noqa: E402
 import gen_audio  # noqa: E402
 import gen_hud  # noqa: E402
@@ -456,7 +457,7 @@ def cell_refs(fx, heights):
     flora = gen_flora.placements(fx, ground, lambda e, n: slope_m(heights, e, n), keep_out(fx, props))
     c = fx["clearing"]["centerM"]
     light = (REFUGE_LIGHT, (float(c[0]), float(c[1]), float(c[2]) + REFUGE_LIGHT_HEIGHT_M), 0.0, 1.0)
-    places = [(pid, pos, yaw, 1.0) for pid, pos, yaw in props] + [light] + flora
+    places = [(pid, pos, yaw, 1.0) for pid, pos, yaw in props] + [light] + flora + gen_hides.placements(fx, ground)
     for refnum, (prop_id, (e, n, z), yaw, scale) in enumerate(places, start=1):
         x = ORIGIN[0] + e * UNITS_PER_METRE
         y = ORIGIN[1] + n * UNITS_PER_METRE
@@ -480,11 +481,13 @@ def game_settings(fx):
     and Athletics never matters. The slice has no encumbrance: the engine
     slows walk by fEncumberedMoveEffect times the carried share of capacity,
     and the base receiver in the pack took 1.5 % off it (M2.3), so that
-    setting is 0. Creatures keep their own settings."""
+    setting is 0. The engine's sneak is the game's crouching (C7.6), as slow as
+    the bestiary's `crouch` says. Creatures keep their own settings."""
     p = fx["encounter"]["player"]
     walk = p["walkMps"] * UNITS_PER_METRE
     return [("fMinWalkSpeed", walk), ("fMaxWalkSpeed", walk * MAX_WALK_FACTOR), ("fAthleticsRunBonus", 0.0),
-            ("fBaseRunMultiplier", p["runMps"] / p["walkMps"]), ("fEncumberedMoveEffect", 0.0)]
+            ("fBaseRunMultiplier", p["runMps"] / p["walkMps"]), ("fEncumberedMoveEffect", 0.0),
+            ("fSneakSpeedMultiplier", gen_creature.crouch("walkMps") / p["walkMps"])]
 
 
 # The template's start script runs EnableMenus while CharGenState is not -1,
@@ -518,12 +521,14 @@ def build_addon(fx, home, quarry, flats, watchpost, orchard, station, boundary, 
                 else esm3.stat(pid, gen_props.model_path(pid)) for pid in gen_props.PROPS]
     records += [esm3.stat(mid, gen_flora.model_path(mid)) for mid in gen_flora.MODELS]
     records += [esm3.stat(kid, gen_kit.model_path(kid)) for kid in gen_kit.MODELS]
+    records += [esm3.stat(hid, gen_hides.model_path(hid)) for hid in gen_hides.STATICS]   # C7.6
     records += gen_creature.records(fx, UNITS_PER_METRE, esm3)
     records += gen_winged.records(quarry.fx, UNITS_PER_METRE, esm3)
     # C7.3: the ladybug, the bee, the fly and the cricket (specs/bestiary.md).
     records += gen_upright.records(fx, UNITS_PER_METRE, esm3)
     records += gen_cricket.records(fx, UNITS_PER_METRE, esm3)
     records += gen_harmless.records(UNITS_PER_METRE, esm3)  # C7.5: the mantis and the butterfly
+    records.append(esm3.player("datum/ds_player.dae"))      # C7.6: the crouch (tools/gen_crouch.py)
     # C5.8a: Kauê, with his shield and without it, and its broken halves
     # (tools/gen_kaue_figure.py, from mission 10's definition).
     records += gen_kaue_figure.records(divide.fx, UNITS_PER_METRE, esm3)
@@ -824,6 +829,8 @@ def outputs(fx):
     for rel, data in gen_tools.meshes(UNITS_PER_METRE, fx).items():
         files[os.path.join(content, rel)] = data
     for rel, data in gen_tools.textures(png).items():
+        files[os.path.join(content, rel)] = data
+    for rel, data in gen_hides.meshes(UNITS_PER_METRE).items():
         files[os.path.join(content, rel)] = data
     for rel, data in gen_flats.meshes(UNITS_PER_METRE).items():
         files[os.path.join(content, rel)] = data

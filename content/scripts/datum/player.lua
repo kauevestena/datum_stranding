@@ -15,6 +15,9 @@
 -- M4b.2: which trap sites the camera can see goes to the mission four times
 -- a second (a Survival trap is set only out of sight), and a snare takes its
 -- damage, holds the player still for its seconds and makes its noise.
+-- C7.6: the engine's own sneak is the game's crouching. Its step makes a
+-- noise of its own, running and dodging end it, and the creatures are told of
+-- it, so they look for lower eyes (scripts/datum/creature.lua).
 local anim = require('openmw.animation')
 local async = require('openmw.async')
 local camera = require('openmw.camera')
@@ -143,8 +146,20 @@ local function footsteps(dt)
   stepClock = stepClock - dt
   if stepClock > 0 then return end
   stepClock = STEP_PERIOD
-  local kind = F.stepNoise(def, types.Actor.getCurrentSpeed(self) / ENU.UNITS_PER_METRE)
+  local kind = F.stepNoise(def, types.Actor.getCurrentSpeed(self) / ENU.UNITS_PER_METRE, self.controls.sneak)
   if kind then noise(kind) end
+end
+
+-- Whoever runs stands up. The rest of the time the engine's controls decide.
+local crouched = nil
+local function updateCrouch()
+  if self.controls.sneak and self.controls.run and (self.controls.movement ~= 0 or self.controls.sideMovement ~= 0) then
+    self.controls.sneak = false
+  end
+  if self.controls.sneak ~= crouched then
+    crouched = self.controls.sneak
+    core.sendGlobalEvent('DatumCrouch', { crouched = crouched })
+  end
 end
 
 -- The dodge: the engine runs the player in the dodge's direction at a raised
@@ -159,6 +174,7 @@ local function drive(pace)
   dodge.pace = pace
   types.Actor.stats.attributes.speed(self).base = F.dodgeSpeed(def, dodge.direction, pace)
   self.controls.movement, self.controls.sideMovement, self.controls.run = dodge.movement, dodge.side, true
+  self.controls.sneak = false
 end
 
 -- C6.3: during Kauê's close-up the Surveyor stands and no key acts.
@@ -499,6 +515,7 @@ return {
       end
       if dt <= 0 then return end
       updateDodge(dt)
+      updateCrouch()
       footsteps(dt)
       reportSpawnSight(dt)
       reportTrapSight(dt)

@@ -790,6 +790,10 @@ for check in pursue strike retreat edge veto seen ring boundary-hard squeezed-be
 done
 # M4b.1: Medium's and Hard's runs of a check both pass.
 if grep 'DATUM_ENC .*ok=false' "$log"; then echo "ENCOUNTER CHECK FAILED"; status=1; fi
+# C7.6: crouching, and through a shelter (domain/hide.lua).
+for check in pace far-low far-upright near-low wall-low wall-upright shelter-through; do
+  grep -q "DATUM_CROUCH $check ok=true" "$log" || { echo "CROUCH CHECK FAILED: $check"; status=1; }
+done
 for check in kit facao pistol noise empty brush brush-walk; do
   grep -q "DATUM_TOOLS $check ok=true" "$log" || { echo "FIELD TOOL CHECK FAILED: $check"; status=1; }
 done

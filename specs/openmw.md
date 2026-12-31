@@ -1872,6 +1872,25 @@ The two that harm nobody ([the mantis](bestiary.md#the-mantis), [the butterfly](
 
 Captures: `specs/evidence/c7/mantis-butterfly.jpg`, in the studio and in the two missions.
 
+## C7.6 Crouching and hiding places (30 December 2026)
+
+[Both](encounter-tuning.md#crouching-and-hiding-places) are for every mission, and the Rhinoceros Bug's needs them.
+
+- **The engine's own sneaking** is the crouch: its key held, its pace, its clips. `domain/field.lua` has the numbers, and `domain/creature.lua` looks for lower eyes and hears a softer step.
+- **A crouch that shows.** The template's sneaking clips hardly bend the knees. `tools/gen_crouch.py` makes new ones on the same skeleton, with the hips low and the legs solved to feet that stand on the ground, and keeps what the arms do with bare hands, the facão and the pistol. The player's record names this rig, and the engine takes every other clip from the template's file.
+- **Gaps that let the Surveyor through and nothing else.** The engine moves actors as boxes that never turn: the Surveyor's is 0.38 m wide and the smallest creature's 0.60 m. A gap of 0.50 m is wide enough for the one and too narrow for the others, as long as the shelter stands square to the map, so `domain/validate.lua` takes only quarter turns. `domain/hide.lua` has the plan, and `tools/gen_hides.py` builds the three models on it.
+- **High enough on a slope.** The shelters stand level and the ground does not. In Relay Valley it rises 0.2 m from one end to the other, which left 1.97 m under the second gap's head for a Surveyor whose box is 1.98 m tall: in by one gap, and stuck in the other. Three more shelters had such a gap. The heads are now 2.35 m up, and `tools/check_patrols.py` asks for 2.1 m over the highest ground in every gap.
+- **No order without a way.** No walk leads a creature to someone in a shelter, so none is ordered. In there the Surveyor counts as out of reach, and whoever hunts them is sent to a gap instead and waits.
+- **No fix under a roof.** At first the receiver kept its solution in a shelter. Then the roof counted as thick cover, and within 100 m of the base that still gives a usable solution: a picture of the boundary's shed showed it. A roof is now a class of cover of its own (`S.ROOF_CLASS`), under which no base is near enough.
+- **Away from the flies.** In the boundary the shelter stood 5 m from a fly's round, and its smell brought down a Surveyor who had just waited out an ant. The validator now asks for 10 m, as from a mark.
+
+| Check | How |
+| --- | --- |
+| BE16 | `tests/field_spec.lua`, `tests/creature_spec.lua`; in the engine the regular probe (`DATUM_CROUCH`): the pace, unseen crouched at 20 m and seen upright there, seen crouched at 13 m, unseen crouched behind a dry-stone wall and seen upright over it. |
+| BE17 | `tests/hide_spec.lua`: every kind against every shelter; in the engine `--quarry B31` and each later mission on Medium (`hide-in-…`, `hide-out-of-reach-…`, `hide-left-alone-…`, `hide-out-…`), and the station's cockroach (`hide-waits-…`, `hide-round-…`). |
+
+Captures: `specs/evidence/c7/crouching-and-hiding.jpg`, the hunters at the gaps from within and from without.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

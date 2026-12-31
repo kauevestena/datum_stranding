@@ -1,6 +1,7 @@
 -- Survey geometry and decision rules (specs/survey-model.md).
 -- Inputs are ENU metre triples {east, north, up}; outputs are numbers and
 -- codes, never player-facing text.
+local H = require("domain.hide")
 local S = {}
 
 local sqrt = math.sqrt
@@ -78,6 +79,10 @@ function S.findPoint(def, id)
   return nil
 end
 
+-- Under a roof: past the classes a map can have (0 to 2), since class 2 still
+-- gives a usable solution within 100 m of the base.
+S.ROOF_CLASS = 3
+
 -- Cover class at X. Within occupation tolerance of pointId the point's own
 -- class applies, overridden inside its obstructed patch (horizontal, boundary
 -- included). Elsewhere the cover regions apply.
@@ -92,6 +97,8 @@ function S.coverAt(def, X, pointId)
       return p.coverClass
     end
   end
+  -- Under the roof of a hiding place nothing is seen of the sky (C7.6).
+  if H.at(def, X) then return S.ROOF_CLASS end
   return S.regionCover(def, X)
 end
 

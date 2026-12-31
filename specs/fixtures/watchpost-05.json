@@ -208,6 +208,10 @@
       ]
     ],
     "brushPatches": [],
+    "hides": [
+      {"id": "Z51", "model": "store", "positionM": [46, 94, 5.5], "yawDeg": 90},
+      {"id": "Z52", "model": "container", "positionM": [174, 58, 6.6], "yawDeg": 0}
+    ],
     "patrols": [
       {
         "id": "A51",

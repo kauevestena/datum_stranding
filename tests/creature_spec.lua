@@ -108,6 +108,21 @@ describe("creature", function()
       assert.is_false(C.sees(def, "medium", { 0, 40 }, 0, { 10, 40 }, true))  -- 90 degrees off
       assert.is_false(C.sees(def, "medium", { 0, 40 }, 0, { 0, 30 }, true))   -- behind
     end)
+
+    it("makes out a crouched player from 0.6 of that, unless it is already after them", function()
+      assert.is_true(C.sees(def, "medium", { 0, 40 }, 0, { 0, 54.9 }, true, nil, true))
+      assert.is_false(C.sees(def, "medium", { 0, 40 }, 0, { 0, 55.1 }, true, nil, true))   -- 15.1 m > 15 m
+      assert.is_true(C.sees(def, "hard", { 0, 40 }, 0, { 0, 60.9 }, true, nil, true))       -- 21 m on Hard
+      local function step(st, crouched)
+        C.step(def, "medium", st, { X = { 0, 60 }, heading = 0, player = { 0, 80 }, clear = true, crouched = crouched }, 0.1)
+        return st.mode
+      end
+      assert.are.equal("patrol", step(C.new(def, "C1"), true))
+      local st = C.new(def, "C1")
+      assert.are.equal("pursue", step(st, false))
+      assert.are.equal("pursue", step(st, true))
+      assert.are.same({ 0, 80 }, { st.lastSeen[1], st.lastSeen[2] })
+    end)
   end)
 
   describe("patrol", function()

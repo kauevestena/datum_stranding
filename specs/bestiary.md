@@ -71,7 +71,7 @@ As tall as a doorway, about 2.4 m, and wide, hunched under a shell grown too thi
 Working values, for the first playtests:
 
 - **On its round** it goes at 1.2 m/s, slower than a walk. Until it has seen the Surveyor it is hidden from as any other is: it sees and hears as they do.
-- **Once it has seen them** it comes at 1.8 m/s and always knows where they are. Hiding does not shake it, nor does distance. At a run the Surveyor gains 3.2 m every second, so ten seconds of running buy time for a reading, and it is still coming.
+- **Once it has seen them** it comes at 1.8 m/s and always knows where they are. Hiding does not shake it, nor does distance: at a [hiding place](encounter-tuning.md#crouching-and-hiding-places) it stands at the gap nearer to them and waits. At a run the Surveyor gains 3.2 m every second, so ten seconds of running buy time for a reading, and it is still coming.
 - **What stops it** is the refuge's full light. It stands in the bright ring that stops the others on Medium, and 18 m from the base mark it goes no farther: it turns away, and has lost them.
 - **Its blow** is slow, 1.2 s from the first sign to the hit, and it stands 2.0 s after it. Two such blows bring the Surveyor down.
 - **It is heard**: legs dragged over the ground, from about 25 m, and a long hiss through the holes in its sides when it finds the Surveyor and each time it winds up.
@@ -83,7 +83,7 @@ Most real termites are blind, and feel the ground tremble. This one does not see
 
 Working values, for the first playtests:
 
-- **What it feels**, on Medium: a run within 25 m, a walk within 8 m, a dodge or a blow of the facão within 12 m, a snare that goes off within 30 m, a shot within 60 m. Walls and brush hide nothing from it. Light, colour and movement mean nothing to it.
+- **What it feels**, on Medium: a run within 25 m, a walk within 8 m, a [crouched](encounter-tuning.md#crouching-and-hiding-places) step within 3 m, a dodge or a blow of the facão within 12 m, a snare that goes off within 30 m, a shot within 60 m. Walls and brush hide nothing from it. Light, colour and movement mean nothing to it.
 - **It goes to the step, not to the Surveyor.** It comes at 3.0 m/s to where the last step fell. Each new one within its reach corrects it. So whoever runs away and then walks on, more than 8 m from it, leaves it going to an empty place.
 - **There it feels about** for 8 s, and goes back to its round. What it touches, within 1.5 m of it, it strikes, as the others do. The rest it passes: a Surveyor who stands still two metres off is not there.
 - **It is heard before it is felt.** On its round it stops now and then and knocks its hard head on the ground twice, as the soldiers of the real ones do in their nests, heard from about 25 m. When it has felt a step it answers with a fast roll of knocks, and then goes silent and comes.
@@ -268,7 +268,7 @@ A canvas bag that somebody left behind, two bullets in it. Each is off the way t
 
 An optional job on the basement's register, offered after mission 7 and gone once the Surveyor leaves for mission 9 (the owner's choice, [Q41](open-questions.md#decided)). It is not one of the ten missions, and leaving it aside costs nothing in the main story. It has ground of its own, marks to survey, and nothing else alive in it: when even the ants have left a place, something is wrong.
 
-It needs two things that the game does not have: **crouching**, and **hiding** in a place too small for what follows. The other missions can use both.
+It needs two things that the other missions use as well: [crouching, and hiding](encounter-tuning.md#crouching-and-hiding-places) in a place too small for what follows.
 
 ## Still to decide
 
@@ -294,6 +294,8 @@ It needs two things that the game does not have: **crouching**, and **hiding** i
 | BE13 | Each bag gives its two bullets once. A restore puts back both the bullets and the bag as the checkpoint had them, and so does a save. |
 | BE14 | A pack keeps together on its patrol, comes together when one of it sees the Surveyor, stands round them with no two in one place, and no two of it begin a blow within the pack's wait of each other. |
 | BE15 | The ants of a pack differ in look, a patrol's creature looks the same after a restore, and a look changes no number: health, blow, speed and reach are its kind's. |
+| BE16 | A crouched Surveyor behind something a metre high is not seen where a standing one is, is heard from 1.5 m, and takes a reading. |
+| BE17 | No creature goes into a hiding place or strikes who stands at its far end. One that followed gives up, but for the cockroach, which waits at the nearer gap. The Surveyor can leave by the other. |
 | BE18 | A Surveyor with a creature touching them on either side can run on: both back off between their blows. |
 
 ## Implementation notes

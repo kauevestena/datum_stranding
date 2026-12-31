@@ -350,7 +350,7 @@ local function passiveCover(state, def, X)
   for _, p in ipairs(pointsOf(state, def)) do
     if S.dist3(X, p.markM) <= def.rover.occupyRadiusM then return S.coverAt(def, X, p.id) end
   end
-  return S.regionCover(def, X)
+  return S.coverAt(def, X)
 end
 
 -- One simulation update. input:

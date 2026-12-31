@@ -273,6 +273,10 @@
       ]
     ],
     "brushPatches": [],
+    "hides": [
+      {"id": "Z61", "model": "shed", "positionM": [-84, 20, 0.4], "yawDeg": 90},
+      {"id": "Z62", "model": "shed", "positionM": [40, -96, 0.4], "yawDeg": 0}
+    ],
     "patrols": [
       {
         "id": "A61",

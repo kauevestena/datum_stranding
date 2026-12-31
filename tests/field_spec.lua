@@ -19,6 +19,19 @@ describe("field tools", function()
     assert.is_nil(F.stepNoise(def, 0))
     assert.are.equal("walk", F.stepNoise(def, 1.6))
     assert.are.equal("run", F.stepNoise(def, 5.0))
+    -- C7.6: crouched, any pace makes the same soft step, and standing none.
+    assert.are.equal("crouch", F.stepNoise(def, F.CROUCH.walkMps, true))
+    assert.are.equal("crouch", F.stepNoise(def, 1.6, true))
+    assert.is_nil(F.stepNoise(def, 0, true))
+  end)
+
+  it("hears a crouched step from 1.5 m, and the termite feels it from farther", function()
+    local at = { 60, 70, 0 }
+    assert.is_true(F.hears(def, { 61.4, 70, 0 }, "crouch", at, "medium", "mutant-ant"))
+    assert.is_false(F.hears(def, { 61.6, 70, 0 }, "crouch", at, "medium", "mutant-ant"))
+    assert.is_true(F.hears(def, { 62.9, 70, 0 }, "crouch", at, "medium", "termite"))
+    assert.is_false(F.hears(def, { 63.1, 70, 0 }, "crouch", at, "medium", "termite"))
+    assert.is_true(F.hears(def, { 63.9, 70, 0 }, "crouch", at, "hard", "termite"))
   end)
 
   it("hears noises within their radius, never from inside the refuge", function()

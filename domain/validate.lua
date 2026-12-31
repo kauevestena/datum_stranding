@@ -3,6 +3,7 @@ local Sky = require("domain.sky")
 local S = require("domain.survey")
 local P = require("domain.perils")
 local C = require("domain.creature")
+local Hide = require("domain.hide")
 local T = require("domain.teaching")
 local Bestiary = require("domain.fixtures.bestiary")
 
@@ -17,7 +18,7 @@ V.CREATURE_STATS = { "creatureHealth", "hitDamage", "pursueMps", "sightM", "wind
   "packGapSeconds" }
 -- And what the kinds with a way of their own need besides (domain/creature.lua).
 V.KIND_STATS = { cricket = { "leapM", "leapSeconds", "leapHitM" }, fly = { "patrolMps", "smellM", "nearM" },
-  termite = { "feelRunM", "feelWalkM", "feelNearM", "touchM" }, cockroach = { "patrolMps" } }
+  termite = { "feelRunM", "feelWalkM", "feelCrouchM", "feelNearM", "touchM" }, cockroach = { "patrolMps" } }
 V.HARMLESS_CLEAR_M = 10      -- the nearest a harmless one's place may be to a mark
 -- The harmless ones' numbers, the same on every level (domain/harmless.lua).
 V.HARMLESS_STATS = {
@@ -47,6 +48,10 @@ function V.validateBestiary(b)
     end
   end
   if type(b) ~= "table" or type(b.kinds) ~= "table" or next(b.kinds) == nil then errs[#errs + 1] = "kinds: none" end
+  for _, key in ipairs({ "walkMps", "noiseM", "sightFactor", "eyeM" }) do
+    local v = type(b) == "table" and type(b.crouch) == "table" and b.crouch[key]
+    if type(v) ~= "number" or v <= 0 or v == math.huge then errs[#errs + 1] = "crouch." .. key .. ": expected a positive number" end
+  end
   for name, keys in pairs(V.HARMLESS_STATS) do
     local own = type(b) == "table" and type(b.harmless) == "table" and b.harmless[name] or {}
     for _, key in ipairs(keys) do
@@ -716,13 +721,11 @@ function V.validate(def)
     end
   end
 
-  -- The bags with bullets (domain/supply.lua): outside every refuge, and far
-  -- enough from all else E works on that it never means two things at once.
-  if def.supplies ~= nil then
-    local reach = 2 * def.rover.targetRadiusM
-    local bases = { def.base }
+  -- Every place with something of its own, for the two lists below.
+  local bases, others = nil, {}
+  if def.supplies ~= nil or def.layout.hides ~= nil then
+    bases = { def.base }
     for _, c in ipairs(def.baseCandidates or {}) do bases[#bases + 1] = c end
-    local others = {}
     local function other(id, at) others[#others + 1] = { id = id, at = at } end
     for _, b in ipairs(bases) do other(b.id, b.markM) end
     for _, p in ipairs(def.points) do other(p.id, p.markM) end
@@ -734,6 +737,45 @@ function V.validate(def)
     for _, c in ipairs(def.story and def.story.crew or {}) do other(c.id, c.positionM) end
     if def.story and def.story.terminalM then other("terminal", def.story.terminalM) end
     if def.story and def.story.spoofer then other(def.story.spoofer.id, def.story.spoofer.positionM) end
+  end
+
+  -- The hiding places (domain/hide.lua): square to the map, clear of all the
+  -- Surveyor works on and of the refuge's rings.
+  local hidden = {}
+  for i, z in ipairs(def.layout.hides or {}) do
+    local f = "layout.hides." .. tostring(z.id or i)
+    need(type(z.id) == "string" and z.id ~= "" and not hidden[z.id], f .. ".id: required, once")
+    hidden[z.id or i] = true
+    need(Hide.MODELS[z.model] ~= nil, f .. ".model: unknown " .. tostring(z.model))
+    need(Hide.TURNS[z.yawDeg] ~= nil, f .. ".yawDeg: expected 0, 90, 180 or 270")
+    if triple(errs, f .. ".positionM", z.positionM) then
+      for _, o in ipairs(others) do
+        need(S.distH(o.at, z.positionM) >= Hide.CLEAR_M, f .. ".positionM: too near to " .. tostring(o.id))
+      end
+      for _, b in ipairs(def.supplies or {}) do
+        need(type(b.positionM) ~= "table" or S.distH(b.positionM, z.positionM) >= Hide.CLEAR_M,
+          f .. ".positionM: too near to " .. tostring(b.id))
+      end
+      for _, base in ipairs(bases) do
+        need(S.distH(base.markM, z.positionM) >= def.clearing.penumbraRadiusM + Hide.CLEAR_M,
+          f .. ".positionM: too near to the refuge of " .. tostring(base.id))
+      end
+      -- A fly's smell comes in with the air: none passes by on its round.
+      for _, p in ipairs(def.layout.patrols) do
+        if p.species == "fly" and type(p.nodesM) == "table" then
+          for j, n in ipairs(p.nodesM) do
+            local m = p.nodesM[j % #p.nodesM + 1]
+            need(S.distToSegment(z.positionM, n, m) >= Hide.CLEAR_M, f .. ".positionM: too near to the round of " .. tostring(p.id))
+          end
+        end
+      end
+    end
+  end
+
+  -- The bags with bullets (domain/supply.lua): outside every refuge, and far
+  -- enough from all else E works on that it never means two things at once.
+  if def.supplies ~= nil then
+    local reach = 2 * def.rover.targetRadiusM
     local seen = {}
     for i, b in ipairs(def.supplies) do
       local f = "supplies." .. tostring(b.id or i)

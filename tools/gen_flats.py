@@ -27,6 +27,7 @@ import os
 
 import esm3
 import gen_flora
+import gen_hides
 import gen_props
 import meshkit as mk
 from gen_quarry import _bearing, _clue, _seg_param
@@ -416,7 +417,7 @@ class Flats:
     def cell_refs(self, refnum0, light_id, light_height_m):
         refs = {}
         c = self.fx["clearing"]["centerM"]
-        places = self.placements() + [(light_id, (c[0], c[1], c[2] + light_height_m), 0.0, 1.0)]
+        places = self.placements() + gen_hides.placements(self.fx, self.ground_m) + [(light_id, (c[0], c[1], c[2] + light_height_m), 0.0, 1.0)]
         for k, (pid, (e, n, z), yaw, scale) in enumerate(places):
             x = self.origin[0] + e * self.u
             y = self.origin[1] + n * self.u
