@@ -45,14 +45,24 @@ function H.new(def, id)
   return { id = id, species = one.species, at = 1, mode = one.species == "mantis" and "sway" or "rest", timer = 0 }
 end
 
+-- The engine has put it where it is: placed, loaded or come near again.
+function H.put(st) st.put, st.moved = nil, nil end
+
 local function enter(st, mode, at)
   st.mode, st.timer, st.stallAt, st.stallT = mode, 0, nil, 0
   if at then st.at = at end
 end
 
--- Whether a walk to `goal` is over: there, or stopped short of it.
+-- Whether a walk to `goal` is over: there, or stopped short of it. Until it
+-- has moved since it was put there (H.put), a stop is only the engine not
+-- letting it walk yet.
 local function arrived(st, X, goal, dt)
   if S.distH(X, goal) <= H.ARRIVE_M then return true end
+  st.put = st.put or { X[1], X[2] }
+  if not st.moved then
+    st.moved = S.distH(X, st.put) > H.STALL_MOVE_M
+    return false
+  end
   if st.stallAt and S.distH(X, st.stallAt) <= H.STALL_MOVE_M then
     st.stallT = st.stallT + dt
     return st.stallT >= H.STALL_SECONDS

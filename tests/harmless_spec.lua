@@ -19,7 +19,8 @@ end
 
 -- Runs one of them for `seconds`; playerAt(t, X) says where the Surveyor is,
 -- startled(t) whether a shot or a blow came. Whoever is told to go gets there.
-local function play(def, id, playerAt, seconds, startled)
+-- still: for so many seconds nothing it is told moves it.
+local function play(def, id, playerAt, seconds, startled, still)
   local st, X, log = H.new(def, id), U.deepcopy((H.start(def, id))), {}
   for i = 0, math.floor(seconds / DT) do
     local t = i * DT
@@ -28,7 +29,7 @@ local function play(def, id, playerAt, seconds, startled)
     log[#log + 1] = { t = t, X = { X[1], X[2] }, cmd = cmd, mode = st.mode, player = Pl, at = st.at }
     local to, speed = cmd.goal, cmd.speed
     if cmd.leap then to, speed = cmd.leap.to, cmd.leap.speed end
-    if to then
+    if to and t >= (still or 0) then
       local d = S.distH(X, to)
       local k = d > 1e-9 and math.min(1, speed * DT / d) or 0
       X[1], X[2] = X[1] + (to[1] - X[1]) * k, X[2] + (to[2] - X[2]) * k
@@ -207,6 +208,35 @@ describe("the butterfly", function()
       assert.are.equal(#nodes, #seen, b[2])
       assert.is_true(cries >= 10, b[2])
     end
+  end)
+
+  it("keeps to its round when the engine lets it walk only after a while", function()
+    for _, b in ipairs(all) do
+      local nodes = H.one(b[1], b[2]).nodesEN
+      for still = 0, 60, 7 do
+        for _, s in ipairs(play(b[1], b[2], nil, 200, nil, still)) do
+          local off = math.huge
+          for i, n in ipairs(nodes) do off = math.min(off, (segment(s.X, n, nodes[i % #nodes + 1]))) end
+          assert.is_true(off <= H.ARRIVE_M, ("%s, still for %d s: %.2f m off its round at %.0f s"):format(b[2], still, off, s.t))
+        end
+      end
+    end
+  end)
+
+  it("goes on from a corner it cannot quite reach", function()
+    local def, id = MISSIONS.quarry_03, "Y31"
+    local st, X, nodes = H.new(def, id), { 98, 42 }, H.one(def, id).nodesEN
+    local goals = {}
+    for _ = 1, math.floor(120 / DT) do
+      local cmd = H.step(def, st, { X = X }, DT)
+      local d = cmd.goal and S.distH(X, cmd.goal)
+      if d and d > 1.5 then
+        local k = cmd.speed * DT / d
+        X[1], X[2] = X[1] + (cmd.goal[1] - X[1]) * k, X[2] + (cmd.goal[2] - X[2]) * k
+      end
+      if cmd.goal and goals[#goals] ~= cmd.goal then goals[#goals + 1] = cmd.goal end
+    end
+    assert.are.same({ nodes[2], nodes[3], nodes[4] }, { goals[1], goals[2], goals[3] })
   end)
 
   it("falls to one bullet or one strike", function()

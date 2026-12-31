@@ -123,6 +123,7 @@ return {
       st, ended = data.st, data.ended == true
       W.loaded()
     end,
+    onActive = function() if st then H.put(st) end end,
   },
   eventHandlers = {
     DatumStartled = function() startled = true end,
