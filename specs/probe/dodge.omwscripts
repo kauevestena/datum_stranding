@@ -1,0 +1,2 @@
+PLAYER: scripts/dodge.lua
+GLOBAL: scripts/dodge_global.lua
