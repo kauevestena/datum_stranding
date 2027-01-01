@@ -83,13 +83,18 @@ function F.dodgeDirection(movement, side)
   return side > 0 and "right" or "left"
 end
 
--- Speed attribute for a dodge in `direction`, running at `mps` (default the
--- dodge's nominal pace, distance over duration).
-function F.dodgeSpeed(def, direction, mps)
-  local p, d = def.encounter.player, def.encounter.dodge
-  local pace = (mps or d.distanceM / d.durationSeconds) / F.DIRECTION_FACTOR[direction]
-  local walk = pace / (p.runMps / p.walkMps)
-  return (walk - p.walkMps) / (p.walkMps * (F.MAX_WALK_FACTOR - 1)) * 100
+-- What a dodge at `mps` in `direction` asks of the engine: the Speed
+-- attribute, and how far the move key is held (1 all the way). Speed has no
+-- effect below 0, so a pace under the run's comes from the key. The engine
+-- runs only who ran in the frame before, so the first frame of a dodge from
+-- standing, a walk or a crouch is walked (`walked`), and the Speed makes up
+-- for it.
+function F.dodgeDrive(def, direction, mps, walked)
+  local p = def.encounter.player
+  local walk = mps / F.DIRECTION_FACTOR[direction] / (walked and 1 or p.runMps / p.walkMps)
+  local speed = (walk - p.walkMps) / (p.walkMps * (F.MAX_WALK_FACTOR - 1)) * 100
+  if speed >= 0 then return speed, 1 end
+  return 0, walk / p.walkMps
 end
 
 -- Pace (m/s) for a frame lasting dt seconds of a dodge that has been
@@ -97,13 +102,15 @@ end
 -- pace, except that the frame that reaches the distance is slowed to land on
 -- it. 0 once the distance is planned (the dodge is over). The plan counts
 -- what the script asked for, not where the player is: the engine reports
--- positions a frame or two late, and a wall may stop the player short.
+-- positions a frame or two late, and a wall may stop the player short. dt is
+-- the frame this pace moves the player in (C7.9), so a long frame is planned
+-- as long as it is.
 function F.dodgePace(def, planned, dt)
   local d = def.encounter.dodge
   local nominal = d.distanceM / d.durationSeconds
   local left = d.distanceM - planned
   if left <= 1e-6 then return 0 end
-  if dt > 0 and left < nominal * dt * 1.5 then return left / dt end
+  if left < nominal * dt * 1.5 then return left / dt end
   return nominal
 end
 

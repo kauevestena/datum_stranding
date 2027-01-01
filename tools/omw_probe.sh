@@ -41,6 +41,11 @@
 #                     traversal recorded twice; writes perf-report.txt with
 #                     this machine's OS, CPU, graphics and settings. Exits 3
 #                     when the measurement completed but missed N03's target
+#   --dodge FPS       run the dodge probe instead (C7.9, Q50): 36 dodges in
+#                     every direction, from standing, out of a walk, a run and
+#                     a crouched walk and through a stutter, with the engine
+#                     held to FPS frames a second; fails unless each covers
+#                     the dodge's distance
 #   --mission1        run the mission 1 probe instead (C1.3b): a new game,
 #                     then mission 1 started and run on Easy from its spawn
 #                     to its report, and saved; with --load SAVE, that save
@@ -178,7 +183,7 @@ else
   engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd)
 fi
 shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; kaue=""; studio=""; mission1=0; m1level=""; campaign=0; cend=0; quarry=""; qmission=quarry-03; watchpost=0; breach=0; divide=0; sawmill=0; sound=0
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; kaue=""; studio=""; mission1=0; m1level=""; campaign=0; cend=0; quarry=""; qmission=quarry-03; watchpost=0; breach=0; divide=0; sawmill=0; sound=0; dodge=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -192,6 +197,7 @@ while [ $# -gt 0 ]; do
     --broken-content) broken=1; shift ;;
     --bump-save-version) bump=1; shift ;;
     --perf) perf=1; shift ;;
+    --dodge) dodge=$2; shift 2 ;;
     --mission1) mission1=1; shift ;;
     --level) m1level=$2; shift 2 ;;
     --surveyor) surveyor=$2; shift 2 ;;
@@ -320,6 +326,16 @@ if [ "$bump" = 1 ]; then
 fi
 if [ "$perf" = 1 ]; then
   sed -i 's/^content=probe.omwscripts$/content=perf.omwscripts/' "$out/config/openmw/openmw.cfg"
+fi
+if [ -n "$dodge" ]; then
+  # The frame rate is the engine's own limit; a small, near picture lets
+  # software rendering reach it.
+  case "$dodge" in ''|*[!0-9]*) usage ;; esac
+  sed -i 's/^content=probe.omwscripts$/content=dodge.omwscripts/' "$out/config/openmw/openmw.cfg"
+  sed -i 's/^resolution x = .*/resolution x = 320/; s/^resolution y = .*/resolution y = 180/' "$out/config/openmw/settings.cfg"
+  sed -i '/^framerate limit = /d; /^viewing distance = /d' "$out/config/openmw/settings.cfg"
+  printf 'framerate limit = %s\n\n[Camera]\nviewing distance = 2048\n' "$dodge" >> "$out/config/openmw/settings.cfg"
+  mkdir -p "$out/stage/scripts" && echo "return $dodge" > "$out/stage/scripts/dodge_fps.lua"
 fi
 # C3.4b: the watchpost on Medium is the quarry probe's, for mission 5.
 if [ "$watchpost" = 1 ] && [ "${m1level:-easy}" != easy ]; then quarry=$wbase; qmission=watchpost-05; watchpost=0; fi
@@ -533,6 +549,7 @@ if [ -n "$package" ]; then
   [ "$broken" = 1 ] && probe_scripts=content.omwscripts
   [ "$bump" = 1 ] && probe_scripts="content.omwscripts route.omwscripts"
   [ "$perf" = 1 ] && probe_scripts=perf.omwscripts
+  [ -n "$dodge" ] && probe_scripts=dodge.omwscripts
   [ "$mission1" = 1 ] && probe_scripts=mission1.omwscripts
   [ "$campaign" = 1 ] && probe_scripts=campaign.omwscripts
   [ "$cend" = 1 ] && probe_scripts="campaign.omwscripts campaign_end.omwscripts"
@@ -590,6 +607,14 @@ if [ "$menu" = 1 ]; then
   if grep -E "Resource '(textures/menu_(morrowind|newgame|loadgame|options|credits|exitgame)[a-z_]*\.dds|video/mw_credits\.bik)' not found|Failed to open video" "$log"; then
     echo "TITLE SCREEN RESOURCES MISSING"; status=1
   fi
+  exit $status
+fi
+
+if [ -n "$dodge" ]; then
+  # Every dodge its distance, and the whole list of them.
+  status=0
+  sed -n 's/.*DATUM_DODGERATE \(.*\)$/\1/p' "$log"
+  grep -q 'DATUM_DODGERATE done ok=true .*dodges=36 ' "$log" || { echo "DODGE RATE CHECK FAILED at $dodge: $(grep -o 'DATUM_DODGERATE done.*' "$log" || echo 'not done')"; status=1; }
   exit $status
 fi
 
@@ -826,7 +851,7 @@ done
 for check in kit facao pistol noise empty brush brush-walk; do
   grep -q "DATUM_TOOLS $check ok=true" "$log" || { echo "FIELD TOOL CHECK FAILED: $check"; status=1; }
 done
-for check in forward back left slope-up slope-down slope-path cooldown invulnerable wall setup-radius; do
+for check in forward back left right slope-up slope-down slope-path cooldown invulnerable wall setup-radius; do
   grep -q "DATUM_DODGE $check ok=true" "$log" || { echo "DODGE CHECK FAILED: $check"; status=1; }
 done
 grep -q "DATUM_LOAD live ok=true" "$log" || { echo "STATS CHANGE DURING A PURSUIT FAILED"; status=1; }

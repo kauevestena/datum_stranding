@@ -853,7 +853,7 @@ local function toolSteps(steps)
     end })
 end
 -- M0b.2: the dodge, on the Jump trigger as Space would fire it: forward,
--- backward from standing and to the left, the cooldown, the invulnerable
+-- backward from standing, to the left and to the right, the cooldown, the invulnerable
 -- window against creature hits, and a dodge into the pump-house wall.
 -- M4a.4: up and down the steepest slope near the clearing (41 degrees) and up
 -- the sheltered path's steepest ramp.
@@ -888,30 +888,29 @@ local function dodgeSteps(steps)
       name, tostring(ok), last and last.direction or '-', moved, last and last.dz or 0, last and last.seconds or -1, starts,
       t / frames, a and ('%.1f,%.1f'):format(a[1], a[2]) or '-', b[1], b[2]))
   end
-  -- Whether the Jump trigger lands before or after the player script's update
-  -- in its frame moves the start by up to a frame, so a dodge's distance is
-  -- good to one frame at its pace: about 0.45 m at the probe's 15 frames per
-  -- second, 0.12 m at 60 (plus 0.15 m for the engine's own start and stop).
+  -- C7.9: the distance is the same at any frame rate, good to two of the
+  -- engine's physics steps (a sixtieth of a second each) at the dodge's pace:
+  -- 0.24 m. scripts/dodge.lua measures it rate by rate.
+  local tol = 2 * d.distanceM / d.durationSeconds / 60
   local function normal(e, starts)
-    local frame = t / frames
-    local tol = 0.15 + d.distanceM / d.durationSeconds * frame
     return starts == 1 and math.abs(e.moved - d.distanceM) <= tol
-      and math.abs(e.seconds - d.durationSeconds) <= frame
+      and math.abs(e.seconds - d.durationSeconds) <= t / frames
   end
   local function attempt(name, movement, side, check, at, towards)
-    table.insert(steps, { dur = 0.8, start = function()
+    table.insert(steps, { dur = 1.1, start = function()
         stand(at or P, V.yawTowards(at or P, towards or A))
       end })
-    table.insert(steps, { dur = 0.3, start = function()
+    table.insert(steps, { dur = 1.2, start = function()
         dodges = {}
         self.controls.movement, self.controls.sideMovement = movement, side
+        input.activateTrigger('Jump')
       end })
-    table.insert(steps, { dur = 1.2, start = function() input.activateTrigger('Jump') end })
     table.insert(steps, { dur = 0.1, start = function() report(name, check or normal) end })
   end
   attempt('forward', 1, 0)
   attempt('back', 0, 0, function(e, n) return normal(e, n) and e.direction == 'back' end)
   attempt('left', 0, -1, function(e, n) return normal(e, n) and e.direction == 'left' end)
+  attempt('right', 0, 1, function(e, n) return normal(e, n) and e.direction == 'right' end)
   -- On slopes the engine keeps the horizontal pace, so a dodge covers its
   -- 2.5 m across the ground and climbs or drops with it. The spots and their
   -- ground heights come from the generated land (tools/gen_valley.py).

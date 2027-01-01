@@ -50,17 +50,25 @@ describe("field tools", function()
       assert.are.equal("right", F.dodgeDirection(0, 1))
     end)
 
-    it("runs at the Speed that covers 2.5 m in 0.35 s", function()
+    -- The pace the engine gives for what the dodge asks of it, at a run or, in
+    -- a first frame, a walk; a Speed under 0 counts as 0 there.
+    local function enginePace(direction, mps, walked)
       local p = def.encounter.player
-      local function pace(direction)
-        local s = F.dodgeSpeed(def, direction)
-        local walk = p.walkMps * (1 + (F.MAX_WALK_FACTOR - 1) * s / 100)
-        return walk * p.runMps / p.walkMps * F.DIRECTION_FACTOR[direction]
-      end
+      local speed, held = F.dodgeDrive(def, direction, mps, walked)
+      assert.is_true(held > 0 and held <= 1, "the key held " .. held)
+      local walk = p.walkMps * (1 + (F.MAX_WALK_FACTOR - 1) * math.max(0, speed) / 100)
+      return walk * (walked and 1 or p.runMps / p.walkMps) * F.DIRECTION_FACTOR[direction] * held
+    end
+
+    it("asks the engine for the pace it means, in every direction, run or walked", function()
       for _, dir in ipairs({ "forward", "back", "left", "right" }) do
-        H.near(pace(dir), 2.5 / 0.35, 1e-9, dir)
+        for _, walked in ipairs({ false, true }) do
+          -- The dodge's own pace, one faster and, for the last frame, slower than a run.
+          for _, mps in ipairs({ 2.5 / 0.35, 10, 3, 0.4 }) do
+            H.near(enginePace(dir, mps, walked), mps, 1e-9, ("%s %s %.1f"):format(dir, tostring(walked), mps))
+          end
+        end
       end
-      assert.is_true(F.dodgeSpeed(def, "left") > F.dodgeSpeed(def, "forward"))
     end)
 
     it("plans the nominal pace and lands the last frame on the distance", function()
@@ -68,7 +76,6 @@ describe("field tools", function()
       H.near(F.dodgePace(def, 0, 1 / 60), nominal, 1e-9, "start")
       H.near(F.dodgePace(def, 2.4, 1 / 15), 0.1 * 15, 1e-9, "last frame")
       assert.equal(0, F.dodgePace(def, 2.5, 1 / 15))
-      H.near(F.dodgeSpeed(def, "forward", nominal), F.dodgeSpeed(def, "forward"), 1e-9)
       -- Planned frame by frame at any steady frame rate, it lands on 2.5 m in
       -- about the dodge's duration.
       for _, fps in ipairs({ 15, 30, 60, 144 }) do
@@ -79,6 +86,21 @@ describe("field tools", function()
         end
         H.near(planned, 2.5, 1e-9, fps .. " fps")
         assert.is_true(math.abs(t - 0.35) <= dt, fps .. " fps lasts " .. t)
+      end
+    end)
+
+    it("covers 2.5 m through any frames, whichever of them is long", function()
+      for _, long in ipairs({ 1, 2, 3, 5 }) do
+        for _, fps in ipairs({ 20, 30, 60 }) do
+          local planned, n = 0, 0
+          repeat
+            n = n + 1
+            local dt = n == long and 0.17 or 1 / fps
+            local pace = F.dodgePace(def, planned, dt)
+            if pace > 0 then planned = planned + enginePace("left", pace, n == 1) * dt end
+          until pace == 0
+          H.near(planned, 2.5, 1e-9, ("frame %d long at %d fps"):format(long, fps))
+        end
       end
     end)
 

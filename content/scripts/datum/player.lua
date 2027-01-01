@@ -166,14 +166,17 @@ end
 -- Speed. The script adds up the distance it has asked for, frame by frame,
 -- and slows the frame that reaches the dodge's distance (domain/field.lua):
 -- the positions the engine reports trail the movement by a frame or two, so
--- they cannot steer it.
-local dodge = nil          -- { t, planned, pace, from, direction, movement, side }
+-- they cannot steer it. C7.9: each frame is planned in onFrame, which runs
+-- before that frame's movement and knows its length. What onUpdate sets moves
+-- the player only in the next frame, whose length nobody knows yet.
+local dodge = nil          -- { t, planned, pace, from, direction, movement, side, walked }
 local cooldown = 0
 
 local function drive(pace)
-  dodge.pace = pace
-  types.Actor.stats.attributes.speed(self).base = F.dodgeSpeed(def, dodge.direction, pace)
-  self.controls.movement, self.controls.sideMovement, self.controls.run = dodge.movement, dodge.side, true
+  local speed, held = F.dodgeDrive(def, dodge.direction, pace, dodge.walked)
+  dodge.pace, dodge.walked = pace, false
+  types.Actor.stats.attributes.speed(self).base = speed
+  self.controls.movement, self.controls.sideMovement, self.controls.run = dodge.movement * held, dodge.side * held, true
   self.controls.sneak = false
 end
 
@@ -191,10 +194,13 @@ local function startDodge()
   local axis = {
     forward = { 1, 0 }, back = { -1, 0 }, left = { 0, -1 }, right = { 0, 1 },
   }
+  local c = self.controls
+  local moving = c.movement ~= 0 or c.sideMovement ~= 0
   dodge = { t = 0, planned = 0, from = self.position, direction = direction,
-    movement = axis[direction][1], side = axis[direction][2] }
+    movement = axis[direction][1], side = axis[direction][2],
+    walked = not (c.run and moving) or c.sneak }
+  -- The key is pressed before onFrame, which moves the player in this frame.
   I.Controls.overrideMovementControls(true)
-  drive(F.dodgePace(def, 0, 0))
   noise('dodge')
   self:sendEvent('DatumDodge', { phase = 'start', direction = direction })
   core.sendGlobalEvent('DatumDodge', { phase = 'start' })
@@ -213,12 +219,10 @@ end
 local function updateDodge(dt)
   if cooldown > 0 then cooldown = math.max(0, cooldown - dt) end
   if not dodge then return end
-  -- The Speed set in this update moves the player in this frame's physics.
   local pace = F.dodgePace(def, dodge.planned, dt)
   if pace <= 0 then endDodge() return end
   drive(pace)
   dodge.planned = dodge.planned + pace * dt
-  dodge.t = dodge.t + dt
 end
 
 local function invulnerable()
@@ -499,6 +503,7 @@ return {
     end,
   },
   engineHandlers = {
+    onFrame = function(dt) if dt > 0 then updateDodge(dt) end end,
     onInit = applyControlRules,
     onSave = function() return Current.ref(def) end,
     onLoad = function(data)
@@ -514,7 +519,8 @@ return {
         wearPack()
       end
       if dt <= 0 then return end
-      updateDodge(dt)
+      -- The frame it moved in counts once its hits have been judged.
+      if dodge and dodge.pace then dodge.t = dodge.t + dt end
       updateCrouch()
       footsteps(dt)
       reportSpawnSight(dt)
