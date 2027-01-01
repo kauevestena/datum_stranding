@@ -145,18 +145,18 @@ def _matrix(m):
 
 # Bones the engine gives to the torso's blend mask by name alone (OpenMW 0.51,
 # components/resource/keyframemanager.cpp). It moves that mask from a bone
-# called "Bip01 Spine1", which our skeletons do not have: under these names a
-# neck and a head stay in the bind pose whatever the animation says.
+# called "Bip01 Spine1": in a skeleton without one, a neck and a head of these
+# names stay in the bind pose whatever the animation says, so they get an id
+# of their own there (C7.8).
 TORSO_NAMES = ("neck", "head", "chest", "groin")
+TORSO_ROOT = "bip01_spine1"
 
 
-def collada(skeleton, parts, clips, materials, units_per_metre, name, collision_box, tool, shared=False, own_head=False):
+def collada(skeleton, parts, clips, materials, units_per_metre, name, collision_box, tool, shared=False):
     """parts: [(bone name, meshkit.Mesh in bind-pose metres)]. materials: {name:
     texture path}. collision_box: ((x0, y0, z0), (x1, y1, z1)) in metres.
     shared: triangles share the points they have in common, which a smooth body
-    has many of (the engine moves every point of a rigged mesh each frame).
-    own_head: the bones of TORSO_NAMES go by another id, so they move with the
-    rest of the body."""
+    has many of (the engine moves every point of a rigged mesh each frame)."""
     u = units_per_metre
     mats = sorted({m for _, mesh in parts for m in mesh.groups})
     pos, nor, uvs, weights_v, tri_blocks = [], [], [], [], []
@@ -239,9 +239,11 @@ def collada(skeleton, parts, clips, materials, units_per_metre, name, collision_
         f'<vcount>{" ".join("1" for _ in range(nv))}</vcount>'
         f'<v>{" ".join(f"{j} 0" for j in weights_v)}</v></vertex_weights></skin></controller>')
 
+    masked = any(b.lower() == TORSO_ROOT for b, _, _ in skeleton.bones)
+
     def node_id(bname):
         bid = bname.lower()
-        return "own_" + bid if own_head and bid in TORSO_NAMES else bid
+        return "own_" + bid if bid in TORSO_NAMES and not masked else bid
 
     anims, clip_xml = [], []
     for clip, start, stop in timeline(clips):

@@ -138,6 +138,7 @@ The [campaign](world-and-story.md#campaign) is delivered after M6 in these miles
 | C7.5 · The mantis and the butterfly | Their models and the butterfly's fall, approved by the owner on 31 December 2026, the dance, the lament and the last sound (BE08, BE09, [Q42](open-questions.md#decided)). | **Done** ([results](openmw.md#c75-the-mantis-and-the-butterfly-30-december-2026)) |
 | C7.6 · Crouching and hiding | A lower, quieter walk and places too small to be followed into, for every mission (BE16, BE17). | **Done** ([results](openmw.md#c76-crouching-and-hiding-places-30-december-2026)) |
 | C7.7 · The Rhinoceros Bug | Its legend across the campaign and [the side mission](bestiary.md#the-side-mission) (BE11, [Q41](open-questions.md#decided)), [the open job](sawmill.md), its 21 texts and the creature's looks, movements and sounds approved by the owner on 31 December 2026. | **Done** ([results](openmw.md#c77-the-rhinoceros-bug-and-the-open-job-31-december-2026)) |
+| C7.8 · The heads move | Every insect's and every person's head moves as its clips say ([Q49](open-questions.md#decided)); looks only. | **Done** ([results](openmw.md#c78-the-heads-move-1-january-2027)) |
 
 ## Parallel asset workstream
 

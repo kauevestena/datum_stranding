@@ -16,6 +16,9 @@ HUD punctuation, and must declare those characters in its code ranges.
 Every animation group's last key (*.txt beside a rigged *.dae) must lie inside
 its clip as the engine reads it: start plus length, in single precision. Past
 that a creature has no place, and is thrown back by the length of its stride.
+
+A rig without the bone the engine moves the torso's mask from must not use the
+names it gives to that mask: their bones would stay still (tools/rigkit.py).
 """
 import argparse
 import csv
@@ -24,6 +27,8 @@ import os
 import re
 import struct
 import sys
+
+from rigkit import TORSO_NAMES, TORSO_ROOT
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "content")
@@ -141,6 +146,15 @@ def check_keys(path):
             for name, key, t in stops if name in ends and single(float(t)) > ends[name]]
 
 
+def check_still(path):
+    """Errors for one rigged mesh: animated bones that the engine would hold still."""
+    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+        text = f.read()
+    if re.search(rf'<node id="{TORSO_ROOT}"', text):
+        return []
+    return [f"{path}: the engine never moves a bone called {b}" for b in TORSO_NAMES if f'target="{b}/transform"' in text]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--update", action="store_true", help="rewrite sha256 for rows whose file exists")
@@ -181,7 +195,7 @@ def main():
         errors += check_font(path)
     rigs = [p for p in files if p.endswith(".dae") and p[:-4] + ".txt" in files]
     for path in rigs:
-        errors += check_keys(path)
+        errors += check_keys(path) + check_still(path)
     if args.update:
         with open(LEDGER, "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")
@@ -192,7 +206,7 @@ def main():
         return 1
     print(f"check_assets: {len(files)} packaged files match the ledger; "
           f"{len(fonts)} UI font(s) cover the pt-BR test string; "
-          f"the last keys of {len(rigs)} rigs lie inside their clips")
+          f"the last keys of {len(rigs)} rigs lie inside their clips, and none has a bone the engine holds still")
     return 0
 
 

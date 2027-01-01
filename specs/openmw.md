@@ -1895,7 +1895,7 @@ Captures: `specs/evidence/c7/crouching-and-hiding.jpg`, the hunters at the gaps 
 
 [The open job](sawmill.md) brings [one kind more](bestiary.md#the-rhinoceros-bug), 3.6 m tall, that sleeps until something wakes it and that nothing in the pack harms.
 
-- **Necks and heads that never moved.** On all fours its back tips 64° forward and its head comes up again, so that the horn leads. In the studio the horn dragged along the ground instead. The engine puts every channel of a bone named `neck`, `head`, `chest` or `groin` in the torso's blend mask (`components/resource/keyframemanager.cpp`), and it moves that mask from a bone called `Bip01 Spine1`. No skeleton of ours has one, so in the engine no neck or head of our models had ever moved, whatever their animations say: the insects', Kauê's and the people's. `rigkit.collada` can now give those bones another id (`own_head`), and the Rhinoceros Bug uses it. The other models stay as they were approved until the owner has seen them both ways.
+- **Necks and heads that never moved.** On all fours its back tips 64° forward and its head comes up again, so that the horn leads. In the studio the horn dragged along the ground instead. The engine puts every channel of a bone named `neck`, `head`, `chest` or `groin` in the torso's blend mask (`components/resource/keyframemanager.cpp`), and it moves that mask from a bone called `Bip01 Spine1`. No skeleton of ours has one, so in the engine no neck or head of our models had ever moved, whatever their animations say: the insects', Kauê's and the people's. `rigkit.collada` can now give those bones another id, and the Rhinoceros Bug was the first to use it. The other models followed in [C7.8](#c78-the-heads-move-1-january-2027).
 - **Its conduct is in the domain** (`domain/creature.lua`, `tests/rhinoceros_spec.lua`): asleep, woken, by its road to where the reading was taken, the roar, the charge, one blow, the wait at a gap. On every level a whole sidestep escapes the blow wherever in its wind-up it falls. That is a test, and the engine's part of it is that the Surveyor's dodge covers its 2.5 m beside the creature's bulk.
 - **The yard in two cells by two.** A creature's script runs only within the cells round the player, 117 m to a side. The other missions' origins are the middle of a cell, and with that the creature would have stopped thinking on the far side of the yard. The sawmill's origin is off the middle, so that the whole yard is active from anywhere in it.
 - **The hollow stays open.** The lair is part of the land, on the land's 2 m grid. `tools/gen_valley.py` fails unless the way out of the hollow is level and the sawdust stands over 2 m high round its other sides.
@@ -1920,6 +1920,16 @@ Captures: `specs/evidence/c7/crouching-and-hiding.jpg`, the hunters at the gaps 
 The campaign's probe takes the job after mission 7: two commissions in the window (OJ01), the job picked and surveyed on Easy, the same visit afterwards with the keepsake, the entry and the line struck through (OJ09), and 6, 14 and 8 rounds in missions 8, 9 and 10 (OJ10). The legend (OJ11) is in the campaign's, the orchard's and the station's probes.
 
 Captures: `specs/evidence/c7/rhinoceros-bug.jpg`, in the studio, and `specs/evidence/c7/open-job.jpg`, at the sawmill.
+
+## C7.8 The heads move (1 January 2027)
+
+The owner saw the same movements with the head as the engine held it and with the head free, and chose to free [everyone's](bestiary.md#how-they-look) (Q49).
+
+- **Which models.** `rigkit.collada` gives the bones `neck`, `head`, `chest` and `groin` an id of their own (`own_head`, `own_neck`) whenever the skeleton has no `Bip01 Spine1`, so no generator has to ask for it: the ant, the wasp, the ladybug, the bee, the fly, the termite, the cockroach and the butterfly in all their looks, Kauê with and without his shield, Dalva, the soldier and the people of the lower quarter. The cricket and the mantis have that bone, for the leap and the dance, and their heads have moved from the start. The Surveyor's figure is another file's (`ds_player.dae`) and stays as it was.
+- **No clip was changed.** The heads now do what the clips have said since each model was made. Every kind was filmed in the engine standing, hit and falling, held and free: the necks stay closed at the widest angle (the ant's 63°, as it falls), and a fallen head lies on the ground with the body. Two poses gained what they were made for: the termite's knock brings its jaws down to the ground, and the people who kneel bow their heads.
+- **What keeps it so.** `tools/check_assets.py` fails on a rig in `content/` with a bone that the engine would hold still.
+
+Captures: `specs/evidence/c7/heads.jpg`, five of them hit and fallen, with the head held and free.
 
 ## Candidate interfaces and required proofs
 

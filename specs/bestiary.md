@@ -160,6 +160,7 @@ Each kind is sculpted for this game and nothing else (`tools/gen_bugs.py`), at t
 
 - **One surface, not beads.** Only a feeler is a string of small joints, each one touching the next. A limb narrows at its joint, swells and narrows again, out of softer skin. The body is plates that overlap, each a little proud of the next, with the pale skin showing between them.
 - **Dead for years.** The shell is cracked, pitted and worn pale on its high places, its colours gone dull. Plates are broken, and what is under them is dry and grey-brown. No wet gore, no growths, nothing that spreads from one to another.
+- **The head is its own.** It sways while the creature stands and walks, stays on whom it strikes while the body bends into the blow, is thrown back by a hit and falls last. The people's heads move too, less: a few degrees as they stand, walk and speak, more when they are hit or fall.
 - **Three of each** of the kinds that come often. The three differ in colour, in size and in what they have lost, never in strength: nothing about a creature's look says how hard it hits.
 
 | | The ant | The wasp |
