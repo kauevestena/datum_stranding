@@ -2001,7 +2001,11 @@ The rules for spotting and disarming a snare had been in the domain and its test
 - **One shot, four keys.** The engine read the text key `shoot release` four times for each shot, once for each part of the body that it moves, so each shot made its noise four times over. Nothing counted them, but now each shot is taken once.
 - **Saves.** A save keeps the snares that show. One made before this has none sprung, and its spotted snares appear when it is loaded.
 - **What keeps it so.** CI runs `--snares`.
-- **Two checks that went by luck.** On the reed flats CI failed the fly's smell (BE07), though nothing about the fly had changed. The check put the Surveyor before the fly by where it had faced half a second earlier, just as it turned a corner of its round, so it walked away. It now starts with 8 m of a leg to go. Repeating it showed a second one: a pack's chase was ended from the refuge, 127 to 198 m away, where the engine no longer moves the ants (7,168 units, 102 m) and may drop their cell, so the chase could stay open. The Surveyor now leaves them to a place 65 m off, as at the station. Forced to the bad moment, the old checks fail and the new ones pass.
+- **Three checks that went by luck** (`specs/probe/scripts/quarry.lua`). CI failed the missions' probe twice where the snares had no part. Forced to the bad moment, each old check fails as CI did and the new one passes.
+  - *The fly's smell (BE07).* The Surveyor was put before the fly by where it had faced half a second earlier, just as it turned a corner of its round, so it walked away. The check now starts with 8 m of a leg to go.
+  - *The end of a pack's chase.* It was ended from the refuge, up to 198 m away on the reed flats, where the engine no longer moves the ants (7,168 units, 102 m) and may drop their cell, so the chase could stay open. The Surveyor now leaves them to a place 65 m off. The cockroach's still ends in the refuge, since only that makes it give up.
+  - *The cockroach's lead (BE10).* The Surveyor waited for it on a termite's round, and the termite struck them. They now wait where no other creature is within 18 m.
+- **The way without a kill or a shot.** The long walk through Relay Valley on Survival passes with the snares drawn: `DATUM_ROUTE done ok=true level=survival seconds=1796 escapes=4 dodges=4 incapacitations=0 lost=0 hurt=0 hunches=3 snared=0 rounds=4/4`.
 
 ## Candidate interfaces and required proofs
 
