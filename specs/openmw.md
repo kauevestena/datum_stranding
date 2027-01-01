@@ -2001,6 +2001,7 @@ The rules for spotting and disarming a snare had been in the domain and its test
 - **One shot, four keys.** The engine read the text key `shoot release` four times for each shot, once for each part of the body that it moves, so each shot made its noise four times over. Nothing counted them, but now each shot is taken once.
 - **Saves.** A save keeps the snares that show. One made before this has none sprung, and its spotted snares appear when it is loaded.
 - **What keeps it so.** CI runs `--snares`.
+- **Two checks that went by luck.** On the reed flats CI failed the fly's smell (BE07), though nothing about the fly had changed. The check put the Surveyor before the fly by where it had faced half a second earlier, just as it turned a corner of its round, so it walked away. It now starts with 8 m of a leg to go. Repeating it showed a second one: a pack's chase was ended from the refuge, 127 to 198 m away, where the engine no longer moves the ants (7,168 units, 102 m) and may drop their cell, so the chase could stay open. The Surveyor now leaves them to a place 65 m off, as at the station. Forced to the bad moment, the old checks fail and the new ones pass.
 
 ## Candidate interfaces and required proofs
 
