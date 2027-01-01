@@ -24,7 +24,8 @@ describe("the bestiary", function()
                    fly = { medium = { 1, 1 }, hard = { 1, 1 }, survival = { 1, 1 } },
                    termite = { medium = { 3, 6 }, hard = { 5, 10 }, survival = { 5, 10 } },
                    cockroach = { medium = { 12, 24 }, hard = { 16, 32 }, survival = { 16, 32 } } }
-    for species in pairs(Bestiary.kinds) do assert.is_not_nil(want[species], species) end
+    -- What nothing in the pack harms (C7.7) has none: every other kind does.
+    for species in pairs(Bestiary.kinds) do assert.are.equal(C.UNHARMED[species] == nil, want[species] ~= nil, species) end
     for species, levels in pairs(want) do
       for level, n in pairs(levels) do
         assert.are.same(n, { blows(def, level, species, "pistol"), blows(def, level, species, "facao") }, species .. " " .. level)

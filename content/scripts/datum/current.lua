@@ -32,16 +32,13 @@ local applied = {}
 -- an unknown mark, or one in a mission without a choice, gives the plain
 -- definition.
 function C.load(id, baseId)
-  for _, m in ipairs(Campaign.MISSIONS) do
-    if m.id == id then
-      local def = require('domain.fixtures.' .. m.fixture)
-      if not baseId or not BC.offersChoice(def) or not BC.find(def, baseId) then return def end
-      local key = id .. '@' .. baseId
-      applied[key] = applied[key] or BC.apply(def, baseId)
-      return applied[key]
-    end
-  end
-  return nil
+  local m = Campaign.entry(id)
+  if not m then return nil end
+  local def = require('domain.fixtures.' .. m.fixture)
+  if not baseId or not BC.offersChoice(def) or not BC.find(def, baseId) then return def end
+  local key = id .. '@' .. baseId
+  applied[key] = applied[key] or BC.apply(def, baseId)
+  return applied[key]
 end
 
 function C.default() return C.load(C.DEFAULT) end
@@ -61,11 +58,6 @@ end
 function C.ref(def) return { missionId = def.missionId, baseId = def.chosenBaseId } end
 
 -- The campaign entry of a mission id (its name and briefing keys), or nil.
-function C.entry(id)
-  for _, m in ipairs(Campaign.MISSIONS) do
-    if m.id == id then return m end
-  end
-  return nil
-end
+function C.entry(id) return Campaign.entry(id) end
 
 return C

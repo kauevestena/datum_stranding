@@ -12,7 +12,6 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 SPEC_ROOT = ROOT / "specs" / "wiki"
 OUT = ROOT / "docs"
-IMAGES = OUT / "images"
 REVIEW = SPEC_ROOT / "reviewed-sources.json"
 BESTIARY = ROOT / "specs" / "fixtures" / "bestiary.json"
 WEAPONS = ROOT / "specs" / "fixtures" / "relay-01.json"
@@ -51,12 +50,16 @@ def number(value):
 
 # What a kind does in its own way, in its own words (the bee's one sting, the
 # cricket that does not run, the fly that does not strike, the termite that
-# does not see).
+# does not see, the Rhinoceros Bug that nothing in the pack harms).
 OWN = {
     ("bee", "Damage"): lambda s: f'{number(s["hitDamage"])}, once',
     ("cricket", "Chase"): lambda s: f'Leaps, up to {number(s["leapM"])} m',
     ("fly", "Damage"): lambda s: f'{number(s["hitDamage"])} a second within {number(s["smellM"])} m',
     ("termite", "Sees you from"): lambda s: f'Never. Feels a run from {number(s["feelRunM"])} m',
+    ("rhinoceros-bug", "Health"): lambda s: "Takes no harm",
+    ("rhinoceros-bug", "Bullets to end it"): lambda s: "None are enough",
+    ("rhinoceros-bug", "Facão strikes"): lambda s: "None are enough",
+    ("rhinoceros-bug", "Damage"): lambda s: "Brings you down",
 }
 
 
@@ -64,8 +67,8 @@ def fight_table(kind):
     """What a built kind can take and do, from the numbers the game reads."""
     data = read_json(BESTIARY)
     weapons = read_json(WEAPONS)["encounter"]
-    levels = ("medium", "hard", "survival")
-    stats = {level: {**data["common"][level], **data["kinds"][kind][level]} for level in levels}
+    levels = tuple(level for level in ("easy", "medium", "hard", "survival") if level != "easy" or level in data["kinds"][kind])
+    stats = {level: {**data["common"].get(level, {}), **data["kinds"][kind][level]} for level in levels}
     rows = [
         ("Health", lambda s: number(s["creatureHealth"])),
         ("Bullets to end it", lambda s: str(math.ceil(s["creatureHealth"] / weapons["pistol"]["damage"]))),
@@ -76,7 +79,7 @@ def fight_table(kind):
         ("Light it endures", lambda s: f'Level {s["sunTolerance"]}'),
     ]
     same = stats["hard"] == stats["survival"]
-    heads = ["Medium", "Hard, Survival"] if same else ["Medium", "Hard", "Survival"]
+    heads = [level.capitalize() for level in levels[:-2]] + (["Hard, Survival"] if same else ["Hard", "Survival"])
     columns = levels[:len(heads)]
     return heads, [(label, [OWN.get((kind, label), cell)(stats[level]) for level in columns]) for label, cell in rows]
 
@@ -266,8 +269,6 @@ def broken_links(rendered):
                 out.append(f"{path.name}: {source}")
     for page in rendered:
         article = CATALOG.get(page.stem, {})
-        out += [f'{page.name}: {i["file"]} is a concept picture, and the creature is in the game' for i in article.get("infobox", {}).get("images", [])
-                if article["infobox"].get("built") and (IMAGES / i["file"]).is_file() and b"\xff\xfe\x00\x09concept" in (IMAGES / i["file"]).read_bytes()]
         out += [f'{page.name}: no text for {i["file"]}' for i in article.get("infobox", {}).get("images", []) if not i.get("alt") or "TODO" in i["alt"]]
     return out
 

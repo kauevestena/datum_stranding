@@ -148,10 +148,12 @@ function D.view(report, def, gender, texts, echoKey)
     { length = report.fenceLine and report.fenceLine.lengthM or 0, gender = gender or report.protagonist or "other" })
   -- A special mission's own last line, in the Surveyor's words.
   local own = false
-  if texts.storyKey and (report.story or report.attack) then
+  if texts.storyKey and (report.story or report.attack or report.lastjob) then
     add(right, texts.storyKey, { gender = gender or report.protagonist or "other" })
     own = true
   end
+  -- What the open job is worth (domain/lastjob.lua).
+  if texts.keepsakeKey and report.lastjob then add(right, texts.keepsakeKey, { n = report.lastjob.edgeRounds }) end
   -- A truth mission's, once every truth site has been seen (domain/truths.lua).
   if texts.truthKey and report.truths and report.truths.all then
     -- With a puzzle, what it means only once the player has worked it out.

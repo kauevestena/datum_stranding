@@ -374,7 +374,8 @@ local function restoreWorld(player, e)
     rotation = util.transform.rotateZ(V.yawTowards(e.spawnM, FACING[e.checkpoint] or def.clearing.centerM)),
   })
   if I.DatumField then I.DatumField.restore(player, e.brushCleared or {}, e.ammo) end
-  if I.DatumEncounter then I.DatumEncounter.resetPatrols() end
+  -- A sleeper that a reading woke is awake at a checkpoint after it (domain/lastjob.lua).
+  if I.DatumEncounter then I.DatumEncounter.resetPatrols(state.observationCount > 0) end
   if I.DatumHarmless then I.DatumHarmless.reset() end
   player:sendEvent('DatumRestored', { checkpoint = e.checkpoint, lost = e.lost })
   print(('DATUM_RECOVERY restored checkpoint=%s lost=%d ammo=%d epoch=%d incapacitations=%d'):format(
@@ -405,6 +406,20 @@ local function supplyEvents(events)
       player:sendEvent('DatumRefill', {})
       print(('DATUM_SUPPLY taken id=%s found=%d rounds=%d'):format(e.supplyId, e.found, e.rounds))
     end
+  end
+end
+
+-- C7.7: the uncle's last job (domain/lastjob.lua): his pouch's bullets go in
+-- the pack, and the first reading wakes what sleeps there.
+local function lastjobEvents(events)
+  for _, e in ipairs(events) do
+    local player = world.players[1]
+    if e.type == 'KEEPSAKE_TAKEN' and player then
+      I.DatumField.setRounds(player, e.rounds)
+      player:sendEvent('DatumRefill', {})
+      print(('DATUM_LASTJOB event=%s found=%d rounds=%d'):format(e.type, e.found, e.rounds))
+    end
+    if e.type == 'SLEEPER_CALLED' and I.DatumEncounter then I.DatumEncounter.wake(e.at) end
   end
 end
 
@@ -574,7 +589,7 @@ local function onUpdate(dt)
     dt = dt, X = X, running = isRunning(player), dodging = dodging,
     weaponDrawn = weaponDrawn(player), damaged = damaged, incapacitated = incapacitated,
     velocityEN = v, seenTraps = seenTraps or ALL_SEEN,
-    -- In an interior V.enuOf puts the player at the base mark: sight nothing from there.
+    -- In an interior V.enuOf puts the player in the middle of the refuge: sight nothing from there.
     indoors = player.cell ~= nil and not player.cell.isExterior,
     attack = I.DatumAttack and I.DatumAttack.input(def, state.attack) or nil,
     kaue = kaueAt(),
@@ -601,6 +616,8 @@ local function onUpdate(dt)
   outsiderEvents(events)
   if I.DatumOutsider then I.DatumOutsider.sync(def, state.outsider) end
   if I.DatumSupply then I.DatumSupply.sync(def, state.supplies) end
+  lastjobEvents(events)
+  if I.DatumLastJob then I.DatumLastJob.sync(def, state.lastjob) end
   if I.DatumDivide then I.DatumDivide.sync(def, state.duel, state.difficulty, dt) end
   if restoredNow and state.difficulty == 'survival' then printTraps('restore') end
   -- After the report there is no checkpoint to return to (M5): the player
@@ -634,6 +651,7 @@ function command(e)
   spoofEvents(result.events)
   outsiderEvents(result.events)
   supplyEvents(result.events)
+  lastjobEvents(result.events)
   noteTeaching(e.action, result)
   syncStation()
   player:sendEvent('DatumCommandResult', { action = e.action, ok = result.ok, reason = result.reason,
@@ -731,7 +749,8 @@ local function startMission(e)
   station = nil
   useDefinition(nextDef)
   checkContent()
-  state = contentOk and M.new(def, { difficulty = level }) or nil
+  -- C7.7: with the bullets that a closed job puts in every later pack.
+  state = contentOk and M.new(def, { difficulty = level, extraRounds = e.extraRounds }) or nil
   if state then state.protagonist = protagonist end
   -- C5.4b: each mission's kit is handed over with its own rounds (the
   -- breach's twelve), as its entry checkpoint keeps them, whatever the last

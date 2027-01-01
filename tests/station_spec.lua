@@ -239,7 +239,7 @@ describe("mission 7 in the campaign (C4.4)", function()
     assert.are.equal("station-07", m.id)
     assert.are.equal(7, m.number)
     assert.is_nil(m.built)
-    assert.are.same({ "STATION_RECORDS" }, C.LORE["station-07"])
+    assert.are.same({ "STATION_RECORDS", "UNCLES_JOB" }, C.LORE["station-07"])
     assert.are.equal("station-07", C.next({ missionIndex = 6 }).id, "handed over after the orchard")
     assert.are.equal("boundary-08", C.next({ missionIndex = 7 }).id, "C4.7b: the old boundary follows it")
     assert.are.equal("report.station.truth", m.texts.truthKey)
@@ -293,9 +293,9 @@ describe("mission 7's texts (spoilers, MS10)", function()
           end
         end
       end
-      -- name, briefing, closing, report title, truth line, 2 places, 4 clue
-      -- keys, 9 record keys, 3 lore keys, the open truth line, the puzzle's 11
-      assert.are.equal(35, seen, lang .. " mission 7 keys")
+      -- name, briefing, closing, report title, truth line, 2 places, 6 clue
+      -- keys (K73, C7.7), 9 record keys, 3 lore keys, the open truth line, the puzzle's 11
+      assert.are.equal(37, seen, lang .. " mission 7 keys")
     end
   end)
 
@@ -421,7 +421,9 @@ describe("the records put together (C6.6, MS11, MS12)", function()
     lore = J.lore("STATION_RECORDS", camp.solved)
     assert.are.same({ "lore.STATION_RECORDS.solved" }, lore.textKeys)
     assert.is_nil(lore.puzzle)
-    assert.are.same({ "lore.STATION_RECORDS.solved" }, C.journal(camp)[#camp.lore].textKeys)
+    local inJournal = {}
+    for _, e in ipairs(C.journal(camp)) do inJournal[e.id] = e.textKeys end
+    assert.are.same({ "lore.STATION_RECORDS.solved" }, inJournal["lore.STATION_RECORDS"])
   end)
 
   it("stays solved from the mission to the campaign; a save from before it has read the conclusion", function()

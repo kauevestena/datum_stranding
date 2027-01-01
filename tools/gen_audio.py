@@ -451,6 +451,98 @@ def whet():
     return looped(sample, WHET_SECONDS)
 
 
+# C7.7, the Rhinoceros Bug (specs/sawmill.md): its step, heard from 60 m; the
+# roar with its wing cases open, from anywhere on its ground; its breath while
+# it sleeps, from 15 m; and what a bullet or a blade does to its shell.
+STEP_RECORD, ROAR_RECORD, BREATH_RECORD, RING_RECORD = "ds_rhino_step", "ds_rhino_roar", "ds_rhino_breath", "ds_rhino_ring"
+STEP_RANGE, ROAR_RANGE, BREATH_RANGE, RING_RANGE = (14, 84), (40, 220), (4, 21), (10, 56)
+STEP_SECONDS, ROAR_SECONDS, BREATH_SECONDS, RING_SECONDS = 1.1, 2.6, 4.0, 0.7
+# The ground under a foot: how deep (Hz, at first and at last), how loud, seconds to die away.
+STEP_PARTIALS = ((74.0, 41.0, 0.95, 0.16), (118.0, 86.0, 0.42, 0.07), (232.0, 176.0, 0.30, 0.045))
+
+
+def footfall():
+    """Weight coming down: a blow that the ground gives way to, then what it
+    shook loose."""
+    n = int(RATE * STEP_SECONDS)
+    raw = noise(n, 7701)
+    out, low, deep, phase = [], 0.0, 0.0, [0.0] * len(STEP_PARTIALS)
+    for i in range(n):
+        t = i / RATE
+        s = 0.0
+        for k, (a, b, much, dies) in enumerate(STEP_PARTIALS):
+            phase[k] += (b + (a - b) * math.exp(-t / 0.045)) / RATE
+            s += much * math.exp(-t / dies) * math.sin(2 * math.pi * phase[k])
+        low += 0.16 * (raw[i] - low)
+        deep += 0.05 * (low - deep)
+        crumbs = 0.42 * math.exp(-t / 0.05) + 0.13 * math.exp(-((t - 0.20) / 0.13) ** 2) + 0.05 * math.exp(-((t - 0.50) / 0.22) ** 2)
+        s = 0.80 * min(1.0, t / 0.003) * s + crumbs * 2.2 * (low - deep)
+        s = math.tanh(1.25 * s)
+        out.append(max(-32767, min(32767, round(32767 * 0.92 * s * min(1.0, (STEP_SECONDS - t) / 0.1)))))
+    return wav_mono(out)
+
+
+def roar():
+    """Air forced through every hole in its sides at once, over the edge of its
+    wing cases on its back: a groan that opens into a scraping bellow."""
+    n = int(RATE * ROAR_SECONDS)
+    raw = noise(n, 7702)
+    out, phase, low, band, body = [], 0.0, 0.0, 0.0, [0.0, 0.0]
+    for i in range(n):
+        t = i / RATE
+        loud = _track(t, [(0.0, 0.0), (0.16, 0.55), (0.55, 1.0), (1.35, 0.92), (ROAR_SECONDS, 0.0)])
+        hz = _track(t, [(0.0, 44.0), (0.45, 71.0), (1.2, 64.0), (ROAR_SECONDS, 38.0)]) * (1.0 + 0.035 * math.sin(2 * math.pi * 6.1 * t))
+        phase += hz / RATE
+        grate = _track(t, [(0.0, 13.0), (0.6, 31.0), (ROAR_SECONDS, 15.0)])             # its cases, tooth by tooth
+        body[0] += grate / RATE
+        teeth = 0.35 + 0.65 * math.exp(-(body[0] % 1.0) / 0.28)
+        tone = sum(_mouth(k * hz) / k ** 0.55 * math.sin(2 * math.pi * k * phase + 0.7 * k * k) for k in range(1, 19))
+        low += 0.38 * (raw[i] - low)
+        band += 0.07 * (low - band)
+        air = (low - band) * (0.30 + 0.70 * teeth)
+        s = loud * (0.50 * tone * (0.55 + 0.45 * teeth) + 1.05 * air)
+        out.append(max(-32767, min(32767, round(32767 * 0.94 * math.tanh(1.5 * s)))))
+    return wav_mono(out)
+
+
+def _mouth(hz):
+    """What a body the size of a cart lets through."""
+    return math.exp(-((hz - 95.0) / 80.0) ** 2) + 0.62 * math.exp(-((hz - 330.0) / 150.0) ** 2) + 0.30 * math.exp(-((hz - 780.0) / 260.0) ** 2)
+
+
+def breath():
+    """Asleep: air in, a wait, air out with a rattle, a longer wait."""
+    raw = noise(int(RATE * (BREATH_SECONDS + 1)), 7703)
+    state = {"low": 0.0, "band": 0.0, "ph": 0.0}
+
+    def sample(i, t):
+        u = t % BREATH_SECONDS
+        into = math.sin(math.pi * min(1.0, max(0.0, (u - 0.15) / 1.25))) ** 1.2 if 0.15 < u < 1.40 else 0.0
+        away = math.sin(math.pi * min(1.0, ((u - 1.65) / 1.75) ** 0.6)) if 1.65 < u < 3.40 else 0.0
+        state["low"] += (0.20 if into else 0.13) * (raw[i] - state["low"])
+        state["band"] += 0.025 * (state["low"] - state["band"])
+        state["ph"] += (31.0 - 5.0 * away) / RATE
+        rattle = 0.45 + 0.55 * math.exp(-(state["ph"] % 1.0) / 0.22)
+        air = state["low"] - state["band"]
+        return 1.10 * into * air + away * rattle * (1.45 * air + 0.16 * math.sin(2 * math.pi * 2 * state["ph"]))
+    return looped(sample, BREATH_SECONDS)
+
+
+def ring():
+    """Something hard on something harder: a flat clack, and the piece that
+    flies off whining."""
+    n = int(RATE * RING_SECONDS)
+    raw = noise(n, 7704)
+    out, phase = [], 0.0
+    for i in range(n):
+        t = i / RATE
+        clack = sum(a * math.exp(-t / d) * math.sin(2 * math.pi * f * t) for f, a, d in ((410.0, 0.55, 0.030), (1130.0, 0.40, 0.022), (2350.0, 0.30, 0.012))) + 0.5 * raw[i] * math.exp(-t / 0.004)
+        phase += (2900.0 * math.exp(-t / 0.55) + 40.0 * math.sin(2 * math.pi * 23.0 * t)) / RATE
+        whine = 0.17 * math.sin(2 * math.pi * phase) * min(1.0, t / 0.02) * math.exp(-t / 0.17)
+        out.append(max(-32767, min(32767, round(32767 * 0.85 * (clack + whine) * min(1.0, (RING_SECONDS - t) / 0.05)))))
+    return wav_mono(out)
+
+
 def sounds():
     out = {sound_path(f"hunch_{k}"): hiss(k) for k in range(HUNCH_DIRECTIONS)}
     out[sound_path("wing_rattle")] = rattle()
@@ -467,6 +559,10 @@ def sounds():
     out[sound_path("butterfly_lament")] = lament()
     out[sound_path("butterfly_last")] = last_breath()
     out[sound_path("mantis_whet")] = whet()
+    out[sound_path("rhino_step")] = footfall()
+    out[sound_path("rhino_roar")] = roar()
+    out[sound_path("rhino_breath")] = breath()
+    out[sound_path("rhino_ring")] = ring()
     return out
 
 
@@ -485,4 +581,8 @@ def records(esm3):
             esm3.soun(HISS_RECORD, "datum/cockroach_hiss.wav", 255, *HISS_RANGE),
             esm3.soun(LAMENT_RECORD, "datum/butterfly_lament.wav", 255, *LAMENT_RANGE),
             esm3.soun(LAST_RECORD, "datum/butterfly_last.wav", 255, *LAST_RANGE),
-            esm3.soun(WHET_RECORD, "datum/mantis_whet.wav", 255, *WHET_RANGE)]
+            esm3.soun(WHET_RECORD, "datum/mantis_whet.wav", 255, *WHET_RANGE),
+            esm3.soun(STEP_RECORD, "datum/rhino_step.wav", 255, *STEP_RANGE),
+            esm3.soun(ROAR_RECORD, "datum/rhino_roar.wav", 255, *ROAR_RANGE),
+            esm3.soun(BREATH_RECORD, "datum/rhino_breath.wav", 255, *BREATH_RANGE),
+            esm3.soun(RING_RECORD, "datum/rhino_ring.wav", 255, *RING_RANGE)]

@@ -46,7 +46,8 @@ end
 -- What a blind kind feels through the ground instead of hearing, by the
 -- number that says from how far (specs/bestiary.md#the-termite); what is not
 -- here it takes from as far as the others do.
-F.FELT = { run = "feelRunM", walk = "feelWalkM", crouch = "feelCrouchM", dodge = "feelNearM", facaoCut = "feelNearM" }
+-- hearsShotM: a kind that hears a shot from farther than the others do.
+F.FELT = { run = "feelRunM", walk = "feelWalkM", crouch = "feelCrouchM", dodge = "feelNearM", facaoCut = "feelNearM", shot = "hearsShotM" }
 
 -- From how far a kind notices a noise.
 function F.noiseReach(def, kind, level, species)

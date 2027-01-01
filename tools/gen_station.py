@@ -28,6 +28,7 @@ import os
 import esm3
 import gen_flora
 import gen_hides
+import gen_kit
 import gen_props
 import meshkit as mk
 from gen_quarry import _bearing, _clue, _seg_param
@@ -72,11 +73,17 @@ CONTOUR_M = 1.0
 CLUE_PROPS = {
     "ds_station_tank": ("K71", "Water tank", "ds_st_tank"),
     "ds_station_order": ("K72", "Work order", "ds_notice"),
+    "ds_station_cart": ("K73", "Crushed cart", "ds_st_cart"),
 }
 
 # The station's own statics (their meshes are built here). The lower gate is
 # the orchard's gate (tools/gen_orchard.py), which defines its record.
-STATICS = ("ds_st_panel", "ds_cypress", "ds_st_mast", "ds_st_cabinet", "ds_st_lab", "ds_st_cages", "ds_st_pillar")
+STATICS = ("ds_st_panel", "ds_cypress", "ds_st_mast", "ds_st_cabinet", "ds_st_lab", "ds_st_cages", "ds_st_pillar",
+           "ds_st_torn_tree")
+# K73, what the Rhinoceros Bug left on its way past (specs/sawmill.md#the-legend):
+# a strip of grass lying flat, by the cart and the tree it leaned on.
+PASSAGE_EN, PASSAGE_HALF_M = ((-84.0, 14.0), (-41.5, -34.0), (-22.0, -78.0)), 1.9
+TORN_TREE_EN = (-43.8, -37.6)
 
 
 def _in_poly(e, n, poly):
@@ -273,6 +280,10 @@ class Station:
         """Inside the panel field."""
         return _in_poly(e, n, self.fx["layout"]["panelFieldEN"])
 
+    def passage(self, e, n):
+        """Metres from the middle of the strip where the grass lies flat (K73)."""
+        return min(_seg_param(e, n, a, b)[0] for a, b in zip(PASSAGE_EN, PASSAGE_EN[1:]))
+
     def texture_at(self, textures, i, j):
         e, n = self.vertex_enu(i, j)
         c = self.fx["clearing"]
@@ -285,6 +296,8 @@ class Station:
         gx, gy = self.slope(i, j)
         if math.sqrt(gx * gx + gy * gy) > 0.5:
             return textures["rock"]
+        if self.passage(e, n) <= PASSAGE_HALF_M:
+            return textures["clearing"]
         return textures["weeds"]
 
     def colour_at(self, i, j):
@@ -295,6 +308,8 @@ class Station:
         r = math.sqrt((e - c["centerM"][0]) ** 2 + (n - c["centerM"][1]) ** 2)
         sun = 1.0 - smoothstep(c["radiusM"] - 2.0, c["radiusM"] + 1.0, r)
         shade = 0.82 if self.in_cover(e, n) else (1.04 if self.in_field(e, n) else 1.0)
+        if self.passage(e, n) <= PASSAGE_HALF_M:
+            shade = 1.13
         v = (0.86 + 0.14 * sun) * shade
         warm = 0.12 * sun + 0.05
         return (min(255, int(255 * v * 0.94 * (1.0 + warm))), min(255, int(255 * v * (1.0 + warm * 0.5))),
@@ -347,6 +362,8 @@ class Station:
         # receiver's tripod on the mark.
         b = next(c["markM"] for c in fx["baseCandidates"] if c["id"] == "B72")
         out.append(("ds_st_pillar", self._on_ground(b[0] + 1.6, b[1] + 1.2), 0.0, 1.0))
+        # The tree by the crushed cart, its bark torn off higher than anyone reaches.
+        out.append(("ds_st_torn_tree", self._on_ground(*TORN_TREE_EN), _bearing(TORN_TREE_EN, _clue(fx, "K73")), 1.0))
         # The mast, and the station's buildings on the crest.
         m = lay["mastM"]
         out.append(("ds_st_mast", self._on_ground(m[0], m[1]), 0.0, 1.0))
@@ -449,7 +466,9 @@ class Station:
         for _, pe, pn, _, r in self.pads:
             if (e - pe) ** 2 + (n - pn) ** 2 < (r + margin) ** 2:
                 return True
-        if self.on_road(e, n, 4.0):
+        if self.on_road(e, n, 4.0) or self.passage(e, n) < PASSAGE_HALF_M + 1.0:
+            return True
+        if (e - TORN_TREE_EN[0]) ** 2 + (n - TORN_TREE_EN[1]) ** 2 < (2.0 + margin) ** 2:
             return True
         if legs:
             for a, b in self.legs:
@@ -770,7 +789,72 @@ def tank():
     return m
 
 
-MESHES = {"ds_st_panel": panel, "ds_cypress": cypress, "ds_st_mast": station_mast, "ds_st_cabinet": cabinet,
+def crushed_cart():
+    """K73: a farm cart that something leaned on in passing: the bed broken in
+    the middle and driven into the ground, a wheel flat under it and the other
+    folded, the axle bent like wire. Faces local +Y."""
+    m = mk.Mesh()
+    see = dict(collide=False)
+    for side, roll, x in ((-1.0, 16.0, -0.72), (1.0, -23.0, 0.70)):                              # the bed's two halves
+        tf = mk.Transform(at=(x, 0.1 * side, 0.26 if side < 0 else 0.33), roll=roll, yaw=5.0 * side)
+        for k in range(5):
+            cut = 0.35 * hash01(k, 121 + int(side), SEED)
+            lo, hi = (-0.75, 0.72 - cut) if side < 0 else (-0.72 + cut, 0.75)
+            m.box("wood", (lo, -0.62 + 0.25 * k, -0.03), (hi, -0.40 + 0.25 * k, 0.03), tf, tile=0.8, **see)
+        for y in (-0.62, 0.56):                                                                  # its sides, splayed
+            m.box("wood", (-0.7, y, 0.03), (0.7, y + 0.05, 0.30), mk.Transform(at=(x, 0.1 * side, 0.26), roll=roll, yaw=5.0 * side, tilt=9.0 * side),
+                  tile=0.8, **see)
+    for k in range(9):                                                                           # splinters where it broke
+        yaw = 360.0 * hash01(k, 131, SEED)
+        at = (0.5 * (hash01(k, 132, SEED) - 0.5), 1.3 * (hash01(k, 133, SEED) - 0.5), 0.08)
+        m.box("wood", (-0.02, -0.02, 0.0), (0.02, 0.02, 0.35 + 0.35 * hash01(k, 134, SEED)),
+              mk.Transform(at=at, yaw=yaw, tilt=55.0 * hash01(k, 135, SEED)), tile=0.5, **see)
+    for tf, squash in ((mk.Transform(at=(-1.25, -0.35, 0.10), tilt=8.0, roll=-7.0), 1.0),
+                       (mk.Transform(at=(1.35, 0.30, 0.36), tilt=62.0, yaw=70.0), 0.72)):        # the wheels
+        n = 14
+        ring = [(0.55 * mk.dcos(2 * mk.PI * k / n), 0.55 * squash * mk.dsin(2 * mk.PI * k / n), 0.0) for k in range(n)]
+        for k in range(n):
+            gen_kit.strut(m, "rust", tf(ring[k]), tf(ring[(k + 1) % n]), 0.035, sides=5)
+        for k in range(0, n, 2):
+            if hash01(k, 141, SEED) < 0.75:
+                gen_kit.strut(m, "wood", tf((0.0, 0.0, 0.0)), tf(ring[k]), 0.025, sides=4)
+        m.cylinder("wood", 0.10, -0.10, 0.10, tf, segments=8, tile=0.4, **see)
+    axle = [(-1.5, -0.55, 0.12), (-0.7, -0.30, 0.42), (-0.1, -0.05, 0.16), (0.45, -0.25, 0.09), (0.9, 0.10, 0.52), (1.45, 0.35, 0.40)]
+    for a, b in zip(axle, axle[1:]):
+        gen_kit.strut(m, "rust", a, b, 0.035, sides=6)
+    for x, yaw in ((-0.3, 14.0), (0.25, -31.0)):                                                 # the shafts, one snapped
+        m.box("wood", (-0.035, 0.0, 0.0), (0.035, 1.9 if x < 0 else 0.9, 0.07), mk.Transform(at=(x, 0.6, 0.06), yaw=yaw), tile=0.8, **see)
+    m.merge_collision_box((-1.35, -0.7, 0.0), (1.35, 0.75, 0.5))
+    return m
+
+
+def torn_tree():
+    """The tree beside it, half dead and leafless, its trunk scraped bare from
+    over two metres up to where the Rhinoceros Bug's shoulder and horn reach.
+    Faces local +Y."""
+    m = mk.Mesh()
+    height, r = 9.5, 0.30
+    m.cylinder("bark", r, -0.4, height * 0.9, segments=9, radius_top=0.05, tile=1.2, collide=False)
+    m.merge_collision_box((-0.27, -0.27, 0.0), (0.27, 0.27, 2.5))
+    for k, yaw in enumerate((-38.0, -2.0, 33.0)):                                                # the scrape, in three ragged strips
+        z0, z1 = 2.05 + 0.25 * hash01(k, 151, SEED), 3.35 + 0.35 * hash01(k, 152, SEED)
+        at = r * (1.0 - 0.75 * (z0 + z1) / 2 / (height * 0.9))
+        m.box("deadwood", (-0.085, at - 0.03, z0), (0.085, at + 0.025, z1), mk.Transform(yaw=yaw), tile=0.5, collide=False)
+        m.box("bark", (-0.07, at + 0.02, z0 - 0.42), (0.05, at + 0.05, z0 + 0.03), mk.Transform(yaw=yaw + 4.0), tile=0.4, collide=False)
+    for k in range(9):                                                                           # its limbs, each forked twice
+        z = height * (0.40 + 0.055 * k)
+        length = height * 0.30 * (1.0 - 0.075 * k) * (0.8 + 0.4 * hash01(k, 154, SEED))
+        yaw, tilt = 137.5 * k, 62.0 - 3.5 * k + 12.0 * hash01(k, 155, SEED)
+        limb = mk.Transform(at=(0.0, 0.0, z), yaw=yaw, tilt=-tilt)
+        m.cylinder("bark", 0.075 - 0.004 * k, 0.0, length, limb, segments=5, radius_top=0.014, tile=0.6, collide=False)
+        for i, (part, side) in enumerate(((0.45, -1.0), (0.68, 1.0))):
+            turn = side * (34.0 + 22.0 * hash01(k, 156 + i, SEED))
+            twig = mk.Transform(at=limb((0.0, 0.0, length * part)), yaw=yaw + turn, tilt=-(tilt - 26.0 * hash01(k, 158 + i, SEED)))
+            m.cylinder("bark", 0.034, 0.0, length * (0.62 - 0.16 * i), twig, segments=4, radius_top=0.007, tile=0.5, collide=False)
+    return m
+
+
+MESHES = {"ds_st_cart": crushed_cart, "ds_st_torn_tree": torn_tree, "ds_st_panel": panel, "ds_cypress": cypress, "ds_st_mast": station_mast, "ds_st_cabinet": cabinet,
           "ds_st_lab": lab, "ds_st_cages": cages, "ds_st_pillar": pillar, "ds_st_tank": tank}
 
 

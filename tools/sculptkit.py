@@ -440,3 +440,28 @@ def dead(img, colour=0.74, light=0.88):
 
 def to_rgb(img):
     return np.clip(img, 0, 255).astype(np.uint8)
+
+
+def preview(mesh, colours, size=(420, 560), metres=2.6, yaw=32.0, pitch=8.0, look=(0, 0, 0.95)):
+    """A quick painter's view, to check a shape without the engine."""
+    from PIL import Image, ImageDraw
+    w, h = size
+    cam = rot(-pitch, 0, 0) @ rot(0, 0, 180.0 - yaw)
+    light = _unit(np.array((0.45, 0.65, 0.75)))
+    faces = []
+    for mat, tris in mesh.groups.items():
+        p = np.array([t[0] for t in tris])
+        n = np.array([mk.corner_normals(t[1]) for t in tris]).mean(1)
+        c = (p - np.array(look)) @ cam.T
+        depth = c[..., 1].mean(1)
+        front = (np.cross(c[:, 1] - c[:, 0], c[:, 2] - c[:, 0])[:, 1]) < 0
+        lit = 0.34 + 0.70 * np.maximum(0, n @ light) + 0.10 * np.maximum(0, n @ np.array((-0.8, 0.2, 0.3)))
+        x, y = w / 2 + c[..., 0] * h / metres, h / 2 - c[..., 2] * h / metres
+        for i in np.nonzero(front)[0]:
+            faces.append((depth[i], [(x[i, k], y[i, k]) for k in range(3)], tuple(int(max(0, min(255, q * lit[i]))) for q in colours[mat])))
+    faces.sort(key=lambda f: -f[0])
+    img = Image.new("RGB", size, (58, 62, 64))
+    d = ImageDraw.Draw(img)
+    for _, pts, col in faces:
+        d.polygon(pts, fill=col)
+    return img

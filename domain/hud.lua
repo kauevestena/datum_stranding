@@ -56,6 +56,9 @@ local OUTSIDER_EVENTS = { OUTSIDER_CALLED = "call", OUTSIDER_AGAIN = "again", OU
 -- thoughts are story.<kind>.thought.<n>.
 local SUSPICION_EVENTS = { SUSPICION_JOB_DONE = "done", SUSPICION_ITCHED = "flea", SUSPICION_RAISED = "go", SUSPICION_ANSWERED = "answer" }
 
+-- The uncle's last job (domain/lastjob.lua): story.<kind>.hud.<name>.
+local LASTJOB_EVENTS = { TRIPOD_SEEN = "tripod", KEEPSAKE_TAKEN = "taken", KEEPSAKE_KEPT = "kept", SLEEPER_CALLED = "comes" }
+
 -- Reasons a player can meet; every other one (a stale or duplicate command)
 -- shows nothing.
 local REASONS = {
@@ -137,6 +140,11 @@ function H.eventMessage(e)
   if SUSPICION_EVENTS[e.type] then return "story." .. e.suspicion .. "." .. SUSPICION_EVENTS[e.type], {} end
   -- The outsider of mission 6 (domain/outsider.lua).
   if OUTSIDER_EVENTS[e.type] then return "story.outsider." .. e.outsiderId .. "." .. OUTSIDER_EVENTS[e.type], {} end
+  -- The uncle's last job (domain/lastjob.lua): what has been said is not said again.
+  if LASTJOB_EVENTS[e.type] and e.lastjob then
+    if e.again then return nil end
+    return "story." .. e.lastjob .. ".hud." .. LASTJOB_EVENTS[e.type], {}
+  end
   -- The breach's attack (domain/attack.lua).
   if ATTACK_EVENTS[e.type] and e.attack then return "story." .. e.attack .. ".hud." .. ATTACK_EVENTS[e.type], {} end
   if e.type == "RAGE" then return "story." .. e.attack .. ".rage." .. e.n, {} end

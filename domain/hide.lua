@@ -14,12 +14,13 @@ local H = {}
 
 H.LENGTH_M, H.WIDTH_M, H.WALL_M = 4.8, 2.6, 0.15
 H.GAP_M, H.GAP_ASIDE_M = 0.5, 0.85
-H.MODELS = { store = "ds_hide_store", shed = "ds_hide_shed", container = "ds_hide_container" }
+H.MODELS = { store = "ds_hide_store", shed = "ds_hide_shed", container = "ds_hide_container", logs = "ds_hide_logs" }
 H.TURNS = { [0] = { 1, 0 }, [90] = { 0, 1 }, [180] = { -1, 0 }, [270] = { 0, -1 } }   -- cosine and sine
 -- Where a creature goes: the gap itself, this far out. It stops a metre short
 -- of it (C.ARRIVE_M), and its blow goes in from there.
 H.STAND_M = 0.1
--- How long one waits there before it gives up (the cockroach never does).
+-- How long one waits there before it gives up (the cockroach never does; the
+-- Rhinoceros Bug, too wide to stand as near, waits gapSeconds: its own numbers).
 H.WAIT_SECONDS = 4
 -- One that last saw the Surveyor this near to the shelter knows they are in it.
 H.BY_M = 1.5

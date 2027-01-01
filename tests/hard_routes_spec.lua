@@ -7,7 +7,11 @@
 -- (a pack together: specs/bestiary.md#the-ant),
 -- and all eight snare sites are kept clear of, not only the four drawn.
 local R = require("domain.route")
+local C = require("domain.creature")
+local F = require("domain.field")
+local P = require("domain.perils")
 local S = require("domain.survey")
+local Sky = require("domain.sky")
 local Su = require("domain.suspicion")
 
 local MISSIONS = { "tutorial_01", "quarry_03", "flats_04", "watchpost_05", "orchard_06", "station_07", "boundary_08" }
@@ -105,4 +109,100 @@ describe("surveys with creatures about", function()
       assert.is_true(t < 600, ("%.0f s"):format(t))
     end)
   end end
+end)
+
+-- OJ08 (specs/sawmill.md): the open job's one creature sleeps until the first
+-- reading, comes by its road to where that was taken, searches there and then
+-- walks its round. Until it notices the Surveyor that is all settled by where
+-- and when the reading was taken: the way is searched against that walk, and
+-- then done again beside the creature itself, with what it sees and hears.
+describe("the open job", function()
+  local DT = 0.1
+
+  -- The creature moved as its commands say, on straight legs.
+  local function creature(def, level)
+    local bed = C.sleeps(def, "N111")
+    return { st = C.new(def, "N111"), X = { bed[1], bed[2], bed[3] }, heading = 270, level = level }
+  end
+  local function move(def, c, sense)
+    sense.X, sense.heading, sense.hidden, sense.clear = c.X, c.heading, {}, true
+    local cmd = C.step(def, c.level, c.st, sense, DT)
+    local d = cmd.goal and S.distH(c.X, cmd.goal) or 0
+    if d > 1e-9 then
+      c.heading = math.deg(math.atan2(cmd.goal[1] - c.X[1], cmd.goal[2] - c.X[2]))
+      local k = math.min(1, cmd.speed * DT / d)
+      c.X = { c.X[1] + (cmd.goal[1] - c.X[1]) * k, c.X[2] + (cmd.goal[2] - c.X[2]) * k, 0 }
+    end
+    return cmd
+  end
+
+  -- Its walk after a reading at `at`, a point each second, as R.antAt reads one.
+  local function walkOf(def, level, at, seconds)
+    local c, track = creature(def, level), {}
+    move(def, c, { wake = at })
+    for s = 0, seconds do
+      local h = math.rad(c.heading)
+      track[s] = { c.X[1], c.X[2], math.sin(h), math.cos(h) }
+      for _ = 1, 1 / DT do move(def, c, {}) end
+    end
+    return { id = "N111", nodes = { { 0, 0 }, { 1, 0 } }, loop = seconds, mps = 1, track = track }
+  end
+
+  local function job(level, first)
+    local def = require("domain.fixtures.sawmill_11")
+    local G, ctx = openGraph(def), context(def, level, MARGINS)
+    local order = { [1] = first }
+    for _, p in ipairs(def.points) do if p.id ~= first then order[#order + 1] = p.id end end
+    -- Asleep: a way there that it does not hear, on foot and out of earshot.
+    local at = { 0, 0 }
+    local plan, t = {}, 0
+    local function add(act, from, to, seconds) plan[#plan + 1] = { act = act, a = from, b = to, t0 = t, t1 = t + seconds } t = t + seconds end
+    local mark = S.findPoint(def, first)
+    add("run", at, mark.markM, S.distH(at, mark.markM) / R.RUN_MPS)
+    add("still", mark.markM, mark.markM, Sky.dwellAt(def, first))
+    local woke = t
+    ctx.ants = { walkOf(def, level, mark.markM, 600) }
+    ctx.sight = P.stat(def, level, "rhinoceros-bug", "sightM") + MARGINS.sightM
+    -- The other marks, in the first order that a search finds a way for, then home.
+    local best
+    for _, ids in ipairs({ { 2, 3, 4 }, { 4, 3, 2 }, { 3, 4, 2 }, { 3, 2, 4 } }) do
+      local stages = {}
+      for _, k in ipairs(ids) do stages[#stages + 1] = { observe = G.at[order[k]] } end
+      stages[#stages + 1] = { goal = { [G.at.home] = true } }
+      local acts, T = R.search(G, ctx, G.at[first], { 0 }, stages, { dt = 0.5, horizon = 280 })
+      if acts then best = { acts = acts, T = T } break end
+    end
+    assert.is_truthy(best, "no unnoticed way after " .. first .. " on " .. level)
+    for _, a in ipairs(best.acts) do
+      plan[#plan + 1] = { act = (a.act == "run" or a.act == "walk") and a.act or "still", a = G.nodes[a.from], b = G.nodes[a.to],
+                          t0 = woke + a.t0, t1 = woke + a.t1 }
+    end
+    -- The whole job beside the creature.
+    local c, i, now, modes = creature(def, level), 1, 0, {}
+    while now < plan[#plan].t1 do
+      while plan[i + 1] and now >= plan[i].t1 do i = i + 1 end
+      local a = plan[i]
+      local u = a.t1 > a.t0 and math.max(0, math.min(1, (now - a.t0) / (a.t1 - a.t0))) or 1
+      local X = { a.a[1] + (a.b[1] - a.a[1]) * u, a.a[2] + (a.b[2] - a.a[2]) * u, 0 }
+      local heard = a.act ~= "still" and F.hears(def, c.X, a.act, X, level, "rhinoceros-bug")
+      local wake = now <= woke and now + DT > woke and mark.markM or nil
+      move(def, c, { player = X, noise = heard and X or nil, noiseKind = heard and a.act or nil, wake = wake,
+                     protected = S.distH(X, def.clearing.centerM) < def.clearing.radiusM })
+      modes[c.st.mode] = true
+      assert.is_nil(c.st.lastSeen, ("%s: seen at %.1f s in mode %s"):format(level, now, c.st.mode))
+      now = now + DT
+    end
+    assert.is_true(modes.sleep and modes.wake and modes.investigate)
+    assert.is_nil(modes.pursue)
+    return plan[#plan].t1
+  end
+
+  for _, level in ipairs({ "easy", "medium", "hard", "survival" }) do
+    it("is done without being noticed on " .. level .. ", his mark first", function()
+      assert.is_true(job(level, "V01") < 300)
+    end)
+  end
+  it("is done without being noticed on hard, whichever mark comes first", function()
+    for _, first in ipairs({ "V02", "V03", "V04" }) do assert.is_true(job("hard", first) < 300, first) end
+  end)
 end)

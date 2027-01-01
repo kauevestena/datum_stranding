@@ -303,8 +303,8 @@ describe("mission 6's texts (spoilers, OR09)", function()
       end
       -- name, briefing, closing, report title, truth line, 2 places, 4 clue
       -- keys, 9 truth-site keys, 2 lore keys, 2 briefing lines on the drive;
-      -- Dalva's 8 lines, her 2 lore keys and her debrief line (C6.5)
-      assert.are.equal(35, seen, lang .. " mission 6 keys")
+      -- Dalva's 9 lines (C6.5, and what her mother met, C7.7), her 2 lore keys and her debrief line
+      assert.are.equal(36, seen, lang .. " mission 6 keys")
     end
   end)
 
@@ -475,7 +475,7 @@ describe("the outsider (C6.5, OR11, OR12)", function()
     local e = H.hasEvent(do_(state, "TALK").events, "OUTSIDER_AGAIN")
     assert.are.same({ "story.outsider.DALVA.again", {} }, { HUD.eventMessage(e) })
     assert.is_false(state.outsider.open)
-    assert.are.equal(4, #Ou.pageKeys(def))
+    assert.are.equal(5, #Ou.pageKeys(def))
   end)
 
   it("only warns while a creature is after the Surveyor", function()

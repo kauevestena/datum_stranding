@@ -8,7 +8,7 @@ Level names appear in English and pt-BR (see [localization](localization.md)).
 
 | Level | Purpose | Perils |
 | --- | --- | --- |
-| Easy · Fácil | Teaching. Learn the kit, the refuge and the survey without pressure. | No creatures and no traps. Nothing can damage the player, so incapacitation cannot happen. Extra contextual prompts explain the base at B01, occupation at P01 and the obstruction at the P04 patch. |
+| Easy · Fácil | Teaching. Learn the kit, the refuge and the survey without pressure. | No creatures and no traps. Nothing can damage the player, so incapacitation cannot happen. Two missions are the exception, since there is no mission without them: [the breach](breach.md) and, for who takes it, [the open job](sawmill.md). Extra contextual prompts explain the base at B01, occupation at P01 and the obstruction at the P04 patch. |
 | Medium · Médio (default) | The intended first run. | Weak ants (sunlight tolerance 5), in Relay Valley five in two [packs](bestiary.md#the-ant) (patrols C1 and C2), that stop at the bright ring and are easier to defeat: 1 pistol or 2 facão hits, 15 damage per hit (7 hits incapacitate), 25 m sight, 4.6 m/s pursuit, slower attacks and an 8 s search. |
 | Hard · Difícil | More creatures, tougher. | Strong ants (sunlight tolerance 6), in Relay Valley eight (C1–C4), that cross the bright ring up to the refuge edge: 2 pistol or 4 facão hits, 20 damage per hit (5 hits incapacitate), 35 m sight, 4.8 m/s pursuit and a 12 s search. |
 | Survival · Sobrevivência | Hard with a new peril. | Everything in Hard, plus four traps set by the creatures and the hunch that warns of them. |

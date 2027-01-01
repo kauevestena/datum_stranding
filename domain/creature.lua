@@ -19,6 +19,11 @@
 --                never across the ravine (C.breachWay). With someone to go
 --                for, only a blow or the Surveyor within drawM turns it on
 --                them. It has no patrol: a search ends in a raid again.
+--   sleep        (a patrol with asleepM, specs/sawmill.md) lie there until a
+--                reading, a noise that wakes (C.WAKES) or a blow
+--   wake         rise, for wakeSeconds, then go to what woke it by its round
+--   roar         a kind with roarSeconds that has just seen the player stands
+--                and lets them know before it comes
 --
 -- A pack (specs/bestiary.md#the-ant): on patrol each ant keeps its place by
 -- the first one while that one patrols too (sense.lead); one that sees the
@@ -37,6 +42,10 @@
 --   bee          an ant's attack, but a sting that lands is its last (cmd.sting)
 --   fly          follows at its own slow pace and never strikes: its smell is
 --                the harm, and the player's own script's (C.smell)
+--   rhinoceros-bug
+--                nothing the player carries harms it (C.UNHARMED), and a shot
+--                or a blow tells it where they are; it strikes only what is
+--                before it, and reaches farther (strikeDeg, reachM)
 --
 -- A pursuer that loses sight runs on to the last position it saw the player
 -- at before it searches, so a line of sight that flickers over uneven ground
@@ -48,7 +57,14 @@ local H = require("domain.hide")
 
 local C = {}
 
-C.MODES = { "patrol", "investigate", "pursue", "attack", "retreat", "search", "raid" }
+C.MODES = { "patrol", "investigate", "pursue", "attack", "retreat", "search", "raid", "sleep", "wake", "roar" }
+
+-- The kinds that take no harm from the pistol or the facão (C7.7).
+C.UNHARMED = { ["rhinoceros-bug"] = true }
+-- The noises that wake one asleep; who walks past it does not.
+C.WAKES = { run = true, dodge = true, facaoCut = true, shot = true, trapTrigger = true }
+-- One that roared at the player comes without a word for this long.
+C.ROAR_AGAIN_S = 30
 
 -- Distance at which a goal counts as reached, and how far outside the
 -- tolerance edge a creature stops.
@@ -271,9 +287,32 @@ function C.nearestNode(def, patrolId, X)
   return best
 end
 
-function C.new(def, patrolId, node)
-  patrol(def, patrolId)
-  return { patrolId = patrolId, mode = "patrol", node = node or 1, timer = 0 }
+-- awake: one whose patrol sleeps at first has been woken before (C.sleeps).
+function C.new(def, patrolId, node, awake)
+  local mode = C.sleeps(def, patrolId) and not awake and "sleep" or "patrol"
+  return { patrolId = patrolId, mode = mode, node = node or 1, timer = 0 }
+end
+
+-- Where a patrol's creature sleeps until something wakes it, or nil.
+function C.sleeps(def, patrolId) return patrol(def, patrolId).asleepM end
+
+-- The way from X to `goal` along a creature's round, the shorter way about:
+-- its nodes from the one nearest X to the one nearest the goal. From a lair it
+-- comes down the road, not through the yard (specs/sawmill.md).
+function C.wayRound(def, patrolId, X, goal)
+  local nodes = patrol(def, patrolId).nodesM
+  local from, to = C.nearestNode(def, patrolId, X), C.nearestNode(def, patrolId, goal)
+  local best, bestD = nil, nil
+  for _, s in ipairs({ 1, -1 }) do
+    local way, d, i = { copy3(nodes[from]) }, 0, from
+    while i ~= to do
+      local n = (i - 1 + s) % #nodes + 1
+      d, i = d + S.distH(nodes[i], nodes[n]), n
+      way[#way + 1] = copy3(nodes[i])
+    end
+    if bestD == nil or d < bestD then best, bestD = way, d end
+  end
+  return best
 end
 
 -- The pace a creature of the attack goes at towards whoever is nearest: the
@@ -433,18 +472,21 @@ end
 -- from the moment it gathers itself until it has come down, the termite while
 -- it goes for a step, the cockroach's legs while it stands. moving: whether
 -- it walks now.
-C.VOICES = { cricket = "CHIRP", bee = "HUM", fly = "BUZZ", termite = "KNOCK", cockroach = "DRAG" }
+-- The Rhinoceros Bug breathes while it sleeps; awake it is its steps that are
+-- heard, each as its foot comes down (scripts/datum/creature.lua).
+C.VOICES = { cricket = "CHIRP", bee = "HUM", fly = "BUZZ", termite = "KNOCK", cockroach = "DRAG", ["rhinoceros-bug"] = "BREATH" }
 
 function C.voice(def, st, moving)
   local voice = C.VOICES[C.kind(def, st)]
   if voice == "CHIRP" and st.mode == "attack" and st.phase ~= "recover" then return nil end
   if voice == "KNOCK" and (st.mode == "pursue" or st.mode == "attack" or st.mode == "raid") then return nil end
   if voice == "DRAG" and not moving then return nil end
+  if voice == "BREATH" and st.mode ~= "sleep" then return nil end
   return voice
 end
 
 local function enter(st, mode)
-  st.mode, st.timer, st.phase = mode, 0, nil
+  st.mode, st.timer, st.phase, st.way = mode, 0, nil, nil
   st.stallAt, st.stallT = nil, 0
   st.bestD, st.bestT = nil, 0
 end
@@ -553,6 +595,8 @@ end
 --   hidden      retreat node index -> true when hidden from the player
 --               (needed only when a retreat may start)
 --   noise       position of a noise heard this step, or nil
+--   noiseKind   which noise it was (specs/encounter-tuning.md#noise)
+--   wake        where the reading was taken that calls it (specs/sawmill.md)
 --   hurt        the creature took damage from the player this step
 --   target      a raider's goal: where the person nearest to it is, or nil
 --               for the Surveyor
@@ -575,6 +619,9 @@ end
 --               start true on the step it takes off
 --   sighted     true on the step a calm creature becomes aware of the player
 --               and starts a pursuit (C.cue)
+--   wake        true on the step it begins to rise from its sleep
+--   roar        true on the step it begins to roar at the player
+--   gap         it waits at a hiding place's gap for who is inside
 --   gone        a dismissed creature the player cannot see: remove it
 --   call        true on a step the others of its pack are called: it has
 --               just become aware of the player, or begins a blow
@@ -608,14 +655,33 @@ local function step(def, level, st, sense, dt)
     return cmd
   end
 
+  -- Asleep: only a reading, a noise that wakes or a blow reaches it. It
+  -- rises, and goes to what woke it by its round.
+  if st.mode == "sleep" or st.mode == "wake" then
+    local woke = sense.wake or (sense.hurt == true and Pl) or (sense.noise and C.WAKES[sense.noiseKind or ""] and sense.noise) or nil
+    if woke then st.noiseAt = C.clampToEdge(def, level, woke, kind) end
+    if st.mode == "sleep" then
+      if not woke then return { speed = 0 } end
+      enter(st, "wake")
+      return { speed = 0, wake = true }
+    end
+    st.timer = st.timer + dt
+    if st.timer >= stat("wakeSeconds") then
+      enter(st, "investigate")
+      st.way = C.wayRound(def, st.patrolId, X, st.noiseAt)
+    end
+    return { speed = 0 }
+  end
+  st.quiet = st.quiet and st.quiet > dt and st.quiet - dt or nil
+
   -- One already after them sees a crouched Surveyor as far as a standing one.
-  local low = sense.crouched == true and st.mode ~= "pursue" and st.mode ~= "attack"
+  local low = sense.crouched == true and st.mode ~= "pursue" and st.mode ~= "attack" and st.mode ~= "roar"
   local seen = Pl ~= nil and C.sees(def, level, X, sense.heading or 0, Pl, sense.clear, kind, low)
   -- In a hiding place (domain/hide.lua) nothing can go to them; one that hunts
   -- comes to a gap, and its blow goes in as far as it reaches.
   local hide = Pl ~= nil and not sense.protected and H.at(def, Pl) or nil
   local reachable = Pl ~= nil and not sense.protected and not hide and not C.beyondEdge(def, level, Pl, kind)
-  local inReach = Pl ~= nil and (reachable or hide ~= nil) and sense.clear ~= false and S.distH(X, Pl) <= common.attackReachM
+  local inReach = Pl ~= nil and (reachable or hide ~= nil) and sense.clear ~= false and S.distH(X, Pl) <= (stat("reachM") or common.attackReachM)
   -- Damage from a reachable player reveals where they are, seen or not.
   -- Nor does one of a pack lose them by going round them (C.packSide).
   local close = sense.turn ~= nil and st.mode == "pursue" and Pl ~= nil and sense.clear == true
@@ -641,6 +707,15 @@ local function step(def, level, st, sense, dt)
   if calm and aware and (reachable or hide and (sense.hurt == true or inReach or relentless)) then
     startPursuit(st, Pl)
     cmd.sighted, cmd.call = true, true
+    if stat("roarSeconds") and not st.quiet then
+      st.mode, st.quiet = "roar", C.ROAR_AGAIN_S
+      cmd.roar, cmd.face = true, true
+      return cmd
+    end
+  elseif calm and sense.wake then
+    enter(st, "investigate")
+    st.noiseAt = C.clampToEdge(def, level, sense.wake, kind)
+    st.way = C.wayRound(def, st.patrolId, X, st.noiseAt)
   elseif calm and sense.called and reachable then
     startPursuit(st, Pl)
   elseif calm and felt then
@@ -666,6 +741,13 @@ local function step(def, level, st, sense, dt)
     end
   end
 
+  if st.mode == "roar" then
+    if aware then st.lastSeen = copy3(Pl) end
+    cmd.face = Pl ~= nil
+    if st.timer >= stat("roarSeconds") then startPursuit(st, st.lastSeen) end
+    return cmd
+  end
+
   if not hide or calm then st.gap, st.waited, st.atGap = nil, nil, nil end
   if st.mode == "pursue" then
     if Pl ~= nil and sense.protected then
@@ -676,15 +758,15 @@ local function step(def, level, st, sense, dt)
       if inReach and seen and kind ~= "cricket" and kind ~= "fly" then return strikeFrom(cmd, st, X, Pl, sense) end
       local gap = H.gapFor(hide, st.lastSeen, st.gap, #(sense.before or {}) % 2 == 1)
       if gap ~= st.gap then st.gap, st.atGap = gap, nil end
-      local at = H.gap(hide, gap, H.STAND_M)
+      local at = H.gap(hide, gap, stat("standM") or H.STAND_M)
       st.atGap = st.atGap or reached(st, X, at, dt)
       if not st.atGap then
         cmd.goal, cmd.speed = route(def, level, X, at, kind), stat("pursueMps")
         return cmd
       end
       st.waited = (st.waited or 0) + dt
-      if relentless or st.waited < H.WAIT_SECONDS then
-        cmd.face = true
+      if relentless or st.waited < (stat("gapSeconds") or H.WAIT_SECONDS) then
+        cmd.face, cmd.gap = true, true
         return cmd
       end
       startSearch(st, X)
@@ -783,7 +865,9 @@ local function step(def, level, st, sense, dt)
       return cmd
     elseif st.timer >= stat("windupSeconds") then
       -- The blow lands now; a player who dodged out of reach is missed.
-      cmd.strike = inReach
+      -- A blow with a side to it lands only on who is before the creature.
+      cmd.strike = inReach and (not stat("strikeDeg")
+        or math.abs(turnBetween(sense.heading or 0, bearingOf(X, Pl))) <= stat("strikeDeg"))
       cmd.sting = cmd.strike and kind == "bee" or nil
       st.phase, st.timer = "recover", 0
       return cmd
@@ -802,6 +886,14 @@ local function step(def, level, st, sense, dt)
     end
   end
 
+  if st.mode == "investigate" and st.way then
+    if #st.way > 0 and reached(st, X, st.way[1], dt) then table.remove(st.way, 1) end
+    if #st.way > 0 then
+      cmd.goal = route(def, level, X, st.way[1], kind)
+      return cmd
+    end
+    st.way = nil
+  end
   if st.mode == "investigate" then
     if reached(st, X, st.noiseAt, dt) then
       startSearch(st, nil)
@@ -894,12 +986,14 @@ end
 -- the crooked-winged mutant rattles its wings on sighting the Surveyor and
 -- in each attack's wind-up, a sound heard before it is seen. The ant gives
 -- none. C7.4: the termite answers a step it feels with a roll of knocks, and
--- the cockroach hisses as the wasp rattles. Returns the cue for this step's
+-- the cockroach hisses as the wasp rattles. C7.7: the Rhinoceros Bug roars at
+-- who it sees, and snorts before a blow. Returns the cue for this step's
 -- command, or nil.
-C.CUES = { ["winged-mutant"] = "RATTLE", termite = "ROLL", cockroach = "HISS" }
+C.CUES = { ["winged-mutant"] = "RATTLE", termite = "ROLL", cockroach = "HISS", ["rhinoceros-bug"] = "ROAR" }
 
 function C.cue(def, patrolId, cmd, species)
   local cue = C.CUES[species or P.species(def, patrolId)]
+  if cue == "ROAR" then return cmd.roar and "ROAR" or cmd.windup and "SNORT" or nil end
   if cue and (cmd.sighted or (cmd.windup and cue ~= "ROLL")) then return cue end
   return nil
 end

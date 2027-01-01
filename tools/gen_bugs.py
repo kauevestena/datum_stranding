@@ -763,6 +763,158 @@ def cockroach(body):
         foot(m, (0.44 * x, -0.14, 0.16), (0.52 * x, 0.17, 0.045), 0.064, "shell", "dark", sides=8, per=2)
 
 
+# ---------------------------------------------------------------- the Rhinoceros Bug
+
+def rhinoceros(body):
+    """3.6 metres, and older than anyone's map of where it lives. What was
+    tried on it is still there: a crater in one wing case, a tine of its horn
+    snapped off, a sawmill's steel cable that it walked away with. The wood it
+    sleeps in has begun to grow on it."""
+    m = body("Pelvis")
+    rings(m, "belly", [(0, 0.24, 1.86), (0, 0.10, 1.58), (0, -0.14, 1.24), (0, -0.36, 0.98)], [(0.70, 0.52), (0.65, 0.49), (0.46, 0.37), 0.15], 4, lip=0.08, seed=6, sides=22, up=(0, 1, 0), rough=(0.022, 5, 5), per=2, core=8)
+    for _, x in SIDES:
+        blob(m, "soft", (0.42 * x, -0.09, 1.48), (0.21, 0.21, 0.22), rough=(0.016, 9, 4), rows=7, sides=12)
+    bristles(m, "hair", (0, 0.06, 1.52), (0.63, 0.47, 0.50), 110, 0.13, 0.0065, 5, where=lambda d: d[1] > 0.1 and abs(d[0]) > 0.45, lie=(0, 0.1, -1.0))
+
+    m = body("Spine")
+    rings(m, "belly", [(0, 0.36, 2.68), (0, 0.33, 2.30), (0, 0.24, 1.90), (0, 0.10, 1.58)], [(0.54, 0.40), (0.70, 0.50), (0.72, 0.53), (0.60, 0.45)], 4, lip=0.08, seed=8, sides=24, up=(0, 1, 0), rough=(0.022, 5, 5), per=2, core=8)
+    blob(m, "soft", (0, -0.10, 2.10), (0.76, 0.52, 0.86), rough=(0.030, 4, 7), rows=8, sides=14)                        # what is under the wing cases
+    for k in range(6):                            # the holes it breathes through, loud enough to be heard
+        for _, x in SIDES:
+            z = 2.44 - 0.17 * k
+            tube(m, "dark", [((0.655 - 0.005 * k) * x, 0.36 - 0.035 * k, z), ((0.715 - 0.006 * k) * x, 0.37 - 0.035 * k, z)], [0.050, 0.028], 9, 1)
+    for _, x in SIDES:
+        blob(m, "soft", (0.64 * x, 0.29, 2.50), (0.22, 0.20, 0.22), rough=(0.016, 9, 3), rows=7, sides=12)
+        blob(m, "soft", (0.50 * x, 0.40, 2.03), (0.14, 0.13, 0.14), rough=(0.010, 12, 3), rows=6, sides=10)
+    # The shield over chest and shoulders: two layers, the upper worn through at its edge.
+    shell(m, "shield", (0, 0.14, 2.66), (0.90, 0.76, 0.64), (-180, 180), (-9, 88), 0.075, (-22, 0, 0), rough=(0.038, 3.2, 6), broken=0.05, seed=21, rows=13, cols=30)
+    shell(m, "shell", (0.01, 0.12, 2.735), (0.80, 0.70, 0.60), (-168, 172), (10, 88), 0.050, (-22, 0, 0), rough=(0.034, 3.8, 9), broken=0.11, seed=25, rows=7, cols=22, fit=False)
+    blob(m, "shell", (0, 0.18, 2.60), (0.76, 0.58, 0.46), rough=(0.030, 4, 4), rows=10, sides=22)
+    bristles(m, "hair", (0, 0.24, 2.46), (0.80, 0.62, 0.32), 130, 0.15, 0.0070, 9, where=lambda d: d[2] < 0.1 and d[1] > -0.35, lie=(0, 0.25, -1.0))
+    for _, x in SIDES:                            # knobs on the shield's brow, by the horn
+        blob(m, "horn", (0.36 * x, 0.63, 2.93), (0.090, 0.110, 0.085), (30, 0, 0), rough=(0.012, 9, 3), rows=6, sides=10)
+        spike(m, "horn", (0.56 * x, 0.44, 2.96), (0.70 * x, 0.68, 3.12), 0.070, 8, 3, bend=(0.03 * x, -0.02, -0.02))
+    # The horn of the chest, over the head.
+    tube(m, "horn", [(0, 0.34, 3.10), (0, 0.64, 3.36), (0, 1.02, 3.44), (0, 1.38, 3.31)], [(0.29, 0.21), (0.18, 0.15), (0.115, 0.105), (0.018, 0.018)], 16, 7, rough=(0.016, 7, 3))
+    for k in range(4):                            # its growth rings
+        a = k / 4.0
+        blob(m, "horn", (0, 0.42 + 0.15 * k, 3.18 + 0.075 * k - 0.012 * k * k), (0.255 - 0.040 * k, 0.050, 0.185 - 0.026 * k), (-48 + 9 * k, 0, 0), rough=(0.008, 12, k), rows=6, sides=14)
+    # Bracket fungus, where the rain stays.
+    for x, y, z, r, turn in ((-0.52, -0.38, 2.98, 0.15, 215), (-0.64, -0.24, 2.87, 0.11, 235), (-0.42, -0.50, 2.87, 0.10, 205), (0.60, -0.36, 2.90, 0.12, 140)):
+        shell(m, "fungus", (x, y, z), (r, r * 1.05, r * 0.42), (turn - 105, turn + 105), (4, 86), 0.022, (0, 0, 0), rough=(0.008, 22, 4), broken=0.02, seed=int(100 * r), rows=5, cols=12, fit=False)
+    # The cable: twice round its chest, under the arms, and an end that hangs with its hook.
+    loop = lambda lift, r: [(r * 0.94 * math.sin(a), 0.06 + r * 0.86 * math.cos(a), lift + 0.16 * math.cos(a) + 0.03 * math.sin(3 * a)) for a in np.radians(np.arange(0, 361, 30))]
+    for lift, r in ((2.27, 0.885), (2.18, 0.900)):
+        tube(m, "steel", loop(lift, r), [0.021] * 13, 6, 2, (False, False))
+    tube(m, "steel", [(-0.30, 0.72, 2.40), (-0.36, 0.86, 2.24), (-0.34, 0.80, 1.84), (-0.31, 0.78, 1.56)], [0.021] * 4, 6, 4)
+    tube(m, "steel", [(-0.31, 0.78, 1.57), (-0.31, 0.78, 1.46), (-0.25, 0.80, 1.38), (-0.18, 0.80, 1.43), (-0.19, 0.80, 1.50)], [0.032, 0.036, 0.040, 0.032, 0.008], 8, 4)
+
+    for s, x in SIDES:
+        # A wing case each, grooved, and what is left of the wing under it.
+        m = body(f"Case_{s}")
+        lo = (181, 292) if x < 0 else (179, 68)
+        shell(m, "wingcase", (0, -0.16, 1.98), (0.99, 0.84, 1.12), lo, (-62, 72), 0.065, (12, 0, 0), rough=(0.036, 3.2, 14), broken=0.075 + 0.05 * (x > 0), seed=17 + int(x), rows=18, cols=15)
+        for k in range(3):                        # ribs down it
+            a = math.radians(180 + x * (-24 - 26 * k))
+            line = [(1.005 * math.cos(la) * math.sin(a) * 0.99, -0.16 + 1.005 * math.cos(la) * math.cos(a) * 0.84, 1.98 + 1.005 * math.sin(la) * 1.12) for la in np.radians((54, 30, 6, -18, -42))]
+            r = sk.rot(12, 0, 0)
+            tube(m, "wingcase", [tuple(sk.turned(p, (0, -0.16, 1.98), r)) for p in line], [0.016, 0.036, 0.040, 0.034, 0.012], 7, 3, rough=(0.010, 9, k))
+        if x > 0:                                 # what a grenade did, once
+            c, out = np.array((0.60, -0.76, 2.16)), sk._unit(np.array((0.60, -0.72, 0.18)))
+            u = sk._unit(np.cross(out, (0, 0, 1.0)))
+            v = np.cross(out, u)
+            for k in range(11):
+                a = 2 * math.pi * k / 11
+                r0, r1 = 0.17 + 0.03 * math.sin(5 * a), 0.30 + 0.06 * math.sin(3 * a + 1)
+                d = math.cos(a) * u + math.sin(a) * v
+                spike(m, "scar", c + d * r1 - out * 0.035, c + d * r0 + out * 0.060, 0.070, 6, 2)
+            blob(m, "scar", c - out * 0.055, (0.19, 0.19, 0.19), rough=(0.024, 12, 5), rows=8, sides=12)
+        else:
+            for k, (z, y, w) in enumerate(((1.70, -0.99, 0.12), (1.58, -0.97, 0.09), (2.34, -0.90, 0.10))):
+                shell(m, "fungus", (-0.36 - 0.05 * k, y + 0.02, z), (w, w * 1.15, w * 0.44), (95, 305), (4, 86), 0.020, rough=(0.008, 22, 6), broken=0.02, seed=8 + k, rows=5, cols=11, fit=False)
+        m = body(f"Wing_{s}")
+        wing(m, "wing", [(0.16 * x, -0.52, 2.74), (0.52 * x, -0.62, 2.42), (0.66 * x, -0.60, 1.84), (0.48 * x, -0.62, 1.32)],
+             [(0.05 * x, -0.60, 2.64), (0.08 * x, -0.72, 2.20), (0.10 * x, -0.72, 1.66), (0.20 * x, -0.66, 1.26)], 0.045, 21 + (x > 0), 0.20, veins=5, vr=0.012, rows=13, cols=8, freq=2.6)
+
+    m = body("Neck")
+    tube(m, "soft", [(0, 0.44, 2.62), (0, 0.64, 2.62), (0, 0.80, 2.62)], [0.30, 0.255, 0.235], 13, 3, rough=(0.014, 12, 2))
+    head = body("Head")
+    blob(head, "shell", (0, 0.86, 2.62), (0.300, 0.290, 0.270), (-10, 0, 0), rough=(0.020, 6, 8), rows=12, sides=20)
+    shell(head, "shell", (0, 0.95, 2.55), (0.235, 0.245, 0.200), (-66, 66), (-42, 44), 0.022, (-14, 0, 0), rough=(0.012, 12, 3), broken=0.06, seed=3, rows=6, cols=12, fit=False)
+    horn = [(0, 0.98, 2.74), (0, 1.36, 2.80), (0, 1.74, 3.04), (0, 1.94, 3.40)]
+    tube(head, "horn", horn, [(0.200, 0.200), (0.135, 0.145), (0.100, 0.108), (0.112, 0.076)], 16, 8, rough=(0.015, 7, 5))
+    for k, (y, z, r) in enumerate(((1.10, 2.86, 0.105), (1.27, 2.895, 0.080), (1.44, 2.965, 0.065))):       # a saw's back along it
+        spike(head, "horn", (0, y, z), (0, y - 0.09, z + 0.15 - 0.02 * k), r, 7, 2)
+    tube(head, "horn", [(-0.02, 1.92, 3.36), (-0.17, 1.99, 3.52), (-0.30, 1.93, 3.68)], [0.074, 0.058, 0.008], 10, 6, rough=(0.008, 14, 2))
+    tube(head, "horn", [(0.02, 1.92, 3.36), (0.13, 1.975, 3.48), (0.175, 1.985, 3.535)], [0.074, 0.064, 0.058], 10, 5, rough=(0.008, 14, 3))
+    for k in range(5):                            # the snapped tine
+        a = 2 * math.pi * k / 5
+        spike(head, "scar", (0.172 + 0.030 * math.cos(a), 1.985 + 0.030 * math.sin(a), 3.530), (0.192 + 0.034 * math.cos(a), 1.99 + 0.034 * math.sin(a), 3.572 + 0.030 * (k % 2)), 0.024, 5, 1)
+    for s, x in SIDES:
+        shell(head, "shell", (0.262 * x, 0.97, 2.655), (0.080, 0.105, 0.105), (-180, 180), (24, 86), 0.018, (0, 30 * x, 0), rough=(0.006, 16, 3), rows=4, cols=12, fit=False)      # its brow
+        blob(head, "eye", (0.268 * x, 0.98, 2.62), (0.062, 0.084, 0.084), rows=9, sides=14)
+        blob(head, "soft", (0.255 * x, 0.96, 2.62), (0.066, 0.100, 0.100), rows=7, sides=12)
+        tube(head, "shell", [(0.16 * x, 1.08, 2.42), (0.24 * x, 1.22, 2.34), (0.20 * x, 1.32, 2.22)], [0.034, 0.028, 0.014], 7, 3, rough=(0.005, 20, 3))
+        m = body(f"Mandible_{s}")
+        tube(m, "dark", [(0.13 * x, 1.02, 2.42), (0.19 * x, 1.19, 2.34), (0.03 * x, 1.29, 2.30)], [0.092, 0.072, 0.014], 10, 5, rough=(0.008, 18, 4))
+        spike(m, "dark", (0.13 * x, 1.20, 2.345), (0.06 * x, 1.235, 2.40), 0.030, 6, 1)
+        m = body(f"Antenna1_{s}")
+        tube(m, "shell", [(0.25 * x, 1.02, 2.50), (0.43 * x, 1.18, 2.51), (0.52 * x, 1.26, 2.42)], [0.030, 0.025, 0.021], 7, 4)
+        for k in (-1, 0, 1):                      # the leaves of its feeler
+            blob(m, "shell", (0.54 * x + 0.036 * k, 1.29, 2.38 + 0.02 * k), (0.020, 0.062, 0.024), rows=5, sides=8)
+
+        m = body(f"UpperArm_{s}")
+        limb(m, (0.66 * x, 0.30, 2.50), (1.16 * x, 0.52, 1.96), 0.255, 0.195, spines=3, spine=0.20, belly=1.05, rough=(0.022, 6, 5), sides=14, per=3, thorn=(6, 2))
+        m = body(f"Forearm_{s}")
+        a, b = np.array((1.16 * x, 0.52, 1.96)), np.array((0.98 * x, 1.00, 1.32))
+        limb(m, a, b, 0.195, 0.170, belly=1.18, rough=(0.018, 6, 6), sides=14, per=3)
+        for k in range(4):                        # the digging teeth
+            c = a + (b - a) * (0.32 + 0.21 * k)
+            spike(m, "dark", c + np.array((0.10 * x, 0, 0)), c + np.array(((0.37 + 0.02 * k) * x, 0.10, -0.11)), 0.082, 8, 2, bend=(0, 0, 0.03))
+        bristles(m, "hair", (a + b) / 2, (0.17, 0.20, 0.42), 40, 0.12, 0.0065, 11 + (x > 0), (35, 0, 0), where=lambda d: d[1] < 0.2, lie=(0, -0.4, -1.0))
+        m = body(f"Claw_{s}")
+        blob(m, "soft", (0.98 * x, 1.00, 1.32), (0.128, 0.128, 0.126), rows=7, sides=11)
+        limb(m, (0.98 * x, 1.01, 1.31), (0.95 * x, 1.12, 1.20), 0.130, 0.120, sides=11, per=2)
+        for k in (-1, 0, 1):
+            tube(m, "dark", [(0.95 * x + 0.065 * k, 1.12, 1.21), (0.935 * x + 0.130 * k, 1.29, 1.13), (0.92 * x + 0.170 * k, 1.36, 0.95)], [0.070, 0.050, 0.005], 8, 4, rough=(0.006, 18, 3))
+        m = body(f"ExtraArm_{s}")
+        limb(m, (0.52 * x, 0.40, 2.02), (0.80 * x, 0.76, 1.64), 0.145, 0.110, spines=3, spine=0.12, rough=(0.012, 9, 5), **LEG)
+        m = body(f"ExtraFore_{s}")
+        limb(m, (0.80 * x, 0.76, 1.64), (0.48 * x, 1.06, 1.46), 0.100, 0.042, spines=4, spine=0.12, rough=(0.010, 9, 5), **LEG)
+        for k in (-1, 1):
+            spike(m, "dark", (0.48 * x, 1.06, 1.46), (0.38 * x, 1.15 + 0.03 * k, 1.42 + 0.06 * k), 0.028, 5, 2)
+
+        m = body(f"Thigh_{s}")
+        limb(m, (0.42 * x, -0.10, 1.50), (0.68 * x, 0.24, 0.92), 0.275, 0.205, belly=1.10, spines=3, spine=0.20, rough=(0.022, 6, 7), sides=14, per=3, thorn=(6, 2))
+        m = body(f"Shin_{s}")
+        limb(m, (0.68 * x, 0.24, 0.92), (0.62 * x, -0.10, 0.24), 0.200, 0.140, spines=5, spine=0.24, down=(0.2 * x, -1, 0.1), rough=(0.018, 6, 8), sides=14, per=3, thorn=(6, 2))
+        m = body(f"Foot_{s}")
+        foot(m, (0.62 * x, -0.10, 0.23), (0.72 * x, 0.36, 0.075), 0.120, "shell", "dark", sides=8, per=1)
+        spike(m, "dark", (0.62 * x, -0.16, 0.16), (0.62 * x, -0.36, 0.02), 0.060, 7, 2, bend=(0, 0, 0.03))
+
+
+def _grooved(base, light, dark, seed, blows=5):
+    """A wing case: grooved down its length, with old blows that did nothing."""
+    n = 512
+    s = np.mgrid[0:n, 0:n][1] / n
+    img = np.broadcast_to(np.asarray(base, float), (n, n, 3)) * (0.78 + 0.32 * np.abs(np.sin(s * math.pi * 7)) ** 0.5)[..., None]
+    img = sk.chitin((0, 0, 0), light, dark, seed, img=img, cracks=20, crack=0.012, worn=0.38, stain=0.45)
+    for k in range(blows):
+        a = 0.6 + 0.35 * k
+        y, x = np.mgrid[0:n, 0:n] / n
+        cx, cy = (0.18 + 0.17 * k) % 1, (0.30 + 0.23 * k) % 1
+        u, v = (x - cx) * math.cos(a) + (y - cy) * math.sin(a), -(x - cx) * math.sin(a) + (y - cy) * math.cos(a)
+        img = sk.mix(img, np.asarray(light, float) * 1.15, np.minimum((0.10 - np.abs(u)) / 0.03, (0.006 - np.abs(v)) / 0.003))
+    return _sawdust(img, seed)
+
+
+def _sawdust(img, seed, much=0.55):
+    """Pale dust, caked where nothing brushes it off."""
+    n = len(img)
+    k = np.clip((sk.cloud(n, 5, seed + 40) - 0.56) * 5.0, 0, 1) * np.clip((sk.cloud(n, 40, seed + 41) - 0.30) * 2.2, 0, 1)
+    return sk.mix(img, np.array((176.0, 146.0, 100.0)), k * much)
+
+
 # ---------------------------------------------------------------- the mantis
 
 def mantis(body):
@@ -1009,6 +1161,13 @@ KINDS = {
         "shield": pronotum((84, 40, 22), (166, 122, 72), 4), "scar": sk.chitin((158, 128, 92), (204, 184, 148), (74, 44, 28), 16, cracks=26, worn=0.55, stain=0.75), "case": sk.membrane((104, 58, 28), (42, 20, 12), 5),
         "belly": sk.chitin((94, 60, 38), (150, 110, 74), (34, 17, 11), 6), "dark": _shell((46, 25, 17), 7, cracks=12, worn=0.45), "soft": _soft(8, (142, 104, 72)),
         "eye": sk.facets((22, 16, 16), (104, 92, 84), 5, across=30)}, {}),
+    "rhinoceros": (rhinoceros, lambda: {
+        # Black is its main colour (the owner, 31 December 2026): what is worn, dusty or broken shows its form.
+        "shell": sk.chitin((24, 24, 28), (104, 104, 113), (7, 7, 9), 3, cracks=16, crack=0.012, worn=0.40), "shield": _sawdust(sk.chitin((23, 23, 27), (92, 92, 100), (7, 7, 9), 5, cracks=30, crack=0.013, worn=0.36), 5, 0.40),
+        "wingcase": _grooved((29, 29, 34), (98, 98, 107), (8, 8, 10), 4), "horn": sk.chitin((18, 18, 21), (104, 102, 104), (6, 6, 7), 6, worn=0.46, cracks=12), "belly": sk.chitin((44, 40, 39), (92, 84, 78), (14, 12, 12), 7),
+        "dark": _shell((15, 15, 17), 8, cracks=26, worn=0.30, dust=0.16), "soft": _soft(9, (74, 62, 56)), "hair": sk.chitin((120, 64, 28), (176, 112, 58), (54, 26, 12), 11, cracks=0), "scar": sk.chitin((112, 88, 66), (176, 148, 116), (40, 26, 18), 16, cracks=26, worn=0.55, stain=0.75),
+        "fungus": sk.chitin((158, 128, 88), (212, 190, 148), (92, 64, 40), 12, cracks=0, stain=0.7), "steel": sk.chitin((92, 74, 62), (134, 122, 112), (58, 32, 18), 13, cracks=0, pits=0.7, stain=0.85),
+        "eye": sk.facets((18, 14, 14), (108, 96, 86), 9), "wing": sk.membrane((112, 78, 44), (48, 28, 16), 14)}, {}),
     "mantis": (mantis, lambda: {
         "shell": sk.chitin((104, 116, 54), (170, 172, 104), (54, 46, 24), 3, stain=0.7), "belly": sk.chitin((128, 122, 70), (186, 174, 112), (66, 48, 28), 4), "case": sk.membrane((98, 108, 52), (54, 48, 26), 5),
         "dark": sk.chitin((60, 44, 28), (126, 100, 64), (22, 15, 10), 6), "soft": _soft(7, (156, 146, 96)), "eye": sk.facets((150, 150, 88), (214, 210, 150), 8)}, {}),
@@ -1107,7 +1266,6 @@ def sheet(kinds):
     """A quick look at each kind's three looks and a few of its poses."""
     from PIL import Image
 
-    import gen_bug_concepts as bc
     import types
 
     import gen_creature
@@ -1124,7 +1282,7 @@ def sheet(kinds):
         textures = {n: img.reshape(-1, 3).mean(0) for n, img in KINDS[kind][1]().items()}
         for k, (look, pose, yaw) in enumerate(((0, g.idle(0), 32), (1, g.idle(0.6), 32), (2, g.idle(1.55), 32), (0, g.idle(0), 150), (1, g.run(0.15), 90), (0, g.attack(0.55), 60), (2, g.death(1.8), 60))):
             colours = {m: textures[KINDS[kind][2].get(m, (m,) * 3)[look]] for m in {x for _, _, q in body.pieces for x in q.groups}}
-            out.paste(bc.preview(body.mesh(look, g.skeleton().skin_matrices(pose)), colours, (w, h), 2.6, yaw), (w * k, h * row))
+            out.paste(sk.preview(body.mesh(look, g.skeleton().skin_matrices(pose)), colours, (w, h), 2.6, yaw), (w * k, h * row))
     return out
 
 

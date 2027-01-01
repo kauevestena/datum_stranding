@@ -61,6 +61,13 @@ E.BREACH_ORIGIN = { 757760, 4096, 2048 }
 -- east of the lower quarter's cells, as high above the water as the valley.
 E.DIVIDE_ORIGIN = { 839680, 4096, 2048 }
 
+-- Engine position of the old sawmill's ENU origin (B111's mark, by the yard's
+-- gate, the open job, specs/sawmill.md): in exterior cell (112, 0), east of
+-- the divide's cells, as high above the water as the valley. Off the middle
+-- of its cell, so the whole yard lies in two cells by two and the creature is
+-- awake wherever the Surveyor is in it (only the cells round the player run).
+E.SAWMILL_ORIGIN = { 924032, 4864, 2048 }
+
 -- The origin of each mission frame (a definition's frameId).
 E.ORIGINS = {
   ['relay-valley-enu'] = E.VALLEY_ORIGIN,
@@ -73,6 +80,7 @@ E.ORIGINS = {
   ['boundary-enu'] = E.BOUNDARY_ORIGIN,
   ['breach-enu'] = E.BREACH_ORIGIN,
   ['divide-enu'] = E.DIVIDE_ORIGIN,
+  ['sawmill-enu'] = E.SAWMILL_ORIGIN,
 }
 
 -- Engine exterior cell size in units.

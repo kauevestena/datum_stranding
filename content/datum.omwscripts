@@ -5,6 +5,7 @@ GLOBAL: scripts/datum/field.lua
 GLOBAL: scripts/datum/divide.lua
 GLOBAL: scripts/datum/outsider.lua
 GLOBAL: scripts/datum/supply.lua
+GLOBAL: scripts/datum/lastjob.lua
 GLOBAL: scripts/datum/mission.lua
 GLOBAL: scripts/datum/campaign.lua
 GLOBAL: scripts/datum/breach.lua

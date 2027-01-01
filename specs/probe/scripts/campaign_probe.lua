@@ -49,6 +49,10 @@
 --     pillar, the three records seen, and the report filed with the unchosen
 --     B71 in it; closing its debrief takes the Surveyor home, the seventh
 --     visit, with “The station's records” in the journal (MS09);
+--   - (C7.7) the register shows two commissions, the old boundary and the open
+--     job; the job is picked, surveyed on Easy and reported, and the Surveyor
+--     is home on the same visit: its line struck through, the tripod in the
+--     basement, the entry, and two bullets more in missions 8 and 9;
 --   - (C4.7b) the register opens the old boundary's choice with its two marks
 --     compared (BD02); B82 is chosen, and the stairs start the boundary from
 --     it at its spawn, at 12:00 (BD01); it is surveyed on Easy from the
@@ -78,6 +82,7 @@ local orchard = require('domain.fixtures.orchard_06')
 local station = require('domain.fixtures.station_07')
 local boundary = require('domain.fixtures.boundary_08')
 local breach = require('domain.fixtures.breach_09')
+local sawmill = require('domain.fixtures.sawmill_11')
 local Campaign = require('domain.campaign')
 local Records = require('scripts.records')
 
@@ -145,6 +150,9 @@ local function journal() return interfaces.DatumJournal.view() end
 -- what the window showed.
 local protagonistAt, protagonistClicked = nil, false
 local pickBase, choiceSeen, choiceShot = nil, nil, false
+-- C7.7: the commission to pick in the register's window, by a click on its
+-- line (nil: close it unpicked), and what the window showed.
+local pickCommission, commissionsSeen, commissionShots = nil, nil, 0
 local videoClosed = false   -- C3.4: the watchpost's video closed after its end
 local videoEndAt, videoShot = nil, false
 -- The journal still lists the first visit's lore, mission 1's sample report
@@ -165,7 +173,83 @@ local function keepsCampaign(entries)
   for _, p in ipairs(home.teaching.panels) do if not has(entries, 'theory.' .. p.id) then return false end end
   return has(entries, 'report.sample.' .. home.teaching.sampleReport)
 end
-local function inBasement(r) return r.interior == true and tostring(r.cellId):lower() == 'ds_basement' end
+-- In the basement, which is a refuge after every mission, wherever its base stood (BA06).
+local function inBasement(r)
+  local state = interfaces.DatumHud.view().state
+  print(('DATUM_CP basement hud=%s may save=%s'):format(tostring(state), tostring(r.maySave)))
+  return r.interior == true and tostring(r.cellId):lower() == 'ds_basement' and state == 'PROTECTED' and r.maySave == true
+end
+
+-- C7.7 (OJ01, OJ09, OJ10): the open job, after mission 7: the register's two
+-- commissions, one of them picked; its survey on Easy; home to the same visit
+-- with the keepsake, the line struck through, and the next mission as it was.
+local function openJobSteps()
+  local line = L('mission.sawmill.name') .. ' · ' .. L('register.side')
+  local function window(label, name, struck)
+    add(6.0, function() pickBase, choiceSeen, commissionsSeen = nil, nil, nil use('register') end, function()
+      local v = commissionsSeen or {}
+      local rows = v.rows or {}
+      check(label, v.open == true and #rows == 2 and table.concat(v.ids or {}, ',') == 'boundary-08,sawmill-11'
+        and rows[1] == L('mission.boundary.name') and rows[2] == name and v.struck == struck and v.chosen == 'boundary-08',
+        ('rows=%s struck=%s chosen=%s'):format(table.concat(rows, ' | '), tostring(v.struck), tostring(v.chosen)))
+    end)
+  end
+  window('commissions', line, false)
+  add(6.0, function() pickCommission, commissionsSeen = 'sawmill-11', nil use('register') end, function() ask('open-job-picked') end)
+  add(1.5, nil, function()
+    local jv = journal()
+    check('open-job-picked', camp().stage == 'BASEMENT' and jv.selected == 'commission' and has(jv.entries, 'lore.UNCLES_JOB')
+      and has(jv.entries, 'lore.RHINOCEROS'), 'selected=' .. tostring(jv.selected))
+  end)
+  add(6.0, function() use('stairs') end, function() ask('open-job') end)
+  add(1.5, nil, function()
+    local r, c = report or {}, camp()
+    check('open-job', r.missionId == sawmill.missionId and r.baseId == 'B111' and r.interior == false and near(r.here, sawmill.spawnM, 3.0)
+      and r.hour and math.abs(r.hour - 17.0) < 0.1 and c.stage == 'MISSION' and c.missionIndex == 7 and r.rounds == 4 and r.ants == 1,
+      ('mission=%s base=%s index=%s rounds=%s creatures=%s'):format(tostring(r.missionId), tostring(r.baseId), tostring(c.missionIndex),
+        tostring(r.rounds), tostring(r.ants)))
+    events, accepted = {}, {}
+  end)
+  local MB = sawmill.base.markM
+  add(2.0, function() go(MB, point('V01', sawmill)) end)
+  add(2.0, function() act() end)
+  add(sawmill.base.setupSeconds + 2.0, nil, function() check('open-job-active', events.BASE_ACTIVE ~= nil) end)
+  -- What the first reading wakes comes to V02 while the others are read: his own mark last.
+  for _, id in ipairs({ 'V02', 'V03', 'V04', 'V01' }) do
+    add(1.5, function() go(point(id, sawmill), MB) end)
+    add(Sky.dwellAt(sawmill, id) + 2.0, function() act() end, function()
+      check('observe-' .. id, accepted[id] == true, 'result=' .. tostring(lastResult and lastResult.reason))
+    end, function() return accepted[id] == true end)
+  end
+  add(2.0, function() go(MB, point('V01', sawmill)) end)
+  add(3.0, function() act() end, function() ask('open-job-report') end)
+  add(1.5, nil, function()
+    local r = report or {}
+    check('open-job-report', r.missionId == sawmill.missionId and r.phase == 'REPORT' and r.completionPct == 100 and r.rounds == 6,
+      ('phase=%s completion=%s rounds=%s'):format(tostring(r.phase), tostring(r.completionPct), tostring(r.rounds)))
+  end)
+  add(6.0, nil, function() ask('home-7-again') end)
+  add(1.5, nil, function()
+    local r, c, jv = report or {}, camp(), journal()
+    local kept = r.lastjob and r.lastjob.kept
+    check('extra-rounds', c.extraRounds == sawmill.lastjob.edgeRounds, 'extra=' .. tostring(c.extraRounds))
+    check('home-7-again', inBasement(r) and c.stage == 'BASEMENT' and c.visits == 7 and c.delivered == 7 and c.next == 'boundary-08',
+      ('cell=%s visits=%s delivered=%s next=%s'):format(tostring(r.cellId), tostring(c.visits), tostring(c.delivered), tostring(c.next)))
+    check('line-closed', has(jv.entries, 'lore.LINE_CLOSED') and keepsCampaign(jv.entries), 'entries=' .. table.concat(jv.entries, ','))
+    check('keepsake', kept and kept.name == L('basement.keepsake') and tostring(kept.cellId):lower() == 'ds_basement',
+      ('name=%s cell=%s'):format(tostring(kept and kept.name), tostring(kept and kept.cellId)))
+    local d = debriefs['report.sawmill.title'] or { keys = {} }
+    check('open-job-debrief', d.keys[#d.keys] == 'report.sawmill.keepsake' and d.keys[#d.keys - 1] == 'report.sawmill.story' and (d.room or -1) >= 0,
+      ('last=%s room=%s'):format(tostring(d.keys[#d.keys]), tostring(d.room)))
+  end)
+  -- E on it, seen from the foot of the stairs' side of the room.
+  add(2.0, function() core.sendGlobalEvent('DatumProbeKeepsake', {}) end, function() shot('keepsake') end)
+  add(1.0, function() core.sendGlobalEvent('DatumProbeKeepsake', { use = true }) end, function()
+    check('keepsake-read', journal().selected == 'lore.LINE_CLOSED', 'selected=' .. tostring(journal().selected))
+  end)
+  add(1.5)
+  window('commissions-closed', line:gsub(' · .*$', ''), true)
+end
 
 local function newGameSteps()
   add(1.5, function() interfaces.DatumSettings.setLevel('easy') end)
@@ -359,7 +443,8 @@ local function loadSteps()
       and c.bases['quarry-03'] == 'B32',
       ('cell=%s stage=%s visits=%s delivered=%s'):format(tostring(r.cellId), tostring(c.stage), tostring(c.visits),
         tostring(c.delivered)))
-    check('home-3-journal', jv.selected == 'lore.SKY_13' and keepsCampaign(jv.entries),
+    -- C7.7 (OJ11): it opens at what people say of the Rhinoceros Bug.
+    check('home-3-journal', jv.selected == 'lore.RHINOCEROS' and has(jv.entries, 'lore.SKY_13') and keepsCampaign(jv.entries),
       'selected=' .. tostring(jv.selected))
     shot('home-3')
   end)
@@ -662,8 +747,9 @@ local function loadSteps()
     check('home-records', Records.done and #Records.fails == 0 and (camp().solved or {}).STATION_RECORDS == true,
       table.concat(Records.fails, ' '))
   end)
-  -- BD02: the register's window compares the old boundary's two marks.
-  add(3.0, function() pickBase = nil choiceSeen = nil use('register') end, function()
+  openJobSteps()
+  -- BD02: the next mission picked, the register's window compares the old boundary's two marks.
+  add(5.0, function() pickCommission = 'boundary-08' pickBase = nil choiceSeen = nil use('register') end, function()
     local v = choiceSeen or {}
     local rows = v.rows or {}
     check('boundary-choice-window', v.open == true and #rows == 2 and table.concat(v.ids or {}, ',') == 'B81,B82'
@@ -671,7 +757,7 @@ local function loadSteps()
       and rows[2]:find('B82', 1, true) ~= nil and rows[2]:find('1[.,]15 mm') ~= nil,
       'rows=' .. table.concat(rows, ' | '))
   end)
-  add(3.0, function() pickBase = 'B82' use('register') end, function() ask('boundary-chosen') end)
+  add(5.0, function() pickCommission = 'boundary-08' pickBase = 'B82' use('register') end, function() ask('boundary-chosen') end)
   add(1.5, nil, function()
     local c = camp()
     check('boundary-choice-made', c.bases['boundary-08'] == 'B82' and c.stage == 'BASEMENT',
@@ -687,6 +773,8 @@ local function loadSteps()
         tostring(r.cellY), tostring(r.phase)))
     check('boundary-setting', r.hour and math.abs(r.hour - 12.0) < 0.1 and c.stage == 'MISSION' and c.missionIndex == 8,
       ('hour=%.2f stage=%s index=%s'):format(r.hour or -1, tostring(c.stage), tostring(c.missionIndex)))
+    -- OJ10: the pouch's two bullets, in the pack from now on.
+    check('boundary-rounds', r.rounds == boundary.encounter.pistol.rounds + sawmill.lastjob.edgeRounds, 'rounds=' .. tostring(r.rounds))
     shot('boundary')
     events, accepted, truths = {}, {}, {}
   end)
@@ -744,7 +832,7 @@ local function loadSteps()
         tostring(r.cellY), tostring(r.phase)))
     check('breach-setting', r.hour and math.abs(r.hour - 22.0) < 0.1 and c.stage == 'MISSION' and c.missionIndex == 9,
       ('hour=%.2f stage=%s index=%s'):format(r.hour or -1, tostring(c.stage), tostring(c.missionIndex)))
-    check('breach-rounds', r.rounds == breach.encounter.pistol.rounds, 'rounds=' .. tostring(r.rounds))
+    check('breach-rounds', r.rounds == breach.encounter.pistol.rounds + sawmill.lastjob.edgeRounds, 'rounds=' .. tostring(r.rounds))
     shot('breach')
     events, accepted = {}, {}
   end)
@@ -870,7 +958,19 @@ local function onFrame()
   -- close unchosen below).
   local BC = interfaces.DatumBaseChoice
   local bv = BC and BC.view()
-  if bv and bv.open and bv.choiceId then
+  if bv and bv.open and bv.commission then
+    if not commissionsSeen then
+      commissionsSeen = bv
+      commissionShots = commissionShots + 1
+      shot('commissions-' .. commissionShots)
+    end
+    if pickCommission and debriefAt and core.getRealTime() - debriefAt > 1.2 then
+      for i, id in ipairs(bv.ids) do
+        if id == pickCommission then print(('DATUM_CLICK 360 %d'):format((720 - (160 + #bv.ids * 74)) / 2 + 110 + (i - 1) * 74)) end
+      end
+      pickCommission = nil
+    end
+  elseif bv and bv.open and bv.choiceId then
     driveSeen = driveSeen or bv
     if not driveShot then
       driveShot = true
