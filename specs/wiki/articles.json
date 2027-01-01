@@ -287,12 +287,17 @@
   "outsiders": {
     "title": "Outsiders",
     "category": "Communities",
-    "intro": "<p><strong>Outsiders</strong> is what the White Dovers call the people living in poor settlements beyond their protected perimeter. Those communities have no collective name for themselves.</p>",
+    "intro": "<p><strong>Outsiders</strong> (<span lang='pt-BR'>forasteiros</span>) is what the White Dovers call everybody who lives beyond their borders, as Rome called everybody beyond its borders “barbarians.” They aren’t one people, and they have no collective name for themselves.</p>",
     "sections": [
+      [
+        "many",
+        "Many peoples, one word",
+        "<p>The word says where people live and nothing about who they are. Beyond the White Dovers’ borders are very different peoples: some are peaceful communities, some are bandits. The White Dovers call them all the same. The Surveyor grew up with the word and doesn’t know them well.</p><p>On Survival, somebody among them has set <a href='snares-and-hunch.html'>snares</a> on the paths. The game never says who.</p>"
+      ],
       [
         "defences",
         "Life without Carbolife",
-        "<p>Ordinary fences help keep a settlement together, but the mutants can overrun or destroy them. Families seek shelter wherever they can. Without access to Carbolife, these settlements lack the continuous protection that the White Dovers take for granted.</p>"
+        "<p>The communities that the campaign shows are poor settlements. Ordinary fences help keep a settlement together, but the mutants can overrun or destroy them. Families seek shelter wherever they can. Without access to Carbolife, these settlements lack the continuous protection that the White Dovers take for granted.</p>"
       ],
       [
         "kaues-community",
@@ -307,7 +312,7 @@
       [
         "name",
         "A name imposed from outside",
-        "<p>The term refers to multiple communities rather than a group with a common name. Their lack of access to Carbolife forces them to rely on ordinary fences and makes it harder to settle in a permanently protected area. They are vulnerable both to mutants and to violence by people from protected settlements.</p>"
+        "<p>The term refers to multiple communities rather than a group with a common name. The poor settlements’ lack of access to Carbolife forces them to rely on ordinary fences and makes it harder to settle in a permanently protected area. They are vulnerable both to mutants and to violence by people from protected settlements.</p>"
       ],
       [
         "two-attacks",
@@ -332,7 +337,8 @@
       "morning-raid",
       "perimeter-breach",
       "luans-father",
-      "final-confrontation"
+      "final-confrontation",
+      "snares-and-hunch"
     ]
   },
   "monsters": {
@@ -407,7 +413,7 @@
       [
         "behaviour",
         "Behaviour",
-        "<p>Mutant ants patrol and hunt by sight and sound. In Survival they also build snares. The worker on Medium tolerates level 5 sunlight, while the strong workers on Hard and Survival tolerate level 6. On the creature-free teaching setting, the valley has no ants.</p>"
+        "<p>Mutant ants patrol and hunt by sight and sound. The worker on Medium tolerates level 5 sunlight, while the strong workers on Hard and Survival tolerate level 6. On the creature-free teaching setting, the valley has no ants.</p>"
       ],
       [
         "pack",
@@ -432,7 +438,7 @@
       [
         "survival",
         "Defense and evasion",
-        "<p>Luan can use the pistol or facão for defense, but the mission requires no kills or shots. Running, breaking line of sight and reaching sunlight can end an encounter. Under Survival rules, the ants’ snares add danger even where a creature is out of sight.</p>"
+        "<p>Luan can use the pistol or facão for defense, but the mission requires no kills or shots. Running, breaking line of sight and reaching sunlight can end an encounter. Under Survival rules, snares on the paths add danger even where no creature is near.</p>"
       ],
       [
         "living",
@@ -526,10 +532,6 @@
             [
               "Finds you by",
               "Sight and hearing"
-            ],
-            [
-              "Sets traps",
-              "In Survival"
             ],
             [
               "Best answer",
@@ -2955,7 +2957,7 @@
       [
         "revelations",
         "What is revealed when",
-        "<p>The Surveyor’s name, the friendship between Kauê and Luan’s father, the father’s part in the genocide and the morning raid are revealed only in mission 10. How the creatures set their snares is never explained.</p>"
+        "<p>The Surveyor’s name, the friendship between Kauê and Luan’s father, the father’s part in the genocide and the morning raid are revealed only in mission 10. Who sets the snares is never told.</p>"
       ]
     ],
     "facts": [
@@ -3563,12 +3565,17 @@
   "snares-and-hunch": {
     "title": "Snares and the hunch",
     "category": "Gameplay",
-    "intro": "<p>On Survival, mutant ants have placed snares along the valley’s paths. The Surveyor’s hunch warns the player just before they reach one.</p>",
+    "intro": "<p>On Survival, somebody has set snares along the valley’s paths. The Surveyor’s hunch warns the player just before they reach one.</p>",
     "sections": [
       [
         "snares",
         "Snares in Relay Valley",
-        "<p>Four of eight candidate sites are armed in a Survival attempt. The sites sit away from the refuge and survey marks, with space to walk around the trigger. A snare that catches the Surveyor deals damage, pins them in place for five seconds, interrupts timed work and draws nearby creatures with noise.</p><p>A snare is only ever set where nobody is looking. No survivor has seen an ant make one, and how such seemingly mindless creatures manage it is one of the valley’s open questions.</p>"
+        "<p>Four of eight candidate sites are armed in a Survival attempt. The sites sit away from the refuge and survey marks, with space to walk around the trigger. A snare that catches the Surveyor deals damage, pins them in place for five seconds, interrupts timed work and draws nearby creatures with noise.</p>"
+      ],
+      [
+        "who",
+        "Who sets them",
+        "<p>People do, not the creatures. A snare is only ever set where nobody is looking, and nobody has seen who sets it. Beyond the <a href='white-dovers.html'>White Dovers</a>’ borders live many different people, whom the White Dovers call by one word, <a href='outsiders.html'>outsiders</a>: some are peaceful communities, some are bandits. The Surveyor doesn’t know whose the snares are, and the game never says.</p>"
       ],
       [
         "warning",
@@ -3604,7 +3611,7 @@
     "spoiler": false,
     "related": [
       "difficulty",
-      "mutant-ant",
+      "outsiders",
       "field-controls",
       "refuge",
       "canon"

@@ -11,7 +11,7 @@ Level names appear in English and pt-BR (see [localization](localization.md)).
 | Easy · Fácil | Teaching. Learn the kit, the refuge and the survey without pressure. | No creatures and no traps. Nothing can damage the player, so incapacitation cannot happen. Two missions are the exception, since there is no mission without them: [the breach](breach.md) and, for who takes it, [the open job](sawmill.md). Extra contextual prompts explain the base at B01, occupation at P01 and the obstruction at the P04 patch. |
 | Medium · Médio (default) | The intended first run. | Weak ants (sunlight tolerance 5), in Relay Valley five in two [packs](bestiary.md#the-ant) (patrols C1 and C2), that stop at the bright ring and are easier to defeat: 1 pistol or 2 facão hits, 15 damage per hit (7 hits incapacitate), 25 m sight, 4.6 m/s pursuit, slower attacks and an 8 s search. |
 | Hard · Difícil | More creatures, tougher. | Strong ants (sunlight tolerance 6), in Relay Valley eight (C1–C4), that cross the bright ring up to the refuge edge: 2 pistol or 4 facão hits, 20 damage per hit (5 hits incapacitate), 35 m sight, 4.8 m/s pursuit and a 12 s search. |
-| Survival · Sobrevivência | Hard with a new peril. | Everything in Hard, plus four traps set by the creatures and the hunch that warns of them. |
+| Survival · Sobrevivência | Hard with a new peril. | Everything in Hard, plus four traps that people have set on the paths and the hunch that warns of them. |
 
 All levels use the same original mutant-ant model and animations ([creatures](world-and-story.md#creatures)), so the asset-cost risk in the [roadmap](roadmap.md#prototype-decisions-to-revisit) is unchanged. “Tougher” means stats only. An optional tint may distinguish Hard creatures.
 
@@ -33,7 +33,7 @@ The report shows active seconds at each level and the lowest level used. The ter
 
 ## Traps (Survival only)
 
-**Fiction.** The valley's mutant ants are clever builders. They weave snares across the paths people use.
+**Fiction.** People set the snares, not the creatures: some of those beyond the White Dovers' borders, whom the White Dovers call [outsiders](world-and-story.md#the-mystery). The Surveyor does not know who, and the game never says ([Q51](open-questions.md#decided)).
 
 **Placement.** The fixture lists authored candidate sites along the paths (`layout.trapSites`). Each site is at least 23 m from the clearing center (outside the refuge plus a margin), at least 6 m from every survey mark and B01, at least 3 m from any other site, clear of brush patches and has room to step around it. Content validation rejects a site that breaks these rules.
 
@@ -64,7 +64,7 @@ The player has an uncanny sense for snares: the hunch (*pressentimento* in Portu
 
 A spotted trap can be disarmed by hand or with the pistol. Doing it by hand is silent but slow and leaves the player exposed. The pistol is instant but loud, and it spends a scarce round. All values are kept for the first playtests ([Q09](open-questions.md)), which may tune them.
 
-**Spotting.** When the hunch fires for a trap, that trap is spotted: a faint glint of its woven line shows at the site for the rest of the attempt, even after the hunch re-arms. An unspotted trap stays invisible and can't be targeted by hand or by pistol. A checkpoint restore reselects traps, so nothing is spotted afterwards. Loading a save restores both the armed and the spotted sets.
+**Spotting.** When the hunch fires for a trap, that trap is spotted: a faint glint of its line shows at the site for the rest of the attempt, even after the hunch re-arms. An unspotted trap stays invisible and can't be targeted by hand or by pistol. A checkpoint restore reselects traps, so nothing is spotted afterwards. Loading a save restores both the armed and the spotted sets.
 
 **By hand.** Stand within `disarmReachM` of a spotted trap and press the survey action key (E). That is 2.0 m horizontally from its centre, just outside the 1.0 m trigger. Disarming takes `disarmSeconds` (5 s). As with a dwell, the weapon must be stowed and the player must stand still or walk. Damage, running, dodging, drawing a weapon or moving beyond reach interrupts it and clears its progress. Pressing E again cancels it, and pause freezes it. It makes no noise.
 

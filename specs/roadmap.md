@@ -141,6 +141,7 @@ The [campaign](world-and-story.md#campaign) is delivered after M6 in these miles
 | C7.8 · The heads move | Every insect's and every person's head moves as its clips say ([Q49](open-questions.md#decided)); looks only. | **Done** ([results](openmw.md#c78-the-heads-move-1-january-2027)) |
 | C7.9 · The dodge at any frame rate | A dodge covers its 2.5 m at 20, 30 and 60 frames a second, from any gait and through a stutter ([Q50](open-questions.md#decided)). | **Done** ([results](openmw.md#c79-the-dodge-at-any-frame-rate-1-january-2027)) |
 | C7.10 · The leaps at any frame rate | The cricket's and the mantis's leaps measured as the dodge was ([Q50](open-questions.md#decided)). | **Done** ([results](openmw.md#c710-the-leaps-at-any-frame-rate-1-january-2027)): they come down where they mean to, so the game did not change; CI now measures them |
+| C7.11 · A snare that can be seen | In the engine, the spotted snare's glint and the pistol's hit that disarms it ([difficulty](difficulty.md#disarming-traps)). The rules have been in the domain and its tests since M4b, but the engine draws no snare yet and no shot reaches one. | To do. How a snare looks waits for the owner, now that [people set them](open-questions.md#decided) (Q51). |
 
 ## Parallel asset workstream
 

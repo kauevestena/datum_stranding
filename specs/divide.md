@@ -16,7 +16,7 @@ Everything the [revelation rules](world-and-story.md#campaign) kept for mission 
 | The morning raid: the White Dovers killed around two hundred of Kauê's people the morning before the breach, and that is why he opened the fence. | The account's fifth and sixth pages. |
 | Dalva, whom the Surveyor met at [the orchard](orchard.md#the-outsider), died in that raid. | [Her page](#dalvas-page), only if they spoke. |
 
-How the creatures set snares is never answered ([Q08](open-questions.md)). The account tells of the killings without showing them, as the [tone](world-and-story.md#characters) requires: no attack on a person is shown, in the account or on the divide.
+Who sets the snares is never told ([Q51](open-questions.md#decided)). The account tells of the killings without showing them, as the [tone](world-and-story.md#characters) requires: no attack on a person is shown, in the account or on the divide.
 
 ## Layout
 

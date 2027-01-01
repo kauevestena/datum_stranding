@@ -34,7 +34,8 @@ The specs use these terms with one meaning each. Player-facing text may use plai
 | Attempt epoch | (internal) | A counter that increases on each checkpoint restore and load. Commands from an older epoch are rejected. | |
 | Difficulty | dificuldade | Easy / Fácil, Medium / Médio, Hard / Difícil, Survival / Sobrevivência. Changes perils only. | |
 | Peril | perigo | Anything that can harm the player: creatures and traps. | |
-| Trap | armadilha | A creature-set snare at one of the authored trap sites. Survival only. | |
+| Trap | armadilha | A snare that somebody has set at one of the authored trap sites; nobody knows who ([Q51](open-questions.md#decided)). Survival only. | |
+| Outsiders | forasteiros | The White Dovers' word for everybody who lives beyond their borders: very different peoples, some peaceful communities, some bandits. | the name of one people |
 | Spotted trap | armadilha avistada | A trap the hunch has fired for. It shows a faint glint and can be disarmed. | |
 | Disarm | desarmar | Make a spotted trap safe, by hand in 5 s or with one pistol hit. | |
 | Hunch | pressentimento | The player's last-moment warning of a trap's direction and proximity. | “spider sense” |

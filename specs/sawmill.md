@@ -59,7 +59,7 @@ One creature (N111), on every level, Easy included: without it there would be no
 
 Brought down, the Surveyor wakes at the last checkpoint, as in any mission without a story: with no mark measured, and so with the creature asleep again in its hollow. A save made in the refuge with a mark measured brings it back on its round.
 
-There are no snares, on Survival either. Nothing else lives here to set them.
+There are no snares, on Survival either. Nobody comes here to set them.
 
 ## What it is worth
 

@@ -14,7 +14,7 @@ The definition is [specs/fixtures/breach-09.json](fixtures/breach-09.json). It u
 Watching many of them killed turns the Surveyor's exhaustion into rage at Kauê: the debrief's last line is the Surveyor's own. The mission does not reveal:
 - why Kauê did it: the morning raid stays unknown until mission 10 ([revelation rules](world-and-story.md#campaign));
 - the Surveyor's name, the father or Kauê's friendship with him;
-- how the creatures set snares ([Q08](open-questions.md)).
+- who sets the snares ([Q51](open-questions.md#decided)).
 
 ## Layout
 
