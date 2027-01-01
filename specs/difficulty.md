@@ -68,7 +68,7 @@ A spotted trap can be disarmed by hand or with the pistol. Doing it by hand is s
 
 **By hand.** Stand within `disarmReachM` of a spotted trap and press the survey action key (E). That is 2.0 m horizontally from its centre, just outside the 1.0 m trigger. Disarming takes `disarmSeconds` (5 s). As with a dwell, the weapon must be stowed and the player must stand still or walk. Damage, running, dodging, drawing a weapon or moving beyond reach interrupts it and clears its progress. Pressing E again cancels it, and pause freezes it. It makes no noise.
 
-**By pistol.** One pistol round that hits a spotted trap disarms it at once, at any distance the pistol reaches. The engine reports hits on the living only, so the game follows the line of the shot itself: a round that passes within 0.35 m of the middle of a spotted snare, with nothing solid in between, hits it. A miss changes nothing. Every shot, hit or miss, spends its round and makes the 60 m shot noise. A hit that arrives after a checkpoint restore belongs to the old attempt and is ignored. The facão does not disarm traps.
+**By pistol.** One pistol round that hits a spotted trap disarms it at once, at any distance the pistol reaches. The engine reports hits on the living only, so the game follows the shot itself, along the line through the middle of the view: a round that passes within 0.35 m of a spotted snare, or of what holds it, with nothing solid and nobody in between, hits it. A miss changes nothing. Every shot, hit or miss, spends its round and makes the 60 m shot noise. A hit that arrives after a checkpoint restore belongs to the old attempt and is ignored. The facão does not disarm traps.
 
 **Afterwards.** A disarmed trap is spent until the next selection, like a triggered one, and lies there sprung. The report counts traps triggered, disarmed by hand and disarmed by pistol over the whole mission, including failed attempts.
 
@@ -81,20 +81,20 @@ People make the snares by hand, and not all with the same hand ([Q51 and Q53](op
 | Wire | With care | A noose of steel wire, evenly twisted, pegged to a straight, peeled stake. A small brass bell hangs from it. |
 | Sapling | With care | A green sapling bent down to the ground by a cord and held under a notched peg, its noose laid in a ring of leaves. |
 | Cloth | Crudely | Strips of old cloth knotted into a rope, tied to a crooked branch stuck in the ground, with two tin cans on it. |
-| Scrap | Crudely | Two rusted rake heads facing each other on a broken plank, bound with electrical cable, under a few torn branches. |
+| Scrap | Crudely | Two rusted rake heads facing each other on a broken plank like jaws, bound with electrical cable, between a few torn branches. |
 
 - **Not a clue.** No kind stands for a people. None bears a sign or a word, and nothing else in the game is made like one of them.
-- **Where.** A site has the same kind every time: the kinds follow the order of `layout.trapSites`, so each has two of a mission's eight sites, and neighbours in the list differ.
+- **Where.** A site has the same kind every time, and each kind has two of a mission's eight sites. Their order (`domain/snares.lua`) gives one of each kind in the first three attempts at a mission.
 - **When.** Nothing is drawn until the snare is spotted, or has caught the Surveyor. Once it has gone off or been disarmed it lies there sprung, until the traps are selected again.
 - **The same numbers.** The kinds differ in looks only: reach, damage, hold, noise and time to disarm are one snare's.
-- **In the grey.** A line of each catches the light, so that it can be found at 5 m in fog.
+- **In the grey.** Each has something pale or bright that catches the light: wire, cord, cloth, the worn tips of the rakes.
 
 ## Acceptance
 
 | ID | What the player does or sees | Acceptance check |
 | --- | --- | --- |
 | F13 · Difficulty | Pick a level at mission start and change it at any time from the pause menu. Easy teaches without danger, Medium is the intended first run, Hard and Survival add more and tougher creatures. | Switch through every level in both directions during a pursuit and during a dwell. Easy removes all damage sources at once. Counts, stats and spawn positions follow the rules above. A checkpoint restore spawns the current level's population. The report's per-level seconds match the timeline. Survey results for an identical trace are identical at every level. |
-| F14 · Traps and hunch | In Survival, snares wait on the paths. The hunch flashes a direction and a chevron count just before the player would step in. Stopping, sidestepping or dodging avoids it. A spotted trap glints and can be disarmed by hand or shot with the pistol. | Walk and run straight at each selected trap. The hunch fires at 1.6 m and 5.0 m from the trigger edge respectively, points the right way and avoids the trigger when the player stops 0.5 s later. Standing still near a trap warns at 1.5 m. Leaving Survival disarms all traps. Selection after a restore matches `trapSelectionCases`. A load restores the saved armed and spotted sets. Muted and monochrome runs still allow avoidance. Disarm one spotted trap by hand in 5 s and another with one pistol hit. A hand disarm interrupted at 4.9 s leaves the trap armed. An unspotted trap can't be disarmed or shot. The report's trap counts match the run. |
+| F14 · Traps and hunch | In Survival, snares wait on the paths. The hunch flashes a direction and a chevron count just before the player would step in. Stopping, sidestepping or dodging avoids it. A spotted trap shows, and can be disarmed by hand or shot with the pistol. | Walk and run straight at each selected trap. The hunch fires at 1.6 m and 5.0 m from the trigger edge respectively, points the right way and avoids the trigger when the player stops 0.5 s later. Standing still near a trap warns at 1.5 m. Leaving Survival disarms all traps. Selection after a restore matches `trapSelectionCases`. A load restores the saved armed and spotted sets. Muted and monochrome runs still allow avoidance. Disarm one spotted trap by hand in 5 s and another with one pistol hit. A hand disarm interrupted at 4.9 s leaves the trap armed. An unspotted trap can't be disarmed or shot. The report's trap counts match the run. |
 
 ## Domain tests
 

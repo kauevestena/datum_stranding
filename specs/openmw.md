@@ -1985,6 +1985,23 @@ The owner saw a hole in the plot: a cricket that jumps high could get over a Car
 - **What stays.** Length, time in the air, blow and the sounds are as they were, so nothing in the fights changes.
 - **What keeps it so.** `G.leap_problems` (`tools/gen_creature.py`) measures both leaps whenever the models are made or checked, and fails if the feet rise above 0.31 m or the body rises more than that.
 
+## C7.11 The snares (1 January 2027)
+
+![The four kinds of snare: set, sprung, and in the field](evidence/c7/snares.jpg)
+
+The rules for spotting and disarming a snare had been in the domain and its tests since M4b.2. In the game three things were missing: a spotted snare was not drawn, a shot at one did nothing, and the key E never offered to disarm one. Disarming by hand had passed its tests and never worked for a player.
+
+| Part | How | Measured (`tools/omw_probe.sh --snares`) |
+| --- | --- | --- |
+| The looks | `tools/gen_snares.py` makes the [four kinds](difficulty.md#how-a-snare-looks), each set and sprung. | 1,500 to 4,200 triangles each. |
+| What shows | `domain/snares.lua` says which snares show, and how; `scripts/datum/snares.lua` draws them, leant with the slope. | Nothing at the site until the hunch warns; then its kind, in its place. Sprung after a shot, a hand or a foot. All gone outside Survival. |
+| The shot | The engine tells scripts only of rounds that hit the living. When a round leaves the pistol, the player's script takes the line through the middle of the view and asks `Sn.struck` whether it passes a snare that is set; a ray then looks for anything solid, or anybody, before it. | A round 1.6 m aside does nothing. One at the snare disarms it, from 2.6 m and from 12 m. One into the ground before it does nothing. |
+| The hand | `M.surveyAction` offers Disarm within 2.0 m of a spotted snare that is still set. Its refusals use their own words, not those of an observation. | Disarmed in 5 s with E. |
+
+- **One shot, four keys.** The engine read the text key `shoot release` four times for each shot, once for each part of the body that it moves, so each shot made its noise four times over. Nothing counted them, but now each shot is taken once.
+- **Saves.** A save keeps the snares that show. One made before this has none sprung, and its spotted snares appear when it is loaded.
+- **What keeps it so.** CI runs `--snares`.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

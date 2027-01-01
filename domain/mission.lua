@@ -113,7 +113,7 @@ function M.new(def, opts)
     difficulty = level,
     difficultyTimeline = { easy = 0, medium = 0, hard = 0, survival = 0 },
     armedTraps = {},
-    traps = { lit = {}, spotted = {}, shownId = nil, shownS = nil },
+    traps = { lit = {}, spotted = {}, sprung = {}, shownId = nil, shownS = nil },
     disarm = nil,
     trapStats = { triggered = 0, disarmedByHand = 0, disarmedByShot = 0 },
     player = { health = def.encounter.player.health, ammo = def.encounter.pistol.rounds + (opts.extraRounds or 0), brushCleared = {} },
@@ -247,12 +247,12 @@ selectTraps = function(state, def)
   state.armedTraps = P.selectTraps(def, state.epoch, def.encounter.difficulties.survival.traps)
   local waiting = {}
   for _, id in ipairs(state.armedTraps) do waiting[id] = true end
-  state.traps = { lit = {}, spotted = {}, waiting = waiting }
+  state.traps = { lit = {}, spotted = {}, waiting = waiting, sprung = {} }
 end
 
 clearTraps = function(state)
   state.armedTraps = {}
-  state.traps = { lit = {}, spotted = {}, waiting = {} }
+  state.traps = { lit = {}, spotted = {}, waiting = {}, sprung = {} }
   state.disarm = nil
 end
 
@@ -279,7 +279,8 @@ local function placeTraps(state, seen, events)
   end
 end
 
--- A triggered or disarmed trap is spent until the next selection.
+-- A triggered or disarmed trap is spent until the next selection, and lies
+-- there sprung till then (domain/snares.lua).
 local function spendTrap(state, id)
   local kept = {}
   for _, t in ipairs(state.armedTraps) do
@@ -289,6 +290,8 @@ local function spendTrap(state, id)
   state.traps.lit[id] = nil
   state.traps.spotted[id] = nil
   if state.traps.waiting then state.traps.waiting[id] = nil end
+  state.traps.sprung = state.traps.sprung or {}
+  state.traps.sprung[id] = true
 end
 
 -- The nearest spotted, armed trap within disarm reach of X (horizontal).
@@ -612,6 +615,10 @@ function M.surveyAction(state, def, X, kaueX)
     local bag = Sy.at(def, state.supplies, X)
     if bag then return "SEARCH_BAG", bag end
   end
+  -- M4b.2, C7.11: E by a spotted snare that is still set starts or cancels
+  -- its disarming; snares lie clear of every mark, clue and bag.
+  local trap = disarmTarget(state, def, X)
+  if trap then return "DISARM", trap end
   local dB = S.dist3(X, def.base.markM)
   local p = targetPoint(state, def, X)
   local atBase = dB <= def.rover.targetRadiusM
@@ -934,7 +941,7 @@ function M.command(state, def, cmd, ctx)
     return { ok = true, events = events }
 
   elseif cmd.action == "TRAP_HIT" then
-    -- The engine reports a pistol round hitting a trap. Only a spotted,
+    -- A pistol round has hit a trap (domain/snares.lua). Only a spotted,
     -- armed trap reacts; anything else is ignored.
     local id = cmd.targetId
     if not (isArmed(state, id) and state.traps.spotted[id]) then
