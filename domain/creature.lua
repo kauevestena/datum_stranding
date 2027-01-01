@@ -54,6 +54,7 @@ local S = require("domain.survey")
 local P = require("domain.perils")
 local F = require("domain.field")
 local H = require("domain.hide")
+local L = require("domain.leap")
 
 local C = {}
 
@@ -825,13 +826,11 @@ local function step(def, level, st, sense, dt)
     if st.phase == "air" then
       -- It comes down where it meant to, whatever the player has done since.
       local leap = st.leap
-      if st.timer >= stat("leapSeconds") - 1e-6 then
+      cmd.leap = L.step(leap, stat("leapSeconds"), st.timer, dt)
+      if not cmd.leap then
         local down = S.distH(X, leap.to) <= C.LEAP_LAG_M and leap.to or X
         cmd.strike = Pl ~= nil and reachable and S.distH(down, Pl) <= stat("leapHitM")
         st.phase, st.timer, st.leap = "recover", 0, nil
-      else
-        cmd.leap = { to = leap.to, speed = math.min(leap.speed, (leap.length - leap.done) / dt) }
-        leap.done = leap.done + cmd.leap.speed * dt
       end
       return cmd
     elseif Pl ~= nil and sense.protected then
@@ -858,10 +857,8 @@ local function step(def, level, st, sense, dt)
         return cmd
       end
       local to, length = C.leapTo(def, level, X, st.lastSeen or X, stat("leapM"))
-      local speed = length / stat("leapSeconds")
       st.phase, st.timer = "air", 0
-      st.leap = { to = to, speed = speed, length = length, done = speed * dt }
-      cmd.leap = { to = to, speed = speed, start = true }
+      st.leap, cmd.leap = L.start(to, length, stat("leapSeconds"), dt)
       return cmd
     elseif st.timer >= stat("windupSeconds") then
       -- The blow lands now; a player who dodged out of reach is missed.

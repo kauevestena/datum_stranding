@@ -121,20 +121,23 @@ jobs:
       - name: The frame-time probe runs (N03 harness, not a measurement)
         if: matrix.locale == 'en'
         run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out perf-en --seconds 600 --perf || [ $? -eq 3 ]
-      # C7.9 (Q50): the dodge covers its distance at each frame rate, side by
-      # side, about a minute and a half in all. One that falls short or goes
-      # too far fails the step.
-      - name: The dodge at 20, 30 and 60 frames a second (C7.9)
+      # C7.9, C7.10 (Q50): the dodge covers its distance and the leaps come
+      # down in their places at each frame rate, three rates side by side,
+      # about two and a half minutes in all. One that falls short or goes too
+      # far fails the step.
+      - name: The dodge and the leaps at 20, 30 and 60 frames a second (C7.9, C7.10)
         if: matrix.locale == 'en'
         run: |
-          pids=""
-          for fps in 20 30 60; do
-            tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out dodge-$fps --locale en --display xvfb --seconds 300 --dodge $fps > dodge-$fps.txt 2>&1 &
-            pids="$pids $!"; sleep 2
-          done
           status=0
-          for p in $pids; do wait "$p" || status=1; done
-          grep -h 'DODGE RATE\|^done \|ok=false' dodge-*.txt || true
+          for what in dodge leap; do
+            pids=""
+            for fps in 20 30 60; do
+              tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out $what-$fps --locale en --display xvfb --seconds 300 --$what $fps > $what-$fps.txt 2>&1 &
+              pids="$pids $!"; sleep 2
+            done
+            for p in $pids; do wait "$p" || status=1; done
+          done
+          grep -h 'RATE CHECK\|^done \|ok=false' dodge-*.txt leap-*.txt || true
           exit $status
       - name: Keep the logs
         if: always()
@@ -147,6 +150,7 @@ jobs:
             perf-*/boot.log
             perf-*/perf-report.txt
             dodge-*/boot.log
+            leap-*/boot.log
             probe-*/*.png
             content-*/boot.log
             content-*/*.png

@@ -1948,6 +1948,26 @@ The fight with Kauê on a very slow machine had shown dodges that were not 2.5 m
 
 It lasts 0.30 to 0.37 s with even frames, as before, and its 0.25 s without harm, its cooldown and its noise are unchanged. The regular probe now asks for the same 0.24 m in place of a whole frame's distance, and dodges to the right as well. CI runs `--dodge` at 20, 30 and 60.
 
+## C7.10 The leaps at any frame rate (1 January 2027)
+
+The cricket's and the mantis's leaps are made as the dodge was before C7.9: a speed set in one frame moves the body in the next. The owner asked for the same measurement (Q50). They needed no repair.
+
+- **Why not.** A leap counts each frame one frame early, and at even frames that comes out the same in the end. The dodge's fault was the frame of the key press, moved and not counted; a leap has no such frame, because nothing moves before its first order is counted.
+- **The measure.** `tools/omw_probe.sh --leap FPS` puts a cricket and a mantis in the clearing and has each leap 19 times: 2.5, 5.5 and 8 m for the cricket, 4, 9 and 14 m for the mantis, which also starts turned aside and turned away; ten of them with a frame held up to about 0.17 s, at five moments of the leap. They go by the game's own rule, now in one place for both (`domain/leap.lua`), and the game's own way of moving (`walker.lua`).
+
+| Frames a second | Even frames: farthest from its place | Cricket, a frame held up | Mantis, a frame held up |
+| --- | --- | --- | --- |
+| 10 | 0.00 m | 0.76 m too far | 1.56 m too far |
+| 20 | 0.00 m | 0.57 m | 2.33 m |
+| 30 | 0.00 m | 0.57 m | 2.72 m |
+| 60 | 0.20 m | 0.76 m | 2.72 m |
+
+- **What a stutter does.** Only one in the last instant shows: the last order goes on for as long as that frame lasts, and the body comes to rest farther on. The cricket ends up to 0.76 m nearer the Surveyor than it meant to, but whom it hits goes by where it meant to come down, so a step aside that was enough is still enough. The mantis, twice as fast, ends up to 2.7 m past its spot, hurts nobody, and walks back to it.
+- **Whom it lands on.** When its time is up the body is still on its way, and one more than 2.5 m behind counts as stopped by something (`C.LEAP_LAG_M`). The cricket was never more than 1.76 m behind, from 7 to 60 frames a second and with a frame held up just before the end, so one that lands on someone does not count as a miss.
+- **What keeps it so.** CI runs `--leap` at 20, 30 and 60. Each leap must come down within two of the engine's steps of its place, and a held-up frame may carry it on by no more than that frame's extra length. `tests/leap_spec.lua` asks the same of the rule alone, from 7 to 144 frames a second.
+
+The first runs had the mantis stop 2 to 7 m short every time: its lane in the clearing ran into something solid. On free ground it came down in its place.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

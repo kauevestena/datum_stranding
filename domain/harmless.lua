@@ -12,6 +12,7 @@
 -- every lamentSeconds.
 local Bestiary = require("domain.fixtures.bestiary")
 local S = require("domain.survey")
+local L = require("domain.leap")
 
 local H = {}
 
@@ -130,12 +131,8 @@ local function mantis(def, st, sense, dt)
   local d = Pl and S.distH(X, Pl) or math.huge
   local cmd = {}
   if st.mode == "leap" then
-    local leap = st.leap
-    if st.timer < get("leapSeconds") - 1e-6 then
-      cmd.leap = { to = leap.to, speed = math.min(leap.speed, (leap.length - leap.done) / dt) }
-      leap.done = leap.done + cmd.leap.speed * dt
-      return cmd
-    end
+    cmd.leap = L.step(st.leap, get("leapSeconds"), st.timer, dt)
+    if cmd.leap then return cmd end
     st.leap = nil
     -- Whatever stopped it short, it walks the rest.
     enter(st, S.distH(X, spots[st.at]) > H.ARRIVE_M and "come" or "sway")
@@ -143,10 +140,8 @@ local function mantis(def, st, sense, dt)
   if d <= get("leaveM") or (sense.startled and Pl) then
     local to = H.leapSpot(def, st.id, X, Pl)
     if to then
-      local length = S.distH(X, spots[to])
       enter(st, "leap", to)
-      st.leap = { to = spots[to], length = length, speed = length / get("leapSeconds"), done = length / get("leapSeconds") * dt }
-      cmd.leap = { to = spots[to], speed = st.leap.speed, start = true }
+      st.leap, cmd.leap = L.start(spots[to], S.distH(X, spots[to]), get("leapSeconds"), dt)
       return cmd
     end
     -- Nowhere to leap to: off to the spot farthest from them.
