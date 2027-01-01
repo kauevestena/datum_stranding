@@ -15,7 +15,7 @@ The definition is [specs/fixtures/boundary-08.json](fixtures/boundary-08.json). 
 The debrief's last line is the Surveyor's own, and the lore entry says the basement calls it keeping the line. The mission does not reveal:
 - who carried out the order: no soldier, patrol member or name is given;
 - the Surveyor's name, the father, Kauê's part or the morning raid (mission 10);
-- how the creatures set snares ([Q08](open-questions.md)).
+- who sets the snares ([Q51](open-questions.md#decided)).
 
 ## Layout
 

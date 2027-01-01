@@ -49,7 +49,7 @@ The kinds that are built, in missions 2 to 8 (`specs/fixtures/bestiary.json`). W
 
 ### The ant
 
-The fast one. Alone it is weak: a bullet, or two strikes. It comes in packs of two to four that hear the same noise and arrive together. On Hard and Survival it still sets the snares.
+The fast one. Alone it is weak: a bullet, or two strikes. It comes in packs of two to four that hear the same noise and arrive together.
 
 **A pack** (working values, for the first playtests):
 

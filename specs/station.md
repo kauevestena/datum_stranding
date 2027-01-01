@@ -13,7 +13,7 @@ The definition is [specs/fixtures/station-07.json](fixtures/station-07.json). It
 | Why plentiful sunlight drives them off. | The light cages: in full sun the dead tissue blisters in minutes and they claw to the shade; under a sheet they last for days. "The sun does not kill them. It finishes what killed them." |
 
 The truth is pieced together from records, and it never becomes common knowledge. The debrief's last line and the lore entry say that nobody in the basement knows. The mission does not reveal:
-- how the dead rose, or how the creatures set snares ([Q08](open-questions.md));
+- how the dead rose, or who sets the snares ([Q51](open-questions.md#decided));
 - the White Dovers' own lines and earlier attacks on outsiders (mission 8);
 - the Surveyor's name, the father or the morning raid (mission 10).
 
