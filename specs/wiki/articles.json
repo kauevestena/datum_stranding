@@ -354,7 +354,7 @@
       [
         "wings",
         "Crooked wings",
-        "<p>The transformation twisted the wings of insects that once flew. Some still rattle or buzz their crooked wings when attempting to take off. Even the strongest cannot leave the ground or fly over a fence.</p>"
+        "<p>The transformation twisted the wings of insects that once flew. Some still rattle or buzz their crooked wings when attempting to take off. Even the strongest can’t fly over a fence, and the cricket and the mantis, which leap, rise only about 30 centimetres.</p>"
       ],
       [
         "tolerance",
@@ -1116,7 +1116,7 @@
       [
         "leap",
         "The silence before the leap",
-        "<p>Its chirp carries about 40 metres. It stops a moment before the leap, and the silence is the warning. The leap comes down where the Surveyor was, so a step or a dodge to the side avoids it. The cricket then needs a moment to gather itself.</p><p>It cannot leap into light that it could not walk into, so it does not cross into a refuge or over a Carbolife fence.</p>"
+        "<p>Its chirp carries about 40 metres. It stops a moment before the leap, and the silence is the warning. The leap comes down where the Surveyor was, so a step or a dodge to the side avoids it. The cricket then needs a moment to gather itself.</p><p>The leap is long and low, about 30 centimetres off the ground, while the strip on a <a href='carbolife.html'>Carbolife</a> fence runs at hip height. So a cricket can’t get over one. Nor can it leap into light that it could not walk into, so it never enters a refuge.</p>"
       ],
       [
         "where",
@@ -1198,7 +1198,7 @@
             ],
             [
               "Leap",
-              "Up to 8 m"
+              "Up to 8 m long, about 30 cm high"
             ],
             [
               "Best answer",
@@ -1320,7 +1320,7 @@
       [
         "leap",
         "Already somewhere else",
-        "<p>A strike, a shot that comes near it or someone within six metres finds it in the air, on its way to another spot. Then it dances again. No bullet and no blade takes anything from it.</p>"
+        "<p>A strike, a shot that comes near it or someone within six metres finds it in the air, in a long, low leap to another spot. Then it dances again. No bullet and no blade takes anything from it.</p>"
       ],
       [
         "cost",
@@ -1562,7 +1562,7 @@
       [
         "meeting",
         "Meeting it",
-        "<p>It sleeps until the first mark is measured, or until something loud wakes it: a shot anywhere on its ground, or a run beside it. Then it comes down the haul road to where the reading was taken, and walks round the yard for good. Each step is a thud that carries 60&nbsp;m, so it is heard before it is seen.</p><p>Bullets and the facão ring off its shell and tell it where the Surveyor is. It roars at whoever it sees, drops onto all fours and charges. One blow brings the Surveyor down, whatever their health. It is slow to strike, so a dodge in its wind-up escapes it, and it is slower than a run. The way through is to break its line of sight and hide where it does not fit, then measure the marks between its rounds. Sunlight stops it only at the refuge itself.</p>"
+        "<p>It sleeps until the first mark is measured, or until something loud wakes it: a shot anywhere on its ground, or a run beside it. Then it comes down the haul road to where the reading was taken, and walks round the yard for good. Each step is a thud that carries 60&nbsp;m, so it is heard before it is seen.</p><p>Bullets and the facão ring off its shell and tell it where the Surveyor is. It roars at whoever it sees, drops onto all fours and charges. One blow brings the Surveyor down, whatever their health. It is slow to strike, so a dodge in its wind-up escapes it, and it is slower than a run. The way through is to break its line of sight and hide where it does not fit, then measure the marks between its rounds. Sunlight stops it only at the refuge itself, but <a href='carbolife.html'>Carbolife</a> stops it as it stops the smallest of them: not even this one withstands touching it.</p>"
       ],
       [
         "place",
@@ -2638,7 +2638,7 @@
       [
         "protection",
         "Perimeter protection",
-        "<p>Carbolife’s light is weaker than direct sunlight. It keeps all mutant insects at least one metre away from an intact fence instead of lighting a whole refuge. The band must be continuous. Survivors trust an intact perimeter because every mutant is groundbound.</p>"
+        "<p>Carbolife’s light is weaker than direct sunlight. It keeps all mutant insects at least one metre away from an intact fence instead of lighting a whole refuge. The band must be continuous. No mutant withstands touching it, not even the <a href='rhinoceros-bug.html'>Rhinoceros Bug</a>.</p><p>Survivors trust an intact perimeter because every mutant is groundbound. None flies or climbs, and those that leap rise only about 30 centimetres, while the band runs at hip height.</p>"
       ],
       [
         "handling",

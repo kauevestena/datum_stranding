@@ -64,13 +64,30 @@ The player has an uncanny sense for snares: the hunch (*pressentimento* in Portu
 
 A spotted trap can be disarmed by hand or with the pistol. Doing it by hand is silent but slow and leaves the player exposed. The pistol is instant but loud, and it spends a scarce round. All values are kept for the first playtests ([Q09](open-questions.md)), which may tune them.
 
-**Spotting.** When the hunch fires for a trap, that trap is spotted: a faint glint of its line shows at the site for the rest of the attempt, even after the hunch re-arms. An unspotted trap stays invisible and can't be targeted by hand or by pistol. A checkpoint restore reselects traps, so nothing is spotted afterwards. Loading a save restores both the armed and the spotted sets.
+**Spotting.** When the hunch fires for a trap, that trap is spotted: [the snare itself](#how-a-snare-looks) shows at the site for the rest of the attempt, even after the hunch re-arms. An unspotted trap stays invisible and can't be targeted by hand or by pistol. A checkpoint restore reselects traps, so nothing is spotted afterwards. Loading a save restores both the armed and the spotted sets.
 
 **By hand.** Stand within `disarmReachM` of a spotted trap and press the survey action key (E). That is 2.0 m horizontally from its centre, just outside the 1.0 m trigger. Disarming takes `disarmSeconds` (5 s). As with a dwell, the weapon must be stowed and the player must stand still or walk. Damage, running, dodging, drawing a weapon or moving beyond reach interrupts it and clears its progress. Pressing E again cancels it, and pause freezes it. It makes no noise.
 
-**By pistol.** One pistol round that hits a spotted trap disarms it at once, at any distance the pistol reaches. The engine reports the hit, so a miss changes nothing. Every shot, hit or miss, spends its round and makes the 60 m shot noise. A hit that arrives after a checkpoint restore belongs to the old attempt and is ignored. The facão does not disarm traps.
+**By pistol.** One pistol round that hits a spotted trap disarms it at once, at any distance the pistol reaches. The engine reports hits on the living only, so the game follows the line of the shot itself: a round that passes within 0.35 m of the middle of a spotted snare, with nothing solid in between, hits it. A miss changes nothing. Every shot, hit or miss, spends its round and makes the 60 m shot noise. A hit that arrives after a checkpoint restore belongs to the old attempt and is ignored. The facão does not disarm traps.
 
-**Afterwards.** A disarmed trap is spent until the next selection, like a triggered one. The report counts traps triggered, disarmed by hand and disarmed by pistol over the whole mission, including failed attempts.
+**Afterwards.** A disarmed trap is spent until the next selection, like a triggered one, and lies there sprung. The report counts traps triggered, disarmed by hand and disarmed by pistol over the whole mission, including failed attempts.
+
+### How a snare looks
+
+People make the snares by hand, and not all with the same hand ([Q51 and Q53](open-questions.md#decided)). There are four kinds, two made with care and two not, as if different people had set them:
+
+| Kind | Made | What is seen |
+| --- | --- | --- |
+| Wire | With care | A noose of steel wire, evenly twisted, pegged to a straight, peeled stake. A small brass bell hangs from it. |
+| Sapling | With care | A green sapling bent down to the ground by a cord and held under a notched peg, its noose laid in a ring of leaves. |
+| Cloth | Crudely | Strips of old cloth knotted into a rope, tied to a crooked branch stuck in the ground, with two tin cans on it. |
+| Scrap | Crudely | Two rusted rake heads facing each other on a broken plank, bound with electrical cable, under a few torn branches. |
+
+- **Not a clue.** No kind stands for a people. None bears a sign or a word, and nothing else in the game is made like one of them.
+- **Where.** A site has the same kind every time: the kinds follow the order of `layout.trapSites`, so each has two of a mission's eight sites, and neighbours in the list differ.
+- **When.** Nothing is drawn until the snare is spotted, or has caught the Surveyor. Once it has gone off or been disarmed it lies there sprung, until the traps are selected again.
+- **The same numbers.** The kinds differ in looks only: reach, damage, hold, noise and time to disarm are one snare's.
+- **In the grey.** A line of each catches the light, so that it can be found at 5 m in fog.
 
 ## Acceptance
 

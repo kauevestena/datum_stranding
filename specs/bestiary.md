@@ -6,7 +6,8 @@ Every number is the owner's for the first playtests, or a working value where it
 
 ## What holds for all
 
-- **They stay on the ground.** None flies, and none crosses an intact Carbolife fence or enters a refuge. A leap ([the cricket](#the-cricket)) never lands on ground brighter than its kind endures, so it does not cross them either.
+- **They stay on the ground.** None flies, and none crosses an intact Carbolife fence or enters a refuge. A leap ([the cricket](#the-cricket)'s, [the mantis](#the-mantis)'s) is long and low: about 30 cm off the ground at its highest, a third of the height of a fence's strip, so it goes over no fence. Nor does it land on ground brighter than its kind endures.
+- **None withstands touching Carbolife**, whatever its size: the [Rhinoceros Bug](#the-rhinoceros-bug) no more than the others ([Q52](open-questions.md#decided)).
 - **They are dead insects**, twisted by the Waking ([creatures](world-and-story.md#creatures)). Why one kind behaves as it does may be guessed at, never explained.
 - **Fighting stays a choice.** Every mission can be finished without a kill or a shot, on every level.
 - **They are our own.** The owner's reference for how many monsters and bullets a fight has is *The Last of Us Part I*. It is a reference for that balance only: no creature, look, sound, name or infection of it is used ([originality](world-and-story.md#creatures)). There is no fungus and there are no spores.
@@ -99,7 +100,7 @@ It guards the hives of the [far orchard](orchard.md). It stings once, very hard,
 
 ### The cricket
 
-Rare. It chirps, heard from about 40 m, and the chirp stops a moment before it leaps. The leap covers up to 8 m and comes down where the Surveyor was: a step or a dodge aside avoids it, and it needs a moment to gather itself for the next. One strike or one bullet ends it, on every level.
+Rare. It chirps, heard from about 40 m, and the chirp stops a moment before it leaps. The leap covers up to 8 m, about 30 cm off the ground, and comes down where the Surveyor was: a step or a dodge aside avoids it, and it needs a moment to gather itself for the next. One strike or one bullet ends it, on every level.
 
 - **On its round** it walks and chirps, once every 1.5 s or so.
 - **When it sees the Surveyor** it does not run. It turns to them, falls silent and gathers itself, 0.8 s on Medium. Then it leaps to where they stand at that moment, in the air for 0.7 s whatever the distance.
@@ -126,7 +127,7 @@ Working values, for the first playtests, the same on every level, Easy included:
 
 - **A patch of its own**, 20 to 40 m across, beside the way and never on it. It has eight spots there, each at least 10 m from a mark, a clue, a bag and the refuge, and at least 6 m from the straight way between two marks and from the paths. It dances only on those.
 - **It shows itself** when the Surveyor comes within 50 m, and comes nearer from spot to spot at 2.5 m/s, stopping on each to sway. It comes as near as 9 m and dances there, always facing them. Whoever walks on loses it: it does not leave its patch.
-- **It is already elsewhere.** Someone within 6 m of it, a shot that comes near it or a strike finds it leaping to another spot, 0.6 s in the air, and dancing again. No bullet and no blade takes anything from it, and there is no blood.
+- **It is already elsewhere.** Someone within 6 m of it, a shot that comes near it or a strike finds it leaping to another spot, 0.6 s in the air and as low as the cricket, and dancing again. No bullet and no blade takes anything from it, and there is no blood.
 - **The shots are the cost.** Each is as loud as any other, and what hunts comes to it.
 - **It is heard** as it dances: one foreleg whetted on the other, dry and unhurried, from about 20 m.
 
@@ -151,6 +152,7 @@ Working values, the same on every level, Easy included:
 A legend, until it is not. About 3.6 m tall, one and a half times the cockroach. People say that only fire or grenades ever stopped one, and the Surveyor never has either.
 
 - **The legend** is told over several missions: in the basement's journal, by an outsider, and by what it leaves behind, a gouged tree, a crushed cart, a trail as wide as a road.
+- **Carbolife** stops it as it stops the smallest. Nothing that a surveyor carries harms it, but it does not withstand touching an intact strip, and keeps its metre from a fence.
 - **[The side mission](#the-side-mission)** is the only place where it is met.
 - **Meeting it.** Bullets and strikes do nothing but tell it where the Surveyor is. The Surveyor runs, breaks its sight and hides where it does not fit, and measures the marks between its rounds.
 
@@ -303,7 +305,7 @@ The lines of the legend and of the side mission are [the open job's](sawmill.md#
 | --- | --- |
 | BE01 | Each mission has the kinds and the numbers of the table on Medium, and its bullets in the pack and in the places to find; none that hunts on Easy, except in mission 9 and the side mission. |
 | BE02 | Each kind falls to its number of bullets and strikes, and none is faster than the Surveyor's run. |
-| BE03 | No kind enters a refuge or comes within a metre of an intact Carbolife fence, the cricket's leap and the fly's smell included. |
+| BE03 | No kind enters a refuge or comes within a metre of an intact Carbolife fence, the cricket's leap and the fly's smell included. No leap lifts a creature's feet more than 30 cm off the ground. |
 | BE04 | The termite passes a Surveyor who stands still, and comes for one who runs. |
 | BE05 | The bee stings once and dies. |
 | BE06 | The cricket is heard before it is met, falls silent before it leaps, and misses a Surveyor who dodges. |

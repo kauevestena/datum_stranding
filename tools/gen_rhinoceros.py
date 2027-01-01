@@ -263,8 +263,8 @@ def reach(t):
 def poses(fx):
     """[(group, seconds, pose of t)], each pose standing on the ground."""
     walk_mps, run_mps = G.gait_speeds(fx, KIND)
-    def stand(f, lift_only=False):
-        return lambda t: G.grounded(BODY, RIG, f(t), "Pelvis", lift_only)
+    def stand(f):
+        return lambda t: G.grounded(BODY, RIG, f(t), "Pelvis")
     return [("idle", 2.4, stand(idle)),
             ("walkforward", 1.5, stand(lambda t: walk(t, walk_mps))),
             ("walkback", 1.5, stand(G.backwards(walk, 1.5).pose)),
