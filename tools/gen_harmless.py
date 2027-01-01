@@ -170,22 +170,20 @@ def mantis_gait(t, period, mps, k):
 
 
 def mantis_leap(t):
-    """Up from both feet with its cases thrown open, and down again as if
-    nothing had been there. The root stays."""
+    """Off both feet with its cases thrown open, low over the ground (G.leap_height)
+    with its legs drawn up behind it, and down again as if nothing had been
+    there. The root stays."""
     f = t / LEAP_S
-    up = track(f, [(0, 0), (0.14, 1), (0.66, 1), (0.94, 0)])
     tuck = track(f, [(0.10, 0), (0.40, 1), (0.60, 1), (0.88, 0)])
     pose = {}
-    _set(pose, HIPS, dz=1.05 * 4.0 * f * (1.0 - f) - 0.10 * pulse(f, 0.0, 0.16) - 0.10 * pulse(f, 1.0, 0.16), pitch=track(f, [(0, -14), (0.2, -26), (0.7, 6), (1.0, -8)]))
+    _set(pose, HIPS, dz=0.40 * G.leap_height(f) - 0.10 * pulse(f, 0.0, 0.20) - 0.10 * pulse(f, 1.0, 0.20), pitch=track(f, [(0, -14), (0.2, -26), (0.7, 6), (1.0, -8)]))
     _set(pose, ABDOMEN, pitch=track(f, [(0, 0), (0.4, 22), (0.85, -10), (1.0, 0)]))
     _set(pose, CHEST, pitch=track(f, [(0, -10), (0.35, -20), (0.8, 6), (1.0, -4)]))
     _set(pose, HEAD, pitch=track(f, [(0, 10), (0.35, 30), (1.0, 6)]))
-    for s, x in _sides():
-        late = 0.0 if s == "L" else 14.0
-        _set(pose, bone(s, "upperarm"), pitch=-30.0 * up + (62.0 - late) * tuck, roll=-x * 6.0 * tuck)
-        _set(pose, bone(s, "forearm"), pitch=-8.0 * up - (78.0 - late) * tuck)
-        _set(pose, bone(s, "hand"), pitch=-34.0 * up + 10.0 * tuck)
-    return about(folded(pose, f, 0.7 * tuck, 0.7 * tuck), f, 1.0, tuck)
+    about(folded(pose, f, 0.7 * tuck, 0.7 * tuck), f, 1.0, tuck)
+    for (s, x), back in zip(_sides(), (0.62, 0.95)):
+        U.planted(_rig("mantis"), pose, LEG[s], -0.05 - back * tuck, SOLE + G.leap_height(f) + 0.16 * tuck, flat=1.0 - 0.7 * tuck, roll=-x * 5.0 * tuck)
+    return pose
 
 
 def mantis_hit(t):
@@ -347,21 +345,20 @@ LIGHT = {"mantis": ("pinky", "ring", "middle", "pointer"), "butterfly": ("Antenn
 
 
 def poses(kind):
-    """[(group, seconds, pose of t)]: on the ground, but for the leap, which only
-    never goes under it."""
+    """[(group, seconds, pose of t)]: on the ground, but for the leap."""
     sk, light = _rig(kind), LIGHT[kind]
     root = HIPS if kind == "mantis" else "Pelvis"
     walk_mps, run_mps = speeds(kind)
 
-    def stand(f, lift_only=False):
-        return lambda t: G.grounded(kind, sk, f(t), root, lift_only, light)
+    def stand(f):
+        return lambda t: G.grounded(kind, sk, f(t), root, light)
     if kind == "mantis":
         return [("idle", IDLE_S, stand(mantis_idle)),
                 ("walkforward", 0.66, stand(lambda t: mantis_gait(t, 0.66, walk_mps, 0.0))),
                 ("runforward", 0.40, stand(lambda t: mantis_gait(t, 0.40, run_mps, 1.0))),
                 ("attack1", 1.1, stand(mantis_idle)),
                 ("dance", DANCE_S, stand(mantis_dance)),
-                ("leap", LEAP_S, stand(mantis_leap, True)),
+                ("leap", LEAP_S, mantis_leap),
                 ("hit1", 0.6, stand(mantis_hit)),
                 ("death1", 1.8, stand(mantis_death))]
     return [("idle", REST_S, stand(butterfly_idle)),
@@ -407,5 +404,7 @@ def verify():
                 c = next((c for c in cs if c.name == name), None)
                 if not c or any("Bip01" in c.pose(c.duration * k / 10) for k in range(11)):
                     bad.append(f"{name} is missing or moves the root")
+                elif name == "leap":
+                    bad += G.leap_problems(kind, sk, c, HIPS, LIGHT[kind])
         problems += [f"{kind}: {p}" for p in bad]
     return problems

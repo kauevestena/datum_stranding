@@ -19,6 +19,7 @@ rises while the box stays on the ground.
 """
 import rigkit
 import gen_creature as G
+import gen_upright as U
 
 MODEL_ID = "ds_cricket"
 KIND = "cricket"
@@ -126,26 +127,34 @@ def gather(t):
 
 
 LEAP_SECONDS = 0.7
-LEAP_RISE_M = 1.5
+_RIG = skeleton()
+KNEE = -1             # the way the leaping leg bends: its knee behind and above
+
+
+# The leaping leg's three bones, and where its ankle is, standing: y, z.
+LEAPING = {s: [bone(s, part) for part in ("upperarm", "forearm", "hand")] for s in "LR"}
+ANKLE = (-0.30, 0.18)
+TRAILS_M = 1.55       # how far behind that it is in the air
+TOE_M = 0.24          # how far its toes hang below it there
 
 
 def leap(t):
-    """Off its hind legs, over, and down on all six. The root stays: the
-    creature's own walk carries it across the ground."""
+    """Off its hind legs, long and low over the ground with its legs laid
+    along it, and down on all six: the feet as high as G.leap_height says. The
+    root stays: the creature's own walk carries it across the ground."""
     f = t / LEAP_SECONDS
-    push = track(f, [(0, 0), (0.12, 1), (0.62, 1), (0.92, 0)])          # the leaping legs thrown straight
-    trail = track(f, [(0.10, 0), (0.34, 1), (0.62, 1), (0.88, 0)])      # and left behind it
-    down = track(f, [(0, 1), (0.12, 0), (0.72, 0), (0.94, 1), (1.0, 0.7)])
+    push = track(f, [(0, 0), (0.14, 1), (0.66, 1), (0.94, 0)])          # the leaping legs thrown out behind it
+    down = track(f, [(0, 1), (0.14, 0), (0.72, 0), (0.95, 1), (1.0, 0.7)])
+    tuck = track(f, [(0, 0), (0.16, 1), (0.62, 1), (0.90, 0)])          # the middle legs drawn up under it
+    fold = track(f, [(0, 0), (0.05, 1), (0.12, 1), (0.22, 0), (0.60, 0), (0.74, 1), (0.84, 1), (0.97, 0)])
     pose = crouch({}, down)
-    _set(pose, BODY, dz=LEAP_RISE_M * 4.0 * f * (1.0 - f), dy=-0.06 * down, pitch=track(f, [(0, -5), (0.12, 24), (0.35, 12), (0.75, -16), (1.0, -4)]))
+    _set(pose, BODY, dz=track(f, [(0, -0.05), (0.06, 0.02), (0.5, 0.20), (0.94, 0.02), (1.0, -0.03)]), dy=-0.06 * down, pitch=track(f, [(0, -5), (0.14, -14), (0.45, -12), (0.78, -10), (1.0, -4)]))
     _set(pose, ABDOMEN, pitch=track(f, [(0, -10), (0.5, 6), (1.0, -8)]))
     _set(pose, HEAD, pitch=track(f, [(0, -14), (0.6, 10), (1.0, 4)]))
     for s, x in G._sides():
-        _set(pose, bone(s, "upperarm"), pitch=78.0 * push - 13.0 * down, roll=x * 6.0 * push)
-        _set(pose, bone(s, "forearm"), pitch=-104.0 * push - 44.0 * trail + 22.0 * down)
-        _set(pose, bone(s, "hand"), pitch=-46.0 * push - 9.0 * down)
-        _set(pose, bone(s, "middle1"), pitch=-34.0 * push + 10.0 * down, roll=x * (14.0 * push - 26.0 * down))
-        _set(pose, bone(s, "middle2"), pitch=-30.0 * push - 8.0 * down, roll=x * 24.0 * down)
+        U.planted(_RIG, pose, LEAPING[s], ANKLE[0] - TRAILS_M * push, ANKLE[1] + G.leap_height(f) + TOE_M * push, flat=1.0 - push, knee=KNEE, roll=x * 6.0 * push)
+        _set(pose, bone(s, "middle1"), pitch=-62.0 * tuck + 10.0 * down, roll=x * (14.0 * tuck - 26.0 * down))
+        _set(pose, bone(s, "middle2"), pitch=-34.0 * tuck - 8.0 * down - 40.0 * fold, roll=x * 24.0 * down)
         _set(pose, bone(s, "pointer1"), pitch=track(f, [(0, 10), (0.4, 54), (0.85, 40), (1.0, 14)]))
         _set(pose, bone(s, "pointer2"), pitch=track(f, [(0, 0), (0.4, 26), (1.0, 0)]))
     return feelers(pose, t, 0.2, -36.0 * push)
@@ -183,18 +192,17 @@ def death(t):
 
 
 def poses(fx):
-    """[(group, seconds, pose of t)]: on the ground, but for the leap, which only
-    never goes under it."""
+    """[(group, seconds, pose of t)]: on the ground, but for the leap."""
     sk = skeleton()
     walk_mps, run_mps = G.gait_speeds(fx, KIND)
-    def stand(f, lift_only=False):
-        return lambda t: G.grounded(KIND, sk, f(t), BODY, lift_only)
+    def stand(f):
+        return lambda t: G.grounded(KIND, sk, f(t), BODY)
     return [("idle", 2.4, stand(idle)),
             ("walkforward", 0.8, stand(lambda t: walk(t, walk_mps))),
             ("walkback", 0.8, stand(G.backwards(walk, 0.8).pose)),
             ("runforward", 0.5, stand(lambda t: run(t, run_mps))),
             ("attack1", 1.1, stand(gather)),
-            ("leap", LEAP_SECONDS, stand(leap, True)),
+            ("leap", LEAP_SECONDS, leap),
             ("hit1", 0.6, stand(hit)),
             ("death1", 1.8, stand(death))]
 
@@ -224,4 +232,6 @@ def verify(fx):
         problems.append("missing group leap")
     elif any("Bip01" in next(c for c in cs if c.name == "leap").pose(LEAP_SECONDS * k / 10) for k in range(11)):
         problems.append("the leap moves the root")
+    else:
+        problems += G.leap_problems(KIND, sk, next(c for c in cs if c.name == "leap"), BODY)
     return ["cricket: " + p for p in problems]

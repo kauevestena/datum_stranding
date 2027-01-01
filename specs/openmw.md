@@ -1968,6 +1968,23 @@ The cricket's and the mantis's leaps are made as the dodge was before C7.9: a sp
 
 The first runs had the mantis stop 2 to 7 m short every time: its lane in the clearing ran into something solid. On free ground it came down in its place.
 
+## C7.12 Low leaps (1 January 2027)
+
+The owner saw a hole in the plot: a cricket that jumps high could get over a Carbolife fence ([Q52](open-questions.md#decided)). To the engine no creature ever left the ground, so none could cross one. But the leap looked as if it could.
+
+| | Feet over the ground, at most | Body above where it stands |
+| --- | --- | --- |
+| Cricket, before | 1.31 m | 1.50 m |
+| Cricket, now | 0.30 m | 0.20 m |
+| Mantis, before | 1.32 m | 1.05 m |
+| Mantis, now | 0.29 m | 0.12 m |
+| The strip on the fence of mission 9 | 0.86 to 0.98 m | |
+
+- **The cricket** goes off its hind legs with its body level, its leaping legs half straight behind it and the middle ones drawn up, and lands on all six.
+- **The mantis** skims: its legs are drawn up behind it, its cases thrown open.
+- **What stays.** Length, time in the air, blow and the sounds are as they were, so nothing in the fights changes.
+- **What keeps it so.** `G.leap_problems` (`tools/gen_creature.py`) measures both leaps whenever the models are made or checked, and fails if the feet rise above 0.31 m or the body rises more than that.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

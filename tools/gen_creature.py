@@ -448,14 +448,41 @@ def reach(kind, light=LIGHT):
     return _REACH[(kind, light)]
 
 
-def grounded(kind, sk, pose, root, lift_only=False, light=LIGHT):
-    """The pose with `root` raised or lowered until its lowest point stands on
-    the ground. lift_only: only if it would be under it."""
+# A leap is long and low (specs/bestiary.md, Q52): the feet rise no higher than
+# this, about a third of the height of a Carbolife fence's strip.
+LEAP_RISE_M = 0.3
+
+
+def leap_height(f):
+    """How high over the ground the feet are, a share f of the way through a leap."""
+    return LEAP_RISE_M * 4.0 * f * (1.0 - f)
+
+
+def lowest(kind, sk, pose, light=LIGHT):
+    """How high over the ground the pose's lowest point is."""
     skin = sk.skin_matrices(pose)
-    low = min(rigkit.apply(skin[b], p)[2] for b, pts in reach(kind, light).items() for p in pts)
-    if low < 0.0 or not lift_only:
-        dx, dy, dz, pitch, roll, yaw = pose.get(root, (0.0,) * 6)
-        pose[root] = (dx, dy, dz - low, pitch, roll, yaw)
+    return min(rigkit.apply(skin[b], p)[2] for b, pts in reach(kind, light).items() for p in pts)
+
+
+def leap_problems(kind, sk, clip, root, light=LIGHT):
+    """A leap's feet leave the ground and rise no higher than LEAP_RISE_M, nor
+    does the body rise more than that over where it stands."""
+    poses = [clip.pose(clip.duration * k / 40) for k in range(41)]
+    feet, body = [lowest(kind, sk, p, light) for p in poses], max(p.get(root, (0.0,) * 6)[2] for p in poses)
+    out = []
+    if not (-0.06 < min(feet) and 0.8 * LEAP_RISE_M < max(feet) < LEAP_RISE_M + 0.01):
+        out.append(f"the leap's feet go from {min(feet):.2f} to {max(feet):.2f} m over the ground")
+    if body > LEAP_RISE_M + 0.01:
+        out.append(f"the leap lifts the body {body:.2f} m")
+    return out
+
+
+def grounded(kind, sk, pose, root, light=LIGHT):
+    """The pose with `root` raised or lowered until its lowest point stands on
+    the ground."""
+    low = lowest(kind, sk, pose, light)
+    dx, dy, dz, pitch, roll, yaw = pose.get(root, (0.0,) * 6)
+    pose[root] = (dx, dy, dz - low, pitch, roll, yaw)
     return pose
 
 
