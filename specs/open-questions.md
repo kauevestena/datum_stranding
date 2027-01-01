@@ -58,5 +58,6 @@ None at the moment (26 December 2026). A new question goes here as a table row, 
 | Q46 | What is the Rhinoceros Bug's side mission worth? | [A keepsake and a small edge](bestiary.md#the-side-mission) (decided 31 December 2026): the uncle's tripod and hat, found on the one mark he measured, stand in the basement from then on, and his pouch gives the pack 2 more bullets at the start of every later mission. |
 | Q47 | What is the Rhinoceros Bug's side mission called? | [“The open job” / “O serviço em aberto”](bestiary.md#the-side-mission) (decided 31 December 2026), as its line stands on the register. It is about the uncle, and gives nothing away of what waits there. |
 | Q48 | Is the Surveyor's uncle still alive? | No: he has been dead for some years (decided 31 December 2026). The Surveyor closes [his last job](bestiary.md#the-side-mission) in his memory. |
+| Q49 | Do the insects' and the people's heads move on their own? | Yes, [everyone's](bestiary.md#how-they-look) (decided 1 January 2027, on a film of both ways): until then the engine held each head fixed to its chest. Only the looks change: no speed, damage or sense does. The Surveyor stays as they are. |
 
 Relay Valley has mutant ants only. The other kinds come in later missions ([the bestiary](bestiary.md)).

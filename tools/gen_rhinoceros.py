@@ -293,7 +293,7 @@ def clips(fx):
 
 
 def meshes(units_per_metre, fx):
-    return G.dressed(BODY, 0, RIG, clips(fx), units_per_metre, MODEL_ID, "tools/gen_rhinoceros.py", BOX, own_head=True)
+    return G.dressed(BODY, 0, RIG, clips(fx), units_per_metre, MODEL_ID, "tools/gen_rhinoceros.py", BOX)
 
 
 def records(fx, units_per_metre, esm3):
