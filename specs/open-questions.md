@@ -59,6 +59,6 @@ None at the moment (26 December 2026). A new question goes here as a table row, 
 | Q47 | What is the Rhinoceros Bug's side mission called? | [“The open job” / “O serviço em aberto”](bestiary.md#the-side-mission) (decided 31 December 2026), as its line stands on the register. It is about the uncle, and gives nothing away of what waits there. |
 | Q48 | Is the Surveyor's uncle still alive? | No: he has been dead for some years (decided 31 December 2026). The Surveyor closes [his last job](bestiary.md#the-side-mission) in his memory. |
 | Q49 | Do the insects' and the people's heads move on their own? | Yes, [everyone's](bestiary.md#how-they-look) (decided 1 January 2027, on a film of both ways): until then the engine held each head fixed to its chest. Only the looks change: no speed, damage or sense does. The Surveyor stays as they are. |
-| Q50 | How far does a dodge go when the game runs slowly? | [As far as ever: 2.5 m](encounter-tuning.md) (decided 1 January 2027), measured at 20, 30 and 60 frames a second. A slow moment in a large fight changes nothing about it. |
+| Q50 | How far does a dodge go when the game runs slowly? | [As far as ever: 2.5 m](encounter-tuning.md) (decided 1 January 2027), measured at 20, 30 and 60 frames a second. A slow moment in a large fight changes nothing about it. The cricket's and the mantis's leaps were then measured the same way and [needed no change](openmw.md#c710-the-leaps-at-any-frame-rate-1-january-2027). |
 
 Relay Valley has mutant ants only. The other kinds come in later missions ([the bestiary](bestiary.md)).

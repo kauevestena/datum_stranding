@@ -46,6 +46,11 @@
 #                     a crouched walk and through a stutter, with the engine
 #                     held to FPS frames a second; fails unless each covers
 #                     the dodge's distance
+#   --leap FPS        run the leap probe instead (C7.10, Q50): a cricket and a
+#                     mantis leap 38 times between them, near and far, turned
+#                     away and through a stutter, with the engine held to FPS
+#                     frames a second; fails unless each comes down where it
+#                     meant to
 #   --mission1        run the mission 1 probe instead (C1.3b): a new game,
 #                     then mission 1 started and run on Easy from its spawn
 #                     to its report, and saved; with --load SAVE, that save
@@ -183,7 +188,7 @@ else
   engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd)
 fi
 shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; kaue=""; studio=""; mission1=0; m1level=""; campaign=0; cend=0; quarry=""; qmission=quarry-03; watchpost=0; breach=0; divide=0; sawmill=0; sound=0; dodge=""
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; kaue=""; studio=""; mission1=0; m1level=""; campaign=0; cend=0; quarry=""; qmission=quarry-03; watchpost=0; breach=0; divide=0; sawmill=0; sound=0; dodge=""; leap=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -198,6 +203,7 @@ while [ $# -gt 0 ]; do
     --bump-save-version) bump=1; shift ;;
     --perf) perf=1; shift ;;
     --dodge) dodge=$2; shift 2 ;;
+    --leap) leap=$2; shift 2 ;;
     --mission1) mission1=1; shift ;;
     --level) m1level=$2; shift 2 ;;
     --surveyor) surveyor=$2; shift 2 ;;
@@ -327,15 +333,16 @@ fi
 if [ "$perf" = 1 ]; then
   sed -i 's/^content=probe.omwscripts$/content=perf.omwscripts/' "$out/config/openmw/openmw.cfg"
 fi
-if [ -n "$dodge" ]; then
+if [ -n "$dodge$leap" ]; then
   # The frame rate is the engine's own limit; a small, near picture lets
   # software rendering reach it.
-  case "$dodge" in ''|*[!0-9]*) usage ;; esac
-  sed -i 's/^content=probe.omwscripts$/content=dodge.omwscripts/' "$out/config/openmw/openmw.cfg"
+  fps=$dodge$leap
+  case "$fps" in *[!0-9]*) usage ;; esac
+  sed -i "s/^content=probe.omwscripts$/content=$([ -n "$dodge" ] && echo dodge || echo leap).omwscripts/" "$out/config/openmw/openmw.cfg"
   sed -i 's/^resolution x = .*/resolution x = 320/; s/^resolution y = .*/resolution y = 180/' "$out/config/openmw/settings.cfg"
   sed -i '/^framerate limit = /d; /^viewing distance = /d' "$out/config/openmw/settings.cfg"
-  printf 'framerate limit = %s\n\n[Camera]\nviewing distance = 2048\n' "$dodge" >> "$out/config/openmw/settings.cfg"
-  mkdir -p "$out/stage/scripts" && echo "return $dodge" > "$out/stage/scripts/dodge_fps.lua"
+  printf 'framerate limit = %s\n\n[Camera]\nviewing distance = 2048\n' "$fps" >> "$out/config/openmw/settings.cfg"
+  mkdir -p "$out/stage/scripts" && echo "return $fps" > "$out/stage/scripts/dodge_fps.lua"
 fi
 # C3.4b: the watchpost on Medium is the quarry probe's, for mission 5.
 if [ "$watchpost" = 1 ] && [ "${m1level:-easy}" != easy ]; then quarry=$wbase; qmission=watchpost-05; watchpost=0; fi
@@ -550,6 +557,7 @@ if [ -n "$package" ]; then
   [ "$bump" = 1 ] && probe_scripts="content.omwscripts route.omwscripts"
   [ "$perf" = 1 ] && probe_scripts=perf.omwscripts
   [ -n "$dodge" ] && probe_scripts=dodge.omwscripts
+  [ -n "$leap" ] && probe_scripts=leap.omwscripts
   [ "$mission1" = 1 ] && probe_scripts=mission1.omwscripts
   [ "$campaign" = 1 ] && probe_scripts=campaign.omwscripts
   [ "$cend" = 1 ] && probe_scripts="campaign.omwscripts campaign_end.omwscripts"
@@ -615,6 +623,13 @@ if [ -n "$dodge" ]; then
   status=0
   sed -n 's/.*DATUM_DODGERATE \(.*\)$/\1/p' "$log"
   grep -q 'DATUM_DODGERATE done ok=true .*dodges=36 ' "$log" || { echo "DODGE RATE CHECK FAILED at $dodge: $(grep -o 'DATUM_DODGERATE done.*' "$log" || echo 'not done')"; status=1; }
+  exit $status
+fi
+
+if [ -n "$leap" ]; then
+  status=0
+  sed -n 's/.*DATUM_LEAPRATE \(.*\)$/\1/p' "$log"
+  grep -q 'DATUM_LEAPRATE done ok=true .*leaps=38 ' "$log" || { echo "LEAP RATE CHECK FAILED at $leap: $(grep -o 'DATUM_LEAPRATE done.*' "$log" || echo 'not done')"; status=1; }
   exit $status
 fi
 

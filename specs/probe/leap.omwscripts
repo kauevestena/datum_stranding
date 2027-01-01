@@ -1,0 +1,3 @@
+PLAYER: scripts/leap.lua
+GLOBAL: scripts/leap_global.lua
+CUSTOM: scripts/leap_one.lua
