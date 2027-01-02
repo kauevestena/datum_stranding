@@ -19,7 +19,7 @@ domain/                 pure rules, no openmw.* requires
   leap.lua              a leap's pace frame by frame, the cricket's and the mantis's (C7.10)
   field.lua             field tools and the dodge: facão reach, noises heard, dodge direction, speed and window
   hud.lua               what the HUD shows: message keys and arguments for reasons and events, progress bars, the RTK panel, pending IDs, the weapon line, the hunch's arc, chevrons, layout and hiss
-  journal.lua           the pack journal's entries: the mission's briefing, the field note, in the basement the next commission and the lore revealed, the sample reports and the theory panels shown, then the found clues in fixture order
+  journal.lua           the pack journal's entries: the mission's briefing, the field note, in the basement the next commission and the lore revealed, the sample reports and the theory panels shown, then the found clues in fixture order; and its list: which group is open, the rows in view and how they scroll
   teaching.lua          mission 1's theory panels: which are due at each trigger, each shown once, in definition order
   basechoice.lua        the choice of base mark from mission 3: the candidates, what each gives, the definition run from the chosen one
   campaign.lua          the campaign: built missions in order with their briefing and debrief texts, the basement between them, its lore, the handover and the campaign record
@@ -91,7 +91,7 @@ content/                OpenMW data directory for the game (domain/ is staged in
     menu.lua            writes the checkpoint autosaves (menu)
     player.lua          jump rule, the worn rover pack, E as the survey action, footstep and tool noises, the dodge, the damage decision for creature hits and snares, which trap sites are in view, and no rest (player)
     hud.lua             the slice's HUD on its own layer: protection, health, message line, progress bar, pending IDs, RTK panel, weapon line, the hunch arc and its hiss, F11 (player)
-    journal.lua         the pack journal in place of the engine's window, the briefing at the spawn, each theory panel as it falls due, and the station's records put together (player)
+    journal.lua         the pack journal in place of the engine's window, the briefing at the spawn, each theory panel as it falls due, and the station's records put together; the list's clicks and its wheel (player)
     weapons.lua         1 and 2 draw the facão and the pistol, X stows (player)
     plan.lua            the pack status (Tab) and the map (M) in place of the engine's Stats and Map windows; the debrief, and word to the campaign once it is closed (player)
     basechoice.lua      the register's window: the commissions when there are two, the next one's base marks, the flash drive (player)

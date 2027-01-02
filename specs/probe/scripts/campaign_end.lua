@@ -22,6 +22,7 @@ local util = require('openmw.util')
 local interfaces = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local V = require('scripts.datum.valley')
+local Records = require('scripts.records')
 
 local L = core.l10n('DS')
 local dv = require('domain.fixtures.divide_10')
@@ -127,6 +128,13 @@ local function divideSteps()
     tostring(camp().visits), tostring(camp().next)))
   -- OJ09: what the open job left is in the basement still, two visits later
   -- and after a load; nothing for who left the job aside.
+  -- C7.14: the longest list of the campaign, folded and scrolled.
+  local latest
+  for _, id in ipairs(interfaces.DatumJournal.view().entries) do latest = latest or id:match('^lore%..*') end
+  add(1.0, nil, function() Records.folds(latest, 'theory.CANOPY', 'ce-journal') end)
+  add(90.0, nil, function()
+    check('journal-folds', Records.done and #Records.fails == 0, table.concat(Records.fails, ' '))
+  end, function() return Records.done end)
   local kept = report.lastjob and report.lastjob.kept
   check('keepsake', (kept ~= nil) == (camp().extraRounds > 0) and (not kept or kept.name == L('basement.keepsake')
     and tostring(kept.cellId):lower() == 'ds_basement'), ('name=%s extra=%s'):format(tostring(kept and kept.name), tostring(camp().extraRounds)))
@@ -274,7 +282,7 @@ local function playCheck()
 end
 
 local function onFrame()
-  if playCheck() then return end
+  if playCheck() or Records.frame() then return end
   local P = interfaces.DatumProtagonist
   local v = P and P.view()
   if v and v.open then P.choose('masc') end

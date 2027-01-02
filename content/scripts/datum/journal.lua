@@ -18,6 +18,11 @@
 -- are offered under each of them, and afterwards under their lore entry:
 -- Space opens them as three cards over three questions, in this window. The
 -- right order is told to the mission and the campaign (DatumPuzzleSolved).
+--
+-- C7.14: the list folds (Q54, specs/controls-and-hud.md#the-journals-list).
+-- Its groups' headings open and fold on a click, one open at a time; a group
+-- too long for the window scrolls with the wheel, or by clicks on its bar.
+-- Which rows show is the domain's (J.rows); the letters keep their size.
 local async = require('openmw.async')
 local core = require('openmw.core')
 local input = require('openmw.input')
@@ -34,6 +39,12 @@ local L = core.l10n('DS')
 local W, H = 900, 580
 local LIST_W = 250
 local PAD = 20
+-- The list's rows (C7.14): their height, and how many the window holds.
+local LIST_Y = PAD + 50
+local ROW_H = 30
+local ROWS = math.floor((H - 120) / ROW_H)
+local INDENT = 20
+local WHEEL_ROWS = 2
 local WHITE = util.color.rgb(1, 1, 1)
 local MUTED = util.color.rgb(0.78, 0.80, 0.76)
 local PAPER = util.color.rgb(0.08, 0.09, 0.08)
@@ -60,6 +71,8 @@ local puzzle = nil    -- the records being put together: { def, try = Pz.start(d
 local KEYS = { { input.KEY._1, input.KEY.NP_1 }, { input.KEY._2, input.KEY.NP_2 }, { input.KEY._3, input.KEY.NP_3 } }
 local held = {}
 local selected = J.BRIEFING
+local group = nil     -- the list's group asked for, false once folded (J.openGroup)
+local first = 1       -- its first entry in view
 local element = nil
 local briefingShown = false
 local white = ui.texture { path = 'textures/datum/hud_white.png' }
@@ -196,44 +209,75 @@ local function panelLayout()
   }
 end
 
+-- A filled box of the list: a sign's stroke, the bar and its grip.
+local function box(x, y, w, h, color, alpha, click)
+  return { type = ui.TYPE.Image, props = { resource = white, position = util.vector2(x, y), size = util.vector2(w, h),
+    color = color, alpha = alpha or 1 }, events = click and { mouseClick = async:callback(click) } or nil }
+end
+
+-- Scrolls the open group by `by` entries; J.rows holds it to its ends.
+local function scroll(by)
+  local _, view = J.rows(entries(), ROWS, selected, group, first)
+  if not view then return end
+  local was = view.first
+  first = was + by
+  _, view = J.rows(entries(), ROWS, selected, group, first)
+  first = view.first
+  if first ~= was then redraw() end
+end
+
+-- The list's rows, each a strip that takes the click, and the open group's
+-- bar where it has more entries than it can show.
+local function listContent(all, entry)
+  local out = {}
+  local rows, view = J.rows(all, ROWS, entry.id, group, first)
+  for i, r in ipairs(rows) do
+    local parts, click
+    if r.group then
+      local color = r.holds and SELECTED or WHITE
+      -- The sign: a stroke, crossed while the group is folded.
+      parts = { box(0, 9, 11, 2, color) }
+      if not r.open then parts[2] = box(4.5, 4.5, 2, 11, color) end
+      parts[#parts + 1] = text { text = L(GROUP_HEADING[r.group]), textColor = color, position = util.vector2(INDENT, 0) }
+      parts[#parts + 1] = text { text = tostring(r.n), textColor = MUTED, position = util.vector2(LIST_W - 12, 0),
+        anchor = util.vector2(1, 0) }
+      click = function()
+        group, first = J.toggle(entries(), group, r.group), 1
+        redraw()
+      end
+    else
+      parts = { text { text = L(r.entry.titleKey), textColor = r.entry.id == entry.id and SELECTED or WHITE,
+        position = util.vector2(r.entry.group and INDENT or 0, 0) } }
+      click = function()
+        selected = r.entry.id
+        redraw()
+      end
+    end
+    out[#out + 1] = { type = ui.TYPE.Widget, content = ui.content(parts), events = { mouseClick = async:callback(click) },
+      props = { position = util.vector2(0, (i - 1) * ROW_H), size = util.vector2(LIST_W - 12, ROW_H) } }
+  end
+  if view and view.shown < view.total then
+    local y, h = (view.row - 1) * ROW_H, view.shown * ROW_H - 8
+    local grip = math.max(20, h * view.shown / view.total)
+    local above = (h - grip) * (view.first - 1) / (view.total - view.shown)
+    out[#out + 1] = box(LIST_W - 7, y, 4, h, BOX, 1)
+    out[#out + 1] = box(LIST_W - 7, y + above, 4, grip, MUTED, 0.6)
+    -- Above and below the grip, in a strip wide enough to hit: a windowful
+    -- back or on.
+    local x = LIST_W - 10
+    if above > 0 then out[#out + 1] = box(x, y, 10, above, BOX, 0.01, function() scroll(-view.shown) end) end
+    if above < h - grip then
+      out[#out + 1] = box(x, y + above + grip, 10, h - grip - above, BOX, 0.01, function() scroll(view.shown) end)
+    end
+  end
+  return out
+end
+
 local function layout()
   if panel then return panelLayout() end
   if puzzle then return puzzleLayout() end
   local entries = entries()
   local entry = J.select(entries, selected)
-  local list = {}
-  -- The rows close up when the campaign's entries would overflow the list.
-  local rows, last = 0, nil
-  for _, e in ipairs(entries) do
-    if e.group and e.group ~= last then rows = rows + 1 end
-    last = e.group
-    rows = rows + 1
-  end
-  local rowH = math.min(34, math.floor((H - 120) / math.max(rows, 1)))
-  -- And the letters with them, so that a long campaign's list stays apart.
-  local size = rowH >= 30 and 20 or math.min(17, rowH)
-  local row = 0
-  last = nil
-  for _, e in ipairs(entries) do
-    local id = e.id
-    -- A group's heading, before its first entry.
-    if e.group and e.group ~= last then
-      list[#list + 1] = text { text = L(GROUP_HEADING[e.group]), textSize = size - 2, textColor = MUTED,
-        position = util.vector2(0, row * rowH + 4) }
-      row = row + 1
-    end
-    last = e.group
-    list[#list + 1] = {
-      type = ui.TYPE.Text,
-      props = { text = L(e.titleKey), textSize = size, position = util.vector2(e.group and 14 or 0, row * rowH),
-        textColor = id == entry.id and SELECTED or WHITE },
-      events = { mouseClick = async:callback(function()
-        selected = id
-        if element then element.layout = layout() element:update() end
-      end) },
-    }
-    row = row + 1
-  end
   local footerKey, footerArgs = J.footer(def, entries)
   return {
     layer = 'Windows',
@@ -241,8 +285,8 @@ local function layout()
     content = ui.content {
       { type = ui.TYPE.Image, props = { resource = white, size = util.vector2(W, H), color = PAPER, alpha = 0.92 } },
       text { text = L('journal.title'), textSize = 24, position = util.vector2(PAD, PAD) },
-      { props = { position = util.vector2(PAD, PAD + 50), size = util.vector2(LIST_W, H - 120) },
-        content = ui.content(list) },
+      { props = { position = util.vector2(PAD, LIST_Y), size = util.vector2(LIST_W, ROWS * ROW_H) },
+        content = ui.content(listContent(entries, entry)) },
       text { text = L(entry.titleKey), textSize = 22, textColor = SELECTED,
         position = util.vector2(PAD * 2 + LIST_W, PAD + 50) },
       text { text = bodyText(entry), multiline = true, wordWrap = true, autoSize = false,
@@ -286,12 +330,14 @@ local function hide()
   if panel then
     print('DATUM_THEORY closed id=' .. panel)
     selected, panel = 'theory.' .. panel, nil
+    group, first = J.reveal(entries(), ROWS, selected, group, first)
   end
 end
 I.UI.registerWindow('Journal', show, hide)
 
 local function open(entry)
   selected = entry or selected
+  group, first = J.reveal(entries(), ROWS, selected, group, first)
   panel, puzzle = nil, nil
   if I.UI.getMode() == 'Journal' then
     if element then element.layout = layout() element:update() end
@@ -306,17 +352,26 @@ return {
     -- What the journal shows, for probes: { open, entries (IDs), selected,
     -- panel (the theory panel open, or nil), queued (panels waiting),
     -- textKeys (the selected entry's), offered (the IDs of those whose records
-    -- can be put together), puzzle (the records' window, or nil) }.
+    -- can be put together), puzzle (the records' window, or nil), rows (the
+    -- list as drawn: each row's entry ID, or its heading's 'group:id', with
+    -- '+' while it is folded), scroll (the open group's view, J.rows) and
+    -- rowAt(i), the middle of row i in the window }.
     view = function()
       local ids = {}
       local offered = {}
+      local rows = {}
+      local drawn, scrolled = J.rows(entries(), ROWS, J.select(entries(), selected).id, group, first)
+      for i, r in ipairs(drawn) do
+        rows[i] = r.entry and r.entry.id or ('group:%s%s'):format(r.group, r.open and '' or '+')
+      end
       for _, e in ipairs(entries()) do
         ids[#ids + 1] = e.id
         if e.puzzle then offered[#offered + 1] = e.id end
       end
       return { open = element ~= nil, entries = ids, selected = J.select(entries(), selected).id,
         panel = element ~= nil and panel or nil, queued = #queue, briefingKeys = J.select(entries(), J.BRIEFING).textKeys,
-        textKeys = J.select(entries(), selected).textKeys, offered = offered,
+        textKeys = J.select(entries(), selected).textKeys, offered = offered, rows = rows, scroll = scrolled,
+        rowAt = function(i) return PAD + LIST_W / 2, LIST_Y + (i - 0.5) * ROW_H end,
         puzzle = puzzle and { cards = puzzle.try.cards, placed = puzzle.try.placed, kept = puzzle.try.kept, hint = puzzle.try.hint,
                               solved = puzzle.try.solved } or nil }
     end,
@@ -363,6 +418,12 @@ return {
         held.back = back
       end
     end,
+    onMouseWheel = function(vertical)
+      -- A turn towards the player goes on down the list.
+      if vertical ~= 0 and element and not panel and not puzzle and I.UI.getMode() == 'Journal' then
+        scroll(vertical > 0 and -WHEEL_ROWS or WHEEL_ROWS)
+      end
+    end,
     onSave = function()
       -- A panel due and not yet read is still due after a load.
       local due = {}
@@ -388,6 +449,7 @@ return {
       if not nextDef or nextDef == def then return end
       def, clues, briefingShown, story, truths, suspicion = nextDef, {}, false, nil, nil, nil
       theory, queue, panel, selected = {}, {}, nil, J.BRIEFING
+      group, first = nil, 1
     end,
     DatumCampaign = function(e)
       campaign = e

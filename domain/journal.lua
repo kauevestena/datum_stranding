@@ -4,7 +4,8 @@
 -- (specs/measurement-tutorial.md), then each found clue in fixture order, as
 -- string keys
 -- of content/l10n/DS. The engine adapter (content/scripts/datum/journal.lua)
--- draws them. Clues are never rolled back, so the journal only grows.
+-- draws them. Clues are never rolled back, so the journal only grows: its
+-- list folds (Q54, specs/controls-and-hud.md#the-journals-list), by J.rows.
 local Pz = require("domain.puzzle")
 
 local J = {}
@@ -149,6 +150,96 @@ function J.select(entries, id)
     if e.id == id then return e end
   end
   return entries[1]
+end
+
+-- The list's groups, in order: { id, n = its entries }, and their number.
+local function groupsOf(entries)
+  local out, at = {}, {}
+  for _, e in ipairs(entries) do
+    if e.group then
+      if not at[e.group] then
+        at[e.group] = { id = e.group, n = 0 }
+        out[#out + 1] = at[e.group]
+      end
+      at[e.group].n = at[e.group].n + 1
+    end
+  end
+  return out, at
+end
+
+-- The group that is open, or nil. `wanted` is the group asked for, false once
+-- the player has folded it, or nil while nothing has been asked for: then a
+-- lone group is open.
+function J.openGroup(entries, wanted)
+  local groups, at = groupsOf(entries)
+  if wanted == false then return nil end
+  if wanted and at[wanted] then return wanted end
+  return #groups == 1 and groups[1].id or nil
+end
+
+-- What a click on `group`'s heading asks for: it, or false to fold it.
+function J.toggle(entries, wanted, group)
+  return J.openGroup(entries, wanted) ~= group and group
+end
+
+-- The list as it is drawn, in the `capacity` rows of the window: every entry
+-- outside the groups, each group's heading, and under the open group's its
+-- entries, from its `first` one on, as many as the rest leave room for.
+-- Returns the rows, { entry } or { group, n, open, holds = whether the
+-- folded group holds the selected entry }, and for an open group its view:
+-- { group, first, shown, total, row = the row of its first entry in view }.
+function J.rows(entries, capacity, selected, wanted, first)
+  local groups, at = groupsOf(entries)
+  local open = J.openGroup(entries, wanted)
+  local fixed = #groups
+  for _, e in ipairs(entries) do
+    if not e.group then fixed = fixed + 1 end
+  end
+  local view
+  if open then
+    local total = at[open].n
+    local shown = math.min(total, math.max(1, capacity - fixed))
+    view = { group = open, total = total, shown = shown,
+             first = math.max(1, math.min(first or 1, total - shown + 1)) }
+  end
+  local rows, heading, nth = {}, {}, 0
+  for _, e in ipairs(entries) do
+    local g = e.group
+    if g and not heading[g] then
+      heading[g] = { group = g, n = at[g].n, open = g == open, holds = false }
+      rows[#rows + 1] = heading[g]
+    end
+    if not g then
+      rows[#rows + 1] = { entry = e }
+    elseif g ~= open then
+      heading[g].holds = heading[g].holds or e.id == selected
+    else
+      nth = nth + 1
+      if nth >= view.first and nth < view.first + view.shown then
+        rows[#rows + 1] = { entry = e }
+        view.row = view.row or #rows
+      end
+    end
+  end
+  return rows, view
+end
+
+-- The group of the entry `id` opened, and its first entry in view so that
+-- the entry's row shows: what J.rows is to be asked for next. An entry
+-- outside the groups leaves both as they are.
+function J.reveal(entries, capacity, id, wanted, first)
+  local nth = {}
+  for _, e in ipairs(entries) do
+    local g = e.group
+    if g then nth[g] = (nth[g] or 0) + 1 end
+    if e.id == id then
+      if not g then return wanted, first end
+      if J.openGroup(entries, wanted) ~= g then first = 1 end
+      local _, view = J.rows(entries, capacity, id, g, first)
+      return g, math.max(math.min(view.first, nth[g]), nth[g] - view.shown + 1)
+    end
+  end
+  return wanted, first
 end
 
 return J

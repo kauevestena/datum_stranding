@@ -2,18 +2,18 @@
   ".github/workflows/engine-probe.yml": "e9953239373569355b7e451e8aa47005b6d60f347a3e5a5a6e99ed794fd3b723",
   "specs/bestiary.md": "ea64a2fc5469ac2fbeafce5505dffcb25de772fd23d70a2a18c9300e9c8313c5",
   "specs/breach.md": "03b5ee6c01acbbd152077e8f6348c2cec2db412e8c8f06f2dd350563aea9d642",
-  "specs/controls-and-hud.md": "a351dbe2c5f26784d1446ea890752ad21edef21c6903eb983a00497141a46e21",
+  "specs/controls-and-hud.md": "ce6ff2e4f8b6d4ae58b958fae0df920a335ee7b93fef3f7c5c4cd18141cb7168",
   "specs/difficulty.md": "b11b9fffdc322f2d58052968f342a324d1cab700304e8f27ce939ef69d3af2ce",
   "specs/divide.md": "2ceb3679a74c3ce859099edc75482e569d3a4be0d2db8d8b0053f159bbd99a44",
   "specs/encounter-tuning.md": "1bf400d5ddec7b961fea6bb396d3a7086b1dbfdd9fefd890c352877637a4563b",
   "specs/field-mission.md": "b2f437f7aca2868cde8f295644f6b09fbc849a5ef04a23719d5e79028ad624dd",
   "specs/localization.md": "5fd81e19f1b98f062d18f718b6b17e7ec17f1be76b22c4e5573c52f68bae7491",
-  "specs/openmw.md": "40821143d8d998ee65b94e4a8ae5de9f7d7c74371a1f49e0e6218cae9c2a4437",
+  "specs/openmw.md": "ce4b95ca78ac92560965bc1c4e37c27a2223418f8e9e745d6ce65bbb14e6c96f",
   "specs/orchard.md": "72f14f0cf311025886e2800b8530cb41e24928b453c1810f8853f81dd175fbe1",
-  "specs/roadmap.md": "021aa4cc7e0975b25c10505b3ec5047ec7a66ea6c2af3946818d0f47d27b3dbb",
+  "specs/roadmap.md": "69cb3eb1bee57e31277ccc23aa84f97bda7b9cdd75532b0ffac9042ea6fc4f42",
   "specs/survey-model.md": "71b11ba43f63b2547ece2bfd69b14852ff676628dc996d249fab79a82af4aa98",
   "specs/watchpost.md": "32fc2041aad34db52ed7058e5ee43c9583a04288d72553dd77abb2a0f25afdee",
   "specs/world-and-story.md": "5e46d355c47c6aaa975a09e512cac6242636c6c37c43aaca692ba6f83aea0339",
   "specs/world-layout.md": "56e0b32195dff0cf81bf7d55a90d25708e209167b62859fb78e87fcc10925d12",
-  "tools/omw_probe.sh": "903914c9b8ed11704302c33f281341ff7079ea3635cf768c62473342e377a4b2"
+  "tools/omw_probe.sh": "7fbecc33f17457ada6ba73666a5a3e7648953d7da07c4c751cd95e6c75e0b6c8"
 }

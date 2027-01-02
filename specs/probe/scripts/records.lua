@@ -2,6 +2,8 @@
 -- a player does, for quarry.lua (in the field, by keys) and
 -- campaign_probe.lua (in the basement, by clicks). The journal pauses the
 -- game, so it runs on the real clock, from the probe's onFrame.
+-- C7.14: and it folds and scrolls the journal's list, with the mouse, for
+-- campaign_end.lua (the longest list of the campaign).
 local core = require('openmw.core')
 local self = require('openmw.self')
 local interfaces = require('openmw.interfaces')
@@ -54,6 +56,50 @@ function R.start(entry, solvedKeys, mark, clicks)
   for _, s in ipairs(steps) do s.shot = s[4] and function() shot(s[4]) end or nil end
 end
 
+-- The journal's list (specs/controls-and-hud.md#the-journals-list), at a
+-- lore entry of a group too long for the window: the wheel and the bar
+-- scroll it, a heading's click opens the other group and folds it, a page of
+-- it is picked, and the list is found as it was left when J opens it again.
+function R.folds(entry, page, mark)
+  R.done, R.fails, at, stepped = false, {}, 1, nil
+  local lore
+  local function rowOf(v, id)
+    for i, x in ipairs(v.rows) do if x == id then return i end end
+  end
+  -- A click on row `id` in the window (900 by 580, centred on 1280 by 720);
+  -- with `bar`, on the bar at that row's height.
+  local function click(i, bar)
+    local v = view()
+    local x, y = v.rowAt(type(i) == 'number' and i or rowOf(v, i) or 1)
+    print(('DATUM_CLICK %d %d'):format(190 + (bar and 20 + 246 or x), 70 + y))
+  end
+  local function lastRow(v) return v.scroll.row + v.scroll.shown - 1 end
+  steps = {
+    { 'list', function() self:sendEvent('DatumJournalOpen', { entry = entry }) end,
+      function(v)
+        lore = v.scroll
+        return v.open and v.selected == entry and rowOf(v, entry) and rowOf(v, 'group:lore') and rowOf(v, 'group:theory+')
+          and lore.group == 'lore' and lore.first == 1 and lore.shown < lore.total
+      end, 'lore' },
+    { 'wheel-down', function() print('DATUM_KEY WheelDown') end,
+      function(v) return v.scroll.first > 1 and v.scroll.shown == lore.shown and not rowOf(v, 'lore.WAKING') end },
+    { 'wheel-up', function() print('DATUM_KEY WheelUp') end, function(v) return v.scroll.first == 1 end },
+    { 'bar', function() click(lastRow(view()), true) end,
+      function(v) return v.scroll.first == math.min(1 + lore.shown, lore.total - lore.shown + 1) end, 'scrolled' },
+    { 'theory', function() click('group:theory+') end,
+      function(v)
+        return v.scroll.group == 'theory' and rowOf(v, 'group:lore+') and rowOf(v, page) and not rowOf(v, entry) and v.selected == entry
+      end, 'theory' },
+    { 'page', function() click(page) end, function(v) return v.selected == page and rowOf(v, page) end },
+    { 'fold', function() click('group:theory') end,
+      function(v) return not v.scroll and rowOf(v, 'group:theory+') and rowOf(v, 'group:lore+') and v.selected == page end, 'folded' },
+    { 'shut', function() print('DATUM_KEY Escape') end, function(v) return not v.open end },
+    { 'again', function() print('DATUM_KEY j') end, function(v) return v.open and not v.scroll and v.selected == page end },
+    { 'closed', function() print('DATUM_KEY Escape') end, function(v) return not v.open end },
+  }
+  for _, s in ipairs(steps) do s.shot = s[4] and function() print('DATUM_SHOT ' .. mark .. '-' .. s[4]) end or nil end
+end
+
 -- Whether it holds the journal: the probe then leaves the window alone.
 function R.frame()
   if not steps or R.done then return false end
@@ -73,7 +119,8 @@ function R.frame()
     if s.shot then s.shot() end
   elseif now - stepped > 8 then
     local v = view()
-    R.fails[#R.fails + 1] = ('%s:%s/%s/%s'):format(s[1], placed(v), tostring(v.selected), tostring(v.open))
+    R.fails[#R.fails + 1] = ('%s:%s/%s/%s/%s'):format(s[1], placed(v), tostring(v.selected), tostring(v.open),
+      table.concat(v.rows, ' '))
     print('DATUM_RECORDS failed at ' .. R.fails[#R.fails])
     R.done = true
     if v.open then interfaces.UI.removeMode('Journal') end

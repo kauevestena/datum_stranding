@@ -17,7 +17,7 @@ Default bindings, input arbitration, the feedback states and message text in bot
 | Draw pistol / Sacar pistola | 2 | |
 | Stow / Guardar | X | Toggles the last weapon. |
 | Pack status / Painel da mochila | Tab | The base and its state, the baseline to it, whether corrections reach the player, accepted points with their class and precision, pending IDs and the worst values. Pauses. Tab or Esc closes it. |
-| Journal / Diário | J | Briefing, field notes, clues found and, in mission 1, the sample report and the theory panels read. Pauses. |
+| Journal / Diário | J | The briefing, the field note, the clues found and, in [groups that fold](#the-journals-list), what is known, the theory read and what the Surveyor saw. Pauses. |
 | Map / Mapa | M or right mouse | The valley's relief with the refuge, the coverage boundary, B01, the marks with their status, the repeater and the player, and the objectives with their status. Pauses. M or Esc closes it; Tab and M switch between the map and the pack status. |
 | Pause, settings / Pausa, configurações | Esc | Pauses. Includes language, difficulty, bindings and save. |
 | Quick save / Salvamento rápido | F5 | Accepted only while protected. |
@@ -122,6 +122,19 @@ Regions do not overlap in either language. Text is at least 18 px high.
 | Bottom center | Progress bar with seconds, only during setup, a dwell or a disarm. |
 | Bottom left | Drawn weapon and rounds left, or “stowed” / “guardada”. |
 | Screen edge | The hunch arc. It never covers the other regions. |
+
+## The journal's list
+
+The journal lists its pages on the left and shows the selected one on the right. By mission 10 there are about 30 pages. The list used to shrink until all of them fitted, down to letters about 13 px high, below the 18 px that this document asks for. Since [Q54](open-questions.md#decided) it folds instead, and its letters never change size.
+
+- **Always in view:** the briefing, the field note, in the basement the commission, the clues found, and the headings of the groups.
+- **Groups.** *What we know*, *Theory* and *What I saw* are headings. Each shows a plus or a minus sign and how many pages it holds. A click on a heading opens its group and folds the one that was open; a click on the open one folds it. One group at most is open.
+- **The page on the right stays** when its group is folded, and the heading then takes the colour of the selected page, so it is clear where that page is.
+- **Opening at a page** (a clue or a stone read with E, a new entry in the basement, a theory panel just read) opens its group and shows its row. Otherwise J finds the list as it was left.
+- **A new mission** starts with the groups folded, unless there is only one: a lone group starts open, so that mission 1's sample report is seen without a click.
+- **A group too long for the window** scrolls in place with the mouse wheel, and a thin bar beside it shows where. A click on the bar, above or below its grip, moves one windowful, for a mouse without a wheel. The headings and the other rows stay where they are.
+
+Every row is 30 px high with letters of 20 px. The journal's rules are in `domain/journal.lua`, and `scripts/datum/journal.lua` draws them.
 
 ## Accessibility checks
 
