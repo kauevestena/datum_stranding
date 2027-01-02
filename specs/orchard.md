@@ -64,8 +64,8 @@ A truth mission's `truths` section lists **truth sites**: places the Surveyor se
 - **Sighting.** The first time the Surveyor comes within the sight radius of a site (horizontal distance), the domain reports it (`TRUTH_SEEN`) and the HUD says the site's line once (`story.truth.<ID>.seen`, in the Surveyor's words) and the journal gains its entry (`story.truth.<ID>.title` and `.text`), in its own group after the clues. The report keeps how many were seen (`report.truths`).
 - **Knowledge.** What has been seen is kept over a checkpoint's restore and a load, like a clue.
 - **Never in the way.** A truth site never blocks a survey action or the report, and it never changes a grade.
-- **The debrief.** Its last line is the Surveyor's own (`report.orchard.truth`), after the White Dovers' closing message, once every site has been seen, which a complete survey ensures.
-- **The basement.** The next visit adds the lore entry “The outsiders” (`lore.OUTSIDERS`), in the Surveyor's words.
+- **The debrief.** Its last line is the Surveyor's own (`report.orchard.truth`), about one of the many peoples the White Dovers call outsiders, after the White Dovers' closing message, once every site has been seen, which a complete survey ensures.
+- **The basement.** The next visit adds the lore entry “The outsiders” (`lore.OUTSIDERS`), in the Surveyor's words. It says that the White Dovers use the word for everyone beyond their borders, as if they were one people, and that the Surveyor does not know how many peoples there are, or what most of them are like ([Q51](open-questions.md#decided)). So it speaks only for those past the stream, and nothing in it hints at who sets the snares.
 
 The same section serves missions 7 and 8, each with a truth kind of its own.
 

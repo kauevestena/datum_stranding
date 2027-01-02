@@ -316,6 +316,21 @@ describe("mission 6's texts (spoilers, OR09)", function()
       assert.is_truthy(lore:find(lang == "en" and "outsiders" or "forasteiros", 1, true), lang)
     end
   end)
+
+  it("calls them many peoples under one word, and hints at nobody who sets the snares (Q51)", function()
+    local many = { en = { "as if they were one people", "one of the many peoples" },
+                   pt_BR = { "como se fossem um povo só", "um dos muitos povos" } }
+    for lang, says in pairs(many) do
+      local t = strings(lang)
+      assert.is_truthy(t["lore.OUTSIDERS.text"]:find(says[1], 1, true), lang)
+      assert.is_truthy(t["report.orchard.truth"]:find(says[2], 1, true), lang)
+      for _, key in ipairs({ "lore.OUTSIDERS.text", "report.orchard.truth" }) do
+        for _, word in ipairs({ "snare", "trap", "bandit", "armadilha", "bandido" }) do
+          assert.is_falsy(t[key]:lower():find(word, 1, true), lang .. " " .. key .. " mentions " .. word)
+        end
+      end
+    end
+  end)
 end)
 
 describe("the truths in the domain (C4.2)", function()
