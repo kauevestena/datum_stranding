@@ -3,8 +3,7 @@
 few ringing filters (its modes), pushed by blows, and the air, the leaves and
 the cloth are noise between two pitches.
 
-Not in the game yet: the owner hears them first. Deterministic, like
-tools/gen_audio.py. Each function returns its samples,
+Called by tools/gen_audio.py, and deterministic like it. Each function returns its samples,
 -1 to 1, at RATE.
 """
 import math

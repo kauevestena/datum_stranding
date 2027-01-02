@@ -5,12 +5,14 @@
 -- nothing, one at it disarms it. The sapling is disarmed by hand. The cloth
 -- catches the Surveyor. The scrap is shot at from afar, first with the ground
 -- before it, then clear. Each lies sprung afterwards, and all are gone once
--- the mission leaves Survival. Pictures of each kind on the way.
+-- the mission leaves Survival. Pictures of each kind on the way. C7.15: each
+-- that goes off is heard once, its own sound; by hand nothing is.
 local camera = require('openmw.camera')
 local core = require('openmw.core')
 local self = require('openmw.self')
 local types = require('openmw.types')
 local util = require('openmw.util')
+local vfs = require('openmw.vfs')
 local I = require('openmw.interfaces')
 local ENU = require('scripts.datum.enu')
 local Sn = require('domain.snares')
@@ -167,8 +169,14 @@ local function run()
       end
       local after = ask(site.id)
       check('sprung-' .. kind, after.record == 'ds_snare_' .. kind .. '_sprung', 'record=' .. tostring(after.record))
+      check('heard-' .. kind, after.heard == (kind == 'sapling' and 'nothing' or kind), 'heard=' .. tostring(after.heard))
       if after.position then portrait('snare-' .. kind .. '-sprung', after, kind) end
     end
+  end
+  -- The sapling's too, which the hand kept silent.
+  for _, kind in ipairs(Sn.KINDS) do
+    local record = core.sound.records['ds_snare_' .. kind .. '_off']
+    check('sound-' .. kind, record ~= nil and vfs.fileExists(record.fileName), 'file=' .. tostring(record and record.fileName))
   end
   I.DatumSettings.setLevel('hard')
   pause(1.0)

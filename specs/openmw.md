@@ -2016,6 +2016,16 @@ The journal's list [folds](controls-and-hud.md#the-journals-list), and its lette
 - **The wheel.** The engine hands each notch to the player's scripts (`onMouseWheel`), also while a window pauses the game. Its own camera zooms with the wheel only while no window is open, so the two never mix. A notch is two rows.
 - **What keeps it so.** `--campaign-end` opens the longest list with the mouse as a player has it, in both languages: the wheel down and up, a click on the bar, the other group's heading, a page of it, the heading again, then J twice, which finds the list as it was left.
 
+## C7.15 How a snare sounds (2 January 2027)
+
+Each of the four kinds now [goes off with a sound of its own](difficulty.md#how-a-snare-sounds) ([Q55](open-questions.md#decided)). The owner heard them, each beside its picture, and approved all four before they went in.
+
+- **Made.** `tools/snare_sounds.py`, without a sample: each thing in a snare is a few ringing filters, pushed by blows, and the air, the leaves and the cloth are noise between two pitches. They are at 32 kHz, twice the other sounds, for the brass and the tin.
+- **Played.** `Sn.goesOff` (`domain/snares.lua`) says which events of the mission set a snare off: a catch and a shot, never a hand. `scripts/datum/snares.lua` plays the sound on the sprung snare one frame later, once it is in the world, so it comes from where the snare lies.
+- **Measured** in a recording of the game's own sound (`--snares --sound`). The wire, shot from 6 m, matches its file at 0.93 of 1 and the cloth, walked into, at 0.85. The scrap, shot from 12 m, is 5 dB over the music before it. The sapling, disarmed by hand, is nowhere in it.
+- **What keeps it so.** CI's `--snares` now runs with the sound on and no sound card. It checks that each kind that goes off is heard once, its own sound alone, that the hand is silent, and that all four files are there.
+- **Found on the way: most of the Surveyor's own sounds are missing.** The template's 107 sound records name no file, so the engine plays nothing for the pistol, the facão, steps, landing, swimming, rain, being hurt or a click in a menu. In the same recording the pistol's shot changes nothing. Only the 21 sounds and the music that this project has made are heard.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

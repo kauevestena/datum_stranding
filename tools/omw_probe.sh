@@ -476,6 +476,9 @@ elif [ -n "$quarry" ] && [ "${m1level:-easy}" != hard ] && [ "${m1level:-easy}" 
 elif [ "$sawmill" = 1 ]; then
   # The Rhinoceros Bug is heard before it is seen: its sounds are checked on every level.
   export nosound= ALSOFT_DRIVERS=null
+elif [ "$snares" = 1 ]; then
+  # Each snare goes off with a sound of its own (C7.15).
+  export nosound= ALSOFT_DRIVERS=null
 fi
 run_engine() {
   XDG_CONFIG_HOME="$out/config" XDG_DATA_HOME="$out/data" LIBGL_ALWAYS_SOFTWARE=1 \

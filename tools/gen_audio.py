@@ -1,4 +1,4 @@
-"""Generated sound cues (M4b.3, C2.4, C6.8, C6.9, C7.3, C7.4, C7.5). Called by tools/gen_valley.py.
+"""Generated sound cues (M4b.3, C2.4, C6.8, C6.9, C7.3, C7.4, C7.5, C7.15). Called by tools/gen_valley.py.
 
 C2.4: the crooked-winged mutant's wing rattle (specs/quarry.md#crooked-winged-mutants),
 mono, played on the creature in 3D through its sound record (RATTLE_RECORD),
@@ -17,6 +17,8 @@ tools/gen_valley.py --check compares the bytes.
 """
 import math
 import struct
+
+import snare_sounds
 
 RATE = 16000
 SECONDS = 0.35
@@ -68,9 +70,9 @@ def hiss(k):
     return wav_stereo(left, right)
 
 
-def wav_mono(samples):
+def wav_mono(samples, rate=RATE):
     frames = b"".join(struct.pack("<h", v) for v in samples)
-    fmt = struct.pack("<HHIIHH", 1, 1, RATE, RATE * 2, 2, 16)
+    fmt = struct.pack("<HHIIHH", 1, 1, rate, rate * 2, 2, 16)
     return (b"RIFF" + struct.pack("<I", 36 + len(frames)) + b"WAVE" + b"fmt " + struct.pack("<I", 16) + fmt
             + b"data" + struct.pack("<I", len(frames)) + frames)
 
@@ -543,6 +545,16 @@ def ring():
     return wav_mono(out)
 
 
+# C7.15, a snare going off (specs/difficulty.md#how-a-snare-sounds), one sound
+# for each kind: tools/snare_sounds.py. Full to 5 m, and heard from 60 m: the
+# farthest a shot is likely to spring one from.
+SNARE_RANGE = (18, 84)
+
+
+def snare(kind):
+    return wav_mono([max(-32767, min(32767, round(32767 * v))) for v in snare_sounds.SOUNDS[kind]()], snare_sounds.RATE)
+
+
 def sounds():
     out = {sound_path(f"hunch_{k}"): hiss(k) for k in range(HUNCH_DIRECTIONS)}
     out[sound_path("wing_rattle")] = rattle()
@@ -563,12 +575,14 @@ def sounds():
     out[sound_path("rhino_roar")] = roar()
     out[sound_path("rhino_breath")] = breath()
     out[sound_path("rhino_ring")] = ring()
+    for kind in snare_sounds.SOUNDS:
+        out[sound_path(f"snare_{kind}")] = snare(kind)
     return out
 
 
 def records(esm3):
-    """The sound records of the rattle, the bell, the shot and the insects, for
-    core.sound.playSound3d."""
+    """The sound records of the rattle, the bell, the shot, the insects and the
+    snares, for core.sound.playSound3d."""
     return [esm3.soun(RATTLE_RECORD, "datum/wing_rattle.wav", 255, *RATTLE_RANGE),
             esm3.soun(BELL_RECORD, "datum/alarm_bell.wav", 255, *BELL_RANGE),
             esm3.soun(SHOT_RECORD, "datum/soldier_shot.wav", 255, *SHOT_RANGE),
@@ -585,4 +599,5 @@ def records(esm3):
             esm3.soun(STEP_RECORD, "datum/rhino_step.wav", 255, *STEP_RANGE),
             esm3.soun(ROAR_RECORD, "datum/rhino_roar.wav", 255, *ROAR_RANGE),
             esm3.soun(BREATH_RECORD, "datum/rhino_breath.wav", 255, *BREATH_RANGE),
-            esm3.soun(RING_RECORD, "datum/rhino_ring.wav", 255, *RING_RANGE)]
+            esm3.soun(RING_RECORD, "datum/rhino_ring.wav", 255, *RING_RANGE),
+            *[esm3.soun(f"ds_snare_{kind}_off", f"datum/snare_{kind}.wav", 255, *SNARE_RANGE) for kind in snare_sounds.SOUNDS]]
