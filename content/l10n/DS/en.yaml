@@ -437,11 +437,11 @@ story.outsider.DALVA.3: "That line you're measuring. We pick those rows too, at 
 story.outsider.DALVA.4: "My mother met the big one, once. She had no gun, or I would not be here. She lay down in a ditch until it forgot her."
 story.outsider.DALVA.5: "You don't have to answer. I know, you only measure. Go on, finish. It's better for us both if nobody saw us talking."
 report.orchard.title: "Survey report · The far orchard"
-report.orchard.truth: "Past the stream live the people the White Dovers call outsiders. Their fences are wire and wood. Kauê looks after them."
+report.orchard.truth: "Past the stream lives one of the many peoples the White Dovers call outsiders. Their fences are wire and wood. Kauê looks after them."
 report.orchard.outsider: "Her name is Dalva. She told me without my asking."
 story.orchard.closing: "Surveyor, the east rows are marked. We cut {length, number, ::.0 group-off} m of wire for the orchard fence, to the mark, and the pickers start on it before the harvest. Come down to the basement when you are ready."
 lore.OUTSIDERS.title: "The outsiders"
-lore.OUTSIDERS.text: "Past the far orchard's stream live the people the White Dovers call outsiders. They have no Carbolife. Their fences are wire and wood, and the creatures go through them: theirs was down for the third time since the rains. The families hide where they can, in a culvert under the track. Someone had chalked that Kauê brought them water. That is who he protects."
+lore.OUTSIDERS.text: "The White Dovers call everyone beyond their borders outsiders, as if they were one people. I don't know how many peoples there are out there, or what most of them are like. The ones past the far orchard's stream have no Carbolife. Their fence is wire and wood, and the creatures go through it: it was down for the third time since the rains. The families hide where they can, in a culvert under the track. Someone had chalked that Kauê brought them water. That is who he protects."
 lore.DALVA.title: "Dalva"
 lore.DALVA.text: "A woman called me over from the edge of the far orchard. Her name is Dalva. She said it at once, the way people used to. There are thirty-one of them in the culvert, and at night they pick the rows I was there to fence, because that is what the children eat. She asked me for nothing. I finished the line. I have told nobody that we spoke."
 
