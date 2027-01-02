@@ -53,7 +53,8 @@
 #                     meant to
 #   --snares          run the snares' probe instead (C7.11, F14): one of each
 #                     kind in Relay Valley, unseen until the hunch warns, then
-#                     shot, disarmed by hand, walked into and shot from afar;
+#                     shot, disarmed by hand, walked into and shot from afar,
+#                     and heard as it goes off (C7.15);
 #                     pictures of each, set and sprung, with --display xvfb
 #   --mission1        run the mission 1 probe instead (C1.3b): a new game,
 #                     then mission 1 started and run on Easy from its spawn
@@ -476,6 +477,9 @@ elif [ -n "$quarry" ] && [ "${m1level:-easy}" != hard ] && [ "${m1level:-easy}" 
 elif [ "$sawmill" = 1 ]; then
   # The Rhinoceros Bug is heard before it is seen: its sounds are checked on every level.
   export nosound= ALSOFT_DRIVERS=null
+elif [ "$snares" = 1 ]; then
+  # Each snare goes off with a sound of its own (C7.15).
+  export nosound= ALSOFT_DRIVERS=null
 fi
 run_engine() {
   XDG_CONFIG_HOME="$out/config" XDG_DATA_HOME="$out/data" LIBGL_ALWAYS_SOFTWARE=1 \
@@ -649,7 +653,7 @@ fi
 if [ "$snares" = 1 ]; then
   status=0
   sed -n 's/.*DATUM_SNARES \(.*\)$/\1/p' "$log"
-  grep -q 'DATUM_SNARES done ok=true checks=19 ' "$log" || { echo "SNARES CHECK FAILED: $(grep -o 'DATUM_SNARES done.*' "$log" || echo 'not done')"; status=1; }
+  grep -q 'DATUM_SNARES done ok=true checks=27 ' "$log" || { echo "SNARES CHECK FAILED: $(grep -o 'DATUM_SNARES done.*' "$log" || echo 'not done')"; status=1; }
   exit $status
 fi
 

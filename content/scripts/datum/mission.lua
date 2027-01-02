@@ -144,6 +144,7 @@ local function publish(player, events)
   for _, e in ipairs(events) do
     print(('DATUM_MISSION event=%s%s'):format(e.type, e.cause and (' cause=' .. e.cause) or ''))
   end
+  if I.DatumSnares then I.DatumSnares.hear(events) end
 end
 
 -- Saving is allowed exactly while the player is protected, or while a

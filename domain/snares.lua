@@ -56,6 +56,14 @@ function Sn.shown(state)
   return out
 end
 
+-- The snare that an event of the mission sets off, or nil: as it catches the
+-- Surveyor and as a shot springs it, never by hand, which is the quiet way
+-- (C7.15, specs/difficulty.md#how-a-snare-sounds).
+function Sn.goesOff(e)
+  if e.type == "TRAP_TRIGGERED" or (e.type == "TRAP_DISARMED" and e.method == "SHOT") then return e.trapId end
+  return nil
+end
+
 -- The nearest that the stretch p to p + d * reach (d a unit vector) comes to
 -- the stretch a to b: the distance, and how far along p's it is.
 local function nearest(p, d, reach, a, b)

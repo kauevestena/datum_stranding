@@ -89,6 +89,21 @@ People make the snares by hand, and not all with the same hand ([Q51 and Q53](op
 - **The same numbers.** The kinds differ in looks only: reach, damage, hold, noise and time to disarm are one snare's.
 - **In the grey.** Each has something pale or bright that catches the light: wire, cord, cloth, the worn tips of the rakes.
 
+### How a snare sounds
+
+Each kind goes off with a sound of its own ([Q55](open-questions.md#decided)), made of what it is made of:
+
+| Kind | What is heard |
+| --- | --- |
+| Wire | The wire runs tight and twangs. The small brass bell rings as the stake quivers, then falls and is choked by the ground. |
+| Sapling | The peg pops out, the young tree whips up with its leaves, and sways until it is still. |
+| Cloth | The rope of rags is pulled tight with a dull flap, and the two cans clatter as the branch comes down with them. |
+| Scrap | The jaws clang shut on each other and chatter, over a knock of the plank and a crack of twigs. |
+
+- **When.** As it catches the Surveyor, and as a shot springs it. Disarming it by hand makes no sound: that is what the 5 s are for.
+- **For the ear only.** The noise that creatures hear is one snare's for every kind (30 m, [as before](#traps-survival-only)), whether or not the player's sound is on. The player hears it in full from 5 m and not at all past 60 m, from the side where the snare lies. What happened is also on the HUD, so nothing depends on hearing it.
+- **Made, not recorded.** `tools/snare_sounds.py` makes the four from nothing, without a sample, like every sound of this game's own.
+
 ## Acceptance
 
 | ID | What the player does or sees | Acceptance check |

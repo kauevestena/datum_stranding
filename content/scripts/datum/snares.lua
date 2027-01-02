@@ -4,7 +4,9 @@
 -- (sync). A snare is drawn once it is spotted, lies sprung once it has gone
 -- off or been disarmed, and is gone when the traps are selected again
 -- (domain/snares.lua). The player's script gets the bodies of those still
--- set, for the line of a shot (scripts/datum/player.lua).
+-- set, for the line of a shot (scripts/datum/player.lua). A snare that goes
+-- off is heard, each kind its own way (C7.15): the coordinator hands over the
+-- mission's events (hear).
 local core = require('openmw.core')
 local util = require('openmw.util')
 local world = require('openmw.world')
@@ -18,6 +20,7 @@ local mission = nil           -- the mission the snares are of
 local snares = {}             -- trap ID -> its object
 local leaving = {}            -- objects to remove once their teleport has landed
 local told = nil              -- what the player's script was last told
+local going = {}              -- trap ID -> it has just gone off and is yet to be heard
 
 local function valid(o) return o ~= nil and o:isValid() end
 
@@ -72,12 +75,34 @@ local function place(def, id, record)
   print(('DATUM_SNARE placed id=%s record=%s at=%.1f,%.1f'):format(id, record, centre[1], centre[2]))
 end
 
+-- The sound is the sprung snare's, so that it comes from where it lies and
+-- lasts as long as it does: played once it is in the world.
+local function hear(events)
+  for _, e in ipairs(events) do
+    local id = Sn.goesOff(e)
+    if id then going[id] = true end
+  end
+end
+local function goOff(def, shown)
+  for id in pairs(going) do
+    local o = snares[id]
+    if shown[id] ~= 'SPRUNG' then
+      going[id] = nil
+    elseif valid(o) and o.cell then
+      going[id] = nil
+      local sound = 'ds_snare_' .. Sn.kind(def, id) .. '_off'
+      core.sound.playSound3d(sound, o)
+      print(('DATUM_SNARE heard id=%s sound=%s'):format(id, sound))
+    end
+  end
+end
+
 -- Every frame of a mission: the snares as its state has them.
 local function sync(def, state, player)
   removeWhenPlaced()
   if mission ~= def.missionId then
     for id in pairs(snares) do leaving[#leaving + 1] = valid(snares[id]) and snares[id] or nil end
-    snares, told = {}, nil
+    snares, told, going = {}, nil, {}
     mission = def.missionId
   end
   local shown = Sn.shown(state)
@@ -91,6 +116,7 @@ local function sync(def, state, player)
       place(def, id, want)
     end
   end
+  goOff(def, shown)
   if told then return end
   -- A snare placed this frame stands where it will once its teleport lands.
   told = true
@@ -116,11 +142,13 @@ return {
     -- The object of a snare that shows, or nil.
     object = function(id) return valid(snares[id]) and snares[id] or nil end,
     sync = sync,
+    hear = hear,
   },
   engineHandlers = {
     onSave = function() return { mission = mission, snares = snares } end,
     onLoad = function(data)
       mission, snares, leaving, told = data and data.mission or nil, data and data.snares or {}, {}, nil
+      going = {}
     end,
   },
 }

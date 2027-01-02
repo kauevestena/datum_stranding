@@ -95,6 +95,36 @@ describe("the snares that show", function()
   end)
 end)
 
+describe("a snare that goes off", function()
+  local def, state
+  local function heard(events)
+    local out = {}
+    for _, e in ipairs(events) do out[#out + 1] = Sn.goesOff(e) end
+    return out
+  end
+  before_each(function()
+    def = H.def()
+    state = M.new(def, { difficulty = "survival" })
+    M.update(state, def, { dt = 1 / 30, X = def.spawnM })
+  end)
+
+  it("is heard as it catches the Surveyor", function()
+    assert.are.same({ "T03" }, heard(M.update(state, def, { dt = 1 / 30, X = def.layout.trapSites[3].centerM })))
+  end)
+
+  it("is heard as a shot springs it, and not when the shot finds nothing set", function()
+    assert.are.same({}, heard(M.command(state, def, H.cmd(state, "TRAP_HIT", "T03"), {}).events))
+    state.traps.spotted.T03 = true
+    assert.are.same({ "T03" }, heard(M.command(state, def, H.cmd(state, "TRAP_HIT", "T03"), {}).events))
+    assert.are.same({}, heard(M.command(state, def, H.cmd(state, "TRAP_HIT", "T03"), {}).events))
+  end)
+
+  it("is silent when a hand disarms it", function()
+    assert.is_nil(Sn.goesOff({ type = "TRAP_DISARMED", trapId = "T03", method = "HAND" }))
+    assert.is_nil(Sn.goesOff({ type = "TRAP_SET", trapId = "T03" }))
+  end)
+end)
+
 describe("a shot at a snare", function()
   local body = Sn.BODY.wire
   local function unit(x, y, z)
