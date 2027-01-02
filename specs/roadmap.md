@@ -145,6 +145,7 @@ The [campaign](world-and-story.md#campaign) is delivered after M6 in these miles
 | C7.12 · Low leaps | The cricket's and the mantis's leaps about 30 cm off the ground, so that no creature can get over a Carbolife fence ([Q52](open-questions.md#decided)). | **Done** ([results](openmw.md#c712-low-leaps-1-january-2027)) |
 | C7.13 · Outsiders, many peoples | Mission 6's journal page “The outsiders” and the last line of its report say what [Q51](open-questions.md#decided) decided: many peoples under one word, whom the Surveyor does not know well. | **Done** ([the far orchard](orchard.md#the-rules-in-the-domain)) |
 | C7.14 · A journal that folds | The journal's list in [groups that fold](controls-and-hud.md#the-journals-list), one open at a time, with letters that keep their size however long the campaign ([Q54](open-questions.md#decided)). | **Done** ([results](openmw.md#c714-the-journals-list-2-january-2027)) |
+| C7.15 · A snare that can be heard | [A sound for each of the four kinds](difficulty.md#how-a-snare-sounds) as it goes off ([Q55](open-questions.md#decided)). The owner hears them before they go in. | In progress |
 
 ## Parallel asset workstream
 
