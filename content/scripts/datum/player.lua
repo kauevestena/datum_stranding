@@ -36,6 +36,7 @@ local F = require('domain.field')
 local P = require('domain.perils')
 local V = require('scripts.datum.valley')
 local Current = require('scripts.datum.current')
+local Sn = require('domain.snares')
 -- The current mission (C1.3b): DatumMissionSet moves it, the save keeps it.
 local def = Current.default()
 
@@ -135,8 +136,40 @@ I.AnimationController.addTextKeyHandler('weapononehand', function(_, key)
   local id = F.brushInReach(def, enu(), math.deg(self.rotation:getYaw()))
   if id then core.sendGlobalEvent('DatumCutBrush', { id = id }) end
 end)
+-- C7.11: the engine tells only of a round that hits someone alive, so a shot
+-- at a snare is judged by the line through the middle of the view
+-- (domain/snares.lua): past a snare that is spotted and still set
+-- (scripts/datum/snares.lua tells which), with nothing solid and nobody
+-- before it.
+local SHOT_RAY = nearby.COLLISION_TYPE.World + nearby.COLLISION_TYPE.HeightMap + nearby.COLLISION_TYPE.Door
+  + nearby.COLLISION_TYPE.Actor
+local snaresSet = {}         -- trap ID -> its body's points, engine units
+local function shotAtSnare()
+  local from, along = camera.getPosition(), camera.viewportToWorldVector(util.vector2(0.5, 0.5)):normalize()
+  local near = Sn.SHOT_M * ENU.UNITS_PER_METRE
+  local hit, hitAt = nil, nil
+  for id, body in pairs(snaresSet) do
+    local points = {}
+    for k, p in ipairs(body) do points[k] = { p.x, p.y, p.z } end
+    local at = Sn.struck({ from.x, from.y, from.z }, { along.x, along.y, along.z }, camera.getViewDistance(), points, near)
+    if at and (not hitAt or at < hitAt) then hit, hitAt = id, at end
+  end
+  if not hit then return end
+  local way = math.max(0, hitAt - near - 1)
+  local r = nearby.castRay(from, from + along * way, { collisionType = SHOT_RAY, ignore = self })
+  print(('DATUM_SNARE shot id=%s at=%.1f m blocked=%s'):format(hit, hitAt / ENU.UNITS_PER_METRE, tostring(r.hit)))
+  if not r.hit then core.sendGlobalEvent('DatumCommand', { action = 'TRAP_HIT', targetId = hit }) end
+end
+local lastShot = nil
 I.AnimationController.addTextKeyHandler('crossbow', function(_, key)
-  if key == 'shoot release' and wielding('ds_pistol') then noise('shot') end
+  if key == 'shoot release' and wielding('ds_pistol') then
+    -- The engine reads the key once for each part of the body that it moves.
+    local now = core.getSimulationTime()
+    if lastShot == now then return end
+    lastShot = now
+    noise('shot')
+    shotAtSnare()
+  end
 end)
 
 -- Footsteps: one walk or run noise every half second while moving.
@@ -492,6 +525,7 @@ return {
     DatumRefill = refilled,
     DatumDark = function(e) dark, heals = e.dark == true, e.heals ~= false end,
     DatumSnared = snare,
+    DatumSnares = function(e) snaresSet = e.bodies end,
     DatumSmell = function(e) smelt.left, smelt.damage = SMELL_FRESH, e.damage end,
     -- The slice has no rest (specs/controls-and-hud.md): the rest key and a
     -- bed alike close at once, before any hour passes.

@@ -51,6 +51,10 @@
 #                     away and through a stutter, with the engine held to FPS
 #                     frames a second; fails unless each comes down where it
 #                     meant to
+#   --snares          run the snares' probe instead (C7.11, F14): one of each
+#                     kind in Relay Valley, unseen until the hunch warns, then
+#                     shot, disarmed by hand, walked into and shot from afar;
+#                     pictures of each, set and sprung, with --display xvfb
 #   --mission1        run the mission 1 probe instead (C1.3b): a new game,
 #                     then mission 1 started and run on Easy from its spawn
 #                     to its report, and saved; with --load SAVE, that save
@@ -188,7 +192,7 @@ else
   engine=$(cd "$1" && pwd); suite=$(cd "$2" && pwd)
 fi
 shift 2
-locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; kaue=""; studio=""; mission1=0; m1level=""; campaign=0; cend=0; quarry=""; qmission=quarry-03; watchpost=0; breach=0; divide=0; sawmill=0; sound=0; dodge=""; leap=""
+locale=en; display=offscreen; seconds=90; out=""; extra=""; route=""; offline=0; menu=0; load=""; broken=0; bump=0; perf=0; face=""; kaue=""; studio=""; mission1=0; m1level=""; campaign=0; cend=0; quarry=""; qmission=quarry-03; watchpost=0; breach=0; divide=0; sawmill=0; sound=0; dodge=""; leap=""; snares=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --locale) locale=$2; shift 2 ;;
@@ -204,6 +208,7 @@ while [ $# -gt 0 ]; do
     --perf) perf=1; shift ;;
     --dodge) dodge=$2; shift 2 ;;
     --leap) leap=$2; shift 2 ;;
+    --snares) snares=1; shift ;;
     --mission1) mission1=1; shift ;;
     --level) m1level=$2; shift 2 ;;
     --surveyor) surveyor=$2; shift 2 ;;
@@ -343,6 +348,9 @@ if [ -n "$dodge$leap" ]; then
   sed -i '/^framerate limit = /d; /^viewing distance = /d' "$out/config/openmw/settings.cfg"
   printf 'framerate limit = %s\n\n[Camera]\nviewing distance = 2048\n' "$fps" >> "$out/config/openmw/settings.cfg"
   mkdir -p "$out/stage/scripts" && echo "return $fps" > "$out/stage/scripts/dodge_fps.lua"
+fi
+if [ "$snares" = 1 ]; then
+  sed -i 's/^content=probe.omwscripts$/content=snares.omwscripts/' "$out/config/openmw/openmw.cfg"
 fi
 # C3.4b: the watchpost on Medium is the quarry probe's, for mission 5.
 if [ "$watchpost" = 1 ] && [ "${m1level:-easy}" != easy ]; then quarry=$wbase; qmission=watchpost-05; watchpost=0; fi
@@ -558,6 +566,7 @@ if [ -n "$package" ]; then
   [ "$perf" = 1 ] && probe_scripts=perf.omwscripts
   [ -n "$dodge" ] && probe_scripts=dodge.omwscripts
   [ -n "$leap" ] && probe_scripts=leap.omwscripts
+  [ "$snares" = 1 ] && probe_scripts=snares.omwscripts
   [ "$mission1" = 1 ] && probe_scripts=mission1.omwscripts
   [ "$campaign" = 1 ] && probe_scripts=campaign.omwscripts
   [ "$cend" = 1 ] && probe_scripts="campaign.omwscripts campaign_end.omwscripts"
@@ -630,6 +639,13 @@ if [ -n "$leap" ]; then
   status=0
   sed -n 's/.*DATUM_LEAPRATE \(.*\)$/\1/p' "$log"
   grep -q 'DATUM_LEAPRATE done ok=true .*leaps=38 ' "$log" || { echo "LEAP RATE CHECK FAILED at $leap: $(grep -o 'DATUM_LEAPRATE done.*' "$log" || echo 'not done')"; status=1; }
+  exit $status
+fi
+
+if [ "$snares" = 1 ]; then
+  status=0
+  sed -n 's/.*DATUM_SNARES \(.*\)$/\1/p' "$log"
+  grep -q 'DATUM_SNARES done ok=true checks=19 ' "$log" || { echo "SNARES CHECK FAILED: $(grep -o 'DATUM_SNARES done.*' "$log" || echo 'not done')"; status=1; }
   exit $status
 fi
 

@@ -59,6 +59,26 @@ describe("trap disarming", function()
     assert.are.equal("T03", state.traps.shownId)
   end)
 
+  it("is what E does within 2 m of a spotted, armed trap, and nowhere else", function()
+    local state = survival()
+    assert.is_nil((M.surveyAction(state, def, west(1.5))))     -- not spotted yet
+    spot(state)
+    assert.are.same({ "DISARM", "T03" }, { M.surveyAction(state, def, west(2.0)) })
+    assert.is_nil((M.surveyAction(state, def, west(2.01))))
+    disarm(state, 1.8)
+    assert.are.same({ "DISARM", "T03" }, { M.surveyAction(state, def, west(1.8)) })   -- again cancels it
+    for _ = 1, 5 * HZ do at(state, 1.8) end
+    assert.is_nil((M.surveyAction(state, def, west(1.8))))     -- sprung
+  end)
+
+  it("says in its own words why it cannot start", function()
+    local HUD = require("domain.hud")
+    local function said(reason, action) return (HUD.commandMessage(def, { ok = false, reason = reason, action = action })) end
+    assert.are.equal("hud.message.disarmHandsBusy", said("HANDS_BUSY", "DISARM"))
+    assert.are.equal("hud.message.disarmRunning", said("RUNNING", "DISARM"))
+    assert.are.equal("hud.reason.HANDS_BUSY", said("HANDS_BUSY", "OBSERVE"))
+  end)
+
   it("disarms by hand after exactly 5 s, silently and for good", function()
     local state = survival()
     spot(state)

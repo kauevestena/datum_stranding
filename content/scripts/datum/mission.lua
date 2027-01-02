@@ -616,6 +616,7 @@ local function onUpdate(dt)
   outsiderEvents(events)
   if I.DatumOutsider then I.DatumOutsider.sync(def, state.outsider) end
   if I.DatumSupply then I.DatumSupply.sync(def, state.supplies) end
+  if I.DatumSnares then I.DatumSnares.sync(def, state, player) end
   lastjobEvents(events)
   if I.DatumLastJob then I.DatumLastJob.sync(def, state.lastjob) end
   if I.DatumDivide then I.DatumDivide.sync(def, state.duel, state.difficulty, dt) end

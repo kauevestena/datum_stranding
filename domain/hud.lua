@@ -21,6 +21,9 @@ local COMMAND_MESSAGES = {
   MISSING_POINTS = "hud.message.submitMissing",
 }
 
+-- Why a snare cannot be disarmed by hand now.
+local DISARM_MESSAGES = { HANDS_BUSY = "hud.message.disarmHandsBusy", RUNNING = "hud.message.disarmRunning" }
+
 -- A special mission's story reasons (domain/story.lua): each a key of the
 -- story's own, story.<kind>.<name>.
 local STORY_MESSAGES = { STORY_UNFINISHED = "unfinished", NO_DRIVE = "noDrive" }
@@ -73,6 +76,8 @@ function H.commandMessage(def, result)
   if result.ok or result.ignored then return nil end
   -- A clue read again opens its journal entry and needs no message.
   if result.action == "COLLECT_CLUE" then return nil end
+  -- The common reasons say "to observe": disarming a snare has its own.
+  if result.action == "DISARM" and DISARM_MESSAGES[result.reason] then return DISARM_MESSAGES[result.reason], {} end
   if STORY_MESSAGES[result.reason] and def.story then
     return "story." .. def.story.kind .. "." .. STORY_MESSAGES[result.reason], {}
   end

@@ -792,13 +792,16 @@ local function lureSteps(id, dodge)
   end)
 end
 
--- Back in the refuge (or at the mission's WATCH point): the chase ends. at =
--- 'near': out of its sight, but in the cells the engine moves creatures in. A
--- creature beyond them stops as it stands, and its chase never ends there.
+-- Back in the refuge: the chase ends. at = 'near': out of its sight, but in
+-- the cells the engine moves creatures in. A creature beyond them stops as it
+-- stands, and its chase never ends there.
 local function refugeSteps(id, at)
   add(1.0, function()
-    local to = at == 'near' and retreatFrom(V.enuOf(objects[id], quarry)) or at
-    go(to or quarry.checkpointSpawnM, quarry.clearing.centerM)
+    local to = at == 'near' and retreatFrom(V.enuOf(objects[id], quarry))
+    local X = V.enuOf(objects[id], quarry)
+    to = to or quarry.checkpointSpawnM
+    log('leaves %s at %.0f m', id, math.sqrt((X[1] - to[1]) ^ 2 + (X[2] - to[2]) ^ 2))
+    go(to, quarry.clearing.centerM)
   end)
   add(25.0, nil, function()
     local m = modes[id]
@@ -1194,8 +1197,27 @@ local function leapSteps(id)
   pictureSteps(id, 'cricket-dead')
 end
 
+-- A creature walking a leg of its round with more than leftM of it to go, and
+-- the leg's direction: nil at a corner, where it is about to turn.
+local function onLeg(id, leftM)
+  local c, nodes = creature(id), nil
+  for _, p in ipairs(quarry.layout.patrols) do if p.id == id then nodes = p.nodesM end end
+  if not c then return end
+  for i, b in ipairs(nodes) do
+    local a = nodes[(i - 2) % #nodes + 1]
+    local lx, ly = b[1] - a[1], b[2] - a[2]
+    local l = math.sqrt(lx * lx + ly * ly)
+    local ux, uy = lx / l, ly / l
+    local on, off = (c.at[1] - a[1]) * ux + (c.at[2] - a[2]) * uy, (c.at[1] - a[1]) * uy - (c.at[2] - a[2]) * ux
+    if c.front[1] * ux + c.front[2] * uy > 0.95 and math.abs(off) < 3 and l - on > leftM then return c, ux, uy, l - on end
+  end
+end
+
 -- BE07: the fly's smell. The Surveyor stands this many metres in front of it,
--- where it sees them and comes: from behind, it would walk its round away.
+-- where it sees them and comes: from behind, it would walk its round away. So
+-- the steps start while it has FLY_LEG_M of a leg to go: one placed by where
+-- it faced before a corner ends up behind it.
+local FLY_LEG_M = 8
 local function beforeFly(id, dM)
   local a = creature(id)
   if not a then return end
@@ -1206,7 +1228,13 @@ local function smellSteps(id)
   local Sm = interfaces.DatumSmell
   local before, since
   local function smells() return Sm.view().on and interfaces.DatumHud.view().smell ~= '' end
-  add(0.5, function() ask('fly') end)
+  add(25.0, nil, function()
+    local _, _, _, left = onLeg(id, 0)
+    log('fly %s starts with %.1f m of its leg to go', id, left or -1)
+  end, function()
+    poll('fly')
+    return onLeg(id, FLY_LEG_M) ~= nil
+  end)
   add(6.0, function() before, since = health(), nil beforeFly(id, reach - 2.5) end, function()
     local lost, s = before - health(), since and t - since or 0
     check('smell-' .. id, smells() and Sm.view().alpha > 0.5 and heard(id, 'ds_fly_buzz'),
@@ -1249,19 +1277,9 @@ end
 -- the side, with the leg going on far enough past it.
 local PASS_AHEAD_M, PASS_SIDE_M = 9, 3.5
 local function wayside(id)
-  local c, nodes = creature(id), nil
-  for _, p in ipairs(quarry.layout.patrols) do if p.id == id then nodes = p.nodesM end end
+  local c, ux, uy = onLeg(id, PASS_AHEAD_M + 8)
   if not c then return end
-  for i, b in ipairs(nodes) do
-    local a = nodes[(i - 2) % #nodes + 1]
-    local lx, ly = b[1] - a[1], b[2] - a[2]
-    local l = math.sqrt(lx * lx + ly * ly)
-    local ux, uy = lx / l, ly / l
-    local on, off = (c.at[1] - a[1]) * ux + (c.at[2] - a[2]) * uy, (c.at[1] - a[1]) * uy - (c.at[2] - a[2]) * ux
-    if c.front[1] * ux + c.front[2] * uy > 0.95 and math.abs(off) < 3 and l - on > PASS_AHEAD_M + 8 then
-      return { c.at[1] + ux * PASS_AHEAD_M + uy * PASS_SIDE_M, c.at[2] + uy * PASS_AHEAD_M - ux * PASS_SIDE_M, c.at[3] }, { ux, uy }
-    end
-  end
+  return { c.at[1] + ux * PASS_AHEAD_M + uy * PASS_SIDE_M, c.at[2] + uy * PASS_AHEAD_M - ux * PASS_SIDE_M, c.at[3] }, { ux, uy }
 end
 local function blowsOf(id)
   local n = 0
@@ -1319,19 +1337,33 @@ end
 
 -- BE10: a cockroach that has seen the Surveyor is led down to the refuge, who
 -- keeps farther ahead of it than it can see: LEADS times at least, round the refuge
--- once near it (inside it they would be protected).
-local LEAD_BEYOND_M, LEAD_NEAR_M, LEADS = 7, 20, 3
+-- once near it (inside it they would be protected). They wait for it where no
+-- other creature is near: a termite on its round walks a dozen metres by then.
+local LEAD_BEYOND_M, LEAD_NEAR_M, LEADS, LEAD_CLEAR_M = 7, 20, 3, 18
 local function leadSteps(id)
   local leadM = Pe.stat(quarry, LEVEL, 'cockroach', 'sightM') + LEAD_BEYOND_M
   local leads = 0
+  local function clear(e, n)
+    for other, o in pairs(objects) do
+      if other ~= id and o:isValid() and not dead(other) then
+        local A = V.enuOf(o, quarry)
+        if (A[1] - e) ^ 2 + (A[2] - n) ^ 2 < LEAD_CLEAR_M ^ 2 then return false end
+      end
+    end
+    return true
+  end
   local function ahead(X)
-    local toward = math.atan2(-X[2], -X[1])
+    local toward, at = math.atan2(-X[2], -X[1]), nil
     for k = 0, 12 do
       for _, a in ipairs({ toward + k * math.pi / 12, toward - k * math.pi / 12 }) do
         local e, n = X[1] + leadM * math.cos(a), X[2] + leadM * math.sin(a)
-        if e * e + n * n > (quarry.clearing.radiusM + 3) ^ 2 then return { e, n, 0 } end
+        if e * e + n * n > (quarry.clearing.radiusM + 3) ^ 2 then
+          at = at or { e, n, 0 }
+          if clear(e, n) then return { e, n, 0 } end
+        end
       end
     end
+    return at
   end
   local lost, farthest, last, before = false, 0, nil, nil
   add(150.0, function() before, last = health(), nil end, function()
@@ -1485,7 +1517,8 @@ local function hideSteps(id, nth)
     interfaces.Controls.overrideMovementControls(false)
     check('hide-out-' .. label, not Hide.inside(hide, here(), 1.5), ('at=%.2f m from the middle'):format(apart(here(), hide.positionM)))
   end, function() watch() return walk() end)
-  refugeSteps(id)
+  -- The cockroach gives up only when the refuge protects the Surveyor.
+  refugeSteps(id, not stays and 'near' or nil)
 end
 
 local function creaturesSteps()
@@ -1613,9 +1646,9 @@ local function creaturesSteps()
   -- QU07, RF07: the ant as Relay Valley's ants, with no cue.
   lureSteps(ANT)
   packSteps(ANT)
-  -- The station's pack is met anywhere on its loop, 150 m long: from the watch
-  -- point its south end lies beyond the cells in play.
-  refugeSteps(ANT, MISSION == 'station-07' and 'near' or WATCH[MISSION])
+  -- A pack is met anywhere on its round, and most of a round lies beyond the
+  -- cells in play from the refuge or the watch point.
+  refugeSteps(ANT, 'near')
   -- C7.6: into hiding from an ant, and where there is one from the cockroach.
   hideSteps(ANT)
   if COCKROACH then hideSteps(COCKROACH, 2) end

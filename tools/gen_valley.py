@@ -97,6 +97,7 @@ import gen_hud  # noqa: E402
 import gen_kit  # noqa: E402
 import gen_tools  # noqa: E402
 import gen_props  # noqa: E402
+import gen_snares  # noqa: E402
 import gen_home  # noqa: E402
 import gen_quarry  # noqa: E402
 import gen_flats  # noqa: E402
@@ -526,6 +527,7 @@ def build_addon(fx, home, quarry, flats, watchpost, orchard, station, boundary, 
     records += [esm3.stat(mid, gen_flora.model_path(mid)) for mid in gen_flora.MODELS]
     records += [esm3.stat(kid, gen_kit.model_path(kid)) for kid in gen_kit.MODELS]
     records += [esm3.stat(hid, gen_hides.model_path(hid)) for hid in gen_hides.STATICS]   # C7.6
+    records += [esm3.stat(sid, gen_snares.model_path(sid)) for sid in gen_snares.MODELS]   # C7.11
     records += gen_creature.records(fx, UNITS_PER_METRE, esm3)
     records += gen_winged.records(quarry.fx, UNITS_PER_METRE, esm3)
     # C7.3: the ladybug, the bee, the fly and the cricket (specs/bestiary.md).
@@ -829,7 +831,8 @@ def made(job):
     if job == "ground textures":
         return {os.path.join("textures", "datum", f"ground_{name}.png"): build_texture(name) for name in TEXTURES}
     if job == "props":
-        return {**gen_props.meshes(u), **gen_props.textures(png), **gen_flora.meshes(u, fx), **gen_flora.textures(png)}
+        return {**gen_props.meshes(u), **gen_props.textures(png), **gen_flora.meshes(u, fx), **gen_flora.textures(png),
+                **gen_snares.meshes(u), **gen_snares.textures(png)}
     if job == "creatures":
         return {**gen_creature.meshes(u, fx), **gen_winged.meshes(u, mission(gen_quarry.FIXTURE)), **gen_upright.meshes(u, fx),
                 **gen_cricket.meshes(u, fx), **gen_rhinoceros.meshes(u, fx), **gen_harmless.meshes(u)}

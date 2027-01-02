@@ -126,7 +126,7 @@ Regions do not overlap in either language. Text is at least 18 px high.
 ## Accessibility checks
 
 - Complete setup and diagnose an out-of-range and an obstructed reading with sound muted and colors removed.
-- In Survival, avoid a trap from the hunch alone with sound muted and in monochrome. Then find the spotted glint and disarm it the same way.
+- In Survival, avoid a trap from the hunch alone with sound muted and in monochrome. Then find the spotted snare and disarm it the same way.
 - Every binding shown in the pause menu matches the active binding after remapping.
 - Repeat the layout check in pt-BR.
 - Verify the RTK panel stays bottom right during live surveying, remains visible through a simulated jam, clears stale H/V, and hides in non-survey scenes. Verify visibility is restored when surveying resumes.

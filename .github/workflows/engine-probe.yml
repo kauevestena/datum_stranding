@@ -139,6 +139,11 @@ jobs:
           done
           grep -h 'RATE CHECK\|^done \|ok=false' dodge-*.txt leap-*.txt || true
           exit $status
+      # C7.11 (F14): one snare of each kind, unseen until the hunch warns, then
+      # shot, disarmed by hand, walked into and shot from afar.
+      - name: The snares (C7.11)
+        if: matrix.locale == 'en'
+        run: tools/omw_probe.sh "$RUNNER_TEMP/omw/openmw-0.51.0-Linux-64Bit" "$RUNNER_TEMP/omw/example-suite" --out snares-en --locale en --display xvfb --seconds 300 --snares
       - name: Keep the logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -151,6 +156,8 @@ jobs:
             perf-*/perf-report.txt
             dodge-*/boot.log
             leap-*/boot.log
+            snares-*/boot.log
+            snares-*/*.png
             probe-*/*.png
             content-*/boot.log
             content-*/*.png
