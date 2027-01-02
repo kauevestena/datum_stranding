@@ -144,6 +144,7 @@ The [campaign](world-and-story.md#campaign) is delivered after M6 in these miles
 | C7.11 · A snare that can be seen | In the engine, the spotted snare itself, in [four hand-made kinds](difficulty.md#how-a-snare-looks) ([Q53](open-questions.md#decided)), and the pistol's hit and the key E that disarm it ([difficulty](difficulty.md#disarming-traps)). The rules had been in the domain and its tests since M4b, but nothing in the game reached them. | **Done** ([results](openmw.md#c711-the-snares-1-january-2027)) |
 | C7.12 · Low leaps | The cricket's and the mantis's leaps about 30 cm off the ground, so that no creature can get over a Carbolife fence ([Q52](open-questions.md#decided)). | **Done** ([results](openmw.md#c712-low-leaps-1-january-2027)) |
 | C7.13 · Outsiders, many peoples | Mission 6's journal page “The outsiders” and the last line of its report say what [Q51](open-questions.md#decided) decided: many peoples under one word, whom the Surveyor does not know well. | **Done** ([the far orchard](orchard.md#the-rules-in-the-domain)) |
+| C7.14 · A journal that folds | The journal's list in [groups that fold](controls-and-hud.md#the-journals-list), one open at a time, with letters that keep their size however long the campaign ([Q54](open-questions.md#decided)). | **Done** ([results](openmw.md#c714-the-journals-list-2-january-2027)) |
 
 ## Parallel asset workstream
 

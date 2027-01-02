@@ -2007,6 +2007,15 @@ The rules for spotting and disarming a snare had been in the domain and its test
   - *The cockroach's lead (BE10).* The Surveyor waited for it on a termite's round, and the termite struck them. They now wait where no other creature is within 18 m.
 - **The way without a kill or a shot.** The long walk through Relay Valley on Survival passes with the snares drawn: `DATUM_ROUTE done ok=true level=survival seconds=1796 escapes=4 dodges=4 incapacitations=0 lost=0 hurt=0 hunches=3 snared=0 rounds=4/4`.
 
+## C7.14 The journal's list (2 January 2027)
+
+The journal's list [folds](controls-and-hud.md#the-journals-list), and its letters keep their size ([Q54](open-questions.md#decided)). [In the engine](evidence/c7/journal.jpg), in Portuguese, in the basement before mission 10: on the left the longest group scrolled to its end, on the right the other group open, with the page of the first still shown.
+
+- **Before.** With 33 rows at mission 10, each row had shrunk to 13 px and its letters with it.
+- **Now.** Fifteen rows of 30 px. *What we know* shows 10 of its 20 or so pages at a time, and everything else stays in view. `tests/journal_spec.lua` tries every mission, and the basement after it, with more pages than a campaign can hold: the rows always fit, and every page can be reached.
+- **The wheel.** The engine hands each notch to the player's scripts (`onMouseWheel`), also while a window pauses the game. Its own camera zooms with the wheel only while no window is open, so the two never mix. A notch is two rows.
+- **What keeps it so.** `--campaign-end` opens the longest list with the mouse as a player has it, in both languages: the wheel down and up, a click on the bar, the other group's heading, a page of it, the heading again, then J twice, which finds the list as it was left.
+
 ## Candidate interfaces and required proofs
 
 | Capability and evidence | Smallest runtime experiment | Decision if it fails |

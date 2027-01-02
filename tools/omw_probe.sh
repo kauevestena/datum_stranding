@@ -517,9 +517,13 @@ if [ "$display" = xvfb ]; then
         # Held 0.2 s, as a player presses it: a script that watches a key
         # (the plan windows, M3.3) sees it down even at a low frame rate.
         # Button3 is the right mouse button, pressed the same way; Look moves
-        # the mouse to the right, as a player turns.
+        # the mouse to the right, as a player turns; WheelUp and WheelDown
+        # turn its wheel by one notch.
         if [ "$key" = Look ]; then
           for _ in 1 2 3 4 5 6 7 8; do xdotool mousemove_relative 30 0; sleep 0.03; done \
+            || echo "DATUM_KEYFAIL $key" >> "$out/keys.log"
+        elif [ "$key" = WheelUp ] || [ "$key" = WheelDown ]; then
+          xdotool mousemove 640 360 click "$([ "$key" = WheelUp ] && echo 4 || echo 5)" \
             || echo "DATUM_KEYFAIL $key" >> "$out/keys.log"
         elif [ "$key" = Button3 ]; then
           { xdotool mousemove 640 360 mousedown 3 && sleep 0.2 && xdotool mouseup 3; } \

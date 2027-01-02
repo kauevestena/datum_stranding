@@ -236,7 +236,12 @@ local function newGameSteps()
     self:sendEvent('DatumJournalOpen', { entry = 'theory.CANOPY' })
     shot('journal')
   end, function()
-    check('reread', interfaces.DatumJournal.view().selected == 'theory.CANOPY')
+    -- C7.14: the page's row is in view, under its group's open heading.
+    local jv = interfaces.DatumJournal.view()
+    local rows = ' ' .. table.concat(jv.rows, ' ') .. ' '
+    check('reread', jv.selected == 'theory.CANOPY' and rows:find(' group:theory ', 1, true) ~= nil
+      and rows:find(' theory.CANOPY ', 1, true) ~= nil,
+      'rows=' .. rows)
   end)
   add(3.0)
 end
@@ -296,7 +301,8 @@ local function onFrame()
       -- the probe closes it itself after 4 s if Space did not.
       if open > 1.5 and not spaceSent then spaceSent = true print('DATUM_KEY space') end
       if open > 4.0 then spaceFailed = true interfaces.UI.removeMode('Journal') end
-    elseif open > 1.0 then
+    elseif open > (jv.selected == 'theory.CANOPY' and 2.5 or 1.0) then
+      -- The page read again stays long enough for its capture.
       interfaces.UI.removeMode('Journal')
     end
   else

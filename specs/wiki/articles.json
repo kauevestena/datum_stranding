@@ -3027,7 +3027,7 @@
       [
         "journal",
         "Journal and progress",
-        "<p>The briefing and the discovered clues can be revisited in the pack journal. Clue knowledge persists after incapacitation and checkpoint restoration. The debrief shows how many of the four clues were found. Every clue is placed at least four metres from a survey mark, and clue completion is independent of the survey result.</p>"
+        "<p>The briefing and the discovered clues can be revisited in the pack journal. Its longer groups, <i>What we know</i>, <i>Theory</i> and <i>What I saw</i>, fold under their headings. A click opens one and folds the one that was open, and the mouse wheel scrolls a long one. Clue knowledge persists after incapacitation and checkpoint restoration. The debrief shows how many of the four clues were found. Every clue is placed at least four metres from a survey mark, and clue completion is independent of the survey result.</p>"
       ]
     ],
     "facts": [],
